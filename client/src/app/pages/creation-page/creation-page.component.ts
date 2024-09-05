@@ -2,10 +2,10 @@ import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 
 @Component({
-    selector: 'app-root',
+    selector: 'app-creation-page',
     standalone: true,
-    templateUrl: './app.component.html',
-    styleUrls: ['./app.component.scss'],
+    templateUrl: './creation-page.component.html',
+    styleUrls: ['./creation-page.component.scss'],
     imports: [RouterOutlet],
 })
-export class AppComponent {}
+export class CreationPageComponent {}
