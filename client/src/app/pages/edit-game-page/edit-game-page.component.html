@@ -1,0 +1,17 @@
+<div class="container justified">
+    <h1 class="header-item">Vue d'édition</h1>
+  
+    <form (submit)="onSubmit()">
+      <label for="name">Nom du Jeu:</label>
+      <input type="text" id="name" [(ngModel)]="newGame.name" name="name" required>
+  
+      <label for="mapSize">Taille de la Carte:</label>
+      <input type="text" id="mapSize" [(ngModel)]="newGame.mapSize" name="mapSize" required>
+  
+      <label for="gameMode">Mode de Jeu:</label>
+      <input type="text" id="gameMode" [(ngModel)]="newGame.gameMode" name="gameMode" required>
+  
+      <button type="submit" class="button">Enregistrer le Nouveau Jeu</button>
+    </form>
+  </div>
+  
