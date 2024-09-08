@@ -4,6 +4,7 @@ import { MatButtonModule } from '@angular/material/button';
 // import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatCardModule } from '@angular/material/card';
 import { FormsModule } from '@angular/forms';
+import { CommonModule } from '@angular/common';
 // import { MatCheckboxModule } from '@angular/material/checkbox';
 // import { MatChipsModule } from '@angular/material/chips';
 // import { MatDatepickerModule } from '@angular/material/datepicker';
@@ -64,6 +65,7 @@ const modules = [
     // MatTabsModule,
     MatToolbarModule,
     MatTooltipModule,
+    CommonModule
 ];
 
 /**
