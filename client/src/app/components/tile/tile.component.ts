@@ -1,46 +1,45 @@
-import { Component, HostListener, inject } from '@angular/core';
-import { TimeService } from '@app/services/time.service';
-
-// TODO : Avoir un fichier séparé pour les constantes!
-export const DEFAULT_WIDTH = 200;
-export const DEFAULT_HEIGHT = 200;
-
-// TODO : Déplacer ça dans un fichier séparé accessible par tous
-export enum MouseButton {
-    Left = 0,
-    Middle = 1,
-    Right = 2,
-    Back = 3,
-    Forward = 4,
-}
+import { Component } from '@angular/core';
+import { CLOSED_DOOR_URL, GROUND_URL, ICE_URL, OPENED_DOOR_URL, TileType, WALL_URL, WATER_URL } from 'src/const/const-tile';
 
 @Component({
-    selector: 'app-play-area',
+    selector: 'tile',
     standalone: true,
-    templateUrl: './play-area.component.html',
-    styleUrls: ['./play-area.component.scss'],
+    templateUrl: './tile.component.html',
+    styleUrls: ['./tile.component.scss'],
 })
-export class PlayAreaComponent {
-    buttonPressed = '';
-    private readonly timer = 5;
-
-    // Injection de dépendance hors du constructeur
-    // Équivalent à constructor(priate readonly timeService: TimeService)
-    private readonly timeService: TimeService = inject(TimeService);
-
-    get time(): number {
-        return this.timeService.time;
+export class Tile {
+    public type: TileType;
+    public tileUrl: String;
+    constructor(type: TileType) {
+        this.changeTile(type);
     }
 
-    @HostListener('keydown', ['$event'])
-    buttonDetect(event: KeyboardEvent) {
-        this.buttonPressed = event.key;
-    }
-
-    // TODO : déplacer ceci dans un service de gestion de la souris!
-    mouseHitDetect(event: MouseEvent) {
-        if (event.button === MouseButton.Left) {
-            this.timeService.startTimer(this.timer);
+    public changeTile(type: TileType) {
+        switch (type) {
+            case TileType.Ice:
+                this.tileUrl = ICE_URL;
+                break;
+            case TileType.Ground:
+                this.tileUrl = GROUND_URL;
+                break;
+            case TileType.Wall:
+                this.tileUrl = WALL_URL;
+                break;
+            case TileType.ClosedDoor:
+                if (this.type == TileType.ClosedDoor) {
+                    type = TileType.OpenedDoor;
+                    this.tileUrl = OPENED_DOOR_URL;
+                    return;
+                }
+                this.tileUrl = CLOSED_DOOR_URL;
+                break;
+            case TileType.OpenedDoor:
+                this.tileUrl = OPENED_DOOR_URL;
+                break;
+            case TileType.Water:
+                this.tileUrl = WATER_URL;
+                break;
         }
+        this.type = type;
     }
 }
