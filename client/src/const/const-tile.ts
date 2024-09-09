@@ -1,4 +1,4 @@
-export const ICE_URL = '';
+export const ICE_URL = "/../assets/Ice.png";
 export const CLOSED_DOOR_URL = '0;';
 export const OPENED_DOOR_URL = '0;';
 export const GROUND_URL = '0;';

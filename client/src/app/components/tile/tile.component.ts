@@ -10,12 +10,11 @@ import { CLOSED_DOOR_URL, GROUND_URL, ICE_URL, OPENED_DOOR_URL, TileType, WALL_U
 export class Tile {
     public type: TileType;
     public tileUrl: String;
-    constructor(type: TileType) {
-        this.changeTile(type);
+    constructor(tileType: TileType) {
+        this.changeTile(tileType);
     }
-
-    public changeTile(type: TileType) {
-        switch (type) {
+    public changeTile(tileType: TileType) {
+        switch (tileType) {
             case TileType.Ice:
                 this.tileUrl = ICE_URL;
                 break;
@@ -27,7 +26,7 @@ export class Tile {
                 break;
             case TileType.ClosedDoor:
                 if (this.type == TileType.ClosedDoor) {
-                    type = TileType.OpenedDoor;
+                    this.type = TileType.OpenedDoor;
                     this.tileUrl = OPENED_DOOR_URL;
                     return;
                 }
@@ -40,6 +39,6 @@ export class Tile {
                 this.tileUrl = WATER_URL;
                 break;
         }
-        this.type = type;
+        this.type = tileType;
     }
 }
