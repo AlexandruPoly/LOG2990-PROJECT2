@@ -10,6 +10,17 @@
   
       <label for="gameMode">Mode de Jeu:</label>
       <input type="text" id="gameMode" [(ngModel)]="newGame.gameMode" name="gameMode" required>
+
+      <div class="drop-zone" 
+        (dragover)="onDragOver($event)" 
+        (drop)="onDrop($event)">
+        <p>Glisser et déposer une image ici ou cliquez pour télécharger</p>
+        <input type="file" (change)="onFileSelected($event)" #fileInput>
+        <img *ngIf="imagePreview" [src]="imagePreview" alt="Image Preview" class="preview-img">
+      </div>
+
+      <label for="description">Description:</label> <!-- Add the description field -->
+      <textarea id="description" [(ngModel)]="newGame.description" name="description" required></textarea>  
   
       <button type="submit" class="button">Enregistrer le Nouveau Jeu</button>
     </form>

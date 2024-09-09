@@ -13,12 +13,11 @@
 }
 
 .justified {
-
     display: flex;
     flex-direction: column;
-    justify-content: flex-start; /* Align components to the top */
+    justify-content: flex-start;
     align-items: center;
-    gap: 10px; /* Set a small gap between components */
+    gap: 10px;
 }
 
 .game-title {
@@ -58,19 +57,18 @@
     width: 100%;
     display: flex;
     flex-direction: column;
-    gap: 10px; /* Reduce gap between game items */
+    gap: 10px;
 }
 
-/* Make the game item smaller */
 .game-item {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 10px; /* Reduce padding to make the box smaller */
+    padding: 20px;
     background-color: #f4f4f4;
     border: 1px solid #ddd;
-    border-radius: 5px;
-    width: 70%; /* Reduce width */
+    border-radius: 10px;
+    width: 80%;
 }
 
 .game-details {
@@ -86,10 +84,30 @@
     }
 }
 
+.game-image {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding-left: 20px; 
+    margin-right: 40px; 
+
+    img {
+        width: 150px;
+        height: 150px;
+        border-radius: 10px;
+        transition: opacity 0.3s ease;
+    }
+
+    img:hover {
+        opacity: 0.7;
+    }
+}
+
 .game-actions {
     display: flex;
     flex-direction: column;
     gap: 10px;
+    margin-left: 20px; /* Add margin to separate buttons from the image */
 
     .button {
         padding: 10px 15px;
@@ -107,6 +125,6 @@
 }
 
 .invisible {
-    background-color: #e0e0e0; /* Gray background */
-    opacity: 0.5; /* 50% opacity */
+    background-color: #e0e0e0;
+    opacity: 0.5;
 }

@@ -2,13 +2,14 @@ import { HttpClient } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
+import { MatTooltip } from '@angular/material/tooltip';
 
 @Component({
   selector: 'app-admin-page',
   templateUrl: './admin-page.component.html',
   styleUrls: ['./admin-page.component.scss'],
   standalone: true,
-  imports: [CommonModule]
+  imports: [CommonModule, MatTooltip],
 })
 export class AdminPageComponent implements OnInit {
   games: any[] = [];  
@@ -51,7 +52,6 @@ export class AdminPageComponent implements OnInit {
   }
 
   deleteGame(game: any): void {
-    if (confirm(`Are you sure you want to delete the game "${game.name}"?`)) {
       this.http.delete(`http://localhost:3000/api/games/${game._id}`).subscribe(
         () => {
           console.log('Game deleted successfully');
@@ -61,7 +61,7 @@ export class AdminPageComponent implements OnInit {
           console.error('Error deleting game:', error);
         }
       );
-    }
+  
   }
 
   toggleVisibility(game: any): void {

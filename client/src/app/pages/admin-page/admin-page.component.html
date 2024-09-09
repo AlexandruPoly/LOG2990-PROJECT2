@@ -10,7 +10,6 @@
   </section>
 
   <section class="game-list justified">
-    <!-- Iterate over the dynamically fetched games -->
     <div *ngFor="let game of games" 
          class="game-item" 
          [ngClass]="{'invisible': !game.isVisible}">
@@ -20,14 +19,12 @@
         <p>Mode de jeu: {{ game.gameMode }}</p>
         <p>Date de dernière modification: {{ game.lastModified }}</p>
       </div>
+      <div class="game-image" matTooltip="{{game.description}}">
+        <img [src]="game.imageUrl" alt="Game Preview" class="game-preview" title="{{ game.description }}">
+      </div>
       <div class="game-actions">
-        <!-- Edit button: Disabled when game is invisible -->
-        <button class="button" (click)="editGame(game)" [disabled]="!game.isVisible">Éditer</button>
-        
-        <!-- Delete button: Disabled when game is invisible -->
-        <button class="button" (click)="deleteGame(game)" [disabled]="!game.isVisible">Supprimer</button>
-        
-        <!-- Toggle visibility button: Always active -->
+        <button class="button" (click)="editGame(game)">Éditer</button>
+        <button class="button" (click)="deleteGame(game)">Supprimer</button>
         <button class="button" (click)="toggleVisibility(game)">
           {{ game.isVisible ? 'Rendre Invisible' : 'Rendre Visible' }}
         </button>

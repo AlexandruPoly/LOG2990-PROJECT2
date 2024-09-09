@@ -18,24 +18,63 @@ export class EditGamePageComponent implements OnInit {
     mapSize: '',
     gameMode: '',
     lastModified: '',
-    isVisible: true
+    isVisible: true,
+    imageUrl: '',
+    description: '',
   };
+
+  imagePreview: string | ArrayBuffer | null = null;
 
   constructor(private http: HttpClient, private router: Router) {}
 
   ngOnInit(): void {
+    
     const gameToEdit = history.state.game;
     if (gameToEdit) {
-      this.newGame = { ...gameToEdit };
-    } else {
-      this.newGame._id = '';
+      this.newGame = { ...gameToEdit }; // Pre-fill the form with the game data
+      this.imagePreview = gameToEdit.imageUrl; // Load the existing image preview
+    }
+  }
+
+  onFileSelected(event: any): void {
+    const file: File = event.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        this.imagePreview = reader.result; 
+        this.newGame.imageUrl = reader.result as string; 
+      };
+      reader.readAsDataURL(file);
+    }
+  }
+
+
+  onDragOver(event: DragEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+  }
+
+  
+  onDrop(event: DragEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+
+    const file = event.dataTransfer?.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        this.imagePreview = reader.result; 
+        this.newGame.imageUrl = reader.result as string; 
+      };
+      reader.readAsDataURL(file); // Convert image to base64 string
     }
   }
 
   onSubmit(): void {
-    this.newGame.lastModified = new Date().toISOString().split('T')[0];
-  
+    this.newGame.lastModified = new Date().toISOString().split('T')[0]; 
+
     if (this.newGame._id) {
+      
       this.http.put(`http://localhost:3000/api/games/${this.newGame._id}`, this.newGame).subscribe(
         (response) => {
           console.log('Game updated successfully', response);
@@ -46,8 +85,8 @@ export class EditGamePageComponent implements OnInit {
         }
       );
     } else {
-      const { _id, ...newGameWithoutId } = this.newGame;  // Exclude _id
-  
+      
+      const { _id, ...newGameWithoutId } = this.newGame;  // Exclude _id from the object
       this.http.post('http://localhost:3000/api/games', newGameWithoutId).subscribe(
         (response) => {
           console.log('Game added successfully', response);
@@ -58,5 +97,5 @@ export class EditGamePageComponent implements OnInit {
         }
       );
     }
-  }  
+  }
 }

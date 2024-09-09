@@ -17,6 +17,12 @@ export class Game extends Document {
 
   @Prop({ default: true })
   isVisible: boolean;
+
+  @Prop()
+  imageUrl: string;
+
+  @Prop({ required: true })
+  description: string;
 }
 
 export const GameSchema = SchemaFactory.createForClass(Game);

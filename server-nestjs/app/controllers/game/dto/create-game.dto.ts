@@ -19,4 +19,11 @@ export class CreateGameDto {
 
   @IsBoolean()
   isVisible: boolean;
+
+  @IsString()
+  imageUrl: string;
+
+  @IsString()
+  @IsNotEmpty()
+  description: string;
 }
