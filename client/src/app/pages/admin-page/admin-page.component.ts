@@ -3,19 +3,23 @@ import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { MatTooltip } from '@angular/material/tooltip';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { GameDialogComponent } from './game-dialog.component';
+
 
 @Component({
   selector: 'app-admin-page',
   templateUrl: './admin-page.component.html',
   styleUrls: ['./admin-page.component.scss'],
   standalone: true,
-  imports: [CommonModule, MatTooltip],
+  imports: [CommonModule, MatTooltip, MatDialogModule],
 })
 export class AdminPageComponent implements OnInit {
   games: any[] = [];  
   constructor(
     private http: HttpClient,
-    private router: Router
+    private router: Router,
+    public dialog: MatDialog
   ) {}
 
   ngOnInit(): void {
@@ -35,7 +39,13 @@ export class AdminPageComponent implements OnInit {
   }
 
   createNewGame(): void {
-    this.router.navigate(['/edit-game']);
+    const dialogRef = this.dialog.open(GameDialogComponent);
+
+    dialogRef.afterClosed().subscribe(result => {
+      if (result) {
+        this.router.navigate(['/edit-game'], { state: { mapSize: result.mapSize, gameMode: result.gameMode } });
+      }
+    });
   }
 
   importGames(): void {

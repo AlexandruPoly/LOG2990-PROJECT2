@@ -30,9 +30,15 @@ export class EditGamePageComponent implements OnInit {
   ngOnInit(): void {
     
     const gameToEdit = history.state.game;
+    const mapSize = history.state.mapSize;
+    const gameMode = history.state.gameMode;
+
     if (gameToEdit) {
-      this.newGame = { ...gameToEdit }; // Pre-fill the form with the game data
-      this.imagePreview = gameToEdit.imageUrl; // Load the existing image preview
+      this.newGame = { ...gameToEdit }; 
+      this.imagePreview = gameToEdit.imageUrl; 
+    } else {
+      this.newGame.mapSize = mapSize || ''; 
+      this.newGame.gameMode = gameMode || '';
     }
   }
 
