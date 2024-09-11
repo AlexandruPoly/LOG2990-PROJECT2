@@ -5,13 +5,14 @@ import { CommunicationService } from '@app/services/communication.service';
 import { Message } from '@common/message';
 import { BehaviorSubject } from 'rxjs';
 import { map } from 'rxjs/operators';
+import { EightBitButton } from '../../components/eight-bit-button/eight-bit-button';
 
 @Component({
     selector: 'app-main-page',
     standalone: true,
     templateUrl: './initial-page.component.html',
     styleUrls: ['./initial-page.component.scss'],
-    imports: [RouterLink],
+    imports: [RouterLink, EightBitButton],
 })
 export class InitialPageComponent {
     readonly title: string = 'LOG2990';
