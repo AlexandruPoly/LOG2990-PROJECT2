@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { CLOSED_DOOR_URL, GROUND_URL, ICE_URL, OPENED_DOOR_URL, TileType, WALL_URL, WATER_URL } from 'src/const/const-tile';
 
 @Component({
@@ -7,13 +7,16 @@ import { CLOSED_DOOR_URL, GROUND_URL, ICE_URL, OPENED_DOOR_URL, TileType, WALL_U
     templateUrl: './tile.component.html',
     styleUrls: ['./tile.component.scss'],
 })
-export class Tile {
-    public type: TileType;
-    public tileUrl: String;
-    constructor(tileType: TileType) {
-        this.changeTile(tileType);
+export class Tile implements OnInit {
+    @Input() type: TileType;
+    tileUrl: string;
+    ngOnInit() {
+        this.changeTile(this.type);
     }
-    public changeTile(tileType: TileType) {
+    click() {
+        this.changeTile(TileType.Ice);
+    }
+    changeTile(tileType: TileType) {
         switch (tileType) {
             case TileType.Ice:
                 this.tileUrl = ICE_URL;
@@ -25,7 +28,7 @@ export class Tile {
                 this.tileUrl = WALL_URL;
                 break;
             case TileType.ClosedDoor:
-                if (this.type == TileType.ClosedDoor) {
+                if (this.type === TileType.ClosedDoor) {
                     this.type = TileType.OpenedDoor;
                     this.tileUrl = OPENED_DOOR_URL;
                     return;

@@ -1,7 +1,7 @@
-export const ICE_URL = "/../assets/Ice.png";
-export const CLOSED_DOOR_URL = '0;';
+export const ICE_URL = '/../assets/Ice.png';
+export const CLOSED_DOOR_URL = '/../assets/Astronaut_v1.png';
 export const OPENED_DOOR_URL = '0;';
-export const GROUND_URL = '0;';
+export const GROUND_URL = '/../assets/Astronaut_v1.png';
 export const WATER_URL = '0;';
 export const WALL_URL = '0;';
 export const TILE_SIZE = 20;

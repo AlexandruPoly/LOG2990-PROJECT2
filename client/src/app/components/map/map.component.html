@@ -1,2 +1,5 @@
-<div id="grid-container">
+<div class="map-row" *ngFor="let row of mapGrid">
+    <div class="map-column" *ngFor="let tile of row">
+        <tile [type]="tile"></tile>
+    </div>
 </div>
