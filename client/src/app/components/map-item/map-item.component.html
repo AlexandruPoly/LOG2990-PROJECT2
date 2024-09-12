@@ -1,0 +1,7 @@
+<li>
+    <a [routerLink]="['/map', mapItem.name]">
+        <span>{{ mapItem.name }} . {{ mapItem.size }} . {{ mapItem.gameMode }} . {{ mapItem.changeDate }}</span>
+    </a>
+    <img src="../../../assets/character1.png" alt="bg" />
+    <button (click)="clickItem()">X</button>
+</li>
