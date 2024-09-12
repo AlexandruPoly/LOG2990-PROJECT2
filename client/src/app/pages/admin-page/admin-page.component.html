@@ -1,15 +1,12 @@
 <div class="container justified">
-    <h1 class="header-item">Administration des Jeux</h1>
+    <h1 class="header-item" font-family="Press Start 2P">Administration des Jeux</h1>
 
     <div class="game-title">lolGame</div>
 
     <section class="game-actions row">
-        <eight-bit-button (click)="createNewGame()" label="Créer un Nouveau Jeu" color="dark-blue"></eight-bit-button>
-        <eight-bit-button (click)="importGames()" label="Importer des Jeux" color="purple"></eight-bit-button>
-        <eight-bit-button (click)="exportGames()" label="Exporter les Jeux" color="light-blue"></eight-bit-button>
-        <!-- <button class="button" (click)="importGames()">Importer des Jeux</button>
-        <button class="button" (click)="exportGames()">Exporter les Jeux</button> -->
-        <!-- <button class="button" (click)="createNewGame()">Créer un Nouveau Jeu</button> -->
+        <eight-bit-button (click)="createNewGame()" label="Créer un Nouveau Jeu" color="dark-blue" size="medium"></eight-bit-button>
+        <eight-bit-button (click)="importGames()" label="Importer des Jeux" color="purple" size="medium"></eight-bit-button>
+        <eight-bit-button (click)="exportGames()" label="Exporter les Jeux" color="light-blue" size="medium"></eight-bit-button>
     </section>
 
     <section class="game-list justified">
@@ -24,11 +21,15 @@
                 <img [src]="game.imageUrl" alt="Game Preview" class="game-preview" title="{{ game.description }}" />
             </div>
             <div class="game-actions">
-                <button class="button" (click)="editGame(game)">Éditer</button>
-                <button class="button" (click)="deleteGame(game)">Supprimer</button>
-                <button class="button" (click)="toggleVisibility(game)">
-                    {{ game.isVisible ? 'Rendre Invisible' : 'Rendre Visible' }}
-                </button>
+                <eight-bit-button (click)="editGame(game)" label="Editer" color="dark-blue" size="small" width="160px"></eight-bit-button>
+                <eight-bit-button (click)="deleteGame(game)" label="Supprimer" color="purple" size="small" width="160px"></eight-bit-button>
+                <eight-bit-button
+                    (click)="toggleVisibility(game)"
+                    label="{{ game.isVisible ? 'Rendre Invisible' : 'Rendre Visible' }}"
+                    color="light-blue"
+                    size="small"
+                    width="160px"
+                ></eight-bit-button>
             </div>
         </div>
     </section>

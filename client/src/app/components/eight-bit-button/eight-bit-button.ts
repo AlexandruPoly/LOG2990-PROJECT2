@@ -11,6 +11,8 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 export class EightBitButton {
     @Input() label: string = 'Button';
     @Input() color: string = 'Color';
+    @Input() size: string = 'Size';
+    @Input() width: string = 'auto';
     @Output() onClick = new EventEmitter<Event>();
 
     handleClick(event: Event) {

@@ -2,12 +2,17 @@
     <button
         type="button"
         [ngClass]="{
-        'dark-blue': color === 'dark-blue',
-        'light-blue': color === 'light-blue',
-        'purple': color === 'purple'
-      }"
+            'dark-blue': color === 'dark-blue',
+            'light-blue': color === 'light-blue',
+            'purple': color === 'purple',
+            'small': size === 'small',
+            'medium': size === 'medium',
+            'large': size === 'large'
+        }"
+        [ngStyle]="{
+            'width': width
+       }"
         class="eightbit-btn"
-        (click)="handleClick($event)"
     >
         {{label}}
     </button>
