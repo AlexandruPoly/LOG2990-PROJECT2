@@ -1,0 +1,37 @@
+<h1 mat-dialog-title>Création de personnage</h1>
+<div mat-dialog-content>
+    <p>Veuillez choisir un personnage</p>
+    <div>
+        @for(image of images; track image.name) {
+            <img [src]="image.src" alt="{{image.name}}" width="50" height="50">
+        }
+    </div>
+    <div class="image-selection">
+        <!-- (click)="selectImage(image)" [class.selected]="image === selectedImage"-->
+
+    </div>
+    <p>Veuillez ajouter un bonus de 2 aux attributs <i>vie</i> ou <i>rapidité</i></p>
+    <p>Vie</p>
+    <p>Rapidité</p>
+    <p>Défense</p>
+    <p>Attaque</p>
+    <mat-form-field>
+        <mat-label>Attributs</mat-label>
+        <mat-select>
+            <mat-option value="one">Vie</mat-option>
+            <mat-option value="two">Rapidité</mat-option>
+        </mat-select>
+    </mat-form-field>
+    <p>Veuillez choisir quel attribut auquel ajouter D4 ou D6</p>
+    <mat-form-field>
+        <mat-label>Attributs</mat-label>
+        <mat-select>
+            <mat-option value="one">Défense</mat-option>
+            <mat-option value="two">Attque</mat-option>
+        </mat-select>
+    </mat-form-field>
+</div>
+<div mat-dialog-actions>
+    <button mat-button (click)="onCancel()">Annuler</button>
+    <button mat-button (click)="onConfirm()" cdkFocusInitial>Confirmer</button>
+</div>

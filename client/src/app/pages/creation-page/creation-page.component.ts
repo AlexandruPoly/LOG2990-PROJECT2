@@ -3,7 +3,7 @@ import { Component } from '@angular/core';
 import { MapComponent } from '@app/components/map/map.component';
 import { Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
-import { GameDialogComponent } from '@app/pages/creation-page/character-creation-dialog.component';
+import { GameDialogComponent } from '@app/components/character-creation-dialog/character-creation-dialog.component';    
 
 @Component({
     selector: 'app-creation-page',
@@ -13,6 +13,10 @@ import { GameDialogComponent } from '@app/pages/creation-page/character-creation
     imports: [MapComponent],
 })
 export class CreationPageComponent {
+
+    images = [{src: "character1.png", name: "Perso1"}, 
+        {src: "character2.png", name: "Perso2"}, 
+        {src: "character3.png", name: "Perso3"}];
 
     games: any[] = [];  
 
