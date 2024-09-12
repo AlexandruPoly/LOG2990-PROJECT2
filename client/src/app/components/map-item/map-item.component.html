@@ -1,0 +1,6 @@
+<section>
+    <a [routerlink]="['/map', mapItem.name]">
+        <span>{{ mapItem.name }} . {{ mapItem.size }} . {{ mapItem.gameMode }} . {{ mapItem.changeDate }}</span>
+    </a>
+    <button (click)="clickItem()">X</button>
+</section>

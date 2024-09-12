@@ -1,6 +1,6 @@
 import { TestBed, discardPeriodicTasks, fakeAsync, tick } from '@angular/core/testing';
 
-import { TimeService } from './time.service';
+import { TimeService } from './map.service';
 
 describe('TimeService', () => {
     let service: TimeService;
