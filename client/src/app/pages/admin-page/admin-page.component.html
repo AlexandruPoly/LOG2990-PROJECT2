@@ -1,0 +1,34 @@
+<div class="container justified">
+  <h1 class="header-item">Administration des Jeux</h1>
+
+  <div class="game-title">lolGame</div>
+
+  <section class="game-actions row">
+    <button class="button" (click)="createNewGame()">Créer un Nouveau Jeu</button>
+    <button class="button" (click)="importGames()">Importer des Jeux</button>
+    <button class="button" (click)="exportGames()">Exporter les Jeux</button>
+  </section>
+
+  <section class="game-list justified">
+    <div *ngFor="let game of games" 
+         class="game-item" 
+         [ngClass]="{'invisible': !game.isVisible}">
+      <div class="game-details">
+        <h2>Nom du jeu: {{ game.name }}</h2>
+        <p>Taille de la carte: {{ game.mapSize }}</p>
+        <p>Mode de jeu: {{ game.gameMode }}</p>
+        <p>Date de dernière modification: {{ game.lastModified }}</p>
+      </div>
+      <div class="game-image" matTooltip="{{game.description}}">
+        <img [src]="game.imageUrl" alt="Game Preview" class="game-preview" title="{{ game.description }}">
+      </div>
+      <div class="game-actions">
+        <button class="button" (click)="editGame(game)">Éditer</button>
+        <button class="button" (click)="deleteGame(game)">Supprimer</button>
+        <button class="button" (click)="toggleVisibility(game)">
+          {{ game.isVisible ? 'Rendre Invisible' : 'Rendre Visible' }}
+        </button>
+      </div>
+    </div>
+  </section>
+</div>

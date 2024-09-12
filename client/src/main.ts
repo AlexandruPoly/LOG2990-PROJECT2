@@ -7,6 +7,8 @@ import { AppComponent } from '@app/pages/app/app.component';
 import { GamePageComponent } from '@app/pages/game-page/game-page.component';
 import { InitialPageComponent } from '@app/pages/initial-page/initial-page.component';
 import { MaterialPageComponent } from '@app/pages/material-page/material-page.component';
+import { AdminPageComponent } from '@app/pages/admin-page/admin-page.component';
+import { EditGamePageComponent } from '@app/pages/edit-game-page/edit-game-page.component';
 import { environment } from './environments/environment';
 
 if (environment.production) {
@@ -18,7 +20,9 @@ const routes: Routes = [
     { path: 'home', component: InitialPageComponent },
     { path: 'game', component: GamePageComponent },
     { path: 'material', component: MaterialPageComponent },
-    { path: '**', redirectTo: '/home' },
+    { path: 'admin', component: AdminPageComponent },
+    { path: 'edit-game', component: EditGamePageComponent },
+    { path: '**', redirectTo: '/admin' },
 ];
 
 bootstrapApplication(AppComponent, {

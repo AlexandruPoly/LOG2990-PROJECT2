@@ -2,6 +2,7 @@ import { AppModule } from '@app/app.module';
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { json, urlencoded } from 'body-parser';
 
 const bootstrap = async () => {
     const app = await NestFactory.create(AppModule);
@@ -18,7 +19,12 @@ const bootstrap = async () => {
     SwaggerModule.setup('api/docs', app, document);
     SwaggerModule.setup('', app, document);
 
-    await app.listen(process.env.PORT);
+    app.use(json({ limit: '50mb' })); 
+    app.use(urlencoded({ extended: true, limit: '50mb' }));
+
+    const port = process.env.PORT || 3000;  // Default to 3000 if PORT is not set in the environment
+    await app.listen(port);
+    console.log(`Server is running on port ${port}`);
 };
 
 bootstrap();
