@@ -21,7 +21,7 @@ const routes: Routes = [
     { path: 'game', component: GamePageComponent },
     { path: 'creation', component: CreationPageComponent },
     { path: 'material', component: MaterialPageComponent },
-    { path: '**', redirectTo: '/home' },
+    { path: '**', redirectTo: '/creation' },
 ];
 
 bootstrapApplication(AppComponent, {

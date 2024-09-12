@@ -1,10 +1,21 @@
 <!--TODO : mettre le même style que le reste du jeu-->
+<div class="container justified">
 <h1 class="header-item" align="center">Création de jeu</h1>
-<ul>
-    <!--TODO : Charger les parties dynamiquement-->
-    <li>Partie 1</li>
-    <li>Partie 2</li>
-    <li>Partie 3</li>
-</ul>
+<!--TODO : Charger les parties dynamiquement-->
+<div class="map-list">
+    <ul>
+        <li>
+            <app-map></app-map>
+            <p>Taille de la carte : <!--{{}}--></p>
+            <p>Date de création : <!--{{}}--></p>
+        </li>        
+        <li>
+            <app-map ></app-map>
+            <p>Taille de la carte : <!--{{}}--></p>
+            <p>Date de création : <!--{{}}--></p>
+        </li>      
+    </ul>
+</div>
 <!--TODO : Changer de page après avoir appuyé sur le bouton-->
-<button>Créer un jeu</button>
+<button class="button" (click)="chooseCharacter()">Créer un jeu</button>
+</div>
