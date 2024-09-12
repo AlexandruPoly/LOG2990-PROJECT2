@@ -6,7 +6,11 @@
             <div class="justified">
                 <eight-bit-button [label]="'Rejoindre une partie'" [color]="'dark-blue'"></eight-bit-button>
                 <eight-bit-button [label]="'Créer une partie'" [color]="'purple'"></eight-bit-button>
-                <eight-bit-button [label]="'Administrer les jeux'" [color]="'light-blue'"></eight-bit-button>
+                <eight-bit-button
+                    [label]="'Administrer les jeux'"
+                    [color]="'light-blue'"
+                    (click)="navigateToAdminPage()"
+                ></eight-bit-button>
             </div>
         </section>
 
