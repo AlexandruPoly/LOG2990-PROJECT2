@@ -2,6 +2,10 @@ import { HttpClient } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+<<<<<<< HEAD
+=======
+import { FormsModule } from '@angular/forms';
+>>>>>>> 52d97d984d05ee32d923e27a47b600e861477fe0
 import { AppMaterialModule } from '@app/modules/material.module';
 
 @Component({
@@ -44,6 +48,7 @@ export class EditGamePageComponent implements OnInit {
         }
     }
 
+<<<<<<< HEAD
     onFileSelected(event: unknown): void {
         // //const file: File = event.target.files[0];
         // if (file) {
@@ -54,6 +59,18 @@ export class EditGamePageComponent implements OnInit {
         //     };
         //     reader.readAsDataURL(file);
         // }
+=======
+    onFileSelected(event: any): void {
+        const file: File = event.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = () => {
+                this.imagePreview = reader.result;
+                this.newGame.imageUrl = reader.result as string;
+            };
+            reader.readAsDataURL(file);
+        }
+>>>>>>> 52d97d984d05ee32d923e27a47b600e861477fe0
     }
 
     onDragOver(event: DragEvent): void {
@@ -80,6 +97,7 @@ export class EditGamePageComponent implements OnInit {
         this.newGame.lastModified = new Date().toISOString().split('T')[0];
 
         if (this.newGame._id) {
+<<<<<<< HEAD
             this.http.put(`http://localhost:3000/api/games/${this.newGame._id}`, this.newGame).subscribe(
                 (response) => {
                     console.log('Game updated successfully', response);
@@ -100,6 +118,16 @@ export class EditGamePageComponent implements OnInit {
                     console.error('Error adding game', error);
                 },
             );
+=======
+            this.http.put(`http://localhost:3000/api/games/${this.newGame._id}`, this.newGame).subscribe(() => {
+                this.router.navigate(['/admin']);
+            });
+        } else {
+            const { ...newGameWithoutId } = this.newGame; // Exclude _id from the object
+            this.http.post('http://localhost:3000/api/games', newGameWithoutId).subscribe(() => {
+                this.router.navigate(['/admin']);
+            });
+>>>>>>> 52d97d984d05ee32d923e27a47b600e861477fe0
         }
     }
 }

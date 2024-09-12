@@ -4,6 +4,10 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+<<<<<<< HEAD
+=======
+import { MatButtonModule } from '@angular/material/button';
+>>>>>>> 52d97d984d05ee32d923e27a47b600e861477fe0
 
 @Component({
     selector: 'app-game-dialog',

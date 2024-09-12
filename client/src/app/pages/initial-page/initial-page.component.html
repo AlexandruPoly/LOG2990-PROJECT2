@@ -4,9 +4,19 @@
         <img src="../../../assets/placeholder.png" class="logo" alt="Logo Projet" />
         <section id="button-group" class="justified">
             <div class="justified">
+<<<<<<< HEAD
                 <app-eight-bit-button [label]="'Rejoindre une partie'" [color]="'dark-blue'"></app-eight-bit-button>
                 <app-eight-bit-button [label]="'Créer une partie'" [color]="'purple'"></app-eight-bit-button>
                 <app-eight-bit-button [label]="'Administrer les jeux'" [color]="'light-blue'" routerLink="admin-page"></app-eight-bit-button>
+=======
+                <eight-bit-button [label]="'Rejoindre une partie'" [color]="'dark-blue'"></eight-bit-button>
+                <eight-bit-button [label]="'Créer une partie'" [color]="'purple'"></eight-bit-button>
+                <eight-bit-button
+                    [label]="'Administrer les jeux'"
+                    [color]="'light-blue'"
+                    (click)="navigateToAdminPage()"
+                ></eight-bit-button>
+>>>>>>> 52d97d984d05ee32d923e27a47b600e861477fe0
             </div>
         </section>
 
