@@ -3,9 +3,7 @@ import { Component } from '@angular/core';
 @Component({
     selector: 'app-map',
     standalone: true,
-    templateUrl: './map.component.html',
-    styleUrls: ['./map.component.scss'],
+    templateUrl: './character.component.html',
+    styleUrls: ['./character.component.scss'],
 })
-export class MapComponent {
-    numbers = [1, 2, 3, 4];
-}
+export class CharacterComponent {}

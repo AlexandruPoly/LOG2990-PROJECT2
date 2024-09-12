@@ -1,7 +1,7 @@
 import { Component, computed, inject, Signal } from '@angular/core';
+import { MapItemComponent } from '@app/components/map-item/map-item.component';
 import { Map } from '@app/interfaces/map';
 import { MapService } from '@app/services/map.service';
-import { MapItemComponent } from '../map-item/map-item.component';
 
 @Component({
     selector: 'app-map-list',
@@ -11,10 +11,16 @@ import { MapItemComponent } from '../map-item/map-item.component';
     imports: [MapItemComponent],
 })
 export class MapListComponent {
+    maps: Signal<Map[]>;
+
+    itemsCount: Signal<number>;
+
     private mapService = inject(MapService);
 
-    maps: Signal<Map[]> = this.mapService.maps;
-    itemsCount: Signal<number> = computed(() => {
-        return this.maps().length;
-    });
+    constructor() {
+        this.maps = this.mapService.maps;
+        this.itemsCount = computed(() => {
+            return this.maps().length;
+        });
+    }
 }
