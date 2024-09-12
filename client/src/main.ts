@@ -6,10 +6,8 @@ import { Routes, provideRouter } from '@angular/router';
 import { AppComponent } from '@app/pages/app/app.component';
 import { CreationPageComponent } from '@app/pages/creation-page/creation-page.component';
 import { GamePageComponent } from '@app/pages/game-page/game-page.component';
-import { InitialPageComponent } from '@app/pages/initial-page/initial-page.component';
+import { MainPageComponent } from '@app/pages/main-page/main-page.component';
 import { MaterialPageComponent } from '@app/pages/material-page/material-page.component';
-import { AdminPageComponent } from '@app/pages/admin-page/admin-page.component';
-import { EditGamePageComponent } from '@app/pages/edit-game-page/edit-game-page.component';
 import { environment } from './environments/environment';
 
 if (environment.production) {
@@ -18,13 +16,11 @@ if (environment.production) {
 
 const routes: Routes = [
     { path: '', redirectTo: '/home', pathMatch: 'full' },
-    { path: 'home', component: InitialPageComponent },
+    { path: 'home', component: MainPageComponent },
     { path: 'game', component: GamePageComponent },
     { path: 'creation', component: CreationPageComponent },
     { path: 'material', component: MaterialPageComponent },
-    { path: 'admin', component: AdminPageComponent },
-    { path: 'edit-game', component: EditGamePageComponent },
-    { path: '**', redirectTo: '/admin' },
+    { path: '**', redirectTo: '/creation' },
 ];
 
 bootstrapApplication(AppComponent, {
