@@ -1,21 +1,13 @@
-<section>
+<ul>
     @if(maps().length){
-    <p class="center-text">Il y a {{ toDoCount }} item(s) dans la liste</p>
-    <p class="center-text">Il y a {{ itemsCount() }} item(s) avec plus de 3 mots</p>
+    <p class="center-text">Il y a {{ itemsCount() }} item(s) dans la liste</p>
     } @else {
     <p class="center-text placeholder">Il n'y a pas de jeux dans la liste</p>
     }
     <p class="center-text">Jeux :</p>
     @for(map of maps(); track map.name; let idx = $index; let odd = $odd;){
-    <map-item
-        class="container"
-        [ngClass]="{ bold: odd, dashed: $even }"
-        [ngStyle]="{ backgroundColor: odd ? '#29cc29' : '#ffffff' }"
-        [mapItem]="map"
-        [index]="idx + 1"
-        (itemClicked)="deleteItem($event)"
-    ></map-item>
+    <app-map-item class="container" [mapItem]="map" [index]="idx + 1"></app-map-item>
     } @empty {
     <p class="center-text placeholder">Entrez un nouvel item pour créer la liste</p>
     }
-</section>
+</ul>

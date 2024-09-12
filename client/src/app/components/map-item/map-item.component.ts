@@ -3,9 +3,9 @@ import { RouterLink } from '@angular/router';
 import { Map } from '@app/interfaces/map';
 
 @Component({
-    selector: 'map-item',
+    selector: 'app-map-item',
     standalone: true,
-    templateUrl: './map-item.html',
+    templateUrl: './map-item.component.html',
     styleUrls: ['./map-item.component.scss'],
     imports: [RouterLink],
 })
