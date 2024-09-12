@@ -2,18 +2,18 @@ import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 
 @Component({
-    selector: 'eight-bit-button',
-    templateUrl: 'eight-bit-button.html',
-    styleUrls: ['eight-bit-button.scss'],
+    selector: 'app-eight-bit-button',
+    templateUrl: 'eight-bit-button.component.html',
+    styleUrls: ['eight-bit-button.component.scss'],
     standalone: true,
     imports: [CommonModule],
 })
-export class EightBitButton {
+export class EightBitButtonComponent {
     @Input() label: string = 'Button';
     @Input() color: string = 'Color';
-    @Output() onClick = new EventEmitter<Event>();
+    @Output() clickTheButton = new EventEmitter<Event>();
 
     handleClick(event: Event) {
-        this.onClick.emit(event);
+        this.clickTheButton.emit(event);
     }
 }

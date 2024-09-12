@@ -1,18 +1,18 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
 import { CommunicationService } from '@app/services/communication.service';
 import { Message } from '@common/message';
 import { BehaviorSubject } from 'rxjs';
 import { map } from 'rxjs/operators';
-import { EightBitButton } from '../../components/eight-bit-button/eight-bit-button';
 
 @Component({
     selector: 'app-main-page',
     standalone: true,
     templateUrl: './initial-page.component.html',
     styleUrls: ['./initial-page.component.scss'],
-    imports: [RouterLink, EightBitButton],
+    imports: [RouterLink, EightBitButtonComponent],
 })
 export class InitialPageComponent {
     readonly title: string = 'LOG2990';
