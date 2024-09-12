@@ -9,10 +9,15 @@
     <button class="button" (click)="exportGames()">Exporter les Jeux</button>
   </section>
 
-  <section class="game-list justified">
+  <section *ngIf="errorMessage" class="error-message">
+    <p>{{ errorMessage }}</p>
+  </section>
+
+  <!-- Game List Section -->
+  <section *ngIf="!errorMessage" class="game-list justified">
     <div *ngFor="let game of games" 
          class="game-item" 
-         [ngClass]="{'invisible': !game.isVisible}">
+         [ngClass]="{'invisible': !game.isVisible, 'greyed-out': !game.isVisible}">
       <div class="game-details">
         <h2>Nom du jeu: {{ game.name }}</h2>
         <p>Taille de la carte: {{ game.mapSize }}</p>
@@ -23,7 +28,7 @@
         <img [src]="game.imageUrl" alt="Game Preview" class="game-preview" title="{{ game.description }}">
       </div>
       <div class="game-actions">
-        <button class="button" (click)="editGame(game)">Éditer</button>
+        <button class="button" (click)="editGame(game)" [disabled]="!game.isVisible">Éditer</button>
         <button class="button" (click)="deleteGame(game)">Supprimer</button>
         <button class="button" (click)="toggleVisibility(game)">
           {{ game.isVisible ? 'Rendre Invisible' : 'Rendre Visible' }}
