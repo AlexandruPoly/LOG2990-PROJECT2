@@ -1,0 +1,57 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
+import { CommunicationService } from '@app/services/communication.service';
+import { Message } from '@common/message';
+import { BehaviorSubject } from 'rxjs';
+import { map } from 'rxjs/operators';
+import { EightBitButton } from '../../components/eight-bit-button/eight-bit-button';
+
+@Component({
+    selector: 'app-main-page',
+    standalone: true,
+    templateUrl: './initial-page.component.html',
+    styleUrls: ['./initial-page.component.scss'],
+    imports: [RouterLink, EightBitButton],
+})
+export class InitialPageComponent {
+    readonly title: string = 'LOG2990';
+    message: BehaviorSubject<string> = new BehaviorSubject<string>('');
+
+    constructor(
+        private readonly communicationService: CommunicationService,
+        private readonly router: Router
+    ) {}
+
+    sendTimeToServer(): void {
+        const newTimeMessage: Message = {
+            title: 'Hello from the client',
+            body: 'Time is : ' + new Date().toString(),
+        };
+        this.communicationService.basicPost(newTimeMessage).subscribe({
+            next: (response) => {
+                const responseString = `Le serveur a reçu la requête a retourné un code ${response.status} : ${response.statusText}`;
+                this.message.next(responseString);
+            },
+            error: (err: HttpErrorResponse) => {
+                const responseString = `Le serveur ne répond pas et a retourné : ${err.message}`;
+                this.message.next(responseString);
+            },
+        });
+    }
+
+    getMessagesFromServer(): void {
+        this.communicationService
+            .basicGet()
+            .pipe(
+                map((message: Message) => {
+                    return `${message.title} ${message.body}`;
+                }),
+            )
+            .subscribe(this.message);
+    }
+
+    navigateToAdminPage(): void {
+        this.router.navigate(['/admin-page']);
+    }
+}
