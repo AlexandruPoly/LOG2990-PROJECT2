@@ -1,0 +1,134 @@
+.container {
+    min-height: 100vh;
+    height: auto;
+}
+
+.justified {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.button {
+    margin-top: 10px;
+    text-align: center;
+}
+
+.team-name {
+    margin-top: 0.25em;
+    margin-bottom: 0.25em;
+    color: green;
+}
+
+.header-item {
+    justify-content: center;
+    text-align: center;
+}
+
+.footer-item {
+    text-align: center;
+}
+
+.footer-item p :nth-child(even) {
+    color: orange;
+}
+.footer-item p :nth-child(odd) {
+    color: blue;
+}
+
+.server-message {
+    justify-content: center;
+    width: 20%;
+    min-width: min-content;
+}
+
+body {
+    overflow: hidden;
+}
+
+
+button.tuile, button.objet {
+    width: 100%;
+    height: 50px;
+    margin: 5px 0;
+    background-size: cover;
+    border: none;
+    cursor: pointer;
+    transition: transform 0.3s ease;
+    border-radius: 5px;
+}
+
+button.tuile:hover, button.objet:hover {
+    transform: scale(1.05);
+}
+
+// /* Specific image buttons for tiles */
+// button#Eau {
+//     background-image: url('path_to_image/eau.png');
+// }
+
+// button#Glace {
+//     background-image: url('path_to_image/glace.png');
+// }
+
+// button#Porte {
+//     background-image: url('path_to_image/porte.png');
+// }
+
+// button#Mur {
+//     background-image: url('path_to_image/mur.png');
+// }
+
+// button#Supprimer {
+//     background-image: url('path_to_image/supprimer.png');
+// }
+
+// /* Specific image buttons for objects */
+// button#Cle {
+//     background-image: url('path_to_image/cle.png');
+// }
+
+// button#Coffre {
+//     background-image: url('path_to_image/coffre.png');
+// }
+
+// button#Monstre {
+//     background-image: url('path_to_image/monstre.png');
+// }
+
+// button#Joueur {
+//     background-image: url('path_to_image/joueur.png');
+// }
+
+// button#Sortie {
+//     background-image: url('path_to_image/sortie.png');
+// }
+
+// button#prout {
+//     background-image: url('path_to_image/prout.png');
+// }
+
+
+button#sauvegarder, button#reinitialiser {
+    width: 48%;
+    padding: 10px;
+    margin: 10px 1%;
+    background-color: #f0ad4e;
+    border: 2px solid #000;
+    border-radius: 0;
+    font-family: 'Press Start 2P', cursive;
+    color: white;
+    cursor: pointer;
+    transition: background-color 0.3s ease, transform 0.1s ease;
+    transform: scale(1);
+}
+
+/* Hover effect for pixel art buttons */
+button#sauvegarder:hover, button#reinitialiser:hover {
+    background-color: #d9534f;
+    transform: scale(1.1);
+}
+
+/* Include Google Fonts for pixel art style */
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
