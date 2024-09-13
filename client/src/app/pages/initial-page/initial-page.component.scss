@@ -1,0 +1,47 @@
+.container {
+    min-height: 100vh;
+    height: auto;
+}
+
+.backImg {
+    background-image: url('../../../assets/SPACESBAH.jpg');
+    height: 100dvh;
+    width: 100dvw;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
+    position: relative;
+}
+
+.logo {
+    display: block;
+    margin: 0 auto;
+}
+
+.justified {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.team-name {
+    margin-top: 75px;
+    margin-bottom: 0.25em;
+    color: black;
+}
+
+.header-item {
+    justify-content: center;
+    text-align: center;
+}
+
+.footer-item {
+    text-align: center;
+}
+
+.server-message {
+    justify-content: center;
+    width: 20%;
+    min-width: min-content;
+}

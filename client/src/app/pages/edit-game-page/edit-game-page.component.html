@@ -1,0 +1,22 @@
+<div class="container justified">
+    <h1 class="header-item">Vue d'édition</h1>
+  
+    <form (submit)="onSubmit()">
+      <label for="name">Nom du Jeu:</label>
+      <input type="text" id="name" [(ngModel)]="newGame.name" name="name" required>
+
+      <div class="drop-zone" 
+        (dragover)="onDragOver($event)" 
+        (drop)="onDrop($event)">
+        <p>Glisser et déposer une image ici ou cliquez pour télécharger</p>
+        <input type="file" (change)="onFileSelected($event)" #fileInput>
+        <img *ngIf="imagePreview" [src]="imagePreview" alt="Image Preview" class="preview-img">
+      </div>
+
+      <label for="description">Description:</label>
+      <textarea id="description" [(ngModel)]="newGame.description" name="description" required></textarea>  
+  
+      <button type="submit" class="button">Enregistrer le Nouveau Jeu</button>
+    </form>
+  </div>
+  
