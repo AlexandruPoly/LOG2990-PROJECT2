@@ -1,6 +1,6 @@
 {
     "root": false,
-    "extends": "../ts.config.json",
+    "extends": "eslint:recommended",
     "ignorePatterns": ["projects/**/*"],
     "plugins": ["prettier", "import", "eslint-plugin-jsdoc"],
     "overrides": [

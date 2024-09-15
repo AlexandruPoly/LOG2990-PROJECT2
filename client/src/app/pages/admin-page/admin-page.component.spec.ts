@@ -1,13 +1,12 @@
-import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { Router } from '@angular/router';
-import { RouterTestingModule } from '@angular/router/testing';
+import { Router, provideRouter } from '@angular/router';
+import { GameDialogComponent } from '@app/components/game-dialog/game-dialog.component';
 import { GameMap } from '@app/interfaces/game-map';
 import { of } from 'rxjs';
 import { AdminPageComponent } from './admin-page.component';
-import { GameDialogComponent } from './game-dialog.component';
 
 describe('AdminPageComponent', () => {
     let component: AdminPageComponent;
@@ -17,15 +16,16 @@ describe('AdminPageComponent', () => {
     let router: Router;
     let mockGame1: GameMap;
     let mockGame2: GameMap;
+
+    interface DialogResult {
+        mapSize: number;
+        gameMode: string;
+    }
+
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-            imports: [
-                HttpClientTestingModule,
-                RouterTestingModule,
-                MatDialogModule,
-                BrowserAnimationsModule, // Added to handle animations required by MatDialog and MatTooltip
-                AdminPageComponent,
-            ],
+            imports: [MatDialogModule, BrowserAnimationsModule, AdminPageComponent],
+            providers: [provideHttpClientTesting(), provideRouter([])],
         }).compileComponents();
     });
 
@@ -85,52 +85,41 @@ describe('AdminPageComponent', () => {
     });
 
     afterEach(() => {
-        // Verifies that there are no outstanding HTTP requests at the end of each test
         httpTestingController.verify();
     });
 
     it('should create the component', () => {
-        // Handle the GET request from ngOnInit
         const getReq = httpTestingController.expectOne('http://localhost:3000/api/games');
-        getReq.flush([]); // Return an empty list of games for this test
-
-        // Now we can assert that the component is created successfully
+        getReq.flush([]);
         expect(component).toBeTruthy();
     });
 
     it('should fetch games on initialization', () => {
         const mockGames = [mockGame1, mockGame2];
 
-        // Expect one GET request on component initialization
         const req = httpTestingController.expectOne('http://localhost:3000/api/games');
         expect(req.request.method).toEqual('GET');
-        req.flush(mockGames); // Simulate a successful response with mock data
+        req.flush(mockGames);
 
         expect(component.games.length).toBe(2);
         expect(component.games[0].mapName).toBe('Game 1');
     });
 
     it('should call createNewGame and open a dialog', () => {
-        // Mock the GET request triggered by ngOnInit to avoid unnecessary delays
         const getReq = httpTestingController.expectOne('http://localhost:3000/api/games');
-        getReq.flush([]); // Provide an empty response for this request
+        getReq.flush([]);
 
-        // Spy on the MatDialog.open method and return a mock object
         const dialogRefMock = {
-            afterClosed: () => of({ mapSize: 5, gameMode: 'single' }), // Mock the result of afterClosed
-        };
-        const dialogSpy = spyOn(dialog, 'open').and.returnValue(dialogRefMock as any);
+            afterClosed: () => of({ mapSize: 5, gameMode: 'single' } as DialogResult),
+        } as MatDialogRef<GameDialogComponent, DialogResult>;
 
-        // Spy on the router's navigate method
+        const dialogSpy = spyOn(dialog, 'open').and.returnValue(dialogRefMock);
+
         const routerSpy = spyOn(router, 'navigate');
 
-        // Call the createNewGame method in the component
         component.createNewGame();
 
-        // Ensure MatDialog.open was called with the correct component
         expect(dialogSpy).toHaveBeenCalledWith(GameDialogComponent);
-
-        // Ensure Router.navigate was called with the correct arguments
         expect(routerSpy).toHaveBeenCalledWith(['/edit-game'], {
             state: { mapSize: 5, gameMode: 'single' },
         });
@@ -139,49 +128,39 @@ describe('AdminPageComponent', () => {
     it('should delete a game', () => {
         const mockGames = [{ _id: '1', name: 'Game 1' }];
 
-        // Expect the GET request made in ngOnInit and handle it
         const getReq = httpTestingController.expectOne('http://localhost:3000/api/games');
         getReq.flush(mockGames);
 
-        component.games = [mockGame1]; // Add the game to the component's list
+        component.games = [mockGame1];
 
-        // Call the deleteGame method
         component.deleteGame(mockGame1);
 
-        // Expect the DELETE request to be sent to the server
         const deleteReq = httpTestingController.expectOne('http://localhost:3000/api/games/1');
         expect(deleteReq.request.method).toEqual('DELETE');
-        deleteReq.flush({}); // Simulate a successful delete response
+        deleteReq.flush({});
 
-        // Ensure the game is removed from the list
         expect(component.games.length).toBe(0);
     });
 
     it('should toggle game visibility', () => {
-        // Handle the GET request made in ngOnInit
         const getReq = httpTestingController.expectOne('http://localhost:3000/api/games');
         getReq.flush([]);
 
-        // Call the toggleVisibility method
         component.toggleVisibility(mockGame1);
 
-        // Expect a PUT request to update the visibility status
         const req = httpTestingController.expectOne('http://localhost:3000/api/games/1');
         expect(req.request.method).toEqual('PUT');
-        expect(mockGame1.isVisible).toBe(false); // Visibility should toggle to false
+        expect(mockGame1.isVisible).toBe(false);
 
-        req.flush({}); // Simulate a successful update response
+        req.flush({});
     });
 
     it('should clear errorMessage when games are fetched successfully', () => {
-        // First, simulate an existing error message
         component.errorMessage = 'Previous error';
 
-        // Handle GET request made in ngOnInit
         const getReq = httpTestingController.expectOne('http://localhost:3000/api/games');
-        getReq.flush([{ _id: '1', name: 'Game 1' }]); // Simulate success response with mock data
+        getReq.flush([{ _id: '1', name: 'Game 1' }]);
 
-        // Verify that the games are fetched successfully and errorMessage is cleared
         expect(component.games.length).toBe(1);
         expect(component.errorMessage).toBeNull();
     });

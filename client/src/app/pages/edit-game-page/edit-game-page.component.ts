@@ -37,8 +37,10 @@ export class EditGamePageComponent implements OnInit {
         }
     }
 
-    onFileSelected(event: any): void {
-        const file: File = event.target.files[0];
+    onFileSelected(event: Event): void {
+        const target = event.target as HTMLInputElement;
+        const file: File | null = target.files ? target.files[0] : null;
+
         if (file) {
             const reader = new FileReader();
             reader.onload = () => {

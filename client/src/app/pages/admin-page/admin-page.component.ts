@@ -4,16 +4,16 @@ import { Component, OnInit } from '@angular/core';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatTooltip } from '@angular/material/tooltip';
 import { Router } from '@angular/router';
+import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
+import { GameDialogComponent } from '@app/components/game-dialog/game-dialog.component';
+import { StarsBackgroundComponent } from '@app/components/stars-background/stars-background.component';
 import { GameMap } from '@app/interfaces/game-map';
-import { EightBitButtonComponent } from '../../components/eight-bit-button/eight-bit-button.component';
-import { GameDialogComponent } from '../../components/game-dialog/game-dialog.component';
-import { StarsBackground } from '../../components/stars-background/stars-background.component';
 @Component({
     selector: 'app-admin-page',
     templateUrl: './admin-page.component.html',
     styleUrls: ['./admin-page.component.scss'],
     standalone: true,
-    imports: [CommonModule, MatTooltip, MatDialogModule, StarsBackground, EightBitButtonComponent],
+    imports: [CommonModule, MatTooltip, MatDialogModule, EightBitButtonComponent, StarsBackgroundComponent],
 })
 export class AdminPageComponent implements OnInit {
     games: GameMap[] = [];

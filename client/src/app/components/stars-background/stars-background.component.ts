@@ -12,4 +12,4 @@ import { Component } from '@angular/core';
     standalone: true,
     imports: [CommonModule],
 })
-export class StarsBackground {}
+export class StarsBackgroundComponent {}
