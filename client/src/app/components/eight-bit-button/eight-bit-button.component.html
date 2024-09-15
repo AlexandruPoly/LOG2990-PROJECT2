@@ -4,16 +4,17 @@
         [ngClass]="{
             'dark-blue': color === 'dark-blue',
             'light-blue': color === 'light-blue',
-            'purple': color === 'purple',
-            'small': size === 'small',
-            'medium': size === 'medium',
-            'large': size === 'large'
+            purple: color === 'purple',
+            white: color === 'white',
+            small: size === 'small',
+            medium: size === 'medium',
+            large: size === 'large'
         }"
         [ngStyle]="{
-            'width': width
-       }"
+            width: width
+        }"
         class="eightbit-btn"
     >
-        {{label}}
+        {{ label }}
     </button>
 </div>

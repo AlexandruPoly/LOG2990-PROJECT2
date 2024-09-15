@@ -1,3 +1,21 @@
+.eightbit-btn {
+    display: inline-block;
+    position: relative;
+    text-align: center;
+    padding: 10px;
+    font-family: 'Press Start 2P';
+    text-decoration: none;
+    color: white;
+
+    &:before,
+    &:after {
+        content: '';
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        box-sizing: content-box;
+    }
+}
 .small {
     font-size: 8px;
     &:before {
@@ -91,21 +109,17 @@
     }
 }
 
-.eightbit-btn {
-    display: inline-block;
-    position: relative;
-    text-align: center;
-    padding: 10px;
-    font-family: 'Press Start 2P';
-    text-decoration: none;
-    color: white;
+.white {
+    color: black;
+    background-color: #ffffff;
+    box-shadow: inset (-4px) (-4px) 0px 0px #ababab;
 
-    &:before,
-    &:after {
-        content: '';
-        position: absolute;
-        width: 100%;
-        height: 100%;
-        box-sizing: content-box;
+    &:hover,
+    &:focus {
+        background-color: #ffffff;
+    }
+
+    &:active {
+        box-shadow: inset 4px 4px 0px 0px #ababab;
     }
 }
