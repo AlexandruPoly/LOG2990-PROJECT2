@@ -9,6 +9,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
     imports: [CommonModule],
 })
 export class EightBitButtonComponent {
+export class EightBitButtonComponent {
     @Input() label: string = 'Button';
     @Input() color: string = 'Color';
     @Output() clickTheButton = new EventEmitter<Event>();

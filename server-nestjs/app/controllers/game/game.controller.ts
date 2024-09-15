@@ -1,33 +1,30 @@
-import { Controller, Get, Post, Body, Param, Delete, Put } from '@nestjs/common';
-import { GameService } from '../../services/game.service';
-import { Game } from '../../model/schema/game.schema';
+import { Body, Controller, Delete, Get, Param, Post, Put } from '@nestjs/common';
+
+import { GameMapModel } from '@app/model/schema/game-map.schema';
+import { GameService } from '@app/services/game.service';
 import { CreateGameDto } from './dto/create-game.dto';
 
 @Controller('games')
 export class GameController {
-  constructor(private readonly gameService: GameService) {}
+    constructor(private readonly gameService: GameService) {}
 
-  // Get all games
-  @Get()
-  async getAllGames(): Promise<Game[]> {
-    return this.gameService.findAll();
-  }
+    @Get()
+    async getAllGames(): Promise<GameMapModel[]> {
+        return this.gameService.findAll();
+    }
 
-  // Create a new game
-  @Post()
-  async createGame(@Body() createGameDto: CreateGameDto): Promise<Game> {
-    return this.gameService.create(createGameDto);  
-  }
+    @Post()
+    async createGame(@Body() createGameDto: CreateGameDto): Promise<GameMapModel> {
+        return this.gameService.create(createGameDto);
+    }
 
-  // Update a game by ID
-  @Put(':id')
-  async updateGame(@Param('id') id: string, @Body() updateGameDto: CreateGameDto): Promise<Game> {
-    return this.gameService.update(id, updateGameDto);
-  }
+    @Put(':id')
+    async updateGame(@Param('id') id: string, @Body() updateGameDto: CreateGameDto): Promise<GameMapModel> {
+        return this.gameService.update(id, updateGameDto);
+    }
 
-  // Delete a game by ID
-  @Delete(':id')
-  async deleteGame(@Param('id') id: string): Promise<void> {
-    return this.gameService.delete(id);
-  }
+    @Delete(':id')
+    async deleteGame(@Param('id') id: string): Promise<void> {
+        return this.gameService.delete(id);
+    }
 }

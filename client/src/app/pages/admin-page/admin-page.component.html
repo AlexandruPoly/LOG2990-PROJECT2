@@ -17,13 +17,34 @@
     <section *ngIf="!errorMessage" class="game-list justified">
         <div *ngFor="let game of games" class="game-item" [ngClass]="{ invisible: !game.isVisible, 'greyed-out': !game.isVisible }">
             <div class="game-details">
-                <h2>Nom du jeu: {{ game.name }}</h2>
+                <h2>Nom du jeu: {{ game.mapName }}</h2>
                 <p>Taille de la carte: {{ game.mapSize }}</p>
                 <p>Mode de jeu: {{ game.gameMode }}</p>
                 <p>Date de dernière modification: {{ game.lastModified }}</p>
             </div>
-            <div class="game-image" matTooltip="{{ game.description }}">
-                <img [src]="game.imageUrl" alt="Game Preview" class="game-preview" title="{{ game.description }}" />
+            <div class="game-image" matTooltip="{{ game.mapComment }}">
+                <img [src]="game.mapImage" alt="Game Preview" class="game-preview" title="{{ game.mapComment }}" />
+            </div>
+            <div class="game-actions">
+                <button class="button" (click)="editGame(game)" [disabled]="!game.isVisible">Éditer</button>
+                <button class="button" (click)="deleteGame(game)">Supprimer</button>
+                <button class="button" (click)="toggleVisibility(game)">
+                    {{ game.isVisible ? 'Rendre Invisible' : 'Rendre Visible' }}
+                </button>
+            </div>
+        </div>
+    </section>
+    <!-- Game List Section -->
+    <section *ngIf="!errorMessage" class="game-list justified">
+        <div *ngFor="let game of games" class="game-item" [ngClass]="{ invisible: !game.isVisible, 'greyed-out': !game.isVisible }">
+            <div class="game-details">
+                <h2>Nom du jeu: {{ game.mapName }}</h2>
+                <p>Taille de la carte: {{ game.mapSize }}</p>
+                <p>Mode de jeu: {{ game.gameMode }}</p>
+                <p>Date de dernière modification: {{ game.lastModified }}</p>
+            </div>
+            <div class="game-image" matTooltip="{{ game.mapComment }}">
+                <img [src]="game.mapImage" alt="Game Preview" class="game-preview" title="{{ game.mapComment }}" />
             </div>
             <div class="game-actions">
                 <button class="button" (click)="editGame(game)" [disabled]="!game.isVisible">Éditer</button>
