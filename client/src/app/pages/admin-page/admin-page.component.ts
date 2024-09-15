@@ -4,10 +4,10 @@ import { Component, OnInit } from '@angular/core';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatTooltip } from '@angular/material/tooltip';
 import { Router } from '@angular/router';
+import { GameMap } from '@app/interfaces/game-map';
 import { EightBitButton } from '../../components/eight-bit-button/eight-bit-button.component';
 import { GameDialogComponent } from '../../components/game-dialog/game-dialog.component';
 import { StarsBackground } from '../../components/stars-background/stars-background.component';
-
 @Component({
     selector: 'app-admin-page',
     templateUrl: './admin-page.component.html',
@@ -16,7 +16,7 @@ import { StarsBackground } from '../../components/stars-background/stars-backgro
     imports: [CommonModule, MatTooltip, MatDialogModule, StarsBackground, EightBitButton],
 })
 export class AdminPageComponent implements OnInit {
-    games: any[] = [];
+    games: GameMap[] = [];
     errorMessage: string | null = null;
 
     constructor(
@@ -30,7 +30,7 @@ export class AdminPageComponent implements OnInit {
     }
 
     fetchGames(): void {
-        this.http.get<unknown[]>('http://localhost:3000/api/games').subscribe(
+        this.http.get<GameMap[]>('http://localhost:3000/api/games').subscribe(
             (data) => {
                 this.games = data;
                 this.errorMessage = null;
@@ -43,7 +43,6 @@ export class AdminPageComponent implements OnInit {
 
     createNewGame(): void {
         const dialogRef = this.dialog.open(GameDialogComponent);
-
         dialogRef.afterClosed().subscribe((result) => {
             if (result) {
                 this.router.navigate(['/edit-game'], { state: { mapSize: result.mapSize, gameMode: result.gameMode } });
@@ -52,27 +51,25 @@ export class AdminPageComponent implements OnInit {
     }
 
     importGames(): void {
-        //TODO
+        // TODO
     }
 
     exportGames(): void {
-        //TODO
+        // TODO
     }
 
-    editGame(game: any): void {
-        this.router.navigate(['/edit-game'], { state: { game } });
+    editGame(gameMap: GameMap): void {
+        this.router.navigate(['/edit-game'], { state: { gameMap } });
     }
 
-    deleteGame(game: any): void {
-        this.http.delete(`http://localhost:3000/api/games/${game._id}`).subscribe(() => {
-            this.games = this.games.filter((g) => g._id !== game._id); // Remove from the list
+    deleteGame(gameMap: GameMap): void {
+        this.http.delete(`http://localhost:3000/api/games/${gameMap._id}`).subscribe(() => {
+            this.games = this.games.filter((g) => g._id !== gameMap._id);
         });
     }
 
-    toggleVisibility(game: any): void {
-        game.isVisible = !game.isVisible;
-
-        // Update the game visibility in the backend
-        this.http.put(`http://localhost:3000/api/games/${game._id}`, game).subscribe();
+    toggleVisibility(gameMap: GameMap): void {
+        gameMap.isVisible = !gameMap.isVisible;
+        this.http.put(`http://localhost:3000/api/games/${gameMap._id}`, gameMap).subscribe();
     }
 }

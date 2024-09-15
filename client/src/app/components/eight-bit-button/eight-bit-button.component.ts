@@ -8,7 +8,7 @@ import { Component, Input } from '@angular/core';
     standalone: true,
     imports: [CommonModule],
 })
-export class EightBitButton {
+export class EightBitButtonComponent {
     @Input() label: string = 'Button';
     @Input() color: string = 'Color';
     @Input() size: string = 'Size';

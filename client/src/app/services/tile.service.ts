@@ -1,0 +1,46 @@
+import { Injectable } from '@angular/core';
+import { Tile } from '@app/interfaces/tile';
+import { CLOSED_DOOR_URL, GROUND_URL, ICE_URL, OPENED_DOOR_URL, TileType, WALL_URL, WATER_URL } from 'src/const/const-tile';
+@Injectable({
+    providedIn: 'root',
+})
+export class TileService {
+    createTile(tileType: TileType): Tile {
+        const tile: Tile = {
+            tileType,
+            tileUrl: this.getTileUrl(tileType),
+        };
+        return tile;
+    }
+    getTileUrl(tileType: TileType): string {
+        switch (tileType) {
+            case TileType.Ice:
+                return ICE_URL;
+
+            case TileType.Ground:
+                return GROUND_URL;
+
+            case TileType.Wall:
+                return WALL_URL;
+
+            case TileType.ClosedDoor:
+                return CLOSED_DOOR_URL;
+
+            case TileType.OpenedDoor:
+                return OPENED_DOOR_URL;
+
+            case TileType.Water:
+                return WATER_URL;
+        }
+    }
+    changeTileType(tile: Tile, tileType: TileType) {
+        if (tile.tileType === TileType.ClosedDoor && tileType === TileType.ClosedDoor) {
+            tile.tileType = TileType.OpenedDoor;
+            tile.tileUrl = this.getTileUrl(TileType.OpenedDoor);
+        } else {
+            tile.tileUrl = this.getTileUrl(tileType);
+            tile.tileType = tileType;
+        }
+        return tile;
+    }
+}

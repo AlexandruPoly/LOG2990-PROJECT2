@@ -5,14 +5,14 @@ import { MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
-import { EightBitButton } from '../eight-bit-button/eight-bit-button.component';
+import { EightBitButtonComponent } from '../eight-bit-button/eight-bit-button.component';
 
 @Component({
     selector: 'app-game-dialog',
     templateUrl: 'game-dialog.component.html',
     styleUrls: ['game-dialog.component.scss'],
     standalone: true,
-    imports: [FormsModule, MatFormFieldModule, MatInputModule, MatButtonModule, EightBitButton, MatSelectModule],
+    imports: [FormsModule, MatFormFieldModule, MatInputModule, MatButtonModule, MatSelectModule, EightBitButtonComponent],
 })
 export class GameDialogComponent {
     options = [
