@@ -20,7 +20,7 @@ export class CreateGameDto {
     @IsString()
     @IsNotEmpty()
     gameMode: string;
-    
+
     mapImage: Buffer;
 
     @IsBoolean()
