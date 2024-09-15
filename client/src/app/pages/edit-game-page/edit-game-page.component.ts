@@ -3,6 +3,8 @@ import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { AppMaterialModule } from '@app/modules/material.module';
+import { GameMap } from '@app/interfaces/game-map';
+import { GameMapService } from '@app/services/game-map.service';
 
 @Component({
     selector: 'app-edit-game-page',
@@ -12,35 +14,26 @@ import { AppMaterialModule } from '@app/modules/material.module';
     imports: [FormsModule, AppMaterialModule],
 })
 export class EditGamePageComponent implements OnInit {
-    newGame = {
-        _id: '',
-        name: '',
-        mapSize: '',
-        gameMode: '',
-        lastModified: '',
-        isVisible: true,
-        imageUrl: '',
-        description: '',
-    };
+    gameMap: GameMap;
 
     imagePreview: string | ArrayBuffer | null = null;
 
     constructor(
         private http: HttpClient,
         private router: Router,
+        private mapService: GameMapService,
     ) {}
 
     ngOnInit(): void {
         const gameToEdit = history.state.game;
-        const mapSize = history.state.mapSize;
+        const mapSize = Number(history.state.mapSize);
         const gameMode = history.state.gameMode;
 
         if (gameToEdit) {
-            this.newGame = { ...gameToEdit };
+            this.gameMap = { ...gameToEdit };
             this.imagePreview = gameToEdit.imageUrl;
         } else {
-            this.newGame.mapSize = mapSize || '';
-            this.newGame.gameMode = gameMode || '';
+            this.gameMap = this.mapService.createGameMap(mapSize, gameMode);
         }
     }
 
@@ -49,8 +42,7 @@ export class EditGamePageComponent implements OnInit {
         if (file) {
             const reader = new FileReader();
             reader.onload = () => {
-                this.imagePreview = reader.result;
-                this.newGame.imageUrl = reader.result as string;
+                this.gameMap.mapName = reader.result as string;
             };
             reader.readAsDataURL(file);
         }
@@ -70,22 +62,21 @@ export class EditGamePageComponent implements OnInit {
             const reader = new FileReader();
             reader.onload = () => {
                 this.imagePreview = reader.result;
-                this.newGame.imageUrl = reader.result as string;
+                this.gameMap.mapName = reader.result as string;
             };
-            reader.readAsDataURL(file); // Convert image to base64 string
+            reader.readAsDataURL(file);
         }
     }
 
     onSubmit(): void {
-        this.newGame.lastModified = new Date().toISOString().split('T')[0];
+        this.gameMap.lastModified = new Date().toISOString().split('T')[0];
 
-        if (this.newGame._id) {
-            this.http.put(`http://localhost:3000/api/games/${this.newGame._id}`, this.newGame).subscribe(() => {
+        if (this.gameMap._id) {
+            this.http.put(`http://localhost:3000/api/games/${this.gameMap._id}`, this.gameMap).subscribe(() => {
                 this.router.navigate(['/admin']);
             });
         } else {
-            const { ...newGameWithoutId } = this.newGame; // Exclude _id from the object
-            this.http.post('http://localhost:3000/api/games', newGameWithoutId).subscribe(() => {
+            this.http.post('http://localhost:3000/api/games', this.gameMap).subscribe(() => {
                 this.router.navigate(['/admin']);
             });
         }

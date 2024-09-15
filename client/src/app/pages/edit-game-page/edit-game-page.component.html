@@ -3,7 +3,7 @@
   
     <form (submit)="onSubmit()">
       <label for="name">Nom du Jeu:</label>
-      <input type="text" id="name" [(ngModel)]="newGame.name" name="name" required>
+      <input type="text" id="name" [(ngModel)]="gameMap.mapName" name="name" required>
 
       <div class="drop-zone" 
         (dragover)="onDragOver($event)" 
@@ -14,7 +14,7 @@
       </div>
 
       <label for="description">Description:</label>
-      <textarea id="description" [(ngModel)]="newGame.description" name="description" required></textarea>  
+      <textarea id="description" [(ngModel)]="gameMap.mapComment" name="description" required></textarea>  
   
       <button type="submit" class="button">Enregistrer le Nouveau Jeu</button>
     </form>
