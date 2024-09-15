@@ -1,6 +1,6 @@
 <div class="container" [class.blur-background]="showConfirmBox">
     <app-sidebar id="sidebar-edition">
-        <p>Barre à Outil</p>
+        <h1>Barre à Outil</h1>
         <div>
             <P>Nom du niveau : </P>
             <input type="text" id="nomNiveau" name="nomNiveau" value="Niveau1" />
@@ -13,19 +13,10 @@
                 <button (click)="toolsChanged(Tools.Porte)" class="tuile" id="Porte">Porte</button>
                 <button (click)="toolsChanged(Tools.Mur)" class="tuile" id="Mur">Mur</button>
                 <button (click)="toolsChanged(Tools.Supprimer)" class="tuile" id="Supprimer">Supprimer</button>
-                <button (click)="toolsChanged(Tools.Objet1)" class="objet" id="Objet1">Clé</button>
-        
+                <button (click)="toolsChanged(Tools.Objet)" class="objet" id="Objet">Object</button>
+                <button (click)="toolsChanged(Tools.Joueur)" class="objet" id="Joueur">Joueur</button>
             </div>
 
-            <p>Placement d'objet</p>
-            <div>
-                <button (click)="toolsChanged(Tools.Objet1)" class="objet" id="Objet1">Clé</button>
-                <button (click)="toolsChanged(Tools.Objet2)" class="objet" id="Objet2">Coffre</button>
-                <button (click)="toolsChanged(Tools.Objet3)" class="objet" id="Objet3">Monstre</button>
-                <button (click)="toolsChanged(Tools.Objet4)" class="objet" id="Objet4">Joueur</button>
-                <button (click)="toolsChanged(Tools.Objet5)" class="objet" id="Objet5">Sortie</button>
-                <button (click)="toolsChanged(Tools.Objet6)" class="objet" id="Objet6">prout</button>
-            </div>
             <button id="sauvegarder" (click)="onClickSave()">Sauvegarder</button>
             <button id="reinitialiser" (click)="onClickRestart()">Réinitialiser</button>
         </div>
