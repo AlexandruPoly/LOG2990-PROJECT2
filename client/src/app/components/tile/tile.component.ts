@@ -1,5 +1,5 @@
 import { Component, Input } from '@angular/core';
-import { Tile } from '@app/classes/tile';
+import { Tile } from '@app/interfaces/tile';
 
 @Component({
     selector: 'app-tile',
