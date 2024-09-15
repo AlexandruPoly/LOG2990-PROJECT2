@@ -5,8 +5,8 @@ import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatTooltip } from '@angular/material/tooltip';
 import { Router } from '@angular/router';
 import { EightBitButton } from '../../components/eight-bit-button/eight-bit-button.component';
+import { GameDialogComponent } from '../../components/game-dialog/game-dialog.component';
 import { StarsBackground } from '../../components/stars-background/stars-background.component';
-import { GameDialogComponent } from './game-dialog.component';
 
 @Component({
     selector: 'app-admin-page',
