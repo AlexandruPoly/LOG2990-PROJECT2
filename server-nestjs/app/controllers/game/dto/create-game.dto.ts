@@ -1,29 +1,54 @@
-import { IsBoolean, IsNotEmpty, IsString } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsArray, IsBoolean, IsNotEmpty, IsNumber, IsString, ValidateNested } from 'class-validator';
+import { CoordinateDto } from './coordinate.dto';
+import { TileDto } from './tile.dto';
 
 export class CreateGameDto {
-  @IsString()
-  @IsNotEmpty()
-  name: string;
+    @IsString()
+    @IsNotEmpty()
+    mapName: string;
 
-  @IsString()
-  @IsNotEmpty()
-  mapSize: string;
+    @IsArray()
+    @ValidateNested({ each: true })
+    @Type(() => TileDto)
+    mapGrid: TileDto[][];
 
-  @IsString()
-  @IsNotEmpty()
-  gameMode: string;
+    @IsNumber()
+    @IsNotEmpty()
+    mapSize: number;
 
-  @IsString()
-  @IsNotEmpty()
-  lastModified: string;
+    @IsString()
+    @IsNotEmpty()
+    gameMode: string;
+    
+    mapImage: Buffer;
 
-  @IsBoolean()
-  isVisible: boolean;
+    @IsBoolean()
+    isVisible: boolean;
 
-  @IsString()
-  imageUrl: string;
+    @IsString()
+    @IsNotEmpty()
+    mapComment: string;
 
-  @IsString()
-  @IsNotEmpty()
-  description: string;
+    @IsNumber()
+    @IsNotEmpty()
+    spawnPointNumber: number;
+
+    @IsNumber()
+    @IsNotEmpty()
+    objectNumber: number;
+
+    @IsArray()
+    @ValidateNested({ each: true })
+    @Type(() => CoordinateDto)
+    spawnPointCoord: CoordinateDto[];
+
+    @IsArray()
+    @ValidateNested({ each: true })
+    @Type(() => CoordinateDto)
+    objectCoord: CoordinateDto[];
+
+    @IsString()
+    @IsNotEmpty()
+    lastModified: string;
 }
