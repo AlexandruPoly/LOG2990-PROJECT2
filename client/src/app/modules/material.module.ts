@@ -65,7 +65,7 @@ const modules = [
     // MatTabsModule,
     MatToolbarModule,
     MatTooltipModule,
-    CommonModule
+    CommonModule,
 ];
 
 /**

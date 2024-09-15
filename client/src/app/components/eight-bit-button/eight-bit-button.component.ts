@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, Input } from '@angular/core';
 
 @Component({
-    selector: 'eight-bit-button',
+    selector: 'app-eight-bit-button',
     templateUrl: 'eight-bit-button.component.html',
     styleUrls: ['eight-bit-button.component.scss'],
     standalone: true,

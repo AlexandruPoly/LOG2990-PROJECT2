@@ -1,11 +1,10 @@
 <div class="container justified">
     <h1 class="header-item">Administration des Jeux</h1>
     <app-stars-background></app-stars-background>
-
     <section class="game-actions row">
-        <eight-bit-button (click)="createNewGame()" label="Créer un Nouveau Jeu" color="dark-blue" size="medium"></eight-bit-button>
-        <eight-bit-button (click)="importGames()" label="Importer des Jeux" color="purple" size="medium"></eight-bit-button>
-        <eight-bit-button (click)="exportGames()" label="Exporter les Jeux" color="light-blue" size="medium"></eight-bit-button>
+        <app-eight-bit-button (click)="createNewGame()" label="Créer un Nouveau Jeu" color="dark-blue" size="medium"></app-eight-bit-button>
+        <app-eight-bit-button (click)="importGames()" label="Importer des Jeux" color="purple" size="medium"></app-eight-bit-button>
+        <app-eight-bit-button (click)="exportGames()" label="Exporter les Jeux" color="light-blue" size="medium"></app-eight-bit-button>
     </section>
 
     <section class="game-list justified">
@@ -20,15 +19,15 @@
                 <img [src]="game.imageUrl" alt="Game Preview" class="game-preview" title="{{ game.description }}" />
             </div>
             <div class="game-actions">
-                <eight-bit-button (click)="editGame(game)" label="Editer" color="dark-blue" size="small" width="160px"></eight-bit-button>
-                <eight-bit-button (click)="deleteGame(game)" label="Supprimer" color="purple" size="small" width="160px"></eight-bit-button>
-                <eight-bit-button
+                <app-eight-bit-button (click)="editGame(game)" label="Editer" color="dark-blue" size="small" width="160px"></app-eight-bit-button>
+                <app-eight-bit-button (click)="deleteGame(game)" label="Supprimer" color="purple" size="small" width="160px"></app-eight-bit-button>
+                <app-eight-bit-button
                     (click)="toggleVisibility(game)"
                     label="{{ game.isVisible ? 'Rendre Invisible' : 'Rendre Visible' }}"
                     color="light-blue"
                     size="small"
                     width="160px"
-                ></eight-bit-button>
+                ></app-eight-bit-button>
             </div>
         </div>
     </section>

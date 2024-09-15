@@ -5,18 +5,20 @@ import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatTooltip } from '@angular/material/tooltip';
 import { Router } from '@angular/router';
 import { EightBitButton } from '../../components/eight-bit-button/eight-bit-button.component';
-import { GameDialogComponent } from '../../components/game-dialog/game-dialog.component';
 import { StarsBackground } from '../../components/stars-background/stars-background.component';
+import { GameDialogComponent } from './game-dialog.component';
 
 @Component({
     selector: 'app-admin-page',
     templateUrl: './admin-page.component.html',
     styleUrls: ['./admin-page.component.scss'],
     standalone: true,
-    imports: [CommonModule, MatTooltip, MatDialogModule, EightBitButton, StarsBackground],
+    imports: [CommonModule, MatTooltip, MatDialogModule, StarsBackground, EightBitButton],
 })
 export class AdminPageComponent implements OnInit {
     games: any[] = [];
+    errorMessage: string | null = null;
+
     constructor(
         private http: HttpClient,
         private router: Router,
@@ -24,17 +26,17 @@ export class AdminPageComponent implements OnInit {
     ) {}
 
     ngOnInit(): void {
-        console.log('AdminPageComponent initialized');
         this.fetchGames();
     }
 
     fetchGames(): void {
-        this.http.get<any[]>('http://localhost:3000/api/games').subscribe(
+        this.http.get<unknown[]>('http://localhost:3000/api/games').subscribe(
             (data) => {
                 this.games = data;
+                this.errorMessage = null;
             },
-            (error) => {
-                console.error('Error fetching games:', error);
+            () => {
+                this.errorMessage = 'Failed to load games. Please try again later.';
             },
         );
     }
@@ -50,41 +52,27 @@ export class AdminPageComponent implements OnInit {
     }
 
     importGames(): void {
-        console.log('Importing games...');
+        //TODO
     }
 
     exportGames(): void {
-        console.log('Exporting games...');
+        //TODO
     }
 
     editGame(game: any): void {
-        console.log('Editing game:', game);
         this.router.navigate(['/edit-game'], { state: { game } });
     }
 
     deleteGame(game: any): void {
-        this.http.delete(`http://localhost:3000/api/games/${game._id}`).subscribe(
-            () => {
-                console.log('Game deleted successfully');
-                this.games = this.games.filter((g) => g._id !== game._id); // Remove from the list
-            },
-            (error) => {
-                console.error('Error deleting game:', error);
-            },
-        );
+        this.http.delete(`http://localhost:3000/api/games/${game._id}`).subscribe(() => {
+            this.games = this.games.filter((g) => g._id !== game._id); // Remove from the list
+        });
     }
 
     toggleVisibility(game: any): void {
         game.isVisible = !game.isVisible;
 
         // Update the game visibility in the backend
-        this.http.put(`http://localhost:3000/api/games/${game._id}`, game).subscribe(
-            (response) => {
-                console.log('Game visibility updated:', response);
-            },
-            (error) => {
-                console.error('Error updating game visibility:', error);
-            },
-        );
+        this.http.put(`http://localhost:3000/api/games/${game._id}`, game).subscribe();
     }
 }
