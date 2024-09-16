@@ -30,15 +30,10 @@ export class AdminPageComponent implements OnInit {
     }
 
     fetchGames(): void {
-        this.http.get<GameMap[]>('http://localhost:3000/api/games').subscribe(
-            (data) => {
-                this.games = data;
-                this.errorMessage = null;
-            },
-            () => {
-                this.errorMessage = 'Failed to load games. Please try again later.';
-            },
-        );
+        this.http.get<GameMap[]>('http://localhost:3000/api/games').subscribe((data) => {
+            this.games = data;
+            this.errorMessage = null;
+        });
     }
 
     createNewGame(): void {
