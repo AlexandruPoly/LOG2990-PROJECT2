@@ -7,8 +7,10 @@
         <app-eight-bit-button (click)="exportGames()" label="Exporter les Jeux" color="light-blue" size="medium"></app-eight-bit-button>
     </section>
 
-    <section *ngIf="!errorMessage" class="game-list justified">
-        <div *ngFor="let game of games" class="game-item" [ngClass]="{ invisible: !game.isVisible, 'greyed-out': !game.isVisible }">
+    <!-- //TODO remplacer par @if -->
+    <section *ngIf="!errorMessage" class="justified">
+        @for(game of games; track game){
+        <div class="game-item" [ngClass]="{ invisible: !game.isVisible, 'greyed-out': !game.isVisible }">
             <div class="game-details">
                 <h2>Nom du jeu: {{ game.mapName }}</h2>
                 <p>Taille de la carte: {{ game.mapSize }}</p>
@@ -30,5 +32,6 @@
                 ></app-eight-bit-button>
             </div>
         </div>
+        }
     </section>
 </div>

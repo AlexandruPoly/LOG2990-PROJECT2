@@ -5,7 +5,7 @@
         <div class="list-group">
             <mat-form-field class="list">
                 <mat-label>Taille de la carte</mat-label>
-                <select matNativeControl [(ngModel)]="mapSize">
+                <select matNativeControl [(ngModel)]="mapSize" (change)="onMapSizeChange()">
                     <option value="" disabled selected></option>
                     <option value="10">Petit 10x10</option>
                     <option value="15">Moyen 15x15</option>
@@ -21,6 +21,13 @@
                 </select>
             </mat-form-field>
         </div>
+
+        <div class="info-group">
+            <label class="info">Nombre de cases : {{ nbTile }}</label>
+            <label class="info">Nombre de joueurs : {{ nbPlayers }} </label>
+            <label class="info">Nombre d'objets : {{ nbPlayers }} </label>
+        </div>
+
         <div class="button-group">
             <app-eight-bit-button class="button" (click)="onCancel()" label="Annuler" size="small" color="white"></app-eight-bit-button>
             <app-eight-bit-button class="button" (click)="onConfirm()" label="Confirmer" size="small" color="white"></app-eight-bit-button>

@@ -47,14 +47,6 @@
     text-align: center;
 }
 
-.footer-item p :nth-child(even) {
-    color: orange;
-}
-
-.footer-item p :nth-child(odd) {
-    color: blue;
-}
-
 .game-list {
     font-family: 'Press Start 2P';
     font-size: 12px;
@@ -71,7 +63,7 @@
     padding: 20px;
     background-color: rgba(62, 62, 62, 0.297);
     border-radius: 10px;
-    width: 80%;
+    width: 120%;
 }
 
 .game-details {
