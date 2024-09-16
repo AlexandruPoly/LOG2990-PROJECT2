@@ -1,0 +1,20 @@
+<div id="button">
+    <button
+        type="button"
+        [ngClass]="{
+            'dark-blue': color === 'dark-blue',
+            'light-blue': color === 'light-blue',
+            purple: color === 'purple',
+            white: color === 'white',
+            small: size === 'small',
+            medium: size === 'medium',
+            large: size === 'large'
+        }"
+        [ngStyle]="{
+            width: width
+        }"
+        class="eightbit-btn"
+    >
+        {{ label }}
+    </button>
+</div>

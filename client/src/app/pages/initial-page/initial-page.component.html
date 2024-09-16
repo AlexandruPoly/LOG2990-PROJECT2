@@ -1,20 +1,19 @@
-<div class="container justified">
+<div class="container">
     <div class="backImg">
-        <h1 class="header-item">Projet 2</h1>
-        <img src="../../../assets/placeholder.png" class="logo" alt="Logo Projet" />
-        <section id="button-group" class="justified">
-            <div class="justified">
-                <app-eight-bit-button [label]="'Rejoindre une partie'" [color]="'dark-blue'"></app-eight-bit-button>
-                <app-eight-bit-button [label]="'Créer une partie'" [color]="'purple'"></app-eight-bit-button>
-                <app-eight-bit-button
-                    [label]="'Administrer les jeux'"
-                    [color]="'light-blue'"
-                    (click)="navigateToAdminPage()"
-                ></app-eight-bit-button>
-            </div>
+        <img src="../../../assets/Temporary_logo.jpeg" class="logo" alt="Logo Projet" />
+        <section class="button-group">
+            <app-eight-bit-button class="eight-bit-button" [label]="'Rejoindre une partie'" [color]="'dark-blue'" size="large"></app-eight-bit-button>
+            <app-eight-bit-button class="eight-bit-button" [label]="'Créer une partie'" [color]="'purple'" [size]="'large'"></app-eight-bit-button>
+            <app-eight-bit-button
+                class="eight-bit-button"
+                label="Administrer les jeux"
+                color="light-blue"
+                size="large"
+                routerLink="admin-page"
+            ></app-eight-bit-button>
         </section>
 
-        <footer class="footer-item">
+        <footer class="footer">
             <h4 class="team-name">Équipe 204</h4>
             <p>
                 <span>Fabio Laberge-Touat</span>, <span>Émile Lalande</span>, <span>Alexandre Levert</span>,
