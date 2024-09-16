@@ -1,37 +1,37 @@
-// import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 // import { ComponentFixture, TestBed } from '@angular/core/testing';
-// import { MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
-// import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-// import { Router, provideRouter } from '@angular/router';
-// import { GameDialogComponent } from '@app/components/game-dialog/game-dialog.component';
-// import { GameMap } from '@app/interfaces/game-map';
-// import { of } from 'rxjs';
+// import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+// import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 // import { AdminPageComponent } from './admin-page.component';
-
-// TODO A REFAIRE
+// // import { Router } from '@angular/router';
+// import { provideRouter } from '@angular/router';
+// import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+// // import { of } from 'rxjs';
+// import { GameMap } from '@app/interfaces/game-map';
 
 // describe('AdminPageComponent', () => {
 //     let component: AdminPageComponent;
 //     let fixture: ComponentFixture<AdminPageComponent>;
 //     let httpTestingController: HttpTestingController;
-//     let dialog: MatDialog;
-//     let router: Router;
+//     // let dialog: MatDialog;
+//     // let router: Router;
 //     let mockGame1: GameMap;
 //     let mockGame2: GameMap;
 
-//     interface DialogResult {
-//         mapSize: number;
-//         gameMode: string;
-//     }
-
 //     beforeEach(async () => {
 //         await TestBed.configureTestingModule({
-//             imports: [MatDialogModule, BrowserAnimationsModule, AdminPageComponent],
-//             providers: [provideHttpClientTesting(), provideRouter([])],
+//             imports: [HttpClientTestingModule, MatDialogModule, BrowserAnimationsModule],
+//             providers: [provideRouter([]), MatDialog],
 //         }).compileComponents();
 //     });
 
 //     beforeEach(() => {
+//         fixture = TestBed.createComponent(AdminPageComponent);
+//         component = fixture.componentInstance;
+//         httpTestingController = TestBed.inject(HttpTestingController);
+//         // dialog = TestBed.inject(MatDialog);
+//         // router = TestBed.inject(Router);
+//         fixture.detectChanges();
+
 //         mockGame1 = {
 //             _id: '1',
 //             mapSize: 2,
@@ -55,6 +55,7 @@
 //             ],
 //             lastModified: '',
 //         };
+
 //         mockGame2 = {
 //             _id: '2',
 //             mapSize: 2,
@@ -78,12 +79,6 @@
 //             ],
 //             lastModified: '',
 //         };
-//         fixture = TestBed.createComponent(AdminPageComponent);
-//         component = fixture.componentInstance;
-//         httpTestingController = TestBed.inject(HttpTestingController);
-//         dialog = TestBed.inject(MatDialog);
-//         router = TestBed.inject(Router);
-//         fixture.detectChanges();
 //     });
 
 //     afterEach(() => {
@@ -93,6 +88,7 @@
 //     it('should create the component', () => {
 //         const getReq = httpTestingController.expectOne('http://localhost:3000/api/games');
 //         getReq.flush([]);
+
 //         expect(component).toBeTruthy();
 //     });
 
@@ -107,29 +103,28 @@
 //         expect(component.games[0].mapName).toBe('Game 1');
 //     });
 
-//     it('should call createNewGame and open a dialog', () => {
-//         const getReq = httpTestingController.expectOne('http://localhost:3000/api/games');
-//         getReq.flush([]);
+//     // it('should call createNewGame and open a dialog', () => {
+//     //     const getReq = httpTestingController.expectOne('http://localhost:3000/api/games');
+//     //     getReq.flush([]);
 
-//         const dialogRefMock = {
-//             afterClosed: () => of({ mapSize: 5, gameMode: 'single' } as DialogResult),
-//         } as MatDialogRef<GameDialogComponent, DialogResult>;
+//     //     const dialogRefMock = {
+//     //         afterClosed: () => of({ mapSize: 5, gameMode: 'single' }),
+//     //     };
+//     //     const dialogSpy = spyOn(dialog, 'open').and.returnValue(dialogRefMock as any);
 
-//         const dialogSpy = spyOn(dialog, 'open').and.returnValue(dialogRefMock);
+//     //     const routerSpy = spyOn(router, 'navigate');
 
-//         const routerSpy = spyOn(router, 'navigate');
+//     //     component.createNewGame();
 
-//         component.createNewGame();
+//     //     expect(dialogSpy).toHaveBeenCalledWith(jasmine.any(Function));
 
-//         expect(dialogSpy).toHaveBeenCalledWith(GameDialogComponent);
-//         expect(routerSpy).toHaveBeenCalledWith(['/edit-game'], {
-//             state: { mapSize: 5, gameMode: 'single' },
-//         });
-//     });
+//     //     expect(routerSpy).toHaveBeenCalledWith(['/edit-game'], {
+//     //         state: { mapSize: 5, gameMode: 'single' },
+//     //     });
+//     // });
 
 //     it('should delete a game', () => {
 //         const mockGames = [{ _id: '1', name: 'Game 1' }];
-
 //         const getReq = httpTestingController.expectOne('http://localhost:3000/api/games');
 //         getReq.flush(mockGames);
 
@@ -153,17 +148,6 @@
 //         const req = httpTestingController.expectOne('http://localhost:3000/api/games/1');
 //         expect(req.request.method).toEqual('PUT');
 //         expect(mockGame1.isVisible).toBe(false);
-
 //         req.flush({});
-//     });
-
-//     it('should clear errorMessage when games are fetched successfully', () => {
-//         component.errorMessage = 'Previous error';
-
-//         const getReq = httpTestingController.expectOne('http://localhost:3000/api/games');
-//         getReq.flush([{ _id: '1', name: 'Game 1' }]);
-
-//         expect(component.games.length).toBe(1);
-//         expect(component.errorMessage).toBeNull();
 //     });
 // });

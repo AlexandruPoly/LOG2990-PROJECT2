@@ -25,7 +25,7 @@ export class EditGamePageComponent implements OnInit {
     ) {}
 
     ngOnInit(): void {
-        const gameToEdit = history.state.game;
+        const gameToEdit = history.state.gameMap;
         const mapSize = Number(history.state.mapSize);
         const gameMode = history.state.gameMode;
 
