@@ -119,7 +119,7 @@ describe('AdminPageComponent', () => {
         const dialogRefMock = {
             afterClosed: () => of({ mapSize: 5, gameMode: 'single' }), // Mock the result of afterClosed
         };
-        const dialogSpy = spyOn(dialog, 'open').and.returnValue(dialogRefMock as any);
+        const dialogSpy = spyOn(dialog, 'open').and.returnValue(dialogRefMock as unknown);
 
         // Spy on the router's navigate method
         const routerSpy = spyOn(router, 'navigate');

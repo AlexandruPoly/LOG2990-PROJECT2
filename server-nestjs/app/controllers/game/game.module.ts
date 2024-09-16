@@ -1,13 +1,13 @@
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 
-import { GameMapModel, GameMapSchema } from '@app/model/schema/game-map.schema';
+import { GameMapModel, gameMapSchema } from '@app/model/schema/game-map.schema';
 
 import { GameService } from '@app/services/game.service';
 import { GameController } from './game.controller';
 
 @Module({
-    imports: [MongooseModule.forFeature([{ name: GameMapModel.name, schema: GameMapSchema }])],
+    imports: [MongooseModule.forFeature([{ name: GameMapModel.name, schema: gameMapSchema }])],
     controllers: [GameController],
     providers: [GameService],
 })

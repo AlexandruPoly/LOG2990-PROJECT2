@@ -1,4 +1,5 @@
-import { Component, Input } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Coordinate } from '@app/interfaces/coordinate';
 import { Tile } from '@app/interfaces/tile';
 
 @Component({
@@ -9,8 +10,9 @@ import { Tile } from '@app/interfaces/tile';
 })
 export class TileComponent {
     @Input() tile: Tile;
-    @Input() tileDimension: number;
-    get formattedTileDimension(): string {
-        return `${this.tileDimension}px`;
+    @Input() tileDimension: string;
+    @Output() clickOnTile = new EventEmitter<Coordinate>();
+    getCoord(coord: Coordinate) {
+        this.clickOnTile.emit(coord);
     }
 }

@@ -37,7 +37,7 @@ export class EditGamePageComponent implements OnInit {
         }
     }
 
-    onFileSelected(event: any): void {
+    onFileSelected(event: unknown): void {
         const file: File = event.target.files[0];
         if (file) {
             const reader = new FileReader();
