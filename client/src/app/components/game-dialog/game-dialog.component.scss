@@ -1,0 +1,46 @@
+.container {
+    background-color: rgba(0, 0, 0, 0.909);
+    color: #e0e0e0;
+    border: #000000;
+    border-style: solid;
+    border-width: 5px;
+    font-size: 12px;
+    font-family: 'Press Start 2P';
+}
+
+.list-group {
+    display: flex;
+    justify-content: center;
+}
+
+.button-group {
+    padding-top: 10px;
+    display: flex;
+    justify-content: center;
+}
+
+.info-group {
+    display: flex;
+    justify-content: center;
+}
+
+.info {
+    padding-left: 10px;
+    color: #f7901c;
+}
+
+.button {
+    padding-left: 10px;
+}
+
+.list {
+    padding-left: 10px;
+}
+
+#title {
+    text-align: center;
+}
+
+#subtitle {
+    text-align: center;
+}

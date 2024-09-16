@@ -1,4 +1,4 @@
-import { Schema } from "@nestjs/mongoose";
+import { Schema } from '@nestjs/mongoose';
 
 @Schema()
 export class TileSchema {

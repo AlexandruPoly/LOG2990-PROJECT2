@@ -20,8 +20,6 @@ export class CreateGameDto {
     @IsString()
     @IsNotEmpty()
     gameMode: string;
-    
-    mapImage: Buffer;
 
     @IsBoolean()
     isVisible: boolean;
@@ -51,4 +49,6 @@ export class CreateGameDto {
     @IsString()
     @IsNotEmpty()
     lastModified: string;
+
+    mapImage: Buffer;
 }

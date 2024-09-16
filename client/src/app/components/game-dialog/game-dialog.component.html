@@ -1,0 +1,36 @@
+<div class="container">
+    <h1 mat-dialog-title id="title">Création d'un Nouveau Jeu</h1>
+    <div mat-dialog-content>
+        <p id="subtitle">Veuillez entrer la taille de la carte et le mode de jeu</p>
+        <div class="list-group">
+            <mat-form-field class="list">
+                <mat-label>Taille de la carte</mat-label>
+                <select matNativeControl [(ngModel)]="mapSize" (change)="onMapSizeChange()">
+                    <option value="" disabled selected></option>
+                    <option value="10">Petit 10x10</option>
+                    <option value="15">Moyen 15x15</option>
+                    <option value="20">Grand 20x20</option>
+                </select>
+            </mat-form-field>
+            <mat-form-field class="list">
+                <mat-label>Mode de jeu</mat-label>
+                <select matNativeControl [(ngModel)]="gameMode">
+                    <option value="" disabled selected></option>
+                    <option value="Classique">Classique</option>
+                    <option value="Capture de drapeau">Capture de drapeau</option>
+                </select>
+            </mat-form-field>
+        </div>
+
+        <div class="info-group">
+            <label class="info">Nombre de cases : {{ nbTile }}</label>
+            <label class="info">Nombre de joueurs : {{ nbPlayers }} </label>
+            <label class="info">Nombre d'objets : {{ nbPlayers }} </label>
+        </div>
+
+        <div class="button-group">
+            <app-eight-bit-button class="button" (click)="onCancel()" label="Annuler" size="small" color="white"></app-eight-bit-button>
+            <app-eight-bit-button class="button" (click)="onConfirm()" label="Confirmer" size="small" color="white"></app-eight-bit-button>
+        </div>
+    </div>
+</div>

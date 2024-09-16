@@ -6,9 +6,11 @@
 }
 
 .header-item {
+    color: #e0e0e0;
+    font-family: 'Press Start 2P';
     justify-content: center;
     text-align: center;
-    margin-top: 50px;  
+    margin-top: 50px;
     margin-bottom: 40px;
 }
 
@@ -30,9 +32,9 @@
 
 .game-actions.row {
     display: flex;
-    flex-direction: row; 
-    justify-content: center; 
-    gap: 15px; 
+    flex-direction: row;
+    justify-content: center;
+    gap: 15px;
     margin-bottom: 50px;
 }
 
@@ -45,15 +47,9 @@
     text-align: center;
 }
 
-.footer-item p :nth-child(even) {
-    color: orange;
-}
-
-.footer-item p :nth-child(odd) {
-    color: blue;
-}
-
 .game-list {
+    font-family: 'Press Start 2P';
+    font-size: 12px;
     width: 100%;
     display: flex;
     flex-direction: column;
@@ -65,15 +61,15 @@
     justify-content: space-between;
     align-items: center;
     padding: 20px;
-    background-color: #f4f4f4;
-    border: 1px solid #ddd;
+    background-color: rgba(62, 62, 62, 0.297);
     border-radius: 10px;
-    width: 80%;
+    width: 120%;
 }
 
 .game-details {
     flex: 1;
     text-align: left;
+    color: #e0e0e0;
 
     h2 {
         margin-bottom: 10px;
@@ -88,8 +84,8 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    padding-left: 20px; 
-    margin-right: 40px; 
+    padding-left: 20px;
+    margin-right: 40px;
 
     img {
         width: 150px;
@@ -107,24 +103,10 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
-    margin-left: 20px; /* Add margin to separate buttons from the image */
-
-    .button {
-        padding: 10px 15px;
-        background-color: #007bff;
-        color: white;
-        border: none;
-        border-radius: 5px;
-        cursor: pointer;
-        transition: background-color 0.3s ease;
-
-        &:hover {
-            background-color: #0056b3;
-        }
-    }
+    margin-left: 20px;
 }
 
 .invisible {
-    background-color: #e0e0e0;
-    opacity: 0.5;
+    background-color: rgba(62, 62, 62, 0.297);
+    opacity: 0.25;
 }

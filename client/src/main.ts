@@ -3,12 +3,12 @@ import { enableProdMode } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { provideAnimations } from '@angular/platform-browser/animations';
 import { Routes, provideRouter } from '@angular/router';
+import { AdminPageComponent } from '@app/pages/admin-page/admin-page.component';
 import { AppComponent } from '@app/pages/app/app.component';
+import { EditGamePageComponent } from '@app/pages/edit-game-page/edit-game-page.component';
 import { GamePageComponent } from '@app/pages/game-page/game-page.component';
 import { InitialPageComponent } from '@app/pages/initial-page/initial-page.component';
 import { MaterialPageComponent } from '@app/pages/material-page/material-page.component';
-import { AdminPageComponent } from '@app/pages/admin-page/admin-page.component';
-import { EditGamePageComponent } from '@app/pages/edit-game-page/edit-game-page.component';
 import { environment } from './environments/environment';
 
 if (environment.production) {

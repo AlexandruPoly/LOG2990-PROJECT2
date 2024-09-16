@@ -1,11 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MatDialogRef } from '@angular/material/dialog';
-import { GameDialogComponent } from './game-dialog.component';
 import { FormsModule } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { MatButtonModule } from '@angular/material/button';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+import { GameDialogComponent } from './game-dialog.component';
 
 describe('GameDialogComponent', () => {
     let component: GameDialogComponent;
@@ -36,10 +36,10 @@ describe('GameDialogComponent', () => {
     });
 
     it('should close the dialog with mapSize and gameMode on confirm', () => {
-        component.mapSize = '5x5';
+        component.mapSize = 10;
         component.gameMode = 'single';
 
         component.onConfirm();
-        expect(dialogRef.close).toHaveBeenCalledWith({ mapSize: '5x5', gameMode: 'single' });
+        expect(dialogRef.close).toHaveBeenCalledWith({ mapSize: 10, gameMode: 'single' });
     });
 });
