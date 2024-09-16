@@ -8,9 +8,9 @@ import { AppComponent } from '@app/pages/app/app.component';
 import { EditGamePageComponent } from '@app/pages/edit-game-page/edit-game-page.component';
 import { CreationPageComponent } from '@app/pages/creation-page/creation-page.component';
 import { GamePageComponent } from '@app/pages/game-page/game-page.component';
-import { MainPageComponent } from '@app/pages/main-page/main-page.component';
 import { MaterialPageComponent } from '@app/pages/material-page/material-page.component';
 import { environment } from './environments/environment';
+import { InitialPageComponent } from '@app/pages/initial-page/initial-page.component';
 
 if (environment.production) {
     enableProdMode();
@@ -18,13 +18,13 @@ if (environment.production) {
 
 const routes: Routes = [
     { path: '', redirectTo: '/home', pathMatch: 'full' },
-    { path: 'home', component: MainPageComponent },
+    { path: 'home', component: InitialPageComponent },
     { path: 'game', component: GamePageComponent },
     { path: 'creation', component: CreationPageComponent },
     { path: 'material', component: MaterialPageComponent },
-    {path: 'admin', component: AdminPageComponent},
+    { path: 'admin', component: AdminPageComponent},
     { path: 'edit-game', component: EditGamePageComponent },
-    { path: '**', redirectTo: '/creation' },
+    { path: '**', redirectTo: '/home' },
 ];
 
 bootstrapApplication(AppComponent, {
