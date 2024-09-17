@@ -1,33 +1,39 @@
 <h1 mat-dialog-title>Création de personnage</h1>
 <div mat-dialog-content>
-    <p>Veuillez choisir un personnage</p>
+    <h2>Entrez votre nom</h2>
+    <mat-form-field>
+        <mat-label>Nom</mat-label>
+        <input matInput required>
+      </mat-form-field>
+    <h2>Veuillez choisir un personnage</h2>
     <div>
-        @for(image of images; track image.name) {
-            <img [src]="image.src" alt="{{image.name}}" width="50" height="50">
+        @for(character of characters; track character.name) {
+            <img [src]="character.src" 
+            alt="{{character.name}}" 
+            width="50" 
+            height="50" 
+            (click)="selectCharacter(character)"
+            [class.selected]="selectedCharacter?.name === character.name">
         }
     </div>
-    <div class="image-selection">
-        <!-- (click)="selectImage(image)" [class.selected]="image === selectedImage"-->
-
-    </div>
-    <p>Veuillez ajouter un bonus de 2 aux attributs <i>vie</i> ou <i>rapidité</i></p>
-    <p>Vie</p>
-    <p>Rapidité</p>
-    <p>Défense</p>
-    <p>Attaque</p>
+    <h2>Veuillez ajouter un bonus de 2 aux attributs <i>vie</i> ou <i>rapidité</i></h2>
+    <p>Vie : 4</p>
+    <p>Rapidité : 4</p>
+    <p>Défense : 4</p>
+    <p>Attaque : 4</p>
     <mat-form-field>
         <mat-label>Attributs</mat-label>
-        <mat-select>
-            <mat-option value="one">Vie</mat-option>
-            <mat-option value="two">Rapidité</mat-option>
+        <mat-select name="bonus">
+            <mat-option value="health">Vie</mat-option>
+            <mat-option value="speed">Rapidité</mat-option>
         </mat-select>
     </mat-form-field>
-    <p>Veuillez choisir quel attribut auquel ajouter D4 ou D6</p>
+    <h2>Veuillez choisir quel attribut auquel ajouter D4 ou D6</h2>
     <mat-form-field>
         <mat-label>Attributs</mat-label>
-        <mat-select>
-            <mat-option value="one">Défense</mat-option>
-            <mat-option value="two">Attque</mat-option>
+        <mat-select required name="dice">
+            <mat-option value="defense">Défense</mat-option>
+            <mat-option value="attack">Attaque</mat-option>
         </mat-select>
     </mat-form-field>
 </div>
