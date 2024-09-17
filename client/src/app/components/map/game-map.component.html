@@ -1,5 +1,5 @@
 <div class="map-row" *ngFor="let row of gameMap.mapGrid">
     <div class="map-column" *ngFor="let tile of row">
-        <app-tile [tile]="tile" [tileDimension]="tileDimension"></app-tile>
+        <app-tile (clickOnTile)="getTile($event)" [tile]="tile" [tileDimension]="tileDimension"></app-tile>
     </div>
 </div>

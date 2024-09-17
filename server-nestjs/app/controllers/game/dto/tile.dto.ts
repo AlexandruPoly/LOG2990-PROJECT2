@@ -1,5 +1,7 @@
 import { TileType } from '@app/const/const-tile';
-import { IsEnum, IsString } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsEnum, IsString, ValidateNested } from 'class-validator';
+import { CoordinateDto } from './coordinate.dto';
 // Import de ton enum
 
 export class TileDto {
@@ -8,4 +10,8 @@ export class TileDto {
 
     @IsString()
     tileUrl: string;
+
+    @ValidateNested({ each: true })
+    @Type(() => CoordinateDto)
+    tileCoord: CoordinateDto;
 }
