@@ -1,10 +1,10 @@
 import { GameMode, MAP_BIG_SIZE, MAP_BIG_SPAWN_POINT, MAP_MEDIUM_SPAWN_POINT, MAP_SMALL_SPAWN_POINT } from 'src/const/const-game-map';
 
 import { Injectable } from '@angular/core';
-import { TileType } from 'src/const/const-tile';
-import { TileService } from './tile.service';
 import { GameMap } from '@app/interfaces/game-map';
 import { Tile } from '@app/interfaces/tile';
+import { TileType } from 'src/const/const-tile';
+import { TileService } from './tile.service';
 
 @Injectable({
     providedIn: 'root',
@@ -46,7 +46,7 @@ export class GameMapService{
         for (let i = 0; i < mapSize; i++) {
             mapGrid[i] = [];
             for (let j = 0; j < mapSize; j++) {
-                mapGrid[i][j] = this.tileService.createTile(TileType.Ground);
+                mapGrid[i][j] = this.tileService.createTile(TileType.Ground, { x: i, y: j });
             }
         }
         return mapGrid;

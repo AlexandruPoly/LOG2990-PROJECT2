@@ -1,9 +1,9 @@
 import { HttpClient } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { AppMaterialModule } from '@app/modules/material.module';
+import { Router } from '@angular/router';
 import { GameMap } from '@app/interfaces/game-map';
+import { AppMaterialModule } from '@app/modules/material.module';
 import { GameMapService } from '@app/services/game-map.service';
 
 @Component({
@@ -25,7 +25,7 @@ export class EditGamePageComponent implements OnInit {
     ) {}
 
     ngOnInit(): void {
-        const gameToEdit = history.state.game;
+        const gameToEdit = history.state.gameMap;
         const mapSize = Number(history.state.mapSize);
         const gameMode = history.state.gameMode;
 
@@ -37,8 +37,10 @@ export class EditGamePageComponent implements OnInit {
         }
     }
 
-    onFileSelected(event: any): void {
-        const file: File = event.target.files[0];
+    onFileSelected(event: Event): void {
+        const target = event.target as HTMLInputElement;
+        const file: File | null = target.files ? target.files[0] : null;
+
         if (file) {
             const reader = new FileReader();
             reader.onload = () => {

@@ -1,11 +1,12 @@
-import { Schema } from "@nestjs/mongoose";
+import { Schema } from '@nestjs/mongoose';
 
 @Schema()
-export class TileSchema {
-    tileType: string;
-    tileUrl: string;
-}
 export class CoordinateSchema {
     x: number;
     y: number;
+}
+export class TileSchema {
+    tileType: string;
+    tileUrl: string;
+    tileCoord: CoordinateSchema;
 }

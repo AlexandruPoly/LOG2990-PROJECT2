@@ -1,6 +1,7 @@
 import { NgFor } from '@angular/common'; // Importer CommonModule
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { TileComponent } from '@app/components/tile/tile.component';
+import { Coordinate } from '@app/interfaces/coordinate';
 import { GameMap } from '@app/interfaces/game-map';
 
 @Component({
@@ -13,8 +14,12 @@ import { GameMap } from '@app/interfaces/game-map';
 export class GameMapComponent implements OnInit {
     @Input() gameMap: GameMap;
     @Input() mapDimension: number;
-    tileDimension: number;
+    @Output() coordFromTile = new EventEmitter<Coordinate>();
+    tileDimension: string;
     ngOnInit(): void {
-        this.tileDimension = this.mapDimension / this.gameMap.mapSize;
+        this.tileDimension = `${this.mapDimension / this.gameMap.mapSize}px`;
+    }
+    getTile(coord: Coordinate) {
+        this.coordFromTile.emit(coord);
     }
 }
