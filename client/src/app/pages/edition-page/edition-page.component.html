@@ -1,30 +1,51 @@
-<div class="container" [class.blur-background]="showConfirmBox">
-    <app-sidebar id="sidebar-edition">
-        <h1>Barre à Outil</h1>
-        <div>
-            <P>Nom du niveau : </P>
-            <input type="text" id="nomNiveau" name="nomNiveau" value="Niveau1" />
-            <p>Description du niveau :</p>
-            <textarea id="descriptionNiveau" name="descriptionNiveau" rows="4" cols="50">Description du niveau</textarea>
-            <p>Placement de tuile</p>
+<body>
+    <div class="container" [class.blur-background]="showConfirmBox">
+        <app-sidebar id="sidebar-edition">
+            <h1>Barre à Outil</h1>
             <div>
-                <button (click)="toolsChanged(Tools.Eau)" class="tuile" id="Eau">Eau</button>
-                <button (click)="toolsChanged(Tools.Glace)" class="tuile" id="Glace">Glace</button>
-                <button (click)="toolsChanged(Tools.Porte)" class="tuile" id="Porte">Porte</button>
-                <button (click)="toolsChanged(Tools.Mur)" class="tuile" id="Mur">Mur</button>
-                <button (click)="toolsChanged(Tools.Supprimer)" class="tuile" id="Supprimer">Supprimer</button>
-                <button (click)="toolsChanged(Tools.Objet)" class="objet" id="Objet">Object</button>
-                <button (click)="toolsChanged(Tools.Joueur)" class="objet" id="Joueur">Joueur</button>
-            </div>
+                <P>Nom du niveau : </P>
+                <input type="text" id="nomNiveau" name="nomNiveau" value="Niveau1" /> {{ this.game.mapName }}
+                <p>Description du niveau :</p>
+                <textarea id="descriptionNiveau" name="descriptionNiveau" rows="4" cols="50">{{ this.game.mapComment }}</textarea>
+                <p>Placement de tuile</p>
+                <div>
+                    <div class="tool-container">
+                        <div class="tool" (click)="toolsChanged(Tools.Eau)">
+                            <img class="tool-image" [class.selected]="selectedTool === Tools.Eau" src="../../assets/water.png" alt="Eau Icon" />
+                            <p class="tool-text">Eau</p>
+                        </div>
+                        <div class="tool" (click)="toolsChanged(Tools.Glace)">
+                            <img class="tool-image" [class.selected]="selectedTool === Tools.Glace" src="../../assets/ice.png" alt="Glace Icon" />
+                            <p class="tool-text">Glace</p>
+                        </div>
+                        <div class="tool" (click)="toolsChanged(Tools.Porte)">
+                            <img class="tool-image" [class.selected]="selectedTool === Tools.Porte" src="../../assets/openedDoor.png" alt="Porte Icon" />
+                            <p class="tool-text">Porte</p>
+                        </div>
+                        <div class="tool" (click)="toolsChanged(Tools.Mur)">
+                            <img class="tool-image" [class.selected]="selectedTool === Tools.Mur" src="../../assets/wall2.png" alt="Mur Icon" />
+                            <p class="tool-text">Mur</p>
+                        </div>
+                    </div>
 
-            <button id="sauvegarder" (click)="onClickSave()">Sauvegarder</button>
-            <button id="reinitialiser" (click)="onClickRestart()">Réinitialiser</button>
-        </div>
-    </app-sidebar>
-    <section class="play-area-container">
-        <app-play-area class="play-area" tabindex="0"></app-play-area>
-    </section>
-</div>
-<app-confirm-box *ngIf="showConfirmBox" (confirm)="onConfirmSave()" (cancel)="onCancelSave()" confirmText="Confirmer" cancelText="Annuler">
-    Voulez-vous vraiment quitter sans sauvegarder ?
+                    <button (click)="toolsChanged(Tools.Objet)" class="objet" id="Objet">Object</button>
+                    <p>{{ this.game.objectNumber - this.game.objectCoord.length }}/{{ this.game.objectNumber }} utilisé</p>
+                    <button (click)="toolsChanged(Tools.Joueur)" class="objet" id="Joueur">Joueur</button>
+                </div>
+                <div class="button-container">
+                    <app-eight-bit-button (click)="onClickSave()" [label]="'Sauvegarder'" [color]="'light-blue'"></app-eight-bit-button>
+                    <app-eight-bit-button (click)="onClickRestart()" [label]="'Réinitialiser'" [color]="'purple'"></app-eight-bit-button>
+                </div>
+            </div>
+        </app-sidebar>
+        <section class="play-area-container">
+            <app-game-map [gameMap]="game" [mapDimension]="1000"></app-game-map>
+        </section>
+    </div>
+</body>
+<app-confirm-box *ngIf="showConfirmBox" (confirm)="onConfirmSave()" (cancel)="onCancelSave()" confirmText="Sauvegarder" cancelText="Annuler">
+    Voulez-vous vraiment sauvegarder ?
+</app-confirm-box>
+<app-confirm-box *ngIf="showRestartBox" (confirm)="onConfirmRestart()" (cancel)="onCancelRestart()" confirmText="Réinitialiser" cancelText="Annuler">
+    Voulez-vous vraiment réinitialiser les changements ?
 </app-confirm-box>

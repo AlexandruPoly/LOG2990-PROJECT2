@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+// import { HttpClient } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { ConfirmBoxComponent } from '@app/components/confirm-box/confirm-box.component';
@@ -7,44 +7,39 @@ import { SidebarComponent } from '@app/components/sidebar/sidebar.component';
 
 import { CommonModule } from '@angular/common';
 import { Tools } from '@app/shared/tool.enum';
+import { GameMap } from '@app/interfaces/game-map';
+import { GameMapComponent } from '@app/components/map/game-map.component';
+import { GameMapService } from '@app/services/game-map.service';
+import { GameMode } from 'src/const/const-game-map';
+
+import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button';
 
 @Component({
     selector: 'app-edition-page',
     standalone: true,
     templateUrl: './edition-page.component.html',
     styleUrls: ['./edition-page.component.scss'],
-    imports: [SidebarComponent, PlayAreaComponent, ConfirmBoxComponent, CommonModule],
+    imports: [SidebarComponent, PlayAreaComponent, ConfirmBoxComponent, CommonModule, GameMapComponent, EightBitButtonComponent],
 })
 export class EditionPageComponent implements OnInit {
     showConfirmBox: boolean = false;
+    showRestartBox: boolean = false;
     selectedTool: Tools = Tools.Supprimer;
-    game: any;
-    newGame: boolean = true;
+    game: GameMap = this.gameMapService.createGameMap(20, GameMode.Classic);
+    gameBase: GameMap;
     Tools: typeof Tools = Tools;
 
-    // newGame = {
-    //     _id: '',
-    //     name: '',
-    //     mapSize: '',
-    //     gameMode: '',
-    //     lastModified: '',
-    //     isVisible: true,
-    //     imageUrl: '',
-    //     description: '',
-    // };
-
     constructor(
-        private http: HttpClient,
+        // private http: HttpClient,
         private router: Router,
+        private gameMapService: GameMapService,
     ) {}
 
     ngOnInit(): void {
         const navigation = this.router.getCurrentNavigation();
         if (navigation?.extras?.state) {
-            this.game = navigation.extras.state['mapSize'];
-            if (!this.game.name) {
-                this.newGame = false;
-            }
+            this.game = navigation.extras.state['game'];
+            this.gameBase = this.game;
         }
     }
 
@@ -57,8 +52,7 @@ export class EditionPageComponent implements OnInit {
     }
 
     onClickRestart(): void {
-        // TODO
-        console.log('Cancel');
+        this.showRestartBox = true;
     }
 
     onConfirmSave(): void {
@@ -81,5 +75,14 @@ export class EditionPageComponent implements OnInit {
 
     onCancelSave(): void {
         this.showConfirmBox = false;
+    }
+
+    onConfirmRestart(): void {
+        this.showRestartBox = false;
+        this.game = this.gameBase;
+    }
+
+    onCancelRestart(): void {
+        this.showRestartBox = false;
     }
 }
