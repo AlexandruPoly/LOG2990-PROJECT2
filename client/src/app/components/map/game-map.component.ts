@@ -13,13 +13,43 @@ import { GameMap } from '@app/interfaces/game-map';
 })
 export class GameMapComponent implements OnInit {
     @Input() gameMap: GameMap;
-    @Input() mapDimension: number;
-    @Output() coordFromTile = new EventEmitter<Coordinate>();
+    @Output() tileCoordToChange = new EventEmitter<Coordinate>();
+    @Output() tileCoordToDelete = new EventEmitter<Coordinate>();
     tileDimension: string;
+    ifIsDown: boolean = false;
+    isLeftClick: boolean = true;
     ngOnInit(): void {
-        this.tileDimension = `${this.mapDimension / this.gameMap.mapSize}px`;
+        this.tileDimension = `${50 / this.gameMap.mapSize}%`;
     }
-    getTile(coord: Coordinate) {
-        this.coordFromTile.emit(coord);
+    onRightClick(event: MouseEvent ){
+        event.preventDefault;
     }
+    onMouseUp(event: MouseEvent ){
+        this.ifIsDown = false;
+    }
+    
+    onMouseDown(event: MouseEvent ){
+        if(event.button===0){
+            this.isLeftClick = true;
+            this.ifIsDown = true;
+        }else if(event.button===2){
+            this.isLeftClick = false;
+            this.ifIsDown = true;
+        }
+           
+    }
+    changeTile(coord: Coordinate) {
+        this.tileCoordToChange.emit(coord);
+    }
+    deleteTile(coord: Coordinate) {
+        this.tileCoordToDelete.emit(coord);
+    }
+    tileEntered(coord: Coordinate) {
+        if(this.isLeftClick && this.ifIsDown){
+            this.tileCoordToChange.emit(coord);
+        }else if(this.ifIsDown){
+            this.tileCoordToDelete.emit(coord);
+        }
+    }
+    
 }

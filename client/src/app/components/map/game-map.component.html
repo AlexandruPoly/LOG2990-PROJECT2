@@ -1,5 +1,7 @@
+<div (contextmenu)="onRightClick($event)" (mousedown)="onMouseDown($event)" (mouseup)="onMouseUp($event)">
 <div class="map-row" *ngFor="let row of gameMap.mapGrid">
-    <div class="map-column" *ngFor="let tile of row">
-        <app-tile (clickOnTile)="getTile($event)" [tile]="tile" [tileDimension]="tileDimension"></app-tile>
+    <div class="map-column" [style.width]="tileDimension" *ngFor="let tile of row">
+        <app-tile (changeTile)="changeTile($event)" (deleteTile)="deleteTile($event)"(enterTile)="tileEntered($event)" [tile]="tile"></app-tile>
     </div>
+</div>
 </div>

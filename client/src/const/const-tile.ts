@@ -1,4 +1,4 @@
-export const ICE_URL = '/../assets/ice.png';
+export const ICE_URL = '/../assets/ice2.png';
 export const CLOSED_DOOR_URL = '/../assets/closedDoor.png';
 export const OPENED_DOOR_URL = '/../assets/openedDoor.png';
 export const GROUND_URL = '/../assets/ground.png';
