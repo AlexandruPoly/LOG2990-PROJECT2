@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { GameMap } from '@app/interfaces/game-map';
 import { AppMaterialModule } from '@app/modules/material.module';
-import { GameMapService } from '@app/services/game-map.service';
+import { GameMapService } from '@app/services/game-map/game-map.service';
 
 @Component({
     selector: 'app-edit-game-page',

@@ -1,15 +1,15 @@
 // import { HttpClient } from '@angular/common/http';
+import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { ConfirmBoxComponent } from '@app/components/confirm-box/confirm-box.component';
+import { ItemComponent } from '@app/components/item/item.component';
+import { GameMapComponent } from '@app/components/map/game-map.component';
 import { PlayAreaComponent } from '@app/components/play-area/play-area.component';
 import { SidebarComponent } from '@app/components/sidebar/sidebar.component';
-
-import { CommonModule } from '@angular/common';
-import { Tools } from '@app/shared/tool.enum';
 import { GameMap } from '@app/interfaces/game-map';
-import { GameMapComponent } from '@app/components/map/game-map.component';
-import { GameMapService } from '@app/services/game-map.service';
+import { GameMapService } from '@app/services/game-map/game-map.service';
+import { Tools } from '@app/shared/tool.enum';
 import { GameMode } from 'src/const/const-game-map';
 
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
@@ -19,7 +19,7 @@ import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-
     standalone: true,
     templateUrl: './edition-page.component.html',
     styleUrls: ['./edition-page.component.scss'],
-    imports: [SidebarComponent, PlayAreaComponent, ConfirmBoxComponent, CommonModule, GameMapComponent, EightBitButtonComponent],
+    imports: [SidebarComponent, PlayAreaComponent, ConfirmBoxComponent, CommonModule, GameMapComponent, EightBitButtonComponent, ItemComponent],
 })
 export class EditionPageComponent implements OnInit {
     showConfirmBox: boolean = false;

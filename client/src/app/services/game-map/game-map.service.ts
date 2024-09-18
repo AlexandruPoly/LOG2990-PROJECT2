@@ -4,12 +4,12 @@ import { Injectable } from '@angular/core';
 import { GameMap } from '@app/interfaces/game-map';
 import { Tile } from '@app/interfaces/tile';
 import { TileType } from 'src/const/const-tile';
-import { TileService } from './tile.service';
+import { TileService } from '../tile.service';
 
 @Injectable({
     providedIn: 'root',
 })
-export class GameMapService{
+export class GameMapService {
     constructor(private tileService: TileService) {}
     createGameMap(mapSize?: number, gameMode?: GameMode): GameMap {
         const newGameMap: GameMap = {

@@ -19,7 +19,12 @@
                             <p class="tool-text">Glace</p>
                         </div>
                         <div class="tool" (click)="toolsChanged(Tools.Porte)">
-                            <img class="tool-image" [class.selected]="selectedTool === Tools.Porte" src="../../assets/openedDoor.png" alt="Porte Icon" />
+                            <img
+                                class="tool-image"
+                                [class.selected]="selectedTool === Tools.Porte"
+                                src="../../assets/openedDoor.png"
+                                alt="Porte Icon"
+                            />
                             <p class="tool-text">Porte</p>
                         </div>
                         <div class="tool" (click)="toolsChanged(Tools.Mur)">
@@ -28,7 +33,8 @@
                         </div>
                     </div>
 
-                    <button (click)="toolsChanged(Tools.Objet)" class="objet" id="Objet">Object</button>
+                    <app-item item="item1"></app-item>
+                    <!-- <button (click)="toolsChanged(Tools.Objet)" class="objet" id="Objet">Object</button> -->
                     <p>{{ this.game.objectNumber - this.game.objectCoord.length }}/{{ this.game.objectNumber }} utilisé</p>
                     <button (click)="toolsChanged(Tools.Joueur)" class="objet" id="Joueur">Joueur</button>
                 </div>
