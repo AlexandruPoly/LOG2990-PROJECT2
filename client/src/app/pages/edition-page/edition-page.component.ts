@@ -12,7 +12,7 @@ import { GameMapComponent } from '@app/components/map/game-map.component';
 import { GameMapService } from '@app/services/game-map.service';
 import { GameMode } from 'src/const/const-game-map';
 
-import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button';
+import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
 
 @Component({
     selector: 'app-edition-page',
