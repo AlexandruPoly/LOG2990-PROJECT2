@@ -6,13 +6,22 @@ import { PlayAreaComponent } from '@app/components/play-area/play-area.component
 import { SidebarComponent } from '@app/components/sidebar/sidebar.component';
 
 import { CommonModule } from '@angular/common';
-import { Tools } from '@app/shared/tool.enum';
 import { GameMap } from '@app/interfaces/game-map';
 import { GameMapComponent } from '@app/components/map/game-map.component';
 import { GameMapService } from '@app/services/game-map.service';
 import { GameMode } from 'src/const/const-game-map';
 
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
+
+export enum Tools {
+    Eau = 'Eau',
+    Glace = 'Glace',
+    Porte = 'Porte',
+    Mur = 'Mur',
+    Supprimer = 'Supprimer',
+    Objet = 'Objet',
+    Joueur = 'Joueur',
+}
 
 @Component({
     selector: 'app-edition-page',
