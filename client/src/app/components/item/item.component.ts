@@ -1,23 +1,31 @@
+import { CommonModule } from '@angular/common';
 import { Component, Input } from '@angular/core';
-import { Coordinate } from '@app/interfaces/coordinate';
 import { Item } from '@app/interfaces/item';
+import { ItemService } from '@app/services/item/item.service';
+import { ItemType } from 'src/const/const-items';
 
 @Component({
     selector: 'app-item',
     template: ` <div
         class="item"
-        [style.backgroundImage]="'url(' + item.itemUrl + ')'"
+        [ngStyle]="{ 'background-image': 'url(' + item.itemUrl + ')' }"
         [style.width]="itemDimension"
-        (click)="getCoord(item.itemCoord)"
+        (click)="setActive(item, item.itemType)"
     ></div>`,
     styleUrls: ['./item.component.scss'],
     standalone: true,
+    providers: [ItemService],
+    imports: [CommonModule],
 })
 export class ItemComponent {
     @Input() item: Item;
     @Input() itemDimension: string;
 
-    getCoord(coord: Coordinate): void {
-        console.log(coord);
+    constructor(private itemService: ItemService) {}
+
+    setActive(item: Item, itemType: ItemType): void {
+        if (item) {
+            this.itemService.changeItemType(item, itemType);
+        }
     }
 }

@@ -15,7 +15,7 @@
                             <p class="tool-text">Eau</p>
                         </div>
                         <div class="tool" (click)="toolsChanged(Tools.Glace)">
-                            <img class="tool-image" [class.selected]="selectedTool === Tools.Glace" src="../../assets/ice.png" alt="Glace Icon" />
+                            <img class="tool-image" [class.selected]="selectedTool === Tools.Glace" src="../../assets/Ice2.png" alt="Glace Icon" />
                             <p class="tool-text">Glace</p>
                         </div>
                         <div class="tool" (click)="toolsChanged(Tools.Porte)">
@@ -34,7 +34,6 @@
                     </div>
 
                     <div class="item-container">
-                        <p>{{ this.game.objectNumber - this.availableItems }}/{{ this.game.objectNumber }} objets utilisés</p>
                         <app-item [item]="item1" itemDimension="100px"></app-item>
                         <app-item [item]="item2" itemDimension="100px"></app-item>
                         <app-item [item]="item3" itemDimension="100px"></app-item>

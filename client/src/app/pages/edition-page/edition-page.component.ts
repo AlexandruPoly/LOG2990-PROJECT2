@@ -13,7 +13,7 @@ import { Item } from '@app/interfaces/item';
 import { GameMapService } from '@app/services/game-map/game-map.service';
 import { ItemService } from '@app/services/item/item.service';
 import { Tools } from '@app/shared/tool.enum';
-import { GameMode } from 'src/const/const-game-map';
+import { GameMode, MAP_BIG_SIZE, MAP_MEDIUM_SIZE, MAP_SMALL_SIZE } from 'src/const/const-game-map';
 import { ItemType } from 'src/const/const-items';
 
 @Component({
@@ -29,17 +29,17 @@ export class EditionPageComponent implements OnInit {
     showRestartBox: boolean = false;
     availableItems: number = 0;
     selectedTool: Tools = Tools.Supprimer;
-    game: GameMap = this.gameMapService.createGameMap(20, GameMode.Classic);
+    game: GameMap = this.gameMapService.createGameMap(MAP_BIG_SIZE, GameMode.Classic);
     gameBase: GameMap;
-    Tools: typeof Tools = Tools;
+    tools: typeof Tools = Tools;
     coordinate: { x: number; y: number };
-    item1: Item = this.itemService.createItem(ItemType.item1);
-    item2: Item = this.itemService.createItem(ItemType.item2);
-    item3: Item = this.itemService.createItem(ItemType.item3);
-    item4: Item = this.itemService.createItem(ItemType.item4);
-    item5: Item = this.itemService.createItem(ItemType.item5);
-    item6: Item = this.itemService.createItem(ItemType.item6);
-    randItem: Item = this.itemService.createItem(ItemType.randItem);
+    item1: Item = this.itemService.createItem(ItemType.Item1);
+    item2: Item = this.itemService.createItem(ItemType.Item2);
+    item3: Item = this.itemService.createItem(ItemType.Item3);
+    item4: Item = this.itemService.createItem(ItemType.Item4);
+    item5: Item = this.itemService.createItem(ItemType.Item5);
+    item6: Item = this.itemService.createItem(ItemType.Item6);
+    randItem: Item = this.itemService.createItem(ItemType.RandItem);
 
     constructor(
         // private http: HttpClient,
@@ -71,7 +71,6 @@ export class EditionPageComponent implements OnInit {
 
     onConfirmSave(): void {
         // TODO
-        console.log('Save confirmed');
         this.showConfirmBox = false;
         // this.newGame.lastModified = new Date().toISOString().split('T')[0];
 
@@ -101,15 +100,14 @@ export class EditionPageComponent implements OnInit {
     }
 
     determineAvailableItems(): void {
-        console.log(`GAME`);
         switch (this.game.mapSize) {
-            case 10:
+            case MAP_SMALL_SIZE:
                 this.availableItems = 2;
                 break;
-            case 15:
+            case MAP_MEDIUM_SIZE:
                 this.availableItems = 4;
                 break;
-            case 20:
+            case MAP_BIG_SIZE:
                 this.availableItems = 6;
                 break;
         }

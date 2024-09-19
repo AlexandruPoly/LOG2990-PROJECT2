@@ -11,6 +11,6 @@ import { Component, Input } from '@angular/core';
 export class EightBitButtonComponent {
     @Input() label: string = 'Button';
     @Input() color: string = 'Color';
-    @Input() size: string = 'Size';
+    @Input() size: string = 'auto';
     @Input() width: string = 'auto';
 }
