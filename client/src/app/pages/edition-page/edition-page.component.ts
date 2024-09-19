@@ -51,7 +51,7 @@ export class EditionPageComponent implements OnInit {
     ngOnInit(): void {
         const navigation = this.router.getCurrentNavigation();
         if (navigation?.extras?.state) {
-            this.game = navigation.extras.state['game'];
+            this.game = navigation.extras.state['gameMap'];
             this.gameBase = this.game;
         }
     }

@@ -49,7 +49,7 @@ export class AdminPageComponent implements OnInit {
     }
 
     editGame(gameMap: GameMap): void {
-        this.router.navigate(['/edit-game'], { state: { gameMap } });
+        this.router.navigate(['/edition'], { state: { gameMap } });
     }
 
     deleteGame(gameMap: GameMap): void {
