@@ -46,7 +46,7 @@ export class EditionPageComponent implements OnInit {
     availableItems: number = 0;
     selectedTool: Tools = Tools.Supprimer;
     game: GameMap = this.gameMapService.createGameMap(MAP_BIG_SIZE, GameMode.Classic);
-    gameBase: GameMap;
+    gameBase: GameMap = JSON.parse(JSON.stringify(this.game));
     Tools: typeof Tools = Tools;
     coordinate: { x: number; y: number };
     item1: Item = this.itemService.createItem(ItemType.Item1);
