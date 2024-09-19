@@ -1,0 +1,13 @@
+<li class="map-item">
+    <img src="../../../assets/space_map.png" alt="bg" />
+    <app-eight-bit-button
+        id="mapbutton"
+        class="map-item-button"
+        (click)="clickItem()"
+        [label]="mapitem.mapName + ' . ' + mapitem.mapSize + ' . ' + mapitem.gameMode + ' . ' + mapitem.lastModified"
+        [color]="'purple'"
+        [size]="'large'"
+        [width]="'100%'"
+    >
+    </app-eight-bit-button>
+</li>

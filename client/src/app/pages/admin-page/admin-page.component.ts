@@ -8,6 +8,7 @@ import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-
 import { GameDialogComponent } from '@app/components/game-dialog/game-dialog.component';
 import { StarsBackgroundComponent } from '@app/components/stars-background/stars-background.component';
 import { GameMap } from '@app/interfaces/game-map';
+import { MapService } from '@app/services/map.service';
 @Component({
     selector: 'app-admin-page',
     templateUrl: './admin-page.component.html',
@@ -16,24 +17,18 @@ import { GameMap } from '@app/interfaces/game-map';
     imports: [CommonModule, MatTooltip, MatDialogModule, EightBitButtonComponent, StarsBackgroundComponent],
 })
 export class AdminPageComponent implements OnInit {
-    games: GameMap[] = [];
     errorMessage: string | null = null;
+    games = this.mapService.maps;
 
     constructor(
+        private mapService: MapService,
         private http: HttpClient,
         private router: Router,
         public dialog: MatDialog,
     ) {}
 
     ngOnInit(): void {
-        this.fetchGames();
-    }
-
-    fetchGames(): void {
-        this.http.get<GameMap[]>('http://localhost:3000/api/games').subscribe((data) => {
-            this.games = data;
-            this.errorMessage = null;
-        });
+        this.mapService.fetchGames();
     }
 
     createNewGame(): void {
@@ -59,7 +54,7 @@ export class AdminPageComponent implements OnInit {
 
     deleteGame(gameMap: GameMap): void {
         this.http.delete(`http://localhost:3000/api/games/${gameMap._id}`).subscribe(() => {
-            this.games = this.games.filter((g) => g._id !== gameMap._id);
+            this.games.set(this.games().filter((g) => g._id !== gameMap._id));
         });
     }
 
