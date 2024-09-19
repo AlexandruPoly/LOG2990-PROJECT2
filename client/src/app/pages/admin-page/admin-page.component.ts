@@ -42,7 +42,7 @@ export class AdminPageComponent implements OnInit {
         const dialogRef = this.dialog.open(GameDialogComponent);
         dialogRef.afterClosed().subscribe((result) => {
             if (result) {
-                const gameMap: GameMap = this.mapService.createGameMap(result.mapSize, result.gameMode)
+                const gameMap: GameMap = this.mapService.createGameMap(Number(result.mapSize), result.gameMode)
                 console.log (gameMap);
                 this.router.navigate(['/edit-game'], { state: { gameMap } });
             }
