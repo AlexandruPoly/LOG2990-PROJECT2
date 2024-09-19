@@ -1,20 +1,34 @@
-
 import { Tile } from '@app/interfaces/tile';
 import { Tools } from '@app/pages/edition-page/edition-page.component';
 import { TileType } from 'src/const/const-tile';
 import { TileService } from './tile.service';
+import { Injectable } from '@angular/core';
+
+@Injectable()
 
 export class EditionPageService {
 
-    TileService: TileService = new TileService();
+    constructor(private tileService: TileService){}
 
 
     changeTileType(tile: Tile, tools: Tools) {
         switch (tools) {
             case Tools.Eau:
-                tile.tileType = TileType.Water;
-                // tile.tileUrl = TileService.getTileUrl(TileType.Water);
+                this.tileService.changeTileType(tile, TileType.Water);
                 break;
+            case Tools.Glace:
+                this.tileService.changeTileType(tile, TileType.Ice);
+                break;
+            case Tools.Mur:
+                this.tileService.changeTileType(tile, TileType.Wall);
+                break;
+            case Tools.Porte:
+                this.tileService.changeTileType(tile, TileType.ClosedDoor);
+                break;
+            case Tools.Supprimer:
+                this.tileService.changeTileType(tile, TileType.Ground);
+                break;
+            
         }
     }
 }

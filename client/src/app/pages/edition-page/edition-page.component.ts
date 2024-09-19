@@ -4,10 +4,12 @@ import { Router } from '@angular/router';
 import { ConfirmBoxComponent } from '@app/components/confirm-box/confirm-box.component';
 import { PlayAreaComponent } from '@app/components/play-area/play-area.component';
 import { SidebarComponent } from '@app/components/sidebar/sidebar.component';
+import { EditionPageService } from '@app/services/edition-page.service';
 
 import { CommonModule } from '@angular/common';
-import { GameMap } from '@app/interfaces/game-map';
 import { GameMapComponent } from '@app/components/map/game-map.component';
+import { Coordinate } from '@app/interfaces/coordinate';
+import { GameMap } from '@app/interfaces/game-map';
 import { GameMapService } from '@app/services/game-map.service';
 import { GameMode } from 'src/const/const-game-map';
 
@@ -29,19 +31,21 @@ export enum Tools {
     templateUrl: './edition-page.component.html',
     styleUrls: ['./edition-page.component.scss'],
     imports: [SidebarComponent, PlayAreaComponent, ConfirmBoxComponent, CommonModule, GameMapComponent, EightBitButtonComponent],
+    providers: [EditionPageService],
 })
 export class EditionPageComponent implements OnInit {
     showConfirmBox: boolean = false;
     showRestartBox: boolean = false;
     selectedTool: Tools = Tools.Supprimer;
     game: GameMap = this.gameMapService.createGameMap(20, GameMode.Classic);
-    gameBase: GameMap;
+    gameBase: GameMap = JSON.parse(JSON.stringify(this.game));
     Tools: typeof Tools = Tools;
 
     constructor(
         // private http: HttpClient,
         private router: Router,
         private gameMapService: GameMapService,
+        private editionPageService: EditionPageService,
     ) {}
 
     ngOnInit(): void {
@@ -54,6 +58,10 @@ export class EditionPageComponent implements OnInit {
 
     toolsChanged(tool: Tools): void {
         this.selectedTool = tool;
+    }
+
+    onLeftClick(co: Coordinate): void {
+        this.editionPageService.changeTileType(this.game.mapGrid[co.x][co.y], this.selectedTool);
     }
 
     onClickSave(): void {
@@ -88,7 +96,7 @@ export class EditionPageComponent implements OnInit {
 
     onConfirmRestart(): void {
         this.showRestartBox = false;
-        this.game = this.gameBase;
+        this.game = JSON.parse(JSON.stringify(this.gameBase));
     }
 
     onCancelRestart(): void {

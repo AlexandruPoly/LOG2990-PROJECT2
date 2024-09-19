@@ -39,7 +39,7 @@
             </div>
         </app-sidebar>
         <section class="play-area-container">
-            <app-game-map [gameMap]="game" [style.width]="0"></app-game-map>
+            <app-game-map (tileCoordToChange)="onLeftClick($event)" [gameMap]="game" [style.width]="0"></app-game-map>
         </section>
     </div>
 </body>
