@@ -50,5 +50,6 @@ export class CreateGameDto {
     @IsNotEmpty()
     lastModified: string;
 
-    mapImage: Buffer;
+    @IsString()
+    mapImage: string;
 }

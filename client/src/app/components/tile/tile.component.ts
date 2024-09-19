@@ -17,15 +17,11 @@ export class TileComponent {
         event.preventDefault();
         if(event.button===0){
             console.log("click Gauche");
-            this.changeTile.emit(coord);
         }else if(event.button===2){
             event.preventDefault();
-            console.log("click droit");
             this.deleteTile.emit(coord);
         }
-        
     }
-    
     changeTileEnter(coord: Coordinate) {
         this.enterTile.emit(coord);
     }        

@@ -16,8 +16,8 @@ export class GameMapModel extends Document {
     @Prop({ required: true })
     gameMode: string;
 
-    @Prop({ type: Buffer })
-    mapImage: Buffer;
+    @Prop({ required: false })
+    mapImage: string;
 
     @Prop({ default: true })
     isVisible: boolean;

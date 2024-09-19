@@ -3,12 +3,12 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { ConfirmBoxComponent } from '@app/components/confirm-box/confirm-box.component';
-import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
+
 import { ItemComponent } from '@app/components/item/item.component';
 import { GameMapComponent } from '@app/components/map/game-map.component';
 import { PlayAreaComponent } from '@app/components/play-area/play-area.component';
 import { SidebarComponent } from '@app/components/sidebar/sidebar.component';
-import { EditionPageService } from '@app/services/edition-page.service';
+
 
 // import { Tools } from '@app/shared/tool.enum';
 
@@ -16,11 +16,14 @@ import { Coordinate } from '@app/interfaces/coordinate';
 
 import { GameMap } from '@app/interfaces/game-map';
 import { Item } from '@app/interfaces/item';
-import { GameMapService } from '@app/services/game-map/game-map.service';
 import { ItemService } from '@app/services/item/item.service';
 
-import { GameMode, MAP_BIG_SIZE, MAP_MEDIUM_SIZE, MAP_SMALL_SIZE } from 'src/const/const-game-map';
 import { ItemType } from 'src/const/const-items';
+import { FormsModule } from '@angular/forms'; 
+
+import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
+import { EditionPageService } from '@app/services/edition-page.service';
+import { HttpClient } from '@angular/common/http';
 
 export enum Tools {
     Eau = 'Eau',
@@ -38,7 +41,7 @@ export enum Tools {
     templateUrl: './edition-page.component.html',
     styleUrls: ['./edition-page.component.scss'],
     providers: [EditionPageService,ItemService ],
-    imports: [SidebarComponent, PlayAreaComponent, ConfirmBoxComponent, CommonModule, GameMapComponent, EightBitButtonComponent, ItemComponent],
+    imports: [SidebarComponent, PlayAreaComponent, ConfirmBoxComponent, CommonModule, GameMapComponent, EightBitButtonComponent, ItemComponent, FormsModule],
 })
 export class EditionPageComponent implements OnInit {
     showConfirmBox: boolean = false;
@@ -58,19 +61,22 @@ export class EditionPageComponent implements OnInit {
     randItem: Item = this.itemService.createItem(ItemType.RandItem);
 
     constructor(
-        // private http: HttpClient,
+        private http: HttpClient,
         private router: Router,
         private editionPageService: EditionPageService,
         private itemService: ItemService,
     ) {}
 
     ngOnInit(): void {
-        const navigation = this.router.getCurrentNavigation();
-        if (navigation?.extras?.state) {
-            this.game = navigation.extras.state['gameMap'];
-            this.gameBase = this.game;
+
+        const gameToEdit = history.state.gameMap;
+        console.log(this.game);
+        if (gameToEdit) {
+            
+            this.game={...gameToEdit};
+            
+            this.gameBase =JSON.parse(JSON.stringify(this.game));
         }
-        this.determineAvailableItems();
     }
 
     toolsChanged(tool: Tools): void {
@@ -82,6 +88,7 @@ export class EditionPageComponent implements OnInit {
     }
 
     onClickSave(): void {
+        this.mapToImage();
         this.showConfirmBox = true;
     }
 
@@ -91,19 +98,20 @@ export class EditionPageComponent implements OnInit {
 
     onConfirmSave(): void {
         // TODO
-        this.showConfirmBox = false;
-        // this.newGame.lastModified = new Date().toISOString().split('T')[0];
+        
 
-        // if (this.newGame._id) {
-        //     this.http.put(`http://localhost:3000/api/games/${this.newGame._id}`, this.newGame).subscribe(() => {
-        //         this.router.navigate(['/admin']);
-        //     });
-        // } else {
-        //     const { ...newGameWithoutId } = this.newGame; // Exclude _id from the object
-        //     this.http.post('http://localhost:3000/api/games', newGameWithoutId).subscribe(() => {
-        //         this.router.navigate(['/admin']);
-        //     });
-        // }
+        this.showConfirmBox = false;
+        this.game.lastModified = new Date().toISOString().split('T')[0];
+
+        if (this.game._id) {
+            this.http.put(`http://localhost:3000/api/games/${this.game._id}`, this.game).subscribe(() => {
+                this.router.navigate(['/admin']);
+            });
+        } else {
+            this.http.post('http://localhost:3000/api/games', this.game).subscribe(() => {
+                this.router.navigate(['/admin']);
+            });
+        }
     }
 
     onCancelSave(): void {
@@ -118,18 +126,9 @@ export class EditionPageComponent implements OnInit {
     onCancelRestart(): void {
         this.showRestartBox = false;
     }
-
-    determineAvailableItems(): void {
-        switch (this.game.mapSize) {
-            case MAP_SMALL_SIZE:
-                this.availableItems = 2;
-                break;
-            case MAP_MEDIUM_SIZE:
-                this.availableItems = 4;
-                break;
-            case MAP_BIG_SIZE:
-                this.availableItems = 6;
-                break;
-        }
+    mapToImage() {
+        const node = document.getElementById('game-map-container');
+        if (node) 
+        this.editionPageService.mapToImage(node,this.game);
     }
 }

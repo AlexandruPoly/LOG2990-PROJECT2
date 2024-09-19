@@ -9,6 +9,7 @@ import { GameDialogComponent } from '@app/components/game-dialog/game-dialog.com
 import { StarsBackgroundComponent } from '@app/components/stars-background/stars-background.component';
 import { GameMap } from '@app/interfaces/game-map';
 import { MapService } from '@app/services/map.service';
+import { GameMapService } from '@app/services/game-map/game-map.service';
 @Component({
     selector: 'app-admin-page',
     templateUrl: './admin-page.component.html',
@@ -25,6 +26,7 @@ export class AdminPageComponent implements OnInit {
         private http: HttpClient,
         private router: Router,
         public dialog: MatDialog,
+        private gameMapService: GameMapService
     ) {}
 
     ngOnInit(): void {
@@ -35,7 +37,9 @@ export class AdminPageComponent implements OnInit {
         const dialogRef = this.dialog.open(GameDialogComponent);
         dialogRef.afterClosed().subscribe((result) => {
             if (result) {
-                this.router.navigate(['/edition'], { state: { mapSize: result.mapSize, gameMode: result.gameMode } });
+                const gameMap: GameMap = this.gameMapService.createGameMap(Number(result.mapSize), result.gameMode)
+                console.log (gameMap);
+                this.router.navigate(['/edition'], { state: { gameMap } });
             }
         });
     }

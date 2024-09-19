@@ -3,6 +3,7 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { TileComponent } from '@app/components/tile/tile.component';
 import { Coordinate } from '@app/interfaces/coordinate';
 import { GameMap } from '@app/interfaces/game-map';
+/* ES5 */
 
 @Component({
     selector: 'app-game-map',
@@ -19,7 +20,7 @@ export class GameMapComponent implements OnInit {
     ifIsDown: boolean = false;
     isLeftClick: boolean = true;
     ngOnInit(): void {
-        this.tileDimension = `${50 / this.gameMap.mapSize}%`;
+        this.tileDimension = `${100 / this.gameMap.mapSize}%`;
     }
     onRightClick(event: MouseEvent ){
         event.preventDefault;
@@ -51,5 +52,6 @@ export class GameMapComponent implements OnInit {
             this.tileCoordToDelete.emit(coord);
         }
     }
+    
     
 }
