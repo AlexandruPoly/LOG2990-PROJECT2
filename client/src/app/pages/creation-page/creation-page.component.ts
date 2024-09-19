@@ -26,8 +26,20 @@ export class CreationPageComponent {
         const dialogRef = this.dialog.open(CharacterCreationDialogComponent);
 
         dialogRef.afterClosed().subscribe((result) => {
+            console.log(this.selectedmap);
             if (result) {
-                this.router.navigate(['/game'], { state: { mapSize: result.mapSize, gameMode: result.gameMode } });
+                this.router.navigate(['/game'], {
+                    state: {
+                        playerName: result.playerName,
+                        character: result.selectedCharacter,
+                        bonus: result.bonus,
+                        selectedGame: this.selectedmap,
+                        d6Attribute: result.d6Attribute,
+                        d4Attribute: result.d4Attribute,
+                    },
+                });
+                const navigation = this.router.getCurrentNavigation();
+                console.log(navigation?.extras.state);
             }
         });
     }
