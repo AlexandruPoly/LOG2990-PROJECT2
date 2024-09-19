@@ -3,8 +3,8 @@ import { GameMode, MAP_BIG_SIZE, MAP_BIG_SPAWN_POINT, MAP_MEDIUM_SPAWN_POINT, MA
 import { Injectable } from '@angular/core';
 import { GameMap } from '@app/interfaces/game-map';
 import { Tile } from '@app/interfaces/tile';
+import { TileService } from 'src/app/services/tile/tile.service';
 import { TileType } from 'src/const/const-tile';
-import { TileService } from '../tile.service';
 
 @Injectable({
     providedIn: 'root',

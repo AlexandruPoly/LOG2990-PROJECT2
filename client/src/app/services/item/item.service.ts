@@ -3,11 +3,11 @@ import { Item } from '@app/interfaces/item';
 import { ITEM1_URL, ITEM2_URL, ITEM3_URL, ITEM4_URL, ITEM5_URL, ITEM6_URL, ItemType, RANDOM_ITEM_URL } from 'src/const/const-items';
 
 export class ItemService {
-    createTile(itemType: ItemType, coord: Coordinate): Item {
+    createItem(itemType: ItemType): Item {
         const item: Item = {
             itemType,
             itemUrl: this.getItemUrl(itemType),
-            itemCoord: coord,
+            itemCoord: { x: -1, y: -1 } as Coordinate,
         };
         return item;
     }

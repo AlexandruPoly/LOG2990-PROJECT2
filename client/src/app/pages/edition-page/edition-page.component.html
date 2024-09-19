@@ -33,9 +33,17 @@
                         </div>
                     </div>
 
-                    <app-item item="item1"></app-item>
-                    <!-- <button (click)="toolsChanged(Tools.Objet)" class="objet" id="Objet">Object</button> -->
-                    <p>{{ this.game.objectNumber - this.game.objectCoord.length }}/{{ this.game.objectNumber }} utilisé</p>
+                    <div class="item-container">
+                        <p>{{ this.game.objectNumber - this.availableItems }}/{{ this.game.objectNumber }} objets utilisés</p>
+                        <app-item [item]="item1" itemDimension="100px"></app-item>
+                        <app-item [item]="item2" itemDimension="100px"></app-item>
+                        <app-item [item]="item3" itemDimension="100px"></app-item>
+                        <app-item [item]="item4" itemDimension="100px"></app-item>
+                        <app-item [item]="item5" itemDimension="100px"></app-item>
+                        <app-item [item]="item6" itemDimension="100px"></app-item>
+                        <app-item [item]="randItem" itemDimension="100px"></app-item>
+                    </div>
+
                     <button (click)="toolsChanged(Tools.Joueur)" class="objet" id="Joueur">Joueur</button>
                 </div>
                 <div class="button-container">
