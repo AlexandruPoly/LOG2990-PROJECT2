@@ -19,7 +19,7 @@ export class MapService {
                 this.errorMessage = null;
             },
             error: (error) => {
-                this.errorMessage = 'Failed to load maps' + error; // Set an error message
+                this.errorMessage = 'Failed to load maps' + error;
             },
         });
     }
