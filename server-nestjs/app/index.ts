@@ -3,7 +3,7 @@ import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { json, urlencoded } from 'body-parser';
-import { PORT, PORT_NUMBER } from './const/const-tile';
+import { PORT_NUMBER } from './const/const-tile';
 
 const bootstrap = async () => {
     const app = await NestFactory.create(AppModule);
