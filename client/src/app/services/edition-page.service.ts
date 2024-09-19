@@ -1,7 +1,7 @@
 import { Tile } from '@app/interfaces/tile';
 import { Tools } from '@app/pages/edition-page/edition-page.component';
 import { TileType } from 'src/const/const-tile';
-import { TileService } from './tile.service';
+import { TileService } from './tile/tile.service';
 import { Injectable } from '@angular/core';
 
 @Injectable()
