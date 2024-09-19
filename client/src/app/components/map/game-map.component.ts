@@ -22,22 +22,21 @@ export class GameMapComponent implements OnInit {
     ngOnInit(): void {
         this.tileDimension = `${100 / this.gameMap.mapSize}%`;
     }
-    onRightClick(event: MouseEvent ){
+    onRightClick(event: MouseEvent) {
         event.preventDefault;
     }
-    onMouseUp(event: MouseEvent ){
+    onMouseUp(event: MouseEvent) {
         this.ifIsDown = false;
     }
-    
-    onMouseDown(event: MouseEvent ){
-        if(event.button===0){
+
+    onMouseDown(event: MouseEvent) {
+        if (event.button === 0) {
             this.isLeftClick = true;
             this.ifIsDown = true;
-        }else if(event.button===2){
+        } else if (event.button === 2) {
             this.isLeftClick = false;
             this.ifIsDown = true;
         }
-           
     }
     changeTile(coord: Coordinate) {
         this.tileCoordToChange.emit(coord);
@@ -46,12 +45,10 @@ export class GameMapComponent implements OnInit {
         this.tileCoordToDelete.emit(coord);
     }
     tileEntered(coord: Coordinate) {
-        if(this.isLeftClick && this.ifIsDown){
+        if (this.isLeftClick && this.ifIsDown) {
             this.tileCoordToChange.emit(coord);
-        }else if(this.ifIsDown){
+        } else if (this.ifIsDown) {
             this.tileCoordToDelete.emit(coord);
         }
     }
-    
-    
 }

@@ -19,10 +19,10 @@ const bootstrap = async () => {
     SwaggerModule.setup('api/docs', app, document);
     SwaggerModule.setup('', app, document);
 
-    app.use(json({ limit: '50mb' })); 
+    app.use(json({ limit: '50mb' }));
     app.use(urlencoded({ extended: true, limit: '50mb' }));
 
-    const port = process.env.PORT || 3000;  // Default to 3000 if PORT is not set in the environment
+    const port = process.env.PORT || 3000; // Default to 3000 if PORT is not set in the environment
     await app.listen(port);
     console.log(`Server is running on port ${port}`);
 };

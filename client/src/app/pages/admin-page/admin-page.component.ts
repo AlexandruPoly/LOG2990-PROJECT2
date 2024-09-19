@@ -26,7 +26,7 @@ export class AdminPageComponent implements OnInit {
         private http: HttpClient,
         private router: Router,
         public dialog: MatDialog,
-        private gameMapService: GameMapService
+        private gameMapService: GameMapService,
     ) {}
 
     ngOnInit(): void {
@@ -37,8 +37,7 @@ export class AdminPageComponent implements OnInit {
         const dialogRef = this.dialog.open(GameDialogComponent);
         dialogRef.afterClosed().subscribe((result) => {
             if (result) {
-                const gameMap: GameMap = this.gameMapService.createGameMap(Number(result.mapSize), result.gameMode)
-                console.log (gameMap);
+                const gameMap: GameMap = this.gameMapService.createGameMap(Number(result.mapSize), result.gameMode);
                 this.router.navigate(['/edition'], { state: { gameMap } });
             }
         });

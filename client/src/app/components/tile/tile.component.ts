@@ -15,14 +15,12 @@ export class TileComponent {
     @Output() enterTile = new EventEmitter<Coordinate>();
     changeTileClick(event: MouseEvent, coord: Coordinate) {
         event.preventDefault();
-        if(event.button===0){
-            console.log("click Gauche");
-        }else if(event.button===2){
+        if (event.button === 2) {
             event.preventDefault();
             this.deleteTile.emit(coord);
         }
     }
     changeTileEnter(coord: Coordinate) {
         this.enterTile.emit(coord);
-    }        
+    }
 }

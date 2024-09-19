@@ -9,7 +9,6 @@ import { GameMapComponent } from '@app/components/map/game-map.component';
 import { PlayAreaComponent } from '@app/components/play-area/play-area.component';
 import { SidebarComponent } from '@app/components/sidebar/sidebar.component';
 
-
 // import { Tools } from '@app/shared/tool.enum';
 
 import { Coordinate } from '@app/interfaces/coordinate';
@@ -19,7 +18,7 @@ import { Item } from '@app/interfaces/item';
 import { ItemService } from '@app/services/item/item.service';
 
 import { ItemType } from 'src/const/const-items';
-import { FormsModule } from '@angular/forms'; 
+import { FormsModule } from '@angular/forms';
 
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
 import { EditionPageService } from '@app/services/edition-page.service';
@@ -40,8 +39,17 @@ export enum Tools {
     standalone: true,
     templateUrl: './edition-page.component.html',
     styleUrls: ['./edition-page.component.scss'],
-    providers: [EditionPageService,ItemService ],
-    imports: [SidebarComponent, PlayAreaComponent, ConfirmBoxComponent, CommonModule, GameMapComponent, EightBitButtonComponent, ItemComponent, FormsModule],
+    providers: [EditionPageService, ItemService],
+    imports: [
+        SidebarComponent,
+        PlayAreaComponent,
+        ConfirmBoxComponent,
+        CommonModule,
+        GameMapComponent,
+        EightBitButtonComponent,
+        ItemComponent,
+        FormsModule,
+    ],
 })
 export class EditionPageComponent implements OnInit {
     showConfirmBox: boolean = false;
@@ -50,7 +58,7 @@ export class EditionPageComponent implements OnInit {
     selectedTool: Tools = Tools.Supprimer;
     game: GameMap;
     gameBase: GameMap;
-    Tools: typeof Tools = Tools;
+    tools: typeof Tools = Tools;
     coordinate: { x: number; y: number };
     item1: Item = this.itemService.createItem(ItemType.Item1);
     item2: Item = this.itemService.createItem(ItemType.Item2);
@@ -68,14 +76,11 @@ export class EditionPageComponent implements OnInit {
     ) {}
 
     ngOnInit(): void {
-
         const gameToEdit = history.state.gameMap;
-        console.log(this.game);
         if (gameToEdit) {
-            
-            this.game={...gameToEdit};
-            
-            this.gameBase =JSON.parse(JSON.stringify(this.game));
+            this.game = { ...gameToEdit };
+
+            this.gameBase = JSON.parse(JSON.stringify(this.game));
         }
     }
 
@@ -98,7 +103,6 @@ export class EditionPageComponent implements OnInit {
 
     onConfirmSave(): void {
         // TODO
-        
 
         this.showConfirmBox = false;
         this.game.lastModified = new Date().toISOString().split('T')[0];
@@ -128,7 +132,6 @@ export class EditionPageComponent implements OnInit {
     }
     mapToImage() {
         const node = document.getElementById('game-map-container');
-        if (node) 
-        this.editionPageService.mapToImage(node,this.game);
+        if (node) this.editionPageService.mapToImage(node, this.game);
     }
 }
