@@ -45,8 +45,8 @@ export class EditionPageComponent implements OnInit {
     showRestartBox: boolean = false;
     availableItems: number = 0;
     selectedTool: Tools = Tools.Supprimer;
-    game: GameMap = this.gameMapService.createGameMap(MAP_BIG_SIZE, GameMode.Classic);
-    gameBase: GameMap = JSON.parse(JSON.stringify(this.game));
+    game: GameMap;
+    gameBase: GameMap;
     Tools: typeof Tools = Tools;
     coordinate: { x: number; y: number };
     item1: Item = this.itemService.createItem(ItemType.Item1);
@@ -60,7 +60,6 @@ export class EditionPageComponent implements OnInit {
     constructor(
         // private http: HttpClient,
         private router: Router,
-        private gameMapService: GameMapService,
         private editionPageService: EditionPageService,
         private itemService: ItemService,
     ) {}
