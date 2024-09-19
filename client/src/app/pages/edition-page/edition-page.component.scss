@@ -14,47 +14,19 @@ body {
 }
 
 .container {
-    min-height: 100vh;
-    height: auto;
+    display: flex; 
 }
 
-.justified {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    align-items: center;
+#sidebar-edition {
+    width: 400px;
+    
 }
-
-.button {
-    margin-top: 10px;
-    text-align: center;
+#game-map-container{
+    width: 60vh;
+    aspect-ratio: 1/1;
 }
-
-.team-name {
-    margin-top: 0.25em;
-    margin-bottom: 0.25em;
-    color: green;
-}
-
-.header-item {
-    justify-content: center;
-    text-align: center;
-}
-
-.footer-item {
-    text-align: center;
-}
-
-.footer-item p :nth-child(even) {
-    color: orange;
-}
-.footer-item p :nth-child(odd) {
-    color: blue;
-}
-
 .tool-container {
     display: flex;
-    flex-wrap: wrap;
     justify-content: space-around;
 }
 
@@ -98,9 +70,6 @@ body {
     filter: blur(5px);
 }
 
-#sidebar-edition {
-    width: 100%;
-}
 
 textarea#descriptionNiveau {
     width: 100%;
@@ -108,19 +77,6 @@ textarea#descriptionNiveau {
     resize: none;
 }
 
-button#sauvegarder, button#reinitialiser {
-    width: 48%;
-    padding: 10px;
-    margin: 10px 1%;
-    background-color: #f0ad4e;
-    border: 2px solid #000;
-    border-radius: 0;
-    font-family: 'Press Start 2P', cursive;
-    color: white;
-    cursor: pointer;
-    transition: background-color 0.3s ease, transform 0.1s ease;
-    transform: scale(1);
-}
 
 button#sauvegarder:hover, button#reinitialiser:hover {
     background-color: #d9534f;
@@ -138,4 +94,5 @@ button.tuile, button.objet {
     transition: transform 0.3s ease;
     border-radius: 5px;
 }
+
 

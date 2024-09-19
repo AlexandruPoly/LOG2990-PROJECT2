@@ -84,12 +84,13 @@
     display: flex;
     justify-content: center;
     align-items: center;
+   
     padding-left: 20px;
     margin-right: 40px;
 
     img {
         width: 150px;
-        height: 150px;
+        aspect-ratio: 1/1;
         border-radius: 10px;
         transition: opacity 0.3s ease;
     }

@@ -1,10 +1,10 @@
-.container {
-    width: 30%;
+.side-container {
+    width: 100%;
+    min-height: 100Vh;
     float: left;
     padding: 20px;
     background-color: black;
     border-right: 2px solid #d400ff;
     box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
-    height: 100vh;
     box-sizing: border-box;
 }

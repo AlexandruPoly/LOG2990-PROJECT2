@@ -7,7 +7,7 @@ export interface GameMap {
     mapGrid: Tile[][];
     mapSize: number;
     gameMode: string;
-    mapImage: ImageBitmap | null;
+    mapImage: string | null;
     spawnPointNumber: number;
     objectNumber: number;
     isVisible: boolean;

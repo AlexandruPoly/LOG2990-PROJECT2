@@ -38,9 +38,6 @@ export class GameMapService{
             return MAP_SMALL_SPAWN_POINT;
         }
     }
-    // private generateUniqueId(): string {
-    //     return Math.random().toString(36).substring(2) + Date.now().toString(36);
-    //   }
     private generateMapGrid(mapSize: number): Tile[][] {
         const mapGrid: Tile[][] = [];
         for (let i = 0; i < mapSize; i++) {
