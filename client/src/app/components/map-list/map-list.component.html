@@ -5,8 +5,8 @@
     <p class="center-text placeholder">Il n'y a pas de jeux dans la liste</p>
     }
     <p class="center-text">Jeux :</p>
-    @for(map of maps(); track map.name; let idx = $index; let odd = $odd;){
-    <app-map-item class="container" [mapItem]="map" [index]="idx + 1"></app-map-item>
+    @for(map of maps(); track map; let idx = $index){
+    <app-map-item class="container" [mapitem]="map" [index]="idx + 1" (itemclicked)="onMapItemClicked($event)"></app-map-item>
     } @empty {
     <p class="center-text placeholder">Entrez un nouvel item pour créer la liste</p>
     }

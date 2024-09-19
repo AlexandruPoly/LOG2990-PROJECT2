@@ -1,3 +1,11 @@
-#position-display {
-    border: 1px dashed blue;
+.map-item {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    width: 100%;
+}
+
+.map-item img {
+    height: 40px;
+    grid-column: 1;
+    margin-right: 10px;
 }

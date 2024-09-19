@@ -1,5 +1,6 @@
-import { Injectable, signal, Signal } from '@angular/core';
-import { Map } from '@app/interfaces/map';
+import { HttpClient } from '@angular/common/http';
+import { Injectable, signal, WritableSignal } from '@angular/core';
+import { GameMap } from '@app/interfaces/game-map';
 
 @Injectable({
     providedIn: 'root',
@@ -9,28 +10,43 @@ export class MapService {
     @Injectable({
         providedIn: 'root',
     })
-    private initialMaps: Map[] = [
+    private initialMaps: GameMap[] = [
         {
-            name: 'Map1',
-            size: 10,
+            mapName: 'Map1',
+            mapSize: 10,
             gameMode: 'Capture the flag',
-            preImage: null,
-            changeDate: new Date(),
-        },
+            mapImage: null,
+            lastModified: new Date().toISOString(),
+        } as GameMap,
         {
-            name: 'Map1',
-            size: 10,
+            mapName: 'Map2',
+            mapSize: 15,
             gameMode: 'Capture the flag',
-            preImage: null,
-            changeDate: new Date(),
-        },
+            mapImage: null,
+            lastModified: new Date().toISOString(),
+        } as GameMap,
         {
-            name: 'Map1',
-            size: 10,
+            mapName: 'Map3',
+            mapSize: 20,
             gameMode: 'Capture the flag',
-            preImage: null,
-            changeDate: new Date(),
-        },
+            mapImage: null,
+            lastModified: new Date().toISOString(),
+        } as GameMap,
     ];
-    maps: Signal<Map[]> = signal(this.initialMaps);
+    maps: WritableSignal<GameMap[]> = signal(this.initialMaps);
+    errorMessage: string | null = null;
+    constructor(private http: HttpClient) {}
+
+    fetchGames(): void {
+        this.http.get<GameMap[]>('http://localhost:3000/api/games').subscribe({
+            next: (data) => {
+                this.maps.set(data);
+                this.errorMessage = null;
+            },
+            error: (error) => {
+                console.error('Error fetching games:', error);
+                this.errorMessage = 'Failed to load maps'; // Set an error message
+            },
+        });
+    }
 }

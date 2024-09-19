@@ -2,9 +2,10 @@ import { Component } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { CharacterCreationDialogComponent } from '@app/components/character-creation-dialog/character-creation-dialog.component';
-import { MapListComponent } from '@app/components/map-list/map-list.component';
-import { StarsBackgroundComponent } from "../../components/stars-background/stars-background.component";
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
+import { MapListComponent } from '@app/components/map-list/map-list.component';
+import { GameMap } from '@app/interfaces/game-map';
+import { StarsBackgroundComponent } from '../../components/stars-background/stars-background.component';
 
 @Component({
     selector: 'app-creation-page',
@@ -14,8 +15,7 @@ import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-
     imports: [MapListComponent, StarsBackgroundComponent, EightBitButtonComponent],
 })
 export class CreationPageComponent {
-    games: unknown[] = [];
-    selectedGame: unknown = null;
+    selectedmap: GameMap | null;
 
     constructor(
         private router: Router,
@@ -30,5 +30,10 @@ export class CreationPageComponent {
                 this.router.navigate(['/game'], { state: { mapSize: result.mapSize, gameMode: result.gameMode } });
             }
         });
+    }
+
+    onMapSelected(selectedmap: GameMap) {
+        this.selectedmap = selectedmap;
+        console.log(this.selectedmap);
     }
 }
