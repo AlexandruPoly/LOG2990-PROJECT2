@@ -1,29 +1,26 @@
 // import { HttpClient } from '@angular/common/http';
+import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { ConfirmBoxComponent } from '@app/components/confirm-box/confirm-box.component';
+import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
+import { ItemComponent } from '@app/components/item/item.component';
+import { GameMapComponent } from '@app/components/map/game-map.component';
 import { PlayAreaComponent } from '@app/components/play-area/play-area.component';
 import { SidebarComponent } from '@app/components/sidebar/sidebar.component';
-import { EditionPageService } from '@app/services/edition-page.service';
 
-import { CommonModule } from '@angular/common';
-import { GameMapComponent } from '@app/components/map/game-map.component';
 import { Coordinate } from '@app/interfaces/coordinate';
 import { GameMap } from '@app/interfaces/game-map';
+import { CommonModule } from '@angular/common';
+import { Tools } from '@app/shared/tool.enum';
+import { GameMap } from '@app/interfaces/game-map';
+import { Item } from '@app/interfaces/item';
+import { ItemService } from '@app/services/item/item.service';
+import { GameMapComponent } from '@app/components/map/game-map.component';
 import { GameMapService } from '@app/services/game-map.service';
-import { GameMode } from 'src/const/const-game-map';
+import { GameMode, MAP_BIG_SIZE, MAP_MEDIUM_SIZE, MAP_SMALL_SIZE } from 'src/const/const-game-map';
 
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
-
-export enum Tools {
-    Eau = 'Eau',
-    Glace = 'Glace',
-    Porte = 'Porte',
-    Mur = 'Mur',
-    Supprimer = 'Supprimer',
-    Objet = 'Objet',
-    Joueur = 'Joueur',
-}
 
 @Component({
     selector: 'app-edition-page',
@@ -31,21 +28,20 @@ export enum Tools {
     templateUrl: './edition-page.component.html',
     styleUrls: ['./edition-page.component.scss'],
     imports: [SidebarComponent, PlayAreaComponent, ConfirmBoxComponent, CommonModule, GameMapComponent, EightBitButtonComponent],
-    providers: [EditionPageService],
 })
 export class EditionPageComponent implements OnInit {
     showConfirmBox: boolean = false;
     showRestartBox: boolean = false;
+    availableItems: number = 0;
     selectedTool: Tools = Tools.Supprimer;
     game: GameMap = this.gameMapService.createGameMap(20, GameMode.Classic);
-    gameBase: GameMap = JSON.parse(JSON.stringify(this.game));
+    gameBase: GameMap;
     Tools: typeof Tools = Tools;
 
     constructor(
         // private http: HttpClient,
         private router: Router,
         private gameMapService: GameMapService,
-        private editionPageService: EditionPageService,
     ) {}
 
     ngOnInit(): void {
@@ -54,6 +50,7 @@ export class EditionPageComponent implements OnInit {
             this.game = navigation.extras.state['gameMap'];
             this.gameBase = this.game;
         }
+        this.determineAvailableItems();
     }
 
     toolsChanged(tool: Tools): void {
@@ -74,7 +71,6 @@ export class EditionPageComponent implements OnInit {
 
     onConfirmSave(): void {
         // TODO
-        console.log('Save confirmed');
         this.showConfirmBox = false;
         // this.newGame.lastModified = new Date().toISOString().split('T')[0];
 
@@ -101,5 +97,19 @@ export class EditionPageComponent implements OnInit {
 
     onCancelRestart(): void {
         this.showRestartBox = false;
+    }
+
+    determineAvailableItems(): void {
+        switch (this.game.mapSize) {
+            case MAP_SMALL_SIZE:
+                this.availableItems = 2;
+                break;
+            case MAP_MEDIUM_SIZE:
+                this.availableItems = 4;
+                break;
+            case MAP_BIG_SIZE:
+                this.availableItems = 6;
+                break;
+        }
     }
 }

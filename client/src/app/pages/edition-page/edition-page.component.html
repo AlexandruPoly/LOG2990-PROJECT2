@@ -15,11 +15,16 @@
                             <p class="tool-text">Eau</p>
                         </div>
                         <div class="tool" (click)="toolsChanged(Tools.Glace)">
-                            <img class="tool-image" [class.selected]="selectedTool === Tools.Glace" src="../../assets/ice.png" alt="Glace Icon" />
+                            <img class="tool-image" [class.selected]="selectedTool === Tools.Glace" src="../../assets/Ice2.png" alt="Glace Icon" />
                             <p class="tool-text">Glace</p>
                         </div>
                         <div class="tool" (click)="toolsChanged(Tools.Porte)">
-                            <img class="tool-image" [class.selected]="selectedTool === Tools.Porte" src="../../assets/openedDoor.png" alt="Porte Icon" />
+                            <img
+                                class="tool-image"
+                                [class.selected]="selectedTool === Tools.Porte"
+                                src="../../assets/openedDoor.png"
+                                alt="Porte Icon"
+                            />
                             <p class="tool-text">Porte</p>
                         </div>
                         <div class="tool" (click)="toolsChanged(Tools.Mur)">
@@ -28,8 +33,16 @@
                         </div>
                     </div>
 
-                    <button (click)="toolsChanged(Tools.Objet)" class="objet" id="Objet">Object</button>
-                    <p>{{ this.game.objectNumber - this.game.objectCoord.length }}/{{ this.game.objectNumber }} utilisé</p>
+                    <div class="item-container">
+                        <app-item [item]="item1" itemDimension="100px"></app-item>
+                        <app-item [item]="item2" itemDimension="100px"></app-item>
+                        <app-item [item]="item3" itemDimension="100px"></app-item>
+                        <app-item [item]="item4" itemDimension="100px"></app-item>
+                        <app-item [item]="item5" itemDimension="100px"></app-item>
+                        <app-item [item]="item6" itemDimension="100px"></app-item>
+                        <app-item [item]="randItem" itemDimension="100px"></app-item>
+                    </div>
+
                     <button (click)="toolsChanged(Tools.Joueur)" class="objet" id="Joueur">Joueur</button>
                 </div>
                 <div class="button-container">
