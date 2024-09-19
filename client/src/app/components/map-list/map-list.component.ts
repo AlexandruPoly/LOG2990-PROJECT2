@@ -11,21 +11,21 @@ import { MapService } from '@app/services/map.service';
     imports: [MapItemComponent],
 })
 export class MapListComponent implements OnInit {
+    @Output() selectedmap = new EventEmitter<GameMap>();
     maps: Signal<GameMap[]>;
     itemsCount: Signal<number>;
-    @Output() selectedmap = new EventEmitter<GameMap>();
 
     private mapService = inject(MapService);
-
-    ngOnInit(): void {
-        this.mapService.fetchGames();
-    }
 
     constructor() {
         this.maps = this.mapService.maps;
         this.itemsCount = computed(() => {
             return this.maps().length;
         });
+    }
+
+    ngOnInit(): void {
+        this.mapService.fetchGames();
     }
     onMapItemClicked(selectedmap: GameMap) {
         this.selectedmap.emit(selectedmap);
