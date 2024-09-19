@@ -10,40 +10,44 @@
                 <p>Placement de tuile</p>
                 <div>
                     <div class="tool-container">
-                        <div class="tool" (click)="toolsChanged(Tools.Eau)">
-                            <img class="tool-image" [class.selected]="selectedTool === Tools.Eau" src="../../assets/water.png" alt="Eau Icon" />
+                        <div class="tool" (click)="toolsChanged(tools.Eau)">
+                            <img class="tool-image" [class.selected]="selectedTool === tools.Eau" src="../../assets/water.png" alt="Eau Icon" />
                             <p class="tool-text">Eau</p>
                         </div>
-                        <div class="tool" (click)="toolsChanged(Tools.Glace)">
-                            <img class="tool-image" [class.selected]="selectedTool === Tools.Glace" src="../../assets/Ice2.png" alt="Glace Icon" />
+                        <div class="tool" (click)="toolsChanged(tools.Glace)">
+                            <img class="tool-image" [class.selected]="selectedTool === tools.Glace" src="../../assets/Ice2.png" alt="Glace Icon" />
                             <p class="tool-text">Glace</p>
                         </div>
-                        <div class="tool" (click)="toolsChanged(Tools.Porte)">
+                        <div class="tool" (click)="toolsChanged(tools.Porte)">
                             <img
                                 class="tool-image"
-                                [class.selected]="selectedTool === Tools.Porte"
+                                [class.selected]="selectedTool === tools.Porte"
                                 src="../../assets/openedDoor.png"
                                 alt="Porte Icon"
                             />
                             <p class="tool-text">Porte</p>
                         </div>
-                        <div class="tool" (click)="toolsChanged(Tools.Mur)">
-                            <img class="tool-image" [class.selected]="selectedTool === Tools.Mur" src="../../assets/wall2.png" alt="Mur Icon" />
+                        <div class="tool" (click)="toolsChanged(tools.Mur)">
+                            <img class="tool-image" [class.selected]="selectedTool === tools.Mur" src="../../assets/wall2.png" alt="Mur Icon" />
                             <p class="tool-text">Mur</p>
                         </div>
                     </div>
 
-                    <div class="item-container">
-                        <app-item [item]="item1" itemDimension="100px"></app-item>
-                        <app-item [item]="item2" itemDimension="100px"></app-item>
-                        <app-item [item]="item3" itemDimension="100px"></app-item>
-                        <app-item [item]="item4" itemDimension="100px"></app-item>
-                        <app-item [item]="item5" itemDimension="100px"></app-item>
-                        <app-item [item]="item6" itemDimension="100px"></app-item>
-                        <app-item [item]="randItem" itemDimension="100px"></app-item>
+                    <div id="global-item-container">
+                        <label class="item-label">Items</label>
+                        <div class="item-container">
+                            <app-item [item]="item1" itemDimension="100px"></app-item>
+                            <app-item [item]="item2" itemDimension="100px"></app-item>
+                            <app-item [item]="item3" itemDimension="100px"></app-item>
+                            <app-item [item]="item4" itemDimension="100px"></app-item>
+                            <app-item [item]="item5" itemDimension="100px"></app-item>
+                            <app-item [item]="item6" itemDimension="100px"></app-item>
+                            <app-item [item]="randItem" itemDimension="100px"></app-item>
+                            <app-item [item]="spawnItem" itemDimension="100px"></app-item>
+                        </div>
+                        <label class="item-label">Items placés 0 </label>
+                        <label class="item-label">Points d'apparition placés 0 </label>
                     </div>
-
-                    <button (click)="toolsChanged(Tools.Joueur)" class="objet" id="Joueur">Joueur</button>
                 </div>
                 <div class="button-container">
                     <app-eight-bit-button (click)="onClickSave()" [label]="'Sauvegarder'" [color]="'light-blue'"></app-eight-bit-button>

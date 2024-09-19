@@ -16,6 +16,8 @@ import {
     ItemType,
     RANDOM_ITEM_ACTIVE_URL,
     RANDOM_ITEM_DISABLED_URL,
+    SPAWN_ACTIVE_URL,
+    SPAWN_DISABLED_URL,
 } from 'src/const/const-items';
 
 export class ItemService {
@@ -47,8 +49,15 @@ export class ItemService {
 
             case ItemType.Item6:
                 return ITEM6_ACTIVE_URL;
-            default:
+
+            case ItemType.RandItem:
                 return RANDOM_ITEM_ACTIVE_URL;
+
+            case ItemType.SpawnItem:
+                return SPAWN_ACTIVE_URL;
+
+            default:
+                return 'error';
         }
     }
     changeItemType(item: Item) {
@@ -108,6 +117,14 @@ export class ItemService {
             case ItemType.RandItemDisabled:
                 item.itemType = ItemType.RandItem;
                 item.itemUrl = RANDOM_ITEM_ACTIVE_URL;
+                break;
+            case ItemType.SpawnItem:
+                item.itemType = ItemType.SpawnItemDisabled;
+                item.itemUrl = SPAWN_DISABLED_URL;
+                break;
+            case ItemType.SpawnItemDisabled:
+                item.itemType = ItemType.SpawnItem;
+                item.itemUrl = SPAWN_ACTIVE_URL;
                 break;
         }
     }

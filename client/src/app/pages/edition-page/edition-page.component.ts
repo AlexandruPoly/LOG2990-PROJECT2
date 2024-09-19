@@ -40,6 +40,7 @@ export class EditionPageComponent implements OnInit {
     item5: Item = this.itemService.createItem(ItemType.Item5);
     item6: Item = this.itemService.createItem(ItemType.Item6);
     randItem: Item = this.itemService.createItem(ItemType.RandItem);
+    spawnItem: Item = this.itemService.createItem(ItemType.SpawnItem);
 
     constructor(
         // private http: HttpClient,

@@ -25,7 +25,7 @@ export class ItemComponent {
 
     setActive(item: Item, itemType: ItemType): void {
         if (item) {
-            this.itemService.changeItemType(item, itemType);
+            this.itemService.changeItemType(item);
         }
     }
 }

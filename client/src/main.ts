@@ -23,7 +23,6 @@ const routes: Routes = [
     { path: 'material', component: MaterialPageComponent },
     { path: 'admin', component: AdminPageComponent },
     { path: 'edit-game', component: EditionPageComponent },
-    { path: '**', redirectTo: '/admin' },
 ];
 
 bootstrapApplication(AppComponent, {
