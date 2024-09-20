@@ -17,12 +17,12 @@ import { GameMap } from '@app/interfaces/game-map';
 import { Item } from '@app/interfaces/item';
 import { ItemService } from '@app/services/item/item.service';
 
-import { ItemType } from 'src/const/const-items';
 import { FormsModule } from '@angular/forms';
+import { ItemType } from 'src/const/const-items';
 
+import { HttpClient } from '@angular/common/http';
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
 import { EditionPageService } from '@app/services/edition-page.service';
-import { HttpClient } from '@angular/common/http';
 
 export enum Tools {
     Eau = 'Eau',
@@ -90,6 +90,9 @@ export class EditionPageComponent implements OnInit {
 
     onLeftClick(co: Coordinate): void {
         this.editionPageService.changeTileType(this.game.mapGrid[co.x][co.y], this.selectedTool);
+    }
+    onRightClick(co: Coordinate): void {
+        this.editionPageService.changeTileType(this.game.mapGrid[co.x][co.y], Tools.Supprimer);
     }
 
     onClickSave(): void {

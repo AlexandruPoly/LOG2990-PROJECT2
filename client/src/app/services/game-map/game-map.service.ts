@@ -1,9 +1,15 @@
-import { GameMode, MAP_BIG_SIZE, MAP_BIG_SPAWN_POINT, MAP_MEDIUM_SPAWN_POINT, MAP_SMALL_SPAWN_POINT } from 'src/const/const-game-map';
-
 import { Injectable } from '@angular/core';
 import { GameMap } from '@app/interfaces/game-map';
 import { Tile } from '@app/interfaces/tile';
 import { TileService } from 'src/app/services/tile/tile.service';
+import {
+    GameMode,
+    MAP_BIG_SIZE,
+    MAP_BIG_SPAWN_POINT,
+    MAP_MEDIUM_SIZE,
+    MAP_MEDIUM_SPAWN_POINT,
+    MAP_SMALL_SPAWN_POINT,
+} from 'src/const/const-game-map';
 import { TileType } from 'src/const/const-tile';
 
 @Injectable({
@@ -11,15 +17,15 @@ import { TileType } from 'src/const/const-tile';
 })
 export class GameMapService {
     constructor(private tileService: TileService) {}
-    createGameMap(mapSize?: number, gameMode?: GameMode): GameMap {
+    createGameMap(mapSize: number, gameMode: GameMode): GameMap {
         const newGameMap: GameMap = {
-            mapSize: mapSize || 0,
-            mapGrid: this.generateMapGrid(mapSize || 0),
+            mapSize,
+            mapGrid: this.generateMapGrid(mapSize),
             mapName: '',
-            gameMode: gameMode || GameMode.Classic,
+            gameMode,
             mapImage: null,
-            spawnPointNumber: this.getSpawnPointNumber(mapSize || 0),
-            objectNumber: this.getSpawnPointNumber(mapSize || 0),
+            spawnPointNumber: this.getSpawnPointNumber(mapSize),
+            objectNumber: this.getSpawnPointNumber(mapSize),
             isVisible: false,
             mapComment: '',
             spawnPointCoord: [],
@@ -32,7 +38,7 @@ export class GameMapService {
     getSpawnPointNumber(mapSize: number): number {
         if (mapSize === MAP_BIG_SIZE) {
             return MAP_BIG_SPAWN_POINT;
-        } else if (mapSize === MAP_MEDIUM_SPAWN_POINT) {
+        } else if (mapSize === MAP_MEDIUM_SIZE) {
             return MAP_MEDIUM_SPAWN_POINT;
         } else {
             return MAP_SMALL_SPAWN_POINT;

@@ -1,68 +1,52 @@
-// import { ComponentFixture, TestBed } from '@angular/core/testing';
-// import { By } from '@angular/platform-browser';
-// import { Coordinate } from '@app/interfaces/coordinate';
-// import { TileComponent } from './tile.component';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Coordinate } from '@app/interfaces/coordinate';
+import { Tile } from '@app/interfaces/tile';
+import { TileType } from 'src/const/const-tile';
+import { TileComponent } from './tile.component';
 
-// describe('TileComponent', () => {
-//     let component: TileComponent;
-//     let fixture: ComponentFixture<TileComponent>;
+describe('TileComponent', () => {
+    let component: TileComponent;
+    let fixture: ComponentFixture<TileComponent>;
 
-//     beforeEach(async () => {
-//         await TestBed.configureTestingModule({
-//             declarations: [TileComponent],
-//         }).compileComponents();
-//     });
+    beforeEach(() => {
+        fixture = TestBed.createComponent(TileComponent);
+        component = fixture.componentInstance;
+        const tile: Tile = { tileCoord: { x: 1, y: 1 }, tileType: TileType.Ground, tileUrl: 'a' };
+        component.tile = tile;
+        fixture.detectChanges();
+    });
 
-//     beforeEach(() => {
-//         fixture = TestBed.createComponent(TileComponent);
-//         component = fixture.componentInstance;
-//         fixture.detectChanges();
-//     });
+    it('should create', () => {
+        expect(component).toBeTruthy();
+    });
 
-//     it('should create', () => {
-//         expect(component).toBeTruthy();
-//     });
+    it('should emit rightClickOnTile event on right click', () => {
+        spyOn(component.rightClickOnTile, 'emit');
+        const coord: Coordinate = { x: 1, y: 1 };
+        const event = new MouseEvent('click', { button: 2 });
+        component.onTileClick(event, coord);
+        expect(component.rightClickOnTile.emit).toHaveBeenCalledWith(coord);
+    });
 
-//     it('should emit clickOnTile event with correct coordinate', () => {
-//         const coord: Coordinate = { x: 1, y: 2 };
-//         spyOn(component.clickOnTile, 'emit');
+    it('should emit leftClickOnTile event on left click', () => {
+        spyOn(component.leftClickOnTile, 'emit');
+        const coord: Coordinate = { x: 1, y: 1 };
+        const event = new MouseEvent('click', { button: 0 });
+        component.onTileClick(event, coord);
+        expect(component.leftClickOnTile.emit).toHaveBeenCalledWith(coord);
+    });
 
-//         component.getCoord(coord);
+    it('should emit enterTile event on tile enter', () => {
+        spyOn(component.enterTile, 'emit');
+        const coord: Coordinate = { x: 1, y: 1 };
+        component.onTileEnter(coord);
+        expect(component.enterTile.emit).toHaveBeenCalledWith(coord);
+    });
 
-//         expect(component.clickOnTile.emit).toHaveBeenCalledWith(coord);
-//     });
-
-//     // it('should have correct @Input properties', () => {
-//     //     const tile: Tile = { id: 1, color: 'red' };
-//     //     const tileDimension = '100px';
-
-//     //     component.tile = tile;
-//     //     component.tileDimension = tileDimension;
-
-//     //     fixture.detectChanges();
-
-//     //     expect(component.tile).toEqual(tile);
-//     //     expect(component.tileDimension).toEqual(tileDimension);
-//     // });
-
-//     it('should render tile with correct dimension', () => {
-//         const tileDimension = '100px';
-//         component.tileDimension = tileDimension;
-
-//         fixture.detectChanges();
-
-//         const tileElement = fixture.debugElement.query(By.css('.tile'));
-//         expect(tileElement.styles['width']).toBe(tileDimension);
-//         expect(tileElement.styles['height']).toBe(tileDimension);
-//     });
-
-//     it('should call getCoord on tile click', () => {
-//         const coord: Coordinate = { x: 1, y: 2 };
-//         spyOn(component, 'getCoord');
-
-//         const tileElement = fixture.debugElement.query(By.css('.tile'));
-//         tileElement.triggerEventHandler('click', coord);
-
-//         expect(component.getCoord).toHaveBeenCalledWith(coord);
-//     });
-// });
+    it('should emit mouseUpTile event on mouse up', () => {
+        spyOn(component.mouseUpTile, 'emit');
+        const coord: Coordinate = { x: 1, y: 1 };
+        component.onTileMouseUp(coord);
+        expect(component.mouseUpTile.emit).toHaveBeenCalledWith(coord);
+    });
+});
