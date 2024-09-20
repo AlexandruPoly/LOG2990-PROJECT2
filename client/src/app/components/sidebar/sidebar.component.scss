@@ -1,7 +1,10 @@
-.container {
-    height: auto;
-    min-height: 98vh;
-    border: 1px solid black;
-    padding: 0 5px 0 5px;
-    margin-right: 5px;
+.side-container {
+    width: 100%;
+    min-height: 100Vh;
+    float: left;
+    padding: 20px;
+    background-color: black;
+    border-right: 2px solid #d400ff;
+    box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+    box-sizing: border-box;
 }

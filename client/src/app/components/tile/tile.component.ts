@@ -10,9 +10,17 @@ import { Tile } from '@app/interfaces/tile';
 })
 export class TileComponent {
     @Input() tile: Tile;
-    @Input() tileDimension: string;
-    @Output() clickOnTile = new EventEmitter<Coordinate>();
-    getCoord(coord: Coordinate) {
-        this.clickOnTile.emit(coord);
+    @Output() changeTile = new EventEmitter<Coordinate>();
+    @Output() deleteTile = new EventEmitter<Coordinate>();
+    @Output() enterTile = new EventEmitter<Coordinate>();
+    changeTileClick(event: MouseEvent, coord: Coordinate) {
+        event.preventDefault();
+        if (event.button === 2) {
+            event.preventDefault();
+            this.deleteTile.emit(coord);
+        }
+    }
+    changeTileEnter(coord: Coordinate) {
+        this.enterTile.emit(coord);
     }
 }

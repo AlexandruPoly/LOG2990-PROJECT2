@@ -1,0 +1,47 @@
+import { Component } from '@angular/core';
+import { MatDialog } from '@angular/material/dialog';
+import { Router } from '@angular/router';
+import { CharacterCreationDialogComponent } from '@app/components/character-creation-dialog/character-creation-dialog.component';
+import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
+import { MapListComponent } from '@app/components/map-list/map-list.component';
+import { StarsBackgroundComponent } from '@app/components/stars-background/stars-background.component';
+import { GameMap } from '@app/interfaces/game-map';
+
+@Component({
+    selector: 'app-creation-page',
+    standalone: true,
+    templateUrl: './creation-page.component.html',
+    styleUrls: ['./creation-page.component.scss'],
+    imports: [MapListComponent, StarsBackgroundComponent, EightBitButtonComponent],
+})
+export class CreationPageComponent {
+    selectedmap: GameMap | null;
+
+    constructor(
+        private router: Router,
+        public dialog: MatDialog,
+    ) {}
+
+    chooseCharacter(): void {
+        const dialogRef = this.dialog.open(CharacterCreationDialogComponent);
+
+        dialogRef.afterClosed().subscribe((result) => {
+            if (result) {
+                this.router.navigate(['/game'], {
+                    state: {
+                        playerName: result.playerName,
+                        character: result.selectedCharacter,
+                        bonus: result.bonus,
+                        selectedGame: this.selectedmap,
+                        d6Attribute: result.d6Attribute,
+                        d4Attribute: result.d4Attribute,
+                    },
+                });
+            }
+        });
+    }
+
+    onMapSelected(selectedmap: GameMap) {
+        this.selectedmap = selectedmap;
+    }
+}

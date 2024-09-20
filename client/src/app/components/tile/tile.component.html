@@ -1,6 +1,6 @@
 <div
     id="tile"
     [style.backgroundImage]="'url(' + tile.tileUrl + ')'"
-    [style.width]="tileDimension"
-    (click)="getCoord(tile.tileCoord)"
-></div>
+    (mousedown)="changeTileClick($event,tile.tileCoord)"
+    (mouseenter)="changeTileEnter(tile.tileCoord)"
+    ></div>

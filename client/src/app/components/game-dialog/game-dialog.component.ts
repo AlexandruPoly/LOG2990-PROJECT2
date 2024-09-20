@@ -32,7 +32,7 @@ export class GameDialogComponent {
                 break;
             case MAP_MEDIUM_SIZE:
                 this.nbPlayers = 4;
-                this.nbTile = '100 (10x10)';
+                this.nbTile = '225 (15x15)';
                 break;
             case MAP_BIG_SIZE:
                 this.nbPlayers = 6;

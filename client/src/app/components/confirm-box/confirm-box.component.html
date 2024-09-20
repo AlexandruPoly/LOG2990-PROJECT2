@@ -1,0 +1,13 @@
+<div class="overlay">
+    <div class="confirm-box">
+        <div class="box">
+            <p>
+                <ng-content></ng-content>
+            </p>
+            <div class="buttons">
+                <button (click)="onConfirm()">{{ confirmText }}</button>
+                <button (click)="onCancel()">{{ cancelText }}</button>
+            </div>
+        </div>
+    </div>
+</div>
