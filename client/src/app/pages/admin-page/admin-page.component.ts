@@ -22,7 +22,7 @@ export class AdminPageComponent implements OnInit {
     errorMessage: string | null = null;
     games = this.mapService.maps;
     showConfirmDelete: boolean = false;
-    gameToDelete: GameMap | null = null
+    gameToDelete: GameMap | null = null;
 
     constructor(
         private mapService: MapService,
@@ -65,15 +65,15 @@ export class AdminPageComponent implements OnInit {
 
     onConfirmDelete(): void {
         if (this.gameToDelete) {
-            this.http.delete(`http://localhost:3000/api/games/${this.gameToDelete._id}`).subscribe(() => {
-                this.games.set(this.games().filter((g) => g._id !== this.gameToDelete!._id));
-                this.showConfirmDelete = false; // Hide the confirm box
+            const gameId = this.gameToDelete._id;
+            this.http.delete(`http://localhost:3000/api/games/${gameId}`).subscribe(() => {
+                this.games.set(this.games().filter((g) => g._id !== gameId));
+                this.showConfirmDelete = false;
                 this.gameToDelete = null;
             });
         }
     }
 
-    // Cancel delete action
     onCancelDelete(): void {
         this.showConfirmDelete = false;
         this.gameToDelete = null;
