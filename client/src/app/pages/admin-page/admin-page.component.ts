@@ -10,16 +10,19 @@ import { StarsBackgroundComponent } from '@app/components/stars-background/stars
 import { GameMap } from '@app/interfaces/game-map';
 import { MapService } from '@app/services/map.service';
 import { GameMapService } from '@app/services/game-map/game-map.service';
+import { ConfirmBoxComponent } from '@app/components/confirm-box/confirm-box.component';
 @Component({
     selector: 'app-admin-page',
     templateUrl: './admin-page.component.html',
     styleUrls: ['./admin-page.component.scss'],
     standalone: true,
-    imports: [CommonModule, MatTooltip, MatDialogModule, EightBitButtonComponent, StarsBackgroundComponent],
+    imports: [CommonModule, MatTooltip, MatDialogModule, EightBitButtonComponent, StarsBackgroundComponent, ConfirmBoxComponent],
 })
 export class AdminPageComponent implements OnInit {
     errorMessage: string | null = null;
     games = this.mapService.maps;
+    showConfirmDelete: boolean = false;
+    gameToDelete: GameMap | null = null
 
     constructor(
         private mapService: MapService,
@@ -55,10 +58,25 @@ export class AdminPageComponent implements OnInit {
         this.router.navigate(['/edition'], { state: { gameMap } });
     }
 
-    deleteGame(gameMap: GameMap): void {
-        this.http.delete(`http://localhost:3000/api/games/${gameMap._id}`).subscribe(() => {
-            this.games.set(this.games().filter((g) => g._id !== gameMap._id));
-        });
+    confirmDeleteGame(gameMap: GameMap): void {
+        this.showConfirmDelete = true;
+        this.gameToDelete = gameMap;
+    }
+
+    onConfirmDelete(): void {
+        if (this.gameToDelete) {
+            this.http.delete(`http://localhost:3000/api/games/${this.gameToDelete._id}`).subscribe(() => {
+                this.games.set(this.games().filter((g) => g._id !== this.gameToDelete!._id));
+                this.showConfirmDelete = false; // Hide the confirm box
+                this.gameToDelete = null;
+            });
+        }
+    }
+
+    // Cancel delete action
+    onCancelDelete(): void {
+        this.showConfirmDelete = false;
+        this.gameToDelete = null;
     }
 
     toggleVisibility(gameMap: GameMap): void {
