@@ -83,4 +83,8 @@ export class AdminPageComponent implements OnInit {
         gameMap.isVisible = !gameMap.isVisible;
         this.http.put(`http://localhost:3000/api/games/${gameMap._id}`, gameMap).subscribe();
     }
+
+    goBackToMenu(): void {
+        this.router.navigate(['/']);
+    }
 }
