@@ -1,55 +1,71 @@
-// import { ComponentFixture, TestBed } from '@angular/core/testing';
-// import { By } from '@angular/platform-browser';
-// import { ConfirmBoxComponent } from './confirm-box.component';
-// import { DebugElement } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ConfirmBoxComponent } from './confirm-box.component';
+import { By } from '@angular/platform-browser';
 
-// describe('ConfirmBoxComponent', () => {
-//     let component: ConfirmBoxComponent;
-//     let fixture: ComponentFixture<ConfirmBoxComponent>;
-//     let confirmButton: DebugElement;
-//     let cancelButton: DebugElement;
+describe('ConfirmBoxComponent', () => {
+    let component: ConfirmBoxComponent;
+    let fixture: ComponentFixture<ConfirmBoxComponent>;
 
-//     beforeEach(async () => {
-//         await TestBed.configureTestingModule({
-//             declarations: [ConfirmBoxComponent],
-//         }).compileComponents();
-//     });
+    beforeEach(async () => {
+        await TestBed.configureTestingModule({
+            imports: [ConfirmBoxComponent],
+        }).compileComponents();
+    });
 
-//     beforeEach(() => {
-//         fixture = TestBed.createComponent(ConfirmBoxComponent);
-//         component = fixture.componentInstance;
-//         confirmButton = fixture.debugElement.query(By.css('.confirm-button'));
-//         cancelButton = fixture.debugElement.query(By.css('.cancel-button'));
-//         fixture.detectChanges();
-//     });
+    beforeEach(() => {
+        fixture = TestBed.createComponent(ConfirmBoxComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+    });
 
-//     it('should create', () => {
-//         expect(component).toBeTruthy();
-//     });
+    it('should create the component', () => {
+        expect(component).toBeTruthy();
+    });
 
-//     it('should display the correct confirm button text', () => {
-//         component.confirmText = 'Yes';
-//         fixture.detectChanges();
-//         const confirmButtonElement: HTMLElement = confirmButton.nativeElement;
-//         expect(confirmButtonElement.textContent).toContain('Yes');
-//     });
+    it('should display the confirm and cancel text', () => {
+        component.confirmText = 'Yes';
+        component.cancelText = 'No';
+        fixture.detectChanges();
 
-//     it('should display the correct cancel button text', () => {
-//         component.cancelText = 'No';
-//         fixture.detectChanges();
-//         const cancelButtonElement: HTMLElement = cancelButton.nativeElement;
-//         expect(cancelButtonElement.textContent).toContain('No');
-//     });
+        const buttons = fixture.debugElement.queryAll(By.css('button'));
+        const confirmButton = buttons[0].nativeElement;
+        const cancelButton = buttons[1].nativeElement;
 
-//     it('should emit confirm event when confirm button is clicked', () => {
-//         spyOn(component.confirm, 'emit');
-//         confirmButton.triggerEventHandler('click', null);
-//         expect(component.confirm.emit).toHaveBeenCalled();
-//     });
+        expect(confirmButton.textContent.trim()).toBe('Yes');
+        expect(cancelButton.textContent.trim()).toBe('No');
+    });
 
-//     it('should emit cancel event when cancel button is clicked', () => {
-//         spyOn(component.cancel, 'emit');
-//         cancelButton.triggerEventHandler('click', null);
-//         expect(component.cancel.emit).toHaveBeenCalled();
-//     });
-// });
+    it('should emit confirm event when the confirm button is clicked', () => {
+        spyOn(component.confirm, 'emit');
+
+        const buttons = fixture.debugElement.queryAll(By.css('button'));
+        const confirmButton = buttons[0].nativeElement;
+        confirmButton.click();
+
+        expect(component.confirm.emit).toHaveBeenCalled();
+    });
+
+    it('should emit cancel event when the cancel button is clicked', () => {
+        spyOn(component.cancel, 'emit');
+
+        const buttons = fixture.debugElement.queryAll(By.css('button'));
+        const cancelButton = buttons[1].nativeElement;
+        cancelButton.click();
+
+        expect(component.cancel.emit).toHaveBeenCalled();
+    });
+
+    it('should emit confirm event when onConfirm is called directly', () => {
+        spyOn(component.confirm, 'emit');
+
+        component.onConfirm();
+        expect(component.confirm.emit).toHaveBeenCalled();
+    });
+
+    it('should emit cancel event when onCancel is called directly', () => {
+        spyOn(component.cancel, 'emit');
+
+        component.onCancel();
+        expect(component.cancel.emit).toHaveBeenCalled();
+    });
+});
