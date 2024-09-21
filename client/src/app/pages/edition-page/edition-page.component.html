@@ -53,7 +53,7 @@
         </app-sidebar>
         <section class="play-area-container">
             <div  id="game-map-container">
-                <app-game-map (tileCoordToChange)="onLeftClick($event)" [gameMap]="game"></app-game-map>
+                <app-game-map (leftClickOntile)="onLeftClick($event)" (leftEnterOnTile)="onLeftClick($event)" (rightClickOnTile)="onRightClick($event)"(rightEnterOnTile)="onRightClick($event)" [gameMap]="game"></app-game-map>
             </div>
         </section>
     </div>
