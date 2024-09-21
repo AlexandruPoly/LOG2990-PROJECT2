@@ -10,6 +10,10 @@ import { ItemType } from 'src/const/const-items';
         class="item"
         [ngStyle]="{ 'background-image': 'url(' + item.itemUrl + ')' }"
         [style.width]="itemDimension"
+        draggable="true"
+        (dragstart)="onDragStart($event, item)"
+        (dragover)="onDragOver($event)"
+        (drop)="onDrop($event)"
         (click)="setActive(item, item.itemType)"
     ></div>`,
     styleUrls: ['./item.component.scss'],
@@ -27,5 +31,24 @@ export class ItemComponent {
         if (item) {
             this.itemService.changeItemType(item);
         }
+    }
+
+    onDragStart(event: DragEvent, item: Item): void {
+        event.dataTransfer?.setData('item', JSON.stringify(item));
+        console.log('Dragging item:', item);
+    }
+
+    onDragOver(event: DragEvent): void {
+        event.preventDefault(); // Necessary to allow the drop event
+    }
+
+    onDrop(event: DragEvent): void {
+        event.preventDefault();
+        //const itemData = event.dataTransfer?.getData('item');
+        //if (itemData) {
+        //const droppedItem: Item = JSON.parse(itemData);
+        console.log('Dropped item:');
+        // Handle the drop logic here
+        //}
     }
 }
