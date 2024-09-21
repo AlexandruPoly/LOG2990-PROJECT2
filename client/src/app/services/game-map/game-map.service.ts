@@ -28,8 +28,6 @@ export class GameMapService {
             objectNumber: this.getSpawnPointNumber(mapSize),
             isVisible: false,
             mapComment: '',
-            spawnPointCoord: [],
-            objectCoord: [],
             lastModified: new Date().toDateString(),
         };
         return newGameMap;
@@ -44,6 +42,7 @@ export class GameMapService {
             return MAP_SMALL_SPAWN_POINT;
         }
     }
+
     private generateMapGrid(mapSize: number): Tile[][] {
         const mapGrid: Tile[][] = [];
         for (let i = 0; i < mapSize; i++) {

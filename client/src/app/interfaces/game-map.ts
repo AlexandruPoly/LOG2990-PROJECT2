@@ -1,4 +1,3 @@
-import { Coordinate } from './coordinate';
 import { Tile } from './tile';
 
 export interface GameMap {
@@ -12,7 +11,5 @@ export interface GameMap {
     objectNumber: number;
     isVisible: boolean;
     mapComment: string;
-    spawnPointCoord: Coordinate[];
-    objectCoord: Coordinate[];
     lastModified: string;
 }

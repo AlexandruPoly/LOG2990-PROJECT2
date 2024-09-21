@@ -33,8 +33,6 @@ describe('GameMapService', () => {
         expect(gameMap.objectNumber).toBe(MAP_BIG_SPAWN_POINT);
         expect(gameMap.isVisible).toBeFalse();
         expect(gameMap.mapComment).toBe('');
-        expect(gameMap.spawnPointCoord).toEqual([]);
-        expect(gameMap.objectCoord).toEqual([]);
         expect(gameMap.lastModified).toBe(new Date().toDateString());
     });
     it('should be created', () => {

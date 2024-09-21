@@ -38,14 +38,14 @@
                     <div id="global-item-container">
                         <label class="item-label">Items</label>
                         <div class="item-container">
-                            <app-item [item]="item1" itemDimension="100px"></app-item>
-                            <app-item [item]="item2" itemDimension="100px"></app-item>
-                            <app-item [item]="item3" itemDimension="100px"></app-item>
-                            <app-item [item]="item4" itemDimension="100px"></app-item>
-                            <app-item [item]="item5" itemDimension="100px"></app-item>
-                            <app-item [item]="item6" itemDimension="100px"></app-item>
-                            <app-item [item]="randItem" itemDimension="100px"></app-item>
-                            <app-item [item]="spawnItem" itemDimension="100px"></app-item>
+                            <app-item (dragStart)="onDragStart($event)" (dragEnd)="onDragEnd()" [item]="item1" itemDimension="100px"></app-item>
+                            <app-item (dragStart)="onDragStart($event)" (dragEnd)="onDragEnd()" [item]="item2" itemDimension="100px"></app-item>
+                            <app-item (dragStart)="onDragStart($event)" (dragEnd)="onDragEnd()" [item]="item3" itemDimension="100px"></app-item>
+                            <app-item (dragStart)="onDragStart($event)" (dragEnd)="onDragEnd()" [item]="item4" itemDimension="100px"></app-item>
+                            <app-item (dragStart)="onDragStart($event)" (dragEnd)="onDragEnd()" [item]="item5" itemDimension="100px"></app-item>
+                            <app-item (dragStart)="onDragStart($event)" (dragEnd)="onDragEnd()" [item]="item6" itemDimension="100px"></app-item>
+                            <app-item (dragStart)="onDragStart($event)" (dragEnd)="onDragEnd()" [item]="randItem" itemDimension="100px"></app-item>
+                            <app-item (dragStart)="onDragStart($event)" (dragEnd)="onDragEnd()" [item]="spawnItem" itemDimension="100px"></app-item>
                         </div>
                         <label class="item-label">Items placés 0 </label>
                         <label class="item-label">Points d'apparition placés 0 </label>
@@ -66,6 +66,7 @@
                     (leftEnterOnTile)="onLeftClick($event)"
                     (rightClickOnTile)="onRightClick($event)"
                     (rightEnterOnTile)="onRightClick($event)"
+                    (itemDropped)="onItemDrop($event)"
                     [gameMap]="game"
                 ></app-game-map>
             </div>

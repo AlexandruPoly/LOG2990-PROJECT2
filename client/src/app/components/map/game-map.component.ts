@@ -1,5 +1,6 @@
 import { NgFor } from '@angular/common'; // Importer CommonModule
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { ItemComponent } from '@app/components/item/item.component';
 import { TileComponent } from '@app/components/tile/tile.component';
 import { Coordinate } from '@app/interfaces/coordinate';
 import { GameMap } from '@app/interfaces/game-map';
@@ -11,7 +12,7 @@ import { FULL_MAP_DIMENSION } from 'src/const/const-game-map';
     standalone: true,
     templateUrl: './game-map.component.html',
     styleUrls: ['./game-map.component.scss'],
-    imports: [TileComponent, NgFor],
+    imports: [TileComponent, ItemComponent, NgFor],
 })
 export class GameMapComponent implements OnInit {
     @Input() gameMap: GameMap;
@@ -20,9 +21,12 @@ export class GameMapComponent implements OnInit {
     @Output() leftEnterOnTile = new EventEmitter<Coordinate>();
     @Output() rightEnterOnTile = new EventEmitter<Coordinate>();
     @Output() mouseUpOnTile = new EventEmitter<Coordinate>();
+    @Output() itemDropped = new EventEmitter<Coordinate>();
     tileDimension: string;
     ifIsDown: boolean = false;
     isLeftClick: boolean = true;
+    items: unknown;
+
     ngOnInit(): void {
         this.tileDimension = `${FULL_MAP_DIMENSION / this.gameMap.mapSize}%`;
     }
@@ -57,5 +61,9 @@ export class GameMapComponent implements OnInit {
         } else if (this.ifIsDown) {
             this.rightEnterOnTile.emit(coord);
         }
+    }
+
+    onItemDrop(coord: Coordinate): void {
+        this.itemDropped.emit(coord);
     }
 }

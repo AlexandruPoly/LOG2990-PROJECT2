@@ -1,7 +1,11 @@
 <div
     id="tile"
     [style.backgroundImage]="'url(' + tile.tileUrl + ')'"
-    (mousedown)="onTileClick($event,tile.tileCoord)"
+    (mousedown)="onTileClick($event, tile.tileCoord)"
     (mouseenter)="onTileEnter(tile.tileCoord)"
-    (mouseup)=" onTileMouseUp(tile.tileCoord)"
-    ></div>
+    (mouseup)="onTileMouseUp(tile.tileCoord)"
+    (drop)="onDrop(tile.tileCoord)"
+    (dragover)="onDragOver($event)"
+>
+    <img [src]="tile.item?.itemUrl" /><img />
+</div>

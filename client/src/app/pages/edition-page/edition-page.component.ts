@@ -23,6 +23,7 @@ import { ItemType } from 'src/const/const-items';
 import { HttpClient } from '@angular/common/http';
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
 import { EditionPageService } from '@app/services/edition-page.service';
+import { TileService } from '@app/services/tile/tile.service';
 
 export enum Tools {
     Eau = 'Eau',
@@ -54,7 +55,7 @@ export enum Tools {
 export class EditionPageComponent implements OnInit {
     showConfirmBox: boolean = false;
     showRestartBox: boolean = false;
-    availableItems: number = 0;
+    availableItems: Item[] = [];
     selectedTool: Tools = Tools.Supprimer;
     game: GameMap;
     gameBase: GameMap;
@@ -68,12 +69,14 @@ export class EditionPageComponent implements OnInit {
     item6: Item = this.itemService.createItem(ItemType.Item6);
     randItem: Item = this.itemService.createItem(ItemType.RandItem);
     spawnItem: Item = this.itemService.createItem(ItemType.SpawnItem);
+    draggedItem: Item | null = null;
 
     constructor(
         private http: HttpClient,
         private router: Router,
         private editionPageService: EditionPageService,
         private itemService: ItemService,
+        private tileService: TileService,
     ) {}
 
     ngOnInit(): void {
@@ -137,5 +140,20 @@ export class EditionPageComponent implements OnInit {
     mapToImage() {
         const node = document.getElementById('game-map-container');
         if (node) this.editionPageService.mapToImage(node, this.game);
+    }
+
+    // Methodes pour le drag and drop des items
+    onDragStart(item: Item): void {
+        this.draggedItem = item;
+    }
+
+    onDragEnd(): void {
+        this.draggedItem = null;
+    }
+
+    onItemDrop(coord: Coordinate): void {
+        if (this.draggedItem) {
+            this.tileService.addItemToTile(this.game.mapGrid[coord.x][coord.y], this.draggedItem);
+        }
     }
 }
