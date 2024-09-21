@@ -15,22 +15,27 @@ import { FULL_MAP_DIMENSION } from 'src/const/const-game-map';
 })
 export class GameMapComponent implements OnInit {
     @Input() gameMap: GameMap;
-    @Output() tileCoordToChange = new EventEmitter<Coordinate>();
-    @Output() tileCoordToDelete = new EventEmitter<Coordinate>();
-    @Output()
+    @Output() leftClickOntile = new EventEmitter<Coordinate>();
+    @Output() rightClickOnTile = new EventEmitter<Coordinate>();
+    @Output() leftEnterOnTile = new EventEmitter<Coordinate>();
+    @Output() rightEnterOnTile = new EventEmitter<Coordinate>();
+    @Output() mouseUpOnTile = new EventEmitter<Coordinate>();
     tileDimension: string;
     ifIsDown: boolean = false;
     isLeftClick: boolean = true;
     ngOnInit(): void {
         this.tileDimension = `${FULL_MAP_DIMENSION / this.gameMap.mapSize}%`;
     }
-    onRightClick(event: MouseEvent) {
-        event.preventDefault();
+    onMouseUp(coord: Coordinate) {
+        this.ifIsDown = false;
+        this.mouseUpOnTile.emit(coord);
     }
-    onMouseUp() {
+    onMouseLeave() {
         this.ifIsDown = false;
     }
-
+    contextMenu(event: MouseEvent) {
+        event.preventDefault();
+    }
     onMouseDown(event: MouseEvent) {
         if (event.button === 0) {
             this.isLeftClick = true;
@@ -40,17 +45,17 @@ export class GameMapComponent implements OnInit {
             this.ifIsDown = true;
         }
     }
-    changeTile(coord: Coordinate) {
-        this.tileCoordToChange.emit(coord);
+    onLeftClick(coord: Coordinate) {
+        this.leftClickOntile.emit(coord);
     }
-    deleteTile(coord: Coordinate) {
-        this.tileCoordToDelete.emit(coord);
+    onRightClick(coord: Coordinate) {
+        this.rightClickOnTile.emit(coord);
     }
     tileEntered(coord: Coordinate) {
         if (this.isLeftClick && this.ifIsDown) {
-            this.tileCoordToChange.emit(coord);
+            this.leftEnterOnTile.emit(coord);
         } else if (this.ifIsDown) {
-            this.tileCoordToDelete.emit(coord);
+            this.rightEnterOnTile.emit(coord);
         }
     }
 }
