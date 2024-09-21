@@ -4,9 +4,11 @@
             <h1>Barre à Outil</h1>
             <div>
                 <P>Nom du niveau : </P>
-                <input type="text" id="nomNiveau" name="nomNiveau" value="Niveau1" /> {{ this.game.mapName }}
+                <input type="text" id="nomNiveau" name="nomNiveau" [(ngModel)]="game.mapName" />
                 <p>Description du niveau :</p>
-                <textarea id="descriptionNiveau" name="descriptionNiveau" rows="4" cols="50">{{ this.game.mapComment }}</textarea>
+                <textarea id="descriptionNiveau" name="descriptionNiveau" rows="4" cols="50" [(ngModel)]="game.mapComment">{{
+                    this.game.mapComment
+                }}</textarea>
                 <p>Placement de tuile</p>
                 <div>
                     <div class="tool-container">
@@ -48,6 +50,8 @@
                         <label class="item-label">Items placés 0 </label>
                         <label class="item-label">Points d'apparition placés 0 </label>
                     </div>
+
+                    <button (click)="toolsChanged(tools.Joueur)" class="objet" id="Joueur">Joueur</button>
                 </div>
                 <div class="button-container">
                     <app-eight-bit-button (click)="onClickSave()" [label]="'Sauvegarder'" [color]="'light-blue'"></app-eight-bit-button>
@@ -56,7 +60,15 @@
             </div>
         </app-sidebar>
         <section class="play-area-container">
-            <app-game-map [gameMap]="game" [mapDimension]="1000"></app-game-map>
+            <div id="game-map-container">
+                <app-game-map
+                    (leftClickOntile)="onLeftClick($event)"
+                    (leftEnterOnTile)="onLeftClick($event)"
+                    (rightClickOnTile)="onRightClick($event)"
+                    (rightEnterOnTile)="onRightClick($event)"
+                    [gameMap]="game"
+                ></app-game-map>
+            </div>
         </section>
     </div>
 </body>

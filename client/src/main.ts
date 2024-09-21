@@ -5,6 +5,7 @@ import { provideAnimations } from '@angular/platform-browser/animations';
 import { Routes, provideRouter } from '@angular/router';
 import { AdminPageComponent } from '@app/pages/admin-page/admin-page.component';
 import { AppComponent } from '@app/pages/app/app.component';
+import { CreationPageComponent } from '@app/pages/creation-page/creation-page.component';
 import { EditionPageComponent } from '@app/pages/edition-page/edition-page.component';
 import { GamePageComponent } from '@app/pages/game-page/game-page.component';
 import { InitialPageComponent } from '@app/pages/initial-page/initial-page.component';
@@ -20,9 +21,10 @@ const routes: Routes = [
     { path: 'home', component: InitialPageComponent },
     { path: 'game', component: GamePageComponent },
     { path: 'edition', component: EditionPageComponent },
+    { path: 'creation', component: CreationPageComponent },
     { path: 'material', component: MaterialPageComponent },
     { path: 'admin', component: AdminPageComponent },
-    { path: 'edit-game', component: EditionPageComponent },
+    { path: '**', redirectTo: '/home' },
 ];
 
 bootstrapApplication(AppComponent, {

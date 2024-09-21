@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
 .container {
     min-height: 100vh;
     height: auto;
@@ -34,9 +36,11 @@
 }
 
 .team-name {
+    font: 1.5em 'Press Start 2P', cursive;
     margin-top: 50px;
     margin-bottom: 0.25em;
     color: black;
+    font-size: 1.5em;;
 }
 
 .footer {

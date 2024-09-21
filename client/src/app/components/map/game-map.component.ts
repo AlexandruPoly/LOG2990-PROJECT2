@@ -3,6 +3,8 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { TileComponent } from '@app/components/tile/tile.component';
 import { Coordinate } from '@app/interfaces/coordinate';
 import { GameMap } from '@app/interfaces/game-map';
+import { FULL_MAP_DIMENSION } from 'src/const/const-game-map';
+/* ES5 */
 
 @Component({
     selector: 'app-game-map',
@@ -13,13 +15,47 @@ import { GameMap } from '@app/interfaces/game-map';
 })
 export class GameMapComponent implements OnInit {
     @Input() gameMap: GameMap;
-    @Input() mapDimension: number;
-    @Output() coordFromTile = new EventEmitter<Coordinate>();
+    @Output() leftClickOntile = new EventEmitter<Coordinate>();
+    @Output() rightClickOnTile = new EventEmitter<Coordinate>();
+    @Output() leftEnterOnTile = new EventEmitter<Coordinate>();
+    @Output() rightEnterOnTile = new EventEmitter<Coordinate>();
+    @Output() mouseUpOnTile = new EventEmitter<Coordinate>();
     tileDimension: string;
+    ifIsDown: boolean = false;
+    isLeftClick: boolean = true;
     ngOnInit(): void {
-        this.tileDimension = `${this.mapDimension / this.gameMap.mapSize}px`;
+        this.tileDimension = `${FULL_MAP_DIMENSION / this.gameMap.mapSize}%`;
     }
-    getTile(coord: Coordinate) {
-        this.coordFromTile.emit(coord);
+    onMouseUp(coord: Coordinate) {
+        this.ifIsDown = false;
+        this.mouseUpOnTile.emit(coord);
+    }
+    onMouseLeave() {
+        this.ifIsDown = false;
+    }
+    contextMenu(event: MouseEvent) {
+        event.preventDefault();
+    }
+    onMouseDown(event: MouseEvent) {
+        if (event.button === 0) {
+            this.isLeftClick = true;
+            this.ifIsDown = true;
+        } else if (event.button === 2) {
+            this.isLeftClick = false;
+            this.ifIsDown = true;
+        }
+    }
+    onLeftClick(coord: Coordinate) {
+        this.leftClickOntile.emit(coord);
+    }
+    onRightClick(coord: Coordinate) {
+        this.rightClickOnTile.emit(coord);
+    }
+    tileEntered(coord: Coordinate) {
+        if (this.isLeftClick && this.ifIsDown) {
+            this.leftEnterOnTile.emit(coord);
+        } else if (this.ifIsDown) {
+            this.rightEnterOnTile.emit(coord);
+        }
     }
 }

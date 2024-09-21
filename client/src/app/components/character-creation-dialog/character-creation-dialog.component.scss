@@ -1,0 +1,39 @@
+.container {
+    background-color: rgba(0, 0, 0, 0.909);
+    color: #e0e0e0;
+    border: #000000;
+    border-style: solid;
+    border-width: 5px;
+    font-size: 12px;
+    font-family: 'Press Start 2P';
+    text-align: center;
+    padding : 0px 10px 10px 10px;
+}
+
+
+#bonus-selection {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-evenly;
+    align-items: center;
+    ul{
+        list-style-type: none;
+        padding : 0;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        color: #f7901c;
+    }
+}
+
+.selected {
+    border: 2px solid #4972f6;
+    border-radius: 5px;
+    filter: brightness(70%)
+}
+
+.button-group {
+    padding-top: 10px;
+    display: flex;
+    justify-content: center;
+}
