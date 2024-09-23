@@ -67,10 +67,10 @@
         <section class="play-area-container">
             <div id="game-map-container">
                 <app-game-map
-                    (leftClickOntile)="onLeftClick($event)"
-                    (leftEnterOnTile)="onLeftClick($event)"
-                    (rightClickOnTile)="onRightClick($event)"
-                    (rightEnterOnTile)="onRightClick($event)"
+                    (leftClickOntile)="changeTileType($event)"
+                    (leftEnterOnTile)="changeTileType($event)"
+                    (rightClickOnTile)="deleteTileOnClick($event)"
+                    (rightEnterOnTile)="deleteTileOnEnter($event)"
                     (itemDropped)="onItemDrop($event)"
                     [gameMap]="game"
                 ></app-game-map>

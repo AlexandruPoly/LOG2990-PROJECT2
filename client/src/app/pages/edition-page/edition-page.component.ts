@@ -71,7 +71,7 @@ export class EditionPageComponent implements OnInit {
     spawnItem: Item = this.itemService.createItem(ItemType.SpawnItem, 1);
     itemList: Item[] = [this.item1, this.item2, this.item3, this.item4, this.item5, this.item6, this.randItem, this.spawnItem];
     draggedItem: Item | null = null;
-    Number: any;
+    number: unknown;
 
     constructor(
         private http: HttpClient,
@@ -99,10 +99,10 @@ export class EditionPageComponent implements OnInit {
         this.selectedTool = tool;
     }
 
-    onLeftClick(co: Coordinate): void {
+    changeTileType(co: Coordinate): void {
         this.editionPageService.changeTileType(this.game.mapGrid[co.x][co.y], this.selectedTool);
     }
-    onRightClick(co: Coordinate): void {
+    deleteTileOnClick(co: Coordinate): void {
         if (!this.game.mapGrid[co.x][co.y].item) {
             this.editionPageService.changeTileType(this.game.mapGrid[co.x][co.y], Tools.Supprimer);
         } else {
@@ -113,6 +113,9 @@ export class EditionPageComponent implements OnInit {
             this.tileService.removeItemFromTile(this.game.mapGrid[co.x][co.y]);
             this.checkNbItemPlacableValues();
         }
+    }
+    deleteTileOnEnter(co: Coordinate): void {
+        this.editionPageService.changeTileType(this.game.mapGrid[co.x][co.y], Tools.Supprimer);
     }
 
     onClickSave(): void {
@@ -175,14 +178,12 @@ export class EditionPageComponent implements OnInit {
         }
         this.checkNbItemPlacableValues();
     }
-
     // Compteurs pour les items placables
     checkNbItemPlacableValues(): void {
         this.itemList.forEach((item) => {
             item.isActive = item.nbPlacable !== 0;
         });
     }
-
     // Generateur de label pour les items aleatoire et points d'apparition
     getLabelItem(item: Item): string {
         const ret = Number(this.game.spawnPointNumber) - (Number(this.game.spawnPointNumber) - Number(item.nbPlacable));
@@ -195,9 +196,8 @@ export class EditionPageComponent implements OnInit {
 
     // Verifie les items deja presents sur la carte au chargement
     checkItemsOnMap() {
-        for (let x = 0; x < this.game.mapGrid.length; x++) {
-            for (let y = 0; y < this.game.mapGrid[x].length; y++) {
-                const tile = this.game.mapGrid[x][y];
+        for (const row of this.game.mapGrid) {
+            for (const tile of row) {
                 if (tile.item) {
                     switch (tile.item.itemType) {
                         case ItemType.Item1:
@@ -230,7 +230,6 @@ export class EditionPageComponent implements OnInit {
         }
         this.checkNbItemPlacableValues();
     }
-
     //  Augmente le nombre d'items placables lors d'un effacement
     increaseNbItemPlacable(item: Item) {
         switch (item.itemType) {

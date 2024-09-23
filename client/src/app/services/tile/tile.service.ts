@@ -2,8 +2,9 @@ import { Injectable } from '@angular/core';
 import { Coordinate } from '@app/interfaces/coordinate';
 import { Item } from '@app/interfaces/item';
 import { Tile } from '@app/interfaces/tile';
+import { ItemService } from '@app/services/item/item.service';
 import { CLOSED_DOOR_URL, GROUND_URL, ICE_URL, OPENED_DOOR_URL, TileType, WALL_URL, WATER_URL } from 'src/const/const-tile';
-import { ItemService } from '../item/item.service';
+
 @Injectable({
     providedIn: 'root',
 })
@@ -40,16 +41,12 @@ export class TileService {
         }
     }
     changeTileType(tile: Tile, tileType: TileType) {
-        if (!tile.item) {
-            if (tile.tileType === TileType.ClosedDoor && tileType === TileType.ClosedDoor) {
-                tile.tileType = TileType.OpenedDoor;
-                tile.tileUrl = this.getTileUrl(TileType.OpenedDoor);
-            } else {
-                tile.tileUrl = this.getTileUrl(tileType);
-                tile.tileType = tileType;
-            }
+        if (tile.tileType === TileType.ClosedDoor && tileType === TileType.ClosedDoor) {
+            tile.tileType = TileType.OpenedDoor;
+            tile.tileUrl = this.getTileUrl(TileType.OpenedDoor);
         } else {
-            this.removeItemFromTile(tile);
+            tile.tileUrl = this.getTileUrl(tileType);
+            tile.tileType = tileType;
         }
         return tile;
     }
