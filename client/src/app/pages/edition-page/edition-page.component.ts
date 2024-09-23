@@ -200,4 +200,8 @@ export class EditionPageComponent implements OnInit {
         const node = document.getElementById('game-map-container');
         if (node) this.editionPageService.mapToImage(node, this.game);
     }
+
+    goBackToAdmin(): void {
+        this.router.navigate(['/admin']);
+    }
 }
