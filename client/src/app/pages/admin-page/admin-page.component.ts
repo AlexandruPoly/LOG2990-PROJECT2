@@ -67,8 +67,8 @@ export class AdminPageComponent implements OnInit {
         if (this.gameToDelete) {
             const gameId = this.gameToDelete._id;
             this.http.delete(`http://localhost:3000/api/games/${gameId}`).subscribe(() => {
-                const updatedGames = this.games().filter((g) => g._id !== gameId); 
-                this.games.set(updatedGames); 
+                const updatedGames = this.games().filter((g) => g._id !== gameId);
+                this.games.set(updatedGames);
                 this.showConfirmDelete = false;
                 this.gameToDelete = null;
             });
