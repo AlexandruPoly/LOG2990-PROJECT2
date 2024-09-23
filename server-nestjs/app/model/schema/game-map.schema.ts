@@ -29,7 +29,7 @@ export class GameMapModel extends Document {
     spawnPointNumber: number;
 
     @Prop({ required: true })
-    objectNumber: number;
+    randomObjectNumber: number;
 
     @Prop({ required: true })
     spawnPointCoord: CoordinateSchema;

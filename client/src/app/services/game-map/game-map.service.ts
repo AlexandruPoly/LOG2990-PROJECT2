@@ -25,7 +25,7 @@ export class GameMapService {
             gameMode,
             mapImage: null,
             spawnPointNumber: this.getSpawnPointNumber(mapSize),
-            objectNumber: this.getSpawnPointNumber(mapSize),
+            randomObjectNumber: this.getSpawnPointNumber(mapSize),
             isVisible: false,
             mapComment: '',
             lastModified: new Date().toDateString(),

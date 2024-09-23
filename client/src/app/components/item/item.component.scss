@@ -3,5 +3,16 @@
     aspect-ratio: 1/1;
     background-color: white;
     border-radius: 10px;
-    //filter: grayscale(100%);
+}
+
+label {
+    color: black;
+    text-align: right;
+    display: block;
+    padding-top: 5px;
+    padding-right: 5px;
+}
+
+.inactive-class {
+    filter: grayscale(100%);
 }

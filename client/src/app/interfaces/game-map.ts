@@ -8,7 +8,7 @@ export interface GameMap {
     gameMode: string;
     mapImage: string | null;
     spawnPointNumber: number;
-    objectNumber: number;
+    randomObjectNumber: number;
     isVisible: boolean;
     mapComment: string;
     lastModified: string;

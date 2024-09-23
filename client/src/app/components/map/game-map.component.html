@@ -1,7 +1,6 @@
 <div (mousedown)="onMouseDown($event)" (mouseleave)="onMouseLeave()" (contextmenu)="contextMenu($event)">
     <div class="map-row" *ngFor="let row of gameMap.mapGrid">
         <div class="map-column" [style.width]="tileDimension" *ngFor="let tile of row">
-            <app-item *ngFor="let item of items" [item]="item" [itemDimension]="'50px'"></app-item>
             <app-tile
                 (leftClickOnTile)="onLeftClick($event)"
                 (mouseUpTile)="onMouseUp($event)"

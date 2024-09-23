@@ -17,19 +17,9 @@ describe('GameMapComponent', () => {
             gameMode: 'Classic',
             mapImage: null,
             spawnPointNumber: 2,
-            objectNumber: 2,
+            randomObjectNumber: 2,
             isVisible: true,
             mapComment: 'Allo',
-            spawnPointCoord: [
-                { x: 10, y: 20 },
-                { x: 30, y: 40 },
-                { x: 50, y: 60 },
-            ],
-            objectCoord: [
-                { x: 10, y: 20 },
-                { x: 30, y: 40 },
-                { x: 50, y: 60 },
-            ],
             lastModified: '',
         };
         component = fixture.componentInstance;

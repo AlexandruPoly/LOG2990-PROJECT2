@@ -30,7 +30,7 @@ describe('GameMapService', () => {
         expect(gameMap.gameMode).toBe(gameMode);
         expect(gameMap.mapImage).toBeNull();
         expect(gameMap.spawnPointNumber).toBe(MAP_BIG_SPAWN_POINT);
-        expect(gameMap.objectNumber).toBe(MAP_BIG_SPAWN_POINT);
+        expect(gameMap.randomObjectNumber).toBe(MAP_BIG_SPAWN_POINT);
         expect(gameMap.isVisible).toBeFalse();
         expect(gameMap.mapComment).toBe('');
         expect(gameMap.lastModified).toBe(new Date().toDateString());

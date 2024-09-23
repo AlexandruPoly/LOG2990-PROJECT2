@@ -1,3 +1,4 @@
+import { Injectable } from '@angular/core';
 import { Item } from '@app/interfaces/item';
 import {
     ITEM1_ACTIVE_URL,
@@ -11,12 +12,16 @@ import {
     SPAWN_ACTIVE_URL,
 } from 'src/const/const-items';
 
+@Injectable({
+    providedIn: 'root',
+})
 export class ItemService {
-    createItem(itemType: ItemType): Item {
+    createItem(itemType: ItemType, nbPlacable: number): Item {
         const item: Item = {
             itemType,
             itemUrl: this.getItemUrl(itemType),
             isActive: true,
+            nbPlacable: nbPlacable,
         };
         return item;
     }
@@ -49,5 +54,21 @@ export class ItemService {
             default:
                 return 'error';
         }
+    }
+
+    changeItemState(item: Item) {
+        item.isActive = !item.isActive;
+        return item;
+    }
+
+    increaseItemPlacable(item: Item) {
+        item.nbPlacable++;
+        console.log(item.nbPlacable + 'service');
+        return item;
+    }
+
+    decreaseItemPlacable(item: Item) {
+        item.nbPlacable--;
+        return item;
     }
 }

@@ -61,15 +61,17 @@ export class EditionPageComponent implements OnInit {
     gameBase: GameMap;
     tools: typeof Tools = Tools;
     coordinate: { x: number; y: number };
-    item1: Item = this.itemService.createItem(ItemType.Item1);
-    item2: Item = this.itemService.createItem(ItemType.Item2);
-    item3: Item = this.itemService.createItem(ItemType.Item3);
-    item4: Item = this.itemService.createItem(ItemType.Item4);
-    item5: Item = this.itemService.createItem(ItemType.Item5);
-    item6: Item = this.itemService.createItem(ItemType.Item6);
-    randItem: Item = this.itemService.createItem(ItemType.RandItem);
-    spawnItem: Item = this.itemService.createItem(ItemType.SpawnItem);
+    item1: Item = this.itemService.createItem(ItemType.Item1, 1);
+    item2: Item = this.itemService.createItem(ItemType.Item2, 1);
+    item3: Item = this.itemService.createItem(ItemType.Item3, 1);
+    item4: Item = this.itemService.createItem(ItemType.Item4, 1);
+    item5: Item = this.itemService.createItem(ItemType.Item5, 1);
+    item6: Item = this.itemService.createItem(ItemType.Item6, 1);
+    randItem: Item = this.itemService.createItem(ItemType.RandItem, 1);
+    spawnItem: Item = this.itemService.createItem(ItemType.SpawnItem, 1);
+    itemList: Item[] = [this.item1, this.item2, this.item3, this.item4, this.item5, this.item6, this.randItem, this.spawnItem];
     draggedItem: Item | null = null;
+    Number: any;
 
     constructor(
         private http: HttpClient,
@@ -86,6 +88,11 @@ export class EditionPageComponent implements OnInit {
 
             this.gameBase = JSON.parse(JSON.stringify(this.game));
         }
+
+        this.randItem.nbPlacable = Number(this.game.randomObjectNumber);
+        this.spawnItem.nbPlacable = Number(this.game.spawnPointNumber);
+
+        this.checkItemsOnMap();
     }
 
     toolsChanged(tool: Tools): void {
@@ -96,7 +103,16 @@ export class EditionPageComponent implements OnInit {
         this.editionPageService.changeTileType(this.game.mapGrid[co.x][co.y], this.selectedTool);
     }
     onRightClick(co: Coordinate): void {
-        this.editionPageService.changeTileType(this.game.mapGrid[co.x][co.y], Tools.Supprimer);
+        if (!this.game.mapGrid[co.x][co.y].item) {
+            this.editionPageService.changeTileType(this.game.mapGrid[co.x][co.y], Tools.Supprimer);
+        } else {
+            const item = this.game.mapGrid[co.x][co.y].item;
+            if (item) {
+                this.increaseNbItemPlacable(item);
+            }
+            this.tileService.removeItemFromTile(this.game.mapGrid[co.x][co.y]);
+            this.checkNbItemPlacableValues();
+        }
     }
 
     onClickSave(): void {
@@ -147,13 +163,101 @@ export class EditionPageComponent implements OnInit {
         this.draggedItem = item;
     }
 
+    // Methodes pour le drag and drop des items
     onDragEnd(): void {
         this.draggedItem = null;
     }
 
+    // Methodes pour le drag and drop des items
     onItemDrop(coord: Coordinate): void {
         if (this.draggedItem) {
             this.tileService.addItemToTile(this.game.mapGrid[coord.x][coord.y], this.draggedItem);
+        }
+        this.checkNbItemPlacableValues();
+    }
+
+    // Compteurs pour les items placables
+    checkNbItemPlacableValues(): void {
+        this.itemList.forEach((item) => {
+            item.isActive = item.nbPlacable !== 0;
+        });
+    }
+
+    // Generateur de label pour les items aleatoire et points d'apparition
+    getLabelItem(item: Item): string {
+        const ret = Number(this.game.spawnPointNumber) - (Number(this.game.spawnPointNumber) - Number(item.nbPlacable));
+        if (ret === 0) {
+            return '';
+        } else {
+            return ret.toString();
+        }
+    }
+
+    // Verifie les items deja presents sur la carte au chargement
+    checkItemsOnMap() {
+        for (let x = 0; x < this.game.mapGrid.length; x++) {
+            for (let y = 0; y < this.game.mapGrid[x].length; y++) {
+                const tile = this.game.mapGrid[x][y];
+                if (tile.item) {
+                    switch (tile.item.itemType) {
+                        case ItemType.Item1:
+                            this.itemService.decreaseItemPlacable(this.item1);
+                            break;
+                        case ItemType.Item2:
+                            this.itemService.decreaseItemPlacable(this.item2);
+                            break;
+                        case ItemType.Item3:
+                            this.itemService.decreaseItemPlacable(this.item3);
+                            break;
+                        case ItemType.Item4:
+                            this.itemService.decreaseItemPlacable(this.item4);
+                            break;
+                        case ItemType.Item5:
+                            this.itemService.decreaseItemPlacable(this.item5);
+                            break;
+                        case ItemType.Item6:
+                            this.itemService.decreaseItemPlacable(this.item6);
+                            break;
+                        case ItemType.RandItem:
+                            this.itemService.decreaseItemPlacable(this.randItem);
+                            break;
+                        case ItemType.SpawnItem:
+                            this.itemService.decreaseItemPlacable(this.spawnItem);
+                            break;
+                    }
+                }
+            }
+        }
+        this.checkNbItemPlacableValues();
+    }
+
+    //  Augmente le nombre d'items placables lors d'un effacement
+    increaseNbItemPlacable(item: Item) {
+        switch (item.itemType) {
+            case ItemType.Item1:
+                this.itemService.increaseItemPlacable(this.item1);
+                break;
+            case ItemType.Item2:
+                this.itemService.increaseItemPlacable(this.item2);
+                break;
+            case ItemType.Item3:
+                this.itemService.increaseItemPlacable(this.item3);
+                break;
+            case ItemType.Item4:
+                this.itemService.increaseItemPlacable(this.item4);
+                break;
+            case ItemType.Item5:
+                this.itemService.increaseItemPlacable(this.item5);
+                break;
+            case ItemType.Item6:
+                this.itemService.increaseItemPlacable(this.item6);
+                break;
+            case ItemType.RandItem:
+                this.itemService.increaseItemPlacable(this.randItem);
+                break;
+            case ItemType.SpawnItem:
+                this.itemService.increaseItemPlacable(this.spawnItem);
+                break;
         }
     }
 }

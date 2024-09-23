@@ -7,12 +7,15 @@ import { ItemService } from '@app/services/item/item.service';
     selector: 'app-item',
     template: ` <div
         class="item"
+        [ngClass]="{ 'active-class': item.isActive, 'inactive-class': !item.isActive }"
         [ngStyle]="{ 'background-image': 'url(' + item.itemUrl + ')' }"
         [style.width]="itemDimension"
         draggable="true"
         (dragstart)="onDragStart()"
         (dragend)="onDragEnd()"
-    ></div>`,
+    >
+        <label>{{ label }}</label>
+    </div>`,
     styleUrls: ['./item.component.scss'],
     standalone: true,
     providers: [ItemService],
@@ -21,11 +24,19 @@ import { ItemService } from '@app/services/item/item.service';
 export class ItemComponent {
     @Input() item: Item;
     @Input() itemDimension: string;
+    @Input() label: string;
     @Output() dragStart: EventEmitter<Item> = new EventEmitter<Item>();
     @Output() dragEnd: EventEmitter<void> = new EventEmitter<void>();
 
+    constructor(private itemService: ItemService) {}
+
     onDragStart(): void {
-        this.dragStart.emit(this.item);
+        if (this.item.nbPlacable >= 1) {
+            this.dragStart.emit(this.item);
+            if (this.item.nbPlacable === 0) {
+                this.itemService.changeItemState(this.item);
+            }
+        }
     }
 
     onDragEnd(): void {

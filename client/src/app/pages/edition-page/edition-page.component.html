@@ -13,7 +13,7 @@
                 <div>
                     <div class="tool-container">
                         <div class="tool" (click)="toolsChanged(tools.Eau)">
-                            <img class="tool-image" [class.selected]="selectedTool === tools.Eau" src="../../assets/water.png" alt="Eau Icon" />
+                            <img class="tool-image" [class.selected]="selectedTool === tools.Eau" src="../../assets/WATER_v1.png" alt="Eau Icon" />
                             <p class="tool-text">Eau</p>
                         </div>
                         <div class="tool" (click)="toolsChanged(tools.Glace)">
@@ -21,16 +21,11 @@
                             <p class="tool-text">Glace</p>
                         </div>
                         <div class="tool" (click)="toolsChanged(tools.Porte)">
-                            <img
-                                class="tool-image"
-                                [class.selected]="selectedTool === tools.Porte"
-                                src="../../assets/openedDoor.png"
-                                alt="Porte Icon"
-                            />
+                            <img class="tool-image" [class.selected]="selectedTool === tools.Porte" src="../../assets/DOOR_v2.png" alt="Porte Icon" />
                             <p class="tool-text">Porte</p>
                         </div>
                         <div class="tool" (click)="toolsChanged(tools.Mur)">
-                            <img class="tool-image" [class.selected]="selectedTool === tools.Mur" src="../../assets/wall2.png" alt="Mur Icon" />
+                            <img class="tool-image" [class.selected]="selectedTool === tools.Mur" src="../../assets/WALL_v1.png" alt="Mur Icon" />
                             <p class="tool-text">Mur</p>
                         </div>
                     </div>
@@ -44,14 +39,24 @@
                             <app-item (dragStart)="onDragStart($event)" (dragEnd)="onDragEnd()" [item]="item4" itemDimension="100px"></app-item>
                             <app-item (dragStart)="onDragStart($event)" (dragEnd)="onDragEnd()" [item]="item5" itemDimension="100px"></app-item>
                             <app-item (dragStart)="onDragStart($event)" (dragEnd)="onDragEnd()" [item]="item6" itemDimension="100px"></app-item>
-                            <app-item (dragStart)="onDragStart($event)" (dragEnd)="onDragEnd()" [item]="randItem" itemDimension="100px"></app-item>
-                            <app-item (dragStart)="onDragStart($event)" (dragEnd)="onDragEnd()" [item]="spawnItem" itemDimension="100px"></app-item>
+                            <app-item
+                                (dragStart)="onDragStart($event)"
+                                (dragEnd)="onDragEnd()"
+                                [item]="randItem"
+                                itemDimension="100px"
+                                label="{{ getLabelItem(randItem) }}"
+                            ></app-item>
+                            <app-item
+                                (dragStart)="onDragStart($event)"
+                                (dragEnd)="onDragEnd()"
+                                [item]="spawnItem"
+                                itemDimension="100px"
+                                label="{{ getLabelItem(spawnItem) }}"
+                            ></app-item>
                         </div>
                         <label class="item-label">Items placés 0 </label>
                         <label class="item-label">Points d'apparition placés 0 </label>
                     </div>
-
-                    <button (click)="toolsChanged(tools.Joueur)" class="objet" id="Joueur">Joueur</button>
                 </div>
                 <div class="button-container">
                     <app-eight-bit-button (click)="onClickSave()" [label]="'Sauvegarder'" [color]="'light-blue'"></app-eight-bit-button>

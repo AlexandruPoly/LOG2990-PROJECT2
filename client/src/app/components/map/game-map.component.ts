@@ -25,7 +25,6 @@ export class GameMapComponent implements OnInit {
     tileDimension: string;
     ifIsDown: boolean = false;
     isLeftClick: boolean = true;
-    items: unknown;
 
     ngOnInit(): void {
         this.tileDimension = `${FULL_MAP_DIMENSION / this.gameMap.mapSize}%`;
