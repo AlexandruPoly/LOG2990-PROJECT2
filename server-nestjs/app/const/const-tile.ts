@@ -8,6 +8,6 @@ export enum TileType {
     Water = WATER_MOVE_COST,
     Ice = ICE_MOVE_COST,
     Wall = WALL_MOVE_COST,
-    ClosedDoor = -2,
-    OpenedDoor = 3,
+    ClosedDoor = WALL_MOVE_COST,
+    OpenedDoor = GROUND_MOVE_COST,
 }

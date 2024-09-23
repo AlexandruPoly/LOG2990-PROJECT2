@@ -34,7 +34,7 @@ export class CreateGameDto {
 
     @IsNumber()
     @IsNotEmpty()
-    randomObjectNumber: number;
+    objectNumber: number;
 
     @IsArray()
     @ValidateNested({ each: true })
