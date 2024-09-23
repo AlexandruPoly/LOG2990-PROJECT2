@@ -4,9 +4,9 @@
             <h1>Barre à Outil</h1>
             <div>
                 <P>Nom du niveau : </P>
-                <input type="text" id="nomNiveau" name="nomNiveau" [(ngModel)]="game.mapName" />
+                <input type="text" id="nomNiveau" name="nomNiveau" [(ngModel)]="game.mapName" [ngClass]="{'invalid-input': isNameInvalid}"/>
                 <p>Description du niveau :</p>
-                <textarea id="descriptionNiveau" name="descriptionNiveau" rows="4" cols="50"  [(ngModel)]="game.mapComment">{{ this.game.mapComment }}</textarea>
+                <textarea id="descriptionNiveau" name="descriptionNiveau" rows="4" cols="50" [ngClass]="{'invalid-input': isDescriptionInvalid}" [(ngModel)]="game.mapComment">{{ this.game.mapComment }} </textarea>
                 <p>Placement de tuile</p>
                 <div>
                     <div class="tool-container">
@@ -58,6 +58,7 @@
         </section>
     </div>
 </body>
+<app-error-box *ngIf="showErrorBox" [message]="errorMessage" (clearError)="onClearError()"></app-error-box>
 <app-confirm-box *ngIf="showConfirmBox" (confirm)="onConfirmSave()" (cancel)="onCancelSave()" confirmText="Sauvegarder" cancelText="Annuler">
     Voulez-vous vraiment sauvegarder ?
 </app-confirm-box>
