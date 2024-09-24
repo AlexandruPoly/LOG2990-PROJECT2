@@ -69,4 +69,3 @@ describe('TileComponent', () => {
         expect(event.preventDefault).toHaveBeenCalled();
     });
 });
-

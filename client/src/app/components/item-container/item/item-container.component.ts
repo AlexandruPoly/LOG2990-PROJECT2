@@ -43,8 +43,7 @@ export class ItemContainerComponent implements OnInit {
     checkItemsOnMap(mapGrid: Tile[][]) {
         for (const row of mapGrid) {
             for (const tile of row) {
-                if(tile.itemType)
-                    this.decreaseNbItemPlacable(tile.itemType);
+                if (tile.itemType) this.decreaseNbItemPlacable(tile.itemType);
             }
         }
     }

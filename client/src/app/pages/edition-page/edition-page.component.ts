@@ -142,7 +142,7 @@ export class EditionPageComponent implements OnInit {
             isValid = false;
         }
         if (this.itemContainer.numberSpawnPointToPlace !== 0) {
-            this.errorMessage = 'il reste des points d\'apparition à placer';
+            this.errorMessage = "il reste des points d'apparition à placer";
             isValid = false;
         }
         return isValid;
