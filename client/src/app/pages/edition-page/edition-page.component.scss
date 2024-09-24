@@ -37,6 +37,11 @@ body {
     box-sizing: border-box;
 }
 
+.invalid-input {
+    border: 2px solid red;
+}
+
+
 .tool img {
     width: 100%;
     height: auto;

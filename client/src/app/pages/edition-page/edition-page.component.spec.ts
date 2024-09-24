@@ -21,3 +21,14 @@
 //         expect(component).toBeTruthy();
 //     });
 // });
+// it('should navigate back to the main menu when goBackToAdmin is called', () => {
+//     const req = httpTestingController.expectOne('http://localhost:3000/api/games');
+//     expect(req.request.method).toBe('GET');
+//     req.flush({});
+
+//     const routerSpy = spyOn(router, 'navigate');
+
+//     component.goBackToAdmin();
+
+//     expect(routerSpy).toHaveBeenCalledWith(['/admin']);
+// });
