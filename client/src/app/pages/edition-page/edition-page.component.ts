@@ -9,12 +9,12 @@ import { GameMapComponent } from '@app/components/map/game-map.component';
 import { PlayAreaComponent } from '@app/components/play-area/play-area.component';
 import { SidebarComponent } from '@app/components/sidebar/sidebar.component';
 
-// import { Tools } from '@app/shared/tool.enum';
-
 import { Coordinate } from '@app/interfaces/coordinate';
+import { Tools } from '@app/interfaces/tool.enum';
 
 import { GameMap } from '@app/interfaces/game-map';
 import { Item } from '@app/interfaces/item';
+import { GameMapVerifService } from '@app/services/game-map/game-map-verif.service';
 import { ItemService } from '@app/services/item/item.service';
 
 import { FormsModule } from '@angular/forms';
@@ -23,16 +23,6 @@ import { ItemType } from 'src/const/const-items';
 import { HttpClient } from '@angular/common/http';
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
 import { EditionPageService } from '@app/services/edition-page.service';
-
-export enum Tools {
-    Eau = 'Eau',
-    Glace = 'Glace',
-    Porte = 'Porte',
-    Mur = 'Mur',
-    Supprimer = 'Supprimer',
-    Objet = 'Objet',
-    Joueur = 'Joueur',
-}
 
 @Component({
     selector: 'app-edition-page',
@@ -73,13 +63,13 @@ export class EditionPageComponent implements OnInit {
         private router: Router,
         private editionPageService: EditionPageService,
         private itemService: ItemService,
+        private gameMapVerifService: GameMapVerifService,
     ) {}
 
     ngOnInit(): void {
         const gameToEdit = history.state.gameMap;
         if (gameToEdit) {
             this.game = { ...gameToEdit };
-
             this.gameBase = JSON.parse(JSON.stringify(this.game));
         }
     }
@@ -96,6 +86,21 @@ export class EditionPageComponent implements OnInit {
     }
 
     onClickSave(): void {
+        if (!this.gameMapVerifService.verifyEachDoorBetweenTwoWall(this.game.mapGrid)) {
+            alert('Chaque porte doit être entre deux murs');
+            return;
+        }
+
+        if (!this.gameMapVerifService.verifyAllTilesAreAccessible(this.game.mapGrid)) {
+            alert('Toutes les cases ne sont pas accessibles');
+            return;
+        }
+
+        if (!this.gameMapVerifService.verify50PercentAreGround(this.game.mapGrid)) {
+            alert('Il doit y avoir 50% de sol');
+            return;
+        }
+
         this.mapToImage();
         this.showConfirmBox = true;
     }

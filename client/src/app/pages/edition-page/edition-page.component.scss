@@ -17,11 +17,19 @@ body {
 }
 
 #sidebar-edition {
-    width: 400px;
-    
+    width: 40%;
 }
+
+.play-area-container{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    height: 100vh;
+}
+
 #game-map-container{
-    width: 60vh;
+    width: 95vh;
     aspect-ratio: 1/1;
 }
 .tool-container {

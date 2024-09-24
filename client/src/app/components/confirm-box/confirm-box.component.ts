@@ -1,10 +1,12 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { EightBitButtonComponent } from '../eight-bit-button/eight-bit-button.component';
 
 @Component({
     selector: 'app-confirm-box',
     standalone: true,
     templateUrl: './confirm-box.component.html',
     styleUrls: ['./confirm-box.component.scss'],
+    imports: [EightBitButtonComponent],
 })
 export class ConfirmBoxComponent {
     @Input() confirmText: string;
