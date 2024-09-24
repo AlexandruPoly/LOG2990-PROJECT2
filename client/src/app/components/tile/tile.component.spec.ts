@@ -3,7 +3,6 @@ import { Coordinate } from '@app/interfaces/coordinate';
 import { Tile } from '@app/interfaces/tile';
 import { TileType } from 'src/const/const-tile';
 import { TileComponent } from './tile.component';
-
 describe('TileComponent', () => {
     let component: TileComponent;
     let fixture: ComponentFixture<TileComponent>;
@@ -49,4 +48,25 @@ describe('TileComponent', () => {
         component.onTileMouseUp(coord);
         expect(component.mouseUpTile.emit).toHaveBeenCalledWith(coord);
     });
+
+    it('should emit itemDrag event on mouse drop', () => {
+        spyOn(component.itemDrag, 'emit');
+        const coord: Coordinate = { x: 1, y: 1 };
+        component.onDrop(coord);
+        expect(component.itemDrag.emit).toHaveBeenCalledWith(coord);
+    });
+
+    it('should call onDrop when drop event occurs', () => {
+        spyOn(component, 'onDrop');
+        const coord: Coordinate = { x: 1, y: 1 };
+        component.onDrop(coord);
+        expect(component.onDrop).toHaveBeenCalledWith(coord);
+    });
+    it('should call onDrag when Drag event occurs', () => {
+        const event = new DragEvent('dragover');
+        spyOn(event, 'preventDefault');
+        component.onDragOver(event);
+        expect(event.preventDefault).toHaveBeenCalled();
+    });
 });
+

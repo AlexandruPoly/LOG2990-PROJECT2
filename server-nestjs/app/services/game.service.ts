@@ -1,9 +1,9 @@
-
-import { CreateGameDto } from '@app/model/schema/dto/create-game.dto';
-import { GameMapModel } from '@app/model/schema/game-map.schema';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
+
+import { CreateGameDto } from '@app/controllers/game/dto/create-game.dto';
+import { GameMapModel } from '@app/model/schema/game-map.schema';
 
 @Injectable()
 export class GameService {

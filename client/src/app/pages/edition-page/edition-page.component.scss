@@ -92,21 +92,3 @@ button.objet {
     border-radius: 5px;
 }
 
-.item-container {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-around;
-}
-
-#global-item-container {
-    background-color: #d9534f;
-    border-color: #8e3a37;
-    border-style: solid;
-    border-radius: 10px;
-}
-
-.item-label {
-    padding-top: 5px;
-    padding-bottom: 5px;
-    display: block;
-}

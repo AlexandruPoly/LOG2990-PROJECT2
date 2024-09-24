@@ -2,15 +2,12 @@ import { Injectable } from '@angular/core';
 import { Coordinate } from '@app/interfaces/coordinate';
 import { Item } from '@app/interfaces/item';
 import { Tile } from '@app/interfaces/tile';
-import { ItemService } from '@app/services/item/item.service';
 import { CLOSED_DOOR_URL, GROUND_URL, ICE_URL, OPENED_DOOR_URL, TileType, WALL_URL, WATER_URL } from 'src/const/const-tile';
 
 @Injectable({
     providedIn: 'root',
 })
 export class TileService {
-    constructor(private itemService: ItemService) {}
-
     createTile(tileType: TileType, coord: Coordinate): Tile {
         const tile: Tile = {
             tileType,
@@ -51,8 +48,8 @@ export class TileService {
         return tile;
     }
 
-    addItemToTile(tile: Tile, item: Item) {
-        if (!tile.item) {
+    addItemToTile(tile: Tile, item: Item): string {
+        if (!tile.itemType) {
             switch (tile.tileType) {
                 case TileType.Wall:
                     // TODO message d'erreur ?
@@ -64,15 +61,14 @@ export class TileService {
                     // TODO message d'erreur ?
                     break;
                 default:
-                    tile.item = item;
-                    this.itemService.decreaseItemPlacable(item);
-                    break;
+                    tile.itemType = item.itemType;
+                    return item.itemType;
             }
         }
-        return tile;
+        return '';
     }
 
     removeItemFromTile(tile: Tile) {
-        tile.item = undefined;
+        tile.itemType = undefined;
     }
 }

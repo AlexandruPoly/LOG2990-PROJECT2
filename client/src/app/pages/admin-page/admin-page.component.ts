@@ -4,13 +4,13 @@ import { Component, OnInit } from '@angular/core';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatTooltip } from '@angular/material/tooltip';
 import { Router } from '@angular/router';
+import { ConfirmBoxComponent } from '@app/components/confirm-box/confirm-box.component';
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
 import { GameDialogComponent } from '@app/components/game-dialog/game-dialog.component';
 import { StarsBackgroundComponent } from '@app/components/stars-background/stars-background.component';
 import { GameMap } from '@app/interfaces/game-map';
-import { MapService } from '@app/services/map.service';
 import { GameMapService } from '@app/services/game-map/game-map.service';
-import { ConfirmBoxComponent } from '@app/components/confirm-box/confirm-box.component';
+import { MapService } from '@app/services/map.service';
 @Component({
     selector: 'app-admin-page',
     templateUrl: './admin-page.component.html',
@@ -67,8 +67,8 @@ export class AdminPageComponent implements OnInit {
         if (this.gameToDelete) {
             const gameId = this.gameToDelete._id;
             this.http.delete(`http://localhost:3000/api/games/${gameId}`).subscribe(() => {
-                const updatedGames = this.games().filter((g) => g._id !== gameId); // Correct filtering logic
-                this.games.set(updatedGames); // Set the new array
+                const updatedGames = this.games().filter((g) => g._id !== gameId);
+                this.games.set(updatedGames);
                 this.showConfirmDelete = false;
                 this.gameToDelete = null;
             });

@@ -29,39 +29,12 @@
                             <p class="tool-text">Mur</p>
                         </div>
                     </div>
-
-                    <div id="global-item-container">
-                        <label class="item-label">Items</label>
-                        <div class="item-container">
-                            <app-item (dragStart)="onDragStart($event)" (dragEnd)="onDragEnd()" [item]="item1" itemDimension="100px"></app-item>
-                            <app-item (dragStart)="onDragStart($event)" (dragEnd)="onDragEnd()" [item]="item2" itemDimension="100px"></app-item>
-                            <app-item (dragStart)="onDragStart($event)" (dragEnd)="onDragEnd()" [item]="item3" itemDimension="100px"></app-item>
-                            <app-item (dragStart)="onDragStart($event)" (dragEnd)="onDragEnd()" [item]="item4" itemDimension="100px"></app-item>
-                            <app-item (dragStart)="onDragStart($event)" (dragEnd)="onDragEnd()" [item]="item5" itemDimension="100px"></app-item>
-                            <app-item (dragStart)="onDragStart($event)" (dragEnd)="onDragEnd()" [item]="item6" itemDimension="100px"></app-item>
-                            <app-item
-                                (dragStart)="onDragStart($event)"
-                                (dragEnd)="onDragEnd()"
-                                [item]="randItem"
-                                itemDimension="100px"
-                                label="{{ getLabelItem(randItem) }}"
-                            ></app-item>
-                            <app-item
-                                (dragStart)="onDragStart($event)"
-                                (dragEnd)="onDragEnd()"
-                                [item]="spawnItem"
-                                itemDimension="100px"
-                                label="{{ getLabelItem(spawnItem) }}"
-                            ></app-item>
-                        </div>
-                        <label class="item-label">Items placés 0 </label>
-                        <label class="item-label">Points d'apparition placés 0 </label>
+                    <app-item-container #itemCont [gameMap]="game"></app-item-container>
+                </div >
+                    <div class="button-container">
+                        <app-eight-bit-button (click)="onClickSave()" [label]="'Sauvegarder'" [color]="'light-blue'"></app-eight-bit-button>
+                        <app-eight-bit-button (click)="onClickRestart()" [label]="'Réinitialiser'" [color]="'purple'"></app-eight-bit-button>
                     </div>
-                </div>
-                <div class="button-container">
-                    <app-eight-bit-button (click)="onClickSave()" [label]="'Sauvegarder'" [color]="'light-blue'"></app-eight-bit-button>
-                    <app-eight-bit-button (click)="onClickRestart()" [label]="'Réinitialiser'" [color]="'purple'"></app-eight-bit-button>
-                </div>
             </div>
         </app-sidebar>
         <section class="play-area-container">
@@ -71,7 +44,7 @@
                     (leftEnterOnTile)="changeTileType($event)"
                     (rightClickOnTile)="deleteTileOnClick($event)"
                     (rightEnterOnTile)="deleteTileOnEnter($event)"
-                    (itemDropped)="onItemDrop($event)"
+                    (itemDropped)="itemCont.addItemToMap($event)"
                     [gameMap]="game"
                 ></app-game-map>
             </div>

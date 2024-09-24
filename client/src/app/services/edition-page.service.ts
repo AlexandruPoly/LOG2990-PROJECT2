@@ -28,12 +28,14 @@ export class EditionPageService {
                 break;
         }
     }
-    mapToImage(node: HTMLElement, gameMap: GameMap) {
-        if (node) {
-            htmlToImage.toPng(node, { fontEmbedCSS: 'false' }).then((dataUrl) => {
+    async mapToImage(node: HTMLElement, gameMap: GameMap) {
+        await htmlToImage
+            .toPng(node, { fontEmbedCSS: 'false' })
+            .then((dataUrl) => {
                 gameMap.mapImage = dataUrl;
+            })
+            .catch((error) => {
+                error("Erreur lors de la capture de l'image:", error);
             });
-        }
     }
-
 }

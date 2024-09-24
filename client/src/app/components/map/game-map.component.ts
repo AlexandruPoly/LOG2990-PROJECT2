@@ -1,4 +1,4 @@
-import { NgFor } from '@angular/common'; // Importer CommonModule
+import { NgFor } from '@angular/common';
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { ItemComponent } from '@app/components/item/item.component';
 import { TileComponent } from '@app/components/tile/tile.component';

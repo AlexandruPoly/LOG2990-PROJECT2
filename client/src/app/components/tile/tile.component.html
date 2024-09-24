@@ -7,5 +7,5 @@
     (drop)="onDrop(tile.tileCoord)"
     (dragover)="onDragOver($event)"
 >
-    <img [src]="tile.item?.itemUrl" /><img />
+<img *ngIf="tile.itemType && tile.itemType !== ''" [src]="tile.itemType"/>
 </div>

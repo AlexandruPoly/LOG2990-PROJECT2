@@ -1,74 +1,37 @@
 import { Injectable } from '@angular/core';
 import { Item } from '@app/interfaces/item';
-import {
-    ITEM1_ACTIVE_URL,
-    ITEM2_ACTIVE_URL,
-    ITEM3_ACTIVE_URL,
-    ITEM4_ACTIVE_URL,
-    ITEM5_ACTIVE_URL,
-    ITEM6_ACTIVE_URL,
-    ItemType,
-    RANDOM_ITEM_ACTIVE_URL,
-    SPAWN_ACTIVE_URL,
-} from 'src/const/const-items';
+import { MAP_BIG_SIZE, MAP_BIG_SPAWN_POINT, MAP_MEDIUM_SIZE, MAP_MEDIUM_SPAWN_POINT, MAP_SMALL_SPAWN_POINT } from 'src/const/const-game-map';
+import { ItemType } from 'src/const/const-items';
 
 @Injectable({
     providedIn: 'root',
 })
 export class ItemService {
-    createItem(itemType: ItemType, nbPlacable: number): Item {
+    createItem(itemType: ItemType): Item {
         const item: Item = {
             itemType,
-            itemUrl: this.getItemUrl(itemType),
             isActive: true,
-            nbPlacable: nbPlacable,
         };
         return item;
     }
-    getItemUrl(itemType: ItemType): string {
-        switch (itemType) {
-            case ItemType.Item1:
-                return ITEM1_ACTIVE_URL;
 
-            case ItemType.Item2:
-                return ITEM2_ACTIVE_URL;
-
-            case ItemType.Item3:
-                return ITEM3_ACTIVE_URL;
-
-            case ItemType.Item4:
-                return ITEM4_ACTIVE_URL;
-
-            case ItemType.Item5:
-                return ITEM5_ACTIVE_URL;
-
-            case ItemType.Item6:
-                return ITEM6_ACTIVE_URL;
-
-            case ItemType.RandItem:
-                return RANDOM_ITEM_ACTIVE_URL;
-
-            case ItemType.SpawnItem:
-                return SPAWN_ACTIVE_URL;
-
-            default:
-                return 'error';
+    getSpawnPointAndItemNumber(mapSize: number): number {
+        if (mapSize === MAP_BIG_SIZE) {
+            return MAP_BIG_SPAWN_POINT;
+        } else if (mapSize === MAP_MEDIUM_SIZE) {
+            return MAP_MEDIUM_SPAWN_POINT;
+        } else {
+            return MAP_SMALL_SPAWN_POINT;
         }
     }
 
-    changeItemState(item: Item) {
-        item.isActive = !item.isActive;
+    itemPlacable(item: Item) {
+        item.isActive = true;
         return item;
     }
 
-    increaseItemPlacable(item: Item) {
-        item.nbPlacable++;
-        console.log(item.nbPlacable + 'service');
-        return item;
-    }
-
-    decreaseItemPlacable(item: Item) {
-        item.nbPlacable--;
+    itemNotPlacable(item: Item) {
+        item.isActive = false;
         return item;
     }
 }
