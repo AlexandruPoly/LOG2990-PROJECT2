@@ -22,37 +22,12 @@
     gap: 10px;
 }
 
-.game-title {
-    position: absolute;
-    top: 10px;
-    left: 20px;
-    font-size: 1.5rem;
-    font-weight: bold;
-}
-
 .game-actions.row {
     display: flex;
     flex-direction: row; 
     justify-content: center; 
     gap: 15px; 
     margin-bottom: 50px;
-}
-
-.button {
-    padding: 10px 10px;
-    text-align: center;
-}
-
-.footer-item {
-    text-align: center;
-}
-
-.footer-item p :nth-child(even) {
-    color: orange;
-}
-
-.footer-item p :nth-child(odd) {
-    color: blue;
 }
 
 .map-list ul {
@@ -66,9 +41,4 @@
         padding: 10px;
         border-radius: 10px;
     }
-}
-
-.invisible {
-    background-color: #e0e0e0;
-    opacity: 0.5;
 }

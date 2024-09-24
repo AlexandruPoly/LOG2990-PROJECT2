@@ -1,8 +1,10 @@
 <div class="container justified">
-    <h1 class="header-item" align="center">Création de jeu</h1>
+    <h1 class="header-item">Création de jeu</h1>
     <app-stars-background></app-stars-background>
-    <!--TODO : Charger les parties dynamiquement-->
     <app-map-list (selectedmap)="onMapSelected($event)"></app-map-list>
-    <!--TODO : Changer de page après avoir appuyé sur le bouton-->
-    <app-eight-bit-button (click)="chooseCharacter()" label="Créer un Nouveau Jeu" color="dark-blue" size="medium"></app-eight-bit-button>
+    <section class="game-actions row">
+        <app-eight-bit-button (click)="chooseCharacter()" label="Créer un Nouveau Jeu" color="dark-blue" size="medium"></app-eight-bit-button>
+        <app-eight-bit-button (click)="goBackToMenu()" label="Retour au Menu" color="light-blue" size="medium"></app-eight-bit-button>
+    </section>
+    <app-error-box *ngIf="showErrorBox" [message]="errorMessage" (clearError)="onClearError()"></app-error-box>
 </div>
