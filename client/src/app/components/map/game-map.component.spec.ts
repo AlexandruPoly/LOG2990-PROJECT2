@@ -16,20 +16,8 @@ describe('GameMapComponent', () => {
             mapName: 'Game 1',
             gameMode: 'Classic',
             mapImage: null,
-            spawnPointNumber: 2,
-            objectNumber: 2,
             isVisible: true,
             mapComment: 'Allo',
-            spawnPointCoord: [
-                { x: 10, y: 20 },
-                { x: 30, y: 40 },
-                { x: 50, y: 60 },
-            ],
-            objectCoord: [
-                { x: 10, y: 20 },
-                { x: 30, y: 40 },
-                { x: 50, y: 60 },
-            ],
             lastModified: '',
         };
         component = fixture.componentInstance;
@@ -104,5 +92,13 @@ describe('GameMapComponent', () => {
         const coord: Coordinate = { x: 1, y: 1 };
         component.onMouseUp(coord);
         expect(component.mouseUpOnTile.emit).toHaveBeenCalledWith(coord);
+    });
+    it('should emit itemDropped event with correct coordinates when onItemDrop is called', () => {
+        spyOn(component.itemDropped, 'emit');
+
+        const coord: Coordinate = { x: 10, y: 20 };
+        component.onItemDrop(coord);
+
+        expect(component.itemDropped.emit).toHaveBeenCalledWith(coord);
     });
 });

@@ -9,4 +9,5 @@ export class TileSchema {
     tileType: string;
     tileUrl: string;
     tileCoord: CoordinateSchema;
+    itemType: string;
 }

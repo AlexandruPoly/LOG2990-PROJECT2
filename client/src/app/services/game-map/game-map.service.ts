@@ -2,14 +2,7 @@ import { Injectable } from '@angular/core';
 import { GameMap } from '@app/interfaces/game-map';
 import { Tile } from '@app/interfaces/tile';
 import { TileService } from 'src/app/services/tile/tile.service';
-import {
-    GameMode,
-    MAP_BIG_SIZE,
-    MAP_BIG_SPAWN_POINT,
-    MAP_MEDIUM_SIZE,
-    MAP_MEDIUM_SPAWN_POINT,
-    MAP_SMALL_SPAWN_POINT,
-} from 'src/const/const-game-map';
+import { GameMode } from 'src/const/const-game-map';
 import { TileType } from 'src/const/const-tile';
 
 @Injectable({
@@ -24,26 +17,13 @@ export class GameMapService {
             mapName: '',
             gameMode,
             mapImage: null,
-            spawnPointNumber: this.getSpawnPointNumber(mapSize),
-            objectNumber: this.getSpawnPointNumber(mapSize),
             isVisible: false,
             mapComment: '',
-            spawnPointCoord: [],
-            objectCoord: [],
             lastModified: new Date().toDateString(),
         };
         return newGameMap;
     }
 
-    getSpawnPointNumber(mapSize: number): number {
-        if (mapSize === MAP_BIG_SIZE) {
-            return MAP_BIG_SPAWN_POINT;
-        } else if (mapSize === MAP_MEDIUM_SIZE) {
-            return MAP_MEDIUM_SPAWN_POINT;
-        } else {
-            return MAP_SMALL_SPAWN_POINT;
-        }
-    }
     private generateMapGrid(mapSize: number): Tile[][] {
         const mapGrid: Tile[][] = [];
         for (let i = 0; i < mapSize; i++) {

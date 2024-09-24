@@ -23,7 +23,7 @@ const routes: Routes = [
     { path: 'edition', component: EditionPageComponent },
     { path: 'creation', component: CreationPageComponent },
     { path: 'material', component: MaterialPageComponent },
-    { path: 'admin', component: AdminPageComponent},
+    { path: 'admin', component: AdminPageComponent },
     { path: '**', redirectTo: '/home' },
 ];
 

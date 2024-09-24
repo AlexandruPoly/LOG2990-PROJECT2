@@ -14,8 +14,23 @@ export enum MapSize {
     SmallSizeMap = 10,
     MediumSizeMap = 15,
     BigSizeMap = 20,
+    Default = 0,
 }
 export enum GameMode {
     Classic = 'Classic',
     CTF = 'Capture the flag',
+}
+
+export enum NbPlayers {
+    SmallSizeMap = 2,
+    MediumSizeMap = 4,
+    BigSizeMap = 6,
+    Default = 0,
+}
+
+export enum NbTile {
+    SmallSizeMap = '100 (10x10)',
+    MediumSizeMap = '225 (15x15)',
+    BigSizeMap = '400 (20x20)',
+    Default = '0',
 }

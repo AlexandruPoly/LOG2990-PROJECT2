@@ -4,14 +4,14 @@
             <h1>Barre à Outil</h1>
             <div>
                 <P>Nom du niveau : </P>
-                <input type="text" id="nomNiveau" name="nomNiveau" [(ngModel)]="game.mapName" />
+                <input type="text" id="nomNiveau" name="nomNiveau" [(ngModel)]="game.mapName" [ngClass]="{'invalid-input': isNameInvalid}"/>
                 <p>Description du niveau :</p>
-                <textarea id="descriptionNiveau" name="descriptionNiveau" rows="4" cols="50"  [(ngModel)]="game.mapComment">{{ this.game.mapComment }}</textarea>
+                <textarea id="descriptionNiveau" name="descriptionNiveau" rows="4" cols="50" [ngClass]="{'invalid-input': isDescriptionInvalid}" [(ngModel)]="game.mapComment">{{ this.game.mapComment }} </textarea>
                 <p>Placement de tuile</p>
                 <div>
                     <div class="tool-container">
                         <div class="tool" (click)="toolsChanged(tools.Eau)">
-                            <img class="tool-image" [class.selected]="selectedTool === tools.Eau" src="../../assets/water.png" alt="Eau Icon" />
+                            <img class="tool-image" [class.selected]="selectedTool === tools.Eau" src="../../assets/WATER_v1.png" alt="Eau Icon" />
                             <p class="tool-text">Eau</p>
                         </div>
                         <div class="tool" (click)="toolsChanged(tools.Glace)">
@@ -19,45 +19,38 @@
                             <p class="tool-text">Glace</p>
                         </div>
                         <div class="tool" (click)="toolsChanged(tools.Porte)">
-                            <img
-                                class="tool-image"
-                                [class.selected]="selectedTool === tools.Porte"
-                                src="../../assets/openedDoor.png"
-                                alt="Porte Icon"
-                            />
+                            <img class="tool-image" [class.selected]="selectedTool === tools.Porte" src="../../assets/DOOR_v2.png" alt="Porte Icon" />
                             <p class="tool-text">Porte</p>
                         </div>
                         <div class="tool" (click)="toolsChanged(tools.Mur)">
-                            <img class="tool-image" [class.selected]="selectedTool === tools.Mur" src="../../assets/wall2.png" alt="Mur Icon" />
+                            <img class="tool-image" [class.selected]="selectedTool === tools.Mur" src="../../assets/WALL_v1.png" alt="Mur Icon" />
                             <p class="tool-text">Mur</p>
                         </div>
                     </div>
-
-                    <div class="item-container">
-                        <app-item [item]="item1" itemDimension="100px"></app-item>
-                        <app-item [item]="item2" itemDimension="100px"></app-item>
-                        <app-item [item]="item3" itemDimension="100px"></app-item>
-                        <app-item [item]="item4" itemDimension="100px"></app-item>
-                        <app-item [item]="item5" itemDimension="100px"></app-item>
-                        <app-item [item]="item6" itemDimension="100px"></app-item>
-                        <app-item [item]="randItem" itemDimension="100px"></app-item>
-                    </div>
-
-                    <button (click)="toolsChanged(tools.Joueur)" class="objet" id="Joueur">Joueur</button>
-                </div>
-                <div class="button-container">
-                    <app-eight-bit-button (click)="onClickSave()" [label]="'Sauvegarder'" [color]="'light-blue'"></app-eight-bit-button>
-                    <app-eight-bit-button (click)="onClickRestart()" [label]="'Réinitialiser'" [color]="'purple'"></app-eight-bit-button>
+                    <app-item-container #itemCont [gameMap]="game"></app-item-container>
+                </div >
+                    <div class="button-container">
+                        <app-eight-bit-button (click)="onClickSave()" [label]="'Sauvegarder'" [color]="'light-blue'"></app-eight-bit-button>
+                        <app-eight-bit-button (click)="onClickRestart()" [label]="'Réinitialiser'" [color]="'purple'"></app-eight-bit-button>
+                        <app-eight-bit-button (click)="goBackToAdmin()" label="Retour au Menu admin" color="purple" size="medium"></app-eight-bit-button>
                 </div>
             </div>
         </app-sidebar>
         <section class="play-area-container">
-            <div  id="game-map-container">
-                <app-game-map (leftClickOntile)="onLeftClick($event)" (leftEnterOnTile)="onLeftClick($event)" (rightClickOnTile)="onRightClick($event)"(rightEnterOnTile)="onRightClick($event)" [gameMap]="game"></app-game-map>
+            <div id="game-map-container">
+                <app-game-map
+                    (leftClickOntile)="changeTileType($event)"
+                    (leftEnterOnTile)="changeTileType($event)"
+                    (rightClickOnTile)="deleteTileOnClick($event)"
+                    (rightEnterOnTile)="deleteTileOnEnter($event)"
+                    (itemDropped)="itemCont.addItemToMap($event)"
+                    [gameMap]="game"
+                ></app-game-map>
             </div>
         </section>
     </div>
 </body>
+<app-error-box *ngIf="showErrorBox" [message]="errorMessage" (clearError)="onClearError()"></app-error-box>
 <app-confirm-box *ngIf="showConfirmBox" (confirm)="onConfirmSave()" (cancel)="onCancelSave()" confirmText="Sauvegarder" cancelText="Annuler">
     Voulez-vous vraiment sauvegarder ?
 </app-confirm-box>

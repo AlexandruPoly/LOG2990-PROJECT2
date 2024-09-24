@@ -1,0 +1,25 @@
+<div id="global-item-container">
+    <label class="item-label">Items</label>
+    <div class="item-container">
+        <app-item (dragStart)="onDragStart($event)" (dragEnd)="onDragEnd()" [item]="item1" itemDimension="100px"></app-item>
+        <app-item (dragStart)="onDragStart($event)" (dragEnd)="onDragEnd()" [item]="item2" itemDimension="100px"></app-item>
+        <app-item (dragStart)="onDragStart($event)" (dragEnd)="onDragEnd()" [item]="item3" itemDimension="100px"></app-item>
+        <app-item (dragStart)="onDragStart($event)" (dragEnd)="onDragEnd()" [item]="item4" itemDimension="100px"></app-item>
+        <app-item (dragStart)="onDragStart($event)" (dragEnd)="onDragEnd()" [item]="item5" itemDimension="100px"></app-item>
+        <app-item (dragStart)="onDragStart($event)" (dragEnd)="onDragEnd()" [item]="item6" itemDimension="100px"></app-item>
+        <app-item
+            (dragStart)="onDragStart($event)"
+            (dragEnd)="onDragEnd()"
+            [item]="randItem"
+            itemDimension="100px"
+            label="{{ getLabelItem(this.numberRandItemToPlace) }}"
+        ></app-item>
+        <app-item
+            (dragStart)="onDragStart($event)"
+            (dragEnd)="onDragEnd()"
+            [item]="spawnItem"
+            itemDimension="100px"
+            label="{{ getLabelItem(this.numberSpawnPointToPlace) }}"
+        ></app-item>
+    </div>
+</div>
