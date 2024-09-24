@@ -4,7 +4,7 @@ cache:
     key: '${CI_COMMIT_REF_SLUG}-client'
     paths:
         - client/node_modules/
-        - server/node_modules/
+        - server-nestjs/node_modules/
     policy: pull
 
 .only-client: &only-client
@@ -21,18 +21,18 @@ cache:
             - client/node_modules/
         policy: pull
 
-.only-server: &only-server
+.only-server-nestjs-nestjs: &only-server-nestjs
     only:
         refs:
             - master
             - merge_requests
         changes:
-            - server/**/*
+            - server-nestjs/**/*
             - common/**/*
     cache:
-        key: '${CI_COMMIT_REF_SLUG}-server'
+        key: '${CI_COMMIT_REF_SLUG}-server-nestjs'
         paths:
-            - server/node_modules/
+            - server-nestjs/node_modules/
         policy: pull
 
 stages:
@@ -54,17 +54,17 @@ install:client:
             - client/.npm/
         policy: pull-push
 
-install:server:
+install:server-nestjs:
     stage: install
-    <<: *only-server
+    <<: *only-server-nestjs
     script:
-        - cd server
+        - cd server-nestjs
         - npm ci --cache .npm --prefer-offline
     cache:
-        key: '${CI_COMMIT_REF_SLUG}-server'
+        key: '${CI_COMMIT_REF_SLUG}-server-nestjs'
         paths:
-            - server/node_modules/
-            - server/.npm/
+            - server-nestjs/node_modules/
+            - server-nestjs/.npm/
         policy: pull-push
 
 lint:client:
@@ -76,13 +76,13 @@ lint:client:
         - cd client
         - npm run lint
 
-lint:server:
+lint:server-nestjs:
     stage: lint
-    needs: ['install:server']
+    needs: ['install:server-nestjs']
     allow_failure: true
-    <<: *only-server
+    <<: *only-server-nestjs
     script:
-        - cd server
+        - cd server-nestjs
         - npm run lint
 
 test:client:
@@ -99,18 +99,18 @@ test:client:
         paths:
             - client/coverage/
 
-test:server:
+test:server-nestjs:
     stage: test
-    needs: ['install:server']
-    <<: *only-server
+    needs: ['install:server-nestjs']
+    <<: *only-server-nestjs
     script:
-        - cd server
+        - cd server-nestjs
         - npm run coverage
     dependencies:
-        - install:server
+        - install:server-nestjs
     artifacts:
         paths:
-            - server/coverage/
+            - server-nestjs/coverage/
 
 pages:
     stage: deploy
@@ -129,9 +129,9 @@ pages:
 
 variables:
     EC2_USER: ec2-user
-    ORIGIN: 'https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}'
+    ORIGIN: 'https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER-NESTJS_HOST}/${CI_PROJECT_PATH}'
 
-deploy:server:
+deploy:server-nestjs:
     stage: deploy
     rules:
         - if: '$CI_COMMIT_TAG =~ /deploy/'
@@ -143,7 +143,7 @@ deploy:server:
         - mkdir -p ~/.ssh
         - '[[ -f /.dockerenv ]] && echo -e "Host *\n\tStrictHostKeyChecking no\n\n" > ~/.ssh/config'
         - |
-            timeout 600 ssh -t -oStrictHostKeyChecking=no -o ServerAliveInterval=15 -o ServerAliveCountMax=5 "${EC2_USER}@${EC2_HOST}" "
+            timeout 600 ssh -t -oStrictHostKeyChecking=no -o Server-nestjsAliveInterval=15 -o Server-nestjsAliveCountMax=5 "${EC2_USER}@${EC2_HOST}" "
                 set -e
 
                 echo 'Update repository cache'
@@ -200,7 +200,7 @@ deploy:server:
                 set -xv
 
                 # Force kill any node app or any app running on the server port
-                forever stopall && sudo fuser -k '${SERVER_PORT}/tcp' && sudo killall node
+                forever stopall && sudo fuser -k '${SERVER-NESTJS_PORT}/tcp' && sudo killall node
 
                 # Clone the repository
                 git clone ${ORIGIN} repo || echo Git repository already exist
@@ -216,7 +216,7 @@ deploy:server:
                 git checkout ${CI_COMMIT_SHA}
 
                 # Build the project
-                cd server
+                cd server-nestjs
                 npm ci
                 npm run build
 
@@ -228,5 +228,5 @@ deploy:server:
                 sudo amazon-cloudwatch-agent-ctl -a fetch-config -s -m ec2 -c file:../amazon-cloudwatch-agent-config.json
 
                 # Launch the server in background and append output to /var/log/messages for CloudWatch
-                PORT=${SERVER_PORT} forever start -a -l /var/log/messages out/server/app/index.js
+                PORT=${SERVER-NESTJS_PORT} forever start -a -l /var/log/messages out/server-nestjs/app/index.js
             "

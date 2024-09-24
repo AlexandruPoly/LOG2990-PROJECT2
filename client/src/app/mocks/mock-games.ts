@@ -7,18 +7,8 @@ export const mockGame1: GameMap = {
     mapName: 'Game 1',
     gameMode: 'Classic',
     mapImage: null,
-    spawnPointNumber: 2,
-    objectNumber: 2,
     isVisible: true,
     mapComment: 'Allo',
-    spawnPointCoord: [
-        { x: 10, y: 20 },
-        { x: 30, y: 40 },
-    ],
-    objectCoord: [
-        { x: 10, y: 20 },
-        { x: 30, y: 40 },
-    ],
     lastModified: '',
 };
 
@@ -29,17 +19,7 @@ export const mockGame2: GameMap = {
     mapName: 'Game 2',
     gameMode: 'Classic',
     mapImage: null,
-    spawnPointNumber: 2,
-    objectNumber: 2,
     isVisible: true,
     mapComment: 'Allo',
-    spawnPointCoord: [
-        { x: 10, y: 20 },
-        { x: 30, y: 40 },
-    ],
-    objectCoord: [
-        { x: 10, y: 20 },
-        { x: 30, y: 40 },
-    ],
     lastModified: '',
 };
