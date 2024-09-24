@@ -141,11 +141,14 @@ export class EditionPageComponent implements OnInit {
             this.isModeInvalid = true;
             isValid = false;
         }
-
+        if (this.itemContainer.numberSpawnPointToPlace !== 0) {
+            this.errorMessage = 'il reste des points d\'apparition à placer';
+            isValid = false;
+        }
         return isValid;
     }
 
-    onConfirmSave(): void {
+    async onConfirmSave() {
         this.showConfirmBox = false;
 
         if (!this.validateGameData()) {

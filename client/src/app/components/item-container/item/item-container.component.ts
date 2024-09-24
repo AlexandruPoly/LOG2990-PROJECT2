@@ -3,6 +3,7 @@ import { ItemComponent } from '@app/components/item/item.component';
 import { Coordinate } from '@app/interfaces/coordinate';
 import { GameMap } from '@app/interfaces/game-map';
 import { Item } from '@app/interfaces/item';
+import { Tile } from '@app/interfaces/tile';
 import { ItemService } from '@app/services/item/item.service';
 import { TileService } from '@app/services/tile/tile.service';
 import { ItemType } from 'src/const/const-items';
@@ -39,10 +40,11 @@ export class ItemContainerComponent implements OnInit {
             this.checkItemsOnMap(this.gameMap.mapGrid);
         }
     }
-    checkItemsOnMap(mapGrid: unknown[][]) {
+    checkItemsOnMap(mapGrid: Tile[][]) {
         for (const row of mapGrid) {
             for (const tile of row) {
-                this.decreaseNbItemPlacable(tile.itemType);
+                if(tile.itemType)
+                    this.decreaseNbItemPlacable(tile.itemType);
             }
         }
     }
