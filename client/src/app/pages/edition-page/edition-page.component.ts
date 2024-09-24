@@ -52,8 +52,6 @@ export class EditionPageComponent implements OnInit {
     showErrorBox: boolean = false;
     isNameInvalid: boolean = false;
     isDescriptionInvalid: boolean = false;
-    isSizeInvalid: boolean = false;
-    isModeInvalid: boolean = false;
     availableItems: number = 0;
     selectedTool: Tools = Tools.Supprimer;
     game: GameMap;
@@ -100,21 +98,6 @@ export class EditionPageComponent implements OnInit {
     }
 
     onClickSave(): void {
-        if (!this.gameMapVerifService.verifyEachDoorBetweenTwoWall(this.game.mapGrid)) {
-            alert('Chaque porte doit être entre deux murs');
-            return;
-        }
-
-        if (!this.gameMapVerifService.verifyAllTilesAreAccessible(this.game.mapGrid)) {
-            alert('Toutes les cases ne sont pas accessibles');
-            return;
-        }
-
-        if (!this.gameMapVerifService.verify50PercentAreGround(this.game.mapGrid)) {
-            alert('Il doit y avoir 50% de sol');
-            return;
-        }
-
         this.mapToImage();
         this.showConfirmBox = true;
     }
@@ -126,32 +109,36 @@ export class EditionPageComponent implements OnInit {
     validateGameData(): boolean {
         let isValid = true;
 
+        this.errorMessage = 'Vous devez corriger la/les erreur(s) suivante(s):<br><br>';
+
         this.isNameInvalid = false;
         this.isDescriptionInvalid = false;
-        this.isSizeInvalid = false;
-        this.isModeInvalid = false;
         if (!this.game.mapName || this.game.mapName.trim() === '') {
-            this.errorMessage = 'Un nom de jeu valide est requis.';
+            this.errorMessage += '• Un nom de jeu valide est requis.<br>';
             this.isNameInvalid = true;
             isValid = false;
         }
         if (!this.game.mapComment || this.game.mapComment.trim() === '') {
-            this.errorMessage = 'Une description de jeu valide est requise.';
+            this.errorMessage += '• Une description de jeu valide est requise.<br>';
             this.isDescriptionInvalid = true;
             isValid = false;
         }
-        if (!this.game.mapSize || this.game.mapSize <= 0) {
-            this.errorMessage = 'Une taille de jeu valide est requise.';
-            this.isSizeInvalid = true;
-            isValid = false;
-        }
-        if (!this.game.gameMode || this.game.gameMode.trim() === '') {
-            this.errorMessage = 'Un mode de jeu valide est requis.';
-            this.isModeInvalid = true;
-            isValid = false;
-        }
         if (this.itemContainer.numberSpawnPointToPlace !== 0) {
-            this.errorMessage = "il reste des points d'apparition à placer";
+            this.errorMessage += '• Tous les points de spawn doivent être placés.<br>';
+            isValid = false;
+        }
+        if (!this.gameMapVerifService.verifyEachDoorBetweenTwoWall(this.game.mapGrid)) {
+            this.errorMessage += '• Chaque porte doit être entre deux murs.<br>';
+            isValid = false;
+        }
+
+        if (!this.gameMapVerifService.verifyAllTilesAreAccessible(this.game.mapGrid)) {
+            this.errorMessage += '• Toutes les cases ne sont pas accessibles.<br>';
+            isValid = false;
+        }
+
+        if (!this.gameMapVerifService.verify50PercentAreGround(this.game.mapGrid)) {
+            this.errorMessage += '• Il doit y avoir 50% de sol.';
             isValid = false;
         }
         return isValid;
