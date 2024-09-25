@@ -19,8 +19,8 @@ export class GameController {
     }
 
     @Put(':id')
-    async updateGame(@Param('id') id: string, @Body() updateGameDto: CreateGameDto): Promise<GameMapModel> {
-        return this.gameService.update(id, updateGameDto);
+    async updateOrCreateGame(@Param('id') id: string, @Body() updateGameDto: CreateGameDto): Promise<GameMapModel> {
+        return this.gameService.updateOrCreate(id, updateGameDto);
     }
 
     @Delete(':id')

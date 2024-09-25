@@ -41,7 +41,7 @@ export class GameService {
         if (!existingGame) {
             throw new NotFoundException(`Game with ID ${id} not found or already deleted`);
         }
-        
+
         // Proceed to delete the game
         await this.gameModel.findByIdAndDelete(id).exec();
     }
