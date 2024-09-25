@@ -144,7 +144,9 @@ export class GameValidationService {
         for (let r = 0; r < rows; r++) {
             for (let c = 0; c < cols; c++) {
                 if (mapGrid[r][c].tileType === TileType.ClosedDoor || mapGrid[r][c].tileType === TileType.OpenedDoor) {
-                    this.verifyDoorBetweenTwoWall(mapGrid, r, c, rows, cols);
+                    if (!this.verifyDoorBetweenTwoWall(mapGrid, r, c, rows, cols)){
+                        return false;
+                    }
                 }
             }
         }
