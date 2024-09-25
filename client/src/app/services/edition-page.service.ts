@@ -1,10 +1,10 @@
+import { Injectable } from '@angular/core';
+import { GameMap } from '@app/interfaces/game-map';
 import { Tile } from '@app/interfaces/tile';
 import { Tools } from '@app/pages/edition-page/edition-page.component';
+import * as htmlToImage from 'html-to-image';
 import { TileType } from 'src/const/const-tile';
 import { TileService } from './tile/tile.service';
-import * as htmlToImage from 'html-to-image';
-import { GameMap } from '@app/interfaces/game-map';
-import { Injectable } from '@angular/core';
 @Injectable()
 export class EditionPageService {
     constructor(private tileService: TileService) {}

@@ -1,50 +1,87 @@
+import { signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { PlayAreaComponent } from '@app/components/play-area/play-area.component';
-import { TimeService } from '@app/services/time/time.service';
-import SpyObj = jasmine.SpyObj;
+import { MapListComponent } from '@app/components/map-list/map-list.component';
+import { GameMap } from '@app/interfaces/game-map';
+import { MapService } from '@app/services/map.service';
 
-describe('PlayAreaComponent', () => {
-    let component: PlayAreaComponent;
-    let fixture: ComponentFixture<PlayAreaComponent>;
-    let timeServiceSpy: SpyObj<TimeService>;
+describe('MapListComponent', () => {
+    let component: MapListComponent;
+    let fixture: ComponentFixture<MapListComponent>;
+    let mockMapService: Partial<MapService>;
+    let mockMapsSignal: WritableSignal<GameMap[]>;
+
+    const mockMaps: GameMap[] = [
+        {
+            _id: '1',
+            mapName: 'Map 1',
+            isVisible: true,
+            mapGrid: [],
+            mapSize: 0,
+            gameMode: '',
+            mapImage: null,
+            spawnPointNumber: 0,
+            objectNumber: 0,
+            mapComment: '',
+            spawnPointCoord: [],
+            objectCoord: [],
+            lastModified: '',
+        },
+        {
+            _id: '2',
+            mapName: 'Map 2',
+            isVisible: false,
+            mapGrid: [],
+            mapSize: 0,
+            gameMode: '',
+            mapImage: null,
+            spawnPointNumber: 0,
+            objectNumber: 0,
+            mapComment: '',
+            spawnPointCoord: [],
+            objectCoord: [],
+            lastModified: '',
+        },
+    ];
 
     beforeEach(async () => {
-        timeServiceSpy = jasmine.createSpyObj('TimeService', ['startTimer', 'stopTimer']);
+        mockMapsSignal = signal<GameMap[]>(mockMaps);
+
+        mockMapService = {
+            maps: mockMapsSignal,
+            fetchGames: jasmine.createSpy('fetchGames'),
+        };
+
         await TestBed.configureTestingModule({
-            imports: [PlayAreaComponent],
-            providers: [{ provide: TimeService, useValue: timeServiceSpy }],
+            imports: [MapListComponent],
+            providers: [{ provide: MapService, useValue: mockMapService }],
         }).compileComponents();
     });
 
     beforeEach(() => {
-        fixture = TestBed.createComponent(PlayAreaComponent);
+        fixture = TestBed.createComponent(MapListComponent);
         component = fixture.componentInstance;
-        fixture.detectChanges();
+        fixture.detectChanges(); // Trigger change detection
     });
 
-    it('should create', () => {
+    it('should create the component', () => {
         expect(component).toBeTruthy();
     });
 
-    it('buttonDetect should modify the buttonPressed variable', () => {
-        const expectedKey = 'a';
-        const buttonEvent = {
-            key: expectedKey,
-        } as KeyboardEvent;
-        component.buttonDetect(buttonEvent);
-        expect(component.buttonPressed).toEqual(expectedKey);
+    it('should fetch the list of maps from the service', () => {
+        expect(mockMapService.fetchGames).toHaveBeenCalled();
+        expect(component.maps().length).toBe(2);
     });
 
-    it('mouseHitDetect should call startTimer with 5 seconds on left click', () => {
-        const mockEvent = { button: 0 } as MouseEvent;
-        component.mouseHitDetect(mockEvent);
-        expect(timeServiceSpy.startTimer).toHaveBeenCalled();
-        expect(timeServiceSpy.startTimer).toHaveBeenCalledWith(component['timer']);
+    it('should emit selected map on map item click', () => {
+        spyOn(component.selectedmap, 'emit');
+        const selectedMap: GameMap = mockMaps[0];
+
+        component.onMapItemClicked(selectedMap);
+
+        expect(component.selectedmap.emit).toHaveBeenCalledWith(selectedMap);
     });
 
-    it('mouseHitDetect should not call startTimer on right click', () => {
-        const mockEvent = { button: 2 } as MouseEvent;
-        component.mouseHitDetect(mockEvent);
-        expect(timeServiceSpy.startTimer).not.toHaveBeenCalled();
+    it('should compute the number of items correctly', () => {
+        expect(component.itemsCount()).toBe(2);
     });
 });
