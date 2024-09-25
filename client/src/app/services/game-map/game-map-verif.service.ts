@@ -5,7 +5,6 @@ import { TileType } from 'src/const/const-tile';
 @Injectable({
     providedIn: 'root',
 })
-
 export class GameMapVerifService {
     constructor() {}
 
@@ -16,7 +15,7 @@ export class GameMapVerifService {
         const cols = mapGrid[0].length;
         const visited = Array.from({ length: rows }, () => Array(cols).fill(false));
 
-        //Trouver la case de départ
+        // Trouver la case de départ
         let startRow = -1;
         let startCol = -1;
         for (let r = 0; r < rows; r++) {
@@ -29,11 +28,11 @@ export class GameMapVerifService {
             }
             if (startRow !== -1) break;
         }
-        
-        //Vérifie si que des murs
+
+        // Vérifie si que des murs
         if (startRow === -1) return false;
 
-        //DFS 
+        // DFS
         this.dfs(mapGrid, startRow, startCol, visited);
 
         for (let r = 0; r < rows; r++) {
@@ -45,7 +44,6 @@ export class GameMapVerifService {
         }
 
         return true;
-        
     }
 
     private dfs(mapGrid: Tile[][], row: number, col: number, visited: boolean[][]): void {
@@ -86,13 +84,13 @@ export class GameMapVerifService {
 
         for (let r = 0; r < rows; r++) {
             for (let c = 0; c < cols; c++) {
-                if (mapGrid[r][c].tileType === TileType.Ground ) {
+                if (mapGrid[r][c].tileType === TileType.Ground) {
                     countGround++;
                 }
             }
         }
 
-        return countGround > (rows * cols) / 2; 
+        return countGround > (rows * cols) / 2;
     }
 
     verifyEachDoorBetweenTwoWall(mapGrid: Tile[][]): boolean {
@@ -101,17 +99,15 @@ export class GameMapVerifService {
         const rows = mapGrid.length;
         const cols = mapGrid[0].length;
 
-
         for (let r = 0; r < rows; r++) {
             for (let c = 0; c < cols; c++) {
                 if (mapGrid[r][c].tileType === TileType.ClosedDoor || mapGrid[r][c].tileType === TileType.OpenedDoor) {
-                    
-                    let isWallUp = (r - 1 < 0) ? true : (mapGrid[r - 1][c].tileType === TileType.Wall);
-                    let isWallDown = (r + 1 >= rows) ? true : (mapGrid[r + 1][c].tileType === TileType.Wall);
-                    let isWallLeft = (c - 1 < 0) ? true : (mapGrid[r][c - 1].tileType === TileType.Wall);
-                    let isWallRight = (c + 1 >= cols) ? true : (mapGrid[r][c + 1].tileType === TileType.Wall);
+                    const isWallUp = r - 1 < 0 ? true : mapGrid[r - 1][c].tileType === TileType.Wall;
+                    const isWallDown = r + 1 >= rows ? true : mapGrid[r + 1][c].tileType === TileType.Wall;
+                    const isWallLeft = c - 1 < 0 ? true : mapGrid[r][c - 1].tileType === TileType.Wall;
+                    const isWallRight = c + 1 >= cols ? true : mapGrid[r][c + 1].tileType === TileType.Wall;
 
-                    if ((isWallUp && isWallDown) && (isWallLeft&&isWallRight)) {
+                    if (isWallUp && isWallDown && isWallLeft && isWallRight) {
                         return false;
                     }
 
@@ -134,12 +130,10 @@ export class GameMapVerifService {
                     if (!isWallUp && !isWallDown && !isWallLeft && !isWallRight) {
                         return false;
                     }
-
                 }
             }
         }
 
         return true;
     }
-
 }
