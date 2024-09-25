@@ -97,7 +97,6 @@ export class AdminPageComponent implements OnInit {
         this.showErrorBox = false;
     }
 
-
     onCancelDelete(): void {
         this.showConfirmDelete = false;
         this.gameToDelete = null;

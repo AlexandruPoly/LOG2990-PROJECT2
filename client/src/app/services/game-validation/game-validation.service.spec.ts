@@ -54,7 +54,7 @@ describe('GameValidationService', () => {
         const result = service.validateGameData(mockGame1, 1);
 
         expect(result.isValid).toBe(false);
-        expect(result.errorMessage).toBe('Il reste des points d\'apparition à placer.');
+        expect(result.errorMessage).toBe("Il reste des points d'apparition à placer.");
     });
 
     it('should return valid when all fields are correctly populated', () => {
