@@ -1,9 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import { GameValidationService } from './game-validation.service';
 import { mockGame1 } from '@app/mocks/mock-games';
+import { GameValidationService } from './game-validation.service';
 
 describe('GameValidationService', () => {
     let service: GameValidationService;
+    const errorMessage = 'Vous devez corriger la/les erreur(s) suivante(s):<br><br>•';
 
     beforeEach(() => {
         TestBed.configureTestingModule({});
@@ -19,7 +20,9 @@ describe('GameValidationService', () => {
         const result = service.validateGameData(invalidGame, 0);
 
         expect(result.isValid).toBe(false);
-        expect(result.errorMessage).toBe('Vous devez corriger la/les erreur(s) suivante(s):<br><br>• Un nom de jeu valide est requis.<br>• Toutes les cases ne sont pas accessibles.<br>• Il doit y avoir 50% de sol.');
+        expect(result.errorMessage).toBe(
+            errorMessage + ' Un nom de jeu valide est requis.<br>• Toutes les cases ne sont pas accessibles.<br>• Il doit y avoir 50% de sol.',
+        );
         expect(result.fields.isNameInvalid).toBe(true);
     });
 
@@ -28,7 +31,10 @@ describe('GameValidationService', () => {
         const result = service.validateGameData(invalidGame, 0);
 
         expect(result.isValid).toBe(false);
-        expect(result.errorMessage).toBe('Vous devez corriger la/les erreur(s) suivante(s):<br><br>• Une description de jeu valide est requise.<br>• Toutes les cases ne sont pas accessibles.<br>• Il doit y avoir 50% de sol.');
+        expect(result.errorMessage).toBe(
+            errorMessage +
+                ' Une description de jeu valide est requise.<br>• Toutes les cases ne sont pas accessibles.<br>• Il doit y avoir 50% de sol.',
+        );
         expect(result.fields.isDescriptionInvalid).toBe(true);
     });
 
@@ -36,7 +42,10 @@ describe('GameValidationService', () => {
         const result = service.validateGameData(mockGame1, 1);
 
         expect(result.isValid).toBe(false);
-        expect(result.errorMessage).toBe("Vous devez corriger la/les erreur(s) suivante(s):<br><br>• Tous les points de spawn doivent être placés.<br>• Toutes les cases ne sont pas accessibles.<br>• Il doit y avoir 50% de sol.");
+        expect(result.errorMessage).toBe(
+            errorMessage +
+                ' Tous les points de spawn doivent être placés.<br>• Toutes les cases ne sont pas accessibles.<br>• Il doit y avoir 50% de sol.',
+        );
     });
 
     // it('should return valid when all fields are correctly populated', () => {
