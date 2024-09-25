@@ -11,17 +11,21 @@ import { StarsBackgroundComponent } from '@app/components/stars-background/stars
 import { GameMap } from '@app/interfaces/game-map';
 import { GameMapService } from '@app/services/game-map/game-map.service';
 import { MapService } from '@app/services/map.service';
+import { ErrorBoxComponent } from '@app/components/error-box/error-box.component';
+const HTTP_STATUS_NOT_FOUND = 404;
+
 @Component({
     selector: 'app-admin-page',
     templateUrl: './admin-page.component.html',
     styleUrls: ['./admin-page.component.scss'],
     standalone: true,
-    imports: [CommonModule, MatTooltip, MatDialogModule, EightBitButtonComponent, StarsBackgroundComponent, ConfirmBoxComponent],
+    imports: [CommonModule, MatTooltip, MatDialogModule, EightBitButtonComponent, StarsBackgroundComponent, ConfirmBoxComponent, ErrorBoxComponent],
 })
 export class AdminPageComponent implements OnInit {
-    errorMessage: string | null = null;
+    errorMessage: string;
     games = this.mapService.maps;
     showConfirmDelete: boolean = false;
+    showErrorBox: boolean = false;
     gameToDelete: GameMap | null = null;
 
     constructor(
@@ -66,13 +70,31 @@ export class AdminPageComponent implements OnInit {
     onConfirmDelete(): void {
         if (this.gameToDelete) {
             const gameId = this.gameToDelete._id;
-            this.http.delete(`http://localhost:3000/api/games/${gameId}`).subscribe(() => {
-                const updatedGames = this.games().filter((g) => g._id !== gameId);
-                this.games.set(updatedGames);
-                this.showConfirmDelete = false;
-                this.gameToDelete = null;
-            });
+            this.http.delete(`http://localhost:3000/api/games/${gameId}`).subscribe(
+                () => {
+                    const updatedGames = this.games().filter((g) => g._id !== gameId);
+                    this.games.set(updatedGames);
+                    this.showConfirmDelete = false;
+                    this.gameToDelete = null;
+                },
+                (error) => {
+                    if (error.status === HTTP_STATUS_NOT_FOUND) {
+                        this.errorMessage = 'Le jeu a déjà été supprimé.';
+                    } else {
+                        this.errorMessage = 'Une erreur est survenue lors de la suppression du jeu.';
+                    }
+                    this.showErrorBox = true;
+                    this.showConfirmDelete = false;
+                    this.gameToDelete = null;
+                    this.mapService.fetchGames();
+                },
+            );
         }
+    }
+
+    onClearError(): void {
+        this.errorMessage = '';
+        this.showErrorBox = false;
     }
 
     onCancelDelete(): void {
