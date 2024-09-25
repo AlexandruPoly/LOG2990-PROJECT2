@@ -35,6 +35,7 @@
         </div>
         }
     </section>
+    <app-error-box *ngIf="showErrorBox" [message]="errorMessage" (clearError)="onClearError()"></app-error-box>
     <app-confirm-box *ngIf="showConfirmDelete" [confirmText]="'Oui, Supprimer'" [cancelText]="'Annuler'"(confirm)="onConfirmDelete()"(cancel)="onCancelDelete()">
         Voulez-vous vraiment supprimer ce jeu?
     </app-confirm-box>

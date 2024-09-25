@@ -21,19 +21,28 @@ export class GameService {
     }
 
     // Update a game by ID
-    async update(id: string, updateGameDto: CreateGameDto): Promise<GameMapModel> {
-        const existingGame = await this.gameModel.findByIdAndUpdate(id, updateGameDto, { new: true }).exec();
+    async updateOrCreate(id: string, updateGameDto: CreateGameDto): Promise<GameMapModel> {
+        const existingGame = await this.gameModel.findById(id).exec();
+
         if (!existingGame) {
-            throw new NotFoundException(`Game with ID ${id} not found`);
+            // If game does not exist, create a new game
+            const newGame = new this.gameModel(updateGameDto);
+            return newGame.save();
+        } else {
+            // Update the existing game
+            return await this.gameModel.findByIdAndUpdate(id, updateGameDto, { new: true }).exec();
         }
-        return existingGame;
     }
 
     // Delete a game by ID
     async delete(id: string): Promise<void> {
-        const result = await this.gameModel.findByIdAndDelete(id).exec();
-        if (!result) {
-            throw new NotFoundException(`Game with ID ${id} not found`);
+        // Check if the game exists before attempting deletion
+        const existingGame = await this.gameModel.findById(id).exec();
+        if (!existingGame) {
+            throw new NotFoundException(`Game with ID ${id} not found or already deleted`);
         }
+        
+        // Proceed to delete the game
+        await this.gameModel.findByIdAndDelete(id).exec();
     }
 }
