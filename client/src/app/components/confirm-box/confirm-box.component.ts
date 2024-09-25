@@ -1,5 +1,5 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
-import { EightBitButtonComponent } from '../eight-bit-button/eight-bit-button.component';
+import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
 
 @Component({
     selector: 'app-confirm-box',

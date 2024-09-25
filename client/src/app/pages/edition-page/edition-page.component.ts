@@ -14,7 +14,6 @@ import { Tools } from '@app/interfaces/tool.enum';
 
 import { GameMap } from '@app/interfaces/game-map';
 // import { Item } from '@app/interfaces/item';
-import { GameMapVerifService } from '@app/services/game-map/game-map-verif.service';
 import { ItemService } from '@app/services/item/item.service';
 
 import { FormsModule } from '@angular/forms';
@@ -66,7 +65,6 @@ export class EditionPageComponent implements OnInit {
         private router: Router,
         private editionPageService: EditionPageService,
         // private itemService: ItemService,
-        private gameMapVerifService: GameMapVerifService,
         private tileService: TileService,
         private gameValidationService: GameValidationService,
     ) {}
@@ -107,44 +105,6 @@ export class EditionPageComponent implements OnInit {
 
     onClickRestart(): void {
         this.showRestartBox = true;
-    }
-
-    validateGameData(): boolean {
-        let isValid = true;
-
-        this.errorMessage = 'Vous devez corriger la/les erreur(s) suivante(s):<br><br>';
-
-        this.isNameInvalid = false;
-        this.isDescriptionInvalid = false;
-        if (!this.game.mapName || this.game.mapName.trim() === '') {
-            this.errorMessage += '• Un nom de jeu valide est requis.<br>';
-            this.isNameInvalid = true;
-            isValid = false;
-        }
-        if (!this.game.mapComment || this.game.mapComment.trim() === '') {
-            this.errorMessage += '• Une description de jeu valide est requise.<br>';
-            this.isDescriptionInvalid = true;
-            isValid = false;
-        }
-        if (this.itemContainer.numberSpawnPointToPlace !== 0) {
-            this.errorMessage += '• Tous les points de spawn doivent être placés.<br>';
-            isValid = false;
-        }
-        if (!this.gameMapVerifService.verifyEachDoorBetweenTwoWall(this.game.mapGrid)) {
-            this.errorMessage += '• Chaque porte doit être entre deux murs.<br>';
-            isValid = false;
-        }
-
-        if (!this.gameMapVerifService.verifyAllTilesAreAccessible(this.game.mapGrid)) {
-            this.errorMessage += '• Toutes les cases ne sont pas accessibles.<br>';
-            isValid = false;
-        }
-
-        if (!this.gameMapVerifService.verify50PercentAreGround(this.game.mapGrid)) {
-            this.errorMessage += '• Il doit y avoir 50% de sol.';
-            isValid = false;
-        }
-        return isValid;
     }
 
     async onConfirmSave() {

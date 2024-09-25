@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { EightBitButtonComponent } from '../eight-bit-button/eight-bit-button.component';
+import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
 import { ConfirmBoxComponent } from './confirm-box.component';
 
 describe('ConfirmBoxComponent', () => {
