@@ -12,6 +12,10 @@ body {
     color: white;
 }
 
+#title {
+    padding-top: 70px;
+}
+
 .container {
     display: flex;
 }
@@ -20,7 +24,7 @@ body {
     width: 40%;
 }
 
-.play-area-container{
+.play-area-container {
     display: flex;
     justify-content: center;
     align-items: center;
@@ -28,7 +32,7 @@ body {
     height: 100vh;
 }
 
-#game-map-container{
+#game-map-container {
     width: 95vh;
     aspect-ratio: 1/1;
 }
@@ -49,7 +53,6 @@ body {
 .invalid-input {
     border: 2px solid red;
 }
-
 
 .tool img {
     width: 100%;
@@ -110,4 +113,8 @@ button.objet {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-around;
+}
+
+app-eight-bit-button {
+    padding-top: 10px;
 }

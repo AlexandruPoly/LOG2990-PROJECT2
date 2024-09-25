@@ -1,38 +1,67 @@
 <body>
+    <app-stars-background></app-stars-background>
     <div class="container" [class.blur-background]="showConfirmBox">
         <app-sidebar id="sidebar-edition">
-            <h1>Barre à Outil</h1>
+            <app-return-button (click)="goBackToAdmin()"></app-return-button>
+            <h1 id="title">Barre à Outil</h1>
             <div>
                 <P>Nom du niveau : </P>
-                <input type="text" id="nomNiveau" name="nomNiveau" [(ngModel)]="game.mapName" [ngClass]="{'invalid-input': isNameInvalid}"/>
+                <input type="text" id="nomNiveau" name="nomNiveau" [(ngModel)]="game.mapName" [ngClass]="{ 'invalid-input': isNameInvalid }" />
                 <p>Description du niveau :</p>
-                <textarea id="descriptionNiveau" name="descriptionNiveau" rows="4" cols="50" [ngClass]="{'invalid-input': isDescriptionInvalid}" [(ngModel)]="game.mapComment">{{ this.game.mapComment }} </textarea>
+                <textarea
+                    id="descriptionNiveau"
+                    name="descriptionNiveau"
+                    rows="4"
+                    cols="50"
+                    [ngClass]="{ 'invalid-input': isDescriptionInvalid }"
+                    [(ngModel)]="game.mapComment"
+                    >{{ this.game.mapComment }} </textarea
+                >
                 <p>Placement de tuile</p>
                 <div>
                     <div class="tool-container">
                         <div class="tool" (click)="toolsChanged(tools.Eau)">
-                            <img class="tool-image" [class.selected]="selectedTool === tools.Eau" src="../../assets/WATER_v1.png" alt="Eau Icon" />
+                            <img
+                                class="tool-image"
+                                [class.selected]="selectedTool === tools.Eau"
+                                src="../../assets/tiles/WATER_v2.png"
+                                alt="Eau Icon"
+                            />
                             <p class="tool-text">Eau</p>
                         </div>
                         <div class="tool" (click)="toolsChanged(tools.Glace)">
-                            <img class="tool-image" [class.selected]="selectedTool === tools.Glace" src="../../assets/Ice2.png" alt="Glace Icon" />
+                            <img
+                                class="tool-image"
+                                [class.selected]="selectedTool === tools.Glace"
+                                src="../../assets/tiles/Ice2.png"
+                                alt="Glace Icon"
+                            />
                             <p class="tool-text">Glace</p>
                         </div>
                         <div class="tool" (click)="toolsChanged(tools.Porte)">
-                            <img class="tool-image" [class.selected]="selectedTool === tools.Porte" src="../../assets/DOOR_v2.png" alt="Porte Icon" />
+                            <img
+                                class="tool-image"
+                                [class.selected]="selectedTool === tools.Porte"
+                                src="../../assets/tiles/CLOSE_DOOR_v2.png"
+                                alt="Porte Icon"
+                            />
                             <p class="tool-text">Porte</p>
                         </div>
                         <div class="tool" (click)="toolsChanged(tools.Mur)">
-                            <img class="tool-image" [class.selected]="selectedTool === tools.Mur" src="../../assets/WALL_v1.png" alt="Mur Icon" />
+                            <img
+                                class="tool-image"
+                                [class.selected]="selectedTool === tools.Mur"
+                                src="../../assets/tiles/ROCKS_v1.png"
+                                alt="Mur Icon"
+                            />
                             <p class="tool-text">Mur</p>
                         </div>
                     </div>
                     <app-item-container #itemCont [gameMap]="game"></app-item-container>
-                </div >
-                    <div class="button-container">
-                        <app-eight-bit-button (click)="onClickSave()" [label]="'Sauvegarder'" [color]="'light-blue'"></app-eight-bit-button>
-                        <app-eight-bit-button (click)="onClickRestart()" [label]="'Réinitialiser'" [color]="'purple'"></app-eight-bit-button>
-                        <app-eight-bit-button (click)="goBackToAdmin()" label="Retour au Menu admin" color="purple" size="medium"></app-eight-bit-button>
+                </div>
+                <div class="button-container">
+                    <app-eight-bit-button (click)="onClickSave()" [label]="'Sauvegarder'" [color]="'light-blue'"></app-eight-bit-button>
+                    <app-eight-bit-button (click)="onClickRestart()" [label]="'Réinitialiser'" [color]="'purple'"></app-eight-bit-button>
                 </div>
             </div>
         </app-sidebar>

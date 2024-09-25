@@ -6,12 +6,13 @@ import { MatTooltip } from '@angular/material/tooltip';
 import { Router } from '@angular/router';
 import { ConfirmBoxComponent } from '@app/components/confirm-box/confirm-box.component';
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
+import { ErrorBoxComponent } from '@app/components/error-box/error-box.component';
 import { GameDialogComponent } from '@app/components/game-dialog/game-dialog.component';
 import { StarsBackgroundComponent } from '@app/components/stars-background/stars-background.component';
 import { GameMap } from '@app/interfaces/game-map';
 import { GameMapService } from '@app/services/game-map/game-map.service';
 import { MapService } from '@app/services/map.service';
-import { ErrorBoxComponent } from '@app/components/error-box/error-box.component';
+import { ReturnButtonComponent } from '../../components/return-button/return-button.component';
 const HTTP_STATUS_NOT_FOUND = 404;
 
 @Component({
@@ -19,7 +20,16 @@ const HTTP_STATUS_NOT_FOUND = 404;
     templateUrl: './admin-page.component.html',
     styleUrls: ['./admin-page.component.scss'],
     standalone: true,
-    imports: [CommonModule, MatTooltip, MatDialogModule, EightBitButtonComponent, StarsBackgroundComponent, ConfirmBoxComponent, ErrorBoxComponent],
+    imports: [
+        CommonModule,
+        MatTooltip,
+        MatDialogModule,
+        EightBitButtonComponent,
+        StarsBackgroundComponent,
+        ConfirmBoxComponent,
+        ErrorBoxComponent,
+        ReturnButtonComponent,
+    ],
 })
 export class AdminPageComponent implements OnInit {
     errorMessage: string;

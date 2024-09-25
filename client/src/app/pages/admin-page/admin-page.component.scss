@@ -43,7 +43,6 @@
     text-align: center;
 }
 
-
 .footer-item {
     text-align: center;
 }
@@ -85,7 +84,7 @@
     display: flex;
     justify-content: center;
     align-items: center;
-   
+
     padding-left: 20px;
     margin-right: 40px;
 
@@ -111,4 +110,10 @@
 .invisible {
     background-color: rgba(62, 62, 62, 0.297);
     opacity: 0.25;
+}
+
+app-return-button {
+    position: absolute;
+    top: 10px;
+    left: 20px;
 }

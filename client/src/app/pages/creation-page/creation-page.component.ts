@@ -6,13 +6,14 @@ import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-
 import { MapListComponent } from '@app/components/map-list/map-list.component';
 import { StarsBackgroundComponent } from '@app/components/stars-background/stars-background.component';
 import { GameMap } from '@app/interfaces/game-map';
+import { ReturnButtonComponent } from '../../components/return-button/return-button.component';
 
 @Component({
     selector: 'app-creation-page',
     standalone: true,
     templateUrl: './creation-page.component.html',
     styleUrls: ['./creation-page.component.scss'],
-    imports: [MapListComponent, StarsBackgroundComponent, EightBitButtonComponent],
+    imports: [MapListComponent, StarsBackgroundComponent, EightBitButtonComponent, ReturnButtonComponent],
 })
 export class CreationPageComponent {
     selectedmap: GameMap | null;
@@ -43,5 +44,9 @@ export class CreationPageComponent {
 
     onMapSelected(selectedmap: GameMap) {
         this.selectedmap = selectedmap;
+    }
+
+    goBackToMenu(): void {
+        this.router.navigate(['/']);
     }
 }
