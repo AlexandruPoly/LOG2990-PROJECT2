@@ -9,11 +9,11 @@ import { GameMapComponent } from '@app/components/map/game-map.component';
 import { PlayAreaComponent } from '@app/components/play-area/play-area.component';
 import { SidebarComponent } from '@app/components/sidebar/sidebar.component';
 
-// import { Tools } from '@app/shared/tool.enum';
-
 import { Coordinate } from '@app/interfaces/coordinate';
+import { Tools } from '@app/interfaces/tool.enum';
 
 import { GameMap } from '@app/interfaces/game-map';
+// import { Item } from '@app/interfaces/item';
 import { ItemService } from '@app/services/item/item.service';
 
 import { FormsModule } from '@angular/forms';
@@ -26,16 +26,6 @@ import { ItemContainerComponent } from '@app/components/item-container/item/item
 import { EditionPageService } from '@app/services/edition-page.service';
 import { TileService } from '@app/services/tile/tile.service';
 const HTTP_STATUS_NOT_FOUND = 404;
-
-export enum Tools {
-    Eau = 'Eau',
-    Glace = 'Glace',
-    Porte = 'Porte',
-    Mur = 'Mur',
-    Supprimer = 'Supprimer',
-    Objet = 'Objet',
-    Joueur = 'Joueur',
-}
 
 @Component({
     selector: 'app-edition-page',
@@ -63,8 +53,6 @@ export class EditionPageComponent implements OnInit {
     showErrorBox: boolean = false;
     isNameInvalid: boolean = false;
     isDescriptionInvalid: boolean = false;
-    isSizeInvalid: boolean = false;
-    isModeInvalid: boolean = false;
     availableItems: number = 0;
     selectedTool: Tools = Tools.Supprimer;
     game: GameMap;
@@ -76,6 +64,7 @@ export class EditionPageComponent implements OnInit {
         private http: HttpClient,
         private router: Router,
         private editionPageService: EditionPageService,
+        // private itemService: ItemService,
         private tileService: TileService,
         private gameValidationService: GameValidationService,
     ) {}
@@ -110,6 +99,7 @@ export class EditionPageComponent implements OnInit {
     }
 
     onClickSave(): void {
+        this.mapToImage();
         this.showConfirmBox = true;
     }
 
@@ -124,8 +114,6 @@ export class EditionPageComponent implements OnInit {
 
         this.isNameInvalid = validationResult.fields.isNameInvalid;
         this.isDescriptionInvalid = validationResult.fields.isDescriptionInvalid;
-        this.isSizeInvalid = validationResult.fields.isSizeInvalid;
-        this.isModeInvalid = validationResult.fields.isModeInvalid;
 
         if (!validationResult.isValid) {
             this.errorMessage = validationResult.errorMessage;
