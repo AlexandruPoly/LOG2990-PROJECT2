@@ -4,9 +4,9 @@ import { Router } from '@angular/router';
 import { CharacterCreationDialogComponent } from '@app/components/character-creation-dialog/character-creation-dialog.component';
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
 import { MapListComponent } from '@app/components/map-list/map-list.component';
+import { ReturnButtonComponent } from '@app/components/return-button/return-button.component';
 import { StarsBackgroundComponent } from '@app/components/stars-background/stars-background.component';
 import { GameMap } from '@app/interfaces/game-map';
-import { ReturnButtonComponent } from '../../components/return-button/return-button.component';
 
 @Component({
     selector: 'app-creation-page',
