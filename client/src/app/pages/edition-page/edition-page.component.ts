@@ -23,6 +23,8 @@ import { HttpClient } from '@angular/common/http';
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
 import { ErrorBoxComponent } from '@app/components/error-box/error-box.component';
 import { ItemContainerComponent } from '@app/components/item-container/item/item-container.component';
+import { ReturnButtonComponent } from '@app/components/return-button/return-button.component';
+import { StarsBackgroundComponent } from '@app/components/stars-background/stars-background.component';
 import { EditionPageService } from '@app/services/edition-page.service';
 import { TileService } from '@app/services/tile/tile.service';
 const HTTP_STATUS_NOT_FOUND = 404;
@@ -44,6 +46,8 @@ const HTTP_STATUS_NOT_FOUND = 404;
         FormsModule,
         ErrorBoxComponent,
         ItemContainerComponent,
+        StarsBackgroundComponent,
+        ReturnButtonComponent,
     ],
 })
 export class EditionPageComponent implements OnInit {

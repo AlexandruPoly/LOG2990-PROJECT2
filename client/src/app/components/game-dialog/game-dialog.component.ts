@@ -7,7 +7,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
-import { MAP_BIG_SIZE, MAP_MEDIUM_SIZE, MAP_SMALL_SIZE, NbPlayers, GameMode, NbTile } from 'src/const/const-game-map';
+import { GameMode, MAP_BIG_SIZE, MAP_MEDIUM_SIZE, MAP_SMALL_SIZE, NbPlayers, NbTile } from 'src/const/const-game-map';
 
 @Component({
     selector: 'app-game-dialog',
@@ -41,6 +41,20 @@ export class GameDialogComponent {
             default:
                 this.nbPlayers = NbPlayers.Default;
                 this.nbTile = NbTile.Default;
+                break;
+        }
+    }
+
+    onGameModeSizeChange() {
+        switch (this.gameMode) {
+            case GameMode.Classic:
+                this.gameMode = GameMode.Classic;
+                break;
+            case GameMode.CTF:
+                this.gameMode = GameMode.CTF;
+                break;
+            default:
+                this.gameMode = GameMode.Classic;
                 break;
         }
     }

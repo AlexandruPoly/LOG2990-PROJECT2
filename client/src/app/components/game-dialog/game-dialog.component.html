@@ -6,7 +6,6 @@
             <mat-form-field class="list">
                 <mat-label>Taille de la carte</mat-label>
                 <select matNativeControl [(ngModel)]="mapSize" (change)="onMapSizeChange()">
-                    <option value="" disabled selected></option>
                     <option value="10">Petit 10x10</option>
                     <option value="15">Moyen 15x15</option>
                     <option value="20">Grand 20x20</option>
@@ -14,10 +13,9 @@
             </mat-form-field>
             <mat-form-field class="list">
                 <mat-label>Mode de jeu</mat-label>
-                <select matNativeControl [(ngModel)]="gameMode">
-                    <option value="" disabled selected></option>
-                    <option value="Classique">Classique</option>
-                    <option disabled value="Capture de drapeau">Capture de drapeau</option>
+                <select matNativeControl [(ngModel)]="gameMode" (change)="onGameModeSizeChange()">
+                    <option value="Classic">Classique</option>
+                    <option disabled value="CTF">Capture de drapeau</option>
                 </select>
             </mat-form-field>
         </div>

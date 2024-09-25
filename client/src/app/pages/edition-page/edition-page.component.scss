@@ -1,15 +1,15 @@
 @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
 
-.edition-page {
-    background-color: black;
-}
 * {
     font-family: 'Press Start 2P', cursive;
 }
 
 body {
-    background-color: rgb(0, 0, 0);
     color: white;
+}
+
+#title {
+    padding-top: 70px;
 }
 
 .container {
@@ -20,7 +20,7 @@ body {
     width: 40%;
 }
 
-.play-area-container{
+.play-area-container {
     display: flex;
     justify-content: center;
     align-items: center;
@@ -28,7 +28,7 @@ body {
     height: 100vh;
 }
 
-#game-map-container{
+#game-map-container {
     width: 95vh;
     aspect-ratio: 1/1;
 }
@@ -49,7 +49,6 @@ body {
 .invalid-input {
     border: 2px solid red;
 }
-
 
 .tool img {
     width: 100%;
@@ -110,4 +109,8 @@ button.objet {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-around;
+}
+
+app-eight-bit-button {
+    padding-top: 10px;
 }

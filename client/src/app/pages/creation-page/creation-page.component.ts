@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { CharacterCreationDialogComponent } from '@app/components/character-creation-dialog/character-creation-dialog.component';
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
 import { MapListComponent } from '@app/components/map-list/map-list.component';
+import { ReturnButtonComponent } from '@app/components/return-button/return-button.component';
 import { StarsBackgroundComponent } from '@app/components/stars-background/stars-background.component';
 import { GameMap } from '@app/interfaces/game-map';
 
@@ -12,7 +13,7 @@ import { GameMap } from '@app/interfaces/game-map';
     standalone: true,
     templateUrl: './creation-page.component.html',
     styleUrls: ['./creation-page.component.scss'],
-    imports: [MapListComponent, StarsBackgroundComponent, EightBitButtonComponent],
+    imports: [MapListComponent, StarsBackgroundComponent, EightBitButtonComponent, ReturnButtonComponent],
 })
 export class CreationPageComponent {
     selectedmap: GameMap | null;
@@ -43,5 +44,9 @@ export class CreationPageComponent {
 
     onMapSelected(selectedmap: GameMap) {
         this.selectedmap = selectedmap;
+    }
+
+    goBackToMenu(): void {
+        this.router.navigate(['/']);
     }
 }
