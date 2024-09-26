@@ -75,10 +75,11 @@ export class AdminPageComponent implements OnInit {
     }
 
     onConfirmDelete(gameToDelete: GameMap | null): void {
+        this.showConfirmDelete = false;
+
         if (gameToDelete) {
             this.mapCommunicationService.delete(gameToDelete);
         }
-        this.showConfirmDelete = false;
         this.gameToDelete = null;
     }
 
