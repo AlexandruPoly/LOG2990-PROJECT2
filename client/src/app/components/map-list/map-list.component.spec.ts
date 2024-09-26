@@ -2,6 +2,7 @@ import { signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MapListComponent } from '@app/components/map-list/map-list.component';
 import { GameMap } from '@app/interfaces/game-map';
+import { mockGame1, mockGame2 } from '@app/mocks/mock-games';
 import { MapCommunicationService } from '@app/services/map-communication/map-communication.service';
 
 describe('MapListComponent', () => {
@@ -10,38 +11,7 @@ describe('MapListComponent', () => {
     let mockMapCommunicationService: Partial<MapCommunicationService>;
     let mockMapsSignal: WritableSignal<GameMap[]>;
 
-    const mockMaps: GameMap[] = [
-        {
-            _id: '1',
-            mapName: 'Map 1',
-            isVisible: true,
-            mapGrid: [],
-            mapSize: 0,
-            gameMode: '',
-            mapImage: null,
-            spawnPointNumber: 0,
-            objectNumber: 0,
-            mapComment: '',
-            spawnPointCoord: [],
-            objectCoord: [],
-            lastModified: '',
-        },
-        {
-            _id: '2',
-            mapName: 'Map 2',
-            isVisible: false,
-            mapGrid: [],
-            mapSize: 0,
-            gameMode: '',
-            mapImage: null,
-            spawnPointNumber: 0,
-            objectNumber: 0,
-            mapComment: '',
-            spawnPointCoord: [],
-            objectCoord: [],
-            lastModified: '',
-        },
-    ];
+    const mockMaps: GameMap[] = [mockGame1, mockGame2];
 
     beforeEach(async () => {
         mockMapsSignal = signal<GameMap[]>(mockMaps);

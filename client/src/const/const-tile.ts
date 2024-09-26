@@ -1,9 +1,9 @@
-export const ICE_URL = '/../assets/ice.png';
-export const CLOSED_DOOR_URL = '/../assets/closedDoor.png';
-export const OPENED_DOOR_URL = '/../assets/openedDoor.png';
-export const GROUND_URL = '/../assets/ground.png';
-export const WATER_URL = '/../assets/water.png';
-export const WALL_URL = '/../assets/wall2.png';
+export const ICE_URL = '/../assets/tiles/Ice2.png';
+export const CLOSED_DOOR_URL = '/../assets/tiles/CLOSE_DOOR_v2.png';
+export const OPENED_DOOR_URL = '/../assets/tiles/OPEN_DOOR_v2.png';
+export const GROUND_URL = '/../assets/tiles/MOON_v1.png';
+export const WATER_URL = '/../assets/tiles/WATER_v2.png';
+export const WALL_URL = '/../assets/tiles/ROCKS_v1.png';
 export const TILE_SIZE = 20;
 export const ICE_MOVE_COST = 0;
 export const GROUND_MOVE_COST = 1;

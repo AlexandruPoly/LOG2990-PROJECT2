@@ -1,7 +1,7 @@
 <div class="overlay">
   <div class="error-box">
     <div class="box">
-      <p>{{ message }}</p>
+      <div [innerHTML]="message"></div>
       <div class="buttons">
         <button (click)="onClearError()">OK</button>
       </div>

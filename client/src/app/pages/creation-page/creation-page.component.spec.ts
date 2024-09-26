@@ -1,8 +1,7 @@
-import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { Router } from '@angular/router';
-import { GameMap } from '@app/interfaces/game-map';
+import { mockGame1 } from '@app/mocks/mock-games';
 import { CreationPageComponent } from '@app/pages/creation-page/creation-page.component';
 import { of } from 'rxjs';
 
@@ -17,7 +16,7 @@ describe('CreationPageComponent', () => {
         mockRouter = jasmine.createSpyObj('Router', ['navigate']);
 
         await TestBed.configureTestingModule({
-            imports: [HttpClientTestingModule, MatDialogModule, CreationPageComponent],
+            imports: [MatDialogModule, CreationPageComponent],
             providers: [
                 { provide: MatDialog, useValue: mockDialog },
                 { provide: Router, useValue: mockRouter },
@@ -38,7 +37,7 @@ describe('CreationPageComponent', () => {
     it('should open dialog when chooseCharacter is called', () => {
         const mockDialogRef = {
             afterClosed: () => of({ playerName: 'testPlayer', selectedCharacter: {}, bonus: 0, d6Attribute: 1, d4Attribute: 1 }),
-        } as MatDialogRef<any>;
+        } as MatDialogRef<unknown>;
         mockDialog.open.and.returnValue(mockDialogRef);
 
         component.chooseCharacter();
@@ -56,7 +55,7 @@ describe('CreationPageComponent', () => {
                     d6Attribute: 4,
                     d4Attribute: 2,
                 }),
-        } as MatDialogRef<any>;
+        } as MatDialogRef<unknown>;
         mockDialog.open.and.returnValue(mockDialogRef);
 
         component.chooseCharacter();
@@ -74,24 +73,8 @@ describe('CreationPageComponent', () => {
     });
 
     it('should set selected map when onMapSelected is called', () => {
-        const mockMap: GameMap = {
-            _id: '1',
-            mapName: 'Test Map',
-            mapComment: 'A test map',
-            mapGrid: [],
-            mapSize: 0,
-            gameMode: '',
-            mapImage: null,
-            spawnPointNumber: 0,
-            objectNumber: 0,
-            isVisible: false,
-            spawnPointCoord: [],
-            objectCoord: [],
-            lastModified: '',
-        };
+        component.onMapSelected(mockGame1);
 
-        component.onMapSelected(mockMap);
-
-        expect(component.selectedmap).toEqual(mockMap);
+        expect(component.selectedmap).toEqual(mockGame1);
     });
 });

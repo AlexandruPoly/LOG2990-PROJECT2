@@ -4,3 +4,15 @@
     background-color: white;
     border-radius: 10px;
 }
+
+label {
+    color: black;
+    text-align: right;
+    display: block;
+    padding-top: 5px;
+    padding-right: 5px;
+}
+
+.inactive-class {
+    filter: grayscale(100%);
+}

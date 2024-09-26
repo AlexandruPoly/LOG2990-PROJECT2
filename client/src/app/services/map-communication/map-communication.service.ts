@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, signal, WritableSignal } from '@angular/core';
 import { GameMap } from '@app/interfaces/game-map';
-
+const HTTP_STATUS_NOT_FOUND = 404;
 @Injectable({
     providedIn: 'root',
 })
@@ -30,10 +30,25 @@ export class MapCommunicationService {
     delete(gameToDelete: GameMap): void {
         if (gameToDelete) {
             const gameId = gameToDelete._id;
-            this.http.delete(`http://localhost:3000/api/games/${gameId}`).subscribe(() => {
-                const updatedGames = this.maps().filter((g) => g._id !== gameId);
-                this.maps.set(updatedGames);
-            });
+            this.http.delete(`http://localhost:3000/api/games/${gameId}`).subscribe(
+                () => {
+                    const updatedGames = this.maps().filter((g) => g._id !== gameId);
+                    this.maps.set(updatedGames);
+                    // this.showConfirmDelete = false;
+                    // this.gameToDelete = null;
+                },
+                (error) => {
+                    if (error.status === HTTP_STATUS_NOT_FOUND) {
+                        this.errorMessage = 'Le jeu a déjà été supprimé.';
+                    } else {
+                        this.errorMessage = 'Une erreur est survenue lors de la suppression du jeu.';
+                    }
+                    // this.showErrorBox = true;
+                    // this.showConfirmDelete = false;
+                    // this.gameToDelete = null;
+                    // this.mapService.fetchGames();
+                },
+            );
         }
     }
 }

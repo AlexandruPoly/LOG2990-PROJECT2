@@ -1,6 +1,7 @@
 <div class="container justified">
     <h1 class="header-item">Administration des Jeux</h1>
     <app-stars-background></app-stars-background>
+    <app-return-button (click)="goBackToMenu()"></app-return-button>
     <section class="game-actions row">
         <app-eight-bit-button (click)="createNewGame()" label="Créer un Nouveau Jeu" color="dark-blue" size="medium"></app-eight-bit-button>
         <app-eight-bit-button (click)="importGames()" label="Importer des Jeux" color="purple" size="medium"></app-eight-bit-button>
@@ -30,6 +31,13 @@
                     width="160px"
                 ></app-eight-bit-button>
                 <app-eight-bit-button
+                    (click)="confirmDeleteGame(game)"
+                    label="Supprimer"
+                    color="purple"
+                    size="small"
+                    width="160px"
+                ></app-eight-bit-button>
+                <app-eight-bit-button
                     (click)="toggleVisibility(game)"
                     label="{{ game.isVisible ? 'Rendre Invisible' : 'Rendre Visible' }}"
                     color="light-blue"
@@ -40,6 +48,7 @@
         </div>
         }
     </section>
+    <app-error-box *ngIf="showErrorBox" [message]="errorMessage" (clearError)="onClearError()"></app-error-box>
     <app-confirm-box
         *ngIf="showConfirmDelete"
         [confirmText]="'Oui, Supprimer'"

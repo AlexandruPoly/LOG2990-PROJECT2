@@ -9,6 +9,8 @@ import { MapCommunicationService } from '@app/services/map-communication/map-com
 import { of } from 'rxjs';
 import { AdminPageComponent } from './admin-page.component';
 
+const HTTP_STATUS_NOT_FOUND = 404;
+
 describe('AdminPageComponent', () => {
     let component: AdminPageComponent;
     let fixture: ComponentFixture<AdminPageComponent>;
@@ -169,5 +171,68 @@ describe('AdminPageComponent', () => {
 
         expect(component.showConfirmDelete).toBe(false);
         expect(component.gameToDelete).toBeNull();
+    });
+
+    it('should handle general error during game deletion', () => {
+        const req = httpTestingController.expectOne('http://localhost:3000/api/games');
+        expect(req.request.method).toBe('GET');
+        req.flush([mockGame1, mockGame2]);
+
+        component.confirmDeleteGame(mockGame1);
+        expect(component.showConfirmDelete).toBe(true);
+        expect(component.gameToDelete).toEqual(mockGame1);
+
+        component.onConfirmDelete(mockGame1);
+
+        const deleteReq = httpTestingController.expectOne(`http://localhost:3000/api/games/${mockGame1._id}`);
+        expect(deleteReq.request.method).toBe('DELETE');
+        deleteReq.flush({}, { status: 500, statusText: 'Internal Server Error' }); // Simulate server error
+
+        expect(component.errorMessage).toBe('Une erreur est survenue lors de la suppression du jeu.');
+        expect(component.showErrorBox).toBe(true);
+        expect(component.showConfirmDelete).toBe(false);
+        expect(component.gameToDelete).toBeNull();
+
+        const getReq = httpTestingController.expectOne('http://localhost:3000/api/games');
+        expect(getReq.request.method).toBe('GET');
+        getReq.flush([mockGame2]);
+    });
+
+    it('should handle 404 error by fetching games when deleting a game', () => {
+        const req = httpTestingController.expectOne('http://localhost:3000/api/games');
+        expect(req.request.method).toBe('GET');
+        req.flush([mockGame1, mockGame2]);
+
+        component.confirmDeleteGame(mockGame1);
+        expect(component.showConfirmDelete).toBe(true);
+        expect(component.gameToDelete).toEqual(mockGame1);
+
+        component.onConfirmDelete(mockGame1);
+
+        const deleteReq = httpTestingController.expectOne(`http://localhost:3000/api/games/${mockGame1._id}`);
+        expect(deleteReq.request.method).toBe('DELETE');
+        deleteReq.flush({}, { status: HTTP_STATUS_NOT_FOUND, statusText: 'Not Found' });
+
+        expect(component.errorMessage).toBe('Le jeu a déjà été supprimé.');
+        expect(component.showErrorBox).toBe(true);
+        expect(component.showConfirmDelete).toBe(false);
+        expect(component.gameToDelete).toBeNull();
+
+        const getReq = httpTestingController.expectOne('http://localhost:3000/api/games');
+        expect(getReq.request.method).toBe('GET');
+        getReq.flush([mockGame2]);
+    });
+
+    it('should clear the error message and hide the error box when onClearError is called', () => {
+        const req = httpTestingController.expectOne('http://localhost:3000/api/games');
+        expect(req.request.method).toBe('GET');
+        req.flush({});
+        component.errorMessage = 'Some error message';
+        component.showErrorBox = true;
+
+        component.onClearError();
+
+        expect(component.errorMessage).toBe('');
+        expect(component.showErrorBox).toBe(false);
     });
 });

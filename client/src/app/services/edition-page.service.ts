@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { GameMap } from '@app/interfaces/game-map';
 import { Tile } from '@app/interfaces/tile';
-import { Tools } from '@app/pages/edition-page/edition-page.component';
+import { Tools } from '@app/interfaces/tool.enum';
 import * as htmlToImage from 'html-to-image';
 import { TileType } from 'src/const/const-tile';
 import { TileService } from './tile/tile.service';
@@ -28,12 +28,14 @@ export class EditionPageService {
                 break;
         }
     }
-    mapToImage(node: HTMLElement, gameMap: GameMap) {
-        // const gameMapElement = this.gameMapComponent.nativeElement;
-        if (node) {
-            htmlToImage.toPng(node, { fontEmbedCSS: 'false' }).then((dataUrl) => {
+    async mapToImage(node: HTMLElement, gameMap: GameMap) {
+        await htmlToImage
+            .toPng(node, { fontEmbedCSS: 'false' })
+            .then((dataUrl) => {
                 gameMap.mapImage = dataUrl;
+            })
+            .catch((error) => {
+                error("Erreur lors de la capture de l'image:", error);
             });
-        }
     }
 }

@@ -1,6 +1,5 @@
 import { Type } from 'class-transformer';
 import { IsArray, IsBoolean, IsNotEmpty, IsNumber, IsString, ValidateNested } from 'class-validator';
-import { CoordinateDto } from './coordinate.dto';
 import { TileDto } from './tile.dto';
 
 export class CreateGameDto {
@@ -26,30 +25,9 @@ export class CreateGameDto {
 
     @IsString()
     @IsNotEmpty()
-    mapComment: string;
-
-    @IsNumber()
-    @IsNotEmpty()
-    spawnPointNumber: number;
-
-    @IsNumber()
-    @IsNotEmpty()
-    objectNumber: number;
-
-    @IsArray()
-    @ValidateNested({ each: true })
-    @Type(() => CoordinateDto)
-    spawnPointCoord: CoordinateDto[];
-
-    @IsArray()
-    @ValidateNested({ each: true })
-    @Type(() => CoordinateDto)
-    objectCoord: CoordinateDto[];
-
-    @IsString()
-    @IsNotEmpty()
     lastModified: string;
 
     @IsString()
+    @IsNotEmpty()
     mapImage: string;
 }

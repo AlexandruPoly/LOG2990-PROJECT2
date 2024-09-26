@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Event, NavigationEnd, Router } from '@angular/router';
-import { GameMap } from '@app/interfaces/game-map';
+import { mockGame1 } from '@app/mocks/mock-games';
 import { Subject } from 'rxjs';
 import { MapItemComponent } from './map-item.component';
 
@@ -9,22 +9,6 @@ describe('MapItemComponent', () => {
     let fixture: ComponentFixture<MapItemComponent>;
     let mockRouter: jasmine.SpyObj<Router>;
     let eventsSubject: Subject<Event>;
-
-    const mockMap: GameMap = {
-        _id: '1',
-        mapName: 'Test Map',
-        isVisible: true,
-        mapGrid: [],
-        mapSize: 10,
-        gameMode: 'Test Mode',
-        mapImage: 'test-image-url',
-        spawnPointNumber: 0,
-        objectNumber: 0,
-        mapComment: 'Test Comment',
-        spawnPointCoord: [],
-        objectCoord: [],
-        lastModified: '2023-09-01',
-    };
 
     beforeEach(async () => {
         // Create a spy object for Router
@@ -47,7 +31,7 @@ describe('MapItemComponent', () => {
     beforeEach(() => {
         fixture = TestBed.createComponent(MapItemComponent);
         component = fixture.componentInstance;
-        component.mapitem = mockMap;
+        component.mapitem = mockGame1;
         fixture.detectChanges();
     });
 
@@ -77,7 +61,7 @@ describe('MapItemComponent', () => {
     it('should call editGame() with correct game when item edit button is clicked and is on admin', () => {
         spyOn(component, 'editGame');
 
-        component.mapitem = mockMap;
+        component.mapitem = mockGame1;
 
         component.isAdminRoute = true;
 
@@ -93,7 +77,7 @@ describe('MapItemComponent', () => {
     it('should call confirmDeleteGame() with correct game when item delete button is clicked and is on admin', () => {
         spyOn(component, 'confirmDeleteGame');
 
-        component.mapitem = mockMap;
+        component.mapitem = mockGame1;
 
         component.isAdminRoute = true;
 
@@ -109,7 +93,7 @@ describe('MapItemComponent', () => {
     it('should call toggleVisibility() with correct game when item toggle visibility button is clicked and is on admin', () => {
         spyOn(component, 'toggleVisibility');
 
-        component.mapitem = mockMap;
+        component.mapitem = mockGame1;
 
         component.isAdminRoute = true;
 
@@ -123,7 +107,7 @@ describe('MapItemComponent', () => {
     });
 
     it("shouldn't display admin buttons when not on the admin route", () => {
-        component.mapitem = mockMap;
+        component.mapitem = mockGame1;
 
         component.isAdminRoute = false;
 

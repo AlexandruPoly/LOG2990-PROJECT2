@@ -1,7 +1,14 @@
-<div (mousedown)="onMouseDown($event)"(mouseleave)="onMouseLeave()"(contextmenu)="contextMenu($event)">
-<div class="map-row" *ngFor="let row of gameMap.mapGrid">
-    <div class="map-column" [style.width]="tileDimension" *ngFor="let tile of row">
-        <app-tile (leftClickOnTile)="onLeftClick($event)" (mouseUpTile)="onMouseUp($event)" (rightClickOnTile)="onRightClick($event)"(enterTile)="tileEntered($event)" [tile]="tile"></app-tile>
+<div (mousedown)="onMouseDown($event)" (mouseleave)="onMouseLeave()" (contextmenu)="contextMenu($event)">
+    <div class="map-row" *ngFor="let row of gameMap.mapGrid">
+        <div class="map-column" [style.width]="tileDimension" *ngFor="let tile of row">
+            <app-tile
+                (leftClickOnTile)="onLeftClick($event)"
+                (mouseUpTile)="onMouseUp($event)"
+                (rightClickOnTile)="onRightClick($event)"
+                (enterTile)="tileEntered($event)"
+                [tile]="tile"
+                (itemDrag)="onItemDrop($event)"
+            ></app-tile>
+        </div>
     </div>
-</div>
 </div>
