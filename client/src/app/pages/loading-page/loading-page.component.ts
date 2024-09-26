@@ -9,27 +9,24 @@ import { StarsBackgroundComponent } from '@app/components/stars-background/stars
     standalone: true,
     templateUrl: './loading-page.component.html',
     styleUrls: ['./loading-page.component.scss'],
-    imports: [
-        CommonModule,
-        StarsBackgroundComponent, 
-        EightBitButtonComponent,
-
-    ],
+    imports: [CommonModule, StarsBackgroundComponent, EightBitButtonComponent],
 })
-export class LoadingPageComponent implements OnInit{
+export class LoadingPageComponent implements OnInit {
     accessCode: string = '';
 
     constructor(private router: Router) {}
 
     generateAccessCode(): void {
-        this.accessCode = Math.floor(1000 + Math.random() * 9000).toString();
-    }
+        const lowerBound = 1000;
+        const upperBound = 9000;
 
+        this.accessCode = Math.floor(lowerBound + Math.random() * upperBound).toString();
+    }
 
     ngOnInit(): void {
         this.generateAccessCode();
     }
-    
+
     goBackToMenu(): void {
         this.router.navigate(['/']);
     }

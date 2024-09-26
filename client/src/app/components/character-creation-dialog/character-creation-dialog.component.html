@@ -10,13 +10,13 @@
         </section>
         <section>
             <h2>Choix de personnage</h2>
-            @for(character of characters(); track character.id) {
-                <img [src]="character.src" 
-                alt="{{character.name}}" 
+            @for(skin of skins; track skin.name) {
+                <img [src]="skin.skinUrl" 
+                alt="{{skin.name}}" 
                 width="75" 
                 height="75" 
-                (click)="selectCharacter(character)"
-                [class.selected-character]="selectedCharacter?.id === character.id">
+                (click)="selectSkin(skin)"
+                [class.selected-skin]="selectedSkin?.name === skin.name">
             }
         </section>
         <section class="attribute-customization">
@@ -38,14 +38,14 @@
                     <span 
                     matTooltip="Capacité à bloquer l’attaque d’un adversaire" matTooltipPosition="left">Défense : {{attributes.defense}}</span>
                     <img [src]="d6Attribute === 'defense' ? 'assets/dice6F.png' : 'assets/dice4F.png'" alt="Dé à 6 faces" width="20" height="20" 
-                        [matTooltip]="d6Attribute === 'defense' ? 'Dé à six faces' : 'Dé à 4 faces'" matTooltipPosition="right"
+                        [matTooltip]="d6Attribute === 'defense' ? 'Dé à 6 faces' : 'Dé à 4 faces'" matTooltipPosition="right"
                         (click)="changeAttributeDice('defense')">
                 </li>
                 <li class ="attribute">
                     <span matTooltip="Force avec laquelle une attaque est faite sur l’adversaire" matTooltipPosition="left">
                         Attaque : {{attributes.damage}}</span>
                     <img [src]="d6Attribute === 'damage' ? 'assets/dice6F.png' : 'assets/dice4F.png'" alt="Dé à 6 faces" width="20" height="20" 
-                    [matTooltip]="d6Attribute === 'damage' ? 'Dé à six faces' : 'Dé à 4 faces'" matTooltipPosition="right"
+                    [matTooltip]="d6Attribute === 'damage' ? 'Dé à 6 faces' : 'Dé à 4 faces'" matTooltipPosition="right"
                     (click)="changeAttributeDice('damage')">
                 </li>
             </ul>

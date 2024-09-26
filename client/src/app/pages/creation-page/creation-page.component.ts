@@ -8,33 +8,31 @@ import { MapListComponent } from '@app/components/map-list/map-list.component';
 import { StarsBackgroundComponent } from '@app/components/stars-background/stars-background.component';
 import { GameMap } from '@app/interfaces/game-map';
 import { ErrorBoxComponent } from '@app/components/error-box/error-box.component';
+import { Character } from '@app/interfaces/character';
+import { CharacterService } from '@app/services/character.service';
 
 @Component({
     selector: 'app-creation-page',
     standalone: true,
     templateUrl: './creation-page.component.html',
     styleUrls: ['./creation-page.component.scss'],
-    imports: [
-        CommonModule,
-        MapListComponent,
-        StarsBackgroundComponent, 
-        EightBitButtonComponent,
-        ErrorBoxComponent,
-    ],
+    imports: [CommonModule, MapListComponent, StarsBackgroundComponent, EightBitButtonComponent, ErrorBoxComponent],
 })
 export class CreationPageComponent {
     selectedmap: GameMap | null;
     showErrorBox: boolean = false;
     errorMessage: string = 'Veuillez choisir une carte avant de continuer';
+    character: Character;
 
     constructor(
         private router: Router,
         public dialog: MatDialog,
+        private characterService: CharacterService,
     ) {}
 
-    chooseCharacter(): void {
-        if(!this.selectedmap) {
-           this.showErrorBox = true;
+    createCharacter(): void {
+        if (!this.selectedmap) {
+            this.showErrorBox = true;
             return;
         }
 
@@ -42,23 +40,15 @@ export class CreationPageComponent {
 
         dialogRef.afterClosed().subscribe((result) => {
             if (result) {
+                this.character = this.characterService.createCharacter(
+                    result.playerName,
+                    result.selectedSkin,
+                    result.attributes,
+                    result.d6Attribute,
+                    result.d4Attribute,
+                );
                 this.router.navigate(['/loading'], {
-                    // character: Character = this.characterService.createCharacter(
-                    //     result.selectedSkin, 
-                    //     result.playerName, 
-                    //     result.attributes, 
-                    //     result.d6Attribute, 
-                    //     result.d4Attribute
-                    // );
-                    state: {
-                        // character: Character,
-                        playerName: result.playerName,
-                        character: result.selectedCharacter,
-                        bonus: result.bonus,
-                        selectedGame: this.selectedmap,
-                        d6Attribute: result.d6Attribute,
-                        d4Attribute: result.d4Attribute,
-                    },
+                    state: { character: this.character, gameMap: this.selectedmap },
                 });
             }
         });

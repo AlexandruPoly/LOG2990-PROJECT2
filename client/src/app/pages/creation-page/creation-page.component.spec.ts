@@ -94,6 +94,5 @@
 //         component.chooseCharacter();
 //         expect(component.showErrorBox).toBeTrue();
 //     });
-    
-// });
 
+// });

@@ -8,7 +8,8 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
-import { Character } from '@app/interfaces/character';
+// import { Character } from '@app/interfaces/character';
+import { Skin } from '@app/interfaces/skin';
 import { CharacterService } from '@app/services/character.service';
 import { ErrorBoxComponent } from '@app/components/error-box/error-box.component';
 
@@ -19,11 +20,11 @@ import { ErrorBoxComponent } from '@app/components/error-box/error-box.component
     styleUrls: ['./character-creation-dialog.component.scss'],
     imports: [
         CommonModule,
-        FormsModule, 
+        FormsModule,
         MatFormFieldModule,
-        MatInputModule, 
-        MatButtonModule, 
-        MatSelectModule, 
+        MatInputModule,
+        MatButtonModule,
+        MatSelectModule,
         EightBitButtonComponent,
         ErrorBoxComponent,
         MatTooltip,
@@ -32,17 +33,14 @@ import { ErrorBoxComponent } from '@app/components/error-box/error-box.component
 export class CharacterCreationDialogComponent {
     @Input() selectedGame: unknown;
 
-    characters = inject(CharacterService).characters;
+    skins = inject(CharacterService).skins;
     showConfirmBox: boolean = false;
     showErrorBox: boolean = false;
 
     errorMessage: string;
 
-    // skins = {'../assets/character.png'}
-
     playerName: string = '';
-    // selectedSkin: string = '';
-    selectedCharacter: Character | null = null;
+    selectedSkin: Skin | null = null;
     bonus: string = '';
     d6Attribute: string = 'defense';
     d4Attribute: string = 'damage';
@@ -54,30 +52,29 @@ export class CharacterCreationDialogComponent {
     };
 
     constructor(public dialogRef: MatDialogRef<CharacterCreationDialogComponent>) {}
-    
-    selectCharacter(character: Character): void {
-        this.selectedCharacter = character;
+
+    selectSkin(skin: Skin): void {
+        this.selectedSkin = skin;
     }
-    
+
     selectBonus(bonus: string): void {
-        if(this.bonus === bonus) {
+        if (this.bonus === bonus) {
             return;
         }
-        
+
         this.bonus = bonus;
-        
+
         if (this.bonus === 'health') {
             this.attributes.health = 6;
-            this.attributes.speed = 4; 
+            this.attributes.speed = 4;
         } else {
-            this.attributes.speed = 6; 
-            this.attributes.health = 4; 
+            this.attributes.speed = 6;
+            this.attributes.health = 4;
         }
     }
 
-    changeAttributeDice(attribute: string): void 
-    {
-        if(attribute === this.d6Attribute ) {
+    changeAttributeDice(attribute: string): void {
+        if (attribute === this.d6Attribute) {
             this.d6Attribute = this.d4Attribute;
             this.d4Attribute = attribute;
         } else {
@@ -92,13 +89,12 @@ export class CharacterCreationDialogComponent {
 
     onConfirm(): void {
         if (!this.playerName.trim() || /\s/.test(this.playerName)) {
-            this.errorMessage = 'Veuillez choisir un nom sans caractères vides.';
+            this.errorMessage = 'Veuillez choisir un nom sans caractère vide.';
             this.showErrorBox = true;
             return;
         }
 
-        // if (!this.selectedSkin) {
-        if (this.selectedCharacter === null) {
+        if (!this.selectedSkin) {
             this.errorMessage = 'Veuillez choisir un personnage.';
             this.showErrorBox = true;
             return;
@@ -110,32 +106,10 @@ export class CharacterCreationDialogComponent {
             return;
         }
 
-        // TODO : À retirer
-        if (!this.d6Attribute) {
-            this.errorMessage = 'Veuillez choisir un attribut pour le dé à 6 faces.';
-            this.showErrorBox = true;
-            return;
-        }
-
-        // TODO : À retirer
-        if (this.bonus === 'health') {
-            this.selectedCharacter.health += 2;
-        } else {
-            this.selectedCharacter.speed += 2;
-        }
-
-        // TODO : À retirer
-        if (this.d6Attribute === 'defense') {
-            this.d4Attribute = 'damage';
-        } else {
-            this.d4Attribute = 'defense';
-        }
-
         this.dialogRef.close({
             playerName: this.playerName,
-            // selectedSkin: this.selectedSkin,
-            selectedCharacter: this.selectedCharacter,
-            // attributes,
+            selectedSkin: this.selectedSkin,
+            attributes: this.attributes,
             bonus: this.bonus,
             d6Attribute: this.d6Attribute,
             d4Attribute: this.d4Attribute,

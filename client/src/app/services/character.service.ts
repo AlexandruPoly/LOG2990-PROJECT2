@@ -1,149 +1,48 @@
-import { Injectable, signal, WritableSignal } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { Character } from '@app/interfaces/character';
+import { Skin } from '@app/interfaces/skin';
 
 @Injectable({
     providedIn: 'root',
 })
 export class CharacterService {
     // TODO
-    characters: WritableSignal<Character[]>;
-
-    // generateId(): string {
-    //     Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
-    // }
-
-    // createCharacter(
-    //     name: string,
-    //     skin: string,
-    //     attributes: { health: number; speed: number; damage: number; defense: number },
-    //     d6Attribute: string,
-    //     d4Attribute: string,
-    // ): Character {
-    //   
-    //     return {   
-    //         name,
-    //         skin,
-    //         health: attributes.health,
-    //         speed: attributes.speed,
-    //         damage: attributes.damage,
-    //         defense: attributes.defense,
-    //         d6Attribute,
-    //         d4Attribute,
-    //         id: generateId(),
-    //     };
-    // }
-
-    private initialCharacters: Character[] = [
-        {
-            name: '',
-            src: '../assets/character.png',
-            health: 4,
-            speed: 4,
-            damage: 4,
-            defense: 4,
-            id: 0,
-        },
-        {
-            name: '',
-            src: '../assets/character.png',
-            health: 4,
-            speed: 4,
-            damage: 4,
-            defense: 4,
-            id: 1,
-        },
-        {
-            name: '',
-            src: '../assets/character.png',
-            health: 4,
-            speed: 4,
-            damage: 4,
-            defense: 4,
-            id: 2,
-        },
-        {
-            name: '',
-            src: '../assets/character.png',
-            health: 4,
-            speed: 4,
-            damage: 4,
-            defense: 4,
-            id: 3,
-        },
-        {
-            name: '',
-            src: '../assets/character.png',
-            health: 4,
-            speed: 4,
-            damage: 4,
-            defense: 4,
-            id: 4,
-        },
-        {
-            name: '',
-            src: '../assets/character.png',
-            health: 4,
-            speed: 4,
-            damage: 4,
-            defense: 4,
-            id: 5,
-        },
-        {
-            name: '',
-            src: '../assets/character.png',
-            health: 4,
-            speed: 4,
-            damage: 4,
-            defense: 4,
-            id: 6,
-        },
-        {
-            name: '',
-            src: '../assets/character.png',
-            health: 4,
-            speed: 4,
-            damage: 4,
-            defense: 4,
-            id: 7,
-        },
-        {
-            name: '',
-            src: '../assets/character.png',
-            health: 4,
-            speed: 4,
-            damage: 4,
-            defense: 4,
-            id: 8,
-        },
-        {
-            name: '',
-            src: '../assets/character.png',
-            health: 4,
-            speed: 4,
-            damage: 4,
-            defense: 4,
-            id: 9,
-        },
-        {
-            name: '',
-            src: '../assets/character.png',
-            health: 4,
-            speed: 4,
-            damage: 4,
-            defense: 4,
-            id: 10,
-        },
-        {
-            name: '',
-            src: '../assets/character.png',
-            health: 4,
-            speed: 4,
-            damage: 4,
-            defense: 4,
-            id: 11,
-        },
+    skins: Skin[] = [
+        { name: 'Skin 1', skinUrl: '../assets/character.png' },
+        { name: 'Skin 2', skinUrl: '../assets/character.png' },
+        { name: 'Skin 3', skinUrl: '../assets/character.png' },
+        { name: 'Skin 4', skinUrl: '../assets/character.png' },
+        { name: 'Skin 5', skinUrl: '../assets/character.png' },
+        { name: 'Skin 6', skinUrl: '../assets/character.png' },
+        { name: 'Skin 7', skinUrl: '../assets/character.png' },
+        { name: 'Skin 8', skinUrl: '../assets/character.png' },
+        { name: 'Skin 9', skinUrl: '../assets/character.png' },
+        { name: 'Skin 10', skinUrl: '../assets/character.png' },
+        { name: 'Skin 11', skinUrl: '../assets/character.png' },
+        { name: 'Skin 12', skinUrl: '../assets/character.png' },
     ];
-    constructor() {
-        this.characters = signal(this.initialCharacters);
+
+    generateId(): string {
+        return crypto.randomUUID();
+    }
+
+    createCharacter(
+        name: string,
+        skin: string,
+        attributes: { health: number; speed: number; damage: number; defense: number },
+        d6Attribute: string,
+        d4Attribute: string,
+    ): Character {
+        return {
+            name,
+            skin,
+            health: attributes.health,
+            speed: attributes.speed,
+            damage: attributes.damage,
+            defense: attributes.defense,
+            d6Attribute,
+            d4Attribute,
+            id: this.generateId(),
+        };
     }
 }
