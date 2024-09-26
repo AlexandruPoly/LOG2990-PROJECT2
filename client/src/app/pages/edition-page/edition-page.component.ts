@@ -157,6 +157,7 @@ export class EditionPageComponent implements OnInit {
     }
     onConfirmRestart(): void {
         this.showRestartBox = false;
+
         this.game = JSON.parse(JSON.stringify(this.gameBase));
     }
     onCancelRestart(): void {

@@ -20,11 +20,7 @@ button {
         height: 100%;
         box-sizing: content-box;
     }
-    &:hover,
-    &:focus {
-        filter: brightness(1.2);
-        filter: saturate(0.5);
-    }
+
     &:before {
         top: -3px;
         left: 0;

@@ -4,13 +4,15 @@
     </p>
     <button
         type="button"
+        (mouseenter)="changeStyleEnter()"
+        (mouseleave)="changeStyleLeave()"
         [ngStyle]="{
-            backgroundColor: backgroundColor,
-            boxShadow: boxShadow,
+            'background-color': dynamicBackgroundColor,
             width: width,
             height: height,
             color: fontColor,
-            fontSize: fontSize
+            'font-size': fontSize,
+            'box-shadow': boxShadow
         }"
         class="eightbit-btn"
     >

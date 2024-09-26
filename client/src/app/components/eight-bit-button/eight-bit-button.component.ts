@@ -17,15 +17,32 @@ export class EightBitButtonComponent {
     @Input() fontSize: string = '15px';
 
     boxShadow: string;
+    boxShadowColor: string;
+    backgroundHoverColor: string;
+    dynamicBackgroundColor: string;
 
     ngOnInit() {
-        this.boxShadow = this.calculateShadowColor(this.backgroundColor);
+        this.dynamicBackgroundColor = this.backgroundColor;
+        this.boxShadowColor = this.calculateColorIntensity(this.backgroundColor, -100);
+        this.boxShadow = `inset -4px -4px 0px 0px ${this.boxShadowColor}`;
+        this.backgroundHoverColor = this.calculateColorIntensity(this.backgroundColor, -50);
     }
 
-    calculateShadowColor(color: string): string {
+    calculateColorIntensity(color: string, intensity: number): string {
         const rgb = this.hexToRgb(color);
-        const shadowRgb = `rgba(${Math.max(0, rgb.r - 5)}, ${Math.max(0, rgb.g - 5)}, ${Math.max(0, rgb.b - 5)})`;
-        return `inset -4px -4px 0px 0px ${shadowRgb}`;
+        console.log(rgb);
+        const shadowRgb = `rgba(${Math.max(0, rgb.r + intensity)}, ${Math.max(0, rgb.g + intensity)}, ${Math.max(0, rgb.b + intensity)})`;
+        return `${shadowRgb}`;
+    }
+
+    changeStyleEnter(): void {
+        this.dynamicBackgroundColor = this.backgroundHoverColor;
+        this.boxShadow = `inset 4px 4px 0px 0px ${this.boxShadowColor}`;
+    }
+
+    changeStyleLeave(): void {
+        this.dynamicBackgroundColor = this.backgroundColor;
+        this.boxShadow = `inset -4px -4px 0px 0px ${this.boxShadowColor}`;
     }
 
     hexToRgb(hex: string): { r: number; g: number; b: number } {
