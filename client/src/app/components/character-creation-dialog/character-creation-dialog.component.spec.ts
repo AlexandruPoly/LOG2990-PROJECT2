@@ -1,5 +1,8 @@
 // import { TestBed } from '@angular/core/testing';
 // import { AppComponent } from '@app/pages/app/app.component';
+// import { ComponentFixture, TestBed } from "@angular/core/testing";
+// import { FormsModule } from "@angular/forms";
+
 
 // describe('AppComponent', () => {
 //     beforeEach(async () => {
