@@ -33,13 +33,19 @@ export class CharacterCreationDialogComponent {
     @Input() selectedGame: unknown;
 
     characters = inject(CharacterService).characters;
+    showConfirmBox: boolean = false;
     showErrorBox: boolean = false;
+
     errorMessage: string;
+
+    // skins = {'../assets/character.png'}
+
     playerName: string = '';
+    // selectedSkin: string = '';
     selectedCharacter: Character | null = null;
     bonus: string = '';
-    d6Attribute: string = '';
-    d4Attribute: string = '';
+    d6Attribute: string = 'defense';
+    d4Attribute: string = 'damage';
     attributes = {
         health: 4,
         speed: 4,
@@ -48,26 +54,35 @@ export class CharacterCreationDialogComponent {
     };
 
     constructor(public dialogRef: MatDialogRef<CharacterCreationDialogComponent>) {}
-
-    // onBonusChange(): void {
-    //     if(this.selectedCharacter) {
-    //         if (this.bonus === 'health') {
-    //             this.selectedCharacter.health == 6;
-    //             this.selectedCharacter.speed == 4;
-    //         } else if (this.bonus === 'speed') {
-    //             this.selectedCharacter.health == 6;
-    //             this.selectedCharacter.speed == 4;
-    //         }
-    //     }
-    // }
-
-    onBonusChange(): void {
+    
+    selectCharacter(character: Character): void {
+        this.selectedCharacter = character;
+    }
+    
+    selectBonus(bonus: string): void {
+        if(this.bonus === bonus) {
+            return;
+        }
+        
+        this.bonus = bonus;
+        
         if (this.bonus === 'health') {
             this.attributes.health = 6;
             this.attributes.speed = 4; 
-        } else if (this.bonus === 'speed') {
+        } else {
             this.attributes.speed = 6; 
             this.attributes.health = 4; 
+        }
+    }
+
+    changeAttributeDice(attribute: string): void 
+    {
+        if(attribute === this.d6Attribute ) {
+            this.d6Attribute = this.d4Attribute;
+            this.d4Attribute = attribute;
+        } else {
+            this.d4Attribute = this.d6Attribute;
+            this.d6Attribute = attribute;
         }
     }
 
@@ -77,11 +92,12 @@ export class CharacterCreationDialogComponent {
 
     onConfirm(): void {
         if (!this.playerName.trim() || /\s/.test(this.playerName)) {
-            this.errorMessage = 'Veuillez entrer un nom de joueur valide.';
+            this.errorMessage = 'Veuillez choisir un nom sans caractères vides.';
             this.showErrorBox = true;
             return;
         }
 
+        // if (!this.selectedSkin) {
         if (this.selectedCharacter === null) {
             this.errorMessage = 'Veuillez choisir un personnage.';
             this.showErrorBox = true;
@@ -94,18 +110,21 @@ export class CharacterCreationDialogComponent {
             return;
         }
 
+        // TODO : À retirer
         if (!this.d6Attribute) {
             this.errorMessage = 'Veuillez choisir un attribut pour le dé à 6 faces.';
             this.showErrorBox = true;
             return;
         }
 
+        // TODO : À retirer
         if (this.bonus === 'health') {
             this.selectedCharacter.health += 2;
         } else {
             this.selectedCharacter.speed += 2;
         }
 
+        // TODO : À retirer
         if (this.d6Attribute === 'defense') {
             this.d4Attribute = 'damage';
         } else {
@@ -114,15 +133,13 @@ export class CharacterCreationDialogComponent {
 
         this.dialogRef.close({
             playerName: this.playerName,
+            // selectedSkin: this.selectedSkin,
             selectedCharacter: this.selectedCharacter,
+            // attributes,
             bonus: this.bonus,
             d6Attribute: this.d6Attribute,
             d4Attribute: this.d4Attribute,
         });
-    }
-
-    selectCharacter(character: Character): void {
-        this.selectedCharacter = character;
     }
 
     onClearError(): void {

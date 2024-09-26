@@ -8,6 +8,31 @@ export class CharacterService {
     // TODO
     characters: WritableSignal<Character[]>;
 
+    // generateId(): string {
+    //     Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+    // }
+
+    // createCharacter(
+    //     name: string,
+    //     skin: string,
+    //     attributes: { health: number; speed: number; damage: number; defense: number },
+    //     d6Attribute: string,
+    //     d4Attribute: string,
+    // ): Character {
+    //   
+    //     return {   
+    //         name,
+    //         skin,
+    //         health: attributes.health,
+    //         speed: attributes.speed,
+    //         damage: attributes.damage,
+    //         defense: attributes.defense,
+    //         d6Attribute,
+    //         d4Attribute,
+    //         id: generateId(),
+    //     };
+    // }
+
     private initialCharacters: Character[] = [
         {
             name: '',

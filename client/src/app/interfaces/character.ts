@@ -6,4 +6,6 @@ export interface Character {
     speed: number;
     damage: number;
     defense: number;
+    // d6Attribute: string;
+    // d4Attribute: string;
 }

@@ -43,7 +43,15 @@ export class CreationPageComponent {
         dialogRef.afterClosed().subscribe((result) => {
             if (result) {
                 this.router.navigate(['/loading'], {
+                    // character: Character = this.characterService.createCharacter(
+                    //     result.selectedSkin, 
+                    //     result.playerName, 
+                    //     result.attributes, 
+                    //     result.d6Attribute, 
+                    //     result.d4Attribute
+                    // );
                     state: {
+                        // character: Character,
                         playerName: result.playerName,
                         character: result.selectedCharacter,
                         bonus: result.bonus,
