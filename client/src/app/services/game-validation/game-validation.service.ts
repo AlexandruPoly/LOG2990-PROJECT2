@@ -126,7 +126,7 @@ export class GameValidationService {
 
         for (let r = 0; r < rows; r++) {
             for (let c = 0; c < cols; c++) {
-                if (mapGrid[r][c].tileType === TileType.Ground) {
+                if (mapGrid[r][c].tileType === TileType.Ground || mapGrid[r][c].tileType === TileType.Ice || mapGrid[r][c].tileType === TileType.Water) {
                     countGround++;
                 }
             }
