@@ -5,9 +5,7 @@ import { GameMap } from '@app/interfaces/game-map';
 @Injectable({
     providedIn: 'root',
 })
-export class MapService {
-    // TODO
-
+export class MapCommunicationService {
     maps: WritableSignal<GameMap[]> = signal<GameMap[]>([]);
     errorMessage: string | null = null;
     constructor(private http: HttpClient) {}
@@ -22,5 +20,20 @@ export class MapService {
                 this.errorMessage = 'Failed to load maps' + error;
             },
         });
+    }
+
+    toggleVisibility(gameMap: GameMap): void {
+        gameMap.isVisible = !gameMap.isVisible;
+        this.http.put(`http://localhost:3000/api/games/${gameMap._id}`, gameMap).subscribe();
+    }
+
+    delete(gameToDelete: GameMap): void {
+        if (gameToDelete) {
+            const gameId = gameToDelete._id;
+            this.http.delete(`http://localhost:3000/api/games/${gameId}`).subscribe(() => {
+                const updatedGames = this.maps().filter((g) => g._id !== gameId);
+                this.maps.set(updatedGames);
+            });
+        }
     }
 }

@@ -22,8 +22,8 @@ import { ItemType } from 'src/const/const-items';
 
 import { HttpClient } from '@angular/common/http';
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
-import { EditionPageService } from '@app/services/edition-page.service';
 import { ErrorBoxComponent } from '@app/components/error-box/error-box.component';
+import { EditionPageService } from '@app/services/edition-page.service';
 
 export enum Tools {
     Eau = 'Eau',

@@ -1,28 +1,28 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
-import { provideRouter, Router } from '@angular/router';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { of } from 'rxjs';
-import { MapService } from '@app/services/map.service';
-import { AdminPageComponent } from './admin-page.component';
-import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
+import { provideRouter, Router } from '@angular/router';
 import { mockGame1, mockGame2 } from '@app/mocks/mock-games';
+import { MapCommunicationService } from '@app/services/map-communication/map-communication.service';
+import { of } from 'rxjs';
+import { AdminPageComponent } from './admin-page.component';
 
 describe('AdminPageComponent', () => {
     let component: AdminPageComponent;
     let fixture: ComponentFixture<AdminPageComponent>;
     let httpTestingController: HttpTestingController;
     let router: Router;
-    let mapService: MapService;
+    let mapService: MapCommunicationService;
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
             imports: [MatDialogModule, BrowserAnimationsModule, AdminPageComponent],
-            providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting(), MatDialog, MapService],
+            providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting(), MatDialog, MapCommunicationService],
         }).compileComponents();
 
-        mapService = TestBed.inject(MapService);
+        mapService = TestBed.inject(MapCommunicationService);
         httpTestingController = TestBed.inject(HttpTestingController);
     });
 
@@ -72,7 +72,7 @@ describe('AdminPageComponent', () => {
         expect(component.showConfirmDelete).toBe(true);
         expect(component.gameToDelete).toEqual(mockGame1);
 
-        component.onConfirmDelete();
+        component.onConfirmDelete(mockGame1);
 
         const deleteReq = httpTestingController.expectOne(`http://localhost:3000/api/games/${mockGame1._id}`);
         expect(deleteReq.request.method).toBe('DELETE');

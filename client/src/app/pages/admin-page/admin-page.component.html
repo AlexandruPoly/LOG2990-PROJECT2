@@ -6,9 +6,8 @@
         <app-eight-bit-button (click)="importGames()" label="Importer des Jeux" color="purple" size="medium"></app-eight-bit-button>
         <app-eight-bit-button (click)="exportGames()" label="Exporter les Jeux" color="light-blue" size="medium"></app-eight-bit-button>
         <app-eight-bit-button (click)="goBackToMenu()" label="Retour au Menu" color="purple" size="medium"></app-eight-bit-button>
-
     </section>
-    
+
     <section *ngIf="!errorMessage" class="justified">
         @for(game of games(); track game){
         <div class="game-item" [ngClass]="{ invisible: !game.isVisible, 'greyed-out': !game.isVisible }">
@@ -23,7 +22,13 @@
             </div>
             <div class="game-actions">
                 <app-eight-bit-button (click)="editGame(game)" label="Editer" color="dark-blue" size="small" width="160px"></app-eight-bit-button>
-                <app-eight-bit-button (click)="confirmDeleteGame(game)" label="Supprimer" color="purple" size="small" width="160px"></app-eight-bit-button>
+                <app-eight-bit-button
+                    (click)="confirmDeleteGame(game)"
+                    label="Supprimer"
+                    color="purple"
+                    size="small"
+                    width="160px"
+                ></app-eight-bit-button>
                 <app-eight-bit-button
                     (click)="toggleVisibility(game)"
                     label="{{ game.isVisible ? 'Rendre Invisible' : 'Rendre Visible' }}"
@@ -35,8 +40,13 @@
         </div>
         }
     </section>
-    <app-confirm-box *ngIf="showConfirmDelete" [confirmText]="'Oui, Supprimer'" [cancelText]="'Annuler'"(confirm)="onConfirmDelete()"(cancel)="onCancelDelete()">
+    <app-confirm-box
+        *ngIf="showConfirmDelete"
+        [confirmText]="'Oui, Supprimer'"
+        [cancelText]="'Annuler'"
+        (confirm)="onConfirmDelete(gameToDelete)"
+        (cancel)="onCancelDelete()"
+    >
         Voulez-vous vraiment supprimer ce jeu?
     </app-confirm-box>
-
 </div>

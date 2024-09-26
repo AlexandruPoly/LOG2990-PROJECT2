@@ -1,7 +1,7 @@
 import { Component, computed, EventEmitter, inject, OnInit, Output, Signal } from '@angular/core';
 import { MapItemComponent } from '@app/components/map-item/map-item.component';
 import { GameMap } from '@app/interfaces/game-map';
-import { MapService } from '@app/services/map.service';
+import { MapCommunicationService } from '@app/services/map-communication/map-communication.service';
 
 @Component({
     selector: 'app-map-list',
@@ -15,7 +15,7 @@ export class MapListComponent implements OnInit {
     maps: Signal<GameMap[]>;
     itemsCount: Signal<number>;
 
-    private mapService = inject(MapService);
+    private mapService = inject(MapCommunicationService);
 
     constructor() {
         this.maps = this.mapService.maps;

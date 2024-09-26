@@ -2,12 +2,12 @@ import { signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MapListComponent } from '@app/components/map-list/map-list.component';
 import { GameMap } from '@app/interfaces/game-map';
-import { MapService } from '@app/services/map.service';
+import { MapCommunicationService } from '@app/services/map-communication/map-communication.service';
 
 describe('MapListComponent', () => {
     let component: MapListComponent;
     let fixture: ComponentFixture<MapListComponent>;
-    let mockMapService: Partial<MapService>;
+    let mockMapCommunicationService: Partial<MapCommunicationService>;
     let mockMapsSignal: WritableSignal<GameMap[]>;
 
     const mockMaps: GameMap[] = [
@@ -46,14 +46,14 @@ describe('MapListComponent', () => {
     beforeEach(async () => {
         mockMapsSignal = signal<GameMap[]>(mockMaps);
 
-        mockMapService = {
+        mockMapCommunicationService = {
             maps: mockMapsSignal,
             fetchGames: jasmine.createSpy('fetchGames'),
         };
 
         await TestBed.configureTestingModule({
             imports: [MapListComponent],
-            providers: [{ provide: MapService, useValue: mockMapService }],
+            providers: [{ provide: MapCommunicationService, useValue: mockMapCommunicationService }],
         }).compileComponents();
     });
 
@@ -68,7 +68,7 @@ describe('MapListComponent', () => {
     });
 
     it('should fetch the list of maps from the service', () => {
-        expect(mockMapService.fetchGames).toHaveBeenCalled();
+        expect(mockMapCommunicationService.fetchGames).toHaveBeenCalled();
         expect(component.maps().length).toBe(2);
     });
 

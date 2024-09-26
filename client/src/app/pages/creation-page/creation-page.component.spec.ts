@@ -1,6 +1,6 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { GameMap } from '@app/interfaces/game-map';
 import { CreationPageComponent } from '@app/pages/creation-page/creation-page.component';
@@ -38,8 +38,8 @@ describe('CreationPageComponent', () => {
     it('should open dialog when chooseCharacter is called', () => {
         const mockDialogRef = {
             afterClosed: () => of({ playerName: 'testPlayer', selectedCharacter: {}, bonus: 0, d6Attribute: 1, d4Attribute: 1 }),
-        };
-        mockDialog.open.and.returnValue(mockDialogRef as any);
+        } as MatDialogRef<any>;
+        mockDialog.open.and.returnValue(mockDialogRef);
 
         component.chooseCharacter();
 
@@ -56,8 +56,8 @@ describe('CreationPageComponent', () => {
                     d6Attribute: 4,
                     d4Attribute: 2,
                 }),
-        };
-        mockDialog.open.and.returnValue(mockDialogRef as any);
+        } as MatDialogRef<any>;
+        mockDialog.open.and.returnValue(mockDialogRef);
 
         component.chooseCharacter();
 
