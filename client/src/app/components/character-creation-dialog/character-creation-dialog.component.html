@@ -4,37 +4,39 @@
         <h2>Entrez votre nom</h2>
         <mat-form-field>
             <mat-label>Nom</mat-label>
-            <input matInput required [(ngModel)]="playerName">
+            <input matInput required [(ngModel)]="playerName" />
         </mat-form-field>
         <h2>Veuillez choisir un personnage</h2>
         <div>
             @for(character of characters(); track character.id) {
-                <img [src]="character.src" 
-                alt="{{character.name}}" 
-                width="75" 
-                height="75" 
+            <img
+                [src]="character.src"
+                alt="{{ character.name }}"
+                width="75"
+                height="75"
                 (click)="selectCharacter(character)"
-                [class.selected]="selectedCharacter?.id === character.id">
+                [class.selected]="selectedCharacter?.id === character.id"
+            />
             }
         </div>
         <h2>Veuillez ajouter un bonus de 2 aux attributs <i>vie</i> ou <i>rapidité</i></h2>
         <section id="bonus-selection">
-        <ul>
-            <li>Vie : {{attributes.health}}</li>
-            <li>Rapidité : {{attributes.speed}}</li>
-            <li>Défense : {{attributes.defense}}</li>
-            <li>Attaque : {{attributes.damage}}</li>
-        </ul>
-        <mat-form-field>
-            <mat-label>Attributs</mat-label>
-            <mat-select required [(ngModel)]="bonus" (ngModelChange)="onBonusChange()">
-                <mat-option value="health">Vie</mat-option>
-                <mat-option value="speed">Rapidité</mat-option>
-            </mat-select>
-        </mat-form-field>
+            <ul>
+                <li>Vie : {{ attributes.health }}</li>
+                <li>Rapidité : {{ attributes.speed }}</li>
+                <li>Défense : {{ attributes.defense }}</li>
+                <li>Attaque : {{ attributes.damage }}</li>
+            </ul>
+            <mat-form-field>
+                <mat-label>Attributs</mat-label>
+                <mat-select required [(ngModel)]="bonus" (ngModelChange)="onBonusChange()">
+                    <mat-option value="health">Vie</mat-option>
+                    <mat-option value="speed">Rapidité</mat-option>
+                </mat-select>
+            </mat-form-field>
         </section>
-        <h2>Veuillez choisir un attribut auquel assigner un dé à 6 faces </h2> 
-            <p>(un dé à 4 faces sera automatiquement attribué à l'attribut non choisi)</p>  
+        <h2>Veuillez choisir un attribut auquel assigner un dé à 6 faces</h2>
+        <p>(un dé à 4 faces sera automatiquement attribué à l'attribut non choisi)</p>
         <mat-form-field>
             <mat-label>Attributs</mat-label>
             <mat-select required [(ngModel)]="d6Attribute">
@@ -44,7 +46,7 @@
         </mat-form-field>
     </div>
     <div class="button-group">
-        <app-eight-bit-button class="button" (click)="onConfirm()" label="Confirmer" size="small" color="light-blue"></app-eight-bit-button>
-        <app-eight-bit-button class="button" (click)="onCancel()" label="Annuler" size="small" color="purple"></app-eight-bit-button>
+        <app-eight-bit-button class="button" (click)="onConfirm()" label="Confirmer" size="small" backgroundColor="blue"></app-eight-bit-button>
+        <app-eight-bit-button class="button" (click)="onCancel()" label="Annuler" size="small" backgroundColor="purple"></app-eight-bit-button>
     </div>
 </div>
