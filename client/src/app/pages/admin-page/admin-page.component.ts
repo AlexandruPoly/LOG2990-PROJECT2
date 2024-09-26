@@ -30,10 +30,9 @@ import { MapCommunicationService } from '@app/services/map-communication/map-com
     ],
 })
 export class AdminPageComponent implements OnInit {
-    errorMessage: string;
+    errorMessage: string | null;
     games = this.mapCommunicationService.maps;
     showConfirmDelete: boolean = false;
-    showErrorBox: boolean = false;
     gameToDelete: GameMap | null = null;
 
     constructor(
@@ -74,12 +73,14 @@ export class AdminPageComponent implements OnInit {
         this.gameToDelete = gameMap;
     }
 
-    onConfirmDelete(gameToDelete: GameMap | null): void {
+    async onConfirmDelete(gameToDelete: GameMap | null): Promise<void> {
         this.showConfirmDelete = false;
 
         if (gameToDelete) {
-            this.mapCommunicationService.delete(gameToDelete);
+            this.errorMessage = await this.mapCommunicationService.delete(gameToDelete);
         }
+        this.showConfirmDelete = false;
+        this.gameToDelete = null;
         this.gameToDelete = null;
     }
 
@@ -97,7 +98,6 @@ export class AdminPageComponent implements OnInit {
     }
 
     onClearError(): void {
-        this.errorMessage = '';
-        this.showErrorBox = false;
+        this.errorMessage = null;
     }
 }

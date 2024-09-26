@@ -14,7 +14,7 @@ export class MapCommunicationService {
         this.http.get<GameMap[]>('http://localhost:3000/api/games').subscribe({
             next: (data) => {
                 this.maps.set(data);
-                this.errorMessage = null;
+                // this.errorMessage = null;
             },
             error: (error) => {
                 this.errorMessage = 'Failed to load maps' + error;
@@ -27,28 +27,31 @@ export class MapCommunicationService {
         this.http.put(`http://localhost:3000/api/games/${gameMap._id}`, gameMap).subscribe();
     }
 
-    delete(gameToDelete: GameMap): void {
+    async delete(gameToDelete: GameMap): Promise<string | null> {
         if (gameToDelete) {
             const gameId = gameToDelete._id;
-            this.http.delete(`http://localhost:3000/api/games/${gameId}`).subscribe(
-                () => {
-                    const updatedGames = this.maps().filter((g) => g._id !== gameId);
-                    this.maps.set(updatedGames);
-                    // this.showConfirmDelete = false;
-                    // this.gameToDelete = null;
-                },
-                (error) => {
-                    if (error.status === HTTP_STATUS_NOT_FOUND) {
-                        this.errorMessage = 'Le jeu a déjà été supprimé.';
-                    } else {
-                        this.errorMessage = 'Une erreur est survenue lors de la suppression du jeu.';
-                    }
-                    // this.showErrorBox = true;
-                    // this.showConfirmDelete = false;
-                    // this.gameToDelete = null;
-                    // this.mapService.fetchGames();
-                },
-            );
+
+            // Wrap the HTTP call in a promise
+            return new Promise((resolve) => {
+                this.http.delete(`http://localhost:3000/api/games/${gameId}`).subscribe({
+                    next: () => {
+                        const updatedGames = this.maps().filter((g) => g._id !== gameId);
+                        this.maps.set(updatedGames);
+                        resolve(null); // Resolve with null (indicating success)
+                    },
+                    error: (error) => {
+                        if (error?.status === HTTP_STATUS_NOT_FOUND) {
+                            this.errorMessage = 'Le jeu a déjà été supprimé.';
+                        } else {
+                            this.errorMessage = 'Une erreur est survenue lors de la suppression du jeu.';
+                        }
+                        this.fetchGames();
+                        resolve(this.errorMessage); // Resolve with the error message
+                    },
+                });
+            });
         }
+
+        return Promise.resolve(null);
     }
 }

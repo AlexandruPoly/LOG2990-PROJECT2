@@ -40,7 +40,9 @@
         </div>
         }
     </section>
-    <app-error-box *ngIf="showErrorBox" [message]="errorMessage" (clearError)="onClearError()"></app-error-box>
+    @if(errorMessage){
+    <app-error-box [message]="errorMessage" (clearError)="onClearError()"></app-error-box>
+    }
     <app-confirm-box
         *ngIf="showConfirmDelete"
         [confirmText]="'Oui, Supprimer'"
