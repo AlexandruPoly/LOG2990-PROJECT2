@@ -5,4 +5,5 @@ export interface Tile {
     tileType: TileType;
     tileUrl: string;
     tileCoord: Coordinate;
+    itemType?: string;
 }

@@ -1,0 +1,17 @@
+button {
+    outline: none;
+    border: none;
+    background-image: url('../../../assets/RETURN_v1.png');
+    background-size: cover;
+    background-position: center;
+    background-position-x: -7px;
+    width: 70px;
+    height: 70px;
+    border: 2px solid white;
+    border-radius: 50%;
+
+    &:hover {
+        transform: scale(1.1);
+        transition: transform 0.3s ease;
+    }
+}

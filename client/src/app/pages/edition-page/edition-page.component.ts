@@ -1,6 +1,6 @@
 // import { HttpClient } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { ConfirmBoxComponent } from '@app/components/confirm-box/confirm-box.component';
 
@@ -9,31 +9,25 @@ import { GameMapComponent } from '@app/components/map/game-map.component';
 import { PlayAreaComponent } from '@app/components/play-area/play-area.component';
 import { SidebarComponent } from '@app/components/sidebar/sidebar.component';
 
-// import { Tools } from '@app/shared/tool.enum';
-
 import { Coordinate } from '@app/interfaces/coordinate';
+import { Tools } from '@app/interfaces/tool.enum';
 
 import { GameMap } from '@app/interfaces/game-map';
-import { Item } from '@app/interfaces/item';
+// import { Item } from '@app/interfaces/item';
 import { ItemService } from '@app/services/item/item.service';
 
 import { FormsModule } from '@angular/forms';
-import { ItemType } from 'src/const/const-items';
+import { GameValidationService } from '@app/services/game-validation/game-validation.service';
 
 import { HttpClient } from '@angular/common/http';
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
-import { EditionPageService } from '@app/services/edition-page.service';
 import { ErrorBoxComponent } from '@app/components/error-box/error-box.component';
-
-export enum Tools {
-    Eau = 'Eau',
-    Glace = 'Glace',
-    Porte = 'Porte',
-    Mur = 'Mur',
-    Supprimer = 'Supprimer',
-    Objet = 'Objet',
-    Joueur = 'Joueur',
-}
+import { ItemContainerComponent } from '@app/components/item-container/item/item-container.component';
+import { ReturnButtonComponent } from '@app/components/return-button/return-button.component';
+import { StarsBackgroundComponent } from '@app/components/stars-background/stars-background.component';
+import { EditionPageService } from '@app/services/edition-page.service';
+import { TileService } from '@app/services/tile/tile.service';
+const HTTP_STATUS_NOT_FOUND = 404;
 
 @Component({
     selector: 'app-edition-page',
@@ -51,55 +45,60 @@ export enum Tools {
         ItemComponent,
         FormsModule,
         ErrorBoxComponent,
+        ItemContainerComponent,
+        StarsBackgroundComponent,
+        ReturnButtonComponent,
     ],
 })
 export class EditionPageComponent implements OnInit {
+    @ViewChild('itemCont') itemContainer!: ItemContainerComponent;
     showConfirmBox: boolean = false;
     showRestartBox: boolean = false;
     showErrorBox: boolean = false;
     isNameInvalid: boolean = false;
     isDescriptionInvalid: boolean = false;
-    isSizeInvalid: boolean = false;
-    isModeInvalid: boolean = false;
     availableItems: number = 0;
     selectedTool: Tools = Tools.Supprimer;
     game: GameMap;
     gameBase: GameMap;
     tools: typeof Tools = Tools;
-    coordinate: { x: number; y: number };
-    item1: Item = this.itemService.createItem(ItemType.Item1);
-    item2: Item = this.itemService.createItem(ItemType.Item2);
-    item3: Item = this.itemService.createItem(ItemType.Item3);
-    item4: Item = this.itemService.createItem(ItemType.Item4);
-    item5: Item = this.itemService.createItem(ItemType.Item5);
-    item6: Item = this.itemService.createItem(ItemType.Item6);
-    randItem: Item = this.itemService.createItem(ItemType.RandItem);
     errorMessage: string;
 
     constructor(
         private http: HttpClient,
         private router: Router,
         private editionPageService: EditionPageService,
-        private itemService: ItemService,
+        // private itemService: ItemService,
+        private tileService: TileService,
+        private gameValidationService: GameValidationService,
     ) {}
 
     ngOnInit(): void {
         const gameToEdit = history.state.gameMap;
         if (gameToEdit) {
             this.game = { ...gameToEdit };
-
             this.gameBase = JSON.parse(JSON.stringify(this.game));
         }
     }
-
     toolsChanged(tool: Tools): void {
         this.selectedTool = tool;
     }
 
-    onLeftClick(co: Coordinate): void {
+    changeTileType(co: Coordinate): void {
         this.editionPageService.changeTileType(this.game.mapGrid[co.x][co.y], this.selectedTool);
     }
-    onRightClick(co: Coordinate): void {
+    deleteTileOnClick(co: Coordinate): void {
+        if (!this.game.mapGrid[co.x][co.y].itemType) {
+            this.editionPageService.changeTileType(this.game.mapGrid[co.x][co.y], Tools.Supprimer);
+        } else {
+            const itemType = this.game.mapGrid[co.x][co.y].itemType;
+            if (itemType) {
+                this.itemContainer.increaseNbItemPlacable(itemType);
+            }
+            this.tileService.removeItemFromTile(this.game.mapGrid[co.x][co.y]);
+        }
+    }
+    deleteTileOnEnter(co: Coordinate): void {
         this.editionPageService.changeTileType(this.game.mapGrid[co.x][co.y], Tools.Supprimer);
     }
 
@@ -112,46 +111,22 @@ export class EditionPageComponent implements OnInit {
         this.showRestartBox = true;
     }
 
-    validateGameData(): boolean {
-        let isValid = true;
-
-        this.isNameInvalid = false;
-        this.isDescriptionInvalid = false;
-        this.isSizeInvalid = false;
-        this.isModeInvalid = false;
-        if (!this.game.mapName || this.game.mapName.trim() === '') {
-            this.errorMessage = 'Un nom de jeu valide est requis.';
-            this.isNameInvalid = true;
-            isValid = false;
-        }
-        if (!this.game.mapComment || this.game.mapComment.trim() === '') {
-            this.errorMessage = 'Une description de jeu valide est requise.';
-            this.isDescriptionInvalid = true;
-            isValid = false;
-        }
-        if (!this.game.mapSize || this.game.mapSize <= 0) {
-            this.errorMessage = 'Une taille de jeu valide est requise.';
-            this.isSizeInvalid = true;
-            isValid = false;
-        }
-        if (!this.game.gameMode || this.game.gameMode.trim() === '') {
-            this.errorMessage = 'Un mode de jeu valide est requis.';
-            this.isModeInvalid = true;
-            isValid = false;
-        }
-
-        return isValid;
-    }
-
-    onConfirmSave(): void {
+    async onConfirmSave() {
         this.showConfirmBox = false;
 
-        if (!this.validateGameData()) {
+        const validationResult = this.gameValidationService.validateGameData(this.game, this.itemContainer.numberSpawnPointToPlace);
+
+        this.isNameInvalid = validationResult.fields.isNameInvalid;
+        this.isDescriptionInvalid = validationResult.fields.isDescriptionInvalid;
+
+        if (!validationResult.isValid) {
+            this.errorMessage = validationResult.errorMessage;
             this.showErrorBox = true;
             return;
         }
 
         this.game.lastModified = new Date().toISOString().split('T')[0];
+        await this.mapToImage();
 
         if (this.game && this.game._id) {
             this.http.put(`http://localhost:3000/api/games/${this.game._id}`, this.game).subscribe(
@@ -159,23 +134,16 @@ export class EditionPageComponent implements OnInit {
                     this.router.navigate(['/admin']);
                 },
                 (error) => {
-                    this.errorMessage = error.message || 'Une erreur est survenue lors de la sauvegarde du jeu';
-                    this.showErrorBox = true;
-                },
-            );
-        } else if (this.game) {
-            this.http.post('http://localhost:3000/api/games', this.game).subscribe(
-                () => {
-                    this.router.navigate(['/admin']);
-                },
-                (error) => {
-                    this.errorMessage = error.message || 'Une erreur est survenue lors de la sauvegarde du jeu';
-                    this.showErrorBox = true;
+                    if (error.status === HTTP_STATUS_NOT_FOUND) {
+                        this.createGame();
+                    } else {
+                        this.errorMessage = error.message || 'Une erreur est survenue lors de la sauvegarde du jeu';
+                        this.showErrorBox = true;
+                    }
                 },
             );
         } else {
-            this.errorMessage = 'Une erreur est survenue lors de la sauvegarde du jeu';
-            this.showErrorBox = true;
+            this.createGame();
         }
     }
 
@@ -187,17 +155,32 @@ export class EditionPageComponent implements OnInit {
     onCancelSave(): void {
         this.showConfirmBox = false;
     }
-
     onConfirmRestart(): void {
         this.showRestartBox = false;
         this.game = JSON.parse(JSON.stringify(this.gameBase));
     }
-
     onCancelRestart(): void {
         this.showRestartBox = false;
     }
-    mapToImage() {
+    async mapToImage() {
         const node = document.getElementById('game-map-container');
-        if (node) this.editionPageService.mapToImage(node, this.game);
+        if (node) {
+            await this.editionPageService.mapToImage(node, this.game);
+        }
+    }
+    goBackToAdmin(): void {
+        this.router.navigate(['/admin']);
+    }
+
+    createGame() {
+        this.http.post('http://localhost:3000/api/games', this.game).subscribe(
+            () => {
+                this.router.navigate(['/admin']);
+            },
+            (error) => {
+                this.errorMessage = error.message || 'Une erreur est survenue lors de la création du jeu';
+                this.showErrorBox = true;
+            },
+        );
     }
 }

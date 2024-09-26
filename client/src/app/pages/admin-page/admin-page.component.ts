@@ -4,24 +4,38 @@ import { Component, OnInit } from '@angular/core';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatTooltip } from '@angular/material/tooltip';
 import { Router } from '@angular/router';
+import { ConfirmBoxComponent } from '@app/components/confirm-box/confirm-box.component';
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
+import { ErrorBoxComponent } from '@app/components/error-box/error-box.component';
 import { GameDialogComponent } from '@app/components/game-dialog/game-dialog.component';
+import { ReturnButtonComponent } from '@app/components/return-button/return-button.component';
 import { StarsBackgroundComponent } from '@app/components/stars-background/stars-background.component';
 import { GameMap } from '@app/interfaces/game-map';
-import { MapService } from '@app/services/map.service';
 import { GameMapService } from '@app/services/game-map/game-map.service';
-import { ConfirmBoxComponent } from '@app/components/confirm-box/confirm-box.component';
+import { MapService } from '@app/services/map.service';
+const HTTP_STATUS_NOT_FOUND = 404;
+
 @Component({
     selector: 'app-admin-page',
     templateUrl: './admin-page.component.html',
     styleUrls: ['./admin-page.component.scss'],
     standalone: true,
-    imports: [CommonModule, MatTooltip, MatDialogModule, EightBitButtonComponent, StarsBackgroundComponent, ConfirmBoxComponent],
+    imports: [
+        CommonModule,
+        MatTooltip,
+        MatDialogModule,
+        EightBitButtonComponent,
+        StarsBackgroundComponent,
+        ConfirmBoxComponent,
+        ErrorBoxComponent,
+        ReturnButtonComponent,
+    ],
 })
 export class AdminPageComponent implements OnInit {
-    errorMessage: string | null = null;
+    errorMessage: string;
     games = this.mapService.maps;
     showConfirmDelete: boolean = false;
+    showErrorBox: boolean = false;
     gameToDelete: GameMap | null = null;
 
     constructor(
@@ -66,13 +80,31 @@ export class AdminPageComponent implements OnInit {
     onConfirmDelete(): void {
         if (this.gameToDelete) {
             const gameId = this.gameToDelete._id;
-            this.http.delete(`http://localhost:3000/api/games/${gameId}`).subscribe(() => {
-                const updatedGames = this.games().filter((g) => g._id !== gameId); // Correct filtering logic
-                this.games.set(updatedGames); // Set the new array
-                this.showConfirmDelete = false;
-                this.gameToDelete = null;
-            });
+            this.http.delete(`http://localhost:3000/api/games/${gameId}`).subscribe(
+                () => {
+                    const updatedGames = this.games().filter((g) => g._id !== gameId);
+                    this.games.set(updatedGames);
+                    this.showConfirmDelete = false;
+                    this.gameToDelete = null;
+                },
+                (error) => {
+                    if (error.status === HTTP_STATUS_NOT_FOUND) {
+                        this.errorMessage = 'Le jeu a déjà été supprimé.';
+                    } else {
+                        this.errorMessage = 'Une erreur est survenue lors de la suppression du jeu.';
+                    }
+                    this.showErrorBox = true;
+                    this.showConfirmDelete = false;
+                    this.gameToDelete = null;
+                    this.mapService.fetchGames();
+                },
+            );
         }
+    }
+
+    onClearError(): void {
+        this.errorMessage = '';
+        this.showErrorBox = false;
     }
 
     onCancelDelete(): void {

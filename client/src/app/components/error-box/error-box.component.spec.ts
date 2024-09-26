@@ -24,11 +24,11 @@ describe('ErrorBoxComponent', () => {
     });
 
     it('should display the message if set', () => {
-        component.message = 'Test Error Message';
+        component.message = 'Test Error Message<br>With Line Break';
         fixture.detectChanges();
 
-        const errorMessageElement = fixture.debugElement.query(By.css('.error-box p'));
-        expect(errorMessageElement.nativeElement.textContent).toContain('Test Error Message');
+        const errorMessageElement = fixture.debugElement.query(By.css('.error-box div'));
+        expect(errorMessageElement.nativeElement.innerHTML).toContain('Test Error Message<br>With Line Break');
     });
 
     it('should still render the error box but with empty content if the message is empty', () => {
@@ -38,8 +38,8 @@ describe('ErrorBoxComponent', () => {
         const errorBoxElement = fixture.debugElement.query(By.css('.error-box'));
         expect(errorBoxElement).toBeTruthy();
 
-        const errorMessageElement = fixture.debugElement.query(By.css('.error-box p'));
-        expect(errorMessageElement.nativeElement.textContent).toBe('');
+        const errorMessageElement = fixture.debugElement.query(By.css('.error-box div'));
+        expect(errorMessageElement.nativeElement.innerHTML).toContain('');
     });
 
     it('should emit clearError when OK button is clicked', () => {

@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { CharacterCreationDialogComponent } from '@app/components/character-creation-dialog/character-creation-dialog.component';
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
 import { MapListComponent } from '@app/components/map-list/map-list.component';
+import { ReturnButtonComponent } from '@app/components/return-button/return-button.component';
 import { StarsBackgroundComponent } from '@app/components/stars-background/stars-background.component';
 import { GameMap } from '@app/interfaces/game-map';
 import { ErrorBoxComponent } from '@app/components/error-box/error-box.component';
@@ -16,7 +17,7 @@ import { CharacterService } from '@app/services/character.service';
     standalone: true,
     templateUrl: './creation-page.component.html',
     styleUrls: ['./creation-page.component.scss'],
-    imports: [CommonModule, MapListComponent, StarsBackgroundComponent, EightBitButtonComponent, ErrorBoxComponent],
+    imports: [CommonModule, MapListComponent, StarsBackgroundComponent, EightBitButtonComponent, ReturnButtonComponent, ErrorBoxComponent],
 })
 export class CreationPageComponent {
     selectedmap: GameMap | null;
