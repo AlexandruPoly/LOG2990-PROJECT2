@@ -10,6 +10,7 @@ import { EditionPageComponent } from '@app/pages/edition-page/edition-page.compo
 import { GamePageComponent } from '@app/pages/game-page/game-page.component';
 import { InitialPageComponent } from '@app/pages/initial-page/initial-page.component';
 import { MaterialPageComponent } from '@app/pages/material-page/material-page.component';
+import { LoadingPageComponent } from '@app/pages/loading-page/loading-page.component';
 import { environment } from './environments/environment';
 
 if (environment.production) {
@@ -23,7 +24,8 @@ const routes: Routes = [
     { path: 'edition', component: EditionPageComponent },
     { path: 'creation', component: CreationPageComponent },
     { path: 'material', component: MaterialPageComponent },
-    { path: 'admin', component: AdminPageComponent },
+    { path: 'admin', component: AdminPageComponent},
+    { path: 'loading', component: LoadingPageComponent },
     { path: '**', redirectTo: '/home' },
 ];
 

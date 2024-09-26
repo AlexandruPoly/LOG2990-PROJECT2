@@ -40,7 +40,7 @@ describe('CreationPageComponent', () => {
         } as MatDialogRef<unknown>;
         mockDialog.open.and.returnValue(mockDialogRef);
 
-        component.chooseCharacter();
+        component.createCharacter();
 
         expect(mockDialog.open).toHaveBeenCalled();
     });
@@ -58,7 +58,7 @@ describe('CreationPageComponent', () => {
         } as MatDialogRef<unknown>;
         mockDialog.open.and.returnValue(mockDialogRef);
 
-        component.chooseCharacter();
+        component.createCharacter();
 
         expect(mockRouter.navigate).toHaveBeenCalledWith(['/game'], {
             state: {
