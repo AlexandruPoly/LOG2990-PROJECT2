@@ -1,5 +1,4 @@
 import { CommonModule } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatTooltip } from '@angular/material/tooltip';
@@ -11,9 +10,9 @@ import { GameDialogComponent } from '@app/components/game-dialog/game-dialog.com
 import { ReturnButtonComponent } from '@app/components/return-button/return-button.component';
 import { StarsBackgroundComponent } from '@app/components/stars-background/stars-background.component';
 import { GameMap } from '@app/interfaces/game-map';
+import { GameMapSummary } from '@app/interfaces/game-map-summary';
 import { GameMapService } from '@app/services/game-map/game-map.service';
-import { MapService } from '@app/services/map.service';
-const HTTP_STATUS_NOT_FOUND = 404;
+import { MapCommunicationService } from '@app/services/map-communication/map-communication.service';
 
 @Component({
     selector: 'app-admin-page',
@@ -32,22 +31,20 @@ const HTTP_STATUS_NOT_FOUND = 404;
     ],
 })
 export class AdminPageComponent implements OnInit {
-    errorMessage: string;
-    games = this.mapService.maps;
+    errorMessage: string | null;
+    games = this.mapCommunicationService.gamesSummary;
     showConfirmDelete: boolean = false;
-    showErrorBox: boolean = false;
-    gameToDelete: GameMap | null = null;
+    gameToDelete: GameMapSummary | null = null;
 
     constructor(
-        private mapService: MapService,
-        private http: HttpClient,
+        private mapCommunicationService: MapCommunicationService,
         private router: Router,
         public dialog: MatDialog,
         private gameMapService: GameMapService,
     ) {}
 
     ngOnInit(): void {
-        this.mapService.fetchGames();
+        this.mapCommunicationService.fetchGameSummaries();
     }
 
     createNewGame(): void {
@@ -68,43 +65,34 @@ export class AdminPageComponent implements OnInit {
         // TODO
     }
 
-    editGame(gameMap: GameMap): void {
-        this.router.navigate(['/edition'], { state: { gameMap } });
+    async editGame(gameMap: GameMapSummary): Promise<void> {
+        if (gameMap._id) {
+            const fullGame = await this.mapCommunicationService.fetchFullGame(gameMap._id);
+
+            if (fullGame) {
+                this.router.navigate(['/edition'], { state: { gameMap: fullGame } });
+            } else {
+                this.errorMessage = this.mapCommunicationService.errorMessage;
+            }
+        } else {
+            this.errorMessage = "Game ID n'est pas définie.";
+        }
     }
 
-    confirmDeleteGame(gameMap: GameMap): void {
+    confirmDeleteGame(gameMap: GameMapSummary): void {
         this.showConfirmDelete = true;
         this.gameToDelete = gameMap;
     }
 
-    onConfirmDelete(): void {
-        if (this.gameToDelete) {
-            const gameId = this.gameToDelete._id;
-            this.http.delete(`http://localhost:3000/api/games/${gameId}`).subscribe(
-                () => {
-                    const updatedGames = this.games().filter((g) => g._id !== gameId);
-                    this.games.set(updatedGames);
-                    this.showConfirmDelete = false;
-                    this.gameToDelete = null;
-                },
-                (error) => {
-                    if (error.status === HTTP_STATUS_NOT_FOUND) {
-                        this.errorMessage = 'Le jeu a déjà été supprimé.';
-                    } else {
-                        this.errorMessage = 'Une erreur est survenue lors de la suppression du jeu.';
-                    }
-                    this.showErrorBox = true;
-                    this.showConfirmDelete = false;
-                    this.gameToDelete = null;
-                    this.mapService.fetchGames();
-                },
-            );
-        }
-    }
+    async onConfirmDelete(gameToDelete: GameMapSummary | null): Promise<void> {
+        this.showConfirmDelete = false;
 
-    onClearError(): void {
-        this.errorMessage = '';
-        this.showErrorBox = false;
+        if (gameToDelete) {
+            this.errorMessage = await this.mapCommunicationService.delete(gameToDelete);
+        }
+        this.showConfirmDelete = false;
+        this.gameToDelete = null;
+        this.gameToDelete = null;
     }
 
     onCancelDelete(): void {
@@ -112,12 +100,15 @@ export class AdminPageComponent implements OnInit {
         this.gameToDelete = null;
     }
 
-    toggleVisibility(gameMap: GameMap): void {
-        gameMap.isVisible = !gameMap.isVisible;
-        this.http.put(`http://localhost:3000/api/games/${gameMap._id}`, gameMap).subscribe();
+    toggleVisibility(gameMap: GameMapSummary): void {
+        this.mapCommunicationService.toggleVisibility(gameMap);
     }
 
     goBackToMenu(): void {
         this.router.navigate(['/']);
+    }
+
+    onClearError(): void {
+        this.errorMessage = null;
     }
 }

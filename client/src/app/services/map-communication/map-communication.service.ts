@@ -1,0 +1,72 @@
+import { HttpClient } from '@angular/common/http';
+import { Injectable, signal, WritableSignal } from '@angular/core';
+import { GameMap } from '@app/interfaces/game-map';
+import { GameMapSummary } from '@app/interfaces/game-map-summary';
+const HTTP_STATUS_NOT_FOUND = 404;
+@Injectable({
+    providedIn: 'root',
+})
+export class MapCommunicationService {
+    gamesSummary: WritableSignal<GameMapSummary[]> = signal<GameMapSummary[]>([]);
+    fullGame: WritableSignal<GameMap | null> = signal<GameMap | null>(null);
+    errorMessage: string | null = null;
+    constructor(private http: HttpClient) {}
+
+    fetchGameSummaries(): void {
+        this.http.get<GameMapSummary[]>('http://localhost:3000/api/games/summary').subscribe({
+            next: (data) => {
+                this.gamesSummary.set(data);
+            },
+            error: (error) => {
+                this.errorMessage = 'Erreur de téléchargements: ' + error.message;
+            },
+        });
+    }
+
+    async fetchFullGame(gameId: string): Promise<GameMap | null> {
+        return new Promise((resolve) => {
+            this.http.get<GameMap>(`http://localhost:3000/api/games/${gameId}`).subscribe({
+                next: (game) => {
+                    this.fullGame.set(game);
+                    resolve(game);
+                },
+                error: (error) => {
+                    if (error.status === HTTP_STATUS_NOT_FOUND) {
+                        this.errorMessage = 'Le jeu a déjà été supprimé.';
+                    } else {
+                        this.errorMessage = 'Une erreur est survenue lors du chargement du jeu.';
+                    }
+                    this.fetchGameSummaries();
+                    resolve(null);
+                },
+            });
+        });
+    }
+
+    toggleVisibility(gameMap: GameMapSummary): void {
+        gameMap.isVisible = !gameMap.isVisible;
+        this.http.patch(`http://localhost:3000/api/games/${gameMap._id}/visibility`, { isVisible: gameMap.isVisible }).subscribe();
+    }
+
+    async delete(gameToDelete: GameMapSummary): Promise<string | null> {
+        const gameId = gameToDelete._id;
+
+        return new Promise((resolve) => {
+            this.http.delete(`http://localhost:3000/api/games/${gameId}`).subscribe({
+                next: () => {
+                    this.fetchGameSummaries();
+                    resolve(null);
+                },
+                error: (error) => {
+                    if (error?.status === HTTP_STATUS_NOT_FOUND) {
+                        this.errorMessage = 'Le jeu a déjà été supprimé.';
+                    } else {
+                        this.errorMessage = 'Une erreur est survenue lors de la suppression du jeu.';
+                    }
+                    this.fetchGameSummaries();
+                    resolve(this.errorMessage);
+                },
+            });
+        });
+    }
+}

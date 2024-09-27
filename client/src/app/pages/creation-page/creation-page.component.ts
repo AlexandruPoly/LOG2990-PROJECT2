@@ -1,3 +1,4 @@
+import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
@@ -6,44 +7,60 @@ import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-
 import { MapListComponent } from '@app/components/map-list/map-list.component';
 import { ReturnButtonComponent } from '@app/components/return-button/return-button.component';
 import { StarsBackgroundComponent } from '@app/components/stars-background/stars-background.component';
-import { GameMap } from '@app/interfaces/game-map';
+import { ErrorBoxComponent } from '@app/components/error-box/error-box.component';
+import { Character } from '@app/interfaces/character';
+import { CharacterService } from '@app/services/character.service';
+import { GameMapSummary } from '@app/interfaces/game-map-summary';
 
 @Component({
     selector: 'app-creation-page',
     standalone: true,
     templateUrl: './creation-page.component.html',
     styleUrls: ['./creation-page.component.scss'],
-    imports: [MapListComponent, StarsBackgroundComponent, EightBitButtonComponent, ReturnButtonComponent],
+    imports: [CommonModule, MapListComponent, StarsBackgroundComponent, EightBitButtonComponent, ReturnButtonComponent, ErrorBoxComponent],
 })
 export class CreationPageComponent {
-    selectedmap: GameMap | null;
+    selectedmap: GameMapSummary | null;
+    showErrorBox: boolean = false;
+    errorMessage: string = 'Veuillez choisir une carte avant de continuer';
+    character: Character;
 
     constructor(
         private router: Router,
         public dialog: MatDialog,
+        private characterService: CharacterService,
     ) {}
 
-    chooseCharacter(): void {
+    createCharacter(): void {
+        if (!this.selectedmap) {
+            this.showErrorBox = true;
+            return;
+        }
+
         const dialogRef = this.dialog.open(CharacterCreationDialogComponent);
 
         dialogRef.afterClosed().subscribe((result) => {
             if (result) {
-                this.router.navigate(['/game'], {
-                    state: {
-                        playerName: result.playerName,
-                        character: result.selectedCharacter,
-                        bonus: result.bonus,
-                        selectedGame: this.selectedmap,
-                        d6Attribute: result.d6Attribute,
-                        d4Attribute: result.d4Attribute,
-                    },
+                this.character = this.characterService.createCharacter(
+                    result.playerName,
+                    result.selectedSkin,
+                    result.attributes,
+                    result.d6Attribute,
+                    result.d4Attribute,
+                );
+                this.router.navigate(['/loading'], {
+                    state: { character: this.character, gameMap: this.selectedmap },
                 });
             }
         });
     }
 
-    onMapSelected(selectedmap: GameMap) {
+    onMapSelected(selectedmap: GameMapSummary) {
         this.selectedmap = selectedmap;
+    }
+
+    onClearError(): void {
+        this.showErrorBox = false;
     }
 
     goBackToMenu(): void {
