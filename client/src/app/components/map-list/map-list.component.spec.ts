@@ -1,7 +1,7 @@
 import { signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MapListComponent } from '@app/components/map-list/map-list.component';
-import { GameMap } from '@app/interfaces/game-map';
+import { GameMapSummary } from '@app/interfaces/game-map-summary';
 import { mockGame1, mockGame2 } from '@app/mocks/mock-games';
 import { MapCommunicationService } from '@app/services/map-communication/map-communication.service';
 
@@ -9,16 +9,16 @@ describe('MapListComponent', () => {
     let component: MapListComponent;
     let fixture: ComponentFixture<MapListComponent>;
     let mockMapCommunicationService: Partial<MapCommunicationService>;
-    let mockMapsSignal: WritableSignal<GameMap[]>;
+    let mockMapsSignal: WritableSignal<GameMapSummary[]>;
 
-    const mockMaps: GameMap[] = [mockGame1, mockGame2];
+    const mockMaps: GameMapSummary[] = [mockGame1, mockGame2];
 
     beforeEach(async () => {
-        mockMapsSignal = signal<GameMap[]>(mockMaps);
+        mockMapsSignal = signal<GameMapSummary[]>(mockMaps);
 
         mockMapCommunicationService = {
-            maps: mockMapsSignal,
-            fetchGames: jasmine.createSpy('fetchGames'),
+            gamesSummary: mockMapsSignal,
+            fetchGameSummaries: jasmine.createSpy('fetchGameSummaries'),
         };
 
         await TestBed.configureTestingModule({
@@ -30,7 +30,7 @@ describe('MapListComponent', () => {
     beforeEach(() => {
         fixture = TestBed.createComponent(MapListComponent);
         component = fixture.componentInstance;
-        fixture.detectChanges(); // Trigger change detection
+        fixture.detectChanges();
     });
 
     it('should create the component', () => {
@@ -38,13 +38,13 @@ describe('MapListComponent', () => {
     });
 
     it('should fetch the list of maps from the service', () => {
-        expect(mockMapCommunicationService.fetchGames).toHaveBeenCalled();
+        expect(mockMapCommunicationService.fetchGameSummaries).toHaveBeenCalled();
         expect(component.maps().length).toBe(2);
     });
 
     it('should emit selected map on map item click', () => {
         spyOn(component.selectedmap, 'emit');
-        const selectedMap: GameMap = mockMaps[0];
+        const selectedMap: GameMapSummary = mockMaps[0]; // Corrected type
 
         component.onMapItemClicked(selectedMap);
 

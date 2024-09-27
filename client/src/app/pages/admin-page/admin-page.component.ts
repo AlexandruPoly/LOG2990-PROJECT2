@@ -10,6 +10,7 @@ import { GameDialogComponent } from '@app/components/game-dialog/game-dialog.com
 import { ReturnButtonComponent } from '@app/components/return-button/return-button.component';
 import { StarsBackgroundComponent } from '@app/components/stars-background/stars-background.component';
 import { GameMap } from '@app/interfaces/game-map';
+import { GameMapSummary } from '@app/interfaces/game-map-summary';
 import { GameMapService } from '@app/services/game-map/game-map.service';
 import { MapCommunicationService } from '@app/services/map-communication/map-communication.service';
 
@@ -31,9 +32,9 @@ import { MapCommunicationService } from '@app/services/map-communication/map-com
 })
 export class AdminPageComponent implements OnInit {
     errorMessage: string | null;
-    games = this.mapCommunicationService.maps;
+    games = this.mapCommunicationService.gamesSummary;
     showConfirmDelete: boolean = false;
-    gameToDelete: GameMap | null = null;
+    gameToDelete: GameMapSummary | null = null;
 
     constructor(
         private mapCommunicationService: MapCommunicationService,
@@ -43,7 +44,7 @@ export class AdminPageComponent implements OnInit {
     ) {}
 
     ngOnInit(): void {
-        this.mapCommunicationService.fetchGames();
+        this.mapCommunicationService.fetchGameSummaries();
     }
 
     createNewGame(): void {
@@ -64,16 +65,24 @@ export class AdminPageComponent implements OnInit {
         // TODO
     }
 
-    editGame(gameMap: GameMap): void {
-        this.router.navigate(['/edition'], { state: { gameMap } });
+    async editGame(gameMap: GameMapSummary): Promise<void> {
+        if (gameMap._id) {
+            const fullGame = await this.mapCommunicationService.fetchFullGame(gameMap._id);
+
+            if (fullGame) {
+                this.router.navigate(['/edition'], { state: { gameMap: fullGame } });
+            } else {
+                this.errorMessage = this.mapCommunicationService.errorMessage;
+            }
+        }
     }
 
-    confirmDeleteGame(gameMap: GameMap): void {
+    confirmDeleteGame(gameMap: GameMapSummary): void {
         this.showConfirmDelete = true;
         this.gameToDelete = gameMap;
     }
 
-    async onConfirmDelete(gameToDelete: GameMap | null): Promise<void> {
+    async onConfirmDelete(gameToDelete: GameMapSummary | null): Promise<void> {
         this.showConfirmDelete = false;
 
         if (gameToDelete) {
@@ -89,7 +98,7 @@ export class AdminPageComponent implements OnInit {
         this.gameToDelete = null;
     }
 
-    toggleVisibility(gameMap: GameMap): void {
+    toggleVisibility(gameMap: GameMapSummary): void {
         this.mapCommunicationService.toggleVisibility(gameMap);
     }
 

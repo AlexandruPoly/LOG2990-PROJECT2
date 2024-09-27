@@ -6,7 +6,6 @@ import { ConfirmBoxComponent } from '@app/components/confirm-box/confirm-box.com
 
 import { ItemComponent } from '@app/components/item/item.component';
 import { GameMapComponent } from '@app/components/map/game-map.component';
-import { PlayAreaComponent } from '@app/components/play-area/play-area.component';
 import { SidebarComponent } from '@app/components/sidebar/sidebar.component';
 
 import { Coordinate } from '@app/interfaces/coordinate';
@@ -37,7 +36,6 @@ const HTTP_STATUS_NOT_FOUND = 404;
     providers: [EditionPageService, ItemService],
     imports: [
         SidebarComponent,
-        PlayAreaComponent,
         ConfirmBoxComponent,
         CommonModule,
         GameMapComponent,
