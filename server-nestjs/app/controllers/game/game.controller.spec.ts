@@ -3,7 +3,7 @@ import { GameController } from './game.controller';
 import { GameService } from '@app/services/game.service';
 import { CreateGameDto } from './dto/create-game.dto';
 import { NotFoundException } from '@nestjs/common';
-import { mockGame1 } from '@app/mocks/mock-games'; // Using one mock game
+import { mockGame1 } from '@app/mocks/mock-games';
 import { GameMapModel } from '@app/model/schema/game-map.schema';
 
 describe('GameController', () => {
@@ -17,10 +17,12 @@ describe('GameController', () => {
                 {
                     provide: GameService,
                     useValue: {
-                        findAll: jest.fn(),
+                        getGameSummaries: jest.fn(),
+                        findGameById: jest.fn(),
                         create: jest.fn(),
                         updateOrCreate: jest.fn(),
                         delete: jest.fn(),
+                        updateVisibility: jest.fn(),
                     },
                 },
             ],
@@ -34,14 +36,34 @@ describe('GameController', () => {
         expect(controller).toBeDefined();
     });
 
-    describe('getAllGames', () => {
-        it('should return an array of games', async () => {
-            jest.spyOn(gameService, 'findAll').mockResolvedValue([mockGame1 as unknown as GameMapModel]);
+    describe('getGameSummaries', () => {
+        it('should return game summaries', async () => {
+            const mockSummaries = [{ mapName: mockGame1.mapName, mapSize: mockGame1.mapSize }];
+            jest.spyOn(gameService, 'getGameSummaries').mockResolvedValue(mockSummaries as Partial<GameMapModel>[]);
 
-            const result = await controller.getAllGames();
+            const result = await controller.getGameSummaries();
 
-            expect(result).toEqual([mockGame1]);
-            expect(gameService.findAll).toHaveBeenCalledTimes(1);
+            expect(result).toEqual(mockSummaries);
+            expect(gameService.getGameSummaries).toHaveBeenCalledTimes(1);
+        });
+    });
+
+    describe('getGameById', () => {
+        it('should return game details', async () => {
+            jest.spyOn(gameService, 'findGameById').mockResolvedValue(mockGame1 as unknown as GameMapModel);
+
+            const result = await controller.getGameById(mockGame1._id || '');
+
+            expect(result).toEqual(mockGame1);
+            expect(gameService.findGameById).toHaveBeenCalledWith(mockGame1._id);
+        });
+
+        it('should throw NotFoundException if game not found', async () => {
+            const id = 'non-existing-id';
+            jest.spyOn(gameService, 'findGameById').mockRejectedValue(new NotFoundException());
+
+            await expect(controller.getGameById(id)).rejects.toThrow(NotFoundException);
+            expect(gameService.findGameById).toHaveBeenCalledWith(id);
         });
     });
 
@@ -105,6 +127,19 @@ describe('GameController', () => {
 
             expect(result).toEqual(mockGame1);
             expect(gameService.updateOrCreate).toHaveBeenCalledWith(id, updateGameDto);
+        });
+    });
+
+    describe('updateVisibility', () => {
+        it('should update game visibility', async () => {
+            const id = mockGame1._id || '';
+            const updateVisibilityDto = { isVisible: false };
+
+            jest.spyOn(gameService, 'updateVisibility').mockResolvedValue(undefined);
+
+            await controller.updateVisibility(id, updateVisibilityDto);
+
+            expect(gameService.updateVisibility).toHaveBeenCalledWith(id, updateVisibilityDto.isVisible);
         });
     });
 
