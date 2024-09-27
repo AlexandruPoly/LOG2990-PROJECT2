@@ -15,6 +15,8 @@ import { GameMap } from '@app/interfaces/game-map';
 // import { Item } from '@app/interfaces/item';
 import { ItemService } from '@app/services/item/item.service';
 
+import { MatTooltip } from '@angular/material/tooltip';
+
 import { FormsModule } from '@angular/forms';
 import { GameValidationService } from '@app/services/game-validation/game-validation.service';
 
@@ -46,6 +48,7 @@ const HTTP_STATUS_NOT_FOUND = 404;
         ItemContainerComponent,
         StarsBackgroundComponent,
         ReturnButtonComponent,
+        MatTooltip,
     ],
 })
 export class EditionPageComponent implements OnInit {
@@ -75,7 +78,7 @@ export class EditionPageComponent implements OnInit {
         const gameToEdit = history.state.gameMap;
         if (gameToEdit) {
             this.game = { ...gameToEdit };
-            this.gameBase = JSON.parse(JSON.stringify(this.game));
+            this.gameBase = { ...JSON.parse(JSON.stringify(this.game)) };
         }
     }
     toolsChanged(tool: Tools): void {
