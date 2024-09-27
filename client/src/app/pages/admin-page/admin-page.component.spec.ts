@@ -133,17 +133,20 @@ describe('AdminPageComponent', () => {
         });
     });
 
-    it('should handle case when game ID is undefined in editGame method', async () => {
+    it('should show error when game ID is undefined in editGame method', async () => {
+        // Mock the HTTP request for fetching game summaries
         const req = httpTestingController.expectOne('http://localhost:3000/api/games/summary');
         expect(req.request.method).toBe('GET');
         req.flush([mockGame1, mockGame2]);
 
-        const consoleSpy = spyOn(console, 'error');
+        // Simulate a game without an ID
         const gameWithoutId = { ...mockGame1, _id: undefined };
 
+        // Call the editGame method
         await component.editGame(gameWithoutId);
 
-        expect(consoleSpy).toHaveBeenCalledWith('Game ID is undefined.');
+        // Assert that the errorMessage is set correctly
+        expect(component.errorMessage).toBe("Game ID n'est pas définie.");
     });
 
     it('should handle case when fetchFullGame returns null in editGame method', async () => {

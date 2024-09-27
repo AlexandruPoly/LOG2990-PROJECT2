@@ -74,6 +74,8 @@ export class AdminPageComponent implements OnInit {
             } else {
                 this.errorMessage = this.mapCommunicationService.errorMessage;
             }
+        } else {
+            this.errorMessage = "Game ID n'est pas définie.";
         }
     }
 
