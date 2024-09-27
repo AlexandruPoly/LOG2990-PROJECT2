@@ -126,7 +126,11 @@ export class GameValidationService {
 
         for (let r = 0; r < rows; r++) {
             for (let c = 0; c < cols; c++) {
-                if (mapGrid[r][c].tileType === TileType.Ground || mapGrid[r][c].tileType === TileType.Ice || mapGrid[r][c].tileType === TileType.Water) {
+                if (
+                    mapGrid[r][c].tileType === TileType.Ground ||
+                    mapGrid[r][c].tileType === TileType.Ice ||
+                    mapGrid[r][c].tileType === TileType.Water
+                ) {
                     countGround++;
                 }
             }
@@ -171,12 +175,12 @@ export class GameValidationService {
         }
     }
 
-    private isWall(mapGrid: Tile[][], row: number, col: number, rows : number, cols : number): number {
-        if (this.verifyOutOfBound( row, rows)) return 1;
-        if (mapGrid[row ][col].tileType === TileType.Wall) return 1;
+    private isWall(mapGrid: Tile[][], row: number, col: number, rows: number, cols: number): number {
+        if (this.verifyOutOfBound(row, rows)) return 1;
+        if (this.verifyOutOfBound(col, cols)) return 1;
+        if (mapGrid[row][col].tileType === TileType.Wall) return 1;
         return 0;
     }
-
 
     private verifyOutOfBound(coordinate: number, max: number): boolean {
         return coordinate < 0 || coordinate >= max;

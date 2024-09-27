@@ -78,7 +78,7 @@ export class EditionPageComponent implements OnInit {
         const gameToEdit = history.state.gameMap;
         if (gameToEdit) {
             this.game = { ...gameToEdit };
-            this.gameBase ={ ...JSON.parse(JSON.stringify(this.game))};
+            this.gameBase = { ...JSON.parse(JSON.stringify(this.game)) };
         }
     }
     toolsChanged(tool: Tools): void {
