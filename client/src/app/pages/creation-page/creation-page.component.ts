@@ -7,10 +7,10 @@ import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-
 import { MapListComponent } from '@app/components/map-list/map-list.component';
 import { ReturnButtonComponent } from '@app/components/return-button/return-button.component';
 import { StarsBackgroundComponent } from '@app/components/stars-background/stars-background.component';
-import { GameMap } from '@app/interfaces/game-map';
 import { ErrorBoxComponent } from '@app/components/error-box/error-box.component';
 import { Character } from '@app/interfaces/character';
 import { CharacterService } from '@app/services/character.service';
+import { GameMapSummary } from '@app/interfaces/game-map-summary';
 
 @Component({
     selector: 'app-creation-page',
@@ -20,7 +20,7 @@ import { CharacterService } from '@app/services/character.service';
     imports: [CommonModule, MapListComponent, StarsBackgroundComponent, EightBitButtonComponent, ReturnButtonComponent, ErrorBoxComponent],
 })
 export class CreationPageComponent {
-    selectedmap: GameMap | null;
+    selectedmap: GameMapSummary | null;
     showErrorBox: boolean = false;
     errorMessage: string = 'Veuillez choisir une carte avant de continuer';
     character: Character;
@@ -55,7 +55,7 @@ export class CreationPageComponent {
         });
     }
 
-    onMapSelected(selectedmap: GameMap) {
+    onMapSelected(selectedmap: GameMapSummary) {
         this.selectedmap = selectedmap;
     }
 

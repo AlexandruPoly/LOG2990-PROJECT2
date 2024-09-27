@@ -1,4 +1,5 @@
-import { HttpClient } from '@angular/common/http';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Event, NavigationEnd, Router } from '@angular/router';
 import { mockGame1 } from '@app/mocks/mock-games';
@@ -24,8 +25,8 @@ describe('MapItemComponent', () => {
         });
 
         await TestBed.configureTestingModule({
-            imports: [MapItemComponent, HttpClient],
-            providers: [{ provide: Router, useValue: mockRouter }],
+            imports: [MapItemComponent],
+            providers: [{ provide: Router, useValue: mockRouter }, provideHttpClient(), provideHttpClientTesting()],
         }).compileComponents();
     });
 

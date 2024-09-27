@@ -1,4 +1,5 @@
-import { HttpClient } from '@angular/common/http'; // Import the module, not HttpClient directly
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { Router } from '@angular/router';
@@ -16,10 +17,12 @@ describe('CreationPageComponent', () => {
         mockRouter = jasmine.createSpyObj('Router', ['navigate']);
 
         await TestBed.configureTestingModule({
-            imports: [MatDialogModule, CreationPageComponent, HttpClient],
+            imports: [MatDialogModule, CreationPageComponent],
             providers: [
                 { provide: MatDialog, useValue: mockDialog },
                 { provide: Router, useValue: mockRouter },
+                provideHttpClient(),
+                provideHttpClientTesting(),
             ],
         }).compileComponents();
     });
@@ -46,7 +49,7 @@ describe('CreationPageComponent', () => {
 
         expect(mockDialog.open).toHaveBeenCalled();
     });
-    
+
     it('should navigate after dialog is closed with valid result', () => {
         const mockDialogRef = {
             afterClosed: () =>
