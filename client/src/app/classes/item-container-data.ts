@@ -17,7 +17,4 @@ export class ItemContainerData {
     itemList: Item[] = [this.item1, this.item2, this.item3, this.item4, this.item5, this.item6, this.randItem, this.spawnItem];
     draggedItem: Item | null = null;
     constructor(private itemService: ItemService) {}
-    createContainer(gameMap: GameMap) {
-        this.gameMap = gameMap;
-    }
 }

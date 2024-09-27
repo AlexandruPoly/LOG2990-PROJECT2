@@ -48,7 +48,7 @@ const HTTP_STATUS_NOT_FOUND = 404;
     ],
 })
 export class EditionPageComponent implements OnInit {
-    itemContainerData: ItemContainerData;
+    itemContainerData: ItemContainerData= new ItemContainerData(new ItemService());
     showConfirmBox: boolean = false;
     showRestartBox: boolean = false;
     showErrorBox: boolean = false;
@@ -75,7 +75,7 @@ export class EditionPageComponent implements OnInit {
             this.gameMap = { ...history.state.gameMap };
             this.gameBase = JSON.parse(JSON.stringify(this.gameMap));
         }
-        this.itemContainerData.createContainer(this.gameMap);
+        this.itemContainerData.gameMap=(this.gameMap);
         this.itemContainerService.itemContainerData = this.itemContainerData;
         this.itemContainerService.initiateContainerValue(this.itemContainerData.gameMap.mapGrid);
     }

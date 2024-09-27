@@ -30,7 +30,6 @@ export class ItemComponent {
     onDragStart(): void {
         if (this.item.isActive) this.itemContainerService.onDragStart(this.item);
     }
-
     onDragEnd(): void {
         this.itemContainerService.onDragEnd();
     }
