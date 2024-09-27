@@ -38,16 +38,13 @@ export class TileService {
         }
     }
     changeTileType(tile: Tile, tileType: TileType) {
-        if (!tile.itemType) {
-            if (tile.tileType === TileType.ClosedDoor && tileType === TileType.ClosedDoor) {
-                tile.tileType = TileType.OpenedDoor;
-                tile.tileUrl = this.getTileUrl(TileType.OpenedDoor);
-            } else {
-                tile.tileUrl = this.getTileUrl(tileType);
-                tile.tileType = tileType;
-            }
+        if (tile.tileType === TileType.ClosedDoor && tileType === TileType.ClosedDoor) {
+            tile.tileType = TileType.OpenedDoor;
+            tile.tileUrl = this.getTileUrl(TileType.OpenedDoor);
+        } else {
+            tile.tileUrl = this.getTileUrl(tileType);
+            tile.tileType = tileType;
         }
-        return tile;
     }
 
     addItemToTile(tile: Tile, item: Item): string {

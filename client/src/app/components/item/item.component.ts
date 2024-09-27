@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { Item } from '@app/interfaces/item';
+import { ItemContainerService } from '@app/services/Item-Container/item-container.service';
 import { ItemService } from '@app/services/item/item.service';
 
 @Component({
@@ -25,14 +26,12 @@ export class ItemComponent {
     @Input() item: Item;
     @Input() itemDimension: string;
     @Input() label: string;
-    @Output() dragStart: EventEmitter<Item> = new EventEmitter<Item>();
-    @Output() dragEnd: EventEmitter<void> = new EventEmitter<void>();
-
+    constructor(private itemContainerService: ItemContainerService) {}
     onDragStart(): void {
-        if (this.item.isActive) this.dragStart.emit(this.item);
+        if (this.item.isActive) this.itemContainerService.onDragStart(this.item);
     }
 
     onDragEnd(): void {
-        this.dragEnd.emit();
+        this.itemContainerService.onDragEnd();
     }
 }

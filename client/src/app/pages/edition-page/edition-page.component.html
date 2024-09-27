@@ -6,7 +6,7 @@
             <div>
                 <app-stars-background></app-stars-background>
                 <P>Nom du niveau : </P>
-                <input type="text" id="nomNiveau" name="nomNiveau" [(ngModel)]="game.mapName" [ngClass]="{ 'invalid-input': isNameInvalid }" />
+                <input type="text" id="nomNiveau" name="nomNiveau" [(ngModel)]="gameMap.mapName" [ngClass]="{ 'invalid-input': isNameInvalid }" />
                 <p>Description du niveau :</p>
                 <textarea
                     id="descriptionNiveau"
@@ -14,50 +14,50 @@
                     rows="4"
                     cols="50"
                     [ngClass]="{ 'invalid-input': isDescriptionInvalid }"
-                    [(ngModel)]="game.mapComment"
-                    >{{ this.game.mapComment }} </textarea
+                    [(ngModel)]="gameMap.mapComment"
+                    >{{ this.gameMap.mapComment }} </textarea
                 >
                 <p>Placement de tuile</p>
                 <div>
                     <div class="tool-container">
-                        <div class="tool" (click)="toolsChanged(tools.Eau)">
+                        <div class="tool" (click)="tileChanged(tileType.Water)">
                             <img
                                 class="tool-image"
-                                [class.selected]="selectedTool === tools.Eau"
+                                [class.selected]="selectedTile === tileType.Water"
                                 src="../../assets/tiles/WATER_v2.png"
                                 alt="Eau Icon"
                             />
                             <p class="tool-text">Eau</p>
                         </div>
-                        <div class="tool" (click)="toolsChanged(tools.Glace)">
+                        <div class="tool" (click)="tileChanged(tileType.Ice)">
                             <img
                                 class="tool-image"
-                                [class.selected]="selectedTool === tools.Glace"
+                                [class.selected]="selectedTile === tileType.Ice"
                                 src="../../assets/tiles/Ice2.png"
                                 alt="Glace Icon"
                             />
                             <p class="tool-text">Glace</p>
                         </div>
-                        <div class="tool" (click)="toolsChanged(tools.Porte)">
+                        <div class="tool" (click)="tileChanged(tileType.ClosedDoor)">
                             <img
                                 class="tool-image"
-                                [class.selected]="selectedTool === tools.Porte"
+                                [class.selected]="selectedTile === tileType.ClosedDoor"
                                 src="../../assets/tiles/CLOSE_DOOR_v2.png"
                                 alt="Porte Icon"
                             />
                             <p class="tool-text">Porte</p>
                         </div>
-                        <div class="tool" (click)="toolsChanged(tools.Mur)">
+                        <div class="tool" (click)="tileChanged(tileType.Wall)">
                             <img
                                 class="tool-image"
-                                [class.selected]="selectedTool === tools.Mur"
+                                [class.selected]="selectedTile === tileType.Wall"
                                 src="../../assets/tiles/ROCKS_v1.png"
                                 alt="Mur Icon"
                             />
                             <p class="tool-text">Mur</p>
                         </div>
                     </div>
-                    <app-item-container #itemCont [gameMap]="game"></app-item-container>
+                    <app-item-container [itemContainerData]="itemContainerData"></app-item-container>
                 </div>
                 <div class="button-container">
                     <app-eight-bit-button (click)="onClickSave()" [label]="'Sauvegarder'" [color]="'light-blue'"></app-eight-bit-button>
@@ -68,12 +68,12 @@
         <section class="play-area-container">
             <div id="game-map-container">
                 <app-game-map
-                    (leftClickOntile)="changeTileType($event)"
+                    (leftClickOnTile)="changeTileType($event)"
                     (leftEnterOnTile)="changeTileType($event)"
                     (rightClickOnTile)="deleteTileOnClick($event)"
                     (rightEnterOnTile)="deleteTileOnEnter($event)"
-                    (itemDropped)="itemCont.addItemToMap($event)"
-                    [gameMap]="game"
+                    (itemDropped)="addItemToMap($event)"
+                    [gameMap]="gameMap"
                 ></app-game-map>
             </div>
         </section>
