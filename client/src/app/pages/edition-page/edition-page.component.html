@@ -22,6 +22,7 @@
                     <div class="tool-container">
                         <div class="tool" (click)="toolsChanged(tools.Eau)">
                             <img
+                                draggable="false"
                                 class="tool-image"
                                 [class.selected]="selectedTool === tools.Eau"
                                 src="../../assets/tiles/WATER_v2.png"
@@ -31,6 +32,7 @@
                         </div>
                         <div class="tool" (click)="toolsChanged(tools.Glace)">
                             <img
+                                draggable="false"
                                 class="tool-image"
                                 [class.selected]="selectedTool === tools.Glace"
                                 src="../../assets/tiles/Ice2.png"
@@ -40,6 +42,7 @@
                         </div>
                         <div class="tool" (click)="toolsChanged(tools.Porte)">
                             <img
+                                draggable="false"
                                 class="tool-image"
                                 [class.selected]="selectedTool === tools.Porte"
                                 src="../../assets/tiles/CLOSE_DOOR_v2.png"
@@ -49,6 +52,7 @@
                         </div>
                         <div class="tool" (click)="toolsChanged(tools.Mur)">
                             <img
+                                draggable="false"
                                 class="tool-image"
                                 [class.selected]="selectedTool === tools.Mur"
                                 src="../../assets/tiles/ROCKS_v1.png"

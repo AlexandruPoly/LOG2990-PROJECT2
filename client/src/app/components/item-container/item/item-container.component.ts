@@ -4,8 +4,8 @@ import { Coordinate } from '@app/interfaces/coordinate';
 import { GameMap } from '@app/interfaces/game-map';
 import { Item } from '@app/interfaces/item';
 import { Tile } from '@app/interfaces/tile';
+import { DragService } from '@app/services/drag/drag.service';
 import { ItemService } from '@app/services/item/item.service';
-import { TileService } from '@app/services/tile/tile.service';
 import { ItemType } from 'src/const/const-items';
 
 @Component({
@@ -31,7 +31,7 @@ export class ItemContainerComponent implements OnInit {
     draggedItem: Item | null = null;
     constructor(
         private itemService: ItemService,
-        private tileService: TileService,
+        private dragService: DragService,
     ) {}
     ngOnInit(): void {
         this.numberSpawnPointToPlace = Number(this.itemService.getSpawnPointAndItemNumber(this.gameMap.mapSize));
@@ -63,7 +63,8 @@ export class ItemContainerComponent implements OnInit {
     }
     addItemToMap(coord: Coordinate) {
         if (this.draggedItem) {
-            this.decreaseNbItemPlacable(this.tileService.addItemToTile(this.gameMap.mapGrid[coord.x][coord.y], this.draggedItem));
+            this.decreaseNbItemPlacable(this.draggedItem.itemType);
+            this.dragService.addItemToTile(coord);
         }
     }
     increaseNbItemPlacable(itemType: string) {
@@ -94,6 +95,7 @@ export class ItemContainerComponent implements OnInit {
         }
     }
     decreaseNbItemPlacable(itemType: string) {
+        console.log(itemType);
         switch (itemType) {
             case ItemType.Item1:
                 this.item1.isActive = false;

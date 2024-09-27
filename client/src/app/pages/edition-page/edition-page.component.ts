@@ -25,8 +25,8 @@ import { ErrorBoxComponent } from '@app/components/error-box/error-box.component
 import { ItemContainerComponent } from '@app/components/item-container/item/item-container.component';
 import { ReturnButtonComponent } from '@app/components/return-button/return-button.component';
 import { StarsBackgroundComponent } from '@app/components/stars-background/stars-background.component';
+import { DragService } from '@app/services/drag/drag.service';
 import { EditionPageService } from '@app/services/edition-page.service';
-import { TileService } from '@app/services/tile/tile.service';
 const HTTP_STATUS_NOT_FOUND = 404;
 
 @Component({
@@ -68,8 +68,8 @@ export class EditionPageComponent implements OnInit {
         private http: HttpClient,
         private router: Router,
         private editionPageService: EditionPageService,
+        private dragService: DragService,
         // private itemService: ItemService,
-        private tileService: TileService,
         private gameValidationService: GameValidationService,
     ) {}
 
@@ -79,6 +79,7 @@ export class EditionPageComponent implements OnInit {
             this.game = { ...gameToEdit };
             this.gameBase = JSON.parse(JSON.stringify(this.game));
         }
+        this.dragService.setGameMap(this.game);
     }
     toolsChanged(tool: Tools): void {
         this.selectedTool = tool;
@@ -95,7 +96,7 @@ export class EditionPageComponent implements OnInit {
             if (itemType) {
                 this.itemContainer.increaseNbItemPlacable(itemType);
             }
-            this.tileService.removeItemFromTile(this.game.mapGrid[co.x][co.y]);
+            this.dragService.removeItemFromTile(co);
         }
     }
     deleteTileOnEnter(co: Coordinate): void {
