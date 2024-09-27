@@ -1,4 +1,4 @@
-import { HttpClientModule } from '@angular/common/http'; // Import the module, not HttpClient directly
+import { HttpClient } from '@angular/common/http'; // Import the module, not HttpClient directly
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { Router } from '@angular/router';
@@ -16,7 +16,7 @@ describe('CreationPageComponent', () => {
         mockRouter = jasmine.createSpyObj('Router', ['navigate']);
 
         await TestBed.configureTestingModule({
-            imports: [MatDialogModule, CreationPageComponent, HttpClientModule],
+            imports: [MatDialogModule, CreationPageComponent, HttpClient],
             providers: [
                 { provide: MatDialog, useValue: mockDialog },
                 { provide: Router, useValue: mockRouter },
