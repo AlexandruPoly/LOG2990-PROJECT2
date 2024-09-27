@@ -1,50 +1,126 @@
+import { HttpClientModule } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { PlayAreaComponent } from '@app/components/play-area/play-area.component';
-import { TimeService } from '@app/services/time/time.service';
-import SpyObj = jasmine.SpyObj;
+import { Event, NavigationEnd, Router } from '@angular/router';
+import { mockGame1 } from '@app/mocks/mock-games';
+import { Subject } from 'rxjs';
+import { MapItemComponent } from './map-item.component';
 
-describe('PlayAreaComponent', () => {
-    let component: PlayAreaComponent;
-    let fixture: ComponentFixture<PlayAreaComponent>;
-    let timeServiceSpy: SpyObj<TimeService>;
+describe('MapItemComponent', () => {
+    let component: MapItemComponent;
+    let fixture: ComponentFixture<MapItemComponent>;
+    let mockRouter: jasmine.SpyObj<Router>;
+    let eventsSubject: Subject<Event>;
 
     beforeEach(async () => {
-        timeServiceSpy = jasmine.createSpyObj('TimeService', ['startTimer', 'stopTimer']);
+        // Create a spy object for Router
+        mockRouter = jasmine.createSpyObj<Router>('Router', ['navigateByUrl']);
+
+        // Create a Subject to mock the events
+        eventsSubject = new Subject<Event>();
+
+        // Mock the events observable using the Subject
+        Object.defineProperty(mockRouter, 'events', {
+            get: () => eventsSubject.asObservable(),
+        });
+
         await TestBed.configureTestingModule({
-            imports: [PlayAreaComponent],
-            providers: [{ provide: TimeService, useValue: timeServiceSpy }],
+            imports: [MapItemComponent, HttpClientModule],
+            providers: [{ provide: Router, useValue: mockRouter }],
         }).compileComponents();
     });
 
     beforeEach(() => {
-        fixture = TestBed.createComponent(PlayAreaComponent);
+        fixture = TestBed.createComponent(MapItemComponent);
         component = fixture.componentInstance;
+        component.mapitem = mockGame1;
         fixture.detectChanges();
     });
 
-    it('should create', () => {
+    it('should create the component', () => {
         expect(component).toBeTruthy();
     });
 
-    it('buttonDetect should modify the buttonPressed variable', () => {
-        const expectedKey = 'a';
-        const buttonEvent = {
-            key: expectedKey,
-        } as KeyboardEvent;
-        component.buttonDetect(buttonEvent);
-        expect(component.buttonPressed).toEqual(expectedKey);
+    it('should initialize `isAdminRoute` to true when on /admin route', () => {
+        eventsSubject.next(new NavigationEnd(1, '/admin', '/admin'));
+        expect(component.isAdminRoute).toBeTrue();
     });
 
-    it('mouseHitDetect should call startTimer with 5 seconds on left click', () => {
-        const mockEvent = { button: 0 } as MouseEvent;
-        component.mouseHitDetect(mockEvent);
-        expect(timeServiceSpy.startTimer).toHaveBeenCalled();
-        expect(timeServiceSpy.startTimer).toHaveBeenCalledWith(component['timer']);
+    it('should update `isAdminRoute` on route change', () => {
+        eventsSubject.next(new NavigationEnd(1, '/not-admin', '/not-admin'));
+        expect(component.isAdminRoute).toBeFalse();
     });
 
-    it('mouseHitDetect should not call startTimer on right click', () => {
-        const mockEvent = { button: 2 } as MouseEvent;
-        component.mouseHitDetect(mockEvent);
-        expect(timeServiceSpy.startTimer).not.toHaveBeenCalled();
+    it('should call clickItem() when item is clicked', () => {
+        spyOn(component, 'clickItem');
+
+        const itemElement: HTMLElement = fixture.nativeElement.querySelector('.game-item');
+        itemElement.click();
+
+        expect(component.clickItem).toHaveBeenCalled();
+    });
+
+    it('should call editGame() with correct game when item edit button is clicked and is on admin', () => {
+        spyOn(component, 'editGame');
+
+        component.mapitem = mockGame1;
+
+        component.isAdminRoute = true;
+
+        fixture.detectChanges();
+
+        const editButton: HTMLElement = fixture.nativeElement.querySelector('.game-actions .edit-map');
+
+        editButton.click();
+
+        expect(component.editGame).toHaveBeenCalledWith(component.mapitem);
+    });
+
+    it('should call confirmDeleteGame() with correct game when item delete button is clicked and is on admin', () => {
+        spyOn(component, 'confirmDeleteGame');
+
+        component.mapitem = mockGame1;
+
+        component.isAdminRoute = true;
+
+        fixture.detectChanges();
+
+        const deleteButton: HTMLElement = fixture.nativeElement.querySelector('.game-actions .delete-map');
+
+        deleteButton.click();
+
+        expect(component.confirmDeleteGame).toHaveBeenCalledWith(component.mapitem);
+    });
+
+    it('should call toggleVisibility() with correct game when item toggle visibility button is clicked and is on admin', () => {
+        spyOn(component, 'toggleVisibility');
+
+        component.mapitem = mockGame1;
+
+        component.isAdminRoute = true;
+
+        fixture.detectChanges();
+
+        const toggleButton: HTMLElement = fixture.nativeElement.querySelector('.game-actions .toggle-visibility-map');
+
+        toggleButton.click();
+
+        expect(component.toggleVisibility).toHaveBeenCalledWith(component.mapitem);
+    });
+
+    it("shouldn't display admin buttons when not on the admin route", () => {
+        component.mapitem = mockGame1;
+
+        component.isAdminRoute = false;
+
+        fixture.detectChanges();
+
+        const editButton: HTMLElement | null = fixture.nativeElement.querySelector('.game-actions .edit-map');
+        const deleteButton: HTMLElement | null = fixture.nativeElement.querySelector('.game-actions .delete-map');
+        const toggleVisibilityButton: HTMLElement | null = fixture.nativeElement.querySelector('.game-actions .toggle-visibility-map');
+
+        // Assert that the buttons are not rendered
+        expect(editButton).toBeNull();
+        expect(deleteButton).toBeNull();
+        expect(toggleVisibilityButton).toBeNull();
     });
 });
