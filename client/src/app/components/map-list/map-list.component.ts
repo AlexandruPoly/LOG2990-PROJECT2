@@ -11,7 +11,9 @@ import { MapCommunicationService } from '@app/services/map-communication/map-com
     imports: [MapItemComponent],
 })
 export class MapListComponent implements OnInit {
-    @Output() selectedmap = new EventEmitter<GameMapSummary>();
+    @Output() errorMessage = new EventEmitter<string | null>();
+
+    selectedmap: Signal<GameMapSummary>;
     maps: Signal<GameMapSummary[]>;
     itemsCount: Signal<number>;
 
@@ -26,8 +28,5 @@ export class MapListComponent implements OnInit {
 
     ngOnInit(): void {
         this.mapService.fetchGameSummaries();
-    }
-    onMapItemClicked(selectedmap: GameMapSummary) {
-        this.selectedmap.emit(selectedmap);
     }
 }

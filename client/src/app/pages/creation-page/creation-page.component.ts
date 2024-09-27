@@ -1,16 +1,18 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, WritableSignal } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { CharacterCreationDialogComponent } from '@app/components/character-creation-dialog/character-creation-dialog.component';
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
+import { ErrorBoxComponent } from '@app/components/error-box/error-box.component';
 import { MapListComponent } from '@app/components/map-list/map-list.component';
 import { ReturnButtonComponent } from '@app/components/return-button/return-button.component';
 import { StarsBackgroundComponent } from '@app/components/stars-background/stars-background.component';
-import { ErrorBoxComponent } from '@app/components/error-box/error-box.component';
 import { Character } from '@app/interfaces/character';
-import { CharacterService } from '@app/services/character.service';
+import { GameMap } from '@app/interfaces/game-map';
 import { GameMapSummary } from '@app/interfaces/game-map-summary';
+import { CharacterService } from '@app/services/character.service';
+import { MapCommunicationService } from '@app/services/map-communication/map-communication.service';
 
 @Component({
     selector: 'app-creation-page',
@@ -20,43 +22,53 @@ import { GameMapSummary } from '@app/interfaces/game-map-summary';
     imports: [CommonModule, MapListComponent, StarsBackgroundComponent, EightBitButtonComponent, ReturnButtonComponent, ErrorBoxComponent],
 })
 export class CreationPageComponent {
-    selectedmap: GameMapSummary | null;
+    selectedmap: WritableSignal<GameMapSummary | null>;
     showErrorBox: boolean = false;
     errorMessage: string = 'Veuillez choisir une carte avant de continuer';
     character: Character;
+    selectedGame: GameMap | null;
 
     constructor(
         private router: Router,
         public dialog: MatDialog,
         private characterService: CharacterService,
-    ) {}
-
-    createCharacter(): void {
-        if (!this.selectedmap) {
-            this.showErrorBox = true;
-            return;
-        }
-
-        const dialogRef = this.dialog.open(CharacterCreationDialogComponent);
-
-        dialogRef.afterClosed().subscribe((result) => {
-            if (result) {
-                this.character = this.characterService.createCharacter(
-                    result.playerName,
-                    result.selectedSkin,
-                    result.attributes,
-                    result.d6Attribute,
-                    result.d4Attribute,
-                );
-                this.router.navigate(['/loading'], {
-                    state: { character: this.character, gameMap: this.selectedmap },
-                });
-            }
-        });
+        private mapCommunicationService: MapCommunicationService,
+    ) {
+        this.selectedmap = this.mapCommunicationService.selectedGame;
     }
 
-    onMapSelected(selectedmap: GameMapSummary) {
-        this.selectedmap = selectedmap;
+    async createCharacter(): Promise<void> {
+        if (this.selectedmap() == null) {
+            this.showErrorBox = true;
+        } else {
+            const dialogRef = this.dialog.open(CharacterCreationDialogComponent);
+
+            const selectedGameMapID = this.selectedmap()?._id;
+
+            if (selectedGameMapID) {
+                this.selectedGame = await this.mapCommunicationService.fetchFullGame(selectedGameMapID);
+            }
+
+            if (this.selectedGame) {
+                dialogRef.afterClosed().subscribe((result) => {
+                    if (result) {
+                        this.character = this.characterService.createCharacter(
+                            result.playerName,
+                            result.selectedSkin,
+                            result.attributes,
+                            result.d6Attribute,
+                            result.d4Attribute,
+                        );
+                        this.router.navigate(['/loading'], {
+                            state: { character: this.character, gameMap: this.selectedGame },
+                        });
+                    }
+                });
+            } else {
+                this.errorMessage = "La carte n'est plus disponbile. Veuillez en choisir une autre.";
+                this.showErrorBox = true;
+            }
+        }
     }
 
     onClearError(): void {

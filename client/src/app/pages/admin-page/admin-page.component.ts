@@ -7,6 +7,7 @@ import { ConfirmBoxComponent } from '@app/components/confirm-box/confirm-box.com
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
 import { ErrorBoxComponent } from '@app/components/error-box/error-box.component';
 import { GameDialogComponent } from '@app/components/game-dialog/game-dialog.component';
+import { MapListComponent } from '@app/components/map-list/map-list.component';
 import { ReturnButtonComponent } from '@app/components/return-button/return-button.component';
 import { StarsBackgroundComponent } from '@app/components/stars-background/stars-background.component';
 import { GameMap } from '@app/interfaces/game-map';
@@ -28,10 +29,12 @@ import { MapCommunicationService } from '@app/services/map-communication/map-com
         ConfirmBoxComponent,
         ErrorBoxComponent,
         ReturnButtonComponent,
+        MapListComponent,
     ],
 })
 export class AdminPageComponent implements OnInit {
-    errorMessage: string | null;
+    errorMessage: string | null = null;
+
     games = this.mapCommunicationService.gamesSummary;
     showConfirmDelete: boolean = false;
     gameToDelete: GameMapSummary | null = null;
@@ -110,5 +113,9 @@ export class AdminPageComponent implements OnInit {
 
     onClearError(): void {
         this.errorMessage = null;
+    }
+
+    onReceiveError(message: string | null) {
+        this.errorMessage = message;
     }
 }

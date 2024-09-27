@@ -9,36 +9,7 @@
     </section>
 
     <section *ngIf="!errorMessage" class="justified">
-        @for(game of games(); track game){
-        <div class="game-item" [ngClass]="{ invisible: !game.isVisible, 'greyed-out': !game.isVisible }">
-            <div class="game-details">
-                <h2>Nom du jeu: {{ game.mapName }}</h2>
-                <p>Taille de la carte: {{ game.mapSize }}</p>
-                <p>Mode de jeu: {{ game.gameMode }}</p>
-                <p>Date de dernière modification: {{ game.lastModified }}</p>
-            </div>
-            <div class="game-image" matTooltip="{{ game.mapComment }}">
-                <img [src]="game.mapImage" alt="Game Preview" class="game-preview" title="{{ game.mapComment }}" />
-            </div>
-            <div class="game-actions">
-                <app-eight-bit-button (click)="editGame(game)" label="Editer" color="dark-blue" size="small" width="160px"></app-eight-bit-button>
-                <app-eight-bit-button
-                    (click)="confirmDeleteGame(game)"
-                    label="Supprimer"
-                    color="purple"
-                    size="small"
-                    width="160px"
-                ></app-eight-bit-button>
-                <app-eight-bit-button
-                    (click)="toggleVisibility(game)"
-                    label="{{ game.isVisible ? 'Rendre Invisible' : 'Rendre Visible' }}"
-                    color="light-blue"
-                    size="small"
-                    width="160px"
-                ></app-eight-bit-button>
-            </div>
-        </div>
-        }
+        <app-map-list (errorMessage)="onReceiveError($event)"></app-map-list>
     </section>
     @if(errorMessage){
     <app-error-box [message]="errorMessage" (clearError)="onClearError()"></app-error-box>

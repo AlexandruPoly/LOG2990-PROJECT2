@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { MatTooltip } from '@angular/material/tooltip';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
@@ -17,17 +17,21 @@ import { filter } from 'rxjs/operators';
 export class MapItemComponent implements OnInit {
     @Input() mapitem: GameMapSummary;
     @Input() index: number = 0;
-    @Output() itemclicked = new EventEmitter<GameMapSummary>();
 
     isAdminRoute: boolean = false;
+
     constructor(
         private router: Router,
         private mapCommunicationService: MapCommunicationService,
-    ) {}
+    ) {
+        this.isAdminRoute = this.router.url === '/admin';
+        console.log('isAdminRoute:', this.isAdminRoute);
+    }
+
     ngOnInit(): void {
         // Initial check
         this.isAdminRoute = this.router.url === '/admin';
-
+        console.log('isAdminRoute:', this.isAdminRoute);
         // Listen for route changes
         this.router.events.pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd)).subscribe((event: NavigationEnd) => {
             if (event instanceof NavigationEnd) {
@@ -37,7 +41,11 @@ export class MapItemComponent implements OnInit {
     }
 
     clickItem() {
-        this.itemclicked.emit(this.mapitem);
+        this.mapCommunicationService.setSelectedMap(this.mapitem);
+    }
+
+    isSelectedMap() {
+        return this.mapCommunicationService.selectedGame() === this.mapitem;
     }
 
     editGame(map: GameMapSummary) {

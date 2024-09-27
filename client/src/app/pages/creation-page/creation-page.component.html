@@ -2,9 +2,15 @@
     <h1 class="header-item">Création de jeu</h1>
     <app-stars-background></app-stars-background>
     <app-return-button (click)="goBackToMenu()"></app-return-button>
-    <app-map-list (selectedmap)="onMapSelected($event)"></app-map-list>
     <section class="game-actions row">
-        <app-eight-bit-button (click)="createCharacter()" label="Créer un Nouveau Jeu" color="dark-blue" size="medium"></app-eight-bit-button>
+        <app-eight-bit-button
+            [ngClass]="{ 'create-button': !selectedmap() }"
+            (click)="createCharacter()"
+            label="Créer un Nouveau Jeu"
+            [color]="this.selectedmap() ? 'dark-blue' : 'white'"
+            size="medium"
+        ></app-eight-bit-button>
     </section>
+    <app-map-list></app-map-list>
     <app-error-box *ngIf="showErrorBox" [message]="errorMessage" (clearError)="onClearError()"></app-error-box>
 </div>

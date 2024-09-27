@@ -8,9 +8,16 @@ const HTTP_STATUS_NOT_FOUND = 404;
 })
 export class MapCommunicationService {
     gamesSummary: WritableSignal<GameMapSummary[]> = signal<GameMapSummary[]>([]);
-    fullGame: WritableSignal<GameMap | null> = signal<GameMap | null>(null);
+    fullGame: GameMap;
+    selectedGame: WritableSignal<GameMapSummary | null>;
     errorMessage: string | null = null;
-    constructor(private http: HttpClient) {}
+    constructor(private http: HttpClient) {
+        this.selectedGame = signal<GameMapSummary | null>(null);
+    }
+
+    setSelectedMap(mapitem: GameMapSummary) {
+        this.selectedGame.set(mapitem);
+    }
 
     fetchGameSummaries(): void {
         this.http.get<GameMapSummary[]>('http://localhost:3000/api/games/summary').subscribe({
@@ -24,23 +31,26 @@ export class MapCommunicationService {
     }
 
     async fetchFullGame(gameId: string): Promise<GameMap | null> {
-        return new Promise((resolve) => {
-            this.http.get<GameMap>(`http://localhost:3000/api/games/${gameId}`).subscribe({
-                next: (game) => {
-                    this.fullGame.set(game);
-                    resolve(game);
-                },
-                error: (error) => {
-                    if (error.status === HTTP_STATUS_NOT_FOUND) {
-                        this.errorMessage = 'Le jeu a déjà été supprimé.';
-                    } else {
-                        this.errorMessage = 'Une erreur est survenue lors du chargement du jeu.';
-                    }
-                    this.fetchGameSummaries();
-                    resolve(null);
-                },
+        if (gameId) {
+            return new Promise((resolve) => {
+                this.http.get<GameMap>(`http://localhost:3000/api/games/${gameId}`).subscribe({
+                    next: (game) => {
+                        this.fullGame = game;
+                        resolve(game);
+                    },
+                    error: (error) => {
+                        if (error.status === HTTP_STATUS_NOT_FOUND) {
+                            this.errorMessage = 'Le jeu a déjà été supprimé.';
+                        } else {
+                            this.errorMessage = 'Une erreur est survenue lors du chargement du jeu.';
+                        }
+                        this.fetchGameSummaries();
+                        resolve(null);
+                    },
+                });
             });
-        });
+        }
+        return null;
     }
 
     toggleVisibility(gameMap: GameMapSummary): void {
