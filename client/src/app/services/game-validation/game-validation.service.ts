@@ -154,11 +154,11 @@ export class GameValidationService {
         return true;
     }
 
-    private verifyDoorBetweenTwoWall(mapGrid: Tile[][], r: number, c: number, rows: number, cols: number): boolean {
-        const isWallUp = r - 1 < 0 ? 1 : mapGrid[r - 1][c].tileType === TileType.Wall ? 1 : 0;
-        const isWallDown = r + 1 >= rows ? 1 : mapGrid[r + 1][c].tileType === TileType.Wall ? 1 : 0;
-        const isWallLeft = c - 1 < 0 ? 1 : mapGrid[r][c - 1].tileType === TileType.Wall ? 1 : 0;
-        const isWallRight = c + 1 >= cols ? 1 : mapGrid[r][c + 1].tileType === TileType.Wall ? 1 : 0;
+    private verifyDoorBetweenTwoWall(mapGrid: Tile[][], row: number, col: number, rows: number, cols: number): boolean {
+        const isWallUp = this.isWall(mapGrid, row - 1, col, rows, cols);
+        const isWallDown = this.isWall(mapGrid, row + 1, col, rows, cols);
+        const isWallLeft = this.isWall(mapGrid, row, col - 1, rows, cols);
+        const isWallRight = this.isWall(mapGrid, row, col + 1, rows, cols);
 
         const totalWall = isWallDown + isWallLeft + isWallRight + isWallUp;
 
@@ -169,5 +169,16 @@ export class GameValidationService {
         } else {
             return true;
         }
+    }
+
+    private isWall(mapGrid: Tile[][], row: number, col: number, rows : number, cols : number): number {
+        if (this.verifyOutOfBound( row, rows)) return 1;
+        if (mapGrid[row ][col].tileType === TileType.Wall) return 1;
+        return 0;
+    }
+
+
+    private verifyOutOfBound(coordinate: number, max: number): boolean {
+        return coordinate < 0 || coordinate >= max;
     }
 }
