@@ -1,32 +1,29 @@
-// import { HttpClient } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { ConfirmBoxComponent } from '@app/components/confirm-box/confirm-box.component';
-
 import { ItemComponent } from '@app/components/item/item.component';
 import { GameMapComponent } from '@app/components/map/game-map.component';
 import { PlayAreaComponent } from '@app/components/play-area/play-area.component';
 import { SidebarComponent } from '@app/components/sidebar/sidebar.component';
-
 import { Coordinate } from '@app/interfaces/coordinate';
-import { Tools } from '@app/interfaces/tool.enum';
-
 import { GameMap } from '@app/interfaces/game-map';
-// import { Item } from '@app/interfaces/item';
 import { ItemService } from '@app/services/item/item.service';
 
-import { FormsModule } from '@angular/forms';
-import { GameValidationService } from '@app/services/game-validation/game-validation.service';
-
 import { HttpClient } from '@angular/common/http';
+import { FormsModule } from '@angular/forms';
+import { ItemContainerData } from '@app/classes/item-container-data';
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
 import { ErrorBoxComponent } from '@app/components/error-box/error-box.component';
 import { ItemContainerComponent } from '@app/components/item-container/item/item-container.component';
 import { ReturnButtonComponent } from '@app/components/return-button/return-button.component';
 import { StarsBackgroundComponent } from '@app/components/stars-background/stars-background.component';
 import { DragService } from '@app/services/drag/drag.service';
-import { EditionPageService } from '@app/services/edition-page.service';
+import { GameValidationService } from '@app/services/game-validation/game-validation.service';
+import { ItemContainerService } from '@app/services/Item-Container/item-container.service';
+import { TileService } from '@app/services/tile/tile.service';
+import * as htmlToImage from 'html-to-image';
+import { TileType } from 'src/const/const-tile';
 const HTTP_STATUS_NOT_FOUND = 404;
 
 @Component({
@@ -34,7 +31,6 @@ const HTTP_STATUS_NOT_FOUND = 404;
     standalone: true,
     templateUrl: './edition-page.component.html',
     styleUrls: ['./edition-page.component.scss'],
-    providers: [EditionPageService, ItemService],
     imports: [
         SidebarComponent,
         PlayAreaComponent,
@@ -51,56 +47,71 @@ const HTTP_STATUS_NOT_FOUND = 404;
     ],
 })
 export class EditionPageComponent implements OnInit {
-    @ViewChild('itemCont') itemContainer!: ItemContainerComponent;
+    itemContainerData: ItemContainerData;
     showConfirmBox: boolean = false;
     showRestartBox: boolean = false;
     showErrorBox: boolean = false;
     isNameInvalid: boolean = false;
     isDescriptionInvalid: boolean = false;
     availableItems: number = 0;
-    selectedTool: Tools = Tools.Supprimer;
-    game: GameMap;
+    tileType = TileType;
+    selectedTile: TileType = TileType.Ground;
+    gameMap: GameMap;
     gameBase: GameMap;
-    tools: typeof Tools = Tools;
     errorMessage: string;
 
     constructor(
         private http: HttpClient,
         private router: Router,
-        private editionPageService: EditionPageService,
         private dragService: DragService,
-        // private itemService: ItemService,
+        private tileService: TileService,
         private gameValidationService: GameValidationService,
-    ) {}
+        private itemContainerService: ItemContainerService,
+        private itemService: ItemService,
+    ) {
+        this.itemContainerData = new ItemContainerData(this.itemService);
+    }
 
     ngOnInit(): void {
         const gameToEdit = history.state.gameMap;
         if (gameToEdit) {
-            this.game = { ...gameToEdit };
-            this.gameBase = JSON.parse(JSON.stringify(this.game));
+            this.gameMap = { ...history.state.gameMap };
+            this.gameBase = JSON.parse(JSON.stringify(this.gameMap));
         }
-        this.dragService.setGameMap(this.game);
+        this.dragService.setGameMap(this.gameMap);
+        this.itemContainerData.gameMap = this.gameMap;
+        this.itemContainerService.itemContainerData = this.itemContainerData;
+        this.itemContainerService.initiateContainerValue(this.itemContainerData.gameMap.mapGrid);
     }
-    toolsChanged(tool: Tools): void {
-        this.selectedTool = tool;
+    tileChanged(tileType: TileType): void {
+        this.selectedTile = tileType;
     }
 
     changeTileType(co: Coordinate): void {
-        this.editionPageService.changeTileType(this.game.mapGrid[co.x][co.y], this.selectedTool);
+        if (
+            (this.selectedTile === this.tileType.ClosedDoor || this.selectedTile === this.tileType.Wall) &&
+            this.gameMap.mapGrid[co.x][co.y].itemType
+        ) {
+            const itemType = this.gameMap.mapGrid[co.x][co.y].itemType;
+            if (itemType) {
+                this.itemContainerService.increaseNbItemPlacable(itemType, this.gameMap.mapGrid[co.x][co.y]);
+            }
+        }
+        this.tileService.changeTileType(this.gameMap.mapGrid[co.x][co.y], this.selectedTile);
     }
     deleteTileOnClick(co: Coordinate): void {
-        if (!this.game.mapGrid[co.x][co.y].itemType) {
-            this.editionPageService.changeTileType(this.game.mapGrid[co.x][co.y], Tools.Supprimer);
+        if (!this.gameMap.mapGrid[co.x][co.y].itemType) {
+            this.tileService.changeTileType(this.gameMap.mapGrid[co.x][co.y], TileType.Ground);
         } else {
-            const itemType = this.game.mapGrid[co.x][co.y].itemType;
+            const itemType = this.gameMap.mapGrid[co.x][co.y].itemType;
             if (itemType) {
-                this.itemContainer.increaseNbItemPlacable(itemType);
+                this.itemContainerService.increaseNbItemPlacable(itemType, this.gameMap.mapGrid[co.x][co.y]);
             }
             this.dragService.removeItemFromTile(co);
         }
     }
     deleteTileOnEnter(co: Coordinate): void {
-        this.editionPageService.changeTileType(this.game.mapGrid[co.x][co.y], Tools.Supprimer);
+        this.tileService.changeTileType(this.gameMap.mapGrid[co.x][co.y], TileType.Ground);
     }
 
     onClickSave(): void {
@@ -115,7 +126,7 @@ export class EditionPageComponent implements OnInit {
     async onConfirmSave() {
         this.showConfirmBox = false;
 
-        const validationResult = this.gameValidationService.validateGameData(this.game, this.itemContainer.numberSpawnPointToPlace);
+        const validationResult = this.gameValidationService.validateGameData(this.gameMap, this.itemContainerData.numberSpawnPointToPlace);
 
         this.isNameInvalid = validationResult.fields.isNameInvalid;
         this.isDescriptionInvalid = validationResult.fields.isDescriptionInvalid;
@@ -126,11 +137,11 @@ export class EditionPageComponent implements OnInit {
             return;
         }
 
-        this.game.lastModified = new Date().toISOString().split('T')[0];
+        this.gameMap.lastModified = new Date().toISOString().split('T')[0];
         await this.mapToImage();
 
-        if (this.game && this.game._id) {
-            this.http.put(`http://localhost:3000/api/games/${this.game._id}`, this.game).subscribe(
+        if (this.gameMap && this.gameMap._id) {
+            this.http.put(`http://localhost:3000/api/games/${this.gameMap._id}`, this.gameMap).subscribe(
                 () => {
                     this.router.navigate(['/admin']);
                 },
@@ -158,7 +169,10 @@ export class EditionPageComponent implements OnInit {
     }
     onConfirmRestart(): void {
         this.showRestartBox = false;
-        this.game = JSON.parse(JSON.stringify(this.gameBase));
+        const copyBaseGame = JSON.parse(JSON.stringify(this.gameBase));
+        this.gameMap = copyBaseGame;
+        this.itemContainerData.gameMap = copyBaseGame;
+        this.itemContainerService.resetItemContainer(this.gameMap.mapGrid);
     }
     onCancelRestart(): void {
         this.showRestartBox = false;
@@ -166,7 +180,14 @@ export class EditionPageComponent implements OnInit {
     async mapToImage() {
         const node = document.getElementById('game-map-container');
         if (node) {
-            await this.editionPageService.mapToImage(node, this.game);
+            await htmlToImage
+                .toPng(node, { fontEmbedCSS: 'false' })
+                .then((dataUrl) => {
+                    this.gameMap.mapImage = dataUrl;
+                })
+                .catch((error) => {
+                    error("Erreur lors de la capture de l'image:", error);
+                });
         }
     }
     goBackToAdmin(): void {
@@ -174,7 +195,7 @@ export class EditionPageComponent implements OnInit {
     }
 
     createGame() {
-        this.http.post('http://localhost:3000/api/games', this.game).subscribe(
+        this.http.post('http://localhost:3000/api/games', this.gameMap).subscribe(
             () => {
                 this.router.navigate(['/admin']);
             },
@@ -183,5 +204,8 @@ export class EditionPageComponent implements OnInit {
                 this.showErrorBox = true;
             },
         );
+    }
+    addItemToMap(coord: Coordinate) {
+        this.itemContainerService.addItemToMap(coord);
     }
 }

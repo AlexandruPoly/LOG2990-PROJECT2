@@ -1,13 +1,21 @@
 <div id="global-item-container">
     <label class="item-label">Items</label>
     <div class="item-container">
-        <app-item (dragEnd)="onDragEnd()" [item]="item1" itemDimension="100px"></app-item>
-        <app-item (dragEnd)="onDragEnd()" [item]="item2" itemDimension="100px"></app-item>
-        <app-item (dragEnd)="onDragEnd()" [item]="item3" itemDimension="100px"></app-item>
-        <app-item (dragEnd)="onDragEnd()" [item]="item4" itemDimension="100px"></app-item>
-        <app-item (dragEnd)="onDragEnd()" [item]="item5" itemDimension="100px"></app-item>
-        <app-item [item]="item6" itemDimension="100px"></app-item>
-        <app-item [item]="randItem" itemDimension="100px" label="{{ getLabelItem(this.numberRandItemToPlace) }}"></app-item>
-        <app-item [item]="spawnItem" itemDimension="100px" label="{{ getLabelItem(this.numberSpawnPointToPlace) }}"></app-item>
+        <app-item [item]="itemContainerData.item1" itemDimension="100px"></app-item>
+        <app-item [item]="itemContainerData.item2" itemDimension="100px"></app-item>
+        <app-item [item]="itemContainerData.item3" itemDimension="100px"></app-item>
+        <app-item [item]="itemContainerData.item4" itemDimension="100px"></app-item>
+        <app-item [item]="itemContainerData.item5" itemDimension="100px"></app-item>
+        <app-item [item]="itemContainerData.item6" itemDimension="100px"></app-item>
+        <app-item
+            [item]="itemContainerData.randItem"
+            itemDimension="100px"
+            label="{{ getLabelItem(this.itemContainerData.numberRandItemToPlace) }}"
+        ></app-item>
+        <app-item
+            [item]="itemContainerData.spawnItem"
+            itemDimension="100px"
+            label="{{ getLabelItem(itemContainerData.numberSpawnPointToPlace) }}"
+        ></app-item>
     </div>
 </div>

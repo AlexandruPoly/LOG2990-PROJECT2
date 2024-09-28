@@ -24,7 +24,7 @@ export class GameMapComponent implements OnInit {
     }
 
     @Input() gameMap: GameMap;
-    @Output() leftClickOntile = new EventEmitter<Coordinate>();
+    @Output() leftClickOnTile = new EventEmitter<Coordinate>();
     @Output() rightClickOnTile = new EventEmitter<Coordinate>();
     @Output() leftEnterOnTile = new EventEmitter<Coordinate>();
     @Output() rightEnterOnTile = new EventEmitter<Coordinate>();
@@ -60,7 +60,7 @@ export class GameMapComponent implements OnInit {
         }
     }
     onLeftClick(coord: Coordinate) {
-        this.leftClickOntile.emit(coord);
+        this.leftClickOnTile.emit(coord);
     }
     onRightClick(coord: Coordinate) {
         this.rightClickOnTile.emit(coord);

@@ -8,5 +8,7 @@
     (mousemove)="onMouseMove($event)"
     (mouseup)="onTileMouseUp(tile.tileCoord)"
 >
-    <img *ngIf="tile.itemType && tile.itemType !== ''" [src]="tile.itemType" />
+    @if (tile.itemType && tile.itemType !== '') {
+    <img [src]="tile.itemType" />
+    }
 </div>

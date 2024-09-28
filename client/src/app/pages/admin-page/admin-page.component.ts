@@ -7,7 +7,7 @@ import { Router } from '@angular/router';
 import { ConfirmBoxComponent } from '@app/components/confirm-box/confirm-box.component';
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
 import { ErrorBoxComponent } from '@app/components/error-box/error-box.component';
-import { GameDialogComponent } from '@app/components/game-dialog/game-dialog.component';
+import { CreateGameDialogComponent } from '@app/components/game-dialog/create-game-dialog.component';
 import { ReturnButtonComponent } from '@app/components/return-button/return-button.component';
 import { StarsBackgroundComponent } from '@app/components/stars-background/stars-background.component';
 import { GameMap } from '@app/interfaces/game-map';
@@ -51,7 +51,7 @@ export class AdminPageComponent implements OnInit {
     }
 
     createNewGame(): void {
-        const dialogRef = this.dialog.open(GameDialogComponent);
+        const dialogRef = this.dialog.open(CreateGameDialogComponent);
         dialogRef.afterClosed().subscribe((result) => {
             if (result) {
                 const gameMap: GameMap = this.gameMapService.createGameMap(Number(result.mapSize), result.gameMode);
@@ -96,7 +96,6 @@ export class AdminPageComponent implements OnInit {
                     this.showErrorBox = true;
                     this.showConfirmDelete = false;
                     this.gameToDelete = null;
-                    this.mapService.fetchGames();
                 },
             );
         }
@@ -105,6 +104,7 @@ export class AdminPageComponent implements OnInit {
     onClearError(): void {
         this.errorMessage = '';
         this.showErrorBox = false;
+        this.mapService.fetchGames();
     }
 
     onCancelDelete(): void {
