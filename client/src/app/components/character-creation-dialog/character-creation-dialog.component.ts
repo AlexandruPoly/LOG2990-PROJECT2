@@ -30,9 +30,7 @@ import { ErrorBoxComponent } from '@app/components/error-box/error-box.component
     ],
 })
 export class CharacterCreationDialogComponent {
-
     skins = inject(CharacterService).skins;
-    showConfirmBox: boolean = false;
     showErrorBox: boolean = false;
 
     errorMessage: string;
@@ -86,20 +84,28 @@ export class CharacterCreationDialogComponent {
     }
 
     onConfirm(): void {
+        const maxLength = 20;
+
         if (!this.playerName.trim() || /\s/.test(this.playerName)) {
-            this.errorMessage = 'Veuillez choisir un nom sans caractère vide.';
+            this.errorMessage = 'Veuillez choisir un nom sans caractère vide';
+            this.showErrorBox = true;
+            return;
+        }
+
+        if (this.playerName.length > maxLength) {
+            this.errorMessage = `Le nom ne doit pas dépasser ${maxLength} caractères`;
             this.showErrorBox = true;
             return;
         }
 
         if (!this.selectedSkin) {
-            this.errorMessage = 'Veuillez choisir un personnage.';
+            this.errorMessage = 'Veuillez choisir un personnage';
             this.showErrorBox = true;
             return;
         }
 
         if (!this.bonus) {
-            this.errorMessage = 'Veuillez choisir un bonus.';
+            this.errorMessage = 'Veuillez choisir un bonus';
             this.showErrorBox = true;
             return;
         }
@@ -108,7 +114,6 @@ export class CharacterCreationDialogComponent {
             playerName: this.playerName,
             selectedSkin: this.selectedSkin,
             attributes: this.attributes,
-            bonus: this.bonus,
             d6Attribute: this.d6Attribute,
             d4Attribute: this.d4Attribute,
         });
