@@ -1,7 +1,7 @@
 import { Component, computed, EventEmitter, inject, OnInit, Output, Signal } from '@angular/core';
 import { MapItemComponent } from '@app/components/map-item/map-item.component';
-import { GameMap } from '@app/interfaces/game-map';
-import { MapService } from '@app/services/map.service';
+import { GameMapSummary } from '@app/interfaces/game-map-summary';
+import { MapCommunicationService } from '@app/services/map-communication/map-communication.service';
 
 @Component({
     selector: 'app-map-list',
@@ -11,23 +11,23 @@ import { MapService } from '@app/services/map.service';
     imports: [MapItemComponent],
 })
 export class MapListComponent implements OnInit {
-    @Output() selectedmap = new EventEmitter<GameMap>();
-    maps: Signal<GameMap[]>;
+    @Output() selectedmap = new EventEmitter<GameMapSummary>();
+    maps: Signal<GameMapSummary[]>;
     itemsCount: Signal<number>;
 
-    private mapService = inject(MapService);
+    private mapService = inject(MapCommunicationService);
 
     constructor() {
-        this.maps = this.mapService.maps;
+        this.maps = this.mapService.gamesSummary;
         this.itemsCount = computed(() => {
             return this.maps().length;
         });
     }
 
     ngOnInit(): void {
-        this.mapService.fetchGames();
+        this.mapService.fetchGameSummaries();
     }
-    onMapItemClicked(selectedmap: GameMap) {
+    onMapItemClicked(selectedmap: GameMapSummary) {
         this.selectedmap.emit(selectedmap);
     }
 }

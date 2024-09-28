@@ -9,8 +9,16 @@ import { GameMapModel } from '@app/model/schema/game-map.schema';
 export class GameService {
     constructor(@InjectModel(GameMapModel.name) private gameModel: Model<GameMapModel>) {}
 
-    async findAll(): Promise<GameMapModel[]> {
-        return this.gameModel.find().exec();
+    async getGameSummaries(): Promise<Partial<GameMapModel>[]> {
+        return this.gameModel.find({}, 'mapName mapSize gameMode isVisible lastModified mapImage mapComment').exec();
+    }
+
+    async findGameById(id: string): Promise<GameMapModel> {
+        const game = await this.gameModel.findById(id).exec();
+        if (!game) {
+            throw new NotFoundException(`Game with ID ${id} not found or already deleted`);
+        }
+        return game;
     }
 
     async create(createGameDto: CreateGameDto): Promise<GameMapModel> {
@@ -19,7 +27,6 @@ export class GameService {
 
     async updateOrCreate(id: string, updateGameDto: CreateGameDto): Promise<GameMapModel> {
         const existingGame = await this.gameModel.findById(id).exec();
-
         if (!existingGame) {
             return this.gameModel.create(updateGameDto);
         } else {
@@ -27,7 +34,10 @@ export class GameService {
         }
     }
 
-    // Delete a game by ID
+    async updateVisibility(id: string, isVisible: boolean): Promise<void> {
+        await this.gameModel.findByIdAndUpdate(id, { isVisible }).exec();
+    }
+
     async delete(id: string): Promise<void> {
         const existingGame = await this.gameModel.findById(id).exec();
         if (!existingGame) {

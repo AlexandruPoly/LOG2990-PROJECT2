@@ -44,15 +44,34 @@ describe('GameService', () => {
         expect(service).toBeDefined();
     });
 
-    describe('findAll', () => {
-        it('should return an array of games', async () => {
-            const mockGames = [mockGame1];
-            model.find.mockReturnValue({ exec: jest.fn().mockResolvedValue(mockGames) });
+    describe('getGameSummaries', () => {
+        it('should return an array of game summaries', async () => {
+            const mockSummaries = [{ mapName: mockGame1.mapName, mapSize: mockGame1.mapSize }];
+            model.find.mockReturnValue({ exec: jest.fn().mockResolvedValue(mockSummaries) });
 
-            const result = await service.findAll();
+            const result = await service.getGameSummaries();
 
-            expect(result).toEqual(mockGames);
+            expect(result).toEqual(mockSummaries);
+            expect(model.find).toHaveBeenCalledWith({}, 'mapName mapSize gameMode isVisible lastModified mapImage mapComment');
             expect(model.find).toHaveBeenCalledTimes(1);
+        });
+    });
+
+    describe('findGameById', () => {
+        it('should return game details if game exists', async () => {
+            model.findById.mockReturnValue({ exec: jest.fn().mockResolvedValue(mockGame1) });
+
+            const result = await service.findGameById(mockGame1._id || '');
+
+            expect(result).toEqual(mockGame1);
+            expect(model.findById).toHaveBeenCalledWith(mockGame1._id);
+        });
+
+        it('should throw NotFoundException if game not found', async () => {
+            model.findById.mockReturnValue({ exec: jest.fn().mockResolvedValue(null) });
+
+            await expect(service.findGameById('invalid-id')).rejects.toThrow(NotFoundException);
+            expect(model.findById).toHaveBeenCalledWith('invalid-id');
         });
     });
 
@@ -119,6 +138,17 @@ describe('GameService', () => {
             expect(result).toEqual(mockGame1);
             expect(model.findById).toHaveBeenCalledWith('1');
             expect(model.create).toHaveBeenCalledWith(createGameDto);
+        });
+    });
+
+    describe('updateVisibility', () => {
+        it('should update game visibility', async () => {
+            const isVisible = false;
+            model.findByIdAndUpdate.mockReturnValue({ exec: jest.fn().mockResolvedValue(undefined) });
+
+            await service.updateVisibility('1', isVisible);
+
+            expect(model.findByIdAndUpdate).toHaveBeenCalledWith('1', { isVisible });
         });
     });
 

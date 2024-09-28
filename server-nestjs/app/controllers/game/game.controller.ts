@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Post, Put } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Patch, Put } from '@nestjs/common';
 
 import { GameMapModel } from '@app/model/schema/game-map.schema';
 import { GameService } from '@app/services/game.service';
@@ -8,9 +8,14 @@ import { CreateGameDto } from './dto/create-game.dto';
 export class GameController {
     constructor(private readonly gameService: GameService) {}
 
-    @Get()
-    async getAllGames(): Promise<GameMapModel[]> {
-        return this.gameService.findAll();
+    @Get('summary')
+    async getGameSummaries(): Promise<Partial<GameMapModel>[]> {
+        return this.gameService.getGameSummaries();
+    }
+
+    @Get(':id')
+    async getGameById(@Param('id') id: string): Promise<GameMapModel> {
+        return this.gameService.findGameById(id);
     }
 
     @Post()
@@ -21,6 +26,11 @@ export class GameController {
     @Put(':id')
     async updateOrCreateGame(@Param('id') id: string, @Body() updateGameDto: CreateGameDto): Promise<GameMapModel> {
         return this.gameService.updateOrCreate(id, updateGameDto);
+    }
+
+    @Patch(':id/visibility')
+    async updateVisibility(@Param('id') id: string, @Body() updateGameDto: { isVisible: boolean }): Promise<void> {
+        return this.gameService.updateVisibility(id, updateGameDto.isVisible);
     }
 
     @Delete(':id')
