@@ -4,6 +4,7 @@ import { Coordinate } from '@app/interfaces/coordinate';
 import { Tile } from '@app/interfaces/tile';
 import { ItemService } from '@app/services/item/item.service';
 import { ItemType } from 'src/const/const-items';
+import { TileType } from 'src/const/const-tile';
 
 @Injectable({
     providedIn: 'root',
@@ -12,8 +13,27 @@ export class ItemContainerService {
     itemContainerData: ItemContainerData;
     constructor(private itemService: ItemService) {}
 
+    setCoord(coord: Coordinate) {
+        this.itemContainerData.coord = coord;
+    }
+
     addItemToTile(coord: Coordinate) {
-        this.itemContainerData.gameMap.mapGrid[coord.x][coord.y].itemType = this.itemContainerData.draggedItem;
+        const tile = this.itemContainerData.gameMap.mapGrid[coord.x][coord.y];
+        if (!tile.itemType) {
+            switch (tile.tileType) {
+                case TileType.Wall:
+                    // TODO message d'erreur ?
+                    break;
+                case TileType.ClosedDoor:
+                    // TODO message d'erreur ?
+                    break;
+                case TileType.OpenedDoor:
+                    // TODO message d'erreur ?
+                    break;
+                default:
+                    this.itemContainerData.gameMap.mapGrid[coord.x][coord.y].itemType = this.itemContainerData.draggedItem;
+            }
+        }
     }
 
     removeItemFromTile(coord: Coordinate) {
@@ -28,18 +48,26 @@ export class ItemContainerService {
         this.removeItemFromTile(coord);
     }
 
-    dragCoordinates(coord: Coordinate) {
-        this.addItemToTile(coord);
-        this.itemContainerData.draggedItem = '';
+    dragCoordinates(coord: Coordinate | null = null) {
+        if (coord) {
+            this.addItemToTile(coord);
+            this.itemContainerData.draggedItem = '';
+        } else if (this.itemContainerData.coord.x === -1) {
+            this.increaseNbItemPlacable(this.itemContainerData.draggedItem);
+        } else {
+            this.addItemToTile(this.itemContainerData.coord);
+        }
     }
 
     dragItemFromItem(itemType: string) {
         this.itemContainerData.draggedItem = itemType;
+        this.itemContainerData.coord = { x: -1, y: -1 };
         this.decreaseNbItemPlacable(this.itemContainerData.draggedItem);
     }
 
     dragItemFromTile(itemType: string, coord: Coordinate) {
         this.itemContainerData.draggedItem = itemType;
+        this.itemContainerData.coord = coord;
         this.removeItemFromTile(coord);
     }
 
@@ -90,7 +118,6 @@ export class ItemContainerService {
                 if (this.itemContainerData.numberSpawnPointToPlace === 1) this.itemContainerData.spawnItem.isActive = true;
                 break;
         }
-        // this.tileService.removeItemFromTile(tile);
     }
     decreaseNbItemPlacable(itemType: string) {
         switch (itemType) {

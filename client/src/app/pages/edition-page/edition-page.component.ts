@@ -92,17 +92,19 @@ export class EditionPageComponent implements OnInit {
             const itemType = this.gameMap.mapGrid[co.x][co.y].itemType;
             if (itemType) {
                 this.itemContainerService.increaseNbItemPlacable(itemType);
+                this.itemContainerService.removeItemFromTile(co);
             }
         }
         this.tileService.changeTileType(this.gameMap.mapGrid[co.x][co.y], this.selectedTile);
     }
     deleteTileOnClick(co: Coordinate): void {
-        if (!this.gameMap.mapGrid[co.x][co.y].itemType) {
-            this.tileService.changeTileType(this.gameMap.mapGrid[co.x][co.y], TileType.Ground);
-        } else {
+        if (this.gameMap.mapGrid[co.x][co.y].itemType) {
             this.itemContainerService.deleteItemFromTile(co);
+        } else {
+            this.tileService.changeTileType(this.gameMap.mapGrid[co.x][co.y], TileType.Ground);
         }
     }
+
     deleteTileOnEnter(co: Coordinate): void {
         this.tileService.changeTileType(this.gameMap.mapGrid[co.x][co.y], TileType.Ground);
     }
@@ -198,7 +200,10 @@ export class EditionPageComponent implements OnInit {
             },
         );
     }
-    addItemToMap(coord: Coordinate) {
-        // this.itemContainerService.addItemToMap(coord);
+
+    mouseUp(event: MouseEvent): void {
+        this.itemContainerService.dragCoordinates();
+        this.itemContainerService.itemContainerData.draggedItem = '';
+        document.body.style.cursor = 'default';
     }
 }

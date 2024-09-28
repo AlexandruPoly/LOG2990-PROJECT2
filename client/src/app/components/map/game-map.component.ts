@@ -1,13 +1,11 @@
 import { NgFor } from '@angular/common';
-import { Component, EventEmitter, Inject, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { ItemComponent } from '@app/components/item/item.component';
 import { TileComponent } from '@app/components/tile/tile.component';
 import { Coordinate } from '@app/interfaces/coordinate';
 import { GameMap } from '@app/interfaces/game-map';
-import { Item } from '@app/interfaces/item';
 import { ItemService } from '@app/services/item/item.service';
 import { FULL_MAP_DIMENSION } from 'src/const/const-game-map';
-import { ItemType } from 'src/const/const-items';
 /* ES5 */
 
 @Component({
@@ -19,23 +17,15 @@ import { ItemType } from 'src/const/const-items';
     providers: [ItemService],
 })
 export class GameMapComponent implements OnInit {
-    constructor(@Inject(ItemService) private itemService: ItemService) {
-        // Use itemService
-    }
-
     @Input() gameMap: GameMap;
     @Output() leftClickOnTile = new EventEmitter<Coordinate>();
     @Output() rightClickOnTile = new EventEmitter<Coordinate>();
     @Output() leftEnterOnTile = new EventEmitter<Coordinate>();
     @Output() rightEnterOnTile = new EventEmitter<Coordinate>();
     @Output() mouseUpOnTile = new EventEmitter<Coordinate>();
-    @Output() itemDropped = new EventEmitter<Coordinate>();
-    @Output() itemDragStart = new EventEmitter<String>();
     tileDimension: string;
     ifIsDown: boolean = false;
     isLeftClick: boolean = true;
-
-    item1: Item = this.itemService.createItem(ItemType.Item1);
 
     ngOnInit(): void {
         this.tileDimension = `${FULL_MAP_DIMENSION / this.gameMap.mapSize}%`;
@@ -71,19 +61,5 @@ export class GameMapComponent implements OnInit {
         } else if (this.ifIsDown) {
             this.rightEnterOnTile.emit(coord);
         }
-    }
-
-    onItemDrop(coord: Coordinate): void {
-        this.itemDropped.emit(coord);
-    }
-
-    onItemDragStart(item: String): void {
-        this.itemDragStart.emit(item);
-        console.log('drag item');
-    }
-
-    onItemDragEnd(coord: Coordinate): void {
-        this.itemDropped.emit(coord);
-        console.log('drop item');
     }
 }

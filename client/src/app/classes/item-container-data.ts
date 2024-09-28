@@ -1,3 +1,4 @@
+import { Coordinate } from '@app/interfaces/coordinate';
 import { GameMap } from '@app/interfaces/game-map';
 import { Item } from '@app/interfaces/item';
 import { ItemService } from '@app/services/item/item.service';
@@ -16,5 +17,6 @@ export class ItemContainerData {
     numberRandItemToPlace: number;
     itemList: Item[] = [this.item1, this.item2, this.item3, this.item4, this.item5, this.item6, this.randItem, this.spawnItem];
     draggedItem: string;
+    coord: Coordinate = { x: -1, y: -1 };
     constructor(private itemService: ItemService) {}
 }

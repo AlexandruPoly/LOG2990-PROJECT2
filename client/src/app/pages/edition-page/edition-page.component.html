@@ -1,4 +1,4 @@
-<body>
+<body (dragend)="mouseUp($event)" (mouseup)="mouseUp($event)">
     <div class="container" [class.blur-background]="showConfirmBox">
         <app-sidebar id="sidebar-edition">
             <app-return-button (click)="goBackToAdmin()"></app-return-button>
@@ -76,7 +76,6 @@
                     (leftEnterOnTile)="changeTileType($event)"
                     (rightClickOnTile)="deleteTileOnClick($event)"
                     (rightEnterOnTile)="deleteTileOnEnter($event)"
-                    (itemDropped)="addItemToMap($event)"
                     [gameMap]="gameMap"
                 ></app-game-map>
             </div>

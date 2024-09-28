@@ -42,14 +42,16 @@ export class TileComponent {
         this.drag = true;
     }
     onTileMouseUp(coord: Coordinate) {
+        this.mouseUpTile.emit(coord);
         if (this.drag) {
             this.itemContainerService.dragCoordinates(coord);
-        } else {
-            this.mouseUpTile.emit(coord);
+            this.drag = false;
         }
+
         document.body.style.cursor = 'default';
     }
     onTileEnter(coord: Coordinate) {
+        console.log('deleteTileOnEnter');
         this.enterTile.emit(coord);
     }
 
