@@ -18,7 +18,6 @@ import { ErrorBoxComponent } from '@app/components/error-box/error-box.component
 import { ItemContainerComponent } from '@app/components/item-container/item/item-container.component';
 import { ReturnButtonComponent } from '@app/components/return-button/return-button.component';
 import { StarsBackgroundComponent } from '@app/components/stars-background/stars-background.component';
-import { DragService } from '@app/services/drag/drag.service';
 import { GameValidationService } from '@app/services/game-validation/game-validation.service';
 import { ItemContainerService } from '@app/services/Item-Container/item-container.service';
 import { TileService } from '@app/services/tile/tile.service';
@@ -47,7 +46,7 @@ const HTTP_STATUS_NOT_FOUND = 404;
     ],
 })
 export class EditionPageComponent implements OnInit {
-    itemContainerData: ItemContainerData;
+    itemContainerData: ItemContainerData = new ItemContainerData(new ItemService());
     showConfirmBox: boolean = false;
     showRestartBox: boolean = false;
     showErrorBox: boolean = false;
@@ -63,7 +62,6 @@ export class EditionPageComponent implements OnInit {
     constructor(
         private http: HttpClient,
         private router: Router,
-        private dragService: DragService,
         private tileService: TileService,
         private gameValidationService: GameValidationService,
         private itemContainerService: ItemContainerService,
@@ -78,7 +76,6 @@ export class EditionPageComponent implements OnInit {
             this.gameMap = { ...history.state.gameMap };
             this.gameBase = JSON.parse(JSON.stringify(this.gameMap));
         }
-        this.dragService.setGameMap(this.gameMap);
         this.itemContainerData.gameMap = this.gameMap;
         this.itemContainerService.itemContainerData = this.itemContainerData;
         this.itemContainerService.initiateContainerValue(this.itemContainerData.gameMap.mapGrid);
@@ -94,7 +91,7 @@ export class EditionPageComponent implements OnInit {
         ) {
             const itemType = this.gameMap.mapGrid[co.x][co.y].itemType;
             if (itemType) {
-                this.itemContainerService.increaseNbItemPlacable(itemType, this.gameMap.mapGrid[co.x][co.y]);
+                this.itemContainerService.increaseNbItemPlacable(itemType);
             }
         }
         this.tileService.changeTileType(this.gameMap.mapGrid[co.x][co.y], this.selectedTile);
@@ -103,11 +100,7 @@ export class EditionPageComponent implements OnInit {
         if (!this.gameMap.mapGrid[co.x][co.y].itemType) {
             this.tileService.changeTileType(this.gameMap.mapGrid[co.x][co.y], TileType.Ground);
         } else {
-            const itemType = this.gameMap.mapGrid[co.x][co.y].itemType;
-            if (itemType) {
-                this.itemContainerService.increaseNbItemPlacable(itemType, this.gameMap.mapGrid[co.x][co.y]);
-            }
-            this.dragService.removeItemFromTile(co);
+            this.itemContainerService.deleteItemFromTile(co);
         }
     }
     deleteTileOnEnter(co: Coordinate): void {
@@ -206,6 +199,6 @@ export class EditionPageComponent implements OnInit {
         );
     }
     addItemToMap(coord: Coordinate) {
-        this.itemContainerService.addItemToMap(coord);
+        // this.itemContainerService.addItemToMap(coord);
     }
 }

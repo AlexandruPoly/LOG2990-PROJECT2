@@ -15,6 +15,6 @@ export class ItemContainerData {
     numberSpawnPointToPlace: number;
     numberRandItemToPlace: number;
     itemList: Item[] = [this.item1, this.item2, this.item3, this.item4, this.item5, this.item6, this.randItem, this.spawnItem];
-    draggedItem: Item | null = null;
+    draggedItem: string;
     constructor(private itemService: ItemService) {}
 }

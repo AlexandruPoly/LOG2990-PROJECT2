@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, Input } from '@angular/core';
 import { Item } from '@app/interfaces/item';
-import { ItemService } from '@app/services/item/item.service';
+import { ItemContainerService } from '@app/services/Item-Container/item-container.service';
 
 @Component({
     selector: 'app-item',
@@ -20,13 +20,13 @@ import { ItemService } from '@app/services/item/item.service';
     imports: [CommonModule],
 })
 export class ItemComponent {
-    constructor(private itemService: ItemService) {}
+    constructor(private itemContainerService: ItemContainerService) {}
 
     @Input() item: Item;
     @Input() itemDimension: string;
     @Input() label: string;
 
     onDragStart(): void {
-        if (this.item.isActive) this.itemService.dragItem(this.item);
+        if (this.item.isActive) this.itemContainerService.dragItemFromItem(this.item.itemType);
     }
 }

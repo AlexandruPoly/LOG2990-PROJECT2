@@ -4,7 +4,7 @@ import { ItemComponent } from '@app/components/item/item.component';
 import { Coordinate } from '@app/interfaces/coordinate';
 import { Item } from '@app/interfaces/item';
 import { Tile } from '@app/interfaces/tile';
-import { DragService } from '@app/services/drag/drag.service';
+import { ItemContainerService } from '@app/services/Item-Container/item-container.service';
 
 @Component({
     selector: 'app-tile',
@@ -14,8 +14,7 @@ import { DragService } from '@app/services/drag/drag.service';
     imports: [CommonModule, ItemComponent],
 })
 export class TileComponent {
-    constructor(private dragService: DragService) {}
-
+    constructor(private itemContainerService: ItemContainerService) {}
     @Input() droppedItem: Item | null = null;
     @Input() tile: Tile;
     @Output() rightClickOnTile = new EventEmitter<Coordinate>();
@@ -35,7 +34,7 @@ export class TileComponent {
             this.leftClickOnTile.emit(coord);
             if (this.tile.itemType) {
                 document.body.style.cursor = 'grabbing';
-                this.dragService.dragItem(this.tile.itemType, coord);
+                this.itemContainerService.dragItemFromTile(this.tile.itemType, coord);
             }
         }
     }
@@ -44,7 +43,7 @@ export class TileComponent {
     }
     onTileMouseUp(coord: Coordinate) {
         if (this.drag) {
-            this.dragService.dragCoordinates(coord);
+            this.itemContainerService.dragCoordinates(coord);
         } else {
             this.mouseUpTile.emit(coord);
         }
@@ -60,6 +59,6 @@ export class TileComponent {
     }
 
     onDrop(coord: Coordinate): void {
-        this.dragService.dragCoordinates(coord);
+        this.itemContainerService.dragCoordinates(coord);
     }
 }
