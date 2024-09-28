@@ -1,4 +1,6 @@
 import { GameMap } from '@app/interfaces/game-map';
+import { TileType } from 'src/const/const-tile';
+
 
 export const mockGame1: GameMap = {
     _id: '1',
@@ -21,5 +23,57 @@ export const mockGame2: GameMap = {
     mapImage: null,
     isVisible: true,
     mapComment: 'Allo',
+    lastModified: '',
+};
+
+export const mockGameValid: GameMap = {
+    _id: '1',
+    mapSize: 3,
+    mapGrid: [[
+        { tileType: TileType.Ground, tileUrl: '', tileCoord: { x: 0, y: 0 } },
+        { tileType: TileType.Ground, tileUrl: '', tileCoord: { x: 1, y: 0 } },
+        { tileType: TileType.Ground, tileUrl: '', tileCoord: { x: 2, y: 0 } },
+    ],
+    [
+        { tileType: TileType.Wall, tileUrl: '', tileCoord: { x: 0, y: 1 } },
+        { tileType: TileType.ClosedDoor, tileUrl: '', tileCoord: { x: 1, y: 1 } },
+        { tileType: TileType.Wall, tileUrl: '', tileCoord: { x: 2, y: 1 } },
+    ],
+    [
+        { tileType: TileType.Ground, tileUrl: '', tileCoord: { x: 0, y: 2 } },
+        { tileType: TileType.Ground, tileUrl: '', tileCoord: { x: 1, y: 2 } },
+        { tileType: TileType.Ground, tileUrl: '', tileCoord: { x: 2, y: 2 } },
+    ]],
+    mapName: 'Game 1',
+    gameMode: 'Classic',
+    mapImage: null,
+    isVisible: true,
+    mapComment: 'Allo',
+    lastModified: '',
+};
+
+export const mockGameInvalid: GameMap = {
+    _id: '1',
+    mapSize: 3,
+    mapGrid: [[
+        { tileType: TileType.OpenedDoor, tileUrl: '', tileCoord: { x: 0, y: 0 } },
+        { tileType: TileType.Ground, tileUrl: '', tileCoord: { x: 1, y: 0 } },
+        { tileType: TileType.Wall, tileUrl: '', tileCoord: { x: 2, y: 0 } },
+    ],
+    [
+        { tileType: TileType.Ground, tileUrl: '', tileCoord: { x: 0, y: 1 } },
+        { tileType: TileType.Wall, tileUrl: '', tileCoord: { x: 1, y: 1 } },
+        { tileType: TileType.Wall, tileUrl: '', tileCoord: { x: 2, y: 1 } },
+    ],
+    [
+        { tileType: TileType.Wall, tileUrl: '', tileCoord: { x: 0, y: 2 } },
+        { tileType: TileType.Wall, tileUrl: '', tileCoord: { x: 1, y: 2 } },
+        { tileType: TileType.Ground, tileUrl: '', tileCoord: { x: 2, y: 2 } },
+    ]],
+    mapName: '',
+    gameMode: 'Classic',
+    mapImage: null,
+    isVisible: true,
+    mapComment: '',
     lastModified: '',
 };

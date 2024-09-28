@@ -51,7 +51,6 @@ export class GameValidationService {
     }
 
     private verifyAllTilesAreAccessible(mapGrid: Tile[][]): boolean {
-        if (!mapGrid || mapGrid.length === 0) return false;
 
         const rows = mapGrid.length;
         const cols = mapGrid[0].length;
@@ -118,8 +117,6 @@ export class GameValidationService {
     }
 
     private verify50PercentAreGround(mapGrid: Tile[][]): boolean {
-        if (!mapGrid || mapGrid.length === 0) return false;
-
         const rows = mapGrid.length;
         const cols = mapGrid[0].length;
         let countGround = 0;
@@ -140,7 +137,6 @@ export class GameValidationService {
     }
 
     private verifyEachDoorBetweenTwoWall(mapGrid: Tile[][]): boolean {
-        if (!mapGrid || mapGrid.length === 0) return false;
 
         const rows = mapGrid.length;
         const cols = mapGrid[0].length;
