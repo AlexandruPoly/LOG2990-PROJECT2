@@ -43,7 +43,7 @@ describe('CreationPageComponent', () => {
             afterClosed: () => of({ playerName: 'testPlayer', selectedCharacter: {}, bonus: 0, d6Attribute: 1, d4Attribute: 1 }),
         } as MatDialogRef<unknown>;
         mockDialog.open.and.returnValue(mockDialogRef);
-        component.selectedmap = mockGame1;
+        component.selectedMap = mockGame1;
 
         component.createCharacter();
 
@@ -62,7 +62,7 @@ describe('CreationPageComponent', () => {
                 }),
         } as MatDialogRef<unknown>;
         mockDialog.open.and.returnValue(mockDialogRef);
-        component.selectedmap = mockGame1;
+        component.selectedMap = mockGame1;
 
         component.createCharacter();
 
@@ -73,7 +73,7 @@ describe('CreationPageComponent', () => {
                 playerName: 'testPlayer',
                 character: 'Skin 1',
                 attributes: { health: 12, speed: 2, damage: 2, defense: 2 },
-                selectedGame: component.selectedmap,
+                selectedGame: component.selectedMap,
                 d6Attribute: 4,
                 d4Attribute: 2,
             },
@@ -83,6 +83,6 @@ describe('CreationPageComponent', () => {
     it('should set selected map when onMapSelected is called', () => {
         component.onMapSelected(mockGame1);
 
-        expect(component.selectedmap).toEqual(mockGame1);
+        expect(component.selectedMap).toEqual(mockGame1);
     });
 });

@@ -3,14 +3,14 @@ import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialogRef } from '@angular/material/dialog';
-import { MatTooltip } from '@angular/material/tooltip';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
+import { MatTooltip } from '@angular/material/tooltip';
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
-import { Skin } from '@app/interfaces/skin';
-import { CharacterService } from '@app/services/character.service';
 import { ErrorBoxComponent } from '@app/components/error-box/error-box.component';
+import { Skin } from '@app/interfaces/skin';
+import { CharacterService } from '@app/services/character/character.service';
 
 @Component({
     selector: 'app-game-dialog',

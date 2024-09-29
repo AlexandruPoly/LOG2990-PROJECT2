@@ -3,9 +3,14 @@
         <h1 class="header-item">Création de jeu</h1>
         <app-stars-background></app-stars-background>
         <app-return-button (click)="goBackToMenu()"></app-return-button>
-        <app-map-list (selectedmap)="onMapSelected($event)"></app-map-list>
+        <app-map-list (selectedMap)="onMapSelected($event)"></app-map-list>
         <section class="game-actions row">
-            <app-eight-bit-button (click)="createCharacter()" label="Créer une nouvelle partie" color="dark-blue" size="medium"></app-eight-bit-button>
+            <app-eight-bit-button
+                (click)="createCharacter()"
+                label="Créer une nouvelle partie"
+                color="dark-blue"
+                size="medium"
+            ></app-eight-bit-button>
         </section>
     </div>
 </body>

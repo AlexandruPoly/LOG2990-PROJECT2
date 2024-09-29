@@ -1,7 +1,9 @@
+import { Skin } from "./skin";
+
 export interface Character {
     name: string;
     id: string;
-    skin: string;
+    skin: Skin;
     health: number;
     speed: number;
     damage: number;
