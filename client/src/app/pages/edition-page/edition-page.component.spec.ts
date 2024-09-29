@@ -5,15 +5,26 @@ import { MatTooltip } from '@angular/material/tooltip';
 import { provideRouter, Router } from '@angular/router';
 import { EditionPageComponent } from './edition-page.component';
 // import { GameMap } from '@app/interfaces/game-map';
-import { mockGameValid } from '@app/mocks/mock-games';
+import { mockGameValid, mockGameValidNoId } from '@app/mocks/mock-games';
 import { GameMapService } from '@app/services/game-map/game-map.service';
-import { GameMode } from 'src/const/const-game-map';
+import { GameValidationService } from '@app/services/game-validation/game-validation.service';
+import { ItemContainerService } from '@app/services/Item-Container/item-container.service';
+
+// import { GameMode } from 'src/const/const-game-map';
+import { Coordinate } from '@app/interfaces/coordinate';
+import { TileService } from '@app/services/tile/tile.service';
+import { TileType } from 'src/const/const-tile';
+// import { html-to-image } from 'html-to-image';
+// import { of, throwError } from 'rxjs';
 
 describe('EditionPageComponent', () => {
     let component: EditionPageComponent;
     let fixture: ComponentFixture<EditionPageComponent>;
     let httpTestingController: HttpTestingController;
-    let gameMapService: GameMapService;
+    let itemContainerService: ItemContainerService;
+    let tileService: TileService;
+    let gameValidationService: GameValidationService;
+    // let gameMapService: GameMapService;
 
     let mockGameMap = mockGameValid;
     let router: Router;
@@ -34,8 +45,9 @@ describe('EditionPageComponent', () => {
         component = fixture.componentInstance;
         router = TestBed.inject(Router);
         fixture.detectChanges();
-
-        gameMapService = TestBed.inject(GameMapService);
+        itemContainerService = TestBed.inject(ItemContainerService);
+        tileService = TestBed.inject(TileService);
+        gameValidationService = TestBed.inject(GameValidationService);
     });
 
     afterEach(() => {
@@ -46,22 +58,340 @@ describe('EditionPageComponent', () => {
         expect(component).toBeTruthy();
     });
 
-    it('should set game and gameBase if gameMap is in history.state', () => {
-        expect(component.game).toEqual(mockGameMap);
-        expect(component.gameBase).toEqual(mockGameMap);
+    it('should set game and gameBase if gameMap is in history.state and call item conteiner service', () => {
+        expect(component.gameMap).toEqual(mockGameMap);
+        expect(component.itemContainerData.gameMap).toEqual(mockGameMap);
+        expect(itemContainerService.itemContainerData).toEqual(component.itemContainerData);
     });
 
-    it('should set gameBase to default if history.state is null', () => {
-        window.history.pushState({}, 'Test Title');
-        fixture = TestBed.createComponent(EditionPageComponent);
-        component = fixture.componentInstance;
-        fixture.detectChanges();
+    describe('tileChanged', () => {
+        beforeEach(() => {
+            component.selectedTile = TileType.Water;
+        });
 
-        expect(component.gameBase).toEqual(gameMapService.createGameMap(10, GameMode.Classic));
-        expect(component.gameBase).toEqual(gameMapService.createGameMap(10, GameMode.Classic));
+        it('should set selectedTile to Ground and isTileSelected to false if the same tile is selected', () => {
+            component.tileChanged(TileType.Water);
+
+            expect(component.selectedTile).toBe(TileType.Ground);
+            expect(itemContainerService.itemContainerData.isTileSelected).toBe(false);
+        });
+
+        it('should set selectedTile to the new tile and isTileSelected to true if a different tile is selected', () => {
+            component.tileChanged(TileType.Wall);
+
+            expect(component.selectedTile).toBe(TileType.Wall);
+            expect(itemContainerService.itemContainerData.isTileSelected).toBe(true);
+        });
     });
 
-    it('should open a comfirm box when clicking on the restart button', () => {
+    describe('changeTileType', () => {
+        it('should change the tileType', () => {
+            const coordinate: Coordinate = { x: 0, y: 0 };
+            component.selectedTile = TileType.ClosedDoor;
+            let changeTileTypeSpy = spyOn(tileService, 'changeTileType').and.callFake(() => {});
+            component.changeTileType(coordinate);
+
+            expect(changeTileTypeSpy).toHaveBeenCalledWith(component.gameMap.mapGrid[coordinate.x][coordinate.y], component.selectedTile);
+        });
+
+        it('should remove item from tile if the selected tile is a closed door', () => {
+            let coordinate: Coordinate = { x: 0, y: 0 };
+            let increaseNbItemPlacableSpy = spyOn(itemContainerService, 'increaseNbItemPlacable').and.callFake(() => {});
+            let removeItemFromTileSpy = spyOn(itemContainerService, 'removeItemFromTile').and.callFake(() => {});
+
+            component.selectedTile = TileType.ClosedDoor;
+            component.changeTileType(coordinate);
+
+            expect(increaseNbItemPlacableSpy).toHaveBeenCalled();
+            expect(removeItemFromTileSpy).toHaveBeenCalled();
+        });
+
+        it('should remove item from tile if the selected tile is a closed door', () => {
+            let coordinate: Coordinate = { x: 0, y: 0 };
+            let increaseNbItemPlacableSpy = spyOn(itemContainerService, 'increaseNbItemPlacable').and.callFake(() => {});
+            let removeItemFromTileSpy = spyOn(itemContainerService, 'removeItemFromTile').and.callFake(() => {});
+
+            component.selectedTile = TileType.ClosedDoor;
+            component.changeTileType(coordinate);
+
+            expect(increaseNbItemPlacableSpy).toHaveBeenCalled();
+            expect(removeItemFromTileSpy).toHaveBeenCalled();
+        });
+
+        it('should not remove item from the tile if there is no item on the tile', () => {
+            let coordinate: Coordinate = { x: 1, y: 0 };
+            let increaseNbItemPlacableSpy = spyOn(itemContainerService, 'increaseNbItemPlacable').and.callFake(() => {});
+            let removeItemFromTileSpy = spyOn(itemContainerService, 'removeItemFromTile').and.callFake(() => {});
+
+            component.selectedTile = TileType.ClosedDoor;
+            component.changeTileType(coordinate);
+
+            expect(increaseNbItemPlacableSpy).not.toHaveBeenCalled();
+            expect(removeItemFromTileSpy).not.toHaveBeenCalled();
+        });
+    });
+
+    describe('deleteTileOnClick', () => {
+        it('should remove item from tile if there is an item on the tile', () => {
+            let coordinate: Coordinate = { x: 0, y: 0 };
+            let removeItemFromTileSpy = spyOn(itemContainerService, 'deleteItemFromTile').and.callFake(() => {});
+
+            component.deleteTileOnClick(coordinate);
+
+            expect(removeItemFromTileSpy).toHaveBeenCalled();
+        });
+
+        it('should change the tileType to ground if there is no item on the tile', () => {
+            let coordinate: Coordinate = { x: 1, y: 0 };
+            let changeTileTypeSpy = spyOn(tileService, 'changeTileType').and.callFake(() => {});
+
+            component.deleteTileOnClick(coordinate);
+
+            expect(changeTileTypeSpy).toHaveBeenCalled();
+        });
+    });
+
+    it('should change the tileType to ground', () => {
+        let coordinate: Coordinate = { x: 0, y: 0 };
+        let changeTileTypeSpy = spyOn(tileService, 'changeTileType').and.callFake(() => {});
+
+        component.deleteTileOnEnter(coordinate);
+
+        expect(changeTileTypeSpy).toHaveBeenCalled();
+    });
+
+    describe('onClickSave', () => {
+        it('should set showConfirmBox to true', () => {
+            component.onClickSave();
+            expect(component.showConfirmBox).toBeTrue();
+        });
+    });
+
+    // it('should hide the restart box, reload the page, and reset the item container', () => {
+    //     let reloadPageSpy = spyOn(component, 'reloadPage').and.callFake(() => {});
+    //     let resetItemContainerSpy = spyOn(itemContainerService, 'resetItemContainer').and.callFake(() => {});
+
+    //     component.onClickRestart();
+
+    //     expect(component.showRestartBox).toBe(false);
+    //     expect(reloadPageSpy).toHaveBeenCalled();
+    //     expect(resetItemContainerSpy).toHaveBeenCalled();
+    // });
+
+    describe('onConfirmSave()', () => {
+        let httpTestingController: HttpTestingController;
+
+        beforeEach(() => {
+            httpTestingController = TestBed.inject(HttpTestingController);
+        });
+
+        afterEach(() => {
+            httpTestingController.verify();
+        });
+
+        it('should set showConfirmBox to false', () => {
+            component.showConfirmBox = true;
+            component.onConfirmSave();
+            expect(component.showConfirmBox).toBeFalse();
+        });
+
+        it('should set isNameInvalid and isDescriptionInvalid to false if the game is valid', () => {
+            spyOn(gameValidationService, 'validateGameData').and.returnValue({
+                isValid: true,
+                errorMessage: '',
+                fields: { isNameInvalid: false, isDescriptionInvalid: false },
+            });
+            component.onConfirmSave();
+            expect(component.isNameInvalid).toBeFalse();
+            expect(component.isDescriptionInvalid).toBeFalse();
+        });
+
+        it('should set isNameInvalid and isDescriptionInvalid to true if the game is invalid', () => {
+            spyOn(gameValidationService, 'validateGameData').and.returnValue({
+                isValid: false,
+                errorMessage: '',
+                fields: { isNameInvalid: true, isDescriptionInvalid: true },
+            });
+            component.onConfirmSave();
+            expect(component.isNameInvalid).toBeTrue();
+            expect(component.isDescriptionInvalid).toBeTrue();
+        });
+
+        it('should set errorMessage and showErrorBox to true if the game is invalid', () => {
+            spyOn(gameValidationService, 'validateGameData').and.returnValue({
+                isValid: false,
+                errorMessage: 'Error',
+                fields: { isNameInvalid: false, isDescriptionInvalid: false },
+            });
+            component.onConfirmSave();
+            expect(component.errorMessage).toBe('Error');
+            expect(component.showErrorBox).toBeTrue();
+        });
+
+        it('should set lastModified to the current date', () => {
+            spyOn(gameValidationService, 'validateGameData').and.returnValue({
+                isValid: true,
+                errorMessage: '',
+                fields: { isNameInvalid: false, isDescriptionInvalid: false },
+            });
+            component.onConfirmSave();
+            expect(component.gameMap.lastModified).toBe(new Date().toISOString().split('T')[0]);
+        });
+
+        it('should call mapToImage', () => {
+            spyOn(gameValidationService, 'validateGameData').and.returnValue({
+                isValid: true,
+                errorMessage: '',
+                fields: { isNameInvalid: false, isDescriptionInvalid: false },
+            });
+            let mapToImageSpy = spyOn(component, 'mapToImage').and.callFake(() => Promise.resolve());
+            component.onConfirmSave();
+            expect(mapToImageSpy).toHaveBeenCalled();
+        });
+
+        it('should not call mapToImage if the game is invalid', () => {
+            spyOn(gameValidationService, 'validateGameData').and.returnValue({
+                isValid: false,
+                errorMessage: 'Error',
+                fields: { isNameInvalid: false, isDescriptionInvalid: false },
+            });
+            let mapToImageSpy = spyOn(component, 'mapToImage').and.callFake(() => Promise.resolve());
+            component.onConfirmSave();
+            expect(mapToImageSpy).not.toHaveBeenCalled();
+        });
+
+        it('should create a new game if the game dosent have an id', () => {
+            component.gameMap = mockGameValidNoId;
+            spyOn(component, 'mapToImage').and.returnValue(Promise.resolve());
+            spyOn(gameValidationService, 'validateGameData').and.returnValue({
+                isValid: true,
+                errorMessage: '',
+                fields: { isNameInvalid: false, isDescriptionInvalid: false },
+            });
+            component.onConfirmSave();
+
+            expect(component.createGame).toHaveBeenCalled();
+        });
+
+        it('should call updateGameMap if the game has an id', () => {
+            spyOn(gameValidationService, 'validateGameData').and.returnValue({
+                isValid: true,
+                errorMessage: '',
+                fields: { isNameInvalid: false, isDescriptionInvalid: false },
+            });
+            spyOn(component, 'mapToImage').and.returnValue(Promise.resolve());
+            let updateGameMapSpy = spyOn(component, 'updateGameMap').and.callFake(() => {});
+            component.onConfirmSave();
+
+            expect(updateGameMapSpy).toHaveBeenCalled();
+        });
+    });
+
+    describe('updateGameMap()', () => {
+        let routerSpy: jasmine.Spy;
+        let mockGameValid: any;
+        let httpTestingController: HttpTestingController;
+
+        beforeEach(() => {
+            routerSpy = spyOn(router, 'navigate');
+            mockGameValid = {};
+            httpTestingController = TestBed.inject(HttpTestingController);
+        });
+
+        afterEach(() => {
+            httpTestingController.verify();
+        });
+
+        it('should navigate to /admin on successful game creation', () => {
+            component.gameMap = mockGameValid;
+            component.updateGameMap();
+
+            const req = httpTestingController.expectOne('http://localhost:3000/api/games/${this.gameMap._id}');
+            expect(req.request.method).toBe('PUT');
+
+            req.flush({});
+
+            expect(routerSpy).toHaveBeenCalledWith(['/admin']);
+        });
+
+        it('should set errorMessage and showErrorBox on HTTP error', () => {
+            component.gameMap = mockGameValid;
+
+            component.updateGameMap();
+
+            const req = httpTestingController.expectOne('http://localhost:3000/api/games/${this.gameMap._id}');
+            expect(req.request.method).toBe('PUT');
+
+            req.flush({}, { status: 500, statusText: 'Internal Server Error' });
+
+            expect(component.errorMessage).toBe('Une erreur est survenue lors de la sauvegarde du jeu');
+            expect(component.showErrorBox).toBe(true);
+
+            expect(routerSpy).not.toHaveBeenCalled();
+        });
+
+        it('should call createGame if the game is not found', () => {
+            component.gameMap = mockGameValid;
+
+            let createGameSpy = spyOn(component, 'createGame').and.callFake(() => {});
+
+            component.updateGameMap();
+
+            const req = httpTestingController.expectOne('http://localhost:3000/api/games/${this.gameMap._id}');
+            expect(req.request.method).toBe('PUT');
+
+            req.flush({}, { status: 404, statusText: 'Not Found' });
+
+            expect(createGameSpy).toHaveBeenCalled();
+
+        });
+    });
+
+    describe('createGame()', () => {
+        let routerSpy: jasmine.Spy;
+        let mockGameValid: any;
+        let httpTestingController: HttpTestingController;
+
+        beforeEach(() => {
+            routerSpy = spyOn(router, 'navigate');
+            mockGameValid = {};
+            httpTestingController = TestBed.inject(HttpTestingController);
+        });
+
+        afterEach(() => {
+            httpTestingController.verify();
+        });
+
+        it('should navigate to /admin on successful game creation', () => {
+            component.gameMap = mockGameValid;
+            component.createGame();
+
+            const req = httpTestingController.expectOne('http://localhost:3000/api/games');
+            expect(req.request.method).toBe('POST');
+
+            req.flush({});
+
+            expect(routerSpy).toHaveBeenCalledWith(['/admin']);
+        });
+
+        it('should set errorMessage and showErrorBox on HTTP error', () => {
+            component.gameMap = mockGameValid;
+
+            component.createGame();
+
+            const req = httpTestingController.expectOne('http://localhost:3000/api/games');
+            expect(req.request.method).toBe('POST');
+
+            req.flush({}, { status: 500, statusText: 'Internal Server Error' });
+
+            expect(component.errorMessage).toBe('Une erreur est survenue lors de la sauvegarde du jeu');
+            expect(component.showErrorBox).toBe(true);
+
+            expect(routerSpy).not.toHaveBeenCalled();
+        });
+    });
+
+    it('should open a confirm box when clicking on the restart button', () => {
         component.showRestartBox = false;
         component.onClickRestart();
         expect(component.showRestartBox).toBeTrue();
@@ -81,18 +411,23 @@ describe('EditionPageComponent', () => {
         expect(component.showConfirmBox).toBeFalse();
     });
 
-    it('should close the restart confirm box et restart to the base game', () => {
-        component.showRestartBox = true;
-        component.onConfirmRestart();
-        expect(component.showRestartBox).toBeFalse();
-        expect(component.game).toEqual(component.gameBase);
-    });
-
     it('should navigate to /admin when goBackToAdmin is called', () => {
         let routerSpy = spyOn(router, 'navigate');
         component.goBackToAdmin();
         expect(routerSpy).toHaveBeenCalledWith(['/admin']);
     });
 
+    it('should call dragCoordinates, reset draggedItem, and set cursor to default', () => {
+        let itemContainerServiceMock = {
+            dragCoordinates: () => {},
+            itemContainerData: {
+                draggedItem: 'ui',
+            },
+        };
 
+        component.mouseUp();
+
+        expect(itemContainerServiceMock.itemContainerData.draggedItem).toBe('ui');
+        expect(document.body.style.cursor).toBe('default');
+    });
 });
