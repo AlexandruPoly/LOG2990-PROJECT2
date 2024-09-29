@@ -57,10 +57,10 @@ describe('GameMapComponent', () => {
     });
 
     it('should emit leftClickOntile event on left click', () => {
-        spyOn(component.leftClickOntile, 'emit');
+        spyOn(component.leftClickOnTile, 'emit');
         const coord: Coordinate = { x: 1, y: 1 };
         component.onLeftClick(coord);
-        expect(component.leftClickOntile.emit).toHaveBeenCalledWith(coord);
+        expect(component.leftClickOnTile.emit).toHaveBeenCalledWith(coord);
     });
 
     it('should emit rightClickOnTile event on right click', () => {
@@ -92,13 +92,5 @@ describe('GameMapComponent', () => {
         const coord: Coordinate = { x: 1, y: 1 };
         component.onMouseUp(coord);
         expect(component.mouseUpOnTile.emit).toHaveBeenCalledWith(coord);
-    });
-    it('should emit itemDropped event with correct coordinates when onItemDrop is called', () => {
-        spyOn(component.itemDropped, 'emit');
-
-        const coord: Coordinate = { x: 10, y: 20 };
-        component.onItemDrop(coord);
-
-        expect(component.itemDropped.emit).toHaveBeenCalledWith(coord);
     });
 });

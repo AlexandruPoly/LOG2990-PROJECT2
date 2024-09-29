@@ -6,14 +6,14 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { GameDialogComponent } from './game-dialog.component';
+import { CreateGameDialogComponent } from './create-game-dialog.component';
 import { mockDialogRef } from '@app/mocks/mock-dialog';
 import { MAP_SMALL_SIZE, MAP_MEDIUM_SIZE, MAP_BIG_SIZE, GameMode } from 'src/const/const-game-map';
 
 describe('GameDialogComponent', () => {
-    let component: GameDialogComponent;
-    let fixture: ComponentFixture<GameDialogComponent>;
-    let dialogRef: MatDialogRef<GameDialogComponent>;
+    let component: CreateGameDialogComponent;
+    let fixture: ComponentFixture<CreateGameDialogComponent>;
+    let dialogRef: MatDialogRef<CreateGameDialogComponent>;
 
     const EXPECTED_SMALL_NB_PLAYERS = 2;
     const EXPECTED_MEDIUM_NB_PLAYERS = 4;
@@ -28,14 +28,14 @@ describe('GameDialogComponent', () => {
                 MatButtonModule,
                 MatSelectModule,
                 BrowserAnimationsModule,
-                GameDialogComponent,
+                CreateGameDialogComponent,
             ],
             providers: [{ provide: MatDialogRef, useValue: mockDialogRef }],
         }).compileComponents();
     });
 
     beforeEach(() => {
-        fixture = TestBed.createComponent(GameDialogComponent);
+        fixture = TestBed.createComponent(CreateGameDialogComponent);
         component = fixture.componentInstance;
         dialogRef = TestBed.inject(MatDialogRef);
         fixture.detectChanges();

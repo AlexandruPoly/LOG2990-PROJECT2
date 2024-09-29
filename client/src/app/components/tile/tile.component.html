@@ -1,11 +1,15 @@
 <div
     id="tile"
     [style.backgroundImage]="'url(' + tile.tileUrl + ')'"
-    (mousedown)="onTileClick($event, tile.tileCoord)"
     (mouseenter)="onTileEnter(tile.tileCoord)"
-    (mouseup)="onTileMouseUp(tile.tileCoord)"
     (drop)="onDrop(tile.tileCoord)"
     (dragover)="onDragOver($event)"
+    (mouseup)="onTileMouseUp(tile.tileCoord)"
+    (mousedown)="onTileClick($event, tile.tileCoord)"
+    (mousemove)="onMouseMove()"
+    (dragstart)="onMouseMove()"
 >
-<img *ngIf="tile.itemType && tile.itemType !== ''" [src]="tile.itemType"/>
+    @if (tile.itemType && tile.itemType !== '') {
+    <img [src]="tile.itemType" />
+    }
 </div>
