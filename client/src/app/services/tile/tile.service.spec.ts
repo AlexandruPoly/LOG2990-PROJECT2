@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
 import { Coordinate } from '@app/interfaces/coordinate';
-import { Item } from '@app/interfaces/item';
 import { Tile } from '@app/interfaces/tile';
 import { CLOSED_DOOR_URL, GROUND_URL, ICE_URL, OPENED_DOOR_URL, TileType, WALL_URL, WATER_URL } from 'src/const/const-tile';
 import { TileService } from './tile.service';
@@ -58,54 +57,15 @@ describe('TileService', () => {
         expect(url).toBe(OPENED_DOOR_URL);
     });
     it('should change tile type and URL correctly', () => {
-        const updatedTile = service.changeTileType(tile, TileType.Water);
-        expect(updatedTile.tileType).toBe(TileType.Water);
-        expect(updatedTile.tileUrl).toBe(WATER_URL);
-    });
-    it('should change tile type closedDoor to OpenedDoor if closed door is used on closed door', () => {
-        tile.tileType = TileType.ClosedDoor;
-        const updatedTile = service.changeTileType(tile, TileType.ClosedDoor);
-        expect(updatedTile.tileType).toBe(TileType.OpenedDoor);
-        expect(updatedTile.tileUrl).toBe(OPENED_DOOR_URL);
-    });
-    it('should add item to tile if tile type is not Wall, ClosedDoor, or OpenedDoor', () => {
-        const item: Item = { itemType: 'Url', isActive: true };
-        const result = service.addItemToTile(tile, item);
-        expect(result).toBe('Url');
-        expect(tile.itemType).toBe('Url');
+        service.changeTileType(tile, TileType.Water);
+        expect(tile.tileType).toBe(TileType.Water);
+        expect(tile.tileUrl).toBe(WATER_URL);
     });
 
-    it('should not add item to tile if tile type is Wall', () => {
-        tile.tileType = TileType.Wall;
-        const item: Item = { itemType: 'Url', isActive: true };
-
-        const result = service.addItemToTile(tile, item);
-
-        expect(result).toBe('');
-        expect(tile.itemType).toBeUndefined();
-    });
-
-    it('should not add item to tile if tile type is ClosedDoor', () => {
-        tile.tileType = TileType.ClosedDoor;
-        const item: Item = { itemType: 'Url', isActive: true };
-
-        const result = service.addItemToTile(tile, item);
-
-        expect(result).toBe('');
-        expect(tile.itemType).toBeUndefined();
-    });
-
-    it('should not add item to tile if tile type is OpenedDoor', () => {
-        tile.tileType = TileType.OpenedDoor;
-        const item: Item = { itemType: 'Url', isActive: true };
-        const result = service.addItemToTile(tile, item);
-        expect(result).toBe('');
-        expect(tile.itemType).toBeUndefined();
-    });
-    it('should remove item from tile', () => {
-        tile.itemType = 'Url';
-        service.removeItemFromTile(tile);
-
-        expect(tile.itemType).toBeUndefined();
+    it('should change Closed Door tile to Opened Door tile correctly', () => {
+        const closedDoorTile = service.createTile(TileType.ClosedDoor, coord);
+        service.changeTileType(closedDoorTile, TileType.ClosedDoor);
+        expect(closedDoorTile.tileType).toBe(TileType.OpenedDoor);
+        expect(closedDoorTile.tileUrl).toBe(OPENED_DOOR_URL);
     });
 });

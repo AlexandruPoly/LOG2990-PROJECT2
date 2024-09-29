@@ -33,11 +33,10 @@ import {
     imports: [CommonModule, MatTooltip],
 })
 export class ItemComponent {
-    constructor(private itemContainerService: ItemContainerService) {}
-
     @Input() item: Item;
     @Input() itemDimension: string;
     @Input() label: string;
+    constructor(private itemContainerService: ItemContainerService) {}
 
     onDragStart(): void {
         if (this.item.isActive) this.itemContainerService.dragItemFromItem(this.item.itemType);

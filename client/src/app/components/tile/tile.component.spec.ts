@@ -3,11 +3,18 @@ import { Coordinate } from '@app/interfaces/coordinate';
 import { Tile } from '@app/interfaces/tile';
 import { TileType } from 'src/const/const-tile';
 import { TileComponent } from './tile.component';
+import { ItemContainerService } from '@app/services/Item-Container/item-container.service';
 describe('TileComponent', () => {
     let component: TileComponent;
     let fixture: ComponentFixture<TileComponent>;
-
+    let itemContainerSpy: jasmine.SpyObj<ItemContainerService>;
     beforeEach(() => {
+        itemContainerSpy = jasmine.createSpyObj('ItemContainerService', ['dragCoordinates', 'dragItemFromTile']);
+        TestBed.configureTestingModule({
+            imports: [TileComponent],
+            providers: [{ provide: ItemContainerService, useValue: itemContainerSpy }],
+        }).compileComponents();
+
         fixture = TestBed.createComponent(TileComponent);
         component = fixture.componentInstance;
         const tile: Tile = { tileCoord: { x: 1, y: 1 }, tileType: TileType.Ground, tileUrl: 'a' };
@@ -26,7 +33,10 @@ describe('TileComponent', () => {
         component.onTileClick(event, coord);
         expect(component.rightClickOnTile.emit).toHaveBeenCalledWith(coord);
     });
-
+    it('should set drag to true on mouse move', () => {
+        component.onMouseMove();
+        expect(component.drag).toBeTrue();
+    });
     it('should emit leftClickOnTile event on left click', () => {
         spyOn(component.leftClickOnTile, 'emit');
         const coord: Coordinate = { x: 1, y: 1 };
@@ -34,7 +44,14 @@ describe('TileComponent', () => {
         component.onTileClick(event, coord);
         expect(component.leftClickOnTile.emit).toHaveBeenCalledWith(coord);
     });
-
+    it('should call dragItemFromTile on left click', () => {
+        spyOn(component.leftClickOnTile, 'emit');
+        const coord: Coordinate = { x: 1, y: 1 };
+        const event = new MouseEvent('click', { button: 0 });
+        component.tile.itemType = 'a';
+        component.onTileClick(event, coord);
+        expect(itemContainerSpy.dragItemFromTile).toHaveBeenCalledWith('a', coord);
+    });
     it('should emit enterTile event on tile enter', () => {
         spyOn(component.enterTile, 'emit');
         const coord: Coordinate = { x: 1, y: 1 };
@@ -48,12 +65,17 @@ describe('TileComponent', () => {
         component.onTileMouseUp(coord);
         expect(component.mouseUpTile.emit).toHaveBeenCalledWith(coord);
     });
+    it('should call dragCoordinates if drag is true', () => {
+        const coord: Coordinate = { x: 1, y: 1 };
+        component.drag = true;
+        component.onTileMouseUp(coord);
+        expect(itemContainerSpy.dragCoordinates).toHaveBeenCalledWith(coord);
+    });
 
-    it('should emit itemDrag event on mouse drop', () => {
-        spyOn(component.itemDrag, 'emit');
+    it('should call dragCoordinates event on mouse drop', () => {
         const coord: Coordinate = { x: 1, y: 1 };
         component.onDrop(coord);
-        expect(component.itemDrag.emit).toHaveBeenCalledWith(coord);
+        expect(itemContainerSpy.dragCoordinates).toHaveBeenCalledWith(coord);
     });
 
     it('should call onDrop when drop event occurs', () => {

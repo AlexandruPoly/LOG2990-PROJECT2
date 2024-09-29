@@ -56,7 +56,6 @@ export class EditionPageComponent implements OnInit {
     tileType = TileType;
     selectedTile: TileType = TileType.Ground;
     gameMap: GameMap;
-    gameBase: GameMap;
     errorMessage: string;
 
     constructor(
@@ -65,23 +64,22 @@ export class EditionPageComponent implements OnInit {
         private tileService: TileService,
         private gameValidationService: GameValidationService,
         private itemContainerService: ItemContainerService,
-        private itemService: ItemService,
-    ) {
-        this.itemContainerData = new ItemContainerData(this.itemService);
-    }
+    ) {}
 
     ngOnInit(): void {
-        const gameToEdit = history.state.gameMap;
-        if (gameToEdit) {
-            this.gameMap = { ...history.state.gameMap };
-            this.gameBase = JSON.parse(JSON.stringify(this.gameMap));
-        }
+        this.gameMap = { ...history.state.gameMap };
         this.itemContainerData.gameMap = this.gameMap;
         this.itemContainerService.itemContainerData = this.itemContainerData;
         this.itemContainerService.initiateContainerValue(this.itemContainerData.gameMap.mapGrid);
     }
     tileChanged(tileType: TileType): void {
-        this.selectedTile = tileType;
+        if (this.selectedTile === tileType) {
+            this.selectedTile = TileType.Ground;
+            this.itemContainerService.itemContainerData.isTileSelected = false;
+        } else {
+            this.selectedTile = tileType;
+            this.itemContainerService.itemContainerData.isTileSelected = true;
+        }
     }
 
     changeTileType(co: Coordinate): void {
@@ -95,7 +93,9 @@ export class EditionPageComponent implements OnInit {
                 this.itemContainerService.removeItemFromTile(co);
             }
         }
-        this.tileService.changeTileType(this.gameMap.mapGrid[co.x][co.y], this.selectedTile);
+        if (!(this.selectedTile === TileType.Ground)) {
+            this.tileService.changeTileType(this.gameMap.mapGrid[co.x][co.y], this.selectedTile);
+        }
     }
     deleteTileOnClick(co: Coordinate): void {
         if (this.gameMap.mapGrid[co.x][co.y].itemType) {
@@ -164,9 +164,8 @@ export class EditionPageComponent implements OnInit {
     }
     onConfirmRestart(): void {
         this.showRestartBox = false;
-        const copyBaseGame = JSON.parse(JSON.stringify(this.gameBase));
-        this.gameMap = copyBaseGame;
-        this.itemContainerData.gameMap = copyBaseGame;
+        location.reload();
+        this.itemContainerData.gameMap = this.gameMap;
         this.itemContainerService.resetItemContainer(this.gameMap.mapGrid);
     }
     onCancelRestart(): void {
@@ -201,7 +200,7 @@ export class EditionPageComponent implements OnInit {
         );
     }
 
-    mouseUp(event: MouseEvent): void {
+    mouseUp(): void {
         this.itemContainerService.dragCoordinates();
         this.itemContainerService.itemContainerData.draggedItem = '';
         document.body.style.cursor = 'default';

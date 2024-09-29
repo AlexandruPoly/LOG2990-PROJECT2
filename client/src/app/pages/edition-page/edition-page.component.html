@@ -1,4 +1,4 @@
-<body (dragend)="mouseUp($event)" (mouseup)="mouseUp($event)">
+<body (dragend)="mouseUp()" (mouseup)="mouseUp()">
     <div class="container" [class.blur-background]="showConfirmBox">
         <app-sidebar id="sidebar-edition">
             <app-return-button (click)="goBackToAdmin()"></app-return-button>

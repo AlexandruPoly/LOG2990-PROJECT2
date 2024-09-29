@@ -19,20 +19,10 @@ export class ItemContainerService {
 
     addItemToTile(coord: Coordinate) {
         const tile = this.itemContainerData.gameMap.mapGrid[coord.x][coord.y];
-        if (!tile.itemType) {
-            switch (tile.tileType) {
-                case TileType.Wall:
-                    // TODO message d'erreur ?
-                    break;
-                case TileType.ClosedDoor:
-                    // TODO message d'erreur ?
-                    break;
-                case TileType.OpenedDoor:
-                    // TODO message d'erreur ?
-                    break;
-                default:
-                    this.itemContainerData.gameMap.mapGrid[coord.x][coord.y].itemType = this.itemContainerData.draggedItem;
-            }
+        if (tile.tileType === TileType.Wall || tile.tileType === TileType.ClosedDoor || tile.tileType === TileType.OpenedDoor) {
+            this.increaseNbItemPlacable(this.itemContainerData.draggedItem);
+        } else if (this.itemContainerData.draggedItem) {
+            tile.itemType = this.itemContainerData.draggedItem;
         }
     }
 
@@ -44,8 +34,8 @@ export class ItemContainerService {
         const itemType = this.itemContainerData.gameMap.mapGrid[coord.x][coord.y].itemType;
         if (itemType) {
             this.increaseNbItemPlacable(itemType);
+            this.removeItemFromTile(coord);
         }
-        this.removeItemFromTile(coord);
     }
 
     dragCoordinates(coord: Coordinate | null = null) {
@@ -66,9 +56,11 @@ export class ItemContainerService {
     }
 
     dragItemFromTile(itemType: string, coord: Coordinate) {
-        this.itemContainerData.draggedItem = itemType;
-        this.itemContainerData.coord = coord;
-        this.removeItemFromTile(coord);
+        if (!this.itemContainerData.isTileSelected) {
+            this.itemContainerData.draggedItem = itemType;
+            this.itemContainerData.coord = coord;
+            this.removeItemFromTile(coord);
+        }
     }
 
     initiateContainerValue(mapGrid: Tile[][]) {
@@ -147,7 +139,6 @@ export class ItemContainerService {
                 this.itemContainerData.numberSpawnPointToPlace--;
                 if (this.itemContainerData.numberSpawnPointToPlace === 0) this.itemContainerData.spawnItem.isActive = false;
                 break;
-            default:
         }
     }
 }

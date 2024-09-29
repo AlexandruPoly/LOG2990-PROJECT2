@@ -6,8 +6,8 @@
     (dragover)="onDragOver($event)"
     (mouseup)="onTileMouseUp(tile.tileCoord)"
     (mousedown)="onTileClick($event, tile.tileCoord)"
-    (mousemove)="onMouseMove($event)"
-    (dragstart)="onMouseMove($event)"
+    (mousemove)="onMouseMove()"
+    (dragstart)="onMouseMove()"
 >
     @if (tile.itemType && tile.itemType !== '') {
     <img [src]="tile.itemType" />

@@ -14,7 +14,6 @@ import { ItemContainerService } from '@app/services/Item-Container/item-containe
     imports: [CommonModule, ItemComponent],
 })
 export class TileComponent {
-    constructor(private itemContainerService: ItemContainerService) {}
     @Input() droppedItem: Item | null = null;
     @Input() tile: Tile;
     @Output() rightClickOnTile = new EventEmitter<Coordinate>();
@@ -22,12 +21,13 @@ export class TileComponent {
     @Output() enterTile = new EventEmitter<Coordinate>();
     @Output() mouseUpTile = new EventEmitter<Coordinate>();
     @Output() itemDragOver = new EventEmitter<Coordinate>();
-
     drag: boolean = false;
+    constructor(private itemContainerService: ItemContainerService) {}
 
     onTileClick(event: MouseEvent, coord: Coordinate) {
         document.body.style.cursor = 'default';
         event.preventDefault();
+
         if (event.button === 2) {
             this.rightClickOnTile.emit(coord);
         } else if (event.button === 0) {
@@ -38,7 +38,7 @@ export class TileComponent {
             }
         }
     }
-    onMouseMove(event: MouseEvent) {
+    onMouseMove() {
         this.drag = true;
     }
     onTileMouseUp(coord: Coordinate) {
@@ -51,7 +51,6 @@ export class TileComponent {
         document.body.style.cursor = 'default';
     }
     onTileEnter(coord: Coordinate) {
-        console.log('deleteTileOnEnter');
         this.enterTile.emit(coord);
     }
 

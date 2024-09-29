@@ -17,6 +17,7 @@ export class ItemContainerData {
     numberRandItemToPlace: number;
     itemList: Item[] = [this.item1, this.item2, this.item3, this.item4, this.item5, this.item6, this.randItem, this.spawnItem];
     draggedItem: string;
+    isTileSelected: boolean = false;
     coord: Coordinate = { x: -1, y: -1 };
     constructor(private itemService: ItemService) {}
 }
