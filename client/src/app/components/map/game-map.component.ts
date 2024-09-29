@@ -4,6 +4,7 @@ import { ItemComponent } from '@app/components/item/item.component';
 import { TileComponent } from '@app/components/tile/tile.component';
 import { Coordinate } from '@app/interfaces/coordinate';
 import { GameMap } from '@app/interfaces/game-map';
+import { ItemService } from '@app/services/item/item.service';
 import { FULL_MAP_DIMENSION } from 'src/const/const-game-map';
 /* ES5 */
 
@@ -13,15 +14,15 @@ import { FULL_MAP_DIMENSION } from 'src/const/const-game-map';
     templateUrl: './game-map.component.html',
     styleUrls: ['./game-map.component.scss'],
     imports: [TileComponent, ItemComponent, NgFor],
+    providers: [ItemService],
 })
 export class GameMapComponent implements OnInit {
     @Input() gameMap: GameMap;
-    @Output() leftClickOntile = new EventEmitter<Coordinate>();
+    @Output() leftClickOnTile = new EventEmitter<Coordinate>();
     @Output() rightClickOnTile = new EventEmitter<Coordinate>();
     @Output() leftEnterOnTile = new EventEmitter<Coordinate>();
     @Output() rightEnterOnTile = new EventEmitter<Coordinate>();
     @Output() mouseUpOnTile = new EventEmitter<Coordinate>();
-    @Output() itemDropped = new EventEmitter<Coordinate>();
     tileDimension: string;
     ifIsDown: boolean = false;
     isLeftClick: boolean = true;
@@ -49,7 +50,7 @@ export class GameMapComponent implements OnInit {
         }
     }
     onLeftClick(coord: Coordinate) {
-        this.leftClickOntile.emit(coord);
+        this.leftClickOnTile.emit(coord);
     }
     onRightClick(coord: Coordinate) {
         this.rightClickOnTile.emit(coord);
@@ -60,9 +61,5 @@ export class GameMapComponent implements OnInit {
         } else if (this.ifIsDown) {
             this.rightEnterOnTile.emit(coord);
         }
-    }
-
-    onItemDrop(coord: Coordinate): void {
-        this.itemDropped.emit(coord);
     }
 }

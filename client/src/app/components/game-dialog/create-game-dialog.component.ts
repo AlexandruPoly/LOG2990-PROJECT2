@@ -10,19 +10,19 @@ import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-
 import { GameMode, MAP_BIG_SIZE, MAP_MEDIUM_SIZE, MAP_SMALL_SIZE, NbPlayers, NbTile } from 'src/const/const-game-map';
 
 @Component({
-    selector: 'app-game-dialog',
-    templateUrl: 'game-dialog.component.html',
-    styleUrls: ['game-dialog.component.scss'],
+    selector: 'app-create-game-dialog',
+    templateUrl: 'create-game-dialog.component.html',
+    styleUrls: ['create-game-dialog.component.scss'],
     standalone: true,
     imports: [FormsModule, MatFormFieldModule, MatInputModule, MatButtonModule, MatSelectModule, EightBitButtonComponent, CommonModule],
 })
-export class GameDialogComponent {
+export class CreateGameDialogComponent {
     mapSize: number = MAP_SMALL_SIZE;
     gameMode: string = GameMode.Classic;
     nbPlayers: number = NbPlayers.SmallSizeMap;
     nbTile: string = NbTile.SmallSizeMap;
 
-    constructor(public dialogRef: MatDialogRef<GameDialogComponent>) {}
+    constructor(public dialogRef: MatDialogRef<CreateGameDialogComponent>) {}
 
     onMapSizeChange() {
         switch (Number(this.mapSize)) {

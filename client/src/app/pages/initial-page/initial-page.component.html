@@ -2,19 +2,17 @@
     <div class="backImg">
         <img src="../../../assets/Temporary_logo.jpeg" class="logo" alt="Logo Projet" />
         <section class="button-group">
-            <app-eight-bit-button class="eight-bit-button" [label]="'Rejoindre une partie'" [color]="'dark-blue'" size="large"></app-eight-bit-button>
-            <app-eight-bit-button 
-                class="eight-bit-button" 
-                [label]="'Créer une partie'" 
-                [color]="'purple'" 
-                [size]="'large'"
+            <app-eight-bit-button class="eight-bit-button" [label]="'Rejoindre une partie'" [backgroundColor]="'#0000ff'"></app-eight-bit-button>
+            <app-eight-bit-button
+                class="eight-bit-button"
+                [label]="'Créer une partie'"
+                [backgroundColor]="'#9932CC'"
                 routerLink="/creation"
             ></app-eight-bit-button>
             <app-eight-bit-button
                 class="eight-bit-button"
                 label="Administrer les jeux"
-                color="light-blue"
-                size="large"
+                [backgroundColor]="'#FF69B4'"
                 routerLink="/admin"
             ></app-eight-bit-button>
         </section>

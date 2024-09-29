@@ -5,55 +5,95 @@
             <h2>Nom du personnage</h2>
             <mat-form-field>
                 <mat-label>Nom</mat-label>
-                <input matInput required [(ngModel)]="playerName">
+                <input matInput required [(ngModel)]="playerName" />
             </mat-form-field>
         </section>
         <section>
             <h2>Choix de personnage</h2>
             @for(skin of skins; track skin.name) {
-                <img [src]="skin.skinUrl" 
-                alt="{{skin.name}}" 
-                width="75" 
-                height="75" 
+            <img
+                [src]="skin.skinUrl"
+                alt="{{ skin.name }}"
+                width="75"
+                height="75"
                 (click)="selectSkin(skin)"
-                [class.selected-skin]="selectedSkin?.name === skin.name">
+                [class.selected-skin]="selectedSkin?.name === skin.name"
+            />
             }
         </section>
         <section class="attribute-customization">
             <h2>Personnalisation des attributs</h2>
             <ul>
-                <li class ="attribute">
-                    <span [class.selected-attribute]="bonus === 'health'"
-                    [class.not-selected]="bonus === 'speed'" matTooltip="Nombre de points de vie du personnage" matTooltipPosition="left">Vie : {{attributes.health}}</span>
-                    <img matTooltip="+2" matTooltipPosition="right" src="assets/bonus.png" alt="bonus" width="20" height="20" 
-                        (click)="selectBonus('health')">
+                <li class="attribute">
+                    <span
+                        [class.selected-attribute]="bonus === 'health'"
+                        [class.not-selected]="bonus === 'speed'"
+                        matTooltip="Nombre de points de vie du personnage"
+                        matTooltipPosition="left"
+                        >Vie : {{ attributes.health }}</span
+                    >
+                    <img
+                        matTooltip="+2"
+                        matTooltipPosition="right"
+                        src="assets/bonus.png"
+                        alt="bonus"
+                        width="20"
+                        height="20"
+                        (click)="selectBonus('health')"
+                    />
                 </li>
-                <li class ="attribute" >
-                    <span [class.selected-attribute]="bonus === 'speed'"
-                    [class.not-selected]="bonus === 'health'" matTooltip="Détermine l’ordre des tours et le nombre de points de mouvement par tour" matTooltipPosition="left">Rapidité : {{attributes.speed}}</span>
-                    <img matTooltip="+2" matTooltipPosition="right" src="assets/bonus.png" alt="bonus" width="20" height="20" 
-                        (click)="selectBonus('speed')">
+                <li class="attribute">
+                    <span
+                        [class.selected-attribute]="bonus === 'speed'"
+                        [class.not-selected]="bonus === 'health'"
+                        matTooltip="Détermine l’ordre des tours et le nombre de points de mouvement par tour"
+                        matTooltipPosition="left"
+                        >Rapidité : {{ attributes.speed }}</span
+                    >
+                    <img
+                        matTooltip="+2"
+                        matTooltipPosition="right"
+                        src="assets/bonus.png"
+                        alt="bonus"
+                        width="20"
+                        height="20"
+                        (click)="selectBonus('speed')"
+                    />
                 </li>
-                <li class ="attribute">
-                    <span 
-                    matTooltip="Capacité à bloquer l’attaque d’un adversaire" matTooltipPosition="left">Défense : {{attributes.defense}}</span>
-                    <img [src]="d6Attribute === 'defense' ? 'assets/dice6F.png' : 'assets/dice4F.png'" alt="Dé à 6 faces" width="20" height="20" 
-                        [matTooltip]="d6Attribute === 'defense' ? 'Dé à 6 faces' : 'Dé à 4 faces'" matTooltipPosition="right"
-                        (click)="changeAttributeDice('defense')">
+                <li class="attribute">
+                    <span matTooltip="Capacité à bloquer l’attaque d’un adversaire" matTooltipPosition="left"
+                        >Défense : {{ attributes.defense }}</span
+                    >
+                    <img
+                        [src]="d6Attribute === 'defense' ? 'assets/dice6F.png' : 'assets/dice4F.png'"
+                        alt="Dé à 6 faces"
+                        width="20"
+                        height="20"
+                        [matTooltip]="d6Attribute === 'defense' ? 'Dé à 6 faces' : 'Dé à 4 faces'"
+                        matTooltipPosition="right"
+                        (click)="changeAttributeDice('defense')"
+                    />
                 </li>
-                <li class ="attribute">
+                <li class="attribute">
                     <span matTooltip="Force avec laquelle une attaque est faite sur l’adversaire" matTooltipPosition="left">
-                        Attaque : {{attributes.damage}}</span>
-                    <img [src]="d6Attribute === 'damage' ? 'assets/dice6F.png' : 'assets/dice4F.png'" alt="Dé à 6 faces" width="20" height="20" 
-                    [matTooltip]="d6Attribute === 'damage' ? 'Dé à 6 faces' : 'Dé à 4 faces'" matTooltipPosition="right"
-                    (click)="changeAttributeDice('damage')">
+                        Attaque : {{ attributes.damage }}</span
+                    >
+                    <img
+                        [src]="d6Attribute === 'damage' ? 'assets/dice6F.png' : 'assets/dice4F.png'"
+                        alt="Dé à 6 faces"
+                        width="20"
+                        height="20"
+                        [matTooltip]="d6Attribute === 'damage' ? 'Dé à 6 faces' : 'Dé à 4 faces'"
+                        matTooltipPosition="right"
+                        (click)="changeAttributeDice('damage')"
+                    />
                 </li>
             </ul>
         </section>
     </div>
     <div class="button-group">
-        <app-eight-bit-button class="button" (click)="onConfirm()" label="Confirmer" size="small" color="light-blue"></app-eight-bit-button>
-        <app-eight-bit-button class="button" (click)="onCancel()" label="Annuler" size="small" color="purple"></app-eight-bit-button>
+        <app-eight-bit-button class="button" (click)="onConfirm()" label="Confirmer" backgroundColor="#0000ff"></app-eight-bit-button>
+        <app-eight-bit-button class="button" (click)="onCancel()" label="Annuler" backgroundColor="#9932CC"></app-eight-bit-button>
     </div>
 </div>
 <app-error-box *ngIf="showErrorBox" [message]="errorMessage" (clearError)="onClearError()"></app-error-box>

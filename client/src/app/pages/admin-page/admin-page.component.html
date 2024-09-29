@@ -3,9 +3,9 @@
     <app-stars-background></app-stars-background>
     <app-return-button (click)="goBackToMenu()"></app-return-button>
     <section class="game-actions row">
-        <app-eight-bit-button (click)="createNewGame()" label="Créer un Nouveau Jeu" color="dark-blue" size="medium"></app-eight-bit-button>
-        <app-eight-bit-button (click)="importGames()" label="Importer des Jeux" color="purple" size="medium"></app-eight-bit-button>
-        <app-eight-bit-button (click)="exportGames()" label="Exporter les Jeux" color="light-blue" size="medium"></app-eight-bit-button>
+        <app-eight-bit-button (click)="createNewGame()" label="Créer un Nouveau Jeu" backgroundColor="#0000ff"></app-eight-bit-button>
+        <app-eight-bit-button (click)="importGames()" label="Importer des Jeux" backgroundColor="#9932CC"></app-eight-bit-button>
+        <app-eight-bit-button (click)="exportGames()" label="Exporter les Jeux" backgroundColor="#FF69B4"></app-eight-bit-button>
     </section>
 
     <section *ngIf="!errorMessage" class="justified">
@@ -21,20 +21,26 @@
                 <img [src]="game.mapImage" alt="Game Preview" class="game-preview" title="{{ game.mapComment }}" />
             </div>
             <div class="game-actions">
-                <app-eight-bit-button (click)="editGame(game)" label="Editer" color="dark-blue" size="small" width="160px"></app-eight-bit-button>
+                <app-eight-bit-button
+                    (click)="editGame(game)"
+                    label="Editer"
+                    backgroundColor="#0000ff"
+                    width="160px"
+                    fontSize="8px"
+                ></app-eight-bit-button>
                 <app-eight-bit-button
                     (click)="confirmDeleteGame(game)"
                     label="Supprimer"
-                    color="purple"
-                    size="small"
+                    backgroundColor="#9932CC"
                     width="160px"
+                    fontSize="8px"
                 ></app-eight-bit-button>
                 <app-eight-bit-button
                     (click)="toggleVisibility(game)"
                     label="{{ game.isVisible ? 'Rendre Invisible' : 'Rendre Visible' }}"
-                    color="light-blue"
-                    size="small"
+                    backgroundColor="#FF69B4"
                     width="160px"
+                    fontSize="8px"
                 ></app-eight-bit-button>
             </div>
         </div>

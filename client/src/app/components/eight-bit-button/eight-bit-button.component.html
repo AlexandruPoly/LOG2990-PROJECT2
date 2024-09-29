@@ -1,17 +1,18 @@
 <div id="button">
+    <p>
+        <ng-content></ng-content>
+    </p>
     <button
         type="button"
-        [ngClass]="{
-            'dark-blue': color === 'dark-blue',
-            'light-blue': color === 'light-blue',
-            purple: color === 'purple',
-            white: color === 'white',
-            small: size === 'small',
-            medium: size === 'medium',
-            large: size === 'large'
-        }"
+        (mouseenter)="changeStyleEnter()"
+        (mouseleave)="changeStyleLeave()"
         [ngStyle]="{
-            width: width
+            'background-color': dynamicBackgroundColor,
+            width: width,
+            height: height,
+            color: fontColor,
+            'font-size': fontSize,
+            'box-shadow': boxShadow
         }"
         class="eightbit-btn"
     >
