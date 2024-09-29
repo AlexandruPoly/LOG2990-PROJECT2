@@ -8,12 +8,7 @@ import { SidebarComponent } from '@app/components/sidebar/sidebar.component';
 import { Coordinate } from '@app/interfaces/coordinate';
 import { GameMap } from '@app/interfaces/game-map';
 import { ItemService } from '@app/services/item/item.service';
-
 import { MatTooltip } from '@angular/material/tooltip';
-
-import { FormsModule } from '@angular/forms';
-import { GameValidationService } from '@app/services/game-validation/game-validation.service';
-
 import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { ItemContainerData } from '@app/classes/item-container-data';

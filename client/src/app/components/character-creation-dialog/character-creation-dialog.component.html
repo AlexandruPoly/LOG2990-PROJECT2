@@ -92,8 +92,8 @@
         </section>
     </div>
     <div class="button-group">
-        <app-eight-bit-button class="button" (click)="onConfirm()" label="Confirmer" backgroundColor="0000ff"></app-eight-bit-button>
-        <app-eight-bit-button class="button" (click)="onCancel()" label="Annuler" backgroundColor="9932CC"></app-eight-bit-button>
+        <app-eight-bit-button class="button" (click)="onConfirm()" label="Confirmer" backgroundColor="#0000ff"></app-eight-bit-button>
+        <app-eight-bit-button class="button" (click)="onCancel()" label="Annuler" backgroundColor="#9932CC"></app-eight-bit-button>
     </div>
 </div>
 <app-error-box *ngIf="showErrorBox" [message]="errorMessage" (clearError)="onClearError()"></app-error-box>
