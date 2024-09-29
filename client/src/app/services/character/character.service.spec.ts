@@ -10,7 +10,7 @@ describe('CharacterService', () => {
         TestBed.configureTestingModule({});
         service = TestBed.inject(CharacterService);
     });
-    
+
     it('should create', () => {
         expect(service).toBeTruthy();
     });
@@ -26,15 +26,16 @@ describe('CharacterService', () => {
 
     it('should create a character', () => {
         const skin: Skin = { name: 'skin', skinUrl: 'url' };
-        const character: Character = service.createCharacter('name', skin, { health: 6, speed: 4, damage: 4, defense: 4 }, 'defense', 'damage');
-        
+        const attributes = { health: 6, speed: 4, damage: 4, defense: 4 };
+        const character: Character = service.createCharacter('name', skin, attributes, 'defense', 'damage');
+
         expect(character).toBeTruthy();
         expect(character.name).toBe('name');
         expect(character.skin).toBe(skin);
-        expect(character.health).toBe(6);
-        expect(character.speed).toBe(4);
-        expect(character.damage).toBe(4);
-        expect(character.defense).toBe(4);
+        expect(character.health).toBe(attributes.health);
+        expect(character.speed).toBe(attributes.speed);
+        expect(character.damage).toBe(attributes.damage);
+        expect(character.defense).toBe(attributes.defense);
         expect(character.d6Attribute).toBe('defense');
         expect(character.d4Attribute).toBe('damage');
         expect(character.id).toBeTruthy();
