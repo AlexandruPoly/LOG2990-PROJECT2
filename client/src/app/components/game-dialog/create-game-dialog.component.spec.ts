@@ -8,7 +8,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { CreateGameDialogComponent } from './create-game-dialog.component';
 import { mockDialogRef } from '@app/mocks/mock-dialog';
-import { MAP_SMALL_SIZE, MAP_MEDIUM_SIZE, MAP_BIG_SIZE } from 'src/const/const-game-map';
+import { MAP_SMALL_SIZE, MAP_MEDIUM_SIZE, MAP_BIG_SIZE, GameMode } from 'src/const/const-game-map';
 
 describe('GameDialogComponent', () => {
     let component: CreateGameDialogComponent;
@@ -52,10 +52,10 @@ describe('GameDialogComponent', () => {
 
     it('should close the dialog with mapSize and gameMode on confirm', () => {
         component.mapSize = 15;
-        component.gameMode = 'Capture the Flag';
+        component.gameMode = GameMode.CTF;
 
         component.onConfirm();
-        expect(dialogRef.close).toHaveBeenCalledWith({ mapSize: 15, gameMode: 'Capture the Flag' });
+        expect(dialogRef.close).toHaveBeenCalledWith({ mapSize: 15, gameMode: GameMode.CTF });
     });
 
     it('should set nbPlayers and nbTile correctly when mapSize changes', () => {
@@ -80,6 +80,22 @@ describe('GameDialogComponent', () => {
         component.onMapSizeChange();
         expect(component.nbPlayers).toBe(0);
         expect(component.nbTile).toBe('0');
+    });
+
+    it('should set gameMode correctly when onGameModeSizeChange is called', () => {
+        component.gameMode = GameMode.Classic;
+        component.onGameModeSizeChange();
+        expect(component.gameMode).toBe(GameMode.Classic);
+
+        component.gameMode = GameMode.CTF;
+        component.onGameModeSizeChange();
+        expect(component.gameMode).toBe(GameMode.CTF);
+    });
+
+    it('should set default gameMode for invalid gameMode', () => {
+        component.gameMode = 'InvalidMode' as GameMode;
+        component.onGameModeSizeChange();
+        expect(component.gameMode).toBe(GameMode.Classic);
     });
 
     it('should handle afterClosed properly from mockDialogRef', (done) => {

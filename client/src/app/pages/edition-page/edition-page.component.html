@@ -27,6 +27,9 @@
                                 [class.selected]="selectedTile === tileType.Water"
                                 src="../../assets/tiles/WATER_v2.png"
                                 alt="Eau Icon"
+                                matTooltip="Permet de créer des zones d'eau."
+                                matTooltipShowDelay="500"
+                                matTooltipPosition="above"
                             />
                             <p class="tool-text">Eau</p>
                         </div>
@@ -37,6 +40,9 @@
                                 [class.selected]="selectedTile === tileType.Ice"
                                 src="../../assets/tiles/Ice2.png"
                                 alt="Glace Icon"
+                                matTooltip="Permet de créer des zones de glace."
+                                matTooltipShowDelay="500"
+                                matTooltipPosition="above"
                             />
                             <p class="tool-text">Glace</p>
                         </div>
@@ -47,6 +53,11 @@
                                 [class.selected]="selectedTile === tileType.ClosedDoor"
                                 src="../../assets/tiles/CLOSE_DOOR_v2.png"
                                 alt="Porte Icon"
+                                matTooltip="Permet de créer des portes.
+                                            Les portes doivent être placés entre deux murs.
+                                            Remettre une porte sur une porte aura comme effet de l'ouvrir ou de la fermée."
+                                matTooltipShowDelay="500"
+                                matTooltipPosition="above"
                             />
                             <p class="tool-text">Porte</p>
                         </div>
@@ -57,6 +68,9 @@
                                 [class.selected]="selectedTile === tileType.Wall"
                                 src="../../assets/tiles/ROCKS_v1.png"
                                 alt="Mur Icon"
+                                matTooltip="Permet de créer des murs."
+                                matTooltipShowDelay="500"
+                                matTooltipPosition="above"
                             />
                             <p class="tool-text">Mur</p>
                         </div>

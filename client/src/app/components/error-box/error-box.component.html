@@ -2,8 +2,8 @@
   <div class="error-box">
     <div class="box">
       <div [innerHTML]="message"></div>
-      <div class="buttons">
-        <button (click)="onClearError()">OK</button>
+      <div class="button">
+        <app-eight-bit-button class="cancel-button" (click)="onClearError()" label="OK" [color]="'purple'"></app-eight-bit-button>
       </div>
     </div>
   </div>

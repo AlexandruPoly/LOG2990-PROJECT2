@@ -4,11 +4,15 @@ import { Router } from '@angular/router';
 import { ConfirmBoxComponent } from '@app/components/confirm-box/confirm-box.component';
 import { ItemComponent } from '@app/components/item/item.component';
 import { GameMapComponent } from '@app/components/map/game-map.component';
-import { PlayAreaComponent } from '@app/components/play-area/play-area.component';
 import { SidebarComponent } from '@app/components/sidebar/sidebar.component';
 import { Coordinate } from '@app/interfaces/coordinate';
 import { GameMap } from '@app/interfaces/game-map';
 import { ItemService } from '@app/services/item/item.service';
+
+import { MatTooltip } from '@angular/material/tooltip';
+
+import { FormsModule } from '@angular/forms';
+import { GameValidationService } from '@app/services/game-validation/game-validation.service';
 
 import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
@@ -32,7 +36,6 @@ const HTTP_STATUS_NOT_FOUND = 404;
     styleUrls: ['./edition-page.component.scss'],
     imports: [
         SidebarComponent,
-        PlayAreaComponent,
         ConfirmBoxComponent,
         CommonModule,
         GameMapComponent,
@@ -43,6 +46,7 @@ const HTTP_STATUS_NOT_FOUND = 404;
         ItemContainerComponent,
         StarsBackgroundComponent,
         ReturnButtonComponent,
+        MatTooltip,
     ],
 })
 export class EditionPageComponent implements OnInit {

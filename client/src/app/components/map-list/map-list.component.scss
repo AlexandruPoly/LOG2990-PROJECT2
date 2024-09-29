@@ -1,3 +1,13 @@
-#position-display {
-    border: 1px dashed blue;
+.map-container {
+    position: absolute;
+    // display: flex;
+    // justify-content: center;
+    left: 25%;
+    width: 50%;
+}
+
+ul {
+    margin: 5% 0; /* Removes the default margin */
+    padding: 0; /* Removes the default padding */
+    list-style: none; /* Removes the bullet points */
 }

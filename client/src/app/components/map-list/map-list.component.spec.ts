@@ -1,50 +1,57 @@
+import { signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { PlayAreaComponent } from '@app/components/play-area/play-area.component';
-import { TimeService } from '@app/services/time/time.service';
-import SpyObj = jasmine.SpyObj;
+import { MapListComponent } from '@app/components/map-list/map-list.component';
+import { GameMapSummary } from '@app/interfaces/game-map-summary';
+import { mockGame1, mockGame2 } from '@app/mocks/mock-games';
+import { MapCommunicationService } from '@app/services/map-communication/map-communication.service';
 
-describe('PlayAreaComponent', () => {
-    let component: PlayAreaComponent;
-    let fixture: ComponentFixture<PlayAreaComponent>;
-    let timeServiceSpy: SpyObj<TimeService>;
+describe('MapListComponent', () => {
+    let component: MapListComponent;
+    let fixture: ComponentFixture<MapListComponent>;
+    let mockMapCommunicationService: Partial<MapCommunicationService>;
+    let mockMapsSignal: WritableSignal<GameMapSummary[]>;
+
+    const mockMaps: GameMapSummary[] = [mockGame1, mockGame2];
 
     beforeEach(async () => {
-        timeServiceSpy = jasmine.createSpyObj('TimeService', ['startTimer', 'stopTimer']);
+        mockMapsSignal = signal<GameMapSummary[]>(mockMaps);
+
+        mockMapCommunicationService = {
+            gamesSummary: mockMapsSignal,
+            fetchGameSummaries: jasmine.createSpy('fetchGameSummaries'),
+        };
+
         await TestBed.configureTestingModule({
-            imports: [PlayAreaComponent],
-            providers: [{ provide: TimeService, useValue: timeServiceSpy }],
+            imports: [MapListComponent],
+            providers: [{ provide: MapCommunicationService, useValue: mockMapCommunicationService }],
         }).compileComponents();
     });
 
     beforeEach(() => {
-        fixture = TestBed.createComponent(PlayAreaComponent);
+        fixture = TestBed.createComponent(MapListComponent);
         component = fixture.componentInstance;
         fixture.detectChanges();
     });
 
-    it('should create', () => {
+    it('should create the component', () => {
         expect(component).toBeTruthy();
     });
 
-    it('buttonDetect should modify the buttonPressed variable', () => {
-        const expectedKey = 'a';
-        const buttonEvent = {
-            key: expectedKey,
-        } as KeyboardEvent;
-        component.buttonDetect(buttonEvent);
-        expect(component.buttonPressed).toEqual(expectedKey);
+    it('should fetch the list of maps from the service', () => {
+        expect(mockMapCommunicationService.fetchGameSummaries).toHaveBeenCalled();
+        expect(component.maps().length).toBe(2);
     });
 
-    it('mouseHitDetect should call startTimer with 5 seconds on left click', () => {
-        const mockEvent = { button: 0 } as MouseEvent;
-        component.mouseHitDetect(mockEvent);
-        expect(timeServiceSpy.startTimer).toHaveBeenCalled();
-        expect(timeServiceSpy.startTimer).toHaveBeenCalledWith(component['timer']);
+    it('should emit selected map on map item click', () => {
+        spyOn(component.selectedMap, 'emit');
+        const selectedMap: GameMapSummary = mockMaps[0]; // Corrected type
+
+        component.onMapItemClicked(selectedMap);
+
+        expect(component.selectedMap.emit).toHaveBeenCalledWith(selectedMap);
     });
 
-    it('mouseHitDetect should not call startTimer on right click', () => {
-        const mockEvent = { button: 2 } as MouseEvent;
-        component.mouseHitDetect(mockEvent);
-        expect(timeServiceSpy.startTimer).not.toHaveBeenCalled();
+    it('should compute the number of items correctly', () => {
+        expect(component.itemsCount()).toBe(2);
     });
 });
