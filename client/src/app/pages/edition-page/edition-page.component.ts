@@ -28,6 +28,8 @@ import { ReturnButtonComponent } from '@app/components/return-button/return-butt
 import { StarsBackgroundComponent } from '@app/components/stars-background/stars-background.component';
 import { EditionPageService } from '@app/services/edition-page.service';
 import { TileService } from '@app/services/tile/tile.service';
+import { GameMapService } from '@app/services/game-map/game-map.service';
+import { GameMode } from 'src/const/const-game-map';
 const HTTP_STATUS_NOT_FOUND = 404;
 
 @Component({
@@ -35,7 +37,7 @@ const HTTP_STATUS_NOT_FOUND = 404;
     standalone: true,
     templateUrl: './edition-page.component.html',
     styleUrls: ['./edition-page.component.scss'],
-    providers: [EditionPageService, ItemService],
+    providers: [EditionPageService, ItemService, GameMapService],
     imports: [
         SidebarComponent,
         ConfirmBoxComponent,
@@ -72,12 +74,16 @@ export class EditionPageComponent implements OnInit {
         // private itemService: ItemService,
         private tileService: TileService,
         private gameValidationService: GameValidationService,
+        private gameMapService: GameMapService,
     ) {}
 
     ngOnInit(): void {
         const gameToEdit = history.state.gameMap;
         if (gameToEdit) {
             this.game = { ...gameToEdit };
+            this.gameBase = { ...JSON.parse(JSON.stringify(this.game)) };
+        }else {
+            this.game = this.gameMapService.createGameMap(10, GameMode.Classic);
             this.gameBase = { ...JSON.parse(JSON.stringify(this.game)) };
         }
     }
@@ -88,6 +94,7 @@ export class EditionPageComponent implements OnInit {
     changeTileType(co: Coordinate): void {
         this.editionPageService.changeTileType(this.game.mapGrid[co.x][co.y], this.selectedTool);
     }
+
     deleteTileOnClick(co: Coordinate): void {
         if (!this.game.mapGrid[co.x][co.y].itemType) {
             this.editionPageService.changeTileType(this.game.mapGrid[co.x][co.y], Tools.Supprimer);
@@ -99,6 +106,7 @@ export class EditionPageComponent implements OnInit {
             this.tileService.removeItemFromTile(this.game.mapGrid[co.x][co.y]);
         }
     }
+
     deleteTileOnEnter(co: Coordinate): void {
         this.editionPageService.changeTileType(this.game.mapGrid[co.x][co.y], Tools.Supprimer);
     }
@@ -153,16 +161,14 @@ export class EditionPageComponent implements OnInit {
         this.showErrorBox = false;
     }
 
-    onCancelSave(): void {
+    onCancel(): void {
         this.showConfirmBox = false;
     }
     onConfirmRestart(): void {
         this.showRestartBox = false;
         this.game = JSON.parse(JSON.stringify(this.gameBase));
     }
-    onCancelRestart(): void {
-        this.showRestartBox = false;
-    }
+
     async mapToImage() {
         const node = document.getElementById('game-map-container');
         if (node) {
