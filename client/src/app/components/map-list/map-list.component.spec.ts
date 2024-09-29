@@ -43,12 +43,12 @@ describe('MapListComponent', () => {
     });
 
     it('should emit selected map on map item click', () => {
-        spyOn(component.selectedmap, 'emit');
+        spyOn(component.selectedMap, 'emit');
         const selectedMap: GameMapSummary = mockMaps[0]; // Corrected type
 
         component.onMapItemClicked(selectedMap);
 
-        expect(component.selectedmap.emit).toHaveBeenCalledWith(selectedMap);
+        expect(component.selectedMap.emit).toHaveBeenCalledWith(selectedMap);
     });
 
     it('should compute the number of items correctly', () => {
