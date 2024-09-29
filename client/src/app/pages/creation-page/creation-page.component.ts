@@ -4,13 +4,13 @@ import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { CharacterCreationDialogComponent } from '@app/components/character-creation-dialog/character-creation-dialog.component';
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
+import { ErrorBoxComponent } from '@app/components/error-box/error-box.component';
 import { MapListComponent } from '@app/components/map-list/map-list.component';
 import { ReturnButtonComponent } from '@app/components/return-button/return-button.component';
 import { StarsBackgroundComponent } from '@app/components/stars-background/stars-background.component';
-import { ErrorBoxComponent } from '@app/components/error-box/error-box.component';
 import { Character } from '@app/interfaces/character';
-import { CharacterService } from '@app/services/character.service';
 import { GameMapSummary } from '@app/interfaces/game-map-summary';
+import { CharacterService } from '@app/services/character/character.service';
 
 @Component({
     selector: 'app-creation-page',
@@ -20,7 +20,7 @@ import { GameMapSummary } from '@app/interfaces/game-map-summary';
     imports: [CommonModule, MapListComponent, StarsBackgroundComponent, EightBitButtonComponent, ReturnButtonComponent, ErrorBoxComponent],
 })
 export class CreationPageComponent {
-    selectedmap: GameMapSummary | null;
+    selectedMap: GameMapSummary | null;
     showErrorBox: boolean = false;
     errorMessage: string = 'Veuillez choisir une carte avant de continuer';
     character: Character;
@@ -32,7 +32,7 @@ export class CreationPageComponent {
     ) {}
 
     createCharacter(): void {
-        if (!this.selectedmap) {
+        if (!this.selectedMap) {
             this.showErrorBox = true;
             return;
         }
@@ -49,14 +49,14 @@ export class CreationPageComponent {
                     result.d4Attribute,
                 );
                 this.router.navigate(['/loading'], {
-                    state: { character: this.character, gameMap: this.selectedmap },
+                    state: { character: this.character, gameMap: this.selectedMap },
                 });
             }
         });
     }
 
-    onMapSelected(selectedmap: GameMapSummary) {
-        this.selectedmap = selectedmap;
+    onMapSelected(selectedMap: GameMapSummary) {
+        this.selectedMap = selectedMap;
     }
 
     onClearError(): void {
