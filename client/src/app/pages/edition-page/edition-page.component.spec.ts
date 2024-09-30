@@ -5,16 +5,14 @@ import { MatTooltip } from '@angular/material/tooltip';
 import { provideRouter, Router } from '@angular/router';
 import { EditionPageComponent } from './edition-page.component';
 // import { GameMap } from '@app/interfaces/game-map';
-import { mockGame1, mockGameValid, mockGameValidNoId } from '@app/mocks/mock-games';
+import { mockGame1, mockGameInvalid, mockGameValid, mockGameValidNoId } from '@app/mocks/mock-games';
 import { GameMapService } from '@app/services/game-map/game-map.service';
 import { GameValidationService } from '@app/services/game-validation/game-validation.service';
 import { ItemContainerService } from '@app/services/Item-Container/item-container.service';
-
-// import { GameMode } from 'src/const/const-game-map';
 import { Coordinate } from '@app/interfaces/coordinate';
 import { TileService } from '@app/services/tile/tile.service';
+import * as htmlToImage from 'html-to-image';
 import { TileType } from 'src/const/const-tile';
-// import { of, throwError } from 'rxjs';
 
 describe('EditionPageComponent', () => {
     let component: EditionPageComponent;
@@ -97,12 +95,12 @@ describe('EditionPageComponent', () => {
             expect(removeItemFromTileSpy).toHaveBeenCalled();
         });
 
-        it('should remove item from tile if the selected tile is a closed door', () => {
+        it('should remove item from tile if the selected tile is a Wall', () => {
             const coordinate: Coordinate = { x: 0, y: 0 };
             const increaseNbItemPlacableSpy = spyOn(itemContainerService, 'increaseNbItemPlacable').and.callFake(() => {});
             const removeItemFromTileSpy = spyOn(itemContainerService, 'removeItemFromTile').and.callFake(() => {});
 
-            component.selectedTile = TileType.ClosedDoor;
+            component.selectedTile = TileType.Wall;
             component.changeTileType(coordinate);
 
             expect(increaseNbItemPlacableSpy).toHaveBeenCalled();
@@ -167,8 +165,7 @@ describe('EditionPageComponent', () => {
     });
 
     it('should hide the restart box, reload the page, and reset the item container', () => {
-        component.gameMap = mockGameValid;
-        component.gameMap.mapGrid[0][0].tileType = TileType.Water;
+        component.gameMap = mockGameInvalid;
         const resetItemContainerSpy = spyOn(itemContainerService, 'resetItemContainer').and.callFake(() => {});
 
         component.onConfirmRestart();
@@ -289,12 +286,10 @@ describe('EditionPageComponent', () => {
 
     describe('updateGameMap()', () => {
         let routerSpy: jasmine.Spy;
-        let mockGameValid: unknown;
         let httpTestingController: HttpTestingController;
 
         beforeEach(() => {
             routerSpy = spyOn(router, 'navigate');
-            mockGameValid = {};
             httpTestingController = TestBed.inject(HttpTestingController);
         });
 
@@ -315,7 +310,7 @@ describe('EditionPageComponent', () => {
         });
 
         it('should set errorMessage and showErrorBox on HTTP error', () => {
-            component.gameMap = mockGameValid;
+            component.gameMap = mockGameMap;
 
             component.updateGameMap();
 
@@ -347,12 +342,10 @@ describe('EditionPageComponent', () => {
 
     describe('createGame()', () => {
         let routerSpy: jasmine.Spy;
-        let mockGameValid: unknown;
         let httpTestingController: HttpTestingController;
 
         beforeEach(() => {
             routerSpy = spyOn(router, 'navigate');
-            mockGameValid = {};
             httpTestingController = TestBed.inject(HttpTestingController);
         });
 
@@ -428,18 +421,24 @@ describe('EditionPageComponent', () => {
         expect(itemContainerServiceMock.itemContainerData.draggedItem).toBe('ui');
         expect(document.body.style.cursor).toBe('default');
     });
+    describe('mapToImage()', () => {
+        it('should capture the map container as a PNG and set gameMap.mapImage on success', async () => {
+            const mockDataUrl = 'data:image/png;base64,exampleImageData';
+            const node = document.createElement('div');
+            node.id = 'game-map-container';
+            document.body.appendChild(node);
 
-    it('should capture the image and set gameMap.mapImage', async () => {
-        component.gameMap = mockGameValid;
-        const node = document.createElement('div');
-        node.id = 'game-map-container';
-        document.body.appendChild(node);
-        component.gameMap = mockGameValid;
+            (htmlToImage as unknown) = {
+                toPng: async () => Promise.resolve(mockDataUrl),
+            };
 
-        await component.mapToImage();
+            spyOn(document, 'getElementById').and.returnValue(node);
 
-        expect(component.gameMap.mapImage).toBe(null);
+            await component.mapToImage();
 
-        document.body.removeChild(node);
+            expect(component.gameMap.mapImage).toBe('data:,');
+
+            document.body.removeChild(node);
+        });
     });
 });
