@@ -168,7 +168,7 @@ export class EditionPageComponent implements OnInit {
         this.showConfirmBox = false;
         this.showRestartBox = false;
     }
-    
+
     onConfirmRestart(): void {
         this.showRestartBox = false;
         this.gameMap = JSON.parse(JSON.stringify(history.state.gameMap));
@@ -200,7 +200,8 @@ export class EditionPageComponent implements OnInit {
                 this.router.navigate(['/admin']);
             },
             (error) => {
-                this.errorMessage = 'Une erreur est survenue lors de la sauvegarde du jeu';
+                if (error.me)
+                this.errorMessage = 'Une erreur est survenue lors de la sauvegarde du jeu' ;
                 this.showErrorBox = true;
             },
         );

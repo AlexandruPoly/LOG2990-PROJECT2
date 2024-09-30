@@ -51,7 +51,6 @@ export class GameValidationService {
     }
 
     private verifyAllTilesAreAccessible(mapGrid: Tile[][]): boolean {
-
         const rows = mapGrid.length;
         const cols = mapGrid[0].length;
         const visited = Array.from({ length: rows }, () => Array(cols).fill(false));
@@ -137,7 +136,6 @@ export class GameValidationService {
     }
 
     private verifyEachDoorBetweenTwoWall(mapGrid: Tile[][]): boolean {
-
         const rows = mapGrid.length;
         const cols = mapGrid[0].length;
 
