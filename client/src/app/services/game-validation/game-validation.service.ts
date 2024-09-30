@@ -13,18 +13,18 @@ export class GameValidationService {
         let isValid = true;
 
         const fields: ValidationFields = {
-            isNameInvalid: false,
-            isDescriptionInvalid: false,
+            isNameValid: true,
+            isDescriptionValid: true,
         };
 
         if (!game.mapName || game.mapName.trim() === '') {
             errorMessage += '• Un nom de jeu valide est requis.<br>';
-            fields.isNameInvalid = true;
+            fields.isNameValid = false;
             isValid = false;
         }
         if (!game.mapComment || game.mapComment.trim() === '') {
             errorMessage += '• Une description de jeu valide est requise.<br>';
-            fields.isDescriptionInvalid = true;
+            fields.isDescriptionValid = false;
             isValid = false;
         }
         if (numberSpawnPointToPlace !== 0) {
@@ -51,8 +51,6 @@ export class GameValidationService {
     }
 
     private verifyAllTilesAreAccessible(mapGrid: Tile[][]): boolean {
-        if (!mapGrid || mapGrid.length === 0) return false;
-
         const rows = mapGrid.length;
         const cols = mapGrid[0].length;
         const visited = Array.from({ length: rows }, () => Array(cols).fill(false));
@@ -118,8 +116,6 @@ export class GameValidationService {
     }
 
     private verify50PercentAreGround(mapGrid: Tile[][]): boolean {
-        if (!mapGrid || mapGrid.length === 0) return false;
-
         const rows = mapGrid.length;
         const cols = mapGrid[0].length;
         let countGround = 0;
@@ -140,8 +136,6 @@ export class GameValidationService {
     }
 
     private verifyEachDoorBetweenTwoWall(mapGrid: Tile[][]): boolean {
-        if (!mapGrid || mapGrid.length === 0) return false;
-
         const rows = mapGrid.length;
         const cols = mapGrid[0].length;
 

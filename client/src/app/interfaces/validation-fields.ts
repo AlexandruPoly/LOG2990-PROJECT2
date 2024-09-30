@@ -1,4 +1,4 @@
 export interface ValidationFields {
-    isNameInvalid: boolean;
-    isDescriptionInvalid: boolean;
+    isNameValid: boolean;
+    isDescriptionValid: boolean;
 }

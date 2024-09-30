@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatTooltip } from '@angular/material/tooltip';
-import { Router } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 import { ItemContainerData } from '@app/classes/item-container-data';
 import { ConfirmBoxComponent } from '@app/components/confirm-box/confirm-box.component';
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
@@ -20,9 +20,9 @@ import { GameValidationService } from '@app/services/game-validation/game-valida
 import { ItemContainerService } from '@app/services/Item-Container/item-container.service';
 import { ItemService } from '@app/services/item/item.service';
 import { TileService } from '@app/services/tile/tile.service';
-import * as htmlToImage from 'html-to-image';
+import html2canvas from 'html2canvas';
 import { TileType } from 'src/const/const-tile';
-const HTTP_STATUS_NOT_FOUND = 404;
+import { MapCommunicationService } from '@app/services/map-communication/map-communication.service';
 
 @Component({
     selector: 'app-edition-page',
@@ -49,24 +49,25 @@ export class EditionPageComponent implements OnInit {
     showConfirmBox: boolean = false;
     showRestartBox: boolean = false;
     showErrorBox: boolean = false;
-    isNameInvalid: boolean = false;
-    isDescriptionInvalid: boolean = false;
+    isNameValid: boolean = true;
+    isDescriptionValid: boolean = true;
     availableItems: number = 0;
     tileType = TileType;
     selectedTile: TileType = TileType.Ground;
     gameMap: GameMap;
     errorMessage: string;
+    itemGotDeleted: boolean = false;
 
     constructor(
-        private http: HttpClient,
         private router: Router,
         private tileService: TileService,
         private gameValidationService: GameValidationService,
         private itemContainerService: ItemContainerService,
+        private mapCommunicationService: MapCommunicationService,
     ) {}
 
     ngOnInit(): void {
-        this.gameMap = { ...history.state.gameMap };
+        this.gameMap = JSON.parse(JSON.stringify(history.state.gameMap));
         this.itemContainerData.gameMap = this.gameMap;
         this.itemContainerService.itemContainerData = this.itemContainerData;
         this.itemContainerService.initiateContainerValue(this.itemContainerData.gameMap.mapGrid);
@@ -99,12 +100,17 @@ export class EditionPageComponent implements OnInit {
     deleteTileOnClick(co: Coordinate): void {
         if (this.gameMap.mapGrid[co.x][co.y].itemType) {
             this.itemContainerService.deleteItemFromTile(co);
+            this.itemGotDeleted = true;
         } else {
             this.tileService.changeTileType(this.gameMap.mapGrid[co.x][co.y], TileType.Ground);
         }
     }
 
     deleteTileOnEnter(co: Coordinate): void {
+        if (this.itemGotDeleted) {
+            this.itemGotDeleted = false;
+            return;
+        }
         this.tileService.changeTileType(this.gameMap.mapGrid[co.x][co.y], TileType.Ground);
     }
 
@@ -119,11 +125,10 @@ export class EditionPageComponent implements OnInit {
 
     async onConfirmSave() {
         this.showConfirmBox = false;
-
         const validationResult = this.gameValidationService.validateGameData(this.gameMap, this.itemContainerData.numberSpawnPointToPlace);
 
-        this.isNameInvalid = validationResult.fields.isNameInvalid;
-        this.isDescriptionInvalid = validationResult.fields.isDescriptionInvalid;
+        this.isNameValid = validationResult.fields.isNameValid;
+        this.isDescriptionValid = validationResult.fields.isDescriptionValid;
 
         if (!validationResult.isValid) {
             this.errorMessage = validationResult.errorMessage;
@@ -135,21 +140,18 @@ export class EditionPageComponent implements OnInit {
         await this.mapToImage();
 
         if (this.gameMap && this.gameMap._id) {
-            this.http.put(`http://localhost:3000/api/games/${this.gameMap._id}`, this.gameMap).subscribe(
-                () => {
-                    this.router.navigate(['/admin']);
-                },
-                (error) => {
-                    if (error.status === HTTP_STATUS_NOT_FOUND) {
-                        this.createGame();
-                    } else {
-                        this.errorMessage = error.message || 'Une erreur est survenue lors de la sauvegarde du jeu';
-                        this.showErrorBox = true;
-                    }
-                },
-            );
+            await this.updateGameMap();
         } else {
-            this.createGame();
+            await this.createGame();
+        }
+    }
+    async updateGameMap() {
+        await this.mapCommunicationService.updateGame(this.gameMap);
+        if (this.mapCommunicationService.errorMessage) {
+            this.errorMessage = this.mapCommunicationService.errorMessage;
+            this.showErrorBox = true;
+        } else {
+            this.router.navigate(['/admin']);
         }
     }
 
@@ -158,45 +160,36 @@ export class EditionPageComponent implements OnInit {
         this.showErrorBox = false;
     }
 
-    onCancelSave(): void {
+    onCancel(): void {
         this.showConfirmBox = false;
+        this.showRestartBox = false;
     }
     onConfirmRestart(): void {
         this.showRestartBox = false;
-        location.reload();
+        this.gameMap = JSON.parse(JSON.stringify(history.state.gameMap));
         this.itemContainerData.gameMap = this.gameMap;
         this.itemContainerService.resetItemContainer(this.gameMap.mapGrid);
-    }
-    onCancelRestart(): void {
-        this.showRestartBox = false;
     }
     async mapToImage() {
         const node = document.getElementById('game-map-container');
         if (node) {
-            await htmlToImage
-                .toPng(node, { fontEmbedCSS: 'false' })
-                .then((dataUrl) => {
-                    this.gameMap.mapImage = dataUrl;
-                })
-                .catch((error) => {
-                    error("Erreur lors de la capture de l'image:", error);
-                });
+            const canvas = await html2canvas(node, { logging: false });
+            const dataUrl = canvas.toDataURL();
+            this.gameMap.mapImage = dataUrl;
         }
     }
     goBackToAdmin(): void {
         this.router.navigate(['/admin']);
     }
 
-    createGame() {
-        this.http.post('http://localhost:3000/api/games', this.gameMap).subscribe(
-            () => {
-                this.router.navigate(['/admin']);
-            },
-            (error) => {
-                this.errorMessage = error.message || 'Une erreur est survenue lors de la création du jeu';
-                this.showErrorBox = true;
-            },
-        );
+    async createGame() {
+        await this.mapCommunicationService.createGame(this.gameMap);
+        if (this.mapCommunicationService.errorMessage) {
+            this.errorMessage = this.mapCommunicationService.errorMessage;
+            this.showErrorBox = true;
+        } else {
+            this.router.navigate(['/admin']);
+        }
     }
 
     mouseUp(): void {

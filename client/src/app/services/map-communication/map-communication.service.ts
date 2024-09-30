@@ -80,4 +80,37 @@ export class MapCommunicationService {
             });
         });
     }
+
+    async updateGame(gameMap: GameMap): Promise<void> {
+        return new Promise((resolve) => {
+            this.http.put(`http://localhost:3000/api/games/${gameMap._id}`, gameMap).subscribe({
+                next: () => {
+                    resolve();
+                },
+                error: (error) => {
+                    if (error.status === HTTP_STATUS_NOT_FOUND) {
+                        this.createGame(gameMap);
+                        resolve();
+                    } else {
+                        this.errorMessage = 'Une erreur est survenue lors de la sauvegarde du jeu';
+                        resolve();
+                    }
+                },
+            });
+        });
+    }
+
+    async createGame(gameMap: GameMap): Promise<void> {
+        return new Promise((resolve) => {
+            this.http.post('http://localhost:3000/api/games', gameMap).subscribe({
+                next: () => {
+                    resolve();
+                },
+                error: () => {
+                    this.errorMessage = 'Une erreur est survenue lors de la creation du jeu';
+                    resolve();
+                },
+            });
+        });
+    }
 }

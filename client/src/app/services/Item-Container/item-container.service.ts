@@ -39,7 +39,7 @@ export class ItemContainerService {
     }
 
     dragCoordinates(coord: Coordinate | null = null) {
-        if (coord) {
+        if (coord && !this.itemContainerData.gameMap.mapGrid[coord.x][coord.y].itemType) {
             this.addItemToTile(coord);
             this.itemContainerData.draggedItem = '';
         } else if (this.itemContainerData.coord.x === -1) {
