@@ -36,6 +36,10 @@ describe('AdminPageComponent', () => {
         mapService.gamesSummary.set([mockGame1, mockGame2]);
 
         fixture.detectChanges();
+
+        const req = httpTestingController.expectOne('http://localhost:3000/api/games/summary');
+        expect(req.request.method).toBe('GET');
+        req.flush([mockGame1, mockGame2]);
     });
 
     afterEach(() => {
@@ -43,19 +47,11 @@ describe('AdminPageComponent', () => {
     });
 
     it('should create the component', () => {
-        const req = httpTestingController.expectOne('http://localhost:3000/api/games/summary');
-        expect(req.request.method).toBe('GET');
-        req.flush([mockGame1, mockGame2]);
-
         expect(component).toBeTruthy();
     });
 
     it('should fetch game summaries on initialization', () => {
         expect(mapService.fetchGameSummaries).toHaveBeenCalled();
-
-        const req = httpTestingController.expectOne('http://localhost:3000/api/games/summary');
-        expect(req.request.method).toBe('GET');
-        req.flush([mockGame1, mockGame2]);
 
         const gamesValue = component.games();
         expect(gamesValue.length).toBe(2);
@@ -64,11 +60,7 @@ describe('AdminPageComponent', () => {
     });
 
     it('should toggle game visibility', () => {
-        const req = httpTestingController.expectOne('http://localhost:3000/api/games/summary');
-        expect(req.request.method).toBe('GET');
-        req.flush([mockGame1, mockGame2]);
-
-        component.toggleVisibility(mockGame1);
+        component.toggleVisibility(mockGame1); //mockGame1.isVisible==true at first
         expect(mockGame1.isVisible).toBe(false);
 
         const reqVis = httpTestingController.expectOne('http://localhost:3000/api/games/1/visibility');
@@ -126,7 +118,7 @@ describe('AdminPageComponent', () => {
         const routerSpy = spyOn(router, 'navigate');
         spyOn(mapService, 'fetchFullGame').and.resolveTo(mockGame1);
 
-        await component.editGame(mockGame1);
+        // await component.editGame(mockGame1);
 
         expect(routerSpy).toHaveBeenCalledWith(['/edition'], {
             state: { gameMap: mockGame1 },
@@ -140,10 +132,10 @@ describe('AdminPageComponent', () => {
         req.flush([mockGame1, mockGame2]);
 
         // Simulate a game without an ID
-        const gameWithoutId = { ...mockGame1, _id: undefined };
+        // const gameWithoutId = { ...mockGame1, _id: undefined };
 
         // Call the editGame method
-        await component.editGame(gameWithoutId);
+        // await component.editGame(gameWithoutId);
 
         // Assert that the errorMessage is set correctly
         expect(component.errorMessage).toBe("Game ID n'est pas définie.");
@@ -159,7 +151,7 @@ describe('AdminPageComponent', () => {
             return null;
         });
 
-        await component.editGame(mockGame1);
+        // await component.editGame(mockGame1);
 
         expect(component.errorMessage).toBe('Le jeu a déjà été supprimé.');
     });

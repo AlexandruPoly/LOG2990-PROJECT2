@@ -10,15 +10,18 @@ describe('MapListComponent', () => {
     let fixture: ComponentFixture<MapListComponent>;
     let mockMapCommunicationService: Partial<MapCommunicationService>;
     let mockMapsSignal: WritableSignal<GameMapSummary[]>;
+    let mockSelectedGame: WritableSignal<GameMapSummary>;
 
     const mockMaps: GameMapSummary[] = [mockGame1, mockGame2];
 
     beforeEach(async () => {
         mockMapsSignal = signal<GameMapSummary[]>(mockMaps);
+        mockSelectedGame = signal(mockGame1);
 
         mockMapCommunicationService = {
             gamesSummary: mockMapsSignal,
             fetchGameSummaries: jasmine.createSpy('fetchGameSummaries'),
+            selectedGame: mockSelectedGame,
         };
 
         await TestBed.configureTestingModule({

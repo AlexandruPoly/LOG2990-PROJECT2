@@ -68,19 +68,19 @@ export class AdminPageComponent implements OnInit {
         // TODO
     }
 
-    async editGame(gameMap: GameMapSummary): Promise<void> {
-        if (gameMap._id) {
-            const fullGame = await this.mapCommunicationService.fetchFullGame(gameMap._id);
+    // async editGame(gameMap: GameMapSummary): Promise<void> {
+    //     if (gameMap._id) {
+    //         const fullGame = await this.mapCommunicationService.fetchFullGame(gameMap._id);
 
-            if (fullGame) {
-                this.router.navigate(['/edition'], { state: { gameMap: fullGame } });
-            } else {
-                this.errorMessage = this.mapCommunicationService.errorMessage;
-            }
-        } else {
-            this.errorMessage = "Game ID n'est pas définie.";
-        }
-    }
+    //         if (fullGame) {
+    //             this.router.navigate(['/edition'], { state: { gameMap: fullGame } });
+    //         } else {
+    //             this.errorMessage = this.mapCommunicationService.errorMessage;
+    //         }
+    //     } else {
+    //         this.errorMessage = "Game ID n'est pas définie.";
+    //     }
+    // }
 
     confirmDeleteGame(gameMap: GameMapSummary): void {
         this.showConfirmDelete = true;

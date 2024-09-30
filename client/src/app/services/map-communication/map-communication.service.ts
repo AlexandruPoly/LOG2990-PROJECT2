@@ -8,7 +8,7 @@ const HTTP_STATUS_NOT_FOUND = 404;
 })
 export class MapCommunicationService {
     gamesSummary: WritableSignal<GameMapSummary[]> = signal<GameMapSummary[]>([]);
-    fullGame: GameMap;
+    fullGame: GameMap | null;
     selectedGame: WritableSignal<GameMapSummary | null>;
     errorMessage: string | null = null;
     constructor(private http: HttpClient) {
@@ -45,6 +45,7 @@ export class MapCommunicationService {
                             this.errorMessage = 'Une erreur est survenue lors du chargement du jeu.';
                         }
                         this.fetchGameSummaries();
+                        this.fullGame = null;
                         resolve(null);
                     },
                 });
