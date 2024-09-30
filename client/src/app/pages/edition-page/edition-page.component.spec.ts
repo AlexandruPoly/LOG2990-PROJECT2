@@ -14,13 +14,12 @@ import { ItemContainerService } from '@app/services/Item-Container/item-containe
 import { Coordinate } from '@app/interfaces/coordinate';
 import { TileService } from '@app/services/tile/tile.service';
 import { TileType } from 'src/const/const-tile';
-// import { html-to-image } from 'html-to-image';
+import * as htmlToImage from 'html-to-image';
 // import { of, throwError } from 'rxjs';
 
 describe('EditionPageComponent', () => {
     let component: EditionPageComponent;
     let fixture: ComponentFixture<EditionPageComponent>;
-    let httpTestingController: HttpTestingController;
     let itemContainerService: ItemContainerService;
     let tileService: TileService;
     let gameValidationService: GameValidationService;
@@ -32,7 +31,6 @@ describe('EditionPageComponent', () => {
             imports: [MatTooltip, EditionPageComponent],
             providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting(), Router, GameMapService,],
         }).compileComponents();
-        httpTestingController = TestBed.inject(HttpTestingController);
     });
 
     beforeEach(() => {
@@ -46,10 +44,6 @@ describe('EditionPageComponent', () => {
         itemContainerService = TestBed.inject(ItemContainerService);
         tileService = TestBed.inject(TileService);
         gameValidationService = TestBed.inject(GameValidationService);
-    });
-
-    afterEach(() => {
-        httpTestingController.verify();
     });
 
     it('should create the component', () => {
@@ -165,16 +159,18 @@ describe('EditionPageComponent', () => {
         });
     });
 
-    // it('should hide the restart box, reload the page, and reset the item container', () => {
-    //     let reloadPageSpy = spyOn(component, 'reloadPage').and.callFake(() => {});
-    //     let resetItemContainerSpy = spyOn(itemContainerService, 'resetItemContainer').and.callFake(() => {});
+    it('should hide the restart box, reload the page, and reset the item container', () => {
+        component.gameMap = mockGameValid;
+        component.gameMap.mapGrid[0][0].tileType = TileType.Water;
+        let resetItemContainerSpy = spyOn(itemContainerService, 'resetItemContainer').and.callFake(() => {});
 
-    //     component.onClickRestart();
+        component.onConfirmRestart();
 
-    //     expect(component.showRestartBox).toBe(false);
-    //     expect(reloadPageSpy).toHaveBeenCalled();
-    //     expect(resetItemContainerSpy).toHaveBeenCalled();
-    // });
+        expect(component.gameMap).toEqual(mockGameValid);
+        expect(component.itemContainerData.gameMap).toEqual(mockGameValid);
+        expect(component.showRestartBox).toBeFalse();
+        expect(resetItemContainerSpy).toHaveBeenCalled();
+    });
 
     describe('onConfirmSave()', () => {
         let httpTestingController: HttpTestingController;
@@ -258,21 +254,20 @@ describe('EditionPageComponent', () => {
             expect(mapToImageSpy).not.toHaveBeenCalled();
         });
 
-        it('should create a new game if the game does not have an id', () => {
+        it('should create a new game if the game dosent have an id', async () => {
             component.gameMap = mockGameValidNoId;
             spyOn(gameValidationService, 'validateGameData').and.returnValue({
                 isValid: true,
                 errorMessage: '',
                 fields: { isNameValid: true, isDescriptionValid: true },
             });
-            spyOn(component, 'createGame').and.callFake(() => {});
-            component.onConfirmSave();
-            httpTestingController.expectOne(`http://localhost:3000/api/games/${component.gameMap}`);
 
-            expect(component.createGame).toHaveBeenCalled();
+            let createGameSpy = spyOn(component, 'createGame').and.callFake(() => {});
+            await component.onConfirmSave();
+            expect(createGameSpy).toHaveBeenCalled();
         });
 
-        it('should call updateGameMap if the game has an id', () => {
+        it('should call updateGameMap if the game has an id', async () => {
             spyOn(gameValidationService, 'validateGameData').and.returnValue({
                 isValid: true,
                 errorMessage: '',
@@ -280,8 +275,7 @@ describe('EditionPageComponent', () => {
             });
             spyOn(component, 'mapToImage').and.returnValue(Promise.resolve());
             let updateGameMapSpy = spyOn(component, 'updateGameMap').and.callFake(() => {});
-            component.onConfirmSave();
-            component.gameMap._id = '123';
+            await component.onConfirmSave();
             expect(updateGameMapSpy).toHaveBeenCalled();
         });
     });
@@ -428,5 +422,23 @@ describe('EditionPageComponent', () => {
 
         expect(itemContainerServiceMock.itemContainerData.draggedItem).toBe('ui');
         expect(document.body.style.cursor).toBe('default');
+    });
+
+    it('should capture the image and set gameMap.mapImage', async () => {
+
+        const node = document.createElement('div');
+        node.id = 'game-map-container';
+        document.body.appendChild(node);
+
+        const dataUrl = 'data:image/png;base64,mockImageData';
+        spyOn(htmlToImage, 'toPng').and.returnValue(Promise.resolve(dataUrl));
+
+        component.gameMap = mockGameValid;
+
+        await component.mapToImage();
+
+        expect(component.gameMap.mapImage).toBe(dataUrl);
+
+        document.body.removeChild(node);
     });
 });

@@ -67,7 +67,7 @@ export class EditionPageComponent implements OnInit {
     ) {}
 
     ngOnInit(): void {
-        this.gameMap = { ...history.state.gameMap };
+        this.gameMap = JSON.parse(JSON.stringify(history.state.gameMap));
         this.itemContainerData.gameMap = this.gameMap;
         this.itemContainerService.itemContainerData = this.itemContainerData;
         this.itemContainerService.initiateContainerValue(this.itemContainerData.gameMap.mapGrid);
@@ -173,21 +173,15 @@ export class EditionPageComponent implements OnInit {
     }
     onConfirmRestart(): void {
         this.showRestartBox = false;
-        location.reload();
+        this.gameMap = JSON.parse(JSON.stringify(history.state.gameMap));
         this.itemContainerData.gameMap = this.gameMap;
         this.itemContainerService.resetItemContainer(this.gameMap.mapGrid);
     }
     async mapToImage() {
         const node = document.getElementById('game-map-container');
         if (node) {
-            await htmlToImage
-                .toPng(node, { fontEmbedCSS: 'false' })
-                .then((dataUrl) => {
-                    this.gameMap.mapImage = dataUrl;
-                })
-                .catch((error) => {
-                    error("Erreur lors de la capture de l'image:", error);
-                });
+            const dataUrl = await htmlToImage.toPng(node, { fontEmbedCSS: 'false' });
+            this.gameMap.mapImage = dataUrl;      
         }
     }
     goBackToAdmin(): void {
