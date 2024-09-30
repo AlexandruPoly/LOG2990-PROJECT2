@@ -68,7 +68,7 @@ export class EditionPageComponent implements OnInit {
     ) {}
 
     ngOnInit(): void {
-        this.gameMap = { ...history.state.gameMap };
+        this.gameMap = JSON.parse(JSON.stringify(history.state.gameMap));
         this.itemContainerData.gameMap = this.gameMap;
         this.itemContainerService.itemContainerData = this.itemContainerData;
         this.itemContainerService.initiateContainerValue(this.itemContainerData.gameMap.mapGrid);
@@ -171,7 +171,7 @@ export class EditionPageComponent implements OnInit {
     
     onConfirmRestart(): void {
         this.showRestartBox = false;
-        location.reload();
+        this.gameMap = JSON.parse(JSON.stringify(history.state.gameMap));
         this.itemContainerData.gameMap = this.gameMap;
         this.itemContainerService.resetItemContainer(this.gameMap.mapGrid);
     }
