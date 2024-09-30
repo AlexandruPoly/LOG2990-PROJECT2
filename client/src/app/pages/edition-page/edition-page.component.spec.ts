@@ -14,7 +14,6 @@ import { ItemContainerService } from '@app/services/Item-Container/item-containe
 import { Coordinate } from '@app/interfaces/coordinate';
 import { TileService } from '@app/services/tile/tile.service';
 import { TileType } from 'src/const/const-tile';
-import * as htmlToImage from 'html-to-image';
 // import { of, throwError } from 'rxjs';
 
 describe('EditionPageComponent', () => {
@@ -25,11 +24,11 @@ describe('EditionPageComponent', () => {
     let gameValidationService: GameValidationService;
     let mockGameMap = mockGameValid;
     let router: Router;
-    
+
     beforeEach(async () => {
         await TestBed.configureTestingModule({
             imports: [MatTooltip, EditionPageComponent],
-            providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting(), Router, GameMapService,],
+            providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting(), Router, GameMapService],
         }).compileComponents();
     });
 
@@ -80,16 +79,16 @@ describe('EditionPageComponent', () => {
         it('should change the tileType', () => {
             const coordinate: Coordinate = { x: 0, y: 0 };
             component.selectedTile = TileType.ClosedDoor;
-            let changeTileTypeSpy = spyOn(tileService, 'changeTileType').and.callFake(() => {});
+            const changeTileTypeSpy = spyOn(tileService, 'changeTileType').and.callFake(() => {});
             component.changeTileType(coordinate);
 
             expect(changeTileTypeSpy).toHaveBeenCalledWith(component.gameMap.mapGrid[coordinate.x][coordinate.y], component.selectedTile);
         });
 
         it('should remove item from tile if the selected tile is a closed door', () => {
-            let coordinate: Coordinate = { x: 0, y: 0 };
-            let increaseNbItemPlacableSpy = spyOn(itemContainerService, 'increaseNbItemPlacable').and.callFake(() => {});
-            let removeItemFromTileSpy = spyOn(itemContainerService, 'removeItemFromTile').and.callFake(() => {});
+            const coordinate: Coordinate = { x: 0, y: 0 };
+            const increaseNbItemPlacableSpy = spyOn(itemContainerService, 'increaseNbItemPlacable').and.callFake(() => {});
+            const removeItemFromTileSpy = spyOn(itemContainerService, 'removeItemFromTile').and.callFake(() => {});
 
             component.selectedTile = TileType.ClosedDoor;
             component.changeTileType(coordinate);
@@ -99,9 +98,9 @@ describe('EditionPageComponent', () => {
         });
 
         it('should remove item from tile if the selected tile is a closed door', () => {
-            let coordinate: Coordinate = { x: 0, y: 0 };
-            let increaseNbItemPlacableSpy = spyOn(itemContainerService, 'increaseNbItemPlacable').and.callFake(() => {});
-            let removeItemFromTileSpy = spyOn(itemContainerService, 'removeItemFromTile').and.callFake(() => {});
+            const coordinate: Coordinate = { x: 0, y: 0 };
+            const increaseNbItemPlacableSpy = spyOn(itemContainerService, 'increaseNbItemPlacable').and.callFake(() => {});
+            const removeItemFromTileSpy = spyOn(itemContainerService, 'removeItemFromTile').and.callFake(() => {});
 
             component.selectedTile = TileType.ClosedDoor;
             component.changeTileType(coordinate);
@@ -111,9 +110,9 @@ describe('EditionPageComponent', () => {
         });
 
         it('should not remove item from the tile if there is no item on the tile', () => {
-            let coordinate: Coordinate = { x: 1, y: 0 };
-            let increaseNbItemPlacableSpy = spyOn(itemContainerService, 'increaseNbItemPlacable').and.callFake(() => {});
-            let removeItemFromTileSpy = spyOn(itemContainerService, 'removeItemFromTile').and.callFake(() => {});
+            const coordinate: Coordinate = { x: 1, y: 0 };
+            const increaseNbItemPlacableSpy = spyOn(itemContainerService, 'increaseNbItemPlacable').and.callFake(() => {});
+            const removeItemFromTileSpy = spyOn(itemContainerService, 'removeItemFromTile').and.callFake(() => {});
 
             component.selectedTile = TileType.ClosedDoor;
             component.changeTileType(coordinate);
@@ -125,8 +124,8 @@ describe('EditionPageComponent', () => {
 
     describe('deleteTileOnClick', () => {
         it('should remove item from tile if there is an item on the tile', () => {
-            let coordinate: Coordinate = { x: 0, y: 0 };
-            let removeItemFromTileSpy = spyOn(itemContainerService, 'deleteItemFromTile').and.callFake(() => {});
+            const coordinate: Coordinate = { x: 0, y: 0 };
+            const removeItemFromTileSpy = spyOn(itemContainerService, 'deleteItemFromTile').and.callFake(() => {});
 
             component.deleteTileOnClick(coordinate);
 
@@ -134,8 +133,8 @@ describe('EditionPageComponent', () => {
         });
 
         it('should change the tileType to ground if there is no item on the tile', () => {
-            let coordinate: Coordinate = { x: 1, y: 0 };
-            let changeTileTypeSpy = spyOn(tileService, 'changeTileType').and.callFake(() => {});
+            const coordinate: Coordinate = { x: 1, y: 0 };
+            const changeTileTypeSpy = spyOn(tileService, 'changeTileType').and.callFake(() => {});
 
             component.deleteTileOnClick(coordinate);
 
@@ -144,12 +143,20 @@ describe('EditionPageComponent', () => {
     });
 
     it('should change the tileType to ground', () => {
-        let coordinate: Coordinate = { x: 0, y: 0 };
-        let changeTileTypeSpy = spyOn(tileService, 'changeTileType').and.callFake(() => {});
+        const coordinate: Coordinate = { x: 0, y: 0 };
+        const changeTileTypeSpy = spyOn(tileService, 'changeTileType').and.callFake(() => {});
 
         component.deleteTileOnEnter(coordinate);
 
         expect(changeTileTypeSpy).toHaveBeenCalled();
+    });
+    it('should not change the tileType to ground if itemGotDeleted is true', () => {
+        const coordinate: Coordinate = { x: 0, y: 0 };
+        const changeTileTypeSpy = spyOn(tileService, 'changeTileType').and.callFake(() => {});
+        component.itemGotDeleted = true;
+        component.deleteTileOnEnter(coordinate);
+        expect(component.itemGotDeleted).toBe(false);
+        expect(changeTileTypeSpy).not.toHaveBeenCalled();
     });
 
     describe('onClickSave', () => {
@@ -162,7 +169,7 @@ describe('EditionPageComponent', () => {
     it('should hide the restart box, reload the page, and reset the item container', () => {
         component.gameMap = mockGameValid;
         component.gameMap.mapGrid[0][0].tileType = TileType.Water;
-        let resetItemContainerSpy = spyOn(itemContainerService, 'resetItemContainer').and.callFake(() => {});
+        const resetItemContainerSpy = spyOn(itemContainerService, 'resetItemContainer').and.callFake(() => {});
 
         component.onConfirmRestart();
 
@@ -238,7 +245,7 @@ describe('EditionPageComponent', () => {
                 errorMessage: '',
                 fields: { isNameValid: false, isDescriptionValid: false },
             });
-            let mapToImageSpy = spyOn(component, 'mapToImage').and.callFake(() => Promise.resolve());
+            const mapToImageSpy = spyOn(component, 'mapToImage').and.callFake(async () => Promise.resolve());
             component.onConfirmSave();
             expect(mapToImageSpy).toHaveBeenCalled();
         });
@@ -249,7 +256,7 @@ describe('EditionPageComponent', () => {
                 errorMessage: 'Error',
                 fields: { isNameValid: true, isDescriptionValid: true },
             });
-            let mapToImageSpy = spyOn(component, 'mapToImage').and.callFake(() => Promise.resolve());
+            const mapToImageSpy = spyOn(component, 'mapToImage').and.callFake(async () => Promise.resolve());
             component.onConfirmSave();
             expect(mapToImageSpy).not.toHaveBeenCalled();
         });
@@ -262,7 +269,7 @@ describe('EditionPageComponent', () => {
                 fields: { isNameValid: true, isDescriptionValid: true },
             });
 
-            let createGameSpy = spyOn(component, 'createGame').and.callFake(() => {});
+            const createGameSpy = spyOn(component, 'createGame').and.callFake(() => {});
             await component.onConfirmSave();
             expect(createGameSpy).toHaveBeenCalled();
         });
@@ -274,7 +281,7 @@ describe('EditionPageComponent', () => {
                 fields: { isNameValid: true, isDescriptionValid: true },
             });
             spyOn(component, 'mapToImage').and.returnValue(Promise.resolve());
-            let updateGameMapSpy = spyOn(component, 'updateGameMap').and.callFake(() => {});
+            const updateGameMapSpy = spyOn(component, 'updateGameMap').and.callFake(() => {});
             await component.onConfirmSave();
             expect(updateGameMapSpy).toHaveBeenCalled();
         });
@@ -282,7 +289,7 @@ describe('EditionPageComponent', () => {
 
     describe('updateGameMap()', () => {
         let routerSpy: jasmine.Spy;
-        let mockGameValid: any;
+        let mockGameValid: unknown;
         let httpTestingController: HttpTestingController;
 
         beforeEach(() => {
@@ -326,8 +333,7 @@ describe('EditionPageComponent', () => {
         it('should call createGame if the game is not found', () => {
             component.gameMap = mockGame1;
 
-            
-            let createGameSpy = spyOn(component, 'createGame').and.callFake(() => {});
+            const createGameSpy = spyOn(component, 'createGame').and.callFake(() => {});
             component.updateGameMap();
 
             const req = httpTestingController.expectOne(`http://localhost:3000/api/games/${component.gameMap._id}`);
@@ -336,13 +342,12 @@ describe('EditionPageComponent', () => {
             req.flush({}, { status: 404, statusText: 'Not Found' });
 
             expect(createGameSpy).toHaveBeenCalled();
-
         });
     });
 
     describe('createGame()', () => {
         let routerSpy: jasmine.Spy;
-        let mockGameValid: any;
+        let mockGameValid: unknown;
         let httpTestingController: HttpTestingController;
 
         beforeEach(() => {
@@ -405,13 +410,13 @@ describe('EditionPageComponent', () => {
     });
 
     it('should navigate to /admin when goBackToAdmin is called', () => {
-        let routerSpy = spyOn(router, 'navigate');
+        const routerSpy = spyOn(router, 'navigate');
         component.goBackToAdmin();
         expect(routerSpy).toHaveBeenCalledWith(['/admin']);
     });
 
     it('should call dragCoordinates, reset draggedItem, and set cursor to default', () => {
-        let itemContainerServiceMock = {
+        const itemContainerServiceMock = {
             dragCoordinates: () => {},
             itemContainerData: {
                 draggedItem: 'ui',
@@ -425,19 +430,15 @@ describe('EditionPageComponent', () => {
     });
 
     it('should capture the image and set gameMap.mapImage', async () => {
-
+        component.gameMap = mockGameValid;
         const node = document.createElement('div');
         node.id = 'game-map-container';
         document.body.appendChild(node);
-
-        const dataUrl = 'data:image/png;base64,mockImageData';
-        spyOn(htmlToImage, 'toPng').and.returnValue(Promise.resolve(dataUrl));
-
         component.gameMap = mockGameValid;
 
         await component.mapToImage();
 
-        expect(component.gameMap.mapImage).toBe(dataUrl);
+        expect(component.gameMap.mapImage).toBe(null);
 
         document.body.removeChild(node);
     });

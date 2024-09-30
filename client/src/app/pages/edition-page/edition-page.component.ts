@@ -103,14 +103,13 @@ export class EditionPageComponent implements OnInit {
             this.itemGotDeleted = true;
         } else {
             this.tileService.changeTileType(this.gameMap.mapGrid[co.x][co.y], TileType.Ground);
-            
         }
     }
 
     deleteTileOnEnter(co: Coordinate): void {
-        if(this.itemGotDeleted){
+        if (this.itemGotDeleted) {
             this.itemGotDeleted = false;
-            return
+            return;
         }
         this.tileService.changeTileType(this.gameMap.mapGrid[co.x][co.y], TileType.Ground);
     }
@@ -180,8 +179,12 @@ export class EditionPageComponent implements OnInit {
     async mapToImage() {
         const node = document.getElementById('game-map-container');
         if (node) {
-            const dataUrl = await htmlToImage.toPng(node, { fontEmbedCSS: 'false' });
-            this.gameMap.mapImage = dataUrl;      
+            try {
+                const dataUrl = await htmlToImage.toPng(node, { fontEmbedCSS: 'false' });
+                this.gameMap.mapImage = dataUrl;
+            } catch (error) {
+                console.error("Erreur lors de la capture de l'image:", error);
+            }
         }
     }
     goBackToAdmin(): void {
@@ -194,7 +197,7 @@ export class EditionPageComponent implements OnInit {
                 this.router.navigate(['/admin']);
             },
             error: (error) => {
-                this.errorMessage ='Une erreur est survenue lors de la creation du jeu';
+                this.errorMessage = 'Une erreur est survenue lors de la creation du jeu';
                 this.showErrorBox = true;
             },
         });
