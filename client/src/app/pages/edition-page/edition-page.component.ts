@@ -49,8 +49,8 @@ export class EditionPageComponent implements OnInit {
     showConfirmBox: boolean = false;
     showRestartBox: boolean = false;
     showErrorBox: boolean = false;
-    isNameValid: boolean = false;
-    isDescriptionValid: boolean = false;
+    isNameValid: boolean = true;
+    isDescriptionValid: boolean = true;
     availableItems: number = 0;
     tileType = TileType;
     selectedTile: TileType = TileType.Ground;
