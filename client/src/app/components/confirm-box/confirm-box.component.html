@@ -5,8 +5,18 @@
                 <ng-content></ng-content>
             </p>
             <div class="buttons">
-                <app-eight-bit-button class="confirm-button" (click)="onConfirm()" [label]="confirmText" [color]="'light-blue'"></app-eight-bit-button>
-                <app-eight-bit-button class="cancel-button" (click)="onCancel()" [label]="cancelText" [color]="'purple'"></app-eight-bit-button>
+                <app-eight-bit-button
+                    class="confirm-button"
+                    (click)="onConfirm()"
+                    [label]="confirmText"
+                    [backgroundColor]="'#0000ff'"
+                ></app-eight-bit-button>
+                <app-eight-bit-button
+                    class="cancel-button"
+                    (click)="onCancel()"
+                    [label]="cancelText"
+                    [backgroundColor]="'#9932CC'"
+                ></app-eight-bit-button>
             </div>
         </div>
     </div>

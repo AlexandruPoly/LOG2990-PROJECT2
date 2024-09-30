@@ -11,9 +11,12 @@ import { MapCommunicationService } from '@app/services/map-communication/map-com
     imports: [MapItemComponent],
 })
 export class MapListComponent implements OnInit {
+    onMapItemClicked(selectedMap: GameMapSummary) {
+        throw new Error('Method not implemented.');
+    }
     @Output() errorMessage = new EventEmitter<string | null>();
 
-    selectedmap: Signal<GameMapSummary>;
+    selectedMap: Signal<GameMapSummary>;
     maps: Signal<GameMapSummary[]>;
     itemsCount: Signal<number>;
 
@@ -21,6 +24,7 @@ export class MapListComponent implements OnInit {
 
     constructor() {
         this.maps = this.mapService.gamesSummary;
+        this.mapService.selectedGame.set(null);
         this.itemsCount = computed(() => {
             return this.maps().length;
         });

@@ -105,16 +105,10 @@
 
 .game-item:hover {
     background: rgba(39, 24, 255, 0.541);
-    z-index: -1;
-    opacity: 1;
-    // transition: opacity 0.2s ease;
 }
 
 .game-item.selected {
     background: rgba(5, 45, 176, 0.75);
     border: 2px solid #c0c0c0;
     box-shadow: 0 4px 4px #c0c0c0;
-}
-.hover-effect-border:hover {
-    border: 2px solid #c0c0c0;
 }

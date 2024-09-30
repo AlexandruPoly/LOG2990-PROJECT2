@@ -43,8 +43,8 @@
     }
 }
 
-.create-button {
-    opacity: 0.65; /* Makes the button semi-transparent */
-    pointer-events: none; /* Prevents click events */
+.create-button-disabled {
+    opacity: 0.65;
+    pointer-events: none;
     filter: grayscale(100%);
 }

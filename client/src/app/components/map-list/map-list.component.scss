@@ -2,7 +2,7 @@
     position: absolute;
     left: 25%;
     width: 50%;
-    max-height: calc(100vh - 254px); /* Adjust 100px based on other elements (e.g., header) */
+    max-height: calc(100vh - 270px); /* Adjust 100px based on other elements (e.g., header) */
     overflow-y: auto; /* Enables vertical scrolling */
     overflow-x: hidden; /* Prevents horizontal scrolling */
     scrollbar-width: thin; /* Optional: for thinner scrollbars in Firefox */

@@ -11,7 +11,7 @@ import { StarsBackgroundComponent } from '@app/components/stars-background/stars
 import { Character } from '@app/interfaces/character';
 import { GameMap } from '@app/interfaces/game-map';
 import { GameMapSummary } from '@app/interfaces/game-map-summary';
-import { CharacterService } from '@app/services/character.service';
+import { CharacterService } from '@app/services/character/character.service';
 import { MapCommunicationService } from '@app/services/map-communication/map-communication.service';
 
 @Component({
@@ -22,7 +22,7 @@ import { MapCommunicationService } from '@app/services/map-communication/map-com
     imports: [CommonModule, MapListComponent, StarsBackgroundComponent, EightBitButtonComponent, ReturnButtonComponent, ErrorBoxComponent],
 })
 export class CreationPageComponent {
-    selectedmap: WritableSignal<GameMapSummary | null>;
+    selectedMap: WritableSignal<GameMapSummary | null>;
     showErrorBox: boolean = false;
     errorMessage: string = 'Veuillez choisir une carte avant de continuer';
     character: Character;
@@ -34,16 +34,16 @@ export class CreationPageComponent {
         private characterService: CharacterService,
         private mapCommunicationService: MapCommunicationService,
     ) {
-        this.selectedmap = this.mapCommunicationService.selectedGame;
+        this.selectedMap = this.mapCommunicationService.selectedGame;
     }
 
     async createCharacter(): Promise<void> {
-        if (this.selectedmap() == null) {
+        if (this.selectedMap() == null) {
             this.showErrorBox = true;
         } else {
             const dialogRef = this.dialog.open(CharacterCreationDialogComponent);
 
-            const selectedGameMapID = this.selectedmap()?._id;
+            const selectedGameMapID = this.selectedMap()?._id;
 
             if (selectedGameMapID) {
                 this.selectedGame = await this.mapCommunicationService.fetchFullGame(selectedGameMapID);

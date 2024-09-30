@@ -28,7 +28,7 @@ export class CharacterService {
 
     createCharacter(
         name: string,
-        skin: string,
+        skin: Skin,
         attributes: { health: number; speed: number; damage: number; defense: number },
         d6Attribute: string,
         d4Attribute: string,

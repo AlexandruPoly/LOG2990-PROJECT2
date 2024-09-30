@@ -1,5 +1,5 @@
 <div class="container">
-    <h1 mat-dialog-title id="title">Création d'un Nouveau Jeu</h1>
+    <h1 mat-dialog-title id="title">Création d'une nouvelle carte de jeu</h1>
     <div mat-dialog-content>
         <p id="subtitle">Veuillez entrer la taille de la carte et le mode de jeu</p>
         <div class="list-group">
@@ -27,8 +27,20 @@
         </div>
 
         <div class="button-group">
-            <app-eight-bit-button class="button" (click)="onCancel()" label="Annuler" size="small" color="white"></app-eight-bit-button>
-            <app-eight-bit-button class="button" (click)="onConfirm()" label="Confirmer" size="small" color="white"></app-eight-bit-button>
+            <app-eight-bit-button
+                class="button"
+                (click)="onCancel()"
+                label="Annuler"
+                backgroundColor="#FFFFFF"
+                fontColor="black"
+            ></app-eight-bit-button>
+            <app-eight-bit-button
+                class="button"
+                (click)="onConfirm()"
+                label="Confirmer"
+                backgroundColor="#FFFFFF"
+                fontColor="black"
+            ></app-eight-bit-button>
         </div>
     </div>
 </div>

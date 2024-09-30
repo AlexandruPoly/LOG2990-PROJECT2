@@ -15,8 +15,8 @@ export class MapCommunicationService {
         this.selectedGame = signal<GameMapSummary | null>(null);
     }
 
-    setSelectedMap(mapitem: GameMapSummary) {
-        this.selectedGame.set(mapitem);
+    setSelectedMap(mapItem: GameMapSummary) {
+        this.selectedGame.set(mapItem);
     }
 
     fetchGameSummaries(): void {

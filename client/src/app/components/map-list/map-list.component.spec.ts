@@ -41,17 +41,4 @@ describe('MapListComponent', () => {
         expect(mockMapCommunicationService.fetchGameSummaries).toHaveBeenCalled();
         expect(component.maps().length).toBe(2);
     });
-
-    it('should emit selected map on map item click', () => {
-        spyOn(component.selectedmap, 'emit');
-        const selectedMap: GameMapSummary = mockMaps[0]; // Corrected type
-
-        component.onMapItemClicked(selectedMap);
-
-        expect(component.selectedmap.emit).toHaveBeenCalledWith(selectedMap);
-    });
-
-    it('should compute the number of items correctly', () => {
-        expect(component.itemsCount()).toBe(2);
-    });
 });

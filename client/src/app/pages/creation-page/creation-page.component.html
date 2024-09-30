@@ -4,11 +4,10 @@
     <app-return-button (click)="goBackToMenu()"></app-return-button>
     <section class="game-actions row">
         <app-eight-bit-button
-            [ngClass]="{ 'create-button': !selectedmap() }"
+            [ngClass]="{ 'create-button-disabled': !selectedmap() }"
             (click)="createCharacter()"
-            label="Créer un Nouveau Jeu"
-            [color]="this.selectedmap() ? 'dark-blue' : 'white'"
-            size="medium"
+            label="Créer une nouvelle partie"
+            backgroundColor="#0000ff"
         ></app-eight-bit-button>
     </section>
     <app-map-list></app-map-list>

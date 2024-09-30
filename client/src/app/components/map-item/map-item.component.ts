@@ -25,13 +25,11 @@ export class MapItemComponent implements OnInit {
         private mapCommunicationService: MapCommunicationService,
     ) {
         this.isAdminRoute = this.router.url === '/admin';
-        console.log('isAdminRoute:', this.isAdminRoute);
     }
 
     ngOnInit(): void {
         // Initial check
         this.isAdminRoute = this.router.url === '/admin';
-        console.log('isAdminRoute:', this.isAdminRoute);
         // Listen for route changes
         this.router.events.pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd)).subscribe((event: NavigationEnd) => {
             if (event instanceof NavigationEnd) {

@@ -1,17 +1,16 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialogRef } from '@angular/material/dialog';
-import { MatTooltip } from '@angular/material/tooltip';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
+import { MatTooltip } from '@angular/material/tooltip';
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
-// import { Character } from '@app/interfaces/character';
-import { Skin } from '@app/interfaces/skin';
-import { CharacterService } from '@app/services/character.service';
 import { ErrorBoxComponent } from '@app/components/error-box/error-box.component';
+import { Skin } from '@app/interfaces/skin';
+import { CharacterService } from '@app/services/character/character.service';
 
 @Component({
     selector: 'app-game-dialog',
@@ -31,10 +30,7 @@ import { ErrorBoxComponent } from '@app/components/error-box/error-box.component
     ],
 })
 export class CharacterCreationDialogComponent {
-    @Input() selectedGame: unknown;
-
     skins = inject(CharacterService).skins;
-    showConfirmBox: boolean = false;
     showErrorBox: boolean = false;
 
     errorMessage: string;
@@ -88,20 +84,28 @@ export class CharacterCreationDialogComponent {
     }
 
     onConfirm(): void {
+        const maxLength = 20;
+
         if (!this.playerName.trim() || /\s/.test(this.playerName)) {
-            this.errorMessage = 'Veuillez choisir un nom sans caractère vide.';
+            this.errorMessage = 'Veuillez choisir un nom sans caractère vide';
+            this.showErrorBox = true;
+            return;
+        }
+
+        if (this.playerName.length > maxLength) {
+            this.errorMessage = `Le nom ne doit pas dépasser ${maxLength} caractères`;
             this.showErrorBox = true;
             return;
         }
 
         if (!this.selectedSkin) {
-            this.errorMessage = 'Veuillez choisir un personnage.';
+            this.errorMessage = 'Veuillez choisir un personnage';
             this.showErrorBox = true;
             return;
         }
 
         if (!this.bonus) {
-            this.errorMessage = 'Veuillez choisir un bonus.';
+            this.errorMessage = 'Veuillez choisir un bonus';
             this.showErrorBox = true;
             return;
         }
@@ -110,7 +114,6 @@ export class CharacterCreationDialogComponent {
             playerName: this.playerName,
             selectedSkin: this.selectedSkin,
             attributes: this.attributes,
-            bonus: this.bonus,
             d6Attribute: this.d6Attribute,
             d4Attribute: this.d4Attribute,
         });

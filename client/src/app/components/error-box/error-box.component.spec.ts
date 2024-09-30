@@ -11,9 +11,7 @@ describe('ErrorBoxComponent', () => {
         await TestBed.configureTestingModule({
             imports: [CommonModule, ErrorBoxComponent],
         }).compileComponents();
-    });
 
-    beforeEach(() => {
         fixture = TestBed.createComponent(ErrorBoxComponent);
         component = fixture.componentInstance;
         fixture.detectChanges();
@@ -21,6 +19,14 @@ describe('ErrorBoxComponent', () => {
 
     it('should create', () => {
         expect(component).toBeTruthy();
+    });
+
+    it('should emit clearError event when onClearError is called', () => {
+        spyOn(component.clearError, 'emit');
+
+        component.onClearError();
+
+        expect(component.clearError.emit).toHaveBeenCalled();
     });
 
     it('should display the message if set', () => {
@@ -42,13 +48,12 @@ describe('ErrorBoxComponent', () => {
         expect(errorMessageElement.nativeElement.innerHTML).toContain('');
     });
 
-    it('should emit clearError when OK button is clicked', () => {
-        spyOn(component.clearError, 'emit');
-        component.message = 'Test Error Message';
-        fixture.detectChanges();
+    it('should call onClearError when OK button is clicked', () => {
+        spyOn(component, 'onClearError');
 
-        const buttonElement = fixture.debugElement.query(By.css('button'));
-        buttonElement.triggerEventHandler('click', null);
-        expect(component.clearError.emit).toHaveBeenCalled();
+        const buttonElement = fixture.debugElement.query(By.css('button')).nativeElement;
+        buttonElement.click();
+
+        expect(component.onClearError).toHaveBeenCalled();
     });
 });
