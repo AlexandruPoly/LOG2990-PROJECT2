@@ -1,9 +1,11 @@
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { Router } from '@angular/router';
+import { mockGame1 } from '@app/mocks/mock-games';
 import { CreationPageComponent } from '@app/pages/creation-page/creation-page.component';
+import { of } from 'rxjs';
 
 describe('CreationPageComponent', () => {
     let component: CreationPageComponent;
@@ -41,7 +43,7 @@ describe('CreationPageComponent', () => {
             afterClosed: () => of({ playerName: 'testPlayer', selectedCharacter: {}, bonus: 0, d6Attribute: 1, d4Attribute: 1 }),
         } as MatDialogRef<unknown>;
         mockDialog.open.and.returnValue(mockDialogRef);
-        component.selectedMap = mockGame1;
+        component.selectedMap.set(mockGame1);
 
         component.createCharacter();
 
@@ -60,7 +62,7 @@ describe('CreationPageComponent', () => {
                 }),
         } as MatDialogRef<unknown>;
         mockDialog.open.and.returnValue(mockDialogRef);
-        component.selectedMap = mockGame1;
+        component.selectedMap.set(mockGame1);
 
         component.createCharacter();
 

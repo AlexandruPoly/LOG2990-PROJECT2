@@ -4,7 +4,7 @@
     <app-return-button (click)="goBackToMenu()"></app-return-button>
     <section class="game-actions row">
         <app-eight-bit-button
-            [ngClass]="{ 'create-button-disabled': !selectedmap() }"
+            [ngClass]="{ 'create-button-disabled': !selectedMap() }"
             (click)="createCharacter()"
             label="Créer une nouvelle partie"
             backgroundColor="#0000ff"
