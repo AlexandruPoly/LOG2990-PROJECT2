@@ -13,18 +13,18 @@ export class GameValidationService {
         let isValid = true;
 
         const fields: ValidationFields = {
-            isNameInvalid: false,
-            isDescriptionInvalid: false,
+            isNameValid: true,
+            isDescriptionValid: true,
         };
 
         if (!game.mapName || game.mapName.trim() === '') {
             errorMessage += '• Un nom de jeu valide est requis.<br>';
-            fields.isNameInvalid = true;
+            fields.isNameValid = false;
             isValid = false;
         }
         if (!game.mapComment || game.mapComment.trim() === '') {
             errorMessage += '• Une description de jeu valide est requise.<br>';
-            fields.isDescriptionInvalid = true;
+            fields.isDescriptionValid = false;
             isValid = false;
         }
         if (numberSpawnPointToPlace !== 0) {
@@ -182,3 +182,5 @@ export class GameValidationService {
         return coordinate < 0 || coordinate >= max;
     }
 }
+
+      

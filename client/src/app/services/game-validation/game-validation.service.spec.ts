@@ -24,7 +24,7 @@ describe('GameValidationService', () => {
         expect(result.errorMessage).toBe(
             'Vous devez corriger la/les erreur(s) suivante(s):<br><br>• Un nom de jeu valide est requis.<br>• Une description de jeu valide est requise.<br>• Chaque porte doit être entre deux murs.<br>• Toutes les cases ne sont pas accessibles.<br>• Il doit y avoir 50% de sol.',
         );
-        expect(result.fields.isNameInvalid).toBe(true);
+        expect(result.fields.isNameValid).toBe(false);
     });
 
     it('should return invalid when map description is empty', () => {
@@ -35,7 +35,7 @@ describe('GameValidationService', () => {
         expect(result.errorMessage).toBe(
             'Vous devez corriger la/les erreur(s) suivante(s):<br><br>• Un nom de jeu valide est requis.<br>• Une description de jeu valide est requise.<br>• Chaque porte doit être entre deux murs.<br>• Toutes les cases ne sont pas accessibles.<br>• Il doit y avoir 50% de sol.',
         );
-        expect(result.fields.isDescriptionInvalid).toBe(true);
+        expect(result.fields.isDescriptionValid).toBe(false);
     });
 
     it('should return invalid when there are spawn points to place', () => {
@@ -52,8 +52,8 @@ describe('GameValidationService', () => {
 
         expect(result.isValid).toBe(true);
         expect(result.errorMessage).toBe('Vous devez corriger la/les erreur(s) suivante(s):<br><br>');
-        expect(result.fields.isNameInvalid).toBe(false);
-        expect(result.fields.isDescriptionInvalid).toBe(false);
+        expect(result.fields.isNameValid).toBe(true);
+        expect(result.fields.isDescriptionValid).toBe(true);
     });
 
     describe('isWall()', () => {
