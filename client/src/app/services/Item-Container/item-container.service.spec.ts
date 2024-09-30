@@ -109,6 +109,7 @@ describe('ItemContainerService', () => {
     it('should addItemToTile if  dragCoordinate is called with coord', () => {
         service.itemContainerData.draggedItem = ItemType.Item1;
         service.itemContainerData.gameMap.mapGrid[0][0] = mockTile;
+        service.itemContainerData.gameMap.mapGrid[0][0].itemType = '';
         service.dragCoordinates({ x: 0, y: 0 });
         expect(service.itemContainerData.gameMap.mapGrid[0][0].itemType).toBe(ItemType.Item1);
     });
