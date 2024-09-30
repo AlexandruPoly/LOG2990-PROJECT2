@@ -183,7 +183,8 @@ export class EditionPageComponent implements OnInit {
                 const dataUrl = await htmlToImage.toPng(node, { fontEmbedCSS: 'false' });
                 this.gameMap.mapImage = dataUrl;
             } catch (error) {
-                console.error("Erreur lors de la capture de l'image:", error);
+                this.errorMessage = "Une erreur est survenue lors de la sauvegarde de l'image";
+                this.showErrorBox = true;
             }
         }
     }
@@ -196,7 +197,7 @@ export class EditionPageComponent implements OnInit {
             next: () => {
                 this.router.navigate(['/admin']);
             },
-            error: (error) => {
+            error: () => {
                 this.errorMessage = 'Une erreur est survenue lors de la creation du jeu';
                 this.showErrorBox = true;
             },
