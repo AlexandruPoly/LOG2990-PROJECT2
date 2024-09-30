@@ -85,6 +85,7 @@ export class EditionPageComponent implements OnInit {
     changeTileType(co: Coordinate): void {
         this.editionPageService.changeTileType(this.game.mapGrid[co.x][co.y], this.selectedTool);
     }
+
     deleteTileOnClick(co: Coordinate): void {
         if (!this.game.mapGrid[co.x][co.y].itemType) {
             this.editionPageService.changeTileType(this.game.mapGrid[co.x][co.y], Tools.Supprimer);
@@ -96,6 +97,7 @@ export class EditionPageComponent implements OnInit {
             this.tileService.removeItemFromTile(this.game.mapGrid[co.x][co.y]);
         }
     }
+
     deleteTileOnEnter(co: Coordinate): void {
         this.editionPageService.changeTileType(this.game.mapGrid[co.x][co.y], Tools.Supprimer);
     }
