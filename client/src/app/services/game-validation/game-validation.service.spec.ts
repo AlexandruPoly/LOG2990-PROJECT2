@@ -22,7 +22,10 @@ describe('GameValidationService', () => {
 
         expect(result.isValid).toBe(false);
         expect(result.errorMessage).toBe(
-            'Vous devez corriger la/les erreur(s) suivante(s):<br><br>• Un nom de jeu valide est requis.<br>• Une description de jeu valide est requise.<br>• Chaque porte doit être entre deux murs.<br>• Toutes les cases ne sont pas accessibles.<br>• Il doit y avoir 50% de sol.',
+            'Vous devez corriger la/les erreur(s) suivante(s):<br><br>' +
+                '• Un nom de jeu valide est requis.<br>• Une description de jeu valide est requise.<br>' +
+                '• Chaque porte doit être entre deux murs.<br>• Toutes les cases ne sont pas accessibles.<br>' +
+                '• Il doit y avoir 50% de sol.',
         );
         expect(result.fields.isNameInvalid).toBe(true);
     });
@@ -33,7 +36,10 @@ describe('GameValidationService', () => {
 
         expect(result.isValid).toBe(false);
         expect(result.errorMessage).toBe(
-            'Vous devez corriger la/les erreur(s) suivante(s):<br><br>• Un nom de jeu valide est requis.<br>• Une description de jeu valide est requise.<br>• Chaque porte doit être entre deux murs.<br>• Toutes les cases ne sont pas accessibles.<br>• Il doit y avoir 50% de sol.',
+            'Vous devez corriger la/les erreur(s) suivante(s):<br><br>' +
+                '• Un nom de jeu valide est requis.<br>• Une description de jeu valide est requise.<br>' +
+                '• Chaque porte doit être entre deux murs.<br>• Toutes les cases ne sont pas accessibles.<br>' +
+                '• Il doit y avoir 50% de sol.',
         );
         expect(result.fields.isDescriptionInvalid).toBe(true);
     });
@@ -43,7 +49,11 @@ describe('GameValidationService', () => {
 
         expect(result.isValid).toBe(false);
         expect(result.errorMessage).toBe(
-            'Vous devez corriger la/les erreur(s) suivante(s):<br><br>• Un nom de jeu valide est requis.<br>• Une description de jeu valide est requise.<br>• Tous les points de spawn doivent être placés.<br>• Chaque porte doit être entre deux murs.<br>• Toutes les cases ne sont pas accessibles.<br>• Il doit y avoir 50% de sol.',
+            'Vous devez corriger la/les erreur(s) suivante(s):<br><br>' +
+                '• Un nom de jeu valide est requis.<br>• Une description de jeu valide est requise.<br>' +
+                '• Tous les points de spawn doivent être placés.<br>• Chaque porte doit être entre deux murs.<br>' +
+                '• Toutes les cases ne sont pas accessibles.<br>' +
+                '• Il doit y avoir 50% de sol.',
         );
     });
 
@@ -58,28 +68,30 @@ describe('GameValidationService', () => {
 
     describe('isWall()', () => {
         let mapGrid: Tile[][];
+        const rows = 3;
+        const cols = 3;
 
         beforeEach(() => {
             mapGrid = mockGameInvalid.mapGrid;
         });
 
         it('should return 1 if the row is out of bounds', () => {
-            const result = service['isWall'](mapGrid, -1, 1, 3, 3);
+            const result = service['isWall'](mapGrid, -1, 1, rows, cols);
             expect(result).toBe(1);
         });
 
         it('should return 1 if the column is out of bounds', () => {
-            const result = service['isWall'](mapGrid, 1, 3, 3, 3);
+            const result = service['isWall'](mapGrid, 1, cols, rows, cols);
             expect(result).toBe(1);
         });
 
         it('should return 1 if the tile is a wall', () => {
-            const result = service['isWall'](mapGrid, 2, 0, 3, 3);
+            const result = service['isWall'](mapGrid, 2, 0, rows, cols);
             expect(result).toBe(1);
         });
 
         it('should return 0 if the tile is not a wall and within bounds', () => {
-            const result = service['isWall'](mapGrid, 0, 0, 3, 3);
+            const result = service['isWall'](mapGrid, 0, 0, rows, cols);
             expect(result).toBe(0);
         });
     });
@@ -119,12 +131,10 @@ describe('GameValidationService', () => {
         let mapGrid: Tile[][];
         let row: number;
         let col: number;
-        let rows: number;
-        let cols: number;
+        const rows = 3;
+        const cols = 3;
 
         beforeEach(() => {
-            rows = 3;
-            cols = 3;
             mapGrid = [
                 [
                     { tileType: TileType.Ground, tileUrl: '', tileCoord: { x: 0, y: 0 } },

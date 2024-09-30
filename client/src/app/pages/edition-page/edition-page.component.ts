@@ -200,8 +200,9 @@ export class EditionPageComponent implements OnInit {
                 this.router.navigate(['/admin']);
             },
             (error) => {
-                if (error.me)
-                this.errorMessage = 'Une erreur est survenue lors de la sauvegarde du jeu' ;
+                if (error.message) {
+                    this.errorMessage = 'Une erreur est survenue lors de la sauvegarde du jeu';
+                }
                 this.showErrorBox = true;
             },
         );
