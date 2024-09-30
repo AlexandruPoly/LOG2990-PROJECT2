@@ -1,17 +1,23 @@
 import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { Router } from '@angular/router';
+import { MapCommunicationService } from '@app/services/map-communication/map-communication.service';
 import { mockGame1 } from '@app/mocks/mock-games';
 import { CreationPageComponent } from '@app/pages/creation-page/creation-page.component';
 import { of } from 'rxjs';
+import { CharacterService } from '@app/services/character/character.service';
+import { Character } from '@app/interfaces/character';
 
 describe('CreationPageComponent', () => {
     let component: CreationPageComponent;
     let fixture: ComponentFixture<CreationPageComponent>;
     let mockDialog: jasmine.SpyObj<MatDialog>;
     let mockRouter: jasmine.SpyObj<Router>;
+    let httpTestingController: HttpTestingController;
+    let mapService: MapCommunicationService;
+    let characterService: CharacterService;
 
     beforeEach(async () => {
         mockDialog = jasmine.createSpyObj('MatDialog', ['open']);
@@ -24,59 +30,98 @@ describe('CreationPageComponent', () => {
                 { provide: Router, useValue: mockRouter },
                 provideHttpClient(),
                 provideHttpClientTesting(),
+                MapCommunicationService,
+                CharacterService,
             ],
         }).compileComponents();
+
+
+        mapService = TestBed.inject(MapCommunicationService);
+        characterService = TestBed.inject(CharacterService);
+        httpTestingController = TestBed.inject(HttpTestingController);
     });
 
     beforeEach(() => {
         fixture = TestBed.createComponent(CreationPageComponent);
         component = fixture.componentInstance;
         fixture.detectChanges();
+
+        mapService.gamesSummary.set([mockGame1]);
     });
 
     it('should create the component', () => {
         expect(component).toBeTruthy();
     });
 
-    it('should open dialog when createCharacter is called', () => {
+    it('should open dialog when createCharacter is called', async () => {
         const mockDialogRef = {
             afterClosed: () => of({ playerName: 'testPlayer', selectedCharacter: {}, bonus: 0, d6Attribute: 1, d4Attribute: 1 }),
         } as MatDialogRef<unknown>;
         mockDialog.open.and.returnValue(mockDialogRef);
         component.selectedMap.set(mockGame1);
 
-        component.createCharacter();
+        await component.createCharacter();
 
         expect(mockDialog.open).toHaveBeenCalled();
     });
 
-    it('should navigate after dialog is closed with valid result', () => {
+    it('should navigate after dialog is closed with valid result', async () => {
+        const req = httpTestingController.expectOne('http://localhost:3000/api/games/summary');
+        expect(req.request.method).toBe('GET');
+        req.flush([mockGame1]);
+
+        const mockCharacter = {
+            name: 'name',
+            id: '123',
+            skin: { name: 'skin', skinUrl: 'url' }, // Mock `Skin` object
+            health: 6,
+            speed: 4,
+            damage: 4,
+            defense: 4,
+            d6Attribute: 'defense',
+            d4Attribute: 'damage',
+        } as Character;
+
         const mockDialogRef = {
             afterClosed: () =>
                 of({
-                    playerName: 'testPlayer',
-                    selectedSkin: 'Skin 1',
-                    attributes: { health: 12, speed: 2, damage: 2, defense: 2 },
-                    d6Attribute: 4,
-                    d4Attribute: 2,
+                    playerName: mockCharacter.name,
+                    selectedSkin: mockCharacter.skin,
+                    attributes: { health: mockCharacter.health, speed: mockCharacter.speed, damage: mockCharacter.damage, defense: mockCharacter.defense },
+                    d6Attribute: mockCharacter.d6Attribute,
+                    d4Attribute: mockCharacter.d4Attribute,
                 }),
         } as MatDialogRef<unknown>;
+        
         mockDialog.open.and.returnValue(mockDialogRef);
+
+        spyOn(characterService, 'createCharacter').and.returnValue(mockCharacter);
+        
+        spyOn(mapService, 'fetchFullGame').and.resolveTo(mockGame1);
+
         component.selectedMap.set(mockGame1);
+
+        await component.createCharacter();
+
+        mockDialogRef.afterClosed().subscribe(); 
+
+        expect(mockRouter.navigate).toHaveBeenCalledWith(
+            ['/loading'],
+            { state: { character: mockCharacter, gameMap: mockGame1 } },
+        );
+    });
+
+    it('should not open dialog if player has not selected a map', () => {
+        component.selectedMap.set(null);
 
         component.createCharacter();
 
-        mockDialogRef.afterClosed().subscribe(); // Trigger the subscription
+        expect(mockDialog.open).not.toHaveBeenCalled();
+    });
 
-        expect(mockRouter.navigate).toHaveBeenCalledWith(['/loading'], {
-            state: {
-                playerName: 'testPlayer',
-                character: 'Skin 1',
-                attributes: { health: 12, speed: 2, damage: 2, defense: 2 },
-                selectedGame: component.selectedMap,
-                d6Attribute: 4,
-                d4Attribute: 2,
-            },
-        });
+    it('should navigate to main menu when goBackToMenu is called', () => {
+        component.goBackToMenu();
+
+        expect(mockRouter.navigate).toHaveBeenCalledWith(['/']);
     });
 });
