@@ -1,9 +1,8 @@
 import { CommonModule } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatTooltip } from '@angular/material/tooltip';
-import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { ItemContainerData } from '@app/classes/item-container-data';
 import { ConfirmBoxComponent } from '@app/components/confirm-box/confirm-box.component';
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
@@ -19,10 +18,10 @@ import { GameMap } from '@app/interfaces/game-map';
 import { GameValidationService } from '@app/services/game-validation/game-validation.service';
 import { ItemContainerService } from '@app/services/Item-Container/item-container.service';
 import { ItemService } from '@app/services/item/item.service';
+import { MapCommunicationService } from '@app/services/map-communication/map-communication.service';
 import { TileService } from '@app/services/tile/tile.service';
 import html2canvas from 'html2canvas';
 import { TileType } from 'src/const/const-tile';
-import { MapCommunicationService } from '@app/services/map-communication/map-communication.service';
 
 @Component({
     selector: 'app-edition-page',

@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatTooltip } from '@angular/material/tooltip';
 import { Router } from '@angular/router';
@@ -32,10 +32,10 @@ import { MapCommunicationService } from '@app/services/map-communication/map-com
         MapListComponent,
     ],
 })
-export class AdminPageComponent implements OnInit {
+export class AdminPageComponent {
     errorMessage: string | null = null;
 
-    games = this.mapCommunicationService.gamesSummary;
+    // games = this.mapCommunicationService.gamesSummary;
     showConfirmDelete: boolean = false;
     gameToDelete: GameMapSummary | null = null;
 
@@ -45,10 +45,6 @@ export class AdminPageComponent implements OnInit {
         public dialog: MatDialog,
         private gameMapService: GameMapService,
     ) {}
-
-    ngOnInit(): void {
-        this.mapCommunicationService.fetchGameSummaries();
-    }
 
     createNewGame(): void {
         const dialogRef = this.dialog.open(CreateGameDialogComponent);
