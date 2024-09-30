@@ -35,6 +35,7 @@ export class CreationPageComponent {
         private mapCommunicationService: MapCommunicationService,
     ) {
         this.selectedMap = this.mapCommunicationService.selectedGame;
+        this.selectedGame = null;
     }
 
     async createCharacter(): Promise<void> {
@@ -43,15 +44,14 @@ export class CreationPageComponent {
         } else {
             const dialogRef = this.dialog.open(CharacterCreationDialogComponent);
 
-            const selectedGameMapID = this.selectedMap()?._id;
+            dialogRef.afterClosed().subscribe(async (result) => {
+                if (result) {
+                    const selectedGameMapID = this.selectedMap()?._id;
 
-            if (selectedGameMapID) {
-                this.selectedGame = await this.mapCommunicationService.fetchFullGame(selectedGameMapID);
-            }
-
-            if (this.selectedGame) {
-                dialogRef.afterClosed().subscribe((result) => {
-                    if (result) {
+                    if (selectedGameMapID) {
+                        this.selectedGame = await this.mapCommunicationService.fetchFullGame(selectedGameMapID);
+                    }
+                    if (this.selectedGame?.isVisible) {
                         this.character = this.characterService.createCharacter(
                             result.playerName,
                             result.selectedSkin,
@@ -62,12 +62,12 @@ export class CreationPageComponent {
                         this.router.navigate(['/loading'], {
                             state: { character: this.character, gameMap: this.selectedGame },
                         });
+                    } else {
+                        this.errorMessage = "La carte n'est plus disponbile. Veuillez en choisir une autre.";
+                        this.showErrorBox = true;
                     }
-                });
-            } else {
-                this.errorMessage = "La carte n'est plus disponbile. Veuillez en choisir une autre.";
-                this.showErrorBox = true;
-            }
+                }
+            });
         }
     }
 
