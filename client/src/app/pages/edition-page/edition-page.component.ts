@@ -49,13 +49,14 @@ export class EditionPageComponent implements OnInit {
     showConfirmBox: boolean = false;
     showRestartBox: boolean = false;
     showErrorBox: boolean = false;
-    isNameInvalid: boolean = false;
-    isDescriptionInvalid: boolean = false;
+    isNameValid: boolean = true;
+    isDescriptionValid: boolean = true;
     availableItems: number = 0;
     tileType = TileType;
     selectedTile: TileType = TileType.Ground;
     gameMap: GameMap;
     errorMessage: string;
+    itemGotDeleted: boolean = false;
 
     constructor(
         private http: HttpClient,
@@ -66,7 +67,7 @@ export class EditionPageComponent implements OnInit {
     ) {}
 
     ngOnInit(): void {
-        this.gameMap = { ...history.state.gameMap };
+        this.gameMap = JSON.parse(JSON.stringify(history.state.gameMap));
         this.itemContainerData.gameMap = this.gameMap;
         this.itemContainerService.itemContainerData = this.itemContainerData;
         this.itemContainerService.initiateContainerValue(this.itemContainerData.gameMap.mapGrid);
@@ -99,12 +100,17 @@ export class EditionPageComponent implements OnInit {
     deleteTileOnClick(co: Coordinate): void {
         if (this.gameMap.mapGrid[co.x][co.y].itemType) {
             this.itemContainerService.deleteItemFromTile(co);
+            this.itemGotDeleted = true;
         } else {
             this.tileService.changeTileType(this.gameMap.mapGrid[co.x][co.y], TileType.Ground);
         }
     }
 
     deleteTileOnEnter(co: Coordinate): void {
+        if (this.itemGotDeleted) {
+            this.itemGotDeleted = false;
+            return;
+        }
         this.tileService.changeTileType(this.gameMap.mapGrid[co.x][co.y], TileType.Ground);
     }
 
@@ -119,11 +125,10 @@ export class EditionPageComponent implements OnInit {
 
     async onConfirmSave() {
         this.showConfirmBox = false;
-
         const validationResult = this.gameValidationService.validateGameData(this.gameMap, this.itemContainerData.numberSpawnPointToPlace);
 
-        this.isNameInvalid = validationResult.fields.isNameInvalid;
-        this.isDescriptionInvalid = validationResult.fields.isDescriptionInvalid;
+        this.isNameValid = validationResult.fields.isNameValid;
+        this.isDescriptionValid = validationResult.fields.isDescriptionValid;
 
         if (!validationResult.isValid) {
             this.errorMessage = validationResult.errorMessage;
@@ -135,22 +140,25 @@ export class EditionPageComponent implements OnInit {
         await this.mapToImage();
 
         if (this.gameMap && this.gameMap._id) {
-            this.http.put(`http://localhost:3000/api/games/${this.gameMap._id}`, this.gameMap).subscribe(
-                () => {
-                    this.router.navigate(['/admin']);
-                },
-                (error) => {
-                    if (error.status === HTTP_STATUS_NOT_FOUND) {
-                        this.createGame();
-                    } else {
-                        this.errorMessage = error.message || 'Une erreur est survenue lors de la sauvegarde du jeu';
-                        this.showErrorBox = true;
-                    }
-                },
-            );
+            this.updateGameMap();
         } else {
             this.createGame();
         }
+    }
+    updateGameMap(): void {
+        this.http.put(`http://localhost:3000/api/games/${this.gameMap._id}`, this.gameMap).subscribe({
+            next: () => {
+                this.router.navigate(['/admin']);
+            },
+            error: (error) => {
+                if (error.status === HTTP_STATUS_NOT_FOUND) {
+                    this.createGame();
+                } else {
+                    this.errorMessage = 'Une erreur est survenue lors de la sauvegarde du jeu';
+                    this.showErrorBox = true;
+                }
+            },
+        });
     }
 
     onClearError(): void {
@@ -158,29 +166,26 @@ export class EditionPageComponent implements OnInit {
         this.showErrorBox = false;
     }
 
-    onCancelSave(): void {
+    onCancel(): void {
         this.showConfirmBox = false;
+        this.showRestartBox = false;
     }
     onConfirmRestart(): void {
         this.showRestartBox = false;
-        location.reload();
+        this.gameMap = JSON.parse(JSON.stringify(history.state.gameMap));
         this.itemContainerData.gameMap = this.gameMap;
         this.itemContainerService.resetItemContainer(this.gameMap.mapGrid);
-    }
-    onCancelRestart(): void {
-        this.showRestartBox = false;
     }
     async mapToImage() {
         const node = document.getElementById('game-map-container');
         if (node) {
-            await htmlToImage
-                .toPng(node, { fontEmbedCSS: 'false' })
-                .then((dataUrl) => {
-                    this.gameMap.mapImage = dataUrl;
-                })
-                .catch((error) => {
-                    error("Erreur lors de la capture de l'image:", error);
-                });
+            try {
+                const dataUrl = await htmlToImage.toPng(node, { fontEmbedCSS: 'false' });
+                this.gameMap.mapImage = dataUrl;
+            } catch (error) {
+                this.errorMessage = "Une erreur est survenue lors de la sauvegarde de l'image";
+                this.showErrorBox = true;
+            }
         }
     }
     goBackToAdmin(): void {
@@ -188,15 +193,15 @@ export class EditionPageComponent implements OnInit {
     }
 
     createGame() {
-        this.http.post('http://localhost:3000/api/games', this.gameMap).subscribe(
-            () => {
+        this.http.post('http://localhost:3000/api/games', this.gameMap).subscribe({
+            next: () => {
                 this.router.navigate(['/admin']);
             },
-            (error) => {
-                this.errorMessage = error.message || 'Une erreur est survenue lors de la création du jeu';
+            error: () => {
+                this.errorMessage = 'Une erreur est survenue lors de la creation du jeu';
                 this.showErrorBox = true;
             },
-        );
+        });
     }
 
     mouseUp(): void {

@@ -6,14 +6,14 @@
             <div>
                 <app-stars-background></app-stars-background>
                 <P>Nom du niveau : </P>
-                <input type="text" id="nomNiveau" name="nomNiveau" [(ngModel)]="gameMap.mapName" [ngClass]="{ 'invalid-input': isNameInvalid }" />
+                <input type="text" id="nomNiveau" name="nomNiveau" [(ngModel)]="gameMap.mapName" [ngClass]="{ 'invalid-input': !isNameValid }" />
                 <p>Description du niveau :</p>
                 <textarea
                     id="descriptionNiveau"
                     name="descriptionNiveau"
                     rows="4"
                     cols="50"
-                    [ngClass]="{ 'invalid-input': isDescriptionInvalid }"
+                    [ngClass]="{ 'invalid-input': !isDescriptionValid }"
                     [(ngModel)]="gameMap.mapComment"
                     >{{ this.gameMap.mapComment }} </textarea
                 >
@@ -97,9 +97,9 @@
     </div>
 </body>
 <app-error-box *ngIf="showErrorBox" [message]="errorMessage" (clearError)="onClearError()"></app-error-box>
-<app-confirm-box *ngIf="showConfirmBox" (confirm)="onConfirmSave()" (cancel)="onCancelSave()" confirmText="Sauvegarder" cancelText="Annuler">
+<app-confirm-box *ngIf="showConfirmBox" (confirm)="onConfirmSave()" (cancel)="onCancel()" confirmText="Sauvegarder" cancelText="Annuler">
     Voulez-vous vraiment sauvegarder ?
 </app-confirm-box>
-<app-confirm-box *ngIf="showRestartBox" (confirm)="onConfirmRestart()" (cancel)="onCancelRestart()" confirmText="Réinitialiser" cancelText="Annuler">
+<app-confirm-box *ngIf="showRestartBox" (confirm)="onConfirmRestart()" (cancel)="onCancel()" confirmText="Réinitialiser" cancelText="Annuler">
     Voulez-vous vraiment réinitialiser les changements ?
 </app-confirm-box>
