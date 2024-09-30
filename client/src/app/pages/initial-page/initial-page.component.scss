@@ -36,16 +36,27 @@
 }
 
 .team-name {
-    font: 1.5em 'Press Start 2P', cursive;
+    font:
+        1.2em 'Press Start 2P',
+        cursive;
     margin-top: 50px;
     margin-bottom: 0.25em;
-    color: black;
-    font-size: 1.5em;;
+    color: #a357c9;
+    font-size: 1.5em;
 }
 
 .footer {
+    font:
+        0.8em 'Press Start 2P',
+        cursive;
     position: fixed;
+    bottom: 0;
     width: 100%;
     text-align: center;
-    padding: 10px;
+    color: #7070e8;
+    text-shadow:
+        1px 1px 0 #000,
+        -1px -1px 0 #000,
+        1px -1px 0 #000,
+        -1px 1px 0 #000;
 }
