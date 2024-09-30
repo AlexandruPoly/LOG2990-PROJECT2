@@ -172,4 +172,75 @@ describe('MapCommunicationService', () => {
             expect(service.errorMessage).toBe('Une erreur est survenue lors de la suppression du jeu.');
         });
     });
+
+    describe('updateGame', () => {
+        it('should successfully update a game', async () => {
+            const updatePromise = service.updateGame(mockGame1);
+
+            const req = httpMock.expectOne(`http://localhost:3000/api/games/${mockGame1._id}`);
+            expect(req.request.method).toBe('PUT');
+            req.flush({});
+
+            await updatePromise;
+
+            expect(service.errorMessage).toBeNull();
+        });
+
+        it('should call createGame if update results in 404 error', async () => {
+            spyOn(service, 'createGame').and.callThrough();
+
+            const updatePromise = service.updateGame(mockGame1);
+
+            const req = httpMock.expectOne(`http://localhost:3000/api/games/${mockGame1._id}`);
+            expect(req.request.method).toBe('PUT');
+            req.flush({}, { status: 404, statusText: 'Not Found' });
+
+            const createReq = httpMock.expectOne('http://localhost:3000/api/games');
+            expect(createReq.request.method).toBe('POST');
+            createReq.flush({});
+
+            await updatePromise;
+
+            expect(service.createGame).toHaveBeenCalledWith(mockGame1);
+            expect(service.errorMessage).toBeNull();
+        });
+
+        it('should set an error message for other errors', async () => {
+            const updatePromise = service.updateGame(mockGame1);
+
+            const req = httpMock.expectOne(`http://localhost:3000/api/games/${mockGame1._id}`);
+            expect(req.request.method).toBe('PUT');
+            req.flush({}, { status: 500, statusText: 'Server Error' });
+
+            await updatePromise;
+
+            expect(service.errorMessage).toBe('Une erreur est survenue lors de la sauvegarde du jeu');
+        });
+    });
+
+    describe('createGame', () => {
+        it('should successfully create a game', async () => {
+            const createPromise = service.createGame(mockGame1);
+
+            const req = httpMock.expectOne('http://localhost:3000/api/games');
+            expect(req.request.method).toBe('POST');
+            req.flush({});
+
+            await createPromise;
+
+            expect(service.errorMessage).toBeNull();
+        });
+
+        it('should set an error message if there is an error during game creation', async () => {
+            const createPromise = service.createGame(mockGame1);
+
+            const req = httpMock.expectOne('http://localhost:3000/api/games');
+            expect(req.request.method).toBe('POST');
+            req.flush({}, { status: 500, statusText: 'Server Error' });
+
+            await createPromise;
+
+            expect(service.errorMessage).toBe('Une erreur est survenue lors de la creation du jeu');
+        });
+    });
 });
