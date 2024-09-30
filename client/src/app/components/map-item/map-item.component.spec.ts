@@ -13,13 +13,10 @@ describe('MapItemComponent', () => {
     let eventsSubject: Subject<Event>;
 
     beforeEach(async () => {
-        // Create a spy object for Router
         mockRouter = jasmine.createSpyObj<Router>('Router', ['navigateByUrl']);
 
-        // Create a Subject to mock the events
         eventsSubject = new Subject<Event>();
 
-        // Mock the events observable using the Subject
         Object.defineProperty(mockRouter, 'events', {
             get: () => eventsSubject.asObservable(),
         });
@@ -119,7 +116,6 @@ describe('MapItemComponent', () => {
         const deleteButton: HTMLElement | null = fixture.nativeElement.querySelector('.game-actions .delete-map');
         const toggleVisibilityButton: HTMLElement | null = fixture.nativeElement.querySelector('.game-actions .toggle-visibility-map');
 
-        // Assert that the buttons are not rendered
         expect(editButton).toBeNull();
         expect(deleteButton).toBeNull();
         expect(toggleVisibilityButton).toBeNull();
