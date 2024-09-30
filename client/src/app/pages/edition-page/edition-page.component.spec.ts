@@ -4,13 +4,12 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatTooltip } from '@angular/material/tooltip';
 import { provideRouter, Router } from '@angular/router';
 import { EditionPageComponent } from './edition-page.component';
-import { mockGameInvalid, mockGameValid, mockGameValidNoId } from '@app/mocks/mock-games';
+import { mockGame1, mockGameInvalid, mockGameValid, mockGameValidNoId } from '@app/mocks/mock-games';
 import { GameMapService } from '@app/services/game-map/game-map.service';
 import { GameValidationService } from '@app/services/game-validation/game-validation.service';
 import { ItemContainerService } from '@app/services/Item-Container/item-container.service';
 import { Coordinate } from '@app/interfaces/coordinate';
 import { TileService } from '@app/services/tile/tile.service';
-import * as htmlToImage from 'html-to-image';
 import { TileType } from 'src/const/const-tile';
 
 describe('EditionPageComponent', () => {
@@ -19,7 +18,6 @@ describe('EditionPageComponent', () => {
     let itemContainerService: ItemContainerService;
     let tileService: TileService;
     let gameValidationService: GameValidationService;
-
     let mockGameMap = mockGameValid;
     let router: Router;
 
@@ -47,7 +45,7 @@ describe('EditionPageComponent', () => {
         expect(component).toBeTruthy();
     });
 
-    it('should set game and gameBase if gameMap is in history.state and call item conteiner service', () => {
+    it('should set game and gameBase if gameMap is in history.state and call item container service', () => {
         expect(component.gameMap).toEqual(mockGameMap);
         expect(component.itemContainerData.gameMap).toEqual(mockGameMap);
         expect(itemContainerService.itemContainerData).toEqual(component.itemContainerData);
@@ -77,9 +75,7 @@ describe('EditionPageComponent', () => {
         it('should change the tileType', () => {
             const coordinate: Coordinate = { x: 0, y: 0 };
             component.selectedTile = TileType.ClosedDoor;
-            const changeTileTypeSpy = spyOn(tileService, 'changeTileType').and.callFake(() => {
-                /* Empty */
-            });
+            const changeTileTypeSpy = spyOn(tileService, 'changeTileType');
             component.changeTileType(coordinate);
 
             expect(changeTileTypeSpy).toHaveBeenCalledWith(component.gameMap.mapGrid[coordinate.x][coordinate.y], component.selectedTile);
@@ -87,12 +83,8 @@ describe('EditionPageComponent', () => {
 
         it('should remove item from tile if the selected tile is a closed door', () => {
             const coordinate: Coordinate = { x: 0, y: 0 };
-            const increaseNbItemPlacableSpy = spyOn(itemContainerService, 'increaseNbItemPlacable').and.callFake(() => {
-                /* Empty */
-            });
-            const removeItemFromTileSpy = spyOn(itemContainerService, 'removeItemFromTile').and.callFake(() => {
-                /* Empty */
-            });
+            const increaseNbItemPlacableSpy = spyOn(itemContainerService, 'increaseNbItemPlacable');
+            const removeItemFromTileSpy = spyOn(itemContainerService, 'removeItemFromTile');
 
             component.selectedTile = TileType.ClosedDoor;
             component.changeTileType(coordinate);
@@ -101,14 +93,10 @@ describe('EditionPageComponent', () => {
             expect(removeItemFromTileSpy).toHaveBeenCalled();
         });
 
-        it('should remove item from tile if the selected tile is a wall', () => {
+        it('should remove item from tile if the selected tile is a Wall', () => {
             const coordinate: Coordinate = { x: 0, y: 0 };
-            const increaseNbItemPlacableSpy = spyOn(itemContainerService, 'increaseNbItemPlacable').and.callFake(() => {
-                /* Empty */
-            });
-            const removeItemFromTileSpy = spyOn(itemContainerService, 'removeItemFromTile').and.callFake(() => {
-                /* Empty */
-            });
+            const increaseNbItemPlacableSpy = spyOn(itemContainerService, 'increaseNbItemPlacable');
+            const removeItemFromTileSpy = spyOn(itemContainerService, 'removeItemFromTile');
 
             component.selectedTile = TileType.Wall;
             component.changeTileType(coordinate);
@@ -119,12 +107,8 @@ describe('EditionPageComponent', () => {
 
         it('should not remove item from the tile if there is no item on the tile', () => {
             const coordinate: Coordinate = { x: 1, y: 0 };
-            const increaseNbItemPlacableSpy = spyOn(itemContainerService, 'increaseNbItemPlacable').and.callFake(() => {
-                /* Empty */
-            });
-            const removeItemFromTileSpy = spyOn(itemContainerService, 'removeItemFromTile').and.callFake(() => {
-                /* Empty */
-            });
+            const increaseNbItemPlacableSpy = spyOn(itemContainerService, 'increaseNbItemPlacable');
+            const removeItemFromTileSpy = spyOn(itemContainerService, 'removeItemFromTile');
 
             component.selectedTile = TileType.ClosedDoor;
             component.changeTileType(coordinate);
@@ -137,9 +121,7 @@ describe('EditionPageComponent', () => {
     describe('deleteTileOnClick', () => {
         it('should remove item from tile if there is an item on the tile', () => {
             const coordinate: Coordinate = { x: 0, y: 0 };
-            const removeItemFromTileSpy = spyOn(itemContainerService, 'deleteItemFromTile').and.callFake(() => {
-                /* Empty */
-            });
+            const removeItemFromTileSpy = spyOn(itemContainerService, 'deleteItemFromTile');
 
             component.deleteTileOnClick(coordinate);
 
@@ -148,9 +130,7 @@ describe('EditionPageComponent', () => {
 
         it('should change the tileType to ground if there is no item on the tile', () => {
             const coordinate: Coordinate = { x: 1, y: 0 };
-            const changeTileTypeSpy = spyOn(tileService, 'changeTileType').and.callFake(() => {
-                /* Empty */
-            });
+            const changeTileTypeSpy = spyOn(tileService, 'changeTileType');
 
             component.deleteTileOnClick(coordinate);
 
@@ -160,13 +140,19 @@ describe('EditionPageComponent', () => {
 
     it('should change the tileType to ground', () => {
         const coordinate: Coordinate = { x: 0, y: 0 };
-        const changeTileTypeSpy = spyOn(tileService, 'changeTileType').and.callFake(() => {
-            /* Empty */
-        });
+        const changeTileTypeSpy = spyOn(tileService, 'changeTileType');
 
         component.deleteTileOnEnter(coordinate);
 
         expect(changeTileTypeSpy).toHaveBeenCalled();
+    });
+    it('should not change the tileType to ground if itemGotDeleted is true', () => {
+        const coordinate: Coordinate = { x: 0, y: 0 };
+        const changeTileTypeSpy = spyOn(tileService, 'changeTileType');
+        component.itemGotDeleted = true;
+        component.deleteTileOnEnter(coordinate);
+        expect(component.itemGotDeleted).toBe(false);
+        expect(changeTileTypeSpy).not.toHaveBeenCalled();
     });
 
     describe('onClickSave', () => {
@@ -178,9 +164,7 @@ describe('EditionPageComponent', () => {
 
     it('should hide the restart box, reload the page, and reset the item container', () => {
         component.gameMap = mockGameInvalid;
-        const resetItemContainerSpy = spyOn(itemContainerService, 'resetItemContainer').and.callFake(() => {
-            /* Empty */
-        });
+        const resetItemContainerSpy = spyOn(itemContainerService, 'resetItemContainer');
 
         component.onConfirmRestart();
 
@@ -207,33 +191,33 @@ describe('EditionPageComponent', () => {
             expect(component.showConfirmBox).toBeFalse();
         });
 
-        it('should set isNameInvalid and isDescriptionInvalid to false if the game is valid', () => {
-            spyOn(gameValidationService, 'validateGameData').and.returnValue({
-                isValid: true,
-                errorMessage: '',
-                fields: { isNameInvalid: false, isDescriptionInvalid: false },
-            });
-            component.onConfirmSave();
-            expect(component.isNameInvalid).toBeFalse();
-            expect(component.isDescriptionInvalid).toBeFalse();
-        });
-
-        it('should set isNameInvalid and isDescriptionInvalid to true if the game is invalid', () => {
+        it('should set isNameValid and isDescriptionValid to false if the game is inValid', () => {
             spyOn(gameValidationService, 'validateGameData').and.returnValue({
                 isValid: false,
                 errorMessage: '',
-                fields: { isNameInvalid: true, isDescriptionInvalid: true },
+                fields: { isNameValid: false, isDescriptionValid: false },
             });
             component.onConfirmSave();
-            expect(component.isNameInvalid).toBeTrue();
-            expect(component.isDescriptionInvalid).toBeTrue();
+            expect(component.isNameValid).toBeFalse();
+            expect(component.isDescriptionValid).toBeFalse();
+        });
+
+        it('should set isNameValid and isDescriptionValid to true if the game is Valid', () => {
+            spyOn(gameValidationService, 'validateGameData').and.returnValue({
+                isValid: false,
+                errorMessage: '',
+                fields: { isNameValid: true, isDescriptionValid: true },
+            });
+            component.onConfirmSave();
+            expect(component.isNameValid).toBeTrue();
+            expect(component.isDescriptionValid).toBeTrue();
         });
 
         it('should set errorMessage and showErrorBox to true if the game is invalid', () => {
             spyOn(gameValidationService, 'validateGameData').and.returnValue({
                 isValid: false,
                 errorMessage: 'Error',
-                fields: { isNameInvalid: false, isDescriptionInvalid: false },
+                fields: { isNameValid: false, isDescriptionValid: false },
             });
             component.onConfirmSave();
             expect(component.errorMessage).toBe('Error');
@@ -244,7 +228,7 @@ describe('EditionPageComponent', () => {
             spyOn(gameValidationService, 'validateGameData').and.returnValue({
                 isValid: true,
                 errorMessage: '',
-                fields: { isNameInvalid: false, isDescriptionInvalid: false },
+                fields: { isNameValid: false, isDescriptionValid: false },
             });
             component.onConfirmSave();
             expect(component.gameMap.lastModified).toBe(new Date().toISOString().split('T')[0]);
@@ -254,7 +238,7 @@ describe('EditionPageComponent', () => {
             spyOn(gameValidationService, 'validateGameData').and.returnValue({
                 isValid: true,
                 errorMessage: '',
-                fields: { isNameInvalid: false, isDescriptionInvalid: false },
+                fields: { isNameValid: false, isDescriptionValid: false },
             });
             const mapToImageSpy = spyOn(component, 'mapToImage').and.callFake(async () => Promise.resolve());
             component.onConfirmSave();
@@ -265,7 +249,7 @@ describe('EditionPageComponent', () => {
             spyOn(gameValidationService, 'validateGameData').and.returnValue({
                 isValid: false,
                 errorMessage: 'Error',
-                fields: { isNameInvalid: false, isDescriptionInvalid: false },
+                fields: { isNameValid: true, isDescriptionValid: true },
             });
             const mapToImageSpy = spyOn(component, 'mapToImage').and.callFake(async () => Promise.resolve());
             component.onConfirmSave();
@@ -274,16 +258,13 @@ describe('EditionPageComponent', () => {
 
         it('should create a new game if the game dosent have an id', async () => {
             component.gameMap = mockGameValidNoId;
-            spyOn(component, 'mapToImage').and.returnValue(Promise.resolve());
             spyOn(gameValidationService, 'validateGameData').and.returnValue({
                 isValid: true,
                 errorMessage: '',
-                fields: { isNameInvalid: false, isDescriptionInvalid: false },
-            });
-            const createGameSpy = spyOn(component, 'createGame').and.callFake(() => {
-                /* Empty */
+                fields: { isNameValid: true, isDescriptionValid: true },
             });
 
+            const createGameSpy = spyOn(component, 'createGame');
             await component.onConfirmSave();
             expect(createGameSpy).toHaveBeenCalled();
         });
@@ -292,13 +273,10 @@ describe('EditionPageComponent', () => {
             spyOn(gameValidationService, 'validateGameData').and.returnValue({
                 isValid: true,
                 errorMessage: '',
-                fields: { isNameInvalid: false, isDescriptionInvalid: false },
+                fields: { isNameValid: true, isDescriptionValid: true },
             });
             spyOn(component, 'mapToImage').and.returnValue(Promise.resolve());
-            const updateGameMapSpy = spyOn(component, 'updateGameMap').and.callFake(() => {
-                /* Empty */
-            });
-
+            const updateGameMapSpy = spyOn(component, 'updateGameMap');
             await component.onConfirmSave();
             expect(updateGameMapSpy).toHaveBeenCalled();
         });
@@ -306,7 +284,6 @@ describe('EditionPageComponent', () => {
 
     describe('updateGameMap()', () => {
         let routerSpy: jasmine.Spy;
-
         let httpTestingController: HttpTestingController;
 
         beforeEach(() => {
@@ -319,18 +296,21 @@ describe('EditionPageComponent', () => {
         });
 
         it('should navigate to /admin on successful game creation', () => {
-            component.gameMap = mockGameValid;
+            component.gameMap = mockGame1;
             component.updateGameMap();
-            const req = httpTestingController.expectOne('http://localhost:3000/api/games/${this.gameMap._id}');
+
+            const req = httpTestingController.expectOne(`http://localhost:3000/api/games/${component.gameMap._id}`);
             expect(req.request.method).toBe('PUT');
             req.flush({});
             expect(routerSpy).toHaveBeenCalledWith(['/admin']);
         });
 
         it('should set errorMessage and showErrorBox on HTTP error', () => {
-            component.gameMap = mockGameValid;
+            component.gameMap = mockGameMap;
+
             component.updateGameMap();
-            const req = httpTestingController.expectOne('http://localhost:3000/api/games/${this.gameMap._id}');
+
+            const req = httpTestingController.expectOne(`http://localhost:3000/api/games/${component.gameMap._id}`);
             expect(req.request.method).toBe('PUT');
             req.flush({}, { status: 500, statusText: 'Internal Server Error' });
             expect(component.errorMessage).toBe('Une erreur est survenue lors de la sauvegarde du jeu');
@@ -339,12 +319,12 @@ describe('EditionPageComponent', () => {
         });
 
         it('should call createGame if the game is not found', () => {
-            component.gameMap = mockGameValid;
-            const createGameSpy = spyOn(component, 'createGame').and.callFake(() => {
-                /* Empty */
-            });
+            component.gameMap = mockGame1;
+
+            const createGameSpy = spyOn(component, 'createGame');
             component.updateGameMap();
-            const req = httpTestingController.expectOne('http://localhost:3000/api/games/${this.gameMap._id}');
+
+            const req = httpTestingController.expectOne(`http://localhost:3000/api/games/${component.gameMap._id}`);
             expect(req.request.method).toBe('PUT');
             req.flush({}, { status: 404, statusText: 'Not Found' });
             expect(createGameSpy).toHaveBeenCalled();
@@ -379,7 +359,8 @@ describe('EditionPageComponent', () => {
             const req = httpTestingController.expectOne('http://localhost:3000/api/games');
             expect(req.request.method).toBe('POST');
             req.flush({}, { status: 500, statusText: 'Internal Server Error' });
-            expect(component.errorMessage).toBe('Une erreur est survenue lors de la sauvegarde du jeu');
+
+            expect(component.errorMessage).toBe('Une erreur est survenue lors de la creation du jeu');
             expect(component.showErrorBox).toBe(true);
             expect(routerSpy).not.toHaveBeenCalled();
         });
@@ -413,9 +394,6 @@ describe('EditionPageComponent', () => {
 
     it('should call dragCoordinates, reset draggedItem, and set cursor to default', () => {
         const itemContainerServiceMock = {
-            dragCoordinates: () => {
-                /* Empty */
-            },
             itemContainerData: { draggedItem: 'ui' },
         };
         component.mouseUp();
@@ -424,14 +402,19 @@ describe('EditionPageComponent', () => {
     });
     describe('mapToImage()', () => {
         it('should capture the map container as a PNG and set gameMap.mapImage on success', async () => {
-            const mockDataUrl = 'data:,';
+            let htmlToImage;
+            const mockDataUrl = 'data:image/png;base64,exampleImageData';
             const node = document.createElement('div');
             node.id = 'game-map-container';
             document.body.appendChild(node);
-            (htmlToImage as unknown) = { toPng: async () => Promise.resolve(mockDataUrl) };
+            (htmlToImage as unknown) = {
+                toPng: async () => Promise.resolve(mockDataUrl),
+            };
+            expect(htmlToImage).toBeDefined();
             spyOn(document, 'getElementById').and.returnValue(node);
             await component.mapToImage();
             expect(component.gameMap.mapImage).toBe('data:,');
+
             document.body.removeChild(node);
         });
     });
