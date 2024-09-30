@@ -4,7 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatTooltip } from '@angular/material/tooltip';
 import { provideRouter, Router } from '@angular/router';
 import { EditionPageComponent } from './edition-page.component';
-import { mockGame1, mockGameInvalid, mockGameValid, mockGameValidNoId } from '@app/mocks/mock-games';
+import { mockGameInvalid, mockGameValid, mockGameValidNoId } from '@app/mocks/mock-games';
 import { GameMapService } from '@app/services/game-map/game-map.service';
 import { GameValidationService } from '@app/services/game-validation/game-validation.service';
 import { ItemContainerService } from '@app/services/Item-Container/item-container.service';
@@ -284,84 +284,48 @@ describe('EditionPageComponent', () => {
 
     describe('updateGameMap()', () => {
         let routerSpy: jasmine.Spy;
-        let httpTestingController: HttpTestingController;
-
+        let mapCommunicationServiceSpy: jasmine.Spy;
         beforeEach(() => {
             routerSpy = spyOn(router, 'navigate');
-            httpTestingController = TestBed.inject(HttpTestingController);
+            mapCommunicationServiceSpy = spyOn(component['mapCommunicationService'], 'updateGame').and.returnValue(Promise.resolve());
         });
-
-        afterEach(() => {
-            httpTestingController.verify();
-        });
-
-        it('should navigate to /admin on successful game creation', () => {
-            component.gameMap = mockGame1;
-            component.updateGameMap();
-
-            const req = httpTestingController.expectOne(`http://localhost:3000/api/games/${component.gameMap._id}`);
-            expect(req.request.method).toBe('PUT');
-            req.flush({});
+        it('should navigate to /admin on successful game update', async () => {
+            await component.updateGameMap();
+            expect(mapCommunicationServiceSpy).toHaveBeenCalledWith(component.gameMap);
             expect(routerSpy).toHaveBeenCalledWith(['/admin']);
         });
 
-        it('should set errorMessage and showErrorBox on HTTP error', () => {
-            component.gameMap = mockGameMap;
-
-            component.updateGameMap();
-
-            const req = httpTestingController.expectOne(`http://localhost:3000/api/games/${component.gameMap._id}`);
-            expect(req.request.method).toBe('PUT');
-            req.flush({}, { status: 500, statusText: 'Internal Server Error' });
-            expect(component.errorMessage).toBe('Une erreur est survenue lors de la sauvegarde du jeu');
-            expect(component.showErrorBox).toBe(true);
+        it('should set errorMessage and showErrorBox if update fails', async () => {
+            mapCommunicationServiceSpy.and.returnValue(Promise.resolve());
+            component['mapCommunicationService'].errorMessage = 'Update error';
+            await component.updateGameMap();
+            expect(component.errorMessage).toBe('Update error');
+            expect(component.showErrorBox).toBeTrue();
             expect(routerSpy).not.toHaveBeenCalled();
-        });
-
-        it('should call createGame if the game is not found', () => {
-            component.gameMap = mockGame1;
-
-            const createGameSpy = spyOn(component, 'createGame');
-            component.updateGameMap();
-
-            const req = httpTestingController.expectOne(`http://localhost:3000/api/games/${component.gameMap._id}`);
-            expect(req.request.method).toBe('PUT');
-            req.flush({}, { status: 404, statusText: 'Not Found' });
-            expect(createGameSpy).toHaveBeenCalled();
         });
     });
 
     describe('createGame()', () => {
         let routerSpy: jasmine.Spy;
-        let httpTestingController: HttpTestingController;
+        let mapCommunicationServiceSpy: jasmine.Spy;
 
         beforeEach(() => {
             routerSpy = spyOn(router, 'navigate');
-            httpTestingController = TestBed.inject(HttpTestingController);
+            mapCommunicationServiceSpy = spyOn(component['mapCommunicationService'], 'createGame').and.returnValue(Promise.resolve());
         });
 
-        afterEach(() => {
-            httpTestingController.verify();
-        });
-
-        it('should navigate to /admin on successful game creation', () => {
-            component.gameMap = mockGameValid;
-            component.createGame();
-            const req = httpTestingController.expectOne('http://localhost:3000/api/games');
-            expect(req.request.method).toBe('POST');
-            req.flush({});
+        it('should navigate to /admin on successful game creation', async () => {
+            await component.createGame();
+            expect(mapCommunicationServiceSpy).toHaveBeenCalledWith(component.gameMap);
             expect(routerSpy).toHaveBeenCalledWith(['/admin']);
         });
 
-        it('should set errorMessage and showErrorBox on HTTP error', () => {
-            component.gameMap = mockGameValid;
-            component.createGame();
-            const req = httpTestingController.expectOne('http://localhost:3000/api/games');
-            expect(req.request.method).toBe('POST');
-            req.flush({}, { status: 500, statusText: 'Internal Server Error' });
-
-            expect(component.errorMessage).toBe('Une erreur est survenue lors de la creation du jeu');
-            expect(component.showErrorBox).toBe(true);
+        it('should set errorMessage and showErrorBox if creation fails', async () => {
+            mapCommunicationServiceSpy.and.returnValue(Promise.resolve());
+            component['mapCommunicationService'].errorMessage = 'Creation error';
+            await component.createGame();
+            expect(component.errorMessage).toBe('Creation error');
+            expect(component.showErrorBox).toBeTrue();
             expect(routerSpy).not.toHaveBeenCalled();
         });
     });
