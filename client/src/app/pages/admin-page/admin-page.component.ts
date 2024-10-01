@@ -34,8 +34,6 @@ import { MapCommunicationService } from '@app/services/map-communication/map-com
 })
 export class AdminPageComponent {
     errorMessage: string | null = null;
-
-    // games = this.mapCommunicationService.gamesSummary;
     showConfirmDelete: boolean = false;
     gameToDelete: GameMapSummary | null = null;
 
