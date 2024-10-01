@@ -13,10 +13,9 @@ describe('MapItemComponent', () => {
     let mockRouter: jasmine.SpyObj<Router>;
     let eventsSubject: Subject<Event>;
     let mapCommunicationService: MapCommunicationService;
-    let router: Router;
 
     beforeEach(async () => {
-        mockRouter = jasmine.createSpyObj<Router>('Router', ['navigateByUrl']);
+        mockRouter = jasmine.createSpyObj<Router>('Router', ['navigate']);
 
         eventsSubject = new Subject<Event>();
 
@@ -179,9 +178,6 @@ describe('MapItemComponent', () => {
         // Spy on the mapCommunicationService's fetchFullGame and return the mockFullGame
         spyOn(mapCommunicationService, 'fetchFullGame').and.returnValue(Promise.resolve(mockFullGame));
 
-        // Spy on the router.navigate method
-        spyOn(router, 'navigate');
-
         // Call the editGame method with a valid game that has an _id
         await component.editGame(mockGame1);
 
@@ -189,6 +185,6 @@ describe('MapItemComponent', () => {
         expect(mapCommunicationService.fetchFullGame).toHaveBeenCalledWith('1');
 
         // Assert that the router.navigate method was called with the correct route and state
-        expect(router.navigate).toHaveBeenCalledWith(['/edition'], { state: { gameMap: mockFullGame } });
+        expect(mockRouter.navigate).toHaveBeenCalledWith(['/edition'], { state: { gameMap: mockFullGame } });
     });
 });
