@@ -4,7 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { MapCommunicationService } from '@app/services/map-communication/map-communication.service';
-import { mockGame2, mockGameValidNoId } from '@app/mocks/mock-games';
+import { mockGame2, mockGameValidNoId, mockGameInvisible } from '@app/mocks/mock-games';
 import { CreationPageComponent } from '@app/pages/creation-page/creation-page.component';
 import { of } from 'rxjs';
 import { CharacterService } from '@app/services/character/character.service';
@@ -64,7 +64,7 @@ describe('CreationPageComponent', () => {
         fixture.detectChanges();
 
         component.selectedMap.set(null);
-        mapService.gamesSummary.set([mockGame2, mockGameValidNoId]);
+        mapService.gamesSummary.set([mockGame2, mockGameValidNoId, mockGameInvisible]);
 
         const req = httpTestingController.expectOne('http://localhost:3000/api/games/summary');
         expect(req.request.method).toBe('GET');
@@ -86,7 +86,7 @@ describe('CreationPageComponent', () => {
         expect(mockRouter.navigate).toHaveBeenCalledWith(['/loading'], { state: { character: mockCharacter, gameMap: mockGame2 } });
     });
 
-    it('should show error box when createCharacter is called with invalid result', async () => {
+    it('should show error box when createCharacter is called with a non-existent map', async () => {
         spyOn(mapService, 'fetchFullGame').and.resolveTo(mockGameValidNoId);
 
         component.selectedMap.set(mockGameValidNoId);
@@ -94,6 +94,18 @@ describe('CreationPageComponent', () => {
         await component.createCharacter();
 
         expect(component.showErrorBox).toBeTrue();
+        expect(mockRouter.navigate).not.toHaveBeenCalled();
+    });
+
+    it('should show error box when createCharacter is called with an invisible map', async () => {
+        spyOn(mapService, 'fetchFullGame').and.resolveTo(mockGameInvisible);
+
+        component.selectedMap.set(mockGameInvisible);
+
+        await component.createCharacter();
+
+        expect(component.showErrorBox).toBeTrue();
+        expect(mockRouter.navigate).not.toHaveBeenCalled();
     });
 
     it('should clear error box when onClearError is called', () => {

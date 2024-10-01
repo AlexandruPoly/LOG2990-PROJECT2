@@ -26,6 +26,18 @@ export const mockGame2: GameMap = {
     lastModified: '',
 };
 
+export const mockGameInvisible: GameMap = {
+    _id: '1',
+    mapSize: 2,
+    mapGrid: [[], []],
+    mapName: '',
+    gameMode: 'Classic',
+    mapImage: null,
+    isVisible: false,
+    mapComment: 'Commentaire',
+    lastModified: '',
+};
+
 export const mockTileItem: Tile = {
     tileType: TileType.Ground,
     tileUrl: 's',
