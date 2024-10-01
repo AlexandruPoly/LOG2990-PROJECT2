@@ -192,7 +192,7 @@ export class EditionPageComponent implements OnInit {
     }
 
     mouseUp(): void {
-        this.itemContainerService.dragCoordinates();
+        this.itemContainerService.dragCoordinatesOutOfMap();
         this.itemContainerService.itemContainerData.draggedItem = '';
         document.body.style.cursor = 'default';
     }
