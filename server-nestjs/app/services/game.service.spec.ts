@@ -88,16 +88,16 @@ describe('GameService', () => {
                 isVisible: mockGame1.isVisible,
                 lastModified: mockGame1.lastModified,
             };
-    
+
             model.create.mockResolvedValue(mockGame1);
             model.findOne.mockReturnValue({ exec: jest.fn().mockResolvedValue(null) });
-    
+
             const result = await service.create(createGameDto);
-    
+
             expect(result).toEqual(mockGame1);
             expect(model.create).toHaveBeenCalledWith(createGameDto);
         });
-    
+
         it('should throw ConflictException if a game with the same name already exists', async () => {
             const createGameDto: CreateGameDto = {
                 mapName: mockGame1.mapName,
@@ -108,9 +108,9 @@ describe('GameService', () => {
                 isVisible: mockGame1.isVisible,
                 lastModified: mockGame1.lastModified,
             };
-    
+
             model.findOne.mockReturnValue({ exec: jest.fn().mockResolvedValue(mockGame1) });
-    
+
             await expect(service.create(createGameDto)).rejects.toThrow(ConflictException);
             expect(model.create).not.toHaveBeenCalled();
             expect(model.findOne).toHaveBeenCalledWith({ mapName: createGameDto.mapName });
