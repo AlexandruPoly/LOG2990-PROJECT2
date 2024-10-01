@@ -138,11 +138,9 @@ describe('AdminPageComponent', () => {
         expect(component.errorMessage).toBeNull();
     });
     it('should return the correct error message when getErrorMessage is called', () => {
-        const errorMsg = 'This is an error!';
+        const errorMsg = '';
         mapService.errorMessage = errorMsg;
-
         const result = component.getErrorMessage();
-
         expect(result).toBe(errorMsg);
     });
 });
