@@ -39,13 +39,11 @@ export class CreationPageComponent {
     }
 
     async createCharacter(): Promise<void> {
-       const dialogRef = this.dialog.open(CharacterCreationDialogComponent);
+        const dialogRef = this.dialog.open(CharacterCreationDialogComponent);
         dialogRef.afterClosed().subscribe(async (result) => {
             if (result) {
                 const selectedGameMapID = this.selectedMap()?._id;
-                
-                console.log(this.selectedMap());
-               
+
                 if (selectedGameMapID) {
                     this.selectedGame = await this.mapCommunicationService.fetchFullGame(selectedGameMapID);
                 }

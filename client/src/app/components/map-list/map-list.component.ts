@@ -1,4 +1,4 @@
-import { Component, EventEmitter, inject, OnInit, Output, Signal } from '@angular/core';
+import { Component, inject, OnInit, Signal } from '@angular/core';
 import { MapItemComponent } from '@app/components/map-item/map-item.component';
 import { GameMapSummary } from '@app/interfaces/game-map-summary';
 import { MapCommunicationService } from '@app/services/map-communication/map-communication.service';
@@ -11,11 +11,6 @@ import { MapCommunicationService } from '@app/services/map-communication/map-com
     imports: [MapItemComponent],
 })
 export class MapListComponent implements OnInit {
-    onMapItemClicked(selectedMap: GameMapSummary) {
-        throw new Error('Method not implemented.');
-    }
-    @Output() errorMessage = new EventEmitter<string | null>();
-
     selectedMap: Signal<GameMapSummary>;
     maps: Signal<GameMapSummary[]>;
 

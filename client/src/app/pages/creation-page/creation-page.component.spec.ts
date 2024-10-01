@@ -28,12 +28,17 @@ describe('CreationPageComponent', () => {
                 of({
                     playerName: mockCharacter.name,
                     selectedSkin: mockCharacter.skin,
-                    attributes: { health: mockCharacter.health, speed: mockCharacter.speed, damage: mockCharacter.damage, defense: mockCharacter.defense },
+                    attributes: {
+                        health: mockCharacter.health,
+                        speed: mockCharacter.speed,
+                        damage: mockCharacter.damage,
+                        defense: mockCharacter.defense,
+                    },
                     d6Attribute: mockCharacter.d6Attribute,
                     d4Attribute: mockCharacter.d4Attribute,
                 }),
         } as MatDialogRef<unknown>;
-        
+
         mockDialog.open.and.returnValue(mockDialogRef);
 
         await TestBed.configureTestingModule({
@@ -48,7 +53,6 @@ describe('CreationPageComponent', () => {
             ],
         }).compileComponents();
 
-        
         mapService = TestBed.inject(MapCommunicationService);
         characterService = TestBed.inject(CharacterService);
         httpTestingController = TestBed.inject(HttpTestingController);
@@ -59,7 +63,7 @@ describe('CreationPageComponent', () => {
         component = fixture.componentInstance;
         fixture.detectChanges();
 
-        component.selectedMap.set(null); 
+        component.selectedMap.set(null);
         mapService.gamesSummary.set([mockGame2, mockGameValidNoId]);
 
         const req = httpTestingController.expectOne('http://localhost:3000/api/games/summary');
@@ -79,15 +83,12 @@ describe('CreationPageComponent', () => {
 
         await component.createCharacter();
 
-        expect(mockRouter.navigate).toHaveBeenCalledWith(
-            ['/loading'],
-            { state: { character: mockCharacter, gameMap: mockGame2 } },
-        );
+        expect(mockRouter.navigate).toHaveBeenCalledWith(['/loading'], { state: { character: mockCharacter, gameMap: mockGame2 } });
     });
 
     it('should show error box when createCharacter is called with invalid result', async () => {
         spyOn(mapService, 'fetchFullGame').and.resolveTo(mockGameValidNoId);
-        
+
         component.selectedMap.set(mockGameValidNoId);
 
         await component.createCharacter();

@@ -54,17 +54,6 @@ describe('AdminPageComponent', () => {
         component.toggleVisibility(mockGame1);
         expect(mockGame1.isVisible).toBe(false);
 
-        // Utilisation de httpTestingController.match() pour afficher toutes les requêtes
-        const requests = httpTestingController.match('http://localhost:3000/api/games/summary');
-
-        // Affiche les requêtes correspondantes
-        console.log('Matching requests:', requests);
-        requests.forEach((req) => {
-            console.log('Request URL:', req.request.url);
-            console.log('Request Method:', req.request.method);
-            console.log('Request Body:', req.request.body);
-        });
-
         const reqVis = httpTestingController.expectOne('http://localhost:3000/api/games/1/visibility');
         expect(reqVis.request.method).toBe('PATCH');
         reqVis.flush({});
@@ -76,6 +65,21 @@ describe('AdminPageComponent', () => {
         component.goBackToMenu();
 
         expect(routerSpy).toHaveBeenCalledWith(['/']);
+    });
+
+    it('should update errorMessage when onReceiveError is called with a message', () => {
+        const errorMsg = 'This is an error!';
+        component.onReceiveError(errorMsg);
+
+        expect(component.errorMessage).toBe(errorMsg);
+    });
+
+    it('should return false when hasErrorMessage and errorMessage is null or undefined', () => {
+        mapService.errorMessage = null;
+
+        const result = component.hasErrorMessage();
+
+        expect(result).toBeFalse();
     });
 
     it('should open a dialog and navigate to edition with the correct dialog result', () => {
@@ -109,14 +113,14 @@ describe('AdminPageComponent', () => {
 
         component.onCancelDelete();
 
-        expect(component.showConfirmDelete()).toBeNull;
+        expect(component.showConfirmDelete()).toBeNull();
     });
 
     it('should set showConfirmDelete in confirmDelete method', () => {
         mapService.confirmDeleteMapID.set('1');
         component.onConfirm();
 
-        expect(component.showConfirmDelete()).toBeNull;
+        expect(component.showConfirmDelete()).toBeNull();
     });
 
     it('should handle game deletion and error message properly', async () => {

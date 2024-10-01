@@ -39,7 +39,7 @@ export class MapItemComponent implements OnInit, OnDestroy {
         });
 
         this.confirmationSubscription = this.mapCommunicationService.confirmation$.subscribe((mapId) => {
-            if (mapId == this.mapitem._id) {
+            if (mapId === this.mapitem._id) {
                 this.confirmDeleteGame(this.mapitem);
                 this.mapCommunicationService.resetConfirmation(); // Optionally reset confirmation state
             }
@@ -73,7 +73,7 @@ export class MapItemComponent implements OnInit, OnDestroy {
     }
 
     askConfrimDelete() {
-        this.mapCommunicationService.confirmDeleteMapID.set(this.mapitem._id!);
+        if (this.mapitem._id) this.mapCommunicationService.confirmDeleteMapID.set(this.mapitem._id);
     }
 
     confirmDeleteGame(map: GameMapSummary) {
