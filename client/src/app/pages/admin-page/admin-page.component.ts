@@ -84,18 +84,10 @@ export class AdminPageComponent {
     }
 
     hasErrorMessage(): boolean {
-        if (this.mapCommunicationService.errorMessage) {
-            return true;
-        } else {
-            return false;
-        }
+        return !!this.mapCommunicationService.errorMessage;
     }
 
     getErrorMessage(): string {
-        if (this.mapCommunicationService.errorMessage) {
-            return this.mapCommunicationService.errorMessage;
-        } else {
-            return '';
-        }
+        return this.mapCommunicationService.errorMessage ?? '';
     }
 }
