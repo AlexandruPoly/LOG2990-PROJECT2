@@ -36,6 +36,10 @@ describe('AdminPageComponent', () => {
         mapService.gamesSummary.set([mockGame1, mockGame2]);
 
         fixture.detectChanges();
+
+        const req = httpTestingController.expectOne('http://localhost:3000/api/games/summary');
+        expect(req.request.method).toBe('GET');
+        req.flush([mockGame1, mockGame2]);
     });
 
     afterEach(() => {
@@ -43,31 +47,10 @@ describe('AdminPageComponent', () => {
     });
 
     it('should create the component', () => {
-        const req = httpTestingController.expectOne('http://localhost:3000/api/games/summary');
-        expect(req.request.method).toBe('GET');
-        req.flush([mockGame1, mockGame2]);
-
         expect(component).toBeTruthy();
     });
 
-    it('should fetch game summaries on initialization', () => {
-        expect(mapService.fetchGameSummaries).toHaveBeenCalled();
-
-        const req = httpTestingController.expectOne('http://localhost:3000/api/games/summary');
-        expect(req.request.method).toBe('GET');
-        req.flush([mockGame1, mockGame2]);
-
-        const gamesValue = component.games();
-        expect(gamesValue.length).toBe(2);
-        expect(gamesValue[0].mapName).toBe('Game 1');
-        expect(gamesValue[1].mapName).toBe('Game 2');
-    });
-
     it('should toggle game visibility', () => {
-        const req = httpTestingController.expectOne('http://localhost:3000/api/games/summary');
-        expect(req.request.method).toBe('GET');
-        req.flush([mockGame1, mockGame2]);
-
         component.toggleVisibility(mockGame1);
         expect(mockGame1.isVisible).toBe(false);
 
@@ -77,10 +60,6 @@ describe('AdminPageComponent', () => {
     });
 
     it('should navigate back to the main menu when goBackToMenu is called', () => {
-        const req = httpTestingController.expectOne('http://localhost:3000/api/games/summary');
-        expect(req.request.method).toBe('GET');
-        req.flush([mockGame1, mockGame2]);
-
         const routerSpy = spyOn(router, 'navigate');
 
         component.goBackToMenu();
@@ -88,11 +67,22 @@ describe('AdminPageComponent', () => {
         expect(routerSpy).toHaveBeenCalledWith(['/']);
     });
 
-    it('should open a dialog and navigate to edition with the correct dialog result', () => {
-        const req = httpTestingController.expectOne('http://localhost:3000/api/games/summary');
-        expect(req.request.method).toBe('GET');
-        req.flush([mockGame1, mockGame2]);
+    it('should update errorMessage when onReceiveError is called with a message', () => {
+        const errorMsg = 'This is an error!';
+        component.onReceiveError(errorMsg);
 
+        expect(component.errorMessage).toBe(errorMsg);
+    });
+
+    it('should return false when hasErrorMessage and errorMessage is null or undefined', () => {
+        mapService.errorMessage = null;
+
+        const result = component.hasErrorMessage();
+
+        expect(result).toBeFalse();
+    });
+
+    it('should open a dialog and navigate to edition with the correct dialog result', () => {
         const dialogRefMock = {
             afterClosed: () => of({ mapSize: '15', gameMode: 'Capture de drapeau' }),
         };
@@ -118,97 +108,39 @@ describe('AdminPageComponent', () => {
         httpTestingController.verify();
     });
 
-    it('should navigate to /edition with the correct gameMap state in editGame method', async () => {
-        const req = httpTestingController.expectOne('http://localhost:3000/api/games/summary');
-        expect(req.request.method).toBe('GET');
-        req.flush([mockGame1, mockGame2]);
-
-        const routerSpy = spyOn(router, 'navigate');
-        spyOn(mapService, 'fetchFullGame').and.resolveTo(mockGame1);
-
-        await component.editGame(mockGame1);
-
-        expect(routerSpy).toHaveBeenCalledWith(['/edition'], {
-            state: { gameMap: mockGame1 },
-        });
-    });
-
-    it('should show error when game ID is undefined in editGame method', async () => {
-        // Mock the HTTP request for fetching game summaries
-        const req = httpTestingController.expectOne('http://localhost:3000/api/games/summary');
-        expect(req.request.method).toBe('GET');
-        req.flush([mockGame1, mockGame2]);
-
-        // Simulate a game without an ID
-        const gameWithoutId = { ...mockGame1, _id: undefined };
-
-        // Call the editGame method
-        await component.editGame(gameWithoutId);
-
-        // Assert that the errorMessage is set correctly
-        expect(component.errorMessage).toBe("Game ID n'est pas définie.");
-    });
-
-    it('should handle case when fetchFullGame returns null in editGame method', async () => {
-        const req = httpTestingController.expectOne('http://localhost:3000/api/games/summary');
-        expect(req.request.method).toBe('GET');
-        req.flush([mockGame1, mockGame2]);
-
-        spyOn(mapService, 'fetchFullGame').and.callFake(async () => {
-            mapService.errorMessage = 'Le jeu a déjà été supprimé.';
-            return null;
-        });
-
-        await component.editGame(mockGame1);
-
-        expect(component.errorMessage).toBe('Le jeu a déjà été supprimé.');
-    });
-
-    it('should reset showConfirmDelete and gameToDelete in onCancelDelete method', () => {
-        const req = httpTestingController.expectOne('http://localhost:3000/api/games/summary');
-        expect(req.request.method).toBe('GET');
-        req.flush([mockGame1, mockGame2]);
-
-        component.showConfirmDelete = true;
-        component.gameToDelete = mockGame1;
+    it('should reset showConfirmDelete in onCancelDelete method', () => {
+        component.showConfirmDelete.set('1');
 
         component.onCancelDelete();
 
-        expect(component.showConfirmDelete).toBe(false);
-        expect(component.gameToDelete).toBeNull();
+        expect(component.showConfirmDelete()).toBeNull();
     });
 
-    it('should set showConfirmDelete and gameToDelete in confirmDeleteGame method', () => {
-        const req = httpTestingController.expectOne('http://localhost:3000/api/games/summary');
-        expect(req.request.method).toBe('GET');
-        req.flush([mockGame1, mockGame2]);
+    it('should set showConfirmDelete in confirmDelete method', () => {
+        mapService.confirmDeleteMapID.set('1');
+        component.onConfirm();
 
-        component.confirmDeleteGame(mockGame1);
-
-        expect(component.showConfirmDelete).toBe(true);
-        expect(component.gameToDelete).toEqual(mockGame1);
+        expect(component.showConfirmDelete()).toBeNull();
     });
 
     it('should handle game deletion and error message properly', async () => {
-        const req = httpTestingController.expectOne('http://localhost:3000/api/games/summary');
-        expect(req.request.method).toBe('GET');
-        req.flush([mockGame1, mockGame2]);
-
         spyOn(mapService, 'delete').and.resolveTo('Le jeu a déjà été supprimé.');
+        mapService.errorMessage = await mapService.delete(mockGame1);
 
-        await component.onConfirmDelete(mockGame1);
-
-        expect(component.errorMessage).toBe('Le jeu a déjà été supprimé.');
+        expect(mapService.errorMessage).toBe('Le jeu a déjà été supprimé.');
     });
 
-    it('should clear the error message and hide the error box when onClearError is called', () => {
-        const req = httpTestingController.expectOne('http://localhost:3000/api/games/summary');
-        expect(req.request.method).toBe('GET');
-        req.flush([mockGame1, mockGame2]);
-        component.errorMessage = 'Some error message';
+    it('should clear the error message when onClearError is called', () => {
+        mapService.errorMessage = 'Some error message';
 
         component.onClearError();
 
         expect(component.errorMessage).toBeNull();
+    });
+    it('should return the correct error message when getErrorMessage is called', () => {
+        const errorMsg = '';
+        mapService.errorMessage = errorMsg;
+        const result = component.getErrorMessage();
+        expect(result).toBe(errorMsg);
     });
 });

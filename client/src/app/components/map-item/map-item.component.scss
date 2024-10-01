@@ -14,22 +14,6 @@
     margin-bottom: 40px;
 }
 
-.justified {
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
-    align-items: center;
-    gap: 10px;
-}
-
-.game-title {
-    position: absolute;
-    top: 10px;
-    // left: 20px;
-    font-size: 1.5rem;
-    font-weight: bold;
-}
-
 .game-actions.row {
     display: flex;
     flex-direction: row;
@@ -61,10 +45,16 @@
     justify-content: space-between;
     align-items: center;
     padding: 20px;
-    background-color: rgba(62, 62, 62, 0.297);
+    background-color: rgba(75, 75, 75, 0.726);
     border-radius: 10px;
     margin: 0 0 10px;
     align-self: center;
+    font-family: 'Press Start 2P'; /* Pixelated font */
+    font-size: 0.8em;
+}
+
+.game-item h2 {
+    padding: 0 20px 10px 10px;
 }
 
 .game-details {
@@ -111,4 +101,14 @@
 .invisible {
     background-color: rgba(62, 62, 62, 0.297);
     opacity: 0.25;
+}
+
+.game-item:hover {
+    background: rgba(39, 24, 255, 0.541);
+}
+
+.game-item.selected {
+    background: rgba(5, 45, 176, 0.75);
+    border: 2px solid #c0c0c0;
+    box-shadow: 0 4px 4px #c0c0c0;
 }

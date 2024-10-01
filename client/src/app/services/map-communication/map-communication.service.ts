@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, signal, WritableSignal } from '@angular/core';
 import { GameMap } from '@app/interfaces/game-map';
 import { GameMapSummary } from '@app/interfaces/game-map-summary';
+import { BehaviorSubject } from 'rxjs';
 const HTTP_STATUS_NOT_FOUND = 404;
 const HTTP_STATUS_CONFLICT = 409;
 @Injectable({
@@ -9,9 +10,28 @@ const HTTP_STATUS_CONFLICT = 409;
 })
 export class MapCommunicationService {
     gamesSummary: WritableSignal<GameMapSummary[]> = signal<GameMapSummary[]>([]);
-    fullGame: WritableSignal<GameMap | null> = signal<GameMap | null>(null);
+    fullGame: GameMap | null;
+    selectedGame: WritableSignal<GameMapSummary | null>;
     errorMessage: string | null = null;
-    constructor(private http: HttpClient) {}
+    confirmDeleteMapID: WritableSignal<string | null> = signal(null);
+    confirmationSource = new BehaviorSubject<string | null>(null);
+    confirmation$ = this.confirmationSource.asObservable();
+
+    constructor(private http: HttpClient) {
+        this.selectedGame = signal<GameMapSummary | null>(null);
+    }
+
+    confirmAction() {
+        this.confirmationSource.next(this.confirmDeleteMapID()); // Emit confirmation
+    }
+
+    resetConfirmation() {
+        this.confirmationSource.next(null); // Reset confirmation state
+    }
+
+    setSelectedMap(mapItem: GameMapSummary) {
+        this.selectedGame.set(mapItem);
+    }
 
     fetchGameSummaries(): void {
         this.http.get<GameMapSummary[]>('http://localhost:3000/api/games/summary').subscribe({
@@ -25,23 +45,27 @@ export class MapCommunicationService {
     }
 
     async fetchFullGame(gameId: string): Promise<GameMap | null> {
-        return new Promise((resolve) => {
-            this.http.get<GameMap>(`http://localhost:3000/api/games/${gameId}`).subscribe({
-                next: (game) => {
-                    this.fullGame.set(game);
-                    resolve(game);
-                },
-                error: (error) => {
-                    if (error.status === HTTP_STATUS_NOT_FOUND) {
-                        this.errorMessage = 'Le jeu a déjà été supprimé.';
-                    } else {
-                        this.errorMessage = 'Une erreur est survenue lors du chargement du jeu.';
-                    }
-                    this.fetchGameSummaries();
-                    resolve(null);
-                },
+        if (gameId) {
+            return new Promise((resolve) => {
+                this.http.get<GameMap>(`http://localhost:3000/api/games/${gameId}`).subscribe({
+                    next: (game) => {
+                        this.fullGame = game;
+                        resolve(game);
+                    },
+                    error: (error) => {
+                        if (error.status === HTTP_STATUS_NOT_FOUND) {
+                            this.errorMessage = 'Le jeu a déjà été supprimé.';
+                        } else {
+                            this.errorMessage = 'Une erreur est survenue lors du chargement du jeu.';
+                        }
+                        this.fetchGameSummaries();
+                        this.fullGame = null;
+                        resolve(null);
+                    },
+                });
             });
-        });
+        }
+        return null;
     }
 
     toggleVisibility(gameMap: GameMapSummary): void {

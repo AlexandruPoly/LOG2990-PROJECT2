@@ -1,7 +1,7 @@
 <ul class="map-container">
-    @for(map of maps(); track map; let idx = $index){ @if(map.isVisible){
-    <app-map-item class="container" [mapitem]="map" [index]="idx + 1" (itemclicked)="onMapItemClicked($event)"></app-map-item>
-    } }@empty {
+    @for(map of maps(); track map; let idx = $index){
+    <app-map-item class="container" [mapitem]="map" [index]="idx + 1"></app-map-item>
+    } @empty {
     <p class="center-text placeholder">Entrez un nouvel item pour créer la liste</p>
     }
 </ul>
