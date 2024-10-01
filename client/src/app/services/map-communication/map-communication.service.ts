@@ -3,6 +3,7 @@ import { Injectable, signal, WritableSignal } from '@angular/core';
 import { GameMap } from '@app/interfaces/game-map';
 import { GameMapSummary } from '@app/interfaces/game-map-summary';
 const HTTP_STATUS_NOT_FOUND = 404;
+const HTTP_STATUS_CONFLICT = 409;
 @Injectable({
     providedIn: 'root',
 })
@@ -90,13 +91,19 @@ export class MapCommunicationService {
     }
 
     async createGame(gameMap: GameMap): Promise<void> {
+        this.errorMessage = null;
         return new Promise((resolve) => {
             this.http.post('http://localhost:3000/api/games', gameMap).subscribe({
                 next: () => {
                     resolve();
                 },
-                error: () => {
-                    this.errorMessage = 'Une erreur est survenue lors de la creation du jeu';
+                error: (error) => {
+                    if (error.status === HTTP_STATUS_CONFLICT) {
+                        this.errorMessage = 'Un jeu avec ce nom existe déjà, changez le nom.';
+                        resolve();
+                    } else {
+                        this.errorMessage = 'Une erreur est survenue lors de la création du jeu.';
+                    }
                     resolve();
                 },
             });
