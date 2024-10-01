@@ -46,12 +46,22 @@ export class MapItemComponent implements OnInit {
         return this.mapCommunicationService.selectedGame() === this.mapitem;
     }
 
-    editGame(map: GameMapSummary) {
-        this.router.navigate(['/edition'], { state: { map } });
+    async editGame(map: GameMapSummary) {
+        if (map._id) {
+            const fullGame = await this.mapCommunicationService.fetchFullGame(map._id);
+
+            if (fullGame) {
+                this.router.navigate(['/edition'], { state: { gameMap: fullGame } });
+            }
+        } else {
+            this.mapCommunicationService.errorMessage = "Game ID n'est pas définie.";
+        }
     }
+
     confirmDeleteGame(map: GameMapSummary) {
         this.mapCommunicationService.delete(map);
     }
+
     toggleVisibility(map: GameMapSummary) {
         this.mapCommunicationService.toggleVisibility(map);
     }
