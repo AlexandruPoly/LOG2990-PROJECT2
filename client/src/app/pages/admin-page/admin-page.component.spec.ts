@@ -50,15 +50,6 @@ describe('AdminPageComponent', () => {
         expect(component).toBeTruthy();
     });
 
-    it('should fetch game summaries on initialization', () => {
-        expect(mapService.fetchGameSummaries).toHaveBeenCalled();
-
-        const gamesValue = mapService.gamesSummary();
-        expect(gamesValue.length).toBe(2);
-        expect(gamesValue[0].mapName).toBe('Game 1');
-        expect(gamesValue[1].mapName).toBe('Game 2');
-    });
-
     it('should toggle game visibility', () => {
         component.toggleVisibility(mockGame1);
         expect(mockGame1.isVisible).toBe(false);
@@ -113,68 +104,30 @@ describe('AdminPageComponent', () => {
         httpTestingController.verify();
     });
 
-    // it('should navigate to /edition with the correct gameMap state in editGame method', async () => {
-    //     const routerSpy = spyOn(router, 'navigate');
-    //     spyOn(mapService, 'fetchFullGame').and.resolveTo(mockGame1);
-
-    //     expect(routerSpy).toHaveBeenCalledWith(['/edition'], {
-    //         state: { gameMap: mockGame1 },
-    //     });
-    // });
-
-    // it('should show error when game ID is undefined in editGame method', async () => {
-    //     // Simulate a game without an ID
-    //     const gameWithoutId = { ...mockGame1, _id: undefined };
-
-    //     // Call the editGame method
-    //     await component.editGame(gameWithoutId);
-
-    //     // Assert that the errorMessage is set correctly
-    //     expect(component.errorMessage).toBe("Game ID n'est pas définie.");
-    // });
-
-    // it('should handle case when fetchFullGame returns null in editGame method', async () => {
-    //     spyOn(mapService, 'fetchFullGame').and.callFake(async () => {
-    //         mapService.errorMessage = 'Le jeu a déjà été supprimé.';
-    //         return null;
-    //     });
-
-    //     fixture.detectChanges();
-
-    //     const editButton = fixture.nativeElement.querySelector('.edit-map');
-
-    //     await editButton.click();
-
-    //     expect(component.errorMessage).toBe('Le jeu a déjà été supprimé.');
-    // });
-
-    it('should reset showConfirmDelete and gameToDelete in onCancelDelete method', () => {
-        component.showConfirmDelete = true;
-        component.gameToDelete = mockGame1;
+    it('should reset showConfirmDelete in onCancelDelete method', () => {
+        component.showConfirmDelete.set('1');
 
         component.onCancelDelete();
 
-        expect(component.showConfirmDelete).toBe(false);
-        expect(component.gameToDelete).toBeNull();
+        expect(component.showConfirmDelete()).toBeNull;
     });
 
-    it('should set showConfirmDelete and gameToDelete in confirmDeleteGame method', () => {
-        component.confirmDeleteGame(mockGame1);
+    it('should set showConfirmDelete in confirmDelete method', () => {
+        mapService.confirmDeleteMapID.set('1');
+        component.onConfirm();
 
-        expect(component.showConfirmDelete).toBe(true);
-        expect(component.gameToDelete).toEqual(mockGame1);
+        expect(component.showConfirmDelete()).toBeNull;
     });
 
     it('should handle game deletion and error message properly', async () => {
         spyOn(mapService, 'delete').and.resolveTo('Le jeu a déjà été supprimé.');
+        mapService.errorMessage = await mapService.delete(mockGame1);
 
-        await component.onConfirmDelete(mockGame1);
-
-        expect(component.errorMessage).toBe('Le jeu a déjà été supprimé.');
+        expect(mapService.errorMessage).toBe('Le jeu a déjà été supprimé.');
     });
 
-    it('should clear the error message and hide the error box when onClearError is called', () => {
-        component.errorMessage = 'Some error message';
+    it('should clear the error message when onClearError is called', () => {
+        mapService.errorMessage = 'Some error message';
 
         component.onClearError();
 

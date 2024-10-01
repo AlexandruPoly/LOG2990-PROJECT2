@@ -93,6 +93,7 @@ describe('MapItemComponent', () => {
         const deleteButton: HTMLElement = fixture.nativeElement.querySelector('.game-actions .delete-map');
 
         deleteButton.click();
+        mapCommunicationService.confirmationSource.next('1');
 
         expect(component.confirmDeleteGame).toHaveBeenCalledWith(component.mapitem);
     });

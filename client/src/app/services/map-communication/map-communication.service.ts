@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, signal, WritableSignal } from '@angular/core';
 import { GameMap } from '@app/interfaces/game-map';
 import { GameMapSummary } from '@app/interfaces/game-map-summary';
+import { BehaviorSubject } from 'rxjs';
 const HTTP_STATUS_NOT_FOUND = 404;
 @Injectable({
     providedIn: 'root',
@@ -11,8 +12,20 @@ export class MapCommunicationService {
     fullGame: GameMap | null;
     selectedGame: WritableSignal<GameMapSummary | null>;
     errorMessage: string | null = null;
+    confirmDeleteMapID: WritableSignal<string | null> = signal(null);
+    confirmationSource = new BehaviorSubject<string | null>(null);
+    confirmation$ = this.confirmationSource.asObservable();
+
     constructor(private http: HttpClient) {
         this.selectedGame = signal<GameMapSummary | null>(null);
+    }
+
+    confirmAction() {
+        this.confirmationSource.next(this.confirmDeleteMapID()); // Emit confirmation
+    }
+
+    resetConfirmation() {
+        this.confirmationSource.next(null); // Reset confirmation state
     }
 
     setSelectedMap(mapItem: GameMapSummary) {

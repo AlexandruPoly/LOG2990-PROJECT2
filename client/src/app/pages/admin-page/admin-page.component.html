@@ -8,19 +8,13 @@
         <app-eight-bit-button (click)="exportGames()" label="Exporter les Jeux" backgroundColor="#FF69B4"></app-eight-bit-button>
     </section>
 
-    <section *ngIf="!errorMessage" class="justified">
-        <app-map-list (errorMessage)="onReceiveError($event)"></app-map-list>
-    </section>
-    @if(errorMessage){
-    <app-error-box [message]="errorMessage" (clearError)="onClearError()"></app-error-box>
-    }
-    <app-confirm-box
-        *ngIf="showConfirmDelete"
-        [confirmText]="'Oui, Supprimer'"
-        [cancelText]="'Annuler'"
-        (confirm)="onConfirmDelete(gameToDelete)"
-        (cancel)="onCancelDelete()"
-    >
+    <app-map-list></app-map-list>
+
+    @if(hasErrorMessage()){
+    <app-error-box [message]="getErrorMessage()" (clearError)="onClearError()"></app-error-box>
+    } @if(showConfirmDelete()){
+    <app-confirm-box [confirmText]="'Oui, Supprimer'" [cancelText]="'Annuler'" (confirm)="onConfirm()" (cancel)="onCancelDelete()">
         Voulez-vous vraiment supprimer ce jeu?
     </app-confirm-box>
+    }
 </div>

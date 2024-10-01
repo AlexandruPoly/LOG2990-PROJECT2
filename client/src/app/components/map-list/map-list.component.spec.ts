@@ -4,6 +4,7 @@ import { MapListComponent } from '@app/components/map-list/map-list.component';
 import { GameMapSummary } from '@app/interfaces/game-map-summary';
 import { mockGame1, mockGame2 } from '@app/mocks/mock-games';
 import { MapCommunicationService } from '@app/services/map-communication/map-communication.service';
+import { of } from 'rxjs';
 
 describe('MapListComponent', () => {
     let component: MapListComponent;
@@ -23,6 +24,7 @@ describe('MapListComponent', () => {
             fetchGameSummaries: jasmine.createSpy('fetchGameSummaries'),
             selectedGame: mockSelectedGame,
         };
+        mockMapCommunicationService.confirmation$ = of('anId');
 
         await TestBed.configureTestingModule({
             imports: [MapListComponent],

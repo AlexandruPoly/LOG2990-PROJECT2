@@ -1,10 +1,11 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { MatTooltip } from '@angular/material/tooltip';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
 import { GameMapSummary } from '@app/interfaces/game-map-summary';
 import { MapCommunicationService } from '@app/services/map-communication/map-communication.service';
+import { Subscription } from 'rxjs';
 import { filter } from 'rxjs/operators';
 
 @Component({
@@ -14,11 +15,13 @@ import { filter } from 'rxjs/operators';
     styleUrls: ['./map-item.component.scss'],
     imports: [RouterLink, EightBitButtonComponent, MatTooltip, CommonModule],
 })
-export class MapItemComponent implements OnInit {
+export class MapItemComponent implements OnInit, OnDestroy {
     @Input() mapitem: GameMapSummary;
     @Input() index: number = 0;
 
     isAdminRoute: boolean = false;
+
+    private confirmationSubscription: Subscription;
 
     constructor(
         private router: Router,
@@ -28,14 +31,25 @@ export class MapItemComponent implements OnInit {
     }
 
     ngOnInit(): void {
-        // Initial check
         this.isAdminRoute = this.router.url === '/admin';
-        // Listen for route changes
         this.router.events.pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd)).subscribe((event: NavigationEnd) => {
             if (event instanceof NavigationEnd) {
                 this.isAdminRoute = event.url === '/admin';
             }
         });
+
+        this.confirmationSubscription = this.mapCommunicationService.confirmation$.subscribe((mapId) => {
+            if (mapId == this.mapitem._id) {
+                this.confirmDeleteGame(this.mapitem);
+                this.mapCommunicationService.resetConfirmation(); // Optionally reset confirmation state
+            }
+        });
+    }
+
+    ngOnDestroy() {
+        if (this.confirmationSubscription) {
+            this.confirmationSubscription.unsubscribe();
+        }
     }
 
     clickItem() {
@@ -56,6 +70,10 @@ export class MapItemComponent implements OnInit {
         } else {
             this.mapCommunicationService.errorMessage = "Game ID n'est pas définie.";
         }
+    }
+
+    askConfrimDelete() {
+        this.mapCommunicationService.confirmDeleteMapID.set(this.mapitem._id!);
     }
 
     confirmDeleteGame(map: GameMapSummary) {
