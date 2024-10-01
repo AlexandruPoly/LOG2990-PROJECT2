@@ -24,7 +24,7 @@ import { MapCommunicationService } from '@app/services/map-communication/map-com
 export class CreationPageComponent {
     selectedMap: WritableSignal<GameMapSummary | null>;
     showErrorBox: boolean = false;
-    errorMessage: string = 'Veuillez choisir une carte avant de continuer';
+    errorMessage: string = "La carte n'est plus disponible. Veuillez en choisir une autre.";
     character: Character;
     selectedGame: GameMap | null;
 
@@ -39,36 +39,32 @@ export class CreationPageComponent {
     }
 
     async createCharacter(): Promise<void> {
-        if (this.selectedMap() == null) {
-            this.showErrorBox = true;
-        } else {
-            const dialogRef = this.dialog.open(CharacterCreationDialogComponent);
-
-            dialogRef.afterClosed().subscribe(async (result) => {
-                if (result) {
-                    const selectedGameMapID = this.selectedMap()?._id;
-
-                    if (selectedGameMapID) {
-                        this.selectedGame = await this.mapCommunicationService.fetchFullGame(selectedGameMapID);
-                    }
-                    if (this.selectedGame?.isVisible) {
-                        this.character = this.characterService.createCharacter(
-                            result.playerName,
-                            result.selectedSkin,
-                            result.attributes,
-                            result.d6Attribute,
-                            result.d4Attribute,
-                        );
-                        this.router.navigate(['/loading'], {
-                            state: { character: this.character, gameMap: this.selectedGame },
-                        });
-                    } else {
-                        this.errorMessage = "La carte n'est plus disponbile. Veuillez en choisir une autre.";
-                        this.showErrorBox = true;
-                    }
+       const dialogRef = this.dialog.open(CharacterCreationDialogComponent);
+        dialogRef.afterClosed().subscribe(async (result) => {
+            if (result) {
+                const selectedGameMapID = this.selectedMap()?._id;
+                
+                console.log(this.selectedMap());
+               
+                if (selectedGameMapID) {
+                    this.selectedGame = await this.mapCommunicationService.fetchFullGame(selectedGameMapID);
                 }
-            });
-        }
+                if (this.selectedGame?.isVisible) {
+                    this.character = this.characterService.createCharacter(
+                        result.playerName,
+                        result.selectedSkin,
+                        result.attributes,
+                        result.d6Attribute,
+                        result.d4Attribute,
+                    );
+                    this.router.navigate(['/loading'], {
+                        state: { character: this.character, gameMap: this.selectedGame },
+                    });
+                } else {
+                    this.showErrorBox = true;
+                }
+            }
+        });
     }
 
     onClearError(): void {
