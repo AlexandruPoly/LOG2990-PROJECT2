@@ -51,7 +51,7 @@
     }
     <app-confirm-box
         *ngIf="showConfirmDelete"
-        [confirmText]="'Oui, Supprimer'"
+        [confirmText]="'Supprimer'"
         [cancelText]="'Annuler'"
         (confirm)="onConfirmDelete(gameToDelete)"
         (cancel)="onCancelDelete()"

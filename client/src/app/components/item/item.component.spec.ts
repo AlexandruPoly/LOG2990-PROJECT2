@@ -106,10 +106,10 @@ describe('ItemComponent', () => {
     });
 
     it('should call dragItemFromItem on drag start if item is active', () => {
+        component.item.isActive = true;
         component.onDragStart();
-        if (mockItem.isActive) {
-            expect(itemContainerService.dragItemFromItem).toHaveBeenCalledWith(mockItem.itemType);
-        }
+
+        expect(itemContainerService.dragItemFromItem).toHaveBeenCalled();
     });
 
     it('should not call dragItemFromItem on drag start if item is inactive', () => {
