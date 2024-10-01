@@ -1,6 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { getModelToken } from '@nestjs/mongoose';
-import { NotFoundException } from '@nestjs/common';
+import { NotFoundException, ConflictException } from '@nestjs/common';
 import { GameService } from './game.service';
 import { GameMapModel } from '@app/model/schema/game-map.schema';
 import { CreateGameDto } from '@app/controllers/game/dto/create-game.dto';
@@ -11,6 +11,7 @@ describe('GameService', () => {
     let model: {
         find: jest.Mock;
         findById: jest.Mock;
+        findOne: jest.Mock;
         findByIdAndUpdate: jest.Mock;
         findByIdAndDelete: jest.Mock;
         create: jest.Mock;
@@ -22,6 +23,7 @@ describe('GameService', () => {
             findById: jest.fn(),
             findByIdAndUpdate: jest.fn(),
             findByIdAndDelete: jest.fn(),
+            findOne: jest.fn(),
             create: jest.fn(),
             exec: jest.fn(),
         };
@@ -88,11 +90,30 @@ describe('GameService', () => {
             };
 
             model.create.mockResolvedValue(mockGame1);
+            model.findOne.mockReturnValue({ exec: jest.fn().mockResolvedValue(null) });
 
             const result = await service.create(createGameDto);
 
             expect(result).toEqual(mockGame1);
             expect(model.create).toHaveBeenCalledWith(createGameDto);
+        });
+
+        it('should throw ConflictException if a game with the same name already exists', async () => {
+            const createGameDto: CreateGameDto = {
+                mapName: mockGame1.mapName,
+                mapGrid: mockGame1.mapGrid,
+                mapSize: mockGame1.mapSize,
+                gameMode: mockGame1.gameMode,
+                mapImage: mockGame1.mapImage,
+                isVisible: mockGame1.isVisible,
+                lastModified: mockGame1.lastModified,
+            };
+
+            model.findOne.mockReturnValue({ exec: jest.fn().mockResolvedValue(mockGame1) });
+
+            await expect(service.create(createGameDto)).rejects.toThrow(ConflictException);
+            expect(model.create).not.toHaveBeenCalled();
+            expect(model.findOne).toHaveBeenCalledWith({ mapName: createGameDto.mapName });
         });
     });
 

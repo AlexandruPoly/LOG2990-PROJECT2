@@ -231,7 +231,19 @@ describe('MapCommunicationService', () => {
             expect(service.errorMessage).toBeNull();
         });
 
-        it('should set an error message if there is an error during game creation', async () => {
+        it('should set an error message if a game with the same name already exists (409 Conflict)', async () => {
+            const createPromise = service.createGame(mockGame1);
+
+            const req = httpMock.expectOne('http://localhost:3000/api/games');
+            expect(req.request.method).toBe('POST');
+            req.flush({}, { status: 409, statusText: 'Conflict' });
+
+            await createPromise;
+
+            expect(service.errorMessage).toBe('Un jeu avec ce nom existe déjà, changez le nom.');
+        });
+
+        it('should set a generic error message for non-409 errors during game creation', async () => {
             const createPromise = service.createGame(mockGame1);
 
             const req = httpMock.expectOne('http://localhost:3000/api/games');
@@ -240,7 +252,7 @@ describe('MapCommunicationService', () => {
 
             await createPromise;
 
-            expect(service.errorMessage).toBe('Une erreur est survenue lors de la creation du jeu');
+            expect(service.errorMessage).toBe('Une erreur est survenue lors de la création du jeu.');
         });
     });
 });
