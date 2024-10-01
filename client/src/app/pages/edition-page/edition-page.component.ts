@@ -1,27 +1,27 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
-import { ConfirmBoxComponent } from '@app/components/confirm-box/confirm-box.component';
-import { ItemComponent } from '@app/components/item/item.component';
-import { GameMapComponent } from '@app/components/map/game-map.component';
-import { SidebarComponent } from '@app/components/sidebar/sidebar.component';
-import { Coordinate } from '@app/interfaces/coordinate';
-import { GameMap } from '@app/interfaces/game-map';
-import { ItemService } from '@app/services/item/item.service';
-import { MatTooltip } from '@angular/material/tooltip';
 import { FormsModule } from '@angular/forms';
+import { MatTooltip } from '@angular/material/tooltip';
+import { Router } from '@angular/router';
 import { ItemContainerData } from '@app/classes/item-container-data';
+import { ConfirmBoxComponent } from '@app/components/confirm-box/confirm-box.component';
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
 import { ErrorBoxComponent } from '@app/components/error-box/error-box.component';
 import { ItemContainerComponent } from '@app/components/item-container/item/item-container.component';
+import { ItemComponent } from '@app/components/item/item.component';
+import { GameMapComponent } from '@app/components/map/game-map.component';
 import { ReturnButtonComponent } from '@app/components/return-button/return-button.component';
+import { SidebarComponent } from '@app/components/sidebar/sidebar.component';
 import { StarsBackgroundComponent } from '@app/components/stars-background/stars-background.component';
+import { Coordinate } from '@app/interfaces/coordinate';
+import { GameMap } from '@app/interfaces/game-map';
 import { GameValidationService } from '@app/services/game-validation/game-validation.service';
 import { ItemContainerService } from '@app/services/Item-Container/item-container.service';
+import { ItemService } from '@app/services/item/item.service';
+import { MapCommunicationService } from '@app/services/map-communication/map-communication.service';
 import { TileService } from '@app/services/tile/tile.service';
 import html2canvas from 'html2canvas';
 import { TileType } from 'src/const/const-tile';
-import { MapCommunicationService } from '@app/services/map-communication/map-communication.service';
 
 @Component({
     selector: 'app-edition-page',
@@ -192,7 +192,7 @@ export class EditionPageComponent implements OnInit {
     }
 
     mouseUp(): void {
-        this.itemContainerService.dragCoordinates();
+        this.itemContainerService.dragCoordinatesOutOfMap();
         this.itemContainerService.itemContainerData.draggedItem = '';
         document.body.style.cursor = 'default';
     }

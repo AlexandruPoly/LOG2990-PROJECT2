@@ -3,14 +3,14 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatTooltip } from '@angular/material/tooltip';
 import { provideRouter, Router } from '@angular/router';
-import { EditionPageComponent } from './edition-page.component';
+import { Coordinate } from '@app/interfaces/coordinate';
 import { mockGameInvalid, mockGameValid, mockGameValidNoId } from '@app/mocks/mock-games';
 import { GameMapService } from '@app/services/game-map/game-map.service';
 import { GameValidationService } from '@app/services/game-validation/game-validation.service';
 import { ItemContainerService } from '@app/services/Item-Container/item-container.service';
-import { Coordinate } from '@app/interfaces/coordinate';
 import { TileService } from '@app/services/tile/tile.service';
 import { TileType } from 'src/const/const-tile';
+import { EditionPageComponent } from './edition-page.component';
 
 describe('EditionPageComponent', () => {
     let component: EditionPageComponent;

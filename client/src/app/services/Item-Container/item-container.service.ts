@@ -11,6 +11,7 @@ import { TileType } from 'src/const/const-tile';
 })
 export class ItemContainerService {
     itemContainerData: ItemContainerData;
+    isDraggedCalled: boolean = false;
     constructor(private itemService: ItemService) {}
 
     setCoord(coord: Coordinate) {
@@ -39,10 +40,22 @@ export class ItemContainerService {
     }
 
     dragCoordinates(coord: Coordinate | null = null) {
+        this.isDraggedCalled = true;
         if (coord && !this.itemContainerData.gameMap.mapGrid[coord.x][coord.y].itemType) {
             this.addItemToTile(coord);
             this.itemContainerData.draggedItem = '';
-        } else if (this.itemContainerData.coord.x === -1) {
+        } else {
+            this.dragOnPastCoordinate();
+        }
+    }
+    dragCoordinatesOutOfMap() {
+        if (!this.isDraggedCalled) {
+            this.dragOnPastCoordinate();
+        }
+        this.isDraggedCalled = false;
+    }
+    dragOnPastCoordinate() {
+        if (this.itemContainerData.coord.x === -1) {
             this.increaseNbItemPlacable(this.itemContainerData.draggedItem);
         } else {
             this.addItemToTile(this.itemContainerData.coord);
