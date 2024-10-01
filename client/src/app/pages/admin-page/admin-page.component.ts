@@ -56,14 +56,6 @@ export class AdminPageComponent {
         });
     }
 
-    importGames(): void {
-        // TODO
-    }
-
-    exportGames(): void {
-        // TODO
-    }
-
     onConfirm() {
         this.mapCommunicationService.confirmAction();
         this.showConfirmDelete.set(null);

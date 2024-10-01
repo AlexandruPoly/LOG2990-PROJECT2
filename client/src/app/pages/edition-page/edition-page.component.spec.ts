@@ -280,6 +280,36 @@ describe('EditionPageComponent', () => {
             await component.onConfirmSave();
             expect(updateGameMapSpy).toHaveBeenCalled();
         });
+        it('should call createGame if the game does not have an id', async () => {
+            component.gameMap = mockGameValidNoId;
+            spyOn(gameValidationService, 'validateGameData').and.returnValue({
+                isValid: true,
+                errorMessage: '',
+                fields: { isNameValid: true, isDescriptionValid: true },
+            });
+
+            const createGameSpy = spyOn(component, 'createGame').and.callThrough();
+            await component.onConfirmSave();
+            expect(createGameSpy).toHaveBeenCalled();
+        });
+
+        // it('should set errorMessage and showErrorBox if createGame fails', async () => {
+        //     component.gameMap = mockGameValidNoId;
+        //     spyOn(gameValidationService, 'validateGameData').and.returnValue({
+        //         isValid: true,
+        //         errorMessage: '',
+        //         fields: { isNameValid: true, isDescriptionValid: true },
+        //     });
+
+        //     const createGameSpy = spyOn(component, 'createGame').and.callFake(async () => {
+        //         component.errorMessage = 'Creation error';
+        //         component.showErrorBox = true;
+        //     });
+        //     await component.onConfirmSave();
+        //     expect(createGameSpy).toHaveBeenCalled();
+        //     expect(component.errorMessage).toBe('Creation error');
+        //     expect(component.showErrorBox).toBeTrue();
+        // });
     });
 
     describe('updateGameMap()', () => {

@@ -188,4 +188,31 @@ describe('MapItemComponent', () => {
         // Assert that the router.navigate method was called with the correct route and state
         expect(mockRouter.navigate).toHaveBeenCalledWith(['/edition'], { state: { gameMap: mockFullGame } });
     });
+    it('should call setSelectedMap with the correct map item when clickItem is called', () => {
+        // Spy on the setSelectedMap method of mapCommunicationService
+        spyOn(mapCommunicationService, 'setSelectedMap');
+
+        // Call the clickItem method
+        component.clickItem();
+
+        // Assert that setSelectedMap was called with the correct map item
+        expect(mapCommunicationService.setSelectedMap).toHaveBeenCalledWith(component.mapitem);
+    });
+
+    it('should return true from isSelectedMap when the selected game is the same as the map item', () => {
+        spyOn(mapCommunicationService, 'selectedGame').and.returnValue(component.mapitem);
+        expect(component.isSelectedMap()).toBeTrue();
+    });
+
+    it('should call mapCommunicationService.delete() with the provided map in confirmDeleteGame()', () => {
+        spyOn(mapCommunicationService, 'delete').and.returnValue(Promise.resolve(null));
+        component.confirmDeleteGame(mockGame1);
+        expect(mapCommunicationService.delete).toHaveBeenCalledWith(mockGame1);
+    });
+
+    it('should call mapCommunicationService.toggleVisibility() with the provided map in toggleVisibility()', () => {
+        spyOn(mapCommunicationService, 'toggleVisibility').and.returnValue(undefined);
+        component.toggleVisibility(mockGame1);
+        expect(mapCommunicationService.toggleVisibility).toHaveBeenCalledWith(mockGame1);
+    });
 });

@@ -102,6 +102,11 @@ describe('MapCommunicationService', () => {
             const summaryReq = httpMock.expectOne('http://localhost:3000/api/games/summary');
             expect(summaryReq.request.method).toBe('GET');
         });
+        it('should return null when no gameID found', async () => {
+            const fetchFullGamePromise = service.fetchFullGame('');
+            const result = await fetchFullGamePromise;
+            expect(result).toBeNull();
+        });
     });
 
     describe('toggleVisibility', () => {
@@ -241,6 +246,12 @@ describe('MapCommunicationService', () => {
             await createPromise;
 
             expect(service.errorMessage).toBe('Une erreur est survenue lors de la creation du jeu');
+        });
+    });
+    describe('setSelectedMap', () => {
+        it('should set the selected game map', () => {
+            service.setSelectedMap(mockGame1);
+            expect(service.selectedGame()).toEqual(mockGame1);
         });
     });
 });
