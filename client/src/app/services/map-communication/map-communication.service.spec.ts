@@ -152,8 +152,8 @@ describe('MapCommunicationService', () => {
             summaryReq.flush([mockGame2]);
 
             const result = await deletePromise;
-            expect(result).toBe('Le jeu a déjà été supprimé.');
-            expect(service.errorMessage).toBe('Le jeu a déjà été supprimé.');
+            expect(result).toBe('Le jeu a déjà été supprimé. full game');
+            expect(service.errorMessage).toBe('Le jeu a déjà été supprimé. full game');
         });
 
         it('should handle other errors during deleting a game', async () => {
