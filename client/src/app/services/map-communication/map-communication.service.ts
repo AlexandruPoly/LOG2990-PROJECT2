@@ -8,6 +8,7 @@ const HTTP_STATUS_CONFLICT = 409;
     providedIn: 'root',
 })
 export class MapCommunicationService {
+    selectedGame: WritableSignal<GameMapSummary | null> = signal<GameMapSummary | null>(null);
     gamesSummary: WritableSignal<GameMapSummary[]> = signal<GameMapSummary[]>([]);
     fullGame: WritableSignal<GameMap | null> = signal<GameMap | null>(null);
     errorMessage: string | null = null;
@@ -60,7 +61,7 @@ export class MapCommunicationService {
                 },
                 error: (error) => {
                     if (error?.status === HTTP_STATUS_NOT_FOUND) {
-                        this.errorMessage = 'Le jeu a déjà été supprimé.';
+                        this.errorMessage = 'Le jeu a déjà été supprimé. full game';
                     } else {
                         this.errorMessage = 'Une erreur est survenue lors de la suppression du jeu.';
                     }

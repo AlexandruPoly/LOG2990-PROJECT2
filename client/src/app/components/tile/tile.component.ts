@@ -54,7 +54,6 @@ export class TileComponent {
         this.enterTile.emit(coord);
     }
 
-    // Drag and drop pour item
     onDragOver(event: DragEvent): void {
         event.preventDefault();
     }
