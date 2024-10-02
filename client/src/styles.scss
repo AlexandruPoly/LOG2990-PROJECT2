@@ -26,6 +26,10 @@ $indigo-pink-theme: mat.m2-define-light-theme(
 @include mat.all-component-themes($indigo-pink-theme);
 @include material-page.theme($indigo-pink-theme);
 
+.indigo-pink-theme {
+    // Nothing to do. This is the default theme
+}
+
 .deeppurple-amber-theme {
     $deeppurple-amber-theme: mat.m2-define-light-theme(
         (

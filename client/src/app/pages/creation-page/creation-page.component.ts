@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, WritableSignal } from '@angular/core';
+import { Component } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { CharacterCreationDialogComponent } from '@app/components/character-creation-dialog/character-creation-dialog.component';
@@ -11,8 +11,6 @@ import { StarsBackgroundComponent } from '@app/components/stars-background/stars
 import { Character } from '@app/interfaces/character';
 import { GameMapSummary } from '@app/interfaces/game-map-summary';
 import { CharacterService } from '@app/services/character/character.service';
-import { GameMap } from '@app/interfaces/game-map';
-import { MapCommunicationService } from '@app/services/map-communication/map-communication.service';
 
 @Component({
     selector: 'app-creation-page',
@@ -22,51 +20,43 @@ import { MapCommunicationService } from '@app/services/map-communication/map-com
     imports: [CommonModule, MapListComponent, StarsBackgroundComponent, EightBitButtonComponent, ReturnButtonComponent, ErrorBoxComponent],
 })
 export class CreationPageComponent {
-    selectedMap: WritableSignal<GameMapSummary | null>;
+    selectedMap: GameMapSummary | null;
     showErrorBox: boolean = false;
     errorMessage: string = 'Veuillez choisir une carte avant de continuer';
     character: Character;
-    selectedGame: GameMap | null;
 
     constructor(
         private router: Router,
         public dialog: MatDialog,
         private characterService: CharacterService,
-        private mapCommunicationService: MapCommunicationService,
-    ) {
-        this.selectedMap = this.mapCommunicationService.selectedGame;
-        this.selectedGame = null;
-    }
+    ) {}
 
-    async createCharacter(): Promise<void> {
+    createCharacter(): void {
+        if (!this.selectedMap) {
+            this.showErrorBox = true;
+            return;
+        }
+
         const dialogRef = this.dialog.open(CharacterCreationDialogComponent);
-        dialogRef.afterClosed().subscribe(async (result) => {
-            if (result) {
-                const selectedGameMapID = this.selectedMap()?._id;
 
-                if (selectedGameMapID) {
-                    this.selectedGame = await this.mapCommunicationService.fetchFullGame(selectedGameMapID);
-                }
-                if (this.selectedGame?.isVisible) {
-                    this.character = this.characterService.createCharacter(
-                        result.playerName,
-                        result.selectedSkin,
-                        result.attributes,
-                        result.d6Attribute,
-                        result.d4Attribute,
-                    );
-                    this.router.navigate(['/loading'], {
-                        state: { character: this.character, gameMap: this.selectedGame },
-                    });
-                } else {
-                    this.showErrorBox = true;
-                }
+        dialogRef.afterClosed().subscribe((result) => {
+            if (result) {
+                this.character = this.characterService.createCharacter(
+                    result.playerName,
+                    result.selectedSkin,
+                    result.attributes,
+                    result.d6Attribute,
+                    result.d4Attribute,
+                );
+                this.router.navigate(['/loading'], {
+                    state: { character: this.character, gameMap: this.selectedMap },
+                });
             }
         });
     }
 
     onMapSelected(selectedMap: GameMapSummary) {
-        this.mapCommunicationService.selectedGame.set(selectedMap);
+        this.selectedMap = selectedMap;
     }
 
     onClearError(): void {

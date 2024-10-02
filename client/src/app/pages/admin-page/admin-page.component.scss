@@ -22,6 +22,14 @@
     gap: 10px;
 }
 
+.game-title {
+    position: absolute;
+    top: 10px;
+    left: 20px;
+    font-size: 1.5rem;
+    font-weight: bold;
+}
+
 .game-actions.row {
     display: flex;
     flex-direction: row;
@@ -30,10 +38,26 @@
     margin-bottom: 50px;
 }
 
-.game-item {
-    display: flex;
+.button {
+    padding: 10px 10px;
+    text-align: center;
+}
+
+.footer-item {
+    text-align: center;
+}
+
+.game-list {
     font-family: 'Press Start 2P';
     font-size: 12px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.game-item {
+    display: flex;
     justify-content: space-between;
     align-items: center;
     padding: 20px;
@@ -54,11 +78,11 @@
     color: #e0e0e0;
 
     h2 {
-        padding: 5px;
+        margin-bottom: 10px;
     }
 
     p {
-        padding: 10px;
+        margin-bottom: 5px;
     }
 }
 
