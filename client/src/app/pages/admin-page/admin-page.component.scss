@@ -64,6 +64,12 @@
     background-color: rgba(62, 62, 62, 0.297);
     border-radius: 10px;
     width: 120%;
+
+    &:hover {
+        border-color: rgba(255, 255, 255, 0.8);
+        box-shadow: 0 0 10px 3px rgba(255, 255, 255, 0.5);
+        cursor: pointer;
+    }
 }
 
 .game-details {

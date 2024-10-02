@@ -1,11 +1,11 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { GameMap } from '@app/interfaces/game-map';
-import { GameMapSummary } from '@app/interfaces/game-map-summary';
+import { MapCommunicationService } from './map-communication.service';
 import { mockGame1, mockGame2 } from '@app/mocks/mock-games';
 import { mockTile } from '@app/mocks/mock-tiles';
-import { MapCommunicationService } from './map-communication.service';
+import { GameMap } from '@app/interfaces/game-map';
+import { GameMapSummary } from '@app/interfaces/game-map-summary';
 
 describe('MapCommunicationService', () => {
     let service: MapCommunicationService;
@@ -67,7 +67,7 @@ describe('MapCommunicationService', () => {
 
             const result = await fetchFullGamePromise;
             expect(result).toEqual(mockFullGameResponse);
-            expect(service.fullGame).toEqual(mockFullGameResponse);
+            expect(service.fullGame()).toEqual(mockFullGameResponse);
             expect(service.errorMessage).toBeNull();
         });
 
@@ -80,7 +80,7 @@ describe('MapCommunicationService', () => {
 
             const result = await fetchFullGamePromise;
             expect(result).toBeNull();
-            expect(service.fullGame).toBeNull();
+            expect(service.fullGame()).toBeNull();
             expect(service.errorMessage).toBe('Le jeu a déjà été supprimé.');
 
             const summaryReq = httpMock.expectOne('http://localhost:3000/api/games/summary');
@@ -96,16 +96,11 @@ describe('MapCommunicationService', () => {
 
             const result = await fetchFullGamePromise;
             expect(result).toBeNull();
-            expect(service.fullGame).toBeNull();
+            expect(service.fullGame()).toBeNull();
             expect(service.errorMessage).toBe('Une erreur est survenue lors du chargement du jeu.');
 
             const summaryReq = httpMock.expectOne('http://localhost:3000/api/games/summary');
             expect(summaryReq.request.method).toBe('GET');
-        });
-        it('should return null when no gameID found', async () => {
-            const fetchFullGamePromise = service.fetchFullGame('');
-            const result = await fetchFullGamePromise;
-            expect(result).toBeNull();
         });
     });
 
@@ -258,12 +253,6 @@ describe('MapCommunicationService', () => {
             await createPromise;
 
             expect(service.errorMessage).toBe('Une erreur est survenue lors de la création du jeu.');
-        });
-    });
-    describe('setSelectedMap', () => {
-        it('should set the selected game map', () => {
-            service.setSelectedMap(mockGame1);
-            expect(service.selectedGame()).toEqual(mockGame1);
         });
     });
 });
