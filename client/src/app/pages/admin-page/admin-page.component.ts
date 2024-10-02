@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, WritableSignal } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatTooltip } from '@angular/material/tooltip';
 import { Router } from '@angular/router';
@@ -7,7 +7,6 @@ import { ConfirmBoxComponent } from '@app/components/confirm-box/confirm-box.com
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
 import { ErrorBoxComponent } from '@app/components/error-box/error-box.component';
 import { CreateGameDialogComponent } from '@app/components/game-dialog/create-game-dialog.component';
-import { MapListComponent } from '@app/components/map-list/map-list.component';
 import { ReturnButtonComponent } from '@app/components/return-button/return-button.component';
 import { StarsBackgroundComponent } from '@app/components/stars-background/stars-background.component';
 import { GameMap } from '@app/interfaces/game-map';
@@ -29,21 +28,23 @@ import { MapCommunicationService } from '@app/services/map-communication/map-com
         ConfirmBoxComponent,
         ErrorBoxComponent,
         ReturnButtonComponent,
-        MapListComponent,
     ],
-    providers: [MapCommunicationService],
 })
-export class AdminPageComponent {
-    errorMessage: string | null = null;
-    showConfirmDelete: WritableSignal<string | null>;
+export class AdminPageComponent implements OnInit {
+    errorMessage: string | null;
+    games = this.mapCommunicationService.gamesSummary;
+    showConfirmDelete: boolean = false;
+    gameToDelete: GameMapSummary | null = null;
 
     constructor(
         private mapCommunicationService: MapCommunicationService,
         private router: Router,
         public dialog: MatDialog,
         private gameMapService: GameMapService,
-    ) {
-        this.showConfirmDelete = this.mapCommunicationService.confirmDeleteMapID;
+    ) {}
+
+    ngOnInit(): void {
+        this.mapCommunicationService.fetchGameSummaries();
     }
 
     createNewGame(): void {
@@ -56,14 +57,39 @@ export class AdminPageComponent {
         });
     }
 
-    onConfirm() {
-        this.mapCommunicationService.confirmAction();
-        this.showConfirmDelete.set(null);
+    async editGame(gameMap: GameMapSummary): Promise<void> {
+        if (gameMap._id) {
+            const fullGame = await this.mapCommunicationService.fetchFullGame(gameMap._id);
+
+            if (fullGame) {
+                this.router.navigate(['/edition'], { state: { gameMap: fullGame } });
+            } else {
+                this.errorMessage = this.mapCommunicationService.errorMessage;
+            }
+        } else {
+            this.errorMessage = "Game ID n'est pas définie.";
+        }
+    }
+
+    confirmDeleteGame(gameMap: GameMapSummary): void {
+        this.showConfirmDelete = true;
+        this.gameToDelete = gameMap;
+    }
+
+    async onConfirmDelete(gameToDelete: GameMapSummary | null): Promise<void> {
+        this.showConfirmDelete = false;
+
+        if (gameToDelete) {
+            this.errorMessage = await this.mapCommunicationService.delete(gameToDelete);
+        }
+        this.showConfirmDelete = false;
+        this.gameToDelete = null;
+        this.gameToDelete = null;
     }
 
     onCancelDelete(): void {
-        this.showConfirmDelete.set(null);
-        this.mapCommunicationService.resetConfirmation();
+        this.showConfirmDelete = false;
+        this.gameToDelete = null;
     }
 
     toggleVisibility(gameMap: GameMapSummary): void {
@@ -75,19 +101,6 @@ export class AdminPageComponent {
     }
 
     onClearError(): void {
-        this.mapCommunicationService.errorMessage = null;
         this.errorMessage = null;
-    }
-
-    onReceiveError(message: string | null) {
-        this.errorMessage = message;
-    }
-
-    hasErrorMessage(): boolean {
-        return !!this.mapCommunicationService.errorMessage;
-    }
-
-    getErrorMessage(): string {
-        return this.mapCommunicationService.errorMessage ?? '';
     }
 }

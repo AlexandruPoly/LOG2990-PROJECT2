@@ -8,13 +8,54 @@
         <app-eight-bit-button label="Exporter les Jeux" backgroundColor="#FF69B4"></app-eight-bit-button>
     </section>
 
-    <app-map-list></app-map-list>
-
-    @if(hasErrorMessage()){
-    <app-error-box [message]="getErrorMessage()" (clearError)="onClearError()"></app-error-box>
-    } @if(showConfirmDelete()){
-    <app-confirm-box [confirmText]="'Oui, Supprimer'" [cancelText]="'Annuler'" (confirm)="onConfirm()" (cancel)="onCancelDelete()">
+    <section *ngIf="!errorMessage" class="justified">
+        @for(game of games(); track game){
+        <div class="game-item" [ngClass]="{ invisible: !game.isVisible, 'greyed-out': !game.isVisible }">
+            <div class="game-details">
+                <h2>Nom du jeu: {{ game.mapName }}</h2>
+                <p>Taille de la carte: {{ game.mapSize }}</p>
+                <p>Mode de jeu: {{ game.gameMode }}</p>
+                <p>Date de dernière modification: {{ game.lastModified }}</p>
+            </div>
+            <div class="game-image" matTooltip="{{ game.mapComment }}">
+                <img [src]="game.mapImage" alt="Game Preview" class="game-preview" title="{{ game.mapComment }}" />
+            </div>
+            <div class="game-actions">
+                <app-eight-bit-button
+                    (click)="editGame(game)"
+                    label="Editer"
+                    backgroundColor="#0000ff"
+                    width="160px"
+                    fontSize="8px"
+                ></app-eight-bit-button>
+                <app-eight-bit-button
+                    (click)="confirmDeleteGame(game)"
+                    label="Supprimer"
+                    backgroundColor="#9932CC"
+                    width="160px"
+                    fontSize="8px"
+                ></app-eight-bit-button>
+                <app-eight-bit-button
+                    (click)="toggleVisibility(game)"
+                    label="{{ game.isVisible ? 'Rendre Invisible' : 'Rendre Visible' }}"
+                    backgroundColor="#FF69B4"
+                    width="160px"
+                    fontSize="8px"
+                ></app-eight-bit-button>
+            </div>
+        </div>
+        }
+    </section>
+    @if(errorMessage){
+    <app-error-box [message]="errorMessage" (clearError)="onClearError()"></app-error-box>
+    }
+    <app-confirm-box
+        *ngIf="showConfirmDelete"
+        [confirmText]="'Supprimer'"
+        [cancelText]="'Annuler'"
+        (confirm)="onConfirmDelete(gameToDelete)"
+        (cancel)="onCancelDelete()"
+    >
         Voulez-vous vraiment supprimer ce jeu?
     </app-confirm-box>
-    }
 </div>

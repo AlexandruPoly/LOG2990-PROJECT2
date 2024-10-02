@@ -2,7 +2,7 @@
     min-height: 100vh;
     height: auto;
     padding: 0;
-    // position: relative;
+    position: relative;
 }
 
 .header-item {
@@ -24,9 +24,9 @@
 
 .game-actions.row {
     display: flex;
-    flex-direction: row;
-    justify-content: center;
-    gap: 15px;
+    flex-direction: row; 
+    justify-content: center; 
+    gap: 15px; 
     margin-bottom: 50px;
 }
 
@@ -41,10 +41,4 @@
         padding: 10px;
         border-radius: 10px;
     }
-}
-
-.create-button-disabled {
-    opacity: 0.65;
-    pointer-events: none;
-    filter: grayscale(100%);
 }

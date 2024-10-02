@@ -1,15 +1,16 @@
-<div class="container justified">
-    <h1 class="header-item">Création de jeu</h1>
-    <app-stars-background></app-stars-background>
-    <app-return-button (click)="goBackToMenu()"></app-return-button>
-    <section class="game-actions row">
-        <app-eight-bit-button
-            [ngClass]="{ 'create-button-disabled': !selectedMap() }"
-            (click)="createCharacter()"
-            label="Créer une nouvelle partie"
-            backgroundColor="#0000ff"
-        ></app-eight-bit-button>
-    </section>
-    <app-map-list></app-map-list>
-    <app-error-box *ngIf="showErrorBox" [message]="errorMessage" (clearError)="onClearError()"></app-error-box>
-</div>
+<body>
+    <div class="container justified">
+        <h1 class="header-item">Création de jeu</h1>
+        <app-stars-background></app-stars-background>
+        <app-return-button (click)="goBackToMenu()"></app-return-button>
+        <app-map-list (selectedMap)="onMapSelected($event)"></app-map-list>
+        <section class="game-actions row">
+            <app-eight-bit-button
+                (click)="createCharacter()"
+                label="Créer une nouvelle partie"
+                backgroundColor="#0000ff"
+            ></app-eight-bit-button>
+        </section>
+    </div>
+</body>
+<app-error-box *ngIf="showErrorBox" [message]="errorMessage" (clearError)="onClearError()"></app-error-box>
