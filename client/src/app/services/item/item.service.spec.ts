@@ -15,14 +15,6 @@ describe('ItemService', () => {
         expect(service).toBeTruthy();
     });
 
-    // TODO - a revoir
-    // it('should create an item with the given type', () => {
-    //     const itemType: ItemType = 'someItemType';
-    //     const item: Item = service.createItem(itemType);
-    //     expect(item.itemType).toBe(itemType);
-    //     expect(item.isActive).toBe(true);
-    // });
-
     it('should return correct spawn point for big map size', () => {
         const spawnPoint = service.getSpawnPointAndItemNumber(MAP_BIG_SIZE);
         expect(spawnPoint).toBe(MAP_BIG_SPAWN_POINT);
@@ -34,7 +26,7 @@ describe('ItemService', () => {
     });
 
     it('should return correct spawn point for small map size', () => {
-        const spawnPoint = service.getSpawnPointAndItemNumber(0); // Assuming 0 is the small map size
+        const spawnPoint = service.getSpawnPointAndItemNumber(0);
         expect(spawnPoint).toBe(MAP_SMALL_SPAWN_POINT);
     });
 
