@@ -8,6 +8,7 @@ import { AppComponent } from '@app/pages/app/app.component';
 import { CreationPageComponent } from '@app/pages/creation-page/creation-page.component';
 import { EditionPageComponent } from '@app/pages/edition-page/edition-page.component';
 import { InitialPageComponent } from '@app/pages/initial-page/initial-page.component';
+import { MaterialPageComponent } from '@app/pages/material-page/material-page.component';
 import { LoadingPageComponent } from '@app/pages/loading-page/loading-page.component';
 import { environment } from './environments/environment';
 
@@ -20,6 +21,7 @@ const routes: Routes = [
     { path: 'home', component: InitialPageComponent },
     { path: 'edition', component: EditionPageComponent },
     { path: 'creation', component: CreationPageComponent },
+    { path: 'material', component: MaterialPageComponent },
     { path: 'admin', component: AdminPageComponent},
     { path: 'loading', component: LoadingPageComponent },
     { path: '**', redirectTo: '/home' },

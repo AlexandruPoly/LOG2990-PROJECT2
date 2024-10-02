@@ -14,18 +14,6 @@ export const mockGame1: GameMap = {
     lastModified: '',
 };
 
-export const mockGameInvisible: GameMap = {
-    _id: '1',
-    mapSize: 2,
-    mapGrid: [[], []],
-    mapName: '',
-    gameMode: 'Classic',
-    mapImage: null,
-    isVisible: false,
-    mapComment: 'Commentaire',
-    lastModified: '',
-};
-
 export const mockGame2: GameMap = {
     _id: '2',
     mapSize: 2,
