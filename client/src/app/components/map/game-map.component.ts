@@ -6,7 +6,6 @@ import { Coordinate } from '@app/interfaces/coordinate';
 import { GameMap } from '@app/interfaces/game-map';
 import { ItemService } from '@app/services/item/item.service';
 import { FULL_MAP_DIMENSION } from 'src/const/const-game-map';
-/* ES5 */
 
 @Component({
     selector: 'app-game-map',
