@@ -1,33 +1,98 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
 import { StarsBackgroundComponent } from '@app/components/stars-background/stars-background.component';
+import { RoomSocketService } from '@app/services/room-socket/room-socket.service';
+import { UserService } from '@app/services/room-socket/user.service';
+import { Player } from '@app/interfaces/player';
+import { Character } from '@app/interfaces/character';
 
 @Component({
-    selector: 'app-loading-page',
-    standalone: true,
-    templateUrl: './loading-page.component.html',
-    styleUrls: ['./loading-page.component.scss'],
-    imports: [CommonModule, StarsBackgroundComponent, EightBitButtonComponent],
+  selector: 'app-loading-page',
+  standalone: true,
+  templateUrl: './loading-page.component.html',
+  styleUrls: ['./loading-page.component.scss'],
+  imports: [CommonModule, StarsBackgroundComponent, EightBitButtonComponent],
 })
-export class LoadingPageComponent implements OnInit {
-    accessCode: string = '';
+export class LoadingPageComponent implements OnInit, OnDestroy {
+  accessCode: string = '';
+  isAdmin: boolean = false;
+  players: Player[] = [];
 
-    constructor(private router: Router) {}
+  constructor(
+    private router: Router,
+    private roomSocketService: RoomSocketService,
+    private userService: UserService,
+  ) {}
 
-    generateAccessCode(): void {
-        const lowerBound = 1000;
-        const upperBound = 9000;
+  ngOnInit(): void {
+    const organizerId = this.userService.getUserId();
+    const maxPlayers = 4;
 
-        this.accessCode = Math.floor(lowerBound + Math.random() * upperBound).toString();
+    const character: Character = history.state.character;
+    if (!character) {
+      alert('Character data is missing. Please create a character first.');
+      this.router.navigate(['/creation']);
+      return;
     }
+    this.isAdmin = true;
+    this.userService.setAdmin(true);
 
-    ngOnInit(): void {
-        this.generateAccessCode();
-    }
+    const player: Player = {
+        id: organizerId,
+        name: character.name,
+        character: character,
+        isAdmin: true,
+      };
 
-    goBackToMenu(): void {
-        this.router.navigate(['/']);
+    this.roomSocketService.createRoom(organizerId, maxPlayers, player);
+
+    this.roomSocketService.onRoomCreated((data) => {
+      this.accessCode = data.accessCode;
+    });
+
+    this.roomSocketService.onPlayerJoined((data) => {
+        this.players.push(data.player);
+        this.players.sort((a, b) => (b.isAdmin ? 1 : 0) - (a.isAdmin ? 1 : 0));
+      });
+
+    this.roomSocketService.onRoomLocked((data) => {
+      console.log(data.message);
+    });
+
+    this.roomSocketService.onGameStarted((data) => {
+      this.router.navigate(['/game']);
+    });
+
+    this.roomSocketService.onRoomDestroyed((data) => {
+      alert(data.message);
+      this.router.navigate(['/']);
+    });
+
+    this.roomSocketService.onPlayerLeft((data) => {
+      this.players = this.players.filter((p) => p.id !== data.playerId);
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.roomSocketService.disconnect();
+  }
+
+  lockRoom(): void {
+    if (this.isAdmin) {
+      this.roomSocketService.lockRoom(this.accessCode);
     }
+  }
+
+  startGame(): void {
+    if (this.isAdmin) {
+      this.roomSocketService.startGame(this.accessCode);
+    }
+  }
+
+  goBackToMenu(): void {
+    this.roomSocketService.disconnect();
+    this.router.navigate(['/']);
+  }
 }

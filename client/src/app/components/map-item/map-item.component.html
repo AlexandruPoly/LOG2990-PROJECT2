@@ -14,24 +14,18 @@
         class="edit-map"
         (click)="editGame(mapitem)"
         label="Editer"
-        color="dark-blue"
-        size="small"
         width="160px"
       ></app-eight-bit-button>
       <app-eight-bit-button
         class="delete-map"
         (click)="confirmDeleteGame(mapitem)"
         label="Supprimer"
-        color="purple"
-        size="small"
         width="160px"
       ></app-eight-bit-button>
       <app-eight-bit-button
         class="toggle-visibility-map"
         (click)="toggleVisibility(mapitem)"
         label="{{ mapitem.isVisible ? 'Rendre Invisible' : 'Rendre Visible' }}"
-        color="light-blue"
-        size="small"
         width="160px"
       ></app-eight-bit-button>
     </div>
