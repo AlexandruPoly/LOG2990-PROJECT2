@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { ChatAndLogsComponent } from '@app/components/chat-and-logs/chat-and-logs.component';
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
 import { StarsBackgroundComponent } from '@app/components/stars-background/stars-background.component';
 
@@ -9,7 +10,7 @@ import { StarsBackgroundComponent } from '@app/components/stars-background/stars
     standalone: true,
     templateUrl: './loading-page.component.html',
     styleUrls: ['./loading-page.component.scss'],
-    imports: [CommonModule, StarsBackgroundComponent, EightBitButtonComponent],
+    imports: [CommonModule, StarsBackgroundComponent, EightBitButtonComponent,ChatAndLogsComponent],
 })
 export class LoadingPageComponent implements OnInit {
     accessCode: string = '';

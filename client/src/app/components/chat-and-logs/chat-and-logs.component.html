@@ -1,0 +1,25 @@
+<div id="container" class="pixel-corners" class="pixel-corners--wrapper">
+
+    <mat-tab-group id="header" >
+        
+        <mat-tab label="Chat" color="green">
+            <div id="chat-container">
+            @for (msg of msgList; track $index) {
+                
+                <div class="msg-container" class="msg-container" [ngClass]="{'this-user-msg': this.username === msg.username}">
+
+                    <h1 class="username">{{ msg.username+":" }}</h1>
+                    <p class="message">{{ msg.message }}</p>
+                </div>
+            } 
+            <div class="input-msg">
+                <input type="text" class="input-field" placeholder="Entrez votre message">
+                <a class="send-btn">
+                    <img src="/assets/send_message.png" id="btn"/>
+                </a>
+            </div>
+        </div>
+        </mat-tab>
+        <mat-tab label="Logs"></mat-tab>
+    </mat-tab-group>
+</div>
