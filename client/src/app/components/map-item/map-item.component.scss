@@ -1,30 +1,60 @@
-.justified {
+.container {
+    min-height: 100vh;
+    height: auto;
+    padding: 0;
+    position: relative;
+}
+
+.header-item {
+    color: #e0e0e0;
+    font-family: 'Press Start 2P';
+    justify-content: center;
+    text-align: center;
+    margin-top: 50px;
+    margin-bottom: 40px;
+}
+
+.game-actions.row {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    gap: 15px;
+    margin-bottom: 50px;
+}
+
+.button {
+    padding: 10px 10px;
+    text-align: center;
+}
+
+.footer-item {
+    text-align: center;
+}
+
+.game-list {
+    font-family: 'Press Start 2P';
+    font-size: 12px;
+    width: 100%;
     display: flex;
     flex-direction: column;
-    justify-content: flex-start;
-    align-items: center;
     gap: 10px;
 }
 
 .game-item {
     display: flex;
-    font-family: 'Press Start 2P';
     justify-content: space-between;
     align-items: center;
     padding: 20px;
-    background-color: rgba(62, 62, 62, 0.297);
+    background-color: rgba(75, 75, 75, 0.726);
     border-radius: 10px;
     margin: 0 0 10px;
     align-self: center;
-    border: 2px solid black;
-    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    font-family: 'Press Start 2P'; /* Pixelated font */
+    font-size: 0.8em;
+}
 
-    &:hover {
-        border-color: rgba(255, 255, 255, 0.8);
-        box-shadow: 0 0 10px 3px rgba(255, 255, 255, 0.5);
-        cursor: pointer;
-        transition: border 0.3s ease, box-shadow 0.3s ease;
-    }
+.game-item h2 {
+    padding: 0 20px 10px 10px;
 }
 
 .game-details {
@@ -61,14 +91,24 @@
     }
 }
 
+.game-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-left: 20px;
+}
+
 .invisible {
     background-color: rgba(62, 62, 62, 0.297);
     opacity: 0.25;
 }
 
-.selected {
-    border: 2px solid rgba(255, 255, 255, 0.8); 
-    border-radius: 10px;
-    box-shadow: 0 0 15px rgba(255, 255, 255, 0.6);
-    transition: border 0.3s ease, box-shadow 0.3s ease;
+.game-item:hover {
+    border: 2px solid #c0c0c0;
+}
+
+.game-item.selected {
+    background: rgba(5, 45, 176, 0.75);
+    border: 2px solid #c0c0c0;
+    box-shadow: 0 4px 4px #c0c0c0;
 }

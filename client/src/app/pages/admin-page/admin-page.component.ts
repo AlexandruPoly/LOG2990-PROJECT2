@@ -7,6 +7,7 @@ import { ConfirmBoxComponent } from '@app/components/confirm-box/confirm-box.com
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
 import { ErrorBoxComponent } from '@app/components/error-box/error-box.component';
 import { CreateGameDialogComponent } from '@app/components/game-dialog/create-game-dialog.component';
+import { MapListComponent } from '@app/components/map-list/map-list.component';
 import { ReturnButtonComponent } from '@app/components/return-button/return-button.component';
 import { StarsBackgroundComponent } from '@app/components/stars-background/stars-background.component';
 import { GameMap } from '@app/interfaces/game-map';
@@ -28,6 +29,7 @@ import { MapCommunicationService } from '@app/services/map-communication/map-com
         ConfirmBoxComponent,
         ErrorBoxComponent,
         ReturnButtonComponent,
+        MapListComponent,
     ],
 })
 export class AdminPageComponent implements OnInit {

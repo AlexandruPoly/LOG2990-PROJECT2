@@ -1,10 +1,11 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { MatTooltip } from '@angular/material/tooltip';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
 import { GameMapSummary } from '@app/interfaces/game-map-summary';
 import { MapCommunicationService } from '@app/services/map-communication/map-communication.service';
+import { Subscription } from 'rxjs';
 import { filter } from 'rxjs/operators';
 
 @Component({
@@ -14,37 +15,73 @@ import { filter } from 'rxjs/operators';
     styleUrls: ['./map-item.component.scss'],
     imports: [RouterLink, EightBitButtonComponent, MatTooltip, CommonModule],
 })
-export class MapItemComponent implements OnInit {
+export class MapItemComponent implements OnInit, OnDestroy {
     @Input() mapitem: GameMapSummary;
     @Input() index: number = 0;
-    @Input() isSelected = false;
-    @Output() itemclicked = new EventEmitter<GameMapSummary>();
 
     isAdminRoute: boolean = false;
+
+    private confirmationSubscription: Subscription;
+
     constructor(
         private router: Router,
         private mapCommunicationService: MapCommunicationService,
-    ) {}
+    ) {
+        this.isAdminRoute = this.router.url === '/admin';
+    }
+
     ngOnInit(): void {
         this.isAdminRoute = this.router.url === '/admin';
-
         this.router.events.pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd)).subscribe((event: NavigationEnd) => {
             if (event instanceof NavigationEnd) {
                 this.isAdminRoute = event.url === '/admin';
             }
         });
+
+        this.confirmationSubscription = this.mapCommunicationService.confirmation$.subscribe((mapId) => {
+            if (mapId === this.mapitem._id) {
+                this.confirmDeleteGame(this.mapitem);
+                this.mapCommunicationService.resetConfirmation();
+            }
+        });
+    }
+
+    ngOnDestroy() {
+        if (this.confirmationSubscription) {
+            this.confirmationSubscription.unsubscribe();
+        }
     }
 
     clickItem() {
-        this.itemclicked.emit(this.mapitem);
+        if (!this.isAdminRoute) {
+            this.mapCommunicationService.setSelectedMap(this.mapitem);
+        }
     }
 
-    editGame(map: GameMapSummary) {
-        this.router.navigate(['/edition'], { state: { map } });
+    isSelectedMap() {
+        return this.mapCommunicationService.selectedGame() === this.mapitem;
     }
+
+    async editGame(map: GameMapSummary) {
+        if (map._id) {
+            const fullGame = await this.mapCommunicationService.fetchFullGame(map._id);
+
+            if (fullGame) {
+                this.router.navigate(['/edition'], { state: { gameMap: fullGame } });
+            }
+        } else {
+            this.mapCommunicationService.errorMessage = "Game ID n'est pas définie.";
+        }
+    }
+
+    askConfrimDelete() {
+        if (this.mapitem._id) this.mapCommunicationService.confirmDeleteMapID.set(this.mapitem._id);
+    }
+
     confirmDeleteGame(map: GameMapSummary) {
         this.mapCommunicationService.delete(map);
     }
+
     toggleVisibility(map: GameMapSummary) {
         this.mapCommunicationService.toggleVisibility(map);
     }
