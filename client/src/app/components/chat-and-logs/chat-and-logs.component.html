@@ -21,15 +21,17 @@
                 </a>
             </div>
         </mat-tab>
-        <mat-tab label="Logs">
-            <div id="chat-container">
-                @for (msg of msgList; track $index) {
-                        <div class="msg-container" class="msg-container">
-                            <p class="message border">{{ msg.message }}</p>
-                            <p class="time">{{ msg.sentTime }}</p>
-                        </div>
-                } 
-            </div>
-        </mat-tab>
+        @if (isLog) {
+            <mat-tab label="Logs">
+                <div id="chat-container">
+                    @for (msg of msgList; track $index) {
+                            <div class="msg-container" class="msg-container">
+                                <p class="message border">{{ msg.message }}</p>
+                                <p class="time">{{ msg.sentTime }}</p>
+                            </div>
+                    } 
+                </div>
+            </mat-tab>
+        }
     </mat-tab-group>
 </div>
