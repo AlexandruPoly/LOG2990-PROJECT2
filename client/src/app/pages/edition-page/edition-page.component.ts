@@ -146,18 +146,19 @@ export class EditionPageComponent implements OnInit {
     }
     async updateGameMap() {
         await this.mapCommunicationService.updateGame(this.gameMap);
-        if (this.mapCommunicationService.errorMessage) {
-            this.errorMessage = this.mapCommunicationService.errorMessage;
-            this.showErrorBox = true;
-        } else {
+        // if (this.mapCommunicationService.errorMessage) {
+        //     this.errorMessage = this.mapCommunicationService.errorMessage;
+            
+        //     this.showErrorBox = true;
+        // } else {
             this.router.navigate(['/admin']);
-        }
+        // }
     }
 
-    onClearError(): void {
-        this.errorMessage = '';
-        this.showErrorBox = false;
-    }
+    // onClearError(): void {
+    //     this.errorMessage = '';
+    //     this.showErrorBox = false;
+    // }
 
     onCancel(): void {
         this.showConfirmBox = false;
@@ -183,12 +184,12 @@ export class EditionPageComponent implements OnInit {
 
     async createGame() {
         await this.mapCommunicationService.createGame(this.gameMap);
-        if (this.mapCommunicationService.errorMessage) {
-            this.errorMessage = this.mapCommunicationService.errorMessage;
-            this.showErrorBox = true;
-        } else {
-            this.router.navigate(['/admin']);
-        }
+        // if (this.mapCommunicationService.errorMessage) {
+        //     this.errorMessage = this.mapCommunicationService.errorMessage;
+        //     this.showErrorBox = true;
+        // } else {
+        this.router.navigate(['/admin']);
+        // }
     }
 
     mouseUp(): void {

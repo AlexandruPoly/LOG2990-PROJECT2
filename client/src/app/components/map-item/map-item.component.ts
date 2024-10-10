@@ -4,6 +4,7 @@ import { MatTooltip } from '@angular/material/tooltip';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
 import { GameMapSummary } from '@app/interfaces/game-map-summary';
+import { CreationPageService } from '@app/services/creation-page/creation-page.service';
 import { MapCommunicationService } from '@app/services/map-communication/map-communication.service';
 import { Subscription } from 'rxjs';
 import { filter } from 'rxjs/operators';
@@ -26,10 +27,8 @@ export class MapItemComponent implements OnInit, OnDestroy {
     constructor(
         private router: Router,
         private mapCommunicationService: MapCommunicationService,
-    ) {
-        this.isAdminRoute = this.router.url === '/admin';
-    }
-
+        private creationPageService: CreationPageService,
+    ) {}
     ngOnInit(): void {
         this.isAdminRoute = this.router.url === '/admin';
         this.router.events.pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd)).subscribe((event: NavigationEnd) => {

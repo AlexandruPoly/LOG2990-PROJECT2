@@ -96,7 +96,8 @@
         </section>
     </div>
 </body>
-<app-error-box *ngIf="showErrorBox" [message]="errorMessage" (clearError)="onClearError()"></app-error-box>
+<!-- <app-error-box *ngIf="showErrorBox" [message]="errorMessage" (clearError)="onClearError()"></app-error-box> -->
+<app-error-box></app-error-box>
 <app-confirm-box *ngIf="showConfirmBox" (confirm)="onConfirmSave()" (cancel)="onCancel()" confirmText="Sauvegarder" cancelText="Annuler">
     Voulez-vous vraiment sauvegarder ?
 </app-confirm-box>

@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
+import { ReturnService } from '@app/services/return/return.service';
 
 @Component({
     selector: 'app-return-button',
@@ -8,4 +9,12 @@ import { Component } from '@angular/core';
     standalone: true,
     imports: [CommonModule],
 })
-export class ReturnButtonComponent {}
+export class ReturnButtonComponent {
+    constructor(
+        private returnService: ReturnService
+    ) {}
+
+    goBackToMenu(): void {
+        this.returnService.goBackToMenu();
+    }
+}

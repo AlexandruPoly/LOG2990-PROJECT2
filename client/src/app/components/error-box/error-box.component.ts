@@ -1,5 +1,6 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, WritableSignal } from '@angular/core';
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
+import { ErrorService } from '@app/services/error/error.service';
 
 @Component({
     selector: 'app-error-box',
@@ -9,10 +10,19 @@ import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-
     imports: [EightBitButtonComponent],
 })
 export class ErrorBoxComponent {
-    @Input() message: string;
-    @Output() clearError = new EventEmitter<void>();
+    errorMessage: WritableSignal<string | null>;
+
+    constructor(
+        private errorService: ErrorService,
+    ) {
+        this.errorMessage = this.errorService.errorMessage;
+    }
+
+    showError(errorMessage: string): void {
+        this.errorService.showError(errorMessage);
+    } 
 
     onClearError(): void {
-        this.clearError.emit();
+        this.errorService.onClearError();
     }
 }

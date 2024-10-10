@@ -10,7 +10,9 @@ import { MatTooltip } from '@angular/material/tooltip';
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
 import { ErrorBoxComponent } from '@app/components/error-box/error-box.component';
 import { Skin } from '@app/interfaces/skin';
+import { Character } from '@app/interfaces/character';
 import { CharacterService } from '@app/services/character/character.service';
+import { ErrorService } from '@app/services/error/error.service';
 
 @Component({
     selector: 'app-game-dialog',
@@ -31,9 +33,6 @@ import { CharacterService } from '@app/services/character/character.service';
 })
 export class CharacterCreationDialogComponent {
     skins = inject(CharacterService).skins;
-    showErrorBox: boolean = false;
-
-    errorMessage: string;
 
     playerName: string = '';
     selectedSkin: Skin | null = null;
@@ -46,8 +45,12 @@ export class CharacterCreationDialogComponent {
         defense: 4,
         damage: 4,
     };
+    character : Character;
 
-    constructor(public dialogRef: MatDialogRef<CharacterCreationDialogComponent>) {}
+    constructor(public dialogRef: MatDialogRef<CharacterCreationDialogComponent>,
+        private errorService: ErrorService,
+        private characterService: CharacterService,
+    ) {}
 
     selectSkin(skin: Skin): void {
         this.selectedSkin = skin;
@@ -87,40 +90,35 @@ export class CharacterCreationDialogComponent {
         const maxLength = 20;
 
         if (!this.playerName.trim() || /\s/.test(this.playerName)) {
-            this.errorMessage = 'Veuillez choisir un nom sans caractère vide';
-            this.showErrorBox = true;
+            this.errorService.showError('Veuillez choisir un nom sans caractère vide');
             return;
         }
 
         if (this.playerName.length > maxLength) {
-            this.errorMessage = `Le nom ne doit pas dépasser ${maxLength} caractères`;
-            this.showErrorBox = true;
+            this.errorService.showError(`Le nom ne doit pas dépasser ${maxLength} caractères`);
             return;
         }
 
         if (!this.selectedSkin) {
-            this.errorMessage = 'Veuillez choisir un personnage';
-            this.showErrorBox = true;
+            this.errorService.showError('Veuillez choisir un personnage');
             return;
         }
 
         if (!this.bonus) {
-            this.errorMessage = 'Veuillez choisir un bonus';
-            this.showErrorBox = true;
+            this.errorService.showError('Veuillez choisir un bonus');
             return;
         }
 
-        this.dialogRef.close({
-            playerName: this.playerName,
-            selectedSkin: this.selectedSkin,
-            attributes: this.attributes,
-            d6Attribute: this.d6Attribute,
-            d4Attribute: this.d4Attribute,
-        });
-    }
+        this.character = this.characterService.createCharacter(
+            this.playerName,
+            this.selectedSkin,
+            this.attributes,
+            this.d6Attribute,
+            this.d4Attribute,
+        );
 
-    onClearError(): void {
-        this.errorMessage = '';
-        this.showErrorBox = false;
+        this.dialogRef.close({
+            character: this.character,
+        });
     }
 }

@@ -1,8 +1,8 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
 import { StarsBackgroundComponent } from '@app/components/stars-background/stars-background.component';
+import { ReturnService } from '@app/services/return/return.service';
 
 @Component({
     selector: 'app-loading-page',
@@ -14,7 +14,9 @@ import { StarsBackgroundComponent } from '@app/components/stars-background/stars
 export class LoadingPageComponent implements OnInit {
     accessCode: string = '';
 
-    constructor(private router: Router) {}
+    constructor(
+        private returnService: ReturnService,
+    ) {}
 
     generateAccessCode(): void {
         const lowerBound = 1000;
@@ -28,6 +30,6 @@ export class LoadingPageComponent implements OnInit {
     }
 
     goBackToMenu(): void {
-        this.router.navigate(['/']);
+        this.returnService.goBackToMenu();
     }
 }
