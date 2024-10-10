@@ -4,4 +4,3 @@ export const PINK_BUTTON = '#FF69B4';
 export const WHITE_BUTTON = '#FFFFFF';
 export const SHADOW_VALUE = -100;
 export const HOVER_BACKGROUND_VALUE = -50;
-export const MOON_IMAGE = 'assets/lune.png';

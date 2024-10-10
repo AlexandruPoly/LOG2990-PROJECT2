@@ -51,19 +51,19 @@ export class ItemComponent {
     getMsg(itemType: string): string {
         switch (itemType) {
             case ITEM1_ACTIVE_URL:
-                return 'Cet item donne +2 attaque et +2 rapidité';
+                return 'Cet objet donne +2 attaque et +2 rapidité';
             case ITEM2_ACTIVE_URL:
-                return 'Cet item donne +2 vie et +2 défense';
+                return 'Cet objet donne +2 vie et +2 défense';
             case ITEM3_ACTIVE_URL:
-                return "Cet item permet d'échanger les positions de deux joueurs";
+                return "Cet objet permet d'échanger les positions de deux joueurs";
             case ITEM4_ACTIVE_URL:
-                return 'Cet item permet de commencer un combat à distance';
+                return 'Cet objet permet de commencer un combat à distance';
             case ITEM5_ACTIVE_URL:
-                return "Cet item permet d'ignorer les murs et les portes pendant un tour";
+                return "Cet objet permet d'ignorer les murs et les portes pendant un tour";
             case ITEM6_ACTIVE_URL:
-                return "Cet item permet d'ignorer les effets de la glace et de l'eau pendant un tour";
+                return "Cet objet permet d'ignorer les effets de la glace et de l'eau pendant un tour";
             case RANDOM_ITEM_ACTIVE_URL:
-                return "Un item aléatoire sera choisi à la place de celui-ci au début d'une partie";
+                return "Un objet aléatoire sera choisi à la place de celui-ci au début d'une partie";
             case SPAWN_ACTIVE_URL:
                 return "Ceci détermine l'emplacement de départ des joueurs";
         }

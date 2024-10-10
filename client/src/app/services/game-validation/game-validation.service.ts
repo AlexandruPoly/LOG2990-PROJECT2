@@ -28,12 +28,12 @@ export class GameValidationService {
             isValid = false;
         }
         if (numberSpawnPointToPlace !== 0) {
-            errorMessage += '• Tous les points de spawn doivent être placés.<br>';
+            errorMessage += '• Tous les points de départ doivent être placés.<br>';
             isValid = false;
         }
 
         if (!this.verifyEachDoorBetweenTwoWall(game.mapGrid)) {
-            errorMessage += '• Chaque porte doit être entre deux murs.<br>';
+            errorMessage += '• Un porte doit être placé entre 2 murs et 2 tuiles de terrain pour être valide.<br>';
             isValid = false;
         }
 

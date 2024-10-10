@@ -72,7 +72,6 @@ export class AdminPageComponent implements OnInit {
     }
 
     confirmDeleteGame(gameMap: GameMapSummary): void {
-        this.showConfirmDelete = true;
         this.gameToDelete = gameMap;
     }
 
@@ -83,7 +82,6 @@ export class AdminPageComponent implements OnInit {
             this.errorMessage = await this.mapCommunicationService.delete(gameToDelete);
         }
         this.showConfirmDelete = false;
-        this.gameToDelete = null;
         this.gameToDelete = null;
     }
 

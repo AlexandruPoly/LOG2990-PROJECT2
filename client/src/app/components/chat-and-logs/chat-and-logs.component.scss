@@ -8,7 +8,23 @@
     margin: 10px;
   }
   #chat-container{
-    height: 100%;
+    height: 80vh;
+    overflow-y: auto;
+  }
+  .time{
+    font-size: 10px;
+    color: black;
+    font-weight: lighter;
+    font-style: italic;
+    margin: 5px 0 0 0;
+  }
+  .border{
+    text-shadow:
+      1px 1px 0 #000,
+      -1px -1px 0 #000,
+      1px -1px 0 #000,
+      -1px 1px 0 #000;
+      
   }
   
   .msg-container {
@@ -16,19 +32,13 @@
     border: 1px solid rgb(255, 255, 255);
     border-radius: 5px;
     background-image: url('/assets/tiles/MOON_v1.png');
-    background:auto;
     background-repeat: repeat;
     width: 80%;
     margin: 10px;
-    font-family: 'Press Start 2P';
-    padding: 5px;
-    align-items: center;
     color : white;
-    text-shadow:
-    1px 1px 0 #000,
-    -1px -1px 0 #000,
-    1px -1px 0 #000,
-    -1px 1px 0 #000;
+    padding: 0px 5px 5px 5px;
+    
+
   }
   .this-user-msg{
     float: left;
@@ -41,10 +51,15 @@
 .message{
   display: inline;
   font-size: 10px;
+  word-wrap: break-word; 
 }
 .input-field {
-  width: calc(100% - 50px);
-  
+  font-family: 'Press Start 2P';
+  font-size: 10px;
+  width: calc(100% - 40px);
+  resize: none;
+  height: auto;
+  margin-left: 5px;
 }
 #btn {
   width: 40px;
@@ -52,13 +67,13 @@
   cursor: pointer
 }
 .input-msg{
+  
   display: flex; 
   align-items: center;
   width: 90%;
-  margin-left: 10px;
+  margin: 0 auto;
   background-color: white;
-  font-family: 'Press Start 2P';
-  
+  border-radius: 10px;
 }
 ::ng-deep mat-tab-group {
   font-family: 'Press Start 2P';
@@ -91,12 +106,7 @@
 --mat-tab-header-active-focus-indicator-color: #6a6868;
 --mat-tab-header-active-hover-indicator-color: #6a6868;
 }
-.mat-mdc-tab-group {
-  min-height: 100%;
-}
-::ng-deep span.mdc-tab__text-label {
-color: white;
-}
+
 .pixel-corners,
 .pixel-corners--wrapper {
   clip-path: polygon(0px calc(100% - 30px),

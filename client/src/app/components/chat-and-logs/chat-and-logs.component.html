@@ -3,23 +3,33 @@
     <mat-tab-group id="header" >
         
         <mat-tab label="Chat" color="green">
-            <div id="chat-container">
-            @for (msg of msgList; track $index) {
-                
-                <div class="msg-container" class="msg-container" [ngClass]="{'this-user-msg': this.username === msg.username}">
+            <div id="chat-container" #chatContainer>
+                @for (msg of msgList; track $index) {
+                    
+                    <div class="msg-container" class="msg-container" [ngClass]="{'this-user-msg': this.username === msg.username}">
 
-                    <h1 class="username">{{ msg.username+":" }}</h1>
-                    <p class="message">{{ msg.message }}</p>
-                </div>
-            } 
+                        <h1 class="username border">{{ msg.username+":" }}</h1>
+                        <p class="message border">{{ msg.message }}</p>
+                        <p class="time">{{ msg.sentTime }}</p>
+                    </div>
+                } 
+            </div>
             <div class="input-msg">
-                <input type="text" class="input-field" placeholder="Entrez votre message">
-                <a class="send-btn">
+                <textarea #messageInput class="input-field" placeholder="Entrez votre message" maxlength="200"></textarea>
+                <a class="send-btn" (click)="sendMessage(messageInput)">
                     <img src="/assets/send_message.png" id="btn"/>
                 </a>
             </div>
-        </div>
         </mat-tab>
-        <mat-tab label="Logs"></mat-tab>
+        <mat-tab label="Logs">
+            <div id="chat-container">
+                @for (msg of msgList; track $index) {
+                        <div class="msg-container" class="msg-container">
+                            <p class="message border">{{ msg.message }}</p>
+                            <p class="time">{{ msg.sentTime }}</p>
+                        </div>
+                } 
+            </div>
+        </mat-tab>
     </mat-tab-group>
 </div>

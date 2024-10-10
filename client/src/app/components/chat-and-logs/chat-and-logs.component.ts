@@ -1,4 +1,4 @@
-import { Component} from '@angular/core';
+import { AfterViewChecked, Component, ElementRef, ViewChild} from '@angular/core';
 import {MatTabsModule} from '@angular/material/tabs';
 import { Msg } from '@app/interfaces/msg';
 import { CommonModule } from '@angular/common';
@@ -9,8 +9,20 @@ import { CommonModule } from '@angular/common';
     standalone: true,
     imports: [MatTabsModule, CommonModule],
 })
-export class ChatAndLogsComponent {
-msgList: Msg[] = [{sentTime: '12:00', username: 'user1', message: 'message1'}, {sentTime: '12:01', username: 'user2', message: 'message2'}];
-username: string = 'user1';    
+export class ChatAndLogsComponent implements AfterViewChecked{
+    @ViewChild('chatContainer') chatContainer: ElementRef;
 
+    msgList: Msg[] = [{sentTime: '12:01:02', username: 'user1', message: 'message1'}, {sentTime: '12:01:01', username: 'user2', message: 'message2'}];
+    username: string = 'user1';    
+    ngAfterViewChecked() {
+        this.messageScroll();
+      }
+    sendMessage(messageInput: HTMLTextAreaElement) {
+        if (messageInput.value === '') return;
+        this.msgList.push({sentTime: '12:02', username: this.username, message: messageInput.value});
+        messageInput.value = '';
+    }
+    messageScroll() {
+        this.chatContainer.nativeElement.scrollTop = this.chatContainer.nativeElement.scrollHeight;
+    }
 }
