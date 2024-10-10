@@ -8,9 +8,8 @@
         <app-eight-bit-button label="Exporter les Jeux" backgroundColor="#FF69B4"></app-eight-bit-button>
     </section>
     <app-map-list></app-map-list>
-    @if(errorMessage){
-    <app-error-box [message]="errorMessage" (clearError)="onClearError()"></app-error-box>
-    }
+    <app-error-box></app-error-box>
+
     <app-confirm-box
         *ngIf="showConfirmDelete"
         [confirmText]="'Supprimer'"
