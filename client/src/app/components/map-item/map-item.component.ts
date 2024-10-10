@@ -6,6 +6,7 @@ import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-
 import { GameMapSummary } from '@app/interfaces/game-map-summary';
 import { MapCommunicationService } from '@app/services/map-communication/map-communication.service';
 import { filter } from 'rxjs/operators';
+import { CreationPageService } from '@app/services/creation-page/creation-page.service';
 
 @Component({
     selector: 'app-map-item',
@@ -24,6 +25,7 @@ export class MapItemComponent implements OnInit {
     constructor(
         private router: Router,
         private mapCommunicationService: MapCommunicationService,
+        private creationPageService: CreationPageService,
     ) {}
     ngOnInit(): void {
         this.isAdminRoute = this.router.url === '/admin';
@@ -36,7 +38,7 @@ export class MapItemComponent implements OnInit {
     }
 
     clickItem() {
-        this.itemclicked.emit(this.mapitem);
+        this.creationPageService.onMapSelected(this.mapitem);
     }
 
     editGame(map: GameMapSummary) {

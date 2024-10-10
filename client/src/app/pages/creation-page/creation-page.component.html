@@ -2,8 +2,8 @@
     <div class="container justified">
         <h1 class="header-item">Création de jeu</h1>
         <app-stars-background></app-stars-background>
-        <app-return-button (click)="goBackToMenu()"></app-return-button>
-        <app-map-list (selectedMap)="onMapSelected($event)"></app-map-list>
+        <app-return-button></app-return-button>
+        <app-map-list></app-map-list>
         <section class="game-actions row">
             <app-eight-bit-button
                 (click)="createCharacter()"
@@ -13,4 +13,4 @@
         </section>
     </div>
 </body>
-<app-error-box *ngIf="showErrorBox" [message]="errorMessage" (clearError)="onClearError()"></app-error-box>
+<app-error-box></app-error-box>
