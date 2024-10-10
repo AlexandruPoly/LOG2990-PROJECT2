@@ -95,4 +95,9 @@ export class RoomService {
   getPlayerRoomAndIdBySocketId(socketId: string): { accessCode: string; playerId: string } | undefined {
     return this.socketIdToPlayerData.get(socketId);
   }
+
+  getPlayersInRoom(accessCode: string): PlayerData[] {
+    const room = this.getRoom(accessCode);
+    return room ? room.players : [];
+  }
 }

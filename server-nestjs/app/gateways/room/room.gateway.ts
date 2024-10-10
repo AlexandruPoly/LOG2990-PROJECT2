@@ -77,9 +77,11 @@ import {
   
       client.join(room.accessCode);
       client.emit('roomCreated', { accessCode: room.accessCode });
+
+      const players = this.roomService.getPlayersInRoom(room.accessCode);
   
       // Notify clients about the new player (admin)
-      this.server.to(room.accessCode).emit('playerJoined', { player });
+      this.server.to(room.accessCode).emit('playerJoined', { players });
     }
   
     @SubscribeMessage('joinRoom')
@@ -92,11 +94,16 @@ import {
         socketId: client.id,
         isAdmin: false, // Mark as regular player
       };
-  
+
       const success = this.roomService.addPlayerToRoom(data.accessCode, player);
       if (success) {
         client.join(data.accessCode);
-        this.server.to(data.accessCode).emit('playerJoined', { player });
+    
+        // Get the updated list of players in the room
+        const players = this.roomService.getPlayersInRoom(data.accessCode);
+        console.log('Emitting playerJoined with players:', players);
+        // Notify all clients in the room about the updated list of players
+        this.server.to(data.accessCode).emit('playerJoined', { players });
       } else {
         client.emit('joinFailed', { message: 'Failed to join the room.' });
       }

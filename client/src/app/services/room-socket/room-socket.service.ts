@@ -56,7 +56,7 @@ export class RoomSocketService {
     this.socket?.on('roomCreated', callback);
   }
 
-  onPlayerJoined(callback: (data: any) => void): void {
+  onPlayerJoined(callback: (data: { players: Player[] }) => void): void {
     this.socket?.on('playerJoined', callback);
   }
 

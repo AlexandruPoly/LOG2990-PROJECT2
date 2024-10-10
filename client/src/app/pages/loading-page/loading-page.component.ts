@@ -28,34 +28,48 @@ export class LoadingPageComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     const organizerId = this.userService.getUserId();
+    const character: Character = history.state.character;
+    const accessCodeFromState = history.state.accessCode;
     const maxPlayers = 4;
 
-    const character: Character = history.state.character;
     if (!character) {
       alert('Character data is missing. Please create a character first.');
       this.router.navigate(['/creation']);
       return;
     }
-    this.isAdmin = true;
-    this.userService.setAdmin(true);
 
     const player: Player = {
-        id: organizerId,
-        name: character.name,
-        character: character,
-        isAdmin: true,
-      };
+      id: organizerId,
+      name: character.name,
+      character: character,
+      isAdmin: false, // Default to false; set to true if creating room
+    };
 
-    this.roomSocketService.createRoom(organizerId, maxPlayers, player);
+    // Check if the user is creating a room or joining an existing one
+    if (accessCodeFromState) {
+      // Joining an existing room
+      this.accessCode = accessCodeFromState;
+      this.isAdmin = false; // Not an admin when joining an existing room
+      this.roomSocketService.joinRoom(this.accessCode, player);
+    } else {
+      // Creating a new room
+      this.isAdmin = true;
+      this.userService.setAdmin(true);
+      player.isAdmin = true;
+      this.roomSocketService.createRoom(organizerId, maxPlayers, player);
+    }
 
     this.roomSocketService.onRoomCreated((data) => {
-      this.accessCode = data.accessCode;
+      if (!this.accessCode) {
+        this.accessCode = data.accessCode; // Set the access code if the room was just created
+      }
     });
 
     this.roomSocketService.onPlayerJoined((data) => {
-        this.players.push(data.player);
-        this.players.sort((a, b) => (b.isAdmin ? 1 : 0) - (a.isAdmin ? 1 : 0));
-      });
+      console.log('Received player list update:', data.players);
+      this.players = data.players;
+      this.players.sort((a, b) => (b.isAdmin ? 1 : 0) - (a.isAdmin ? 1 : 0));
+    });
 
     this.roomSocketService.onRoomLocked((data) => {
       console.log(data.message);
@@ -77,6 +91,7 @@ export class LoadingPageComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.roomSocketService.disconnect();
+    this.roomSocketService.onPlayerJoined(() => {});
   }
 
   lockRoom(): void {

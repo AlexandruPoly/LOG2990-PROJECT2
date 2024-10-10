@@ -1,0 +1,29 @@
+<div class="container justified">
+    <h1 class="header-item">Rejoindre une Partie</h1>
+    <app-stars-background></app-stars-background>
+  
+    <div class="code-input">
+      <label for="accessCode" class="input-label">Code d'accès:</label>
+      <input
+        id="accessCode"
+        type="text"
+        [(ngModel)]="accessCode"
+        placeholder="Entrez le code..."
+        class="access-code-input"
+      />
+    </div>
+  
+    <section class="game-actions row">
+      <app-eight-bit-button
+        (click)="joinRoom()"
+        label="Rejoindre la Partie"
+        backgroundColor="#32CD32"
+      ></app-eight-bit-button>
+      <app-eight-bit-button
+        (click)="goBackToMenu()"
+        label="Retour au Menu"
+        backgroundColor="#FF69B4"
+      ></app-eight-bit-button>
+    </section>
+  </div>
+  
