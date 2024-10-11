@@ -1,0 +1,36 @@
+import { CommonModule } from '@angular/common';
+import { Component } from '@angular/core';
+import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
+import { GameMapComponent } from '@app/components/map/game-map.component';
+import { SidebarComponent } from '@app/components/sidebar/sidebar.component';
+import { StarsBackgroundComponent } from '@app/components/stars-background/stars-background.component';
+import { Character } from '@app/interfaces/character';
+import { GameMap } from '@app/interfaces/game-map';
+
+@Component({
+    selector: 'app-game-view',
+    templateUrl: 'game-page.component.html',
+    styleUrls: ['game-page.component.scss'],
+    standalone: true,
+    imports: [SidebarComponent, CommonModule, EightBitButtonComponent, StarsBackgroundComponent, GameMapComponent],
+})
+export class GamePageComponent {
+    character: Character;
+    gameMap: GameMap;
+    ngOnInit(): void {
+        this.character = history.state.character;
+        this.gameMap = history.state.gameMap;
+    }
+    statToArray(stat: string): any[] {
+        switch (stat) {
+            case 'speed':
+                return new Array(this.character.speed);
+            case 'defense':
+                return new Array(this.character.defense);
+            case 'damage':
+                return new Array(this.character.damage);
+            default:
+                return new Array(this.character.health);
+        }
+    }
+}

@@ -3,16 +3,7 @@ import { Component, Input } from '@angular/core';
 import { MatTooltip } from '@angular/material/tooltip';
 import { Item } from '@app/interfaces/item';
 import { ItemContainerService } from '@app/services/Item-Container/item-container.service';
-import {
-    ITEM1_ACTIVE_URL,
-    ITEM2_ACTIVE_URL,
-    ITEM3_ACTIVE_URL,
-    ITEM4_ACTIVE_URL,
-    ITEM5_ACTIVE_URL,
-    ITEM6_ACTIVE_URL,
-    RANDOM_ITEM_ACTIVE_URL,
-    SPAWN_ACTIVE_URL,
-} from 'src/const/const-items';
+import { HELMET, JETPACK, LIGHTSABER, PORTAL, RANDOM_ITEM, RAY_GUN, SHOES, SPAWN_POINT } from 'src/const/const-items';
 
 @Component({
     selector: 'app-item',
@@ -50,21 +41,21 @@ export class ItemComponent {
 
     getMsg(itemType: string): string {
         switch (itemType) {
-            case ITEM1_ACTIVE_URL:
+            case LIGHTSABER:
                 return 'Cet objet donne +2 attaque et +2 rapidité';
-            case ITEM2_ACTIVE_URL:
+            case HELMET:
                 return 'Cet objet donne +2 vie et +2 défense';
-            case ITEM3_ACTIVE_URL:
+            case PORTAL:
                 return "Cet objet permet d'échanger les positions de deux joueurs";
-            case ITEM4_ACTIVE_URL:
+            case RAY_GUN:
                 return 'Cet objet permet de commencer un combat à distance';
-            case ITEM5_ACTIVE_URL:
+            case JETPACK:
                 return "Cet objet permet d'ignorer les murs et les portes pendant un tour";
-            case ITEM6_ACTIVE_URL:
+            case SHOES:
                 return "Cet objet permet d'ignorer les effets de la glace et de l'eau pendant un tour";
-            case RANDOM_ITEM_ACTIVE_URL:
+            case RANDOM_ITEM:
                 return "Un objet aléatoire sera choisi à la place de celui-ci au début d'une partie";
-            case SPAWN_ACTIVE_URL:
+            case SPAWN_POINT:
                 return "Ceci détermine l'emplacement de départ des joueurs";
         }
         return '';

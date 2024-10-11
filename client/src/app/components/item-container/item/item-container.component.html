@@ -1,19 +1,19 @@
 <div id="global-item-container">
     <label class="item-label">Items</label>
     <div class="item-container">
-        <app-item [item]="itemContainerData.item1" itemDimension="100px"></app-item>
-        <app-item [item]="itemContainerData.item2" itemDimension="100px"></app-item>
-        <app-item [item]="itemContainerData.item3" itemDimension="100px"></app-item>
-        <app-item [item]="itemContainerData.item4" itemDimension="100px"></app-item>
-        <app-item [item]="itemContainerData.item5" itemDimension="100px"></app-item>
-        <app-item [item]="itemContainerData.item6" itemDimension="100px"></app-item>
+        <app-item [item]="itemContainerData.lightsaber" itemDimension="100px"></app-item>
+        <app-item [item]="itemContainerData.helmet" itemDimension="100px"></app-item>
+        <app-item [item]="itemContainerData.portal" itemDimension="100px"></app-item>
+        <app-item [item]="itemContainerData.rayGun" itemDimension="100px"></app-item>
+        <app-item [item]="itemContainerData.portal" itemDimension="100px"></app-item>
+        <app-item [item]="itemContainerData.shoes" itemDimension="100px"></app-item>
         <app-item
-            [item]="itemContainerData.randItem"
+            [item]="itemContainerData.randomItem"
             itemDimension="100px"
             label="{{ getLabelItem(this.itemContainerData.numberRandItemToPlace) }}"
         ></app-item>
         <app-item
-            [item]="itemContainerData.spawnItem"
+            [item]="itemContainerData.spawnPoint"
             itemDimension="100px"
             label="{{ getLabelItem(itemContainerData.numberSpawnPointToPlace) }}"
         ></app-item>

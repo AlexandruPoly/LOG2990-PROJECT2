@@ -96,61 +96,61 @@ export class ItemContainerService {
 
     increaseNbItemPlacable(itemType: string) {
         switch (itemType) {
-            case ItemType.Item1:
-                this.itemContainerData.item1.isActive = true;
+            case ItemType.Lightsaber:
+                this.itemContainerData.lightsaber.isActive = true;
                 break;
-            case ItemType.Item2:
-                this.itemContainerData.item2.isActive = true;
+            case ItemType.Helmet:
+                this.itemContainerData.helmet.isActive = true;
                 break;
-            case ItemType.Item3:
-                this.itemContainerData.item3.isActive = true;
+            case ItemType.Portal:
+                this.itemContainerData.portal.isActive = true;
                 break;
-            case ItemType.Item4:
-                this.itemContainerData.item4.isActive = true;
+            case ItemType.RayGun:
+                this.itemContainerData.rayGun.isActive = true;
                 break;
-            case ItemType.Item5:
-                this.itemContainerData.item5.isActive = true;
+            case ItemType.Jetpack:
+                this.itemContainerData.jetpack.isActive = true;
                 break;
-            case ItemType.Item6:
-                this.itemContainerData.item6.isActive = true;
+            case ItemType.Shoes:
+                this.itemContainerData.shoes.isActive = true;
                 break;
-            case ItemType.RandItem:
+            case ItemType.RandomItem:
                 this.itemContainerData.numberRandItemToPlace++;
-                if (this.itemContainerData.numberRandItemToPlace === 1) this.itemContainerData.randItem.isActive = true;
+                if (this.itemContainerData.numberRandItemToPlace === 1) this.itemContainerData.randomItem.isActive = true;
                 break;
-            case ItemType.SpawnItem:
+            case ItemType.SpawnPoint:
                 this.itemContainerData.numberSpawnPointToPlace++;
-                if (this.itemContainerData.numberSpawnPointToPlace === 1) this.itemContainerData.spawnItem.isActive = true;
+                if (this.itemContainerData.numberSpawnPointToPlace === 1) this.itemContainerData.spawnPoint.isActive = true;
                 break;
         }
     }
     decreaseNbItemPlacable(itemType: string) {
         switch (itemType) {
-            case ItemType.Item1:
-                this.itemContainerData.item1.isActive = false;
+            case ItemType.Lightsaber:
+                this.itemContainerData.lightsaber.isActive = false;
                 break;
-            case ItemType.Item2:
-                this.itemContainerData.item2.isActive = false;
+            case ItemType.Helmet:
+                this.itemContainerData.helmet.isActive = false;
                 break;
-            case ItemType.Item3:
-                this.itemContainerData.item3.isActive = false;
+            case ItemType.Portal:
+                this.itemContainerData.portal.isActive = false;
                 break;
-            case ItemType.Item4:
-                this.itemContainerData.item4.isActive = false;
+            case ItemType.RayGun:
+                this.itemContainerData.rayGun.isActive = false;
                 break;
-            case ItemType.Item5:
-                this.itemContainerData.item5.isActive = false;
+            case ItemType.Jetpack:
+                this.itemContainerData.jetpack.isActive = false;
                 break;
-            case ItemType.Item6:
-                this.itemContainerData.item6.isActive = false;
+            case ItemType.Shoes:
+                this.itemContainerData.shoes.isActive = false;
                 break;
-            case ItemType.RandItem:
+            case ItemType.RandomItem:
                 this.itemContainerData.numberRandItemToPlace--;
-                if (this.itemContainerData.numberRandItemToPlace === 0) this.itemContainerData.randItem.isActive = false;
+                if (this.itemContainerData.numberRandItemToPlace === 0) this.itemContainerData.randomItem.isActive = false;
                 break;
-            case ItemType.SpawnItem:
+            case ItemType.SpawnPoint:
                 this.itemContainerData.numberSpawnPointToPlace--;
-                if (this.itemContainerData.numberSpawnPointToPlace === 0) this.itemContainerData.spawnItem.isActive = false;
+                if (this.itemContainerData.numberSpawnPointToPlace === 0) this.itemContainerData.spawnPoint.isActive = false;
                 break;
         }
     }

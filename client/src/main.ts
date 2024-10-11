@@ -7,6 +7,7 @@ import { AdminPageComponent } from '@app/pages/admin-page/admin-page.component';
 import { AppComponent } from '@app/pages/app/app.component';
 import { CreationPageComponent } from '@app/pages/creation-page/creation-page.component';
 import { EditionPageComponent } from '@app/pages/edition-page/edition-page.component';
+import { GamePageComponent } from '@app/pages/game-page/game-page.component';
 import { InitialPageComponent } from '@app/pages/initial-page/initial-page.component';
 import { LoadingPageComponent } from '@app/pages/loading-page/loading-page.component';
 import { environment } from './environments/environment';
@@ -20,8 +21,9 @@ const routes: Routes = [
     { path: 'home', component: InitialPageComponent },
     { path: 'edition', component: EditionPageComponent },
     { path: 'creation', component: CreationPageComponent },
-    { path: 'admin', component: AdminPageComponent},
-    { path: 'loading', component: LoadingPageComponent },
+    { path: 'admin', component: AdminPageComponent },
+    { path: 'loading', component: LoadingPageComponent }, // TODO add /:id
+    { path: 'game', component: GamePageComponent }, //TODO add /:id
     { path: '**', redirectTo: '/home' },
 ];
 
