@@ -9,13 +9,13 @@ import {
   } from '@nestjs/websockets';
   import { Server, Socket } from 'socket.io';
   import { RoomService } from '@app/services/room.service';
-  import { Player } from '@app/interfaces/player'; // Import the PlayerData interface
-  import { Character } from '@app/interfaces/character'; // Import the Character interface
+  import { Player } from '@app/interfaces/player';
+
   
   @WebSocketGateway({
     cors: {
-      origin: 'http://localhost:4200', // Allow requests from this origin
-      credentials: true,               // Allow credentials (cookies, authorization headers, etc.)
+      origin: 'http://localhost:4200', 
+      credentials: true,            
     },
   })
   export class RoomGateway implements OnGatewayConnection, OnGatewayDisconnect {
@@ -26,7 +26,6 @@ import {
   
     handleConnection(client: Socket) {
       console.log(`Client connected: ${client.id}`);
-      // Handle new client connection if needed
     }
   
     handleDisconnect(client: Socket) {
@@ -38,24 +37,19 @@ import {
   
         if (room) {
           if (room.organizerId === playerId) {
-            // Admin disconnected, destroy the room and notify players
             this.roomService.deleteRoom(accessCode);
             this.server.to(accessCode).emit('roomDestroyed', {
               message: 'The room has been destroyed because the admin left.',
             });
-            // Disconnect all clients in the room
             this.server.in(accessCode).socketsLeave(accessCode);
-            // Log that the room was destroyed
             console.log(`Room ${accessCode} destroyed because admin disconnected.`);
           } else {
-            // Remove player and notify others
             this.roomService.removePlayerFromRoom(accessCode, playerId);
             this.server.to(accessCode).emit('playerLeft', { playerId });
             console.log(`Player ${playerId} disconnected from room ${accessCode}.`);
           }
         }
       } else {
-        // No player data found for the socket ID
         console.log(`No player data found for disconnected client ${client.id}.`);
       }
     }
@@ -70,7 +64,7 @@ import {
       const player: Player = {
         ...data.player,
         socketId: client.id,
-        isAdmin: true, // Mark as admin
+        isAdmin: true, 
       };
   
       this.roomService.addPlayerToRoom(room.accessCode, player);
@@ -80,7 +74,6 @@ import {
 
       const players = this.roomService.getPlayersInRoom(room.accessCode);
   
-      // Notify clients about the new player (admin)
       this.server.to(room.accessCode).emit('playerJoined', { players });
     }
   
@@ -92,17 +85,15 @@ import {
       const player: Player = {
         ...data.player,
         socketId: client.id,
-        isAdmin: false, // Mark as regular player
+        isAdmin: false, 
       };
 
       const success = this.roomService.addPlayerToRoom(data.accessCode, player);
       if (success) {
         client.join(data.accessCode);
     
-        // Get the updated list of players in the room
         const players = this.roomService.getPlayersInRoom(data.accessCode);
         console.log('Emitting playerJoined with players:', players);
-        // Notify all clients in the room about the updated list of players
         this.server.to(data.accessCode).emit('playerJoined', { players });
       } else {
         client.emit('joinFailed', { message: 'Failed to join the room.' });

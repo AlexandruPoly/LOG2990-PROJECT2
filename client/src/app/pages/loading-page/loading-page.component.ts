@@ -42,17 +42,15 @@ export class LoadingPageComponent implements OnInit, OnDestroy {
       id: organizerId,
       name: character.name,
       character: character,
-      isAdmin: false, // Default to false; set to true if creating room
+      isAdmin: false, 
     };
 
-    // Check if the user is creating a room or joining an existing one
     if (accessCodeFromState) {
-      // Joining an existing room
+      const playerJoin: Player = history.state.player;
       this.accessCode = accessCodeFromState;
-      this.isAdmin = false; // Not an admin when joining an existing room
-      this.roomSocketService.joinRoom(this.accessCode, player);
+      this.isAdmin = false; 
+      this.roomSocketService.joinRoom(this.accessCode, playerJoin);
     } else {
-      // Creating a new room
       this.isAdmin = true;
       this.userService.setAdmin(true);
       player.isAdmin = true;
@@ -61,7 +59,7 @@ export class LoadingPageComponent implements OnInit, OnDestroy {
 
     this.roomSocketService.onRoomCreated((data) => {
       if (!this.accessCode) {
-        this.accessCode = data.accessCode; // Set the access code if the room was just created
+        this.accessCode = data.accessCode;
       }
     });
 

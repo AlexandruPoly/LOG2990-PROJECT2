@@ -79,7 +79,6 @@ export class RoomService {
   deleteRoom(accessCode: string): void {
     const room = this.rooms.get(accessCode);
     if (room) {
-      // Clean up socketIdToPlayerData
       for (const player of room.players) {
         this.socketIdToPlayerData.delete(player.socketId);
       }
