@@ -4,7 +4,6 @@ import { MatTooltip } from '@angular/material/tooltip';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
 import { GameMapSummary } from '@app/interfaces/game-map-summary';
-import { CreationPageService } from '@app/services/creation-page/creation-page.service';
 import { MapCommunicationService } from '@app/services/map-communication/map-communication.service';
 import { Subscription } from 'rxjs';
 import { filter } from 'rxjs/operators';
@@ -26,8 +25,7 @@ export class MapItemComponent implements OnInit, OnDestroy {
 
     constructor(
         private router: Router,
-        private mapCommunicationService: MapCommunicationService,
-        private creationPageService: CreationPageService,
+        private mapCommunicationService: MapCommunicationService, //private creationPageService: CreationPageService,
     ) {}
     ngOnInit(): void {
         this.isAdminRoute = this.router.url === '/admin';
@@ -69,11 +67,11 @@ export class MapItemComponent implements OnInit, OnDestroy {
                 this.router.navigate(['/edition'], { state: { gameMap: fullGame } });
             }
         } else {
-            this.mapCommunicationService.errorMessage = "Game ID n'est pas définie.";
+            //this.errorService.errorMessage = "Game ID n'est pas définie.";
         }
     }
 
-    askConfrimDelete() {
+    askConfirmDelete() {
         if (this.mapitem._id) this.mapCommunicationService.confirmDeleteMapID.set(this.mapitem._id);
     }
 

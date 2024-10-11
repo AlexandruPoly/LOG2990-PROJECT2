@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, Signal } from '@angular/core';
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
 import { ErrorBoxComponent } from '@app/components/error-box/error-box.component';
 import { MapListComponent } from '@app/components/map-list/map-list.component';
@@ -15,17 +15,14 @@ import { CreationPageService } from '@app/services/creation-page/creation-page.s
     styleUrls: ['./creation-page.component.scss'],
     imports: [CommonModule, MapListComponent, StarsBackgroundComponent, EightBitButtonComponent, ReturnButtonComponent, ErrorBoxComponent],
 })
-
 export class CreationPageComponent {
-    constructor(
-        private creationPageService: CreationPageService,
-    ) {}
+    selectedMap: Signal<GameMapSummary | null>;
 
-    async createCharacter(): Promise<void> {
-        await this.creationPageService.createCharacter(); 
+    constructor(private creationPageService: CreationPageService) {
+        this.selectedMap = creationPageService.selectedMap;
     }
 
-    onMapSelected(selectedMap: GameMapSummary) {
-        this.creationPageService.onMapSelected(selectedMap);
+    async createCharacter(): Promise<void> {
+        await this.creationPageService.createCharacter();
     }
 }
