@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { ChatAndLogsComponent } from '@app/components/chat-and-logs/chat-and-logs.component';
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
 import { GameMapComponent } from '@app/components/map/game-map.component';
@@ -15,14 +15,14 @@ import { GameMap } from '@app/interfaces/game-map';
     standalone: true,
     imports: [SidebarComponent, CommonModule, EightBitButtonComponent, StarsBackgroundComponent, GameMapComponent, ChatAndLogsComponent],
 })
-export class GamePageComponent {
+export class GamePageComponent implements OnInit {
     character: Character;
     gameMap: GameMap;
     ngOnInit(): void {
         this.character = history.state.character;
         this.gameMap = history.state.gameMap;
     }
-    statToArray(stat: string): any[] {
+    statToArray(stat: string): unknown[] {
         switch (stat) {
             case 'speed':
                 return new Array(this.character.speed);
