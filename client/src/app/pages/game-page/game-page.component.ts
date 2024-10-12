@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
+import { ChatAndLogsComponent } from '@app/components/chat-and-logs/chat-and-logs.component';
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
 import { GameMapComponent } from '@app/components/map/game-map.component';
 import { SidebarComponent } from '@app/components/sidebar/sidebar.component';
@@ -12,7 +13,7 @@ import { GameMap } from '@app/interfaces/game-map';
     templateUrl: 'game-page.component.html',
     styleUrls: ['game-page.component.scss'],
     standalone: true,
-    imports: [SidebarComponent, CommonModule, EightBitButtonComponent, StarsBackgroundComponent, GameMapComponent],
+    imports: [SidebarComponent, CommonModule, EightBitButtonComponent, StarsBackgroundComponent, GameMapComponent, ChatAndLogsComponent],
 })
 export class GamePageComponent {
     character: Character;

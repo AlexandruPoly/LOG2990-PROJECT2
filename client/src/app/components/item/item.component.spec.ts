@@ -13,7 +13,7 @@ describe('ItemComponent', () => {
     let itemContainerService: ItemContainerService;
 
     const mockItem: Item = {
-        itemType: ItemType.Item1,
+        itemType: ItemType.Lightsaber,
         isActive: true,
     };
 
@@ -50,37 +50,37 @@ describe('ItemComponent', () => {
     });
 
     it('should display the correct tooltip message for ITEM2_ACTIVE_URL', () => {
-        const tooltipMsg = component.getMsg(ItemType.Item2);
+        const tooltipMsg = component.getMsg(ItemType.Helmet);
         expect(tooltipMsg).toEqual('Cet item donne +2 vie et +2 défense');
     });
 
     it('should display the correct tooltip message for ITEM3_ACTIVE_URL', () => {
-        const tooltipMsg = component.getMsg(ItemType.Item3);
+        const tooltipMsg = component.getMsg(ItemType.Portal);
         expect(tooltipMsg).toEqual("Cet item permet d'échanger les positions de deux joueurs");
     });
 
     it('should display the correct tooltip message for ITEM4_ACTIVE_URL', () => {
-        const tooltipMsg = component.getMsg(ItemType.Item4);
+        const tooltipMsg = component.getMsg(ItemType.RayGun);
         expect(tooltipMsg).toEqual('Cet item permet de commencer un combat à distance');
     });
 
     it('should display the correct tooltip message for ITEM5_ACTIVE_URL', () => {
-        const tooltipMsg = component.getMsg(ItemType.Item5);
+        const tooltipMsg = component.getMsg(ItemType.Jetpack);
         expect(tooltipMsg).toEqual("Cet item permet d'ignorer les murs et les portes pendant un tour");
     });
 
     it('should display the correct tooltip message for ITEM6_ACTIVE_URL', () => {
-        const tooltipMsg = component.getMsg(ItemType.Item6);
+        const tooltipMsg = component.getMsg(ItemType.Shoes);
         expect(tooltipMsg).toEqual("Cet item permet d'ignorer les effets de la glace et de l'eau pendant un tour");
     });
 
     it('should display the correct tooltip message for a random item type', () => {
-        const tooltipMsg = component.getMsg(ItemType.RandItem);
+        const tooltipMsg = component.getMsg(ItemType.RandomItem);
         expect(tooltipMsg).toMatch("Un item aléatoire sera choisi à la place de celui-ci au début d'une partie");
     });
 
     it('should display the correct tooltip message for a spawn item type', () => {
-        const tooltipMsg = component.getMsg(ItemType.SpawnItem);
+        const tooltipMsg = component.getMsg(ItemType.SpawnPoint);
         expect(tooltipMsg).toEqual("Ceci détermine l'emplacement de départ des joueurs");
     });
 

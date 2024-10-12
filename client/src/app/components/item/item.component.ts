@@ -10,13 +10,12 @@ import { HELMET, JETPACK, LIGHTSABER, PORTAL, RANDOM_ITEM, RAY_GUN, SHOES, SPAWN
     template: ` <div
         [matTooltip]="getMsg(this.item.itemType)"
         class="item"
-        [ngClass]="{ 'active-class': item.isActive, 'inactive-class': !item.isActive }"
-        [ngStyle]="{ 'background-image': 'url(' + item.itemType + ')' }"
         [style.width]="itemDimension"
         draggable="true"
         (dragstart)="onDragStart()"
         (mouseup)="onMouseUp()"
     >
+        <img src="{{ item.itemType }}" alt="item" [ngClass]="{ 'active-class': item.isActive, 'inactive-class': !item.isActive }" />
         <label>{{ label }}</label>
     </div>`,
     styleUrls: ['./item.component.scss'],

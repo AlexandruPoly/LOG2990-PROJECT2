@@ -45,9 +45,9 @@ body {
 
 .item-container {
     display: inline-block;
-    background-color: brown;
-    width: 100px;
-    height: 100px;
-    border: 2px solid white;
+    background-image: url('../../../assets/ITEM_FRAME.png');
+    background-size: 100%;
+    width: 70px;
+    height: 70px;
     margin-right: 10px;
 }
