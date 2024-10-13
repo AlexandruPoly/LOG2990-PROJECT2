@@ -9,7 +9,7 @@ import { IoAdapter } from '@nestjs/platform-socket.io';
 const bootstrap = async () => {
     const app = await NestFactory.create(AppModule);
     app.useWebSocketAdapter(new IoAdapter(app));
-    
+
     app.setGlobalPrefix('api');
     app.useGlobalPipes(new ValidationPipe());
     app.enableCors();

@@ -1,4 +1,4 @@
-import { Player } from "./player";
+import { Player } from './player';
 
 export interface RoomData {
     accessCode: string;
@@ -7,4 +7,4 @@ export interface RoomData {
     isStarted: boolean;
     players: Player[];
     maxPlayers: number;
-  }
+}

@@ -52,6 +52,10 @@
     <app-error-box [message]="errorMessage" (clearError)="clearError()"></app-error-box>
   </div>
 
+  <div *ngIf="adminErrorMessage">
+    <app-error-box [message]="adminErrorMessage" (clearError)="clearError()"></app-error-box>
+  </div>
+
   <app-stars-background></app-stars-background>
 </div>
 

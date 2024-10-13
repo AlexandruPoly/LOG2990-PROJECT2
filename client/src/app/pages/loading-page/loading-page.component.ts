@@ -21,6 +21,7 @@ export class LoadingPageComponent implements OnInit, OnDestroy {
   isAdmin: boolean = false;
   players: Player[] = [];
   errorMessage: string | null ;
+  adminErrorMessage: string | null = null;
   isLocked: boolean = false;
   selectedPlayer: Player | null;
 
@@ -108,6 +109,10 @@ export class LoadingPageComponent implements OnInit, OnDestroy {
     this.roomSocketService.onActionFailed((data) => {
       this.errorMessage = data.message;
     });
+
+    this.roomSocketService.onAdminFailed((data) => {
+      this.adminErrorMessage = data.message;
+    });
   }
 
   selectPlayer(player: Player): void {
@@ -124,11 +129,13 @@ export class LoadingPageComponent implements OnInit, OnDestroy {
   }
 
   clearError(): void {
-    if (this.errorMessage === 'Room is full. Cannot unlock.') {
-      this.errorMessage = null; 
-    } else {
-      this.errorMessage = null; 
-      this.router.navigate(['/join']); 
+    if (this.errorMessage) {
+      this.errorMessage = null;
+      this.router.navigate(['/join']);
+    }
+
+    if (this.adminErrorMessage) {
+      this.adminErrorMessage = null;
     }
   }
 

@@ -86,6 +86,10 @@ export class RoomSocketService {
     this.socket?.on('actionFailed', callback);
   }
 
+  onAdminFailed(callback: (data: any) => void): void {
+    this.socket?.on('adminFailed', callback);
+  }
+
   onPlayerLeft(callback: (data: any) => void): void {
     this.socket?.on('playerLeft', callback);
   }
