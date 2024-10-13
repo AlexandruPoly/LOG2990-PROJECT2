@@ -3,10 +3,13 @@
   <h2 class="header-item">Votre code d'accès est</h2>
   <h2 class="header-item">{{ accessCode }}</h2>
 
-  
+  <h2 class="header-item" *ngIf="isLocked">Room is Locked</h2>
+
   <h2 class="header-item">Joueurs connectés:</h2>
   <ul class="player-list">
-    <li *ngFor="let player of players">
+    <li *ngFor="let player of players" 
+        (click)="selectPlayer(player)"
+        [class.selected]="selectedPlayer && selectedPlayer.id === player.id">
       <span>{{ player.name }}</span>
       <span *ngIf="player.isAdmin" class="admin-label">(Admin)</span>
       <div class="character-details">
@@ -21,14 +24,19 @@
     <section class="game-actions row">
       <app-eight-bit-button
         (click)="lockRoom()"
-        label="Verrouiller la Salle"
-        backgroundColor="#FFD700"
+        [label]="isLocked ? 'Déverrouiller la Salle' : 'Verrouiller la Salle'"
+        [backgroundColor]="isLocked ? '#FF4500' : '#FFD700'"
       ></app-eight-bit-button>
       <app-eight-bit-button
         (click)="startGame()"
         label="Commencer le Jeu"
         backgroundColor="#32CD32"
       ></app-eight-bit-button>
+      <app-eight-bit-button
+        (click)="selectedPlayer && kickPlayer()"
+        [label]="'Kick ' + (selectedPlayer ? selectedPlayer.name : '')"
+        backgroundColor="#FF6347"
+></app-eight-bit-button>
     </section>
   </div>
 
@@ -40,5 +48,12 @@
     ></app-eight-bit-button>
   </section>
 
+  <div *ngIf="errorMessage">
+    <app-error-box [message]="errorMessage" (clearError)="clearError()"></app-error-box>
+  </div>
+
   <app-stars-background></app-stars-background>
 </div>
+
+
+

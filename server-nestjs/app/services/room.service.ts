@@ -1,22 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { Character } from '@app/interfaces/character';
-
-interface PlayerData {
-  id: string;
-  name: string;
-  character: Character;
-  socketId: string;
-  isAdmin: boolean;
-}
-
-interface RoomData {
-  accessCode: string;
-  organizerId: string;
-  isLocked: boolean;
-  isStarted: boolean;
-  players: PlayerData[];
-  maxPlayers: number;
-}
+import { Player } from '@app/interfaces/player';
+import { RoomData } from '@app/interfaces/room-data';
 
 @Injectable()
 export class RoomService {
@@ -37,21 +21,13 @@ export class RoomService {
     return room;
   }
 
-  private generateUniqueAccessCode(): string {
-    let code: string;
-    do {
-      code = Math.floor(1000 + Math.random() * 9000).toString();
-    } while (this.rooms.has(code));
-    return code;
-  }
-
   getRoom(accessCode: string): RoomData | undefined {
     return this.rooms.get(accessCode);
   }
 
-  addPlayerToRoom(accessCode: string, player: PlayerData): boolean {
+  addPlayerToRoom(accessCode: string, player: Player): boolean {
     const room = this.rooms.get(accessCode);
-    if (room && !room.isLocked && room.players.length < room.maxPlayers) {
+    if (room && this.canAddPlayer(room)) {
       room.players.push(player);
       this.socketIdToPlayerData.set(player.socketId, { accessCode, playerId: player.id });
       if (room.players.length >= room.maxPlayers) {
@@ -63,16 +39,12 @@ export class RoomService {
   }
 
   removePlayerFromRoom(accessCode: string, playerId: string): void {
-    const room = this.rooms.get(accessCode);
+    const room = this.getRoom(accessCode);
     if (room) {
-      const player = room.players.find((p) => p.id === playerId);
-      if (player) {
-        this.socketIdToPlayerData.delete(player.socketId);
-        room.players = room.players.filter((p) => p.id !== playerId);
-        if (room.players.length < room.maxPlayers) {
-          room.isLocked = false;
-        }
-      }
+      room.players = room.players.filter((p) => p.id !== playerId);
+      const playerSocketId = this.getSocketIdByPlayerId(playerId);
+      this.socketIdToPlayerData.delete(playerSocketId);
+      this.autoUnlockRoomIfNeeded(room);
     }
   }
 
@@ -95,8 +67,35 @@ export class RoomService {
     return this.socketIdToPlayerData.get(socketId);
   }
 
-  getPlayersInRoom(accessCode: string): PlayerData[] {
+  getPlayersInRoom(accessCode: string): Player[] {
     const room = this.getRoom(accessCode);
     return room ? room.players : [];
+  }
+
+  private autoUnlockRoomIfNeeded(room: RoomData): void {
+    if (room.players.length < room.maxPlayers) {
+      room.isLocked = false;
+    }
+  }
+
+  private generateUniqueAccessCode(): string {
+    let code: string;
+    do {
+      code = Math.floor(1000 + Math.random() * 9000).toString();
+    } while (this.rooms.has(code));
+    return code;
+  }
+
+  private canAddPlayer(room: RoomData): boolean {
+    return !room.isLocked && room.players.length < room.maxPlayers;
+  }
+
+  private getSocketIdByPlayerId(playerId: string): string {
+    for (const [socketId, playerData] of this.socketIdToPlayerData.entries()) {
+      if (playerData.playerId === playerId) {
+        return socketId;
+      }
+    }
+    return '';
   }
 }

@@ -1,24 +1,28 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
+import { ErrorBoxComponent } from '@app/components/error-box/error-box.component';
 import { StarsBackgroundComponent } from '@app/components/stars-background/stars-background.component';
+import { Character } from '@app/interfaces/character';
+import { Player } from '@app/interfaces/player';
 import { RoomSocketService } from '@app/services/room-socket/room-socket.service';
 import { UserService } from '@app/services/room-socket/user.service';
-import { Player } from '@app/interfaces/player';
-import { Character } from '@app/interfaces/character';
 
 @Component({
   selector: 'app-loading-page',
   standalone: true,
   templateUrl: './loading-page.component.html',
   styleUrls: ['./loading-page.component.scss'],
-  imports: [CommonModule, StarsBackgroundComponent, EightBitButtonComponent],
+  imports: [CommonModule, StarsBackgroundComponent, EightBitButtonComponent, ErrorBoxComponent],
 })
 export class LoadingPageComponent implements OnInit, OnDestroy {
   accessCode: string = '';
   isAdmin: boolean = false;
   players: Player[] = [];
+  errorMessage: string | null ;
+  isLocked: boolean = false;
+  selectedPlayer: Player | null;
 
   constructor(
     private router: Router,
@@ -30,7 +34,7 @@ export class LoadingPageComponent implements OnInit, OnDestroy {
     const organizerId = this.userService.getUserId();
     const character: Character = history.state.character;
     const accessCodeFromState = history.state.accessCode;
-    const maxPlayers = 4;
+    const maxPlayers = 2;
 
     if (!character) {
       alert('Character data is missing. Please create a character first.');
@@ -71,6 +75,12 @@ export class LoadingPageComponent implements OnInit, OnDestroy {
 
     this.roomSocketService.onRoomLocked((data) => {
       console.log(data.message);
+      this.isLocked = true;
+    });
+
+    this.roomSocketService.onRoomUnlocked((data) => {
+      console.log(data.message);
+      this.isLocked = false;
     });
 
     this.roomSocketService.onGameStarted((data) => {
@@ -85,6 +95,41 @@ export class LoadingPageComponent implements OnInit, OnDestroy {
     this.roomSocketService.onPlayerLeft((data) => {
       this.players = this.players.filter((p) => p.id !== data.playerId);
     });
+
+    this.roomSocketService.onPlayerKicked((data) => {
+      this.players = this.players.filter((p) => p.id !== data.playerId);
+    });
+
+    this.roomSocketService.onKicked((data) => {
+      alert(data.message);
+      this.router.navigate(['/join']);
+    });
+
+    this.roomSocketService.onActionFailed((data) => {
+      this.errorMessage = data.message;
+    });
+  }
+
+  selectPlayer(player: Player): void {
+    if (this.isAdmin && !player.isAdmin) {
+      this.selectedPlayer = player;
+    }
+  }
+
+  kickPlayer(): void {
+    if (this.isAdmin && this.selectedPlayer) {
+      this.roomSocketService.kickPlayer(this.accessCode, this.selectedPlayer.id);
+      this.selectedPlayer = null;
+    }
+  }
+
+  clearError(): void {
+    if (this.errorMessage === 'Room is full. Cannot unlock.') {
+      this.errorMessage = null; 
+    } else {
+      this.errorMessage = null; 
+      this.router.navigate(['/join']); 
+    }
   }
 
   ngOnDestroy(): void {
@@ -94,7 +139,11 @@ export class LoadingPageComponent implements OnInit, OnDestroy {
 
   lockRoom(): void {
     if (this.isAdmin) {
-      this.roomSocketService.lockRoom(this.accessCode);
+      if (this.isLocked) {
+        this.roomSocketService.unlockRoom(this.accessCode);
+      } else {
+        this.roomSocketService.lockRoom(this.accessCode);
+      }
     }
   }
 

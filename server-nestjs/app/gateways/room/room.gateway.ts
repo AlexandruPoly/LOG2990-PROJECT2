@@ -38,7 +38,7 @@ import {
         if (room) {
           if (room.organizerId === playerId) {
             this.roomService.deleteRoom(accessCode);
-            this.server.to(accessCode).emit('roomDestroyed', {
+            this.server.to(accessCode).emit('actionFailed', {
               message: 'The room has been destroyed because the admin left.',
             });
             this.server.in(accessCode).socketsLeave(accessCode);
@@ -51,6 +51,29 @@ import {
         }
       } else {
         console.log(`No player data found for disconnected client ${client.id}.`);
+      }
+    }
+
+    @SubscribeMessage('kickPlayer')
+    handleKickPlayer(
+      @ConnectedSocket() client: Socket,
+      @MessageBody() data: { accessCode: string; playerId: string },
+    ) {
+      const room = this.roomService.getRoom(data.accessCode);
+      const adminId = this.getPlayerIdBySocketId(client.id);
+
+      if (room && room.organizerId === adminId) {
+        const playerToKick = room.players.find((p) => p.id === data.playerId);
+        if (playerToKick) {
+          this.roomService.removePlayerFromRoom(data.accessCode, data.playerId);
+          this.server.to(data.accessCode).emit('playerKicked', { playerId: data.playerId });
+          this.server.to(playerToKick.socketId).emit('actionFailed', { message: 'You have been kicked from the room.' });
+          console.log(`Player ${data.playerId} was kicked from room ${data.accessCode}.`);
+        } else {
+          client.emit('actionFailed', { message: 'Player not found in the room.' });
+        }
+      } else {
+        client.emit('actionFailed', { message: 'Only the admin can kick players.' });
       }
     }
   
@@ -87,16 +110,41 @@ import {
         socketId: client.id,
         isAdmin: false, 
       };
+      
+      const room = this.roomService.getRoom(data.accessCode);
+      if(room.isLocked) {
+        console.log(`Room ${data.accessCode} is locked.`);
+        client.emit('actionFailed', { message: 'Room is locked by admin' });
+        return;
+      }
+
+      if (room.maxPlayers <= room.players.length) {
+        room.isLocked = true;
+        this.server.to(data.accessCode).emit('roomLocked', {
+          message: 'Room is full and has been locked automatically.',
+        });
+        client.emit('actionFailed', { message: 'Room is full' });
+        return;
+      }
 
       const success = this.roomService.addPlayerToRoom(data.accessCode, player);
+
       if (success) {
         client.join(data.accessCode);
     
         const players = this.roomService.getPlayersInRoom(data.accessCode);
-        console.log('Emitting playerJoined with players:', players);
         this.server.to(data.accessCode).emit('playerJoined', { players });
+
+        if (room.maxPlayers === room.players.length) {
+          room.isLocked = true;
+          this.server.to(data.accessCode).emit('roomLocked', {
+            message: 'Room is full and has been locked automatically.',
+          });
+        }
+
       } else {
-        client.emit('joinFailed', { message: 'Failed to join the room.' });
+        console.log(`Failed to join room ${data.accessCode}.`);
+        client.emit('actionFailed', { message: 'Failed to join the room. It may be full or locked' });
       }
     }
   
@@ -117,7 +165,29 @@ import {
         client.emit('actionFailed', { message: 'Only the admin can lock the room.' });
       }
     }
-  
+
+    @SubscribeMessage('unlockRoom')
+    handleUnlockRoom(
+      @ConnectedSocket() client: Socket,
+      @MessageBody() data: { accessCode: string },
+    ) {
+      const room = this.roomService.getRoom(data.accessCode);
+      const playerId = this.getPlayerIdBySocketId(client.id);
+
+      if (room && room.organizerId === playerId) {
+        if (room.players.length < room.maxPlayers) {
+          room.isLocked = false;
+          this.server.to(data.accessCode).emit('roomUnlocked', {
+            message: 'The room has been unlocked by the admin.',
+          });
+        } else {
+          client.emit('actionFailed', { message: 'Room is full. Cannot unlock.' });
+        }
+      } else {
+        client.emit('actionFailed', { message: 'Only the admin can unlock the room.' });
+      }
+    }
+      
     @SubscribeMessage('startGame')
     handleStartGame(
       @ConnectedSocket() client: Socket,
@@ -125,12 +195,16 @@ import {
     ) {
       const room = this.roomService.getRoom(data.accessCode);
       const playerId = this.getPlayerIdBySocketId(client.id);
-  
+
       if (room && room.organizerId === playerId) {
-        room.isStarted = true;
-        this.server.to(data.accessCode).emit('gameStarted', {
-          message: 'The game has started.',
-        });
+        if (room.isLocked) {
+          room.isStarted = true;
+          this.server.to(data.accessCode).emit('gameStarted', {
+            message: 'The game has started.',
+          });
+        } else {
+          client.emit('actionFailed', { message: 'You can only start the game when the room is locked.' });
+        }
       } else {
         client.emit('actionFailed', { message: 'Only the admin can start the game.' });
       }
