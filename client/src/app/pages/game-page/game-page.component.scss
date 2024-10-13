@@ -1,0 +1,53 @@
+* {
+    font-family: 'Press Start 2P', cursive;
+}
+
+body {
+    color: white;
+    min-width: 50vw;
+    min-height: 50vh;
+    font-size: 10px;
+}
+
+.container {
+    display: flex;
+}
+
+.sidebar {
+    width: 100vw;
+}
+
+#right-sidebar {
+    margin-left: auto;
+}
+
+.play-area-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+#game-map-container {
+    height: 100vh;
+    aspect-ratio: 1/1;
+}
+
+#skin-image {
+    height: 60%;
+    width: 60%;
+}
+
+.stat {
+    display: inline-block;
+    height: 10%;
+    width: 10%;
+}
+
+.item-container {
+    display: inline-block;
+    background-image: url('../../../assets/ITEM_FRAME.png');
+    background-size: 100%;
+    width: 70px;
+    height: 70px;
+    margin-right: 10px;
+}

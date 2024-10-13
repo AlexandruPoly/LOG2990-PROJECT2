@@ -84,7 +84,6 @@ export class AdminPageComponent implements OnInit {
         }
         this.showConfirmDelete = false;
         this.gameToDelete = null;
-        this.gameToDelete = null;
     }
 
     onCancelDelete(): void {
