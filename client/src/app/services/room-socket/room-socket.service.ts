@@ -46,6 +46,12 @@ export class RoomSocketService {
     }
   }
 
+  unlockRoom(accessCode: string): void {
+    if (this.socket) {
+      this.socket.emit('unlockRoom', { accessCode });
+    }
+  }
+
   startGame(accessCode: string): void {
     if (this.socket) {
       this.socket.emit('startGame', { accessCode });
@@ -56,12 +62,16 @@ export class RoomSocketService {
     this.socket?.on('roomCreated', callback);
   }
 
-  onPlayerJoined(callback: (data: any) => void): void {
+  onPlayerJoined(callback: (data: { players: Player[] }) => void): void {
     this.socket?.on('playerJoined', callback);
   }
 
   onRoomLocked(callback: (data: any) => void): void {
     this.socket?.on('roomLocked', callback);
+  }
+
+  onRoomUnlocked(callback: (data: any) => void): void {
+    this.socket?.on('roomUnlocked', callback);
   }
 
   onGameStarted(callback: (data: any) => void): void {
@@ -76,7 +86,25 @@ export class RoomSocketService {
     this.socket?.on('actionFailed', callback);
   }
 
+  onAdminFailed(callback: (data: any) => void): void {
+    this.socket?.on('adminFailed', callback);
+  }
+
   onPlayerLeft(callback: (data: any) => void): void {
     this.socket?.on('playerLeft', callback);
+  }
+
+  kickPlayer(accessCode: string, playerId: string): void {
+    if (this.socket) {
+      this.socket.emit('kickPlayer', { accessCode, playerId });
+    }
+  }
+  
+  onPlayerKicked(callback: (data: { playerId: string }) => void): void {
+    this.socket?.on('playerKicked', callback);
+  }
+  
+  onKicked(callback: (data: { message: string }) => void): void {
+    this.socket?.on('kicked', callback);
   }
 }

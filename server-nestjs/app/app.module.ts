@@ -4,8 +4,10 @@ import { GameModule } from './controllers/game/game.module';
 import { RoomModule } from './gateways/room/room.module';
 
 @Module({
-    imports: [MongooseModule.forRoot('mongodb+srv://mongo:log2990-204@mongo.geqiu.mongodb.net/gamesDB?retryWrites=true&w=majority'), 
+    imports: [
+        MongooseModule.forRoot('mongodb+srv://mongo:log2990-204@mongo.geqiu.mongodb.net/gamesDB?retryWrites=true&w=majority'),
         GameModule,
-        RoomModule],
+        RoomModule,
+    ],
 })
 export class AppModule {}

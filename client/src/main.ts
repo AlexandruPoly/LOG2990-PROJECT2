@@ -10,6 +10,7 @@ import { EditionPageComponent } from '@app/pages/edition-page/edition-page.compo
 import { InitialPageComponent } from '@app/pages/initial-page/initial-page.component';
 import { LoadingPageComponent } from '@app/pages/loading-page/loading-page.component';
 import { environment } from './environments/environment';
+import { JoinPageComponent } from '@app/pages/join-page/join-page.component';
 
 if (environment.production) {
     enableProdMode();
@@ -22,6 +23,7 @@ const routes: Routes = [
     { path: 'creation', component: CreationPageComponent },
     { path: 'admin', component: AdminPageComponent},
     { path: 'loading', component: LoadingPageComponent },
+    { path: 'join', component: JoinPageComponent },
     { path: '**', redirectTo: '/home' },
 ];
 

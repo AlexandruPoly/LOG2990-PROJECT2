@@ -8,7 +8,6 @@ export class UserService {
   private isAdmin: boolean = false;
 
   constructor() {
-    // In a real application, you'd get this from authentication
     this.userId = 'user-' + Math.random().toString(36).substr(2, 9);
   }
 

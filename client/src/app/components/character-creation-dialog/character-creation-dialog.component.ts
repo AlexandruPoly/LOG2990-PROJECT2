@@ -11,6 +11,7 @@ import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-
 import { ErrorBoxComponent } from '@app/components/error-box/error-box.component';
 import { Skin } from '@app/interfaces/skin';
 import { CharacterService } from '@app/services/character/character.service';
+import { Character } from '@app/interfaces/character';
 
 @Component({
     selector: 'app-game-dialog',
@@ -46,8 +47,11 @@ export class CharacterCreationDialogComponent {
         defense: 4,
         damage: 4,
     };
+    character: Character;
 
-    constructor(public dialogRef: MatDialogRef<CharacterCreationDialogComponent>) {}
+    constructor(public dialogRef: MatDialogRef<CharacterCreationDialogComponent>,
+        private characterService: CharacterService,
+    ) {}
 
     selectSkin(skin: Skin): void {
         this.selectedSkin = skin;
@@ -110,12 +114,16 @@ export class CharacterCreationDialogComponent {
             return;
         }
 
+        this.character = this.characterService.createCharacter(
+            this.playerName,
+            this.selectedSkin,
+            this.attributes,
+            this.d6Attribute,
+            this.d4Attribute,
+        );
+
         this.dialogRef.close({
-            playerName: this.playerName,
-            selectedSkin: this.selectedSkin,
-            attributes: this.attributes,
-            d6Attribute: this.d6Attribute,
-            d4Attribute: this.d4Attribute,
+            character: this.character,
         });
     }
 
