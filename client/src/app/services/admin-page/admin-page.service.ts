@@ -6,13 +6,15 @@ import { GameMap } from '@app/interfaces/game-map';
 import { GameMapSummary } from '@app/interfaces/game-map-summary';
 import { GameMapService } from '@app/services/game-map/game-map.service';
 import { MapCommunicationService } from '@app/services/map-communication/map-communication.service';
+// import { ErrorService } from '@app/services/error/error.service';
+// import { ConfirmService } from '@app/services/confirm/confirm.service'; 
+
 
 @Injectable({
     providedIn: 'root',
 })
 
 export class AdminPageService {
-    errorMessage: string | null;
     games = this.mapCommunicationService.gamesSummary;
     showConfirmDelete: boolean = false;
     gameToDelete: GameMapSummary | null = null;
@@ -22,6 +24,7 @@ export class AdminPageService {
         private router: Router,
         public dialog: MatDialog,
         private gameMapService: GameMapService,
+        // private errorService: ErrorService,
     ) {}
 
     ngOnInit(): void {
@@ -38,46 +41,34 @@ export class AdminPageService {
         });
     }
 
-    async editGame(gameMap: GameMapSummary): Promise<void> {
-        if (gameMap._id) {
-            const fullGame = await this.mapCommunicationService.fetchFullGame(gameMap._id);
+    // async editGame(gameMap: GameMapSummary): Promise<void> {
+    //     if (gameMap._id) {
+    //         const fullGame = await this.mapCommunicationService.fetchFullGame(gameMap._id);
 
-            if (fullGame) {
-                this.router.navigate(['/edition'], { state: { gameMap: fullGame } });
-            } else {
-                this.errorMessage = this.mapCommunicationService.errorMessage;
-            }
-        } else {
-            this.errorMessage = "Game ID n'est pas définie.";
-        }
-    }
+    //         if (fullGame) {
+    //             this.router.navigate(['/edition'], { state: { gameMap: fullGame } });
+    //         } 
+    //     } else {
+    //         this.errorService.showError("Game ID n'est pas définie.");
+    //     }
+    // }
 
-    confirmDeleteGame(gameMap: GameMapSummary): void {
-        this.showConfirmDelete = true;
-        this.gameToDelete = gameMap;
-    }
+    // confirmDeleteGame(gameMap: GameMapSummary): void {
+    //     console.log('here');
+    //     this.confirmService.showConfirm();
+    //     this.gameToDelete = gameMap;
+    // }
 
-    async onConfirmDelete(gameToDelete: GameMapSummary | null): Promise<void> {
-        this.showConfirmDelete = false;
+    // async onConfirmDelete(gameToDelete: GameMapSummary | null): Promise<void> {
+    //     if(gameToDelete){
+    //         await this.mapCommunicationService.delete(gameToDelete);
+    //     }   
+    //     this.gameToDelete = null;
+    //     this.confirmService.showConfirm();
+    // }
 
-        if (gameToDelete) {
-            await this.mapCommunicationService.delete(gameToDelete);
-        }
-        this.showConfirmDelete = false;
-        this.gameToDelete = null;
-        this.gameToDelete = null;
-    }
-
-    onCancelDelete(): void {
-        this.showConfirmDelete = false;
-        this.gameToDelete = null;
-    }
-
-    toggleVisibility(gameMap: GameMapSummary): void {
-        this.mapCommunicationService.toggleVisibility(gameMap);
-    }
-
-    onClearError(): void {
-        this.errorMessage = null;
-    }
+    // onCancelDelete(): void {
+    //     this.gameToDelete = null;
+    //     this.confirmService.hideConfirm();
+    // }
 }
