@@ -53,6 +53,13 @@ export class RoomGateway implements OnGatewayDisconnect {
         }
     }
 
+    @SubscribeMessage('isRoomJoinable')
+    handleIsRoomJoinable(client: Socket,  accessCode: string) {
+        
+        const result = this.roomService.isRoomJoinable(accessCode);
+        return result;
+
+    }
     @SubscribeMessage('joinRoom')
     handleJoinRoom(client: Socket, data: { accessCode: string; player: Player }) {
         const player: Player = {
@@ -60,25 +67,11 @@ export class RoomGateway implements OnGatewayDisconnect {
             socketId: client.id,
             isAdmin: false,
         };
-
-        const result = this.roomService.joinRoom(data.accessCode, player);
-
-        if (!result.success) {
-            client.emit('actionFailed', result.reason);
-            return;
-        }
-
         client.join(data.accessCode);
-
+        this.roomService.addPlayerToRoom(data.accessCode, player)
         const players = this.roomService.getPlayersInRoom(data.accessCode);
         this.server.to(data.accessCode).emit('playerJoined', players);
-
-        const room = this.roomService.getRoom(data.accessCode);
-        if (room && room.maxPlayers === room.players.length) {
-            room.isLocked = true;
-            this.server.to(data.accessCode).emit('roomLocked', 'La salle est pleine et a été vérouillée.',
-            );
-        }
+        return;
     }
 
     @SubscribeMessage('lockRoom')
@@ -94,13 +87,13 @@ export class RoomGateway implements OnGatewayDisconnect {
     }
 
     @SubscribeMessage('unlockRoom')
-    handleUnlockRoom(@ConnectedSocket() client: Socket, @MessageBody() data: { accessCode: string }) {
+    handleUnlockRoom(client: Socket, accessCode: string) {
         const playerId = this.roomService.getPlayerIdBySocketId(client.id);
 
-        const result = this.adminService.unlockRoom(playerId, data.accessCode);
+        const result = this.adminService.unlockRoom(playerId, accessCode);
 
         if (result.success) {
-            this.server.to(data.accessCode).emit('roomUnlocked', "La salle a été dévérouillée par l'administrateur.",
+            this.server.to(accessCode).emit('roomUnlocked', "La salle a été dévérouillée par l'administrateur.",
           );
         } else {
             client.emit('adminFailed', result.reason);

@@ -12,7 +12,8 @@ export class RoomSocketService {
   constructor() {}
 
   connect(): void {
-    if (!this.socket || !this.socket.connected) {
+    if (!this.isSocketAlive()) {
+      console.log('Connecting to server');
       this.socket = io(environment.serverUrl, {
         withCredentials: true,
       });
@@ -23,6 +24,7 @@ export class RoomSocketService {
     return this.socket && this.socket.connected;
   }
   disconnect(): void {
+      console.log('Disconnecting to server');
       this.socket.disconnect();
   }
   

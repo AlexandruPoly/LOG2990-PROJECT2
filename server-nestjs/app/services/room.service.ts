@@ -19,7 +19,6 @@ export class RoomService {
     }
 
     createRoom(organizerId: string, maxPlayers: number): RoomData {
-       
         const accessCode = this.generateUniqueAccessCode();
         const room: RoomData = {
             accessCode,
@@ -37,28 +36,25 @@ export class RoomService {
         return this.rooms.get(accessCode);
     }
 
-    joinRoom(accessCode: string, player: Player): { success: boolean; reason?: string } {
+    isRoomJoinable(accessCode: string): { success: boolean; reason?: string } {
         const room = this.getRoom(accessCode);
         if (!room) {
             return { success: false, reason: "La salle n'existe pas" };
-        }
-
-        if (room.isLocked) {
-            return { success: false, reason: 'La salle est vérouillé' };
-        }
-
+        }  
         if (room.maxPlayers <= room.players.length) {
             room.isLocked = true;
             return { success: false, reason: 'La salle est pleine' };
         }
-
-        const success = this.addPlayerToRoom(accessCode, player);
+        if (room.isLocked) {
+            return { success: false, reason: 'La salle est vérouillé' };
+        }
+        const success = this.canAddPlayer(room);
         return { success };
     }
 
     addPlayerToRoom(accessCode: string, player: Player): boolean {
-        const room = this.rooms.get(accessCode);
-        if (room && this.canAddPlayer(room)) {
+        const room = this.getRoom(accessCode);
+        if (room) {
             room.players.push(player);
             this.socketIdToPlayerData.set(player.socketId, { accessCode, playerId: player.id });
             if (room.players.length >= room.maxPlayers) {

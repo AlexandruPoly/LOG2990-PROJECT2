@@ -9,48 +9,60 @@ import { CharacterCreationDialogComponent } from '@app/components/character-crea
 import { Character } from '@app/interfaces/character';
 import { Player } from '@app/interfaces/player';
 import { UserService } from '@app/services/room-socket/user.service';
+import { RoomSocketService } from '@app/services/room-socket/room-socket.service';
+import { ErrorBoxComponent } from '@app/components/error-box/error-box.component';
 
 @Component({
   selector: 'app-join-page',
   standalone: true,
   templateUrl: './join-page.component.html',
   styleUrls: ['./join-page.component.scss'],
-  imports: [CommonModule, FormsModule, StarsBackgroundComponent, EightBitButtonComponent],
+  imports: [CommonModule, FormsModule, StarsBackgroundComponent, EightBitButtonComponent,ErrorBoxComponent],
 })
 export class JoinPageComponent {
   accessCode: string = '';
-
+  errorMessage: string = '';
   constructor(
     private router: Router,
     private dialog: MatDialog,
-    private userService: UserService
+    private userService: UserService,
+    public roomSocketService: RoomSocketService
   ) {}
 
   async joinRoom(): Promise<void> {
-    if (!this.accessCode.trim()) {
-      alert('Please enter a valid game code.');
-      return;
-    }
+    this.roomSocketService.connect();
+    this.roomSocketService.send('isRoomJoinable',this.accessCode, (data: { success: boolean, reason: string }) => {
 
-    const dialogRef = this.dialog.open(CharacterCreationDialogComponent);
+      if (data.success) {
+        const dialogRef = this.dialog.open(CharacterCreationDialogComponent);
+        dialogRef.afterClosed().subscribe((result) => {
+          if (result) {
+            const userId = this.userService.getUserId();
+            const character: Character = result.character;
 
-    dialogRef.afterClosed().subscribe((result) => {
-      if (result) {
-        const userId = this.userService.getUserId();
-        const character: Character = result.character;
-
-        const player: Player = {
-          id: userId,
-          name: character.name,
-          character: character,
-          isAdmin: false,
-        };
-        this.router.navigate(['/loading'], {
-          state: { character, player, accessCode: this.accessCode },
+            const player: Player = {
+              id: userId,
+              name: character.name,
+              character: character,
+              isAdmin: false,
+            };
+            this.router.navigate(['/loading'], {
+              state: { character, player, accessCode: this.accessCode},
+            });
+          }
+          this.roomSocketService.disconnect();
         });
+      }else{
+        this.roomSocketService.disconnect();
+        this.errorMessage=data.reason;
       }
     });
+    
   }
+  clearErrorMessage(): void {
+    this.errorMessage = '';
+  }
+  
 
   goBackToMenu(): void {
     this.router.navigate(['/']);

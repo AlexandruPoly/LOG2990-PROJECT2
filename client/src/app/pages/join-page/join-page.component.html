@@ -25,5 +25,8 @@
         backgroundColor="#FF69B4"
       ></app-eight-bit-button>
     </section>
+    <div *ngIf="errorMessage">
+      <app-error-box [message]="errorMessage" (clearError)="clearErrorMessage()"></app-error-box>
+    </div>
   </div>
   

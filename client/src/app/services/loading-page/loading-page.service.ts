@@ -31,6 +31,7 @@ export class LoadingPageService {
           if (!this.roomSocketService.isSocketAlive()) {
             this.roomSocketService.connect();
             this.configureBaseSocketFeatures();
+            console.log(history.state.player);
             this.roomSocketService.send('joinRoom', { accessCode: this.accessCode, player: history.state.player });
           }
         } else {
@@ -38,7 +39,7 @@ export class LoadingPageService {
             id: this.userService.getUserId(),
             name: this.character.name,
             character: this.character,
-            isAdmin: true, 
+            isAdmin: true,
             };
           this.isAdmin = true;
           if (!this.roomSocketService.isSocketAlive()) {
@@ -100,6 +101,7 @@ export class LoadingPageService {
         this.roomSocketService.on('adminFailed',(message: string) => {
           this.adminErrorMessage = message;
         });
+
       }
       selectPlayer(player: Player): void {
         if (this.isAdmin && !player.isAdmin) {
@@ -113,7 +115,7 @@ export class LoadingPageService {
           this.selectedPlayer = null;
         }
       }
-    
+      
       clearError(): void {
         if (this.errorMessage) {
           this.errorMessage = null;
