@@ -22,38 +22,39 @@ export class RoomGateway implements OnGatewayDisconnect {
     ) {}
 
     @SubscribeMessage('kickPlayer')
-    handleKickPlayer(@ConnectedSocket() client: Socket, @MessageBody() data: { accessCode: string; playerId: string }) {
+    handleKickPlayer(client: Socket,data: { accessCode: string; playerId: string }) {
         const adminId = this.roomService.getPlayerIdBySocketId(client.id);
         const result = this.adminService.kickPlayer(adminId, data.accessCode, data.playerId);
 
         if (result.success && result.playerSocketId) {
-            this.server.to(data.accessCode).emit('playerKicked', { playerId: data.playerId });
-            this.server.to(result.playerSocketId).emit('actionFailed', { message: 'Vous avez été exclus de la partie.' });
+            this.server.to(data.accessCode).emit('playerKicked', data.playerId);
+            this.server.to(result.playerSocketId).emit('actionFailed', 'Vous avez été exclus de la partie.');
         } else {
-            client.emit('adminFailed', { message: 'Joueur non-existant dans la salle' });
+            client.emit('adminFailed', 'Joueur non-existant dans la salle');
         }
     }
 
     @SubscribeMessage('createRoom')
-    handleCreateRoom(@ConnectedSocket() client: Socket, @MessageBody() data: { organizerId: string; maxPlayers: number; player: Player }) {
-        const { room, success } = this.roomService.createRoomWithAdmin(data.organizerId, data.maxPlayers, {
+    handleCreateRoom(client: Socket, data: { maxPlayers: number; player: Player }) {
+      
+        const { room, success } = this.roomService.createRoomWithAdmin(data.player.id, data.maxPlayers, {
             ...data.player,
             socketId: client.id,
         });
 
         if (success) {
             client.join(room.accessCode);
-            client.emit('roomCreated', { accessCode: room.accessCode });
+            client.emit('roomCreated', room.accessCode);
 
             const players = this.roomService.getPlayersInRoom(room.accessCode);
-            this.server.to(room.accessCode).emit('playerJoined', { players });
+            this.server.to(room.accessCode).emit('playerJoined',players);
         } else {
-            client.emit('adminFailed', { message: 'Erreur lors de la création de la salle' });
+            client.emit('adminFailed', 'Erreur lors de la création de la salle');
         }
     }
 
     @SubscribeMessage('joinRoom')
-    handleJoinRoom(@ConnectedSocket() client: Socket, @MessageBody() data: { accessCode: string; player: Player }) {
+    handleJoinRoom(client: Socket, data: { accessCode: string; player: Player }) {
         const player: Player = {
             ...data.player,
             socketId: client.id,
@@ -63,34 +64,32 @@ export class RoomGateway implements OnGatewayDisconnect {
         const result = this.roomService.joinRoom(data.accessCode, player);
 
         if (!result.success) {
-            client.emit('actionFailed', { message: result.reason });
+            client.emit('actionFailed', result.reason);
             return;
         }
 
         client.join(data.accessCode);
 
         const players = this.roomService.getPlayersInRoom(data.accessCode);
-        this.server.to(data.accessCode).emit('playerJoined', { players });
+        this.server.to(data.accessCode).emit('playerJoined', players);
 
         const room = this.roomService.getRoom(data.accessCode);
         if (room && room.maxPlayers === room.players.length) {
             room.isLocked = true;
-            this.server.to(data.accessCode).emit('roomLocked', {
-                message: 'La salle est pleine et a été vérouillée.',
-            });
+            this.server.to(data.accessCode).emit('roomLocked', 'La salle est pleine et a été vérouillée.',
+            );
         }
     }
 
     @SubscribeMessage('lockRoom')
-    handleLockRoom(@ConnectedSocket() client: Socket, @MessageBody() data: { accessCode: string }) {
+    handleLockRoom(client: Socket, accessCode: string ) {
         const playerId = this.roomService.getPlayerIdBySocketId(client.id);
 
-        const result = this.adminService.lockRoom(playerId, data.accessCode);
+        const result = this.adminService.lockRoom(playerId, accessCode);
 
         if (result.success) {
-            this.server.to(data.accessCode).emit('roomLocked', {
-                message: "La salle a été vérouillée par l'administrateur.",
-            });
+            this.server.to(accessCode).emit('roomLocked', "La salle a été vérouillée par l'administrateur.",
+            );
         }
     }
 
@@ -101,43 +100,52 @@ export class RoomGateway implements OnGatewayDisconnect {
         const result = this.adminService.unlockRoom(playerId, data.accessCode);
 
         if (result.success) {
-            this.server.to(data.accessCode).emit('roomUnlocked', {
-                message: "La salle a été dévérouillée par l'administrateur.",
-            });
+            this.server.to(data.accessCode).emit('roomUnlocked', "La salle a été dévérouillée par l'administrateur.",
+          );
         } else {
-            client.emit('adminFailed', { message: result.reason });
+            client.emit('adminFailed', result.reason);
         }
     }
 
     @SubscribeMessage('startGame')
-    handleStartGame(@ConnectedSocket() client: Socket, @MessageBody() data: { accessCode: string }) {
+    handleStartGame(client: Socket, accessCode: string ) {
         const playerId = this.roomService.getPlayerIdBySocketId(client.id);
 
-        const result = this.adminService.startGame(playerId, data.accessCode);
+        const result = this.adminService.startGame(playerId, accessCode);
 
         if (result.success) {
-            this.server.to(data.accessCode).emit('gameStarted', {
-                message: 'La partie est déjà commencée.',
-            });
+            this.server.to(accessCode).emit('gameStarted', 'La partie est déjà commencée.',
+            );
         } else {
-            client.emit('adminFailed', { message: result.reason });
+            client.emit('adminFailed',result.reason);
         }
     }
-
+    @SubscribeMessage('roomMessage')
+    roomMessage(client: Socket, data: {accessCode: string, message: string, username: string}) {
+      const sentTime = new Date().toLocaleTimeString('fr-FR', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false
+    });
+        this.server.to(data.accessCode).emit('roomMessage', {message: data.message, username: data.username, sentTime: sentTime});
+    }
     handleDisconnect(client: Socket) {
         const playerData = this.roomService.getPlayerRoomAndIdBySocketId(client.id);
         if (playerData) {
+
             const { accessCode, playerId } = playerData;
             const roomDeleted = this.playerService.handlePlayerDisconnect(accessCode, playerId);
-
+            
             if (roomDeleted) {
-                this.server.to(accessCode).emit('actionFailed', {
-                    message: "L'administrateur à quitté la partie.",
-                });
+                this.server.to(accessCode).emit('actionFailed', "L'administrateur à quitté la partie.",
+                );
                 this.server.in(accessCode).socketsLeave(accessCode);
             } else {
-                this.server.to(accessCode).emit('playerLeft', { playerId });
+                this.server.to(accessCode).emit('playerLeft', playerId);
             }
+            
         }
     }
+
 }

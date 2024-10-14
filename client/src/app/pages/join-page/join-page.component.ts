@@ -45,7 +45,6 @@ export class JoinPageComponent {
           character: character,
           isAdmin: false,
         };
-
         this.router.navigate(['/loading'], {
           state: { character, player, accessCode: this.accessCode },
         });

@@ -10,6 +10,7 @@ export class RoomService {
     private socketIdToPlayerData: Map<string, { accessCode: string; playerId: string }> = new Map();
 
     createRoomWithAdmin(organizerId: string, maxPlayers: number, player: Player): { room: RoomData; success: boolean } {
+        
         const room = this.createRoom(organizerId, maxPlayers);
         const adminPlayer: Player = { ...player, isAdmin: true };
 
@@ -18,6 +19,7 @@ export class RoomService {
     }
 
     createRoom(organizerId: string, maxPlayers: number): RoomData {
+       
         const accessCode = this.generateUniqueAccessCode();
         const room: RoomData = {
             accessCode,
@@ -98,6 +100,7 @@ export class RoomService {
     }
 
     getPlayerRoomAndIdBySocketId(socketId: string): { accessCode: string; playerId: string } | undefined {
+
         return this.socketIdToPlayerData.get(socketId);
     }
 

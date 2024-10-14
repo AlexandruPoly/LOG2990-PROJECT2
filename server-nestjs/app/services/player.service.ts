@@ -7,9 +7,9 @@ export class PlayerService {
 
     handlePlayerDisconnect(accessCode: string, playerId: string): boolean {
         const room = this.roomService.getRoom(accessCode);
-
         if (room) {
             if (room.organizerId === playerId) {
+                
                 this.roomService.deleteRoom(accessCode);
                 return true;
             } else {
