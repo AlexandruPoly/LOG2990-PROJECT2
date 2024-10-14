@@ -27,8 +27,8 @@ export class RoomGateway implements OnGatewayDisconnect {
         const result = this.adminService.kickPlayer(adminId, data.accessCode, data.playerId);
 
         if (result.success && result.playerSocketId) {
-            this.server.to(data.accessCode).emit('playerKicked', data.playerId);
-            this.server.to(result.playerSocketId).emit('actionFailed', 'Vous avez été exclus de la partie.');
+            this.server.to(data.accessCode).emit('kickPlayer', data.playerId);
+            this.server.to(result.playerSocketId).emit('playerKicked', 'Vous avez été exclus de la partie.');
         } else {
             client.emit('adminFailed', 'Joueur non-existant dans la salle');
         }

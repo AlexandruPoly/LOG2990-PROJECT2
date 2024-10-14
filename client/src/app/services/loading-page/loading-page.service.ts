@@ -90,8 +90,7 @@ export class LoadingPageService {
         });
         
         this.roomSocketService.on('playerKicked',(message: string) => {
-          alert(message);
-          this.router.navigate(['/join']);
+          this.errorMessage = message;
         });
         
         this.roomSocketService.on('actionFailed',(message: string) => {
@@ -111,7 +110,7 @@ export class LoadingPageService {
     
       kickPlayer(){
         if (this.selectedPlayer) {
-          this.roomSocketService.send("kickPlayer",{accessCode: this.accessCode, player: this.selectedPlayer.id});
+          this.roomSocketService.send("kickPlayer",{accessCode: this.accessCode, playerId: this.selectedPlayer.id});
           this.selectedPlayer = null;
         }
       }
