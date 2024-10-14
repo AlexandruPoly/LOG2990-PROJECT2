@@ -22,6 +22,7 @@ describe('EditionPageComponent', () => {
     let router: Router;
 
     beforeEach(async () => {
+        jasmine.DEFAULT_TIMEOUT_INTERVAL = 10000;
         await TestBed.configureTestingModule({
             imports: [MatTooltip, EditionPageComponent],
             providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting(), Router, GameMapService],

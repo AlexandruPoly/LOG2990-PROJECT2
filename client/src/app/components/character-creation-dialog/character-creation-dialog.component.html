@@ -12,6 +12,7 @@
             <h2>Choix de personnage</h2>
             @for(skin of skins; track skin.name) {
             <img
+                draggable="false"
                 [src]="skin.skinUrl"
                 alt="{{ skin.name }}"
                 width="75"
@@ -96,4 +97,6 @@
         <app-eight-bit-button class="button" (click)="onCancel()" label="Annuler" backgroundColor="#9932CC"></app-eight-bit-button>
     </div>
 </div>
+<app-error-box *ngIf="showErrorBox" [message]="errorMessage" (clearError)="onClearError()"></app-error-box>
+
 <app-error-box></app-error-box>

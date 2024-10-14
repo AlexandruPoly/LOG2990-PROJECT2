@@ -7,8 +7,8 @@ import { MapListComponent } from '@app/components/map-list/map-list.component';
 import { ReturnButtonComponent } from '@app/components/return-button/return-button.component';
 import { StarsBackgroundComponent } from '@app/components/stars-background/stars-background.component';
 import { GameMapSummary } from '@app/interfaces/game-map-summary';
-import { MapCommunicationService } from '@app/services/map-communication/map-communication.service';
 import { AdminPageService } from '@app/services/admin-page/admin-page.service';
+import { MapCommunicationService } from '@app/services/map-communication/map-communication.service';
 
 @Component({
     selector: 'app-admin-page',

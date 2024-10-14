@@ -18,33 +18,31 @@
     <div class="game-image" matTooltip="{{ mapitem.mapComment }}">
         <img [src]="mapitem.mapImage" alt="Game Preview" class="game-preview" title="{{ mapitem.mapComment }}" />
     </div>
-    @if(isAdminRoute){
-    <div class="game-actions">
+
+    <div *ngIf="isAdminRoute" class="game-actions">
         <app-eight-bit-button
             class="edit-map"
             (click)="editGame(mapitem)"
             label="Editer"
-            backgroundColor="#0000ff"
+            color="dark-blue"
+            size="small"
             width="160px"
-            fontSize="8px"
         ></app-eight-bit-button>
         <app-eight-bit-button
             class="delete-map"
-            (click)="askConfirmDelete()"
+            (click)="confirmDeleteGame(mapitem)"
             label="Supprimer"
-            backgroundColor="#9932CC"
+            color="purple"
+            size="small"
             width="160px"
-            fontSize="8px"
         ></app-eight-bit-button>
         <app-eight-bit-button
             class="toggle-visibility-map"
             (click)="toggleVisibility(mapitem)"
             label="{{ mapitem.isVisible ? 'Rendre Invisible' : 'Rendre Visible' }}"
-            backgroundColor="#FF69B4"
+            color="light-blue"
+            size="small"
             width="160px"
-            fontSize="8px"
         ></app-eight-bit-button>
     </div>
-    }
 </li>
-}
