@@ -19,30 +19,33 @@
         <img [src]="mapitem.mapImage" alt="Game Preview" class="game-preview" title="{{ mapitem.mapComment }}" />
     </div>
 
-    <div *ngIf="isAdminRoute" class="game-actions">
+    @if(isAdminRoute){
+    <div class="game-actions">
         <app-eight-bit-button
             class="edit-map"
             (click)="editGame(mapitem)"
             label="Editer"
-            color="dark-blue"
-            size="small"
+            backgroundColor="#0000ff"
             width="160px"
+            fontSize="8px"
         ></app-eight-bit-button>
         <app-eight-bit-button
             class="delete-map"
-            (click)="confirmDeleteGame(mapitem)"
+            (click)="askConfirmDelete()"
             label="Supprimer"
-            color="purple"
-            size="small"
+            backgroundColor="#9932CC"
             width="160px"
+            fontSize="8px"
         ></app-eight-bit-button>
         <app-eight-bit-button
             class="toggle-visibility-map"
             (click)="toggleVisibility(mapitem)"
             label="{{ mapitem.isVisible ? 'Rendre Invisible' : 'Rendre Visible' }}"
-            color="light-blue"
-            size="small"
+            backgroundColor="#FF69B4"
             width="160px"
+            fontSize="8px"
         ></app-eight-bit-button>
     </div>
+    }
 </li>
+}

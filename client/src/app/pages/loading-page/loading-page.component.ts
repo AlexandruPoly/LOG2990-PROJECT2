@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { ChatAndLogsComponent } from '@app/components/chat-and-logs/chat-and-logs.component';
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
 import { StarsBackgroundComponent } from '@app/components/stars-background/stars-background.component';
+import { Player } from '@app/interfaces/player';
 import { ReturnService } from '@app/services/return/return.service';
 
 @Component({
@@ -15,6 +16,7 @@ import { ReturnService } from '@app/services/return/return.service';
 })
 export class LoadingPageComponent {
     accessCode: string = '';
+    players: Player[];
 
     constructor(
         private returnService: ReturnService,
