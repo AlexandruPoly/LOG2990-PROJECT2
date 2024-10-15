@@ -6,6 +6,7 @@ import { ErrorBoxComponent } from '@app/components/error-box/error-box.component
 import { ReturnButtonComponent } from '@app/components/return-button/return-button.component';
 import { StarsBackgroundComponent } from '@app/components/stars-background/stars-background.component';
 import { JoinPageService } from '@app/services/join-page/join-page.service';
+import { RoomSocketService } from '@app/services/room-socket/room-socket.service';
 
 @Component({
     selector: 'app-join-page',
@@ -22,6 +23,7 @@ import { JoinPageService } from '@app/services/join-page/join-page.service';
     ],
 })
 export class JoinPageComponent {
+    roomSocketService: RoomSocketService;
     constructor(private joinPageService: JoinPageService) {}
 
     createCharacter(): void {
@@ -33,5 +35,34 @@ export class JoinPageComponent {
             this.createCharacter();
             // this.submitAccessCode();
         }
+    }
+
+    async joinRoom(): Promise<void> {
+        this.roomSocketService.connect();
+        this.roomSocketService.send('isRoomJoinable', this.accessCode, (data: { success: boolean; reason: string }) => {
+            if (data.success) {
+                const dialogRef = this.dialog.open(CharacterCreationDialogComponent);
+                dialogRef.afterClosed().subscribe((result) => {
+                    if (result) {
+                        const userId = this.userService.getUserId();
+                        const character: Character = result.character;
+
+                        const player: Player = {
+                            id: userId,
+                            name: character.name,
+                            character: character,
+                            isAdmin: false,
+                        };
+                        this.router.navigate(['/loading'], {
+                            state: { character, player, accessCode: this.accessCode },
+                        });
+                    }
+                    this.roomSocketService.disconnect();
+                });
+            } else {
+                this.roomSocketService.disconnect();
+                this.errorMessage = data.reason;
+            }
+        });
     }
 }
