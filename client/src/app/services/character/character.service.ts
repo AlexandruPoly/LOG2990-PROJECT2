@@ -8,18 +8,18 @@ import { Skin } from '@app/interfaces/skin';
 export class CharacterService {
     // TODO
     skins: Skin[] = [
-        { name: 'Skin 1', skinUrl: '../assets/character.png' },
-        { name: 'Skin 2', skinUrl: '../assets/character.png' },
-        { name: 'Skin 3', skinUrl: '../assets/character.png' },
-        { name: 'Skin 4', skinUrl: '../assets/character.png' },
-        { name: 'Skin 5', skinUrl: '../assets/character.png' },
-        { name: 'Skin 6', skinUrl: '../assets/character.png' },
-        { name: 'Skin 7', skinUrl: '../assets/character.png' },
-        { name: 'Skin 8', skinUrl: '../assets/character.png' },
-        { name: 'Skin 9', skinUrl: '../assets/character.png' },
-        { name: 'Skin 10', skinUrl: '../assets/character.png' },
-        { name: 'Skin 11', skinUrl: '../assets/character.png' },
-        { name: 'Skin 12', skinUrl: '../assets/character.png' },
+        { name: 'Skin 1', skinUrl: 'assets/characters/PERSO1.png' },
+        { name: 'Skin 2', skinUrl: 'assets/characters/PERSO2.png' },
+        { name: 'Skin 3', skinUrl: 'assets/characters/PERSO3.png' },
+        { name: 'Skin 4', skinUrl: 'assets/characters/PERSO4.png' },
+        { name: 'Skin 5', skinUrl: 'assets/characters/PERSO5.png' },
+        { name: 'Skin 6', skinUrl: 'assets/characters/PERSO1.png' },
+        { name: 'Skin 7', skinUrl: 'assets/characters/PERSO2.png' },
+        { name: 'Skin 8', skinUrl: 'assets/characters/PERSO3.png' },
+        { name: 'Skin 9', skinUrl: 'assets/characters/PERSO4.png' },
+        { name: 'Skin 10', skinUrl: 'assets/characters/PERSO5.png' },
+        { name: 'Skin 11', skinUrl: 'assets/characters/PERSO1.png' },
+        { name: 'Skin 12', skinUrl: 'assets/characters/PERSO2.png' },
     ];
 
     generateId(): string {
