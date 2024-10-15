@@ -10,9 +10,7 @@ import { ReturnService } from '@app/services/return/return.service';
     imports: [CommonModule],
 })
 export class ReturnButtonComponent {
-    constructor(
-        private returnService: ReturnService
-    ) {}
+    constructor(private returnService: ReturnService) {}
 
     goBackToMenu(): void {
         this.returnService.goBackToMenu();

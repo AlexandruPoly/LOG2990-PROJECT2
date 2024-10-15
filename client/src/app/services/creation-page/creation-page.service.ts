@@ -2,15 +2,14 @@ import { Injectable, WritableSignal } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { CharacterCreationDialogComponent } from '@app/components/character-creation-dialog/character-creation-dialog.component';
-import { MapCommunicationService } from '@app/services/map-communication/map-communication.service';
-import { GameMapSummary } from '@app/interfaces/game-map-summary';
 import { GameMap } from '@app/interfaces/game-map';
+import { GameMapSummary } from '@app/interfaces/game-map-summary';
 import { ErrorService } from '@app/services/error/error.service';
+import { MapCommunicationService } from '@app/services/map-communication/map-communication.service';
 
 @Injectable({
     providedIn: 'root',
 })
-
 export class CreationPageService {
     selectedMap: WritableSignal<GameMapSummary | null>;
     selectedGame: GameMap | null;
@@ -27,7 +26,7 @@ export class CreationPageService {
 
     async createCharacter(): Promise<void> {
         if (!this.selectedMap()) {
-           this.errorService.showError('Veuillez sélectionner une carte.');
+            this.errorService.showError('Veuillez sélectionner une carte.');
             return;
         }
 
@@ -45,13 +44,12 @@ export class CreationPageService {
                         return;
                     }
                 }
-                this.errorService.showError('Cette carte n\'est plus disponible. Veuillez en choisir une autre.');
+                this.errorService.showError("Cette carte n'est plus disponible. Veuillez en choisir une autre.");
             }
         });
     }
 
     onMapSelected(selectedMap: GameMapSummary) {
         this.mapCommunicationService.selectedGame.set(selectedMap);
-        console.log(this.selectedMap()?.mapName);
     }
 }

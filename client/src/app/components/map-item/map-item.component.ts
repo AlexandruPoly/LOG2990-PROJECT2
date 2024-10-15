@@ -25,7 +25,7 @@ export class MapItemComponent implements OnInit, OnDestroy {
 
     constructor(
         private router: Router,
-        private mapCommunicationService: MapCommunicationService, //private creationPageService: CreationPageService,
+        private mapCommunicationService: MapCommunicationService, // private creationPageService: CreationPageService,
     ) {}
     ngOnInit(): void {
         this.isAdminRoute = this.router.url === '/admin';
@@ -67,7 +67,7 @@ export class MapItemComponent implements OnInit, OnDestroy {
                 this.router.navigate(['/edition'], { state: { gameMap: fullGame } });
             }
         } else {
-            //this.errorService.errorMessage = "Game ID n'est pas définie.";
+            // this.errorService.errorMessage = "Game ID n'est pas définie.";
         }
     }
 

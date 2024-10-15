@@ -7,13 +7,11 @@ import { GameMapSummary } from '@app/interfaces/game-map-summary';
 import { GameMapService } from '@app/services/game-map/game-map.service';
 import { MapCommunicationService } from '@app/services/map-communication/map-communication.service';
 // import { ErrorService } from '@app/services/error/error.service';
-// import { ConfirmService } from '@app/services/confirm/confirm.service'; 
-
+// import { ConfirmService } from '@app/services/confirm/confirm.service';
 
 @Injectable({
     providedIn: 'root',
 })
-
 export class AdminPageService {
     games = this.mapCommunicationService.gamesSummary;
     showConfirmDelete: boolean = false;
@@ -24,10 +22,9 @@ export class AdminPageService {
         private router: Router,
         public dialog: MatDialog,
         private gameMapService: GameMapService,
-        // private errorService: ErrorService,
     ) {}
 
-    ngOnInit(): void {
+    fetchGameSummaries(): void {
         this.mapCommunicationService.fetchGameSummaries();
     }
 
@@ -47,7 +44,7 @@ export class AdminPageService {
 
     //         if (fullGame) {
     //             this.router.navigate(['/edition'], { state: { gameMap: fullGame } });
-    //         } 
+    //         }
     //     } else {
     //         this.errorService.showError("Game ID n'est pas définie.");
     //     }
@@ -62,7 +59,7 @@ export class AdminPageService {
     // async onConfirmDelete(gameToDelete: GameMapSummary | null): Promise<void> {
     //     if(gameToDelete){
     //         await this.mapCommunicationService.delete(gameToDelete);
-    //     }   
+    //     }
     //     this.gameToDelete = null;
     //     this.confirmService.showConfirm();
     // }

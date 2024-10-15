@@ -4,12 +4,9 @@ import { Router } from '@angular/router';
 @Injectable({
     providedIn: 'root',
 })
-
 export class ReturnService {
     // TODO
-    constructor(
-        private router: Router,
-    ) {}
+    constructor(private router: Router) {}
 
     goBackToMenu(): void {
         this.router.navigate(['/']);

@@ -148,10 +148,10 @@ export class EditionPageComponent implements OnInit {
         await this.mapCommunicationService.updateGame(this.gameMap);
         // if (this.mapCommunicationService.errorMessage) {
         //     this.errorMessage = this.mapCommunicationService.errorMessage;
-            
+
         //     this.showErrorBox = true;
         // } else {
-            this.router.navigate(['/admin']);
+        this.router.navigate(['/admin']);
         // }
     }
 

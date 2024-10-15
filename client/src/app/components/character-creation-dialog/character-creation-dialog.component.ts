@@ -128,7 +128,6 @@ export class CharacterCreationDialogComponent {
 
         this.dialogRef.close({
             character: this.character,
-            character: this.character,
         });
     }
 }

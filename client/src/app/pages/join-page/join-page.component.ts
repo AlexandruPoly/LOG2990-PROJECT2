@@ -30,39 +30,17 @@ export class JoinPageComponent {
         this.joinPageService.createCharacter();
     }
 
-    onEnter(event: KeyboardEvent): void {
+    onEnter(event: KeyboardEvent, accessCode: string): void {
         if (event.key === 'Enter') {
-            this.createCharacter();
+            this.joinRoom(accessCode);
+            // this.createCharacter();
             // this.submitAccessCode();
         }
     }
 
-    async joinRoom(): Promise<void> {
-        this.roomSocketService.connect();
-        this.roomSocketService.send('isRoomJoinable', this.accessCode, (data: { success: boolean; reason: string }) => {
-            if (data.success) {
-                const dialogRef = this.dialog.open(CharacterCreationDialogComponent);
-                dialogRef.afterClosed().subscribe((result) => {
-                    if (result) {
-                        const userId = this.userService.getUserId();
-                        const character: Character = result.character;
-
-                        const player: Player = {
-                            id: userId,
-                            name: character.name,
-                            character: character,
-                            isAdmin: false,
-                        };
-                        this.router.navigate(['/loading'], {
-                            state: { character, player, accessCode: this.accessCode },
-                        });
-                    }
-                    this.roomSocketService.disconnect();
-                });
-            } else {
-                this.roomSocketService.disconnect();
-                this.errorMessage = data.reason;
-            }
-        });
+    async joinRoom(accessCode: string) {
+        if (await this.joinPageService.joinRoom(accessCode)) {
+            this.joinPageService.createCharacter();
+        }
     }
 }

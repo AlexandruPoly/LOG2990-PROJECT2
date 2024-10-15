@@ -12,7 +12,6 @@ import { InitialPageComponent } from '@app/pages/initial-page/initial-page.compo
 import { JoinPageComponent } from '@app/pages/join-page/join-page.component';
 import { LoadingPageComponent } from '@app/pages/loading-page/loading-page.component';
 import { environment } from './environments/environment';
-import { JoinPageComponent } from '@app/pages/join-page/join-page.component';
 
 if (environment.production) {
     enableProdMode();
@@ -24,7 +23,9 @@ const routes: Routes = [
     { path: 'edition', component: EditionPageComponent },
     { path: 'creation', component: CreationPageComponent },
     { path: 'admin', component: AdminPageComponent },
-    { path: 'loading', component: LoadingPageComponent },
+    { path: 'loading', component: LoadingPageComponent }, // TODO add /:id
+    { path: 'game', component: GamePageComponent }, //TODO add /:id
+    { path: 'join', component: JoinPageComponent },
     { path: '**', redirectTo: '/home' },
 ];
 
