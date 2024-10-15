@@ -15,13 +15,9 @@ import { SidebarComponent } from '@app/components/sidebar/sidebar.component';
 import { StarsBackgroundComponent } from '@app/components/stars-background/stars-background.component';
 import { Coordinate } from '@app/interfaces/coordinate';
 import { GameMap } from '@app/interfaces/game-map';
-import { GameValidationService } from '@app/services/game-validation/game-validation.service';
-import { ItemContainerService } from '@app/services/Item-Container/item-container.service';
-import { ItemService } from '@app/services/item/item.service';
-import { MapCommunicationService } from '@app/services/map-communication/map-communication.service';
-import { TileService } from '@app/services/tile/tile.service';
-import html2canvas from 'html2canvas';
 import { TileType } from 'src/const/const-tile';
+
+import { EditionPageService } from '@app/services/edition-page/edition-page.service';
 
 @Component({
     selector: 'app-edition-page',
@@ -44,156 +40,111 @@ import { TileType } from 'src/const/const-tile';
     ],
 })
 export class EditionPageComponent implements OnInit {
-    itemContainerData: ItemContainerData = new ItemContainerData(new ItemService());
-    showConfirmBox: boolean = false;
-    showRestartBox: boolean = false;
-    showErrorBox: boolean = false;
-    isNameValid: boolean = true;
-    isDescriptionValid: boolean = true;
-    availableItems: number = 0;
-    tileType = TileType;
-    selectedTile: TileType = TileType.Ground;
-    gameMap: GameMap;
-    errorMessage: string;
-    itemGotDeleted: boolean = false;
-
     constructor(
         private router: Router,
-        private tileService: TileService,
-        private gameValidationService: GameValidationService,
-        private itemContainerService: ItemContainerService,
-        private mapCommunicationService: MapCommunicationService,
+        private editionPageService: EditionPageService,
     ) {}
 
-    ngOnInit(): void {
-        this.gameMap = JSON.parse(JSON.stringify(history.state.gameMap));
-        this.itemContainerData.gameMap = this.gameMap;
-        this.itemContainerService.itemContainerData = this.itemContainerData;
-        this.itemContainerService.initiateContainerValue(this.itemContainerData.gameMap.mapGrid);
+    get gameMap(): GameMap {
+        return this.editionPageService.gameMap;
     }
+
+    get itemContainerData(): ItemContainerData {
+        return this.editionPageService.itemContainerData;
+    }
+
+    get tileType(): typeof TileType {
+        return TileType;
+    }
+
+    get selectedTile(): TileType {
+        return this.editionPageService.selectedTile;
+    }
+
+    get isNameValid(): boolean {
+        return this.editionPageService.isNameValid;
+    }
+
+    get isDescriptionValid(): boolean {
+        return this.editionPageService.isDescriptionValid;
+    }
+
+    get showConfirmBox(): boolean {
+        return this.editionPageService.showConfirmBox;
+    }
+
+    get showRestartBox(): boolean {
+        return this.editionPageService.showRestartBox;
+    }
+
+    get showErrorBox(): boolean {
+        return this.editionPageService.showErrorBox;
+    }
+
+    get errorMessage(): string {
+        return this.editionPageService.errorMessage;
+    }
+
+    ngOnInit(): void {
+        this.editionPageService.onInit(history.state.gameMap);
+    }
+
     tileChanged(tileType: TileType): void {
-        if (this.selectedTile === tileType) {
-            this.selectedTile = TileType.Ground;
-            this.itemContainerService.itemContainerData.isTileSelected = false;
-        } else {
-            this.selectedTile = tileType;
-            this.itemContainerService.itemContainerData.isTileSelected = true;
-        }
+        this.editionPageService.tileChanged(tileType);
     }
 
     changeTileType(co: Coordinate): void {
-        if (
-            (this.selectedTile === this.tileType.ClosedDoor || this.selectedTile === this.tileType.Wall) &&
-            this.gameMap.mapGrid[co.x][co.y].itemType
-        ) {
-            const itemType = this.gameMap.mapGrid[co.x][co.y].itemType;
-            if (itemType) {
-                this.itemContainerService.increaseNbItemPlacable(itemType);
-                this.itemContainerService.removeItemFromTile(co);
-            }
-        }
-        if (!(this.selectedTile === TileType.Ground)) {
-            this.tileService.changeTileType(this.gameMap.mapGrid[co.x][co.y], this.selectedTile);
-        }
+        this.editionPageService.changeTileType(co);
     }
+
     deleteTileOnClick(co: Coordinate): void {
-        if (this.gameMap.mapGrid[co.x][co.y].itemType) {
-            this.itemContainerService.deleteItemFromTile(co);
-            this.itemGotDeleted = true;
-        } else {
-            this.tileService.changeTileType(this.gameMap.mapGrid[co.x][co.y], TileType.Ground);
-        }
+        this.editionPageService.deleteTileOnClick(co);
     }
 
     deleteTileOnEnter(co: Coordinate): void {
-        if (this.itemGotDeleted) {
-            this.itemGotDeleted = false;
-            return;
-        }
-        this.tileService.changeTileType(this.gameMap.mapGrid[co.x][co.y], TileType.Ground);
+        this.editionPageService.deleteTileOnEnter(co);
     }
 
     onClickSave(): void {
-        this.mapToImage();
-        this.showConfirmBox = true;
+        this.editionPageService.onClickSave();
     }
 
     onClickRestart(): void {
-        this.showRestartBox = true;
+        this.editionPageService.onClickRestart();
     }
 
     async onConfirmSave() {
-        this.showConfirmBox = false;
-        const validationResult = this.gameValidationService.validateGameData(this.gameMap, this.itemContainerData.numberSpawnPointToPlace);
-
-        this.isNameValid = validationResult.fields.isNameValid;
-        this.isDescriptionValid = validationResult.fields.isDescriptionValid;
-
-        if (!validationResult.isValid) {
-            this.errorMessage = validationResult.errorMessage;
-            this.showErrorBox = true;
-            return;
-        }
-
-        this.gameMap.lastModified = new Date().toISOString().split('T')[0];
-        await this.mapToImage();
-
-        if (this.gameMap && this.gameMap._id) {
-            await this.updateGameMap();
-        } else {
-            await this.createGame();
-        }
+        this.editionPageService.onConfirmSave();
     }
+
     async updateGameMap() {
-        await this.mapCommunicationService.updateGame(this.gameMap);
-        if (this.mapCommunicationService.errorMessage) {
-            this.errorMessage = this.mapCommunicationService.errorMessage;
-            this.showErrorBox = true;
-        } else {
-            this.router.navigate(['/admin']);
-        }
+        this.editionPageService.updateGameMap();
     }
 
     onClearError(): void {
-        this.errorMessage = '';
-        this.showErrorBox = false;
+        this.editionPageService.onClearError();
     }
 
     onCancel(): void {
-        this.showConfirmBox = false;
-        this.showRestartBox = false;
+        this.editionPageService.onCancel();
     }
     onConfirmRestart(): void {
-        this.showRestartBox = false;
-        this.gameMap = JSON.parse(JSON.stringify(history.state.gameMap));
-        this.itemContainerData.gameMap = this.gameMap;
-        this.itemContainerService.resetItemContainer(this.gameMap.mapGrid);
+        this.editionPageService.onConfirmRestart(history.state.gameMap);
     }
+
     async mapToImage() {
-        const node = document.getElementById('game-map-container');
-        if (node) {
-            const canvas = await html2canvas(node, { logging: false });
-            const dataUrl = canvas.toDataURL();
-            this.gameMap.mapImage = dataUrl;
-        }
+        this.editionPageService.mapToImage();
     }
+
     goBackToAdmin(): void {
         this.router.navigate(['/admin']);
     }
 
     async createGame() {
-        await this.mapCommunicationService.createGame(this.gameMap);
-        if (this.mapCommunicationService.errorMessage) {
-            this.errorMessage = this.mapCommunicationService.errorMessage;
-            this.showErrorBox = true;
-        } else {
-            this.router.navigate(['/admin']);
-        }
+        this.editionPageService.createGame();
     }
 
     mouseUp(): void {
-        this.itemContainerService.dragCoordinatesOutOfMap();
-        this.itemContainerService.itemContainerData.draggedItem = '';
-        document.body.style.cursor = 'default';
+        this.editionPageService.mouseUp();
     }
 }
