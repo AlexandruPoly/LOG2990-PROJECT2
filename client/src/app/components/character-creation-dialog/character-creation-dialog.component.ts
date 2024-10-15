@@ -9,8 +9,8 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatTooltip } from '@angular/material/tooltip';
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
 import { ErrorBoxComponent } from '@app/components/error-box/error-box.component';
-import { Skin } from '@app/interfaces/skin';
 import { Character } from '@app/interfaces/character';
+import { Skin } from '@app/interfaces/skin';
 import { CharacterService } from '@app/services/character/character.service';
 import { ErrorService } from '@app/services/error/error.service';
 
@@ -45,9 +45,10 @@ export class CharacterCreationDialogComponent {
         defense: 4,
         damage: 4,
     };
-    character : Character;
+    character: Character;
 
-    constructor(public dialogRef: MatDialogRef<CharacterCreationDialogComponent>,
+    constructor(
+        public dialogRef: MatDialogRef<CharacterCreationDialogComponent>,
         private errorService: ErrorService,
         private characterService: CharacterService,
     ) {}
@@ -117,7 +118,16 @@ export class CharacterCreationDialogComponent {
             this.d4Attribute,
         );
 
+        this.character = this.characterService.createCharacter(
+            this.playerName,
+            this.selectedSkin,
+            this.attributes,
+            this.d6Attribute,
+            this.d4Attribute,
+        );
+
         this.dialogRef.close({
+            character: this.character,
             character: this.character,
         });
     }
