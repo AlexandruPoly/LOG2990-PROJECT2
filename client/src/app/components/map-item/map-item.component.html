@@ -31,7 +31,7 @@
         ></app-eight-bit-button>
         <app-eight-bit-button
             class="delete-map"
-            (click)="askConfirmDelete()"
+            (click)="confirmGameToDelete()"
             label="Supprimer"
             backgroundColor="#9932CC"
             width="160px"
@@ -48,4 +48,14 @@
     </div>
     }
 </li>
+}
+@if(showConfirmDelete){
+    <app-confirm-box
+        [confirmText]="'Supprimer'"
+        [cancelText]="'Annuler'"
+        (confirm)="onConfirmDelete(mapitem)"
+        (cancel)="onCancelDelete()"
+    >
+        Voulez-vous vraiment supprimer ce jeu?
+    </app-confirm-box>
 }

@@ -2,7 +2,6 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatTooltip } from '@angular/material/tooltip';
-import { Router } from '@angular/router';
 import { ItemContainerData } from '@app/classes/item-container-data';
 import { ConfirmBoxComponent } from '@app/components/confirm-box/confirm-box.component';
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
@@ -19,6 +18,7 @@ import { GameValidationService } from '@app/services/game-validation/game-valida
 import { ItemContainerService } from '@app/services/Item-Container/item-container.service';
 import { ItemService } from '@app/services/item/item.service';
 import { MapCommunicationService } from '@app/services/map-communication/map-communication.service';
+import { ReturnService } from '@app/services/return/return.service';
 import { TileService } from '@app/services/tile/tile.service';
 import html2canvas from 'html2canvas';
 import { TileType } from 'src/const/const-tile';
@@ -58,11 +58,11 @@ export class EditionPageComponent implements OnInit {
     itemGotDeleted: boolean = false;
 
     constructor(
-        private router: Router,
         private tileService: TileService,
         private gameValidationService: GameValidationService,
         private itemContainerService: ItemContainerService,
         private mapCommunicationService: MapCommunicationService,
+        private returnService: ReturnService,
     ) {}
 
     ngOnInit(): void {
@@ -151,14 +151,9 @@ export class EditionPageComponent implements OnInit {
 
         //     this.showErrorBox = true;
         // } else {
-        this.router.navigate(['/admin']);
-        // }
+        //this.router.navigate(['/admin']);
+        this.goBackToAdmin();
     }
-
-    // onClearError(): void {
-    //     this.errorMessage = '';
-    //     this.showErrorBox = false;
-    // }
 
     onCancel(): void {
         this.showConfirmBox = false;
@@ -178,8 +173,9 @@ export class EditionPageComponent implements OnInit {
             this.gameMap.mapImage = dataUrl;
         }
     }
+
     goBackToAdmin(): void {
-        this.router.navigate(['/admin']);
+        this.returnService.goBackToAdmin();
     }
 
     async createGame() {
@@ -188,7 +184,8 @@ export class EditionPageComponent implements OnInit {
         //     this.errorMessage = this.mapCommunicationService.errorMessage;
         //     this.showErrorBox = true;
         // } else {
-        this.router.navigate(['/admin']);
+        //this.router.navigate(['/admin']);
+        this.goBackToAdmin();
         // }
     }
 

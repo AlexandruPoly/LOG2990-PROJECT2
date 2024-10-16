@@ -6,6 +6,7 @@ import { ErrorBoxComponent } from '@app/components/error-box/error-box.component
 import { ReturnButtonComponent } from '@app/components/return-button/return-button.component';
 import { StarsBackgroundComponent } from '@app/components/stars-background/stars-background.component';
 import { JoinPageService } from '@app/services/join-page/join-page.service';
+import { ReturnService } from '@app/services/return/return.service';
 import { RoomSocketService } from '@app/services/room-socket/room-socket.service';
 
 @Component({
@@ -24,7 +25,9 @@ import { RoomSocketService } from '@app/services/room-socket/room-socket.service
 })
 export class JoinPageComponent {
     roomSocketService: RoomSocketService;
-    constructor(private joinPageService: JoinPageService) {}
+    constructor(private joinPageService: JoinPageService,
+        private returnService: ReturnService,
+    ) {}
 
     createCharacter(): void {
         this.joinPageService.createCharacter();
@@ -42,5 +45,9 @@ export class JoinPageComponent {
         if (await this.joinPageService.joinRoom(accessCode)) {
             this.joinPageService.createCharacter();
         }
+    }
+
+    goBackToMenu(): void {
+        this.returnService.goBackToMenu();
     }
 }

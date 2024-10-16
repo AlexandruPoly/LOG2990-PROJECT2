@@ -7,6 +7,7 @@ import { MapListComponent } from '@app/components/map-list/map-list.component';
 import { ReturnButtonComponent } from '@app/components/return-button/return-button.component';
 import { StarsBackgroundComponent } from '@app/components/stars-background/stars-background.component';
 import { AdminPageService } from '@app/services/admin-page/admin-page.service';
+import { ReturnService } from '@app/services/return/return.service';
 
 @Component({
     selector: 'app-admin-page',
@@ -24,9 +25,16 @@ import { AdminPageService } from '@app/services/admin-page/admin-page.service';
     ],
 })
 export class AdminPageComponent {
-    constructor(private adminPageService: AdminPageService) {}
+    constructor(
+        private adminPageService: AdminPageService,
+        private returnService: ReturnService,
+    ) {}
 
     createNewGame(): void {
         this.adminPageService.createNewGame();
+    }
+
+    goBackToMenu(): void {
+        this.returnService.goBackToMenu();
     }
 }

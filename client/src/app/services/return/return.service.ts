@@ -11,4 +11,8 @@ export class ReturnService {
     goBackToMenu(): void {
         this.router.navigate(['/']);
     }
+
+    goBackToAdmin(): void {
+        this.router.navigate(['/admin']);
+    }
 }

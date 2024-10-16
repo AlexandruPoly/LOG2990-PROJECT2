@@ -26,11 +26,11 @@ export class MapCommunicationService {
     }
 
     confirmAction() {
-        this.confirmationSource.next(this.confirmDeleteMapID()); // Emit confirmation
+        this.confirmationSource.next(this.confirmDeleteMapID());
     }
 
     resetConfirmation() {
-        this.confirmationSource.next(null); // Reset confirmation state
+        this.confirmationSource.next(null);
     }
 
     setSelectedMap(mapItem: GameMapSummary) {
@@ -88,10 +88,8 @@ export class MapCommunicationService {
                 },
                 error: (error) => {
                     if (error?.status === HTTP_STATUS_NOT_FOUND) {
-                        // this.errorMessage = 'Le jeu a déjà été supprimé. full game';
                         this.errorService.showError('Le jeu a déjà été supprimé.');
                     } else {
-                        // this.errorMessage = 'Une erreur est survenue lors de la suppression du jeu.';
                         this.errorService.showError('Une erreur est survenue lors de la suppression du jeu.');
                     }
                     this.fetchGameSummaries();
@@ -113,7 +111,6 @@ export class MapCommunicationService {
                         resolve();
                     } else {
                         this.errorService.showError('Une erreur est survenue lors de la sauvegarde du jeu');
-                        // this.errorMessage = 'Une erreur est survenue lors de la sauvegarde du jeu';
                         resolve();
                     }
                 },
@@ -130,11 +127,9 @@ export class MapCommunicationService {
                 },
                 error: (error) => {
                     if (error.status === HTTP_STATUS_CONFLICT) {
-                        // this.errorMessage = 'Un jeu avec ce nom existe déjà, changez le nom.';
                         this.errorService.showError('Un jeu avec ce nom existe déjà, changez le nom.');
                         resolve();
                     } else {
-                        // this.errorMessage = 'Une erreur est survenue lors de la création du jeu.';
                         this.errorService.showError('Une erreur est survenue lors de la création du jeu.');
                     }
                     resolve();

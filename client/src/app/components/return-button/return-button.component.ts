@@ -1,6 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
-import { ReturnService } from '@app/services/return/return.service';
+import { Component, EventEmitter, Output } from '@angular/core';
 
 @Component({
     selector: 'app-return-button',
@@ -10,9 +9,9 @@ import { ReturnService } from '@app/services/return/return.service';
     imports: [CommonModule],
 })
 export class ReturnButtonComponent {
-    constructor(private returnService: ReturnService) {}
-
-    goBackToMenu(): void {
-        this.returnService.goBackToMenu();
+    @Output() return: EventEmitter<void> = new EventEmitter();
+    
+    onReturn(): void {
+        this.return.emit();
     }
 }

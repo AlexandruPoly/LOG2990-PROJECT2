@@ -7,19 +7,21 @@ import { GameMapSummary } from '@app/interfaces/game-map-summary';
 import { MapCommunicationService } from '@app/services/map-communication/map-communication.service';
 import { Subscription } from 'rxjs';
 import { filter } from 'rxjs/operators';
+import { ConfirmBoxComponent } from '@app/components/confirm-box/confirm-box.component';
 
 @Component({
     selector: 'app-map-item',
     standalone: true,
     templateUrl: './map-item.component.html',
     styleUrls: ['./map-item.component.scss'],
-    imports: [RouterLink, EightBitButtonComponent, MatTooltip, CommonModule],
+    imports: [RouterLink, EightBitButtonComponent, ConfirmBoxComponent, MatTooltip, CommonModule],
 })
 export class MapItemComponent implements OnInit, OnDestroy {
     @Input() mapitem: GameMapSummary;
     @Input() index: number = 0;
 
     isAdminRoute: boolean = false;
+    showConfirmDelete: boolean = false;
 
     private confirmationSubscription: Subscription;
 
@@ -27,6 +29,7 @@ export class MapItemComponent implements OnInit, OnDestroy {
         private router: Router,
         private mapCommunicationService: MapCommunicationService, // private creationPageService: CreationPageService,
     ) {}
+
     ngOnInit(): void {
         this.isAdminRoute = this.router.url === '/admin';
         this.router.events.pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd)).subscribe((event: NavigationEnd) => {
@@ -37,7 +40,7 @@ export class MapItemComponent implements OnInit, OnDestroy {
 
         this.confirmationSubscription = this.mapCommunicationService.confirmation$.subscribe((mapId) => {
             if (mapId === this.mapitem._id) {
-                this.confirmDeleteGame(this.mapitem);
+                this.onConfirmDelete(this.mapitem);
                 this.mapCommunicationService.resetConfirmation();
             }
         });
@@ -69,12 +72,17 @@ export class MapItemComponent implements OnInit, OnDestroy {
         } 
     }
 
-    askConfirmDelete() {
+    confirmGameToDelete() {
+        this.showConfirmDelete = true;
         if (this.mapitem._id) this.mapCommunicationService.confirmDeleteMapID.set(this.mapitem._id);
     }
 
-    confirmDeleteGame(map: GameMapSummary) {
+    onConfirmDelete(map: GameMapSummary) {
         this.mapCommunicationService.delete(map);
+    }
+
+    onCancelDelete() {
+        this.showConfirmDelete = false;
     }
 
     toggleVisibility(map: GameMapSummary) {

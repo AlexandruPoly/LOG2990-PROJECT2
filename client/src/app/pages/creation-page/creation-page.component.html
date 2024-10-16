@@ -1,7 +1,7 @@
 <div class="container justified">
     <h1 class="header-item">Création de jeu</h1>
     <app-stars-background></app-stars-background>
-    <app-return-button></app-return-button>
+    <app-return-button (return)="goBackToMenu()"></app-return-button>
     <section class="game-actions row">
         <app-eight-bit-button
             [ngClass]="{ 'create-button-disabled': !selectedMap() }"

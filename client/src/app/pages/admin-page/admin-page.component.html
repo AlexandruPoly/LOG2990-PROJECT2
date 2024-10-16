@@ -1,7 +1,7 @@
 <div class="container justified">
     <h1 class="header-item">Administration des Jeux</h1>
     <app-stars-background></app-stars-background>
-    <app-return-button></app-return-button>
+    <app-return-button (return)="goBackToMenu()"></app-return-button>
     <section class="game-actions row">
         <app-eight-bit-button (click)="createNewGame()" label="Créer un Nouveau Jeu" backgroundColor="#0000ff"></app-eight-bit-button>
         <app-eight-bit-button label="Importer des Jeux" backgroundColor="#9932CC"></app-eight-bit-button>
