@@ -1,9 +1,8 @@
 import { Injectable } from '@angular/core';
+import { Router } from '@angular/router';
 import { Character } from '@app/interfaces/character';
 import { Player } from '@app/interfaces/player';
-import { RoomSocketService } from '../room-socket/room-socket.service';
-import { UserService } from '../room-socket/user.service';
-import { Router } from '@angular/router';
+import { SocketClientService } from '@app/services/room-socket/socket-client.service';
 
 @Injectable({
     providedIn: 'root',
@@ -12,136 +11,123 @@ export class LoadingPageService {
     accessCode: string;
     isAdmin: boolean = false;
     players: Player[] = [];
-    character: Character = history.state.character;;
-    errorMessage: string | null ;
+    character: Character = history.state.character;
+    errorMessage: string | null;
     adminErrorMessage: string | null = null;
     isLocked: boolean = false;
     selectedPlayer: Player | null;
     constructor(
-        public roomSocketService: RoomSocketService,
-        private userService: UserService,
+        public socketClientService: SocketClientService,
         private router: Router,
-      ) {}
+    ) {}
     connect() {
         this.accessCode = history.state.accessCode;
-        
-    
+
         if (this.accessCode) {
-          this.isAdmin = false; 
-          if (!this.roomSocketService.isSocketAlive()) {
-            this.roomSocketService.connect();
-            this.configureBaseSocketFeatures();
-            console.log(history.state.player);
-            this.roomSocketService.send('joinRoom', { accessCode: this.accessCode, player: history.state.player });
-          }
+            this.isAdmin = false;
+            if (!this.socketClientService.isSocketAlive()) {
+                this.socketClientService.connect();
+                this.configureBaseSocketFeatures();
+                this.socketClientService.send('joinRoom', { accessCode: this.accessCode, player: history.state.player });
+            }
         } else {
-        const player: Player = {
-            id: this.userService.getUserId(),
-            name: this.character.name,
-            character: this.character,
-            isAdmin: true,
+            const player: Player = {
+                id: this.character.id,
+                name: this.character.name,
+                character: this.character,
+                isAdmin: true,
             };
-          this.isAdmin = true;
-          if (!this.roomSocketService.isSocketAlive()) {
-            this.roomSocketService.connect();
-            this.configureBaseSocketFeatures();
-            this.roomSocketService.send('createRoom', { maxPlayers: 6, player });
-          }
-          
+            this.isAdmin = true;
+            if (!this.socketClientService.isSocketAlive()) {
+                this.socketClientService.connect();
+                this.configureBaseSocketFeatures();
+                this.socketClientService.send('createRoom', { maxPlayers: 6, player });
+            }
         }
-        
-      }
-      configureBaseSocketFeatures(){
-        this.roomSocketService.on('roomCreated',(accessCode: string) => {
-          if (!this.accessCode) {
+    }
+    configureBaseSocketFeatures() {
+        this.socketClientService.on('roomCreated', (accessCode: string) => {
             this.accessCode = accessCode;
-          }
         });
-        this.roomSocketService.on('playerJoined', (players: Player[]) => {
-          this.players = players;
-          this.players.sort((a, b) => (b.isAdmin ? 1 : 0) - (a.isAdmin ? 1 : 0));
-        });
-    
-        this.roomSocketService.on('roomLocked',() => {
-          this.isLocked = true;
-        });
-        
-        this.roomSocketService.on('roomUnlocked',() => {
-          this.isLocked = false;
-        });
-        
-        this.roomSocketService.on('gameStarted',() => {
-          this.router.navigate(['/game'], {
-            state: { character: history.state.player, gameMap: history.state.gameMap },
-          });
-        });
-        
-        this.roomSocketService.on('roomDestroyed',(message: string) => {
-          alert(message);
-          this.router.navigate(['/']);
-        });
-        
-        this.roomSocketService.on('playerLeft', (playerId: string) => {
-          this.players = this.players.filter((p) => p.id !== playerId);
-        });
-        
-        this.roomSocketService.on('kickPlayer', (playerId: string) => {
-          this.players = this.players.filter((p) => p.id !== playerId);
-        });
-        
-        this.roomSocketService.on('playerKicked',(message: string) => {
-          this.errorMessage = message;
-        });
-        
-        this.roomSocketService.on('actionFailed',(message: string) => {
-          this.errorMessage = message;
-        });
-        
-        this.roomSocketService.on('adminFailed',(message: string) => {
-          this.adminErrorMessage = message;
+        this.socketClientService.on('playerJoined', (players: Player[]) => {
+            this.players = players;
+            this.players.sort((a, b) => (b.isAdmin ? 1 : 0) - (a.isAdmin ? 1 : 0));
         });
 
-      }
-      selectPlayer(player: Player): void {
+        this.socketClientService.on('roomLocked', () => {
+            this.isLocked = true;
+        });
+
+        this.socketClientService.on('roomUnlocked', () => {
+            this.isLocked = false;
+        });
+
+        this.socketClientService.on('gameStarted', () => {
+            this.router.navigate(['/game'], {
+                state: { character: history.state.character, gameMap: history.state.gameMap },
+            });
+        });
+
+        this.socketClientService.on('roomDestroyed', (message: string) => {
+            this.errorMessage = message;
+        });
+
+        this.socketClientService.on('playerLeft', (playerId: string) => {
+            this.players = this.players.filter((p) => p.id !== playerId);
+        });
+
+        this.socketClientService.on('kickPlayer', (playerId: string) => {
+            this.players = this.players.filter((p) => p.id !== playerId);
+        });
+
+        this.socketClientService.on('playerKicked', (message: string) => {
+            this.errorMessage = message;
+        });
+
+        this.socketClientService.on('adminFailed', (message: string) => {
+            this.adminErrorMessage = message;
+        });
+    }
+    selectPlayer(player: Player): void {
         if (this.isAdmin && !player.isAdmin) {
-          this.selectedPlayer = player;
+            this.selectedPlayer = player;
         }
-      }
-    
-      kickPlayer(){
+    }
+
+    kickPlayer() {
         if (this.selectedPlayer) {
-          this.roomSocketService.send("kickPlayer",{accessCode: this.accessCode, playerId: this.selectedPlayer.id});
-          this.selectedPlayer = null;
+            this.socketClientService.send('kickPlayer', { accessCode: this.accessCode, playerId: this.selectedPlayer.id });
+            this.selectedPlayer = null;
         }
-      }
-      
-      clearError(): void {
+    }
+
+    clearError(): void {
         if (this.errorMessage) {
-          this.errorMessage = null;
-          this.router.navigate(['/join']);
-        }  
+            this.errorMessage = null;
+            this.router.navigate(['/join']);
+        }
         if (this.adminErrorMessage) {
-          this.adminErrorMessage = null;
+            this.adminErrorMessage = null;
         }
-      }
-      disconnect(): void {
-          this.roomSocketService.disconnect();
-      }
-    
-      lockRoom(): void {
+    }
+    disconnect(): void {
+        this.socketClientService.disconnect();
+    }
+
+    lockRoom(): void {
         if (this.isLocked) {
-          this.roomSocketService.send('unlockRoom', this.accessCode);
+            this.socketClientService.send('unlockRoom', this.accessCode);
         } else {
-          this.roomSocketService.send('lockRoom', this.accessCode);
+            this.socketClientService.send('lockRoom', this.accessCode);
         }
-      }
-    
-      startGame(): void {
-          this.roomSocketService.send('startGame', this.accessCode);
-      }
-    
-      goBackToMenu(): void {
+    }
+
+    startGame(): void {
+        this.socketClientService.send('startGame', this.accessCode);
+    }
+
+    goBackToMenu(): void {
         this.disconnect();
         this.router.navigate(['/']);
-      }
+    }
 }

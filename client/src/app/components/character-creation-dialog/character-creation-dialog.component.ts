@@ -49,7 +49,8 @@ export class CharacterCreationDialogComponent {
     };
     character: Character;
 
-    constructor(public dialogRef: MatDialogRef<CharacterCreationDialogComponent>,
+    constructor(
+        public dialogRef: MatDialogRef<CharacterCreationDialogComponent>,
         private characterService: CharacterService,
     ) {}
 

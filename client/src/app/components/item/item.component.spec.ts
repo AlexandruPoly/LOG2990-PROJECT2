@@ -46,37 +46,38 @@ describe('ItemComponent', () => {
 
     it('should display the correct tooltip message for ITEM1_ACTIVE_URL', () => {
         const tooltipMsg = component.getMsg(mockItem.itemType);
-        expect(tooltipMsg).toEqual('Cet item donne +2 attaque et +2 rapidité');
+
+        expect(tooltipMsg).toEqual('Cet objet donne +2 attaque et +2 rapidité');
     });
 
     it('should display the correct tooltip message for ITEM2_ACTIVE_URL', () => {
         const tooltipMsg = component.getMsg(ItemType.Item2);
-        expect(tooltipMsg).toEqual('Cet item donne +2 vie et +2 défense');
+        expect(tooltipMsg).toEqual('Cet objet donne +2 vie et +2 défense');
     });
 
     it('should display the correct tooltip message for ITEM3_ACTIVE_URL', () => {
         const tooltipMsg = component.getMsg(ItemType.Item3);
-        expect(tooltipMsg).toEqual("Cet item permet d'échanger les positions de deux joueurs");
+        expect(tooltipMsg).toEqual("Cet objet permet d'échanger les positions de deux joueurs");
     });
 
     it('should display the correct tooltip message for ITEM4_ACTIVE_URL', () => {
         const tooltipMsg = component.getMsg(ItemType.Item4);
-        expect(tooltipMsg).toEqual('Cet item permet de commencer un combat à distance');
+        expect(tooltipMsg).toEqual('Cet objet permet de commencer un combat à distance');
     });
 
     it('should display the correct tooltip message for ITEM5_ACTIVE_URL', () => {
         const tooltipMsg = component.getMsg(ItemType.Item5);
-        expect(tooltipMsg).toEqual("Cet item permet d'ignorer les murs et les portes pendant un tour");
+        expect(tooltipMsg).toEqual("Cet objet permet d'ignorer les murs et les portes pendant un tour");
     });
 
     it('should display the correct tooltip message for ITEM6_ACTIVE_URL', () => {
         const tooltipMsg = component.getMsg(ItemType.Item6);
-        expect(tooltipMsg).toEqual("Cet item permet d'ignorer les effets de la glace et de l'eau pendant un tour");
+        expect(tooltipMsg).toEqual("Cet objet permet d'ignorer les effets de la glace et de l'eau pendant un tour");
     });
 
     it('should display the correct tooltip message for a random item type', () => {
         const tooltipMsg = component.getMsg(ItemType.RandItem);
-        expect(tooltipMsg).toMatch("Un item aléatoire sera choisi à la place de celui-ci au début d'une partie");
+        expect(tooltipMsg).toMatch("Un objet aléatoire sera choisi à la place de celui-ci au début d'une partie");
     });
 
     it('should display the correct tooltip message for a spawn item type', () => {

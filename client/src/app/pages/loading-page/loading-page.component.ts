@@ -6,24 +6,20 @@ import { ErrorBoxComponent } from '@app/components/error-box/error-box.component
 import { StarsBackgroundComponent } from '@app/components/stars-background/stars-background.component';
 import { LoadingPageService } from '@app/services/loading-page/loading-page.service';
 
-
 @Component({
-  selector: 'app-loading-page',
-  standalone: true,
-  templateUrl: './loading-page.component.html',
-  styleUrls: ['./loading-page.component.scss'],
-  imports: [CommonModule, StarsBackgroundComponent, EightBitButtonComponent, ErrorBoxComponent ,ChatAndLogsComponent],
+    selector: 'app-loading-page',
+    standalone: true,
+    templateUrl: './loading-page.component.html',
+    styleUrls: ['./loading-page.component.scss'],
+    imports: [CommonModule, StarsBackgroundComponent, EightBitButtonComponent, ErrorBoxComponent, ChatAndLogsComponent],
 })
 export class LoadingPageComponent implements OnInit, OnDestroy {
-  
-  constructor(
-    public loadingPageService: LoadingPageService,
-  ) {}
+    constructor(public loadingPageService: LoadingPageService) {}
 
-  ngOnInit(): void {
-    this.loadingPageService.connect();
-  }
-  ngOnDestroy(): void {
-    this.loadingPageService.disconnect();
-  }
+    ngOnInit(): void {
+        this.loadingPageService.connect();
+    }
+    ngOnDestroy(): void {
+        this.loadingPageService.disconnect();
+    }
 }

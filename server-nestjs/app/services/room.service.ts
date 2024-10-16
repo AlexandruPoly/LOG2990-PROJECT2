@@ -10,7 +10,6 @@ export class RoomService {
     private socketIdToPlayerData: Map<string, { accessCode: string; playerId: string }> = new Map();
 
     createRoomWithAdmin(organizerId: string, maxPlayers: number, player: Player): { room: RoomData; success: boolean } {
-        
         const room = this.createRoom(organizerId, maxPlayers);
         const adminPlayer: Player = { ...player, isAdmin: true };
 
@@ -40,7 +39,7 @@ export class RoomService {
         const room = this.getRoom(accessCode);
         if (!room) {
             return { success: false, reason: "La salle n'existe pas" };
-        }  
+        }
         if (room.maxPlayers <= room.players.length) {
             room.isLocked = true;
             return { success: false, reason: 'La salle est pleine' };
@@ -96,7 +95,6 @@ export class RoomService {
     }
 
     getPlayerRoomAndIdBySocketId(socketId: string): { accessCode: string; playerId: string } | undefined {
-
         return this.socketIdToPlayerData.get(socketId);
     }
 

@@ -1,66 +1,60 @@
-
 <app-stars-background></app-stars-background>
-<app-chat-and-logs [username]="loadingPageService.character.name" [accessCode]="loadingPageService.accessCode" [roomSocketService]="loadingPageService.roomSocketService"></app-chat-and-logs>
+<app-chat-and-logs
+    [username]="loadingPageService.character.name"
+    [accessCode]="loadingPageService.accessCode"
+    [socketClientService]="loadingPageService.socketClientService"
+></app-chat-and-logs>
 <div class="container justified">
-  <h1 class="header-item loading">En attente de création</h1>
-  <h2 class="header-item">Votre code d'accès est</h2>
-  <h2 class="header-item">{{ loadingPageService.accessCode }}</h2>
+    <h1 class="header-item loading">En attente de création</h1>
+    <h2 class="header-item">Votre code d'accès est</h2>
+    <h2 class="header-item">{{ loadingPageService.accessCode }}</h2>
 
-  <h2 class="header-item" *ngIf="loadingPageService.isLocked">Room is Locked</h2>
+    <h2 class="header-item" *ngIf="loadingPageService.isLocked">Room is Locked</h2>
 
-  <h2 class="header-item">Joueurs connectés:</h2>
-  <ul class="player-list">
-    <li *ngFor="let player of loadingPageService.players" 
-        (click)="loadingPageService.selectPlayer(player)"
-        [class.selected]="loadingPageService.selectedPlayer && loadingPageService.selectedPlayer.id === player.id">
-      <span>{{ player.name }}</span>
-      <span *ngIf="player.isAdmin" class="admin-label">(Admin)</span>
-      <div class="character-details">
-        <p>Personnage: {{ player.character.name }}</p>
-        <p>Points de vie: {{ player.character.health }}</p>
-        <p>Vitesse: {{ player.character.speed }}</p>
-      </div>
-    </li>
-  </ul>
+    <h2 class="header-item">Joueurs connectés:</h2>
+    <ul class="player-list">
+        <li
+            *ngFor="let player of loadingPageService.players"
+            (click)="loadingPageService.selectPlayer(player)"
+            [class.selected]="loadingPageService.selectedPlayer && loadingPageService.selectedPlayer.id === player.id"
+        >
+            <span>{{ player.name }}</span>
+            <span *ngIf="player.isAdmin" class="admin-label">(Admin)</span>
+            <div class="character-details">
+                <p>Personnage: {{ player.character.name }}</p>
+                <p>Points de vie: {{ player.character.health }}</p>
+                <p>Vitesse: {{ player.character.speed }}</p>
+            </div>
+        </li>
+    </ul>
 
-  <div class="admin-controls" *ngIf="loadingPageService.isAdmin">
+    <div class="admin-controls" *ngIf="loadingPageService.isAdmin">
+        <section class="game-actions row">
+            <app-eight-bit-button
+                (click)="loadingPageService.lockRoom()"
+                [label]="loadingPageService.isLocked ? 'Déverrouiller la Salle' : 'Verrouiller la Salle'"
+                [backgroundColor]="loadingPageService.isLocked ? '#FF4500' : '#FFD700'"
+            ></app-eight-bit-button>
+            <app-eight-bit-button (click)="loadingPageService.startGame()" label="Commencer le Jeu" backgroundColor="#32CD32"></app-eight-bit-button>
+            <app-eight-bit-button
+                (click)="loadingPageService.selectedPlayer && loadingPageService.kickPlayer()"
+                [label]="'Kick ' + (loadingPageService.selectedPlayer ? loadingPageService.selectedPlayer.name : '')"
+                backgroundColor="#FF6347"
+            ></app-eight-bit-button>
+        </section>
+    </div>
+
     <section class="game-actions row">
-      <app-eight-bit-button
-        (click)="loadingPageService.lockRoom()"
-        [label]="loadingPageService.isLocked ? 'Déverrouiller la Salle' : 'Verrouiller la Salle'"
-        [backgroundColor]="loadingPageService.isLocked ? '#FF4500' : '#FFD700'"
-      ></app-eight-bit-button>
-      <app-eight-bit-button
-        (click)="loadingPageService.startGame()"
-        label="Commencer le Jeu"
-        backgroundColor="#32CD32"
-      ></app-eight-bit-button>
-      <app-eight-bit-button
-        (click)="loadingPageService.selectedPlayer && loadingPageService.kickPlayer()"
-        [label]="'Kick ' + (loadingPageService.selectedPlayer ? loadingPageService.selectedPlayer.name : '')"
-        backgroundColor="#FF6347"
-></app-eight-bit-button>
+        <app-eight-bit-button (click)="loadingPageService.goBackToMenu()" label="Retour au Menu" backgroundColor="#FF69B4"></app-eight-bit-button>
     </section>
-  </div>
 
-  <section class="game-actions row">
-    <app-eight-bit-button
-      (click)="loadingPageService.goBackToMenu()"
-      label="Retour au Menu"
-      backgroundColor="#FF69B4"
-    ></app-eight-bit-button>
-  </section>
+    <div *ngIf="loadingPageService.errorMessage">
+        <app-error-box [message]="loadingPageService.errorMessage" (clearError)="loadingPageService.clearError()"></app-error-box>
+    </div>
 
-  <div *ngIf="loadingPageService.errorMessage">
-    <app-error-box [message]="loadingPageService.errorMessage" (clearError)="loadingPageService.clearError()"></app-error-box>
-  </div>
+    <div *ngIf="loadingPageService.adminErrorMessage">
+        <app-error-box [message]="loadingPageService.adminErrorMessage" (clearError)="loadingPageService.clearError()"></app-error-box>
+    </div>
 
-  <div *ngIf="loadingPageService.adminErrorMessage">
-    <app-error-box [message]="loadingPageService.adminErrorMessage" (clearError)="loadingPageService.clearError()"></app-error-box>
-  </div>
-
-  <app-stars-background></app-stars-background>
+    <app-stars-background></app-stars-background>
 </div>
-
-
-
