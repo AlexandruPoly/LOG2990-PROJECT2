@@ -89,7 +89,6 @@ export class CharacterCreationDialogComponent {
 
     onConfirm(): void {
         const maxLength = 20;
-        let errorMessage: string = 'Vous devez corriger la/les erreur(s) suivante(s):<br><br>';
         let errorList: string = '';
 
         if (!this.playerName.trim() || /\s/.test(this.playerName)) {
@@ -109,7 +108,7 @@ export class CharacterCreationDialogComponent {
         }
 
         if(errorList) {
-            errorMessage += errorList;
+            let errorMessage: string = 'Vous devez corriger la/les erreur(s) suivante(s):<br><br>' + errorList;
             this.errorService.showError(errorMessage);
             return;
         }
