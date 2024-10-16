@@ -121,14 +121,6 @@ export class CharacterCreationDialogComponent {
             this.d4Attribute,
         );
 
-        this.character = this.characterService.createCharacter(
-            this.playerName,
-            this.selectedSkin!,
-            this.attributes,
-            this.d6Attribute,
-            this.d4Attribute,
-        );
-
         this.dialogRef.close({
             character: this.character,
         });

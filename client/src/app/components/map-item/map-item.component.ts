@@ -66,9 +66,7 @@ export class MapItemComponent implements OnInit, OnDestroy {
             if (fullGame) {
                 this.router.navigate(['/edition'], { state: { gameMap: fullGame } });
             }
-        } else {
-            // this.errorService.errorMessage = "Game ID n'est pas définie.";
-        }
+        } 
     }
 
     askConfirmDelete() {
