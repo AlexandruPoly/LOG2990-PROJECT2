@@ -113,7 +113,7 @@ export class MapCommunicationService {
                         resolve();
                     } else {
                         this.errorService.showError('Une erreur est survenue lors de la sauvegarde du jeu');
-                        //this.errorMessage = 'Une erreur est survenue lors de la sauvegarde du jeu';
+                        // this.errorMessage = 'Une erreur est survenue lors de la sauvegarde du jeu';
                         resolve();
                     }
                 },

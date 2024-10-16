@@ -23,11 +23,8 @@ import { AdminPageService } from '@app/services/admin-page/admin-page.service';
         MapListComponent,
     ],
 })
-
 export class AdminPageComponent {
-    constructor(
-        private adminPageService: AdminPageService,
-    ) {}
+    constructor(private adminPageService: AdminPageService) {}
 
     createNewGame(): void {
         this.adminPageService.createNewGame();
