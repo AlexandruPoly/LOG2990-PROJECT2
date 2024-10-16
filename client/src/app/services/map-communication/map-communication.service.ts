@@ -4,6 +4,7 @@ import { GameMap } from '@app/interfaces/game-map';
 import { GameMapSummary } from '@app/interfaces/game-map-summary';
 import { ErrorService } from '@app/services/error/error.service';
 import { BehaviorSubject } from 'rxjs';
+// import { ReturnService } from '../return/return.service';
 
 const HTTP_STATUS_NOT_FOUND = 404;
 const HTTP_STATUS_CONFLICT = 409;
@@ -99,40 +100,45 @@ export class MapCommunicationService {
         });
     }
 
-    async updateGame(gameMap: GameMap): Promise<void> {
+    async updateGame(gameMap: GameMap): Promise<boolean> {
         return new Promise((resolve) => {
             this.http.put(`http://localhost:3000/api/games/${gameMap._id}`, gameMap).subscribe({
                 next: () => {
-                    resolve();
+                    resolve(true);
                 },
                 error: (error) => {
                     if (error.status === HTTP_STATUS_NOT_FOUND) {
                         this.createGame(gameMap);
-                        resolve();
-                    } else {
+                        resolve(true);
+                    } 
+                    // TODO : faire en sorte qu'on puisse pas changer le nom d'une map pour un nom qui existe déjà
+                    // else if (error.status === HTTP_STATUS_CONFLICT) {
+                    //     this.errorService.showError('Un jeu avec ce nom existe déjà, changez le nom.');
+                    //     resolve(false);
+                    // }
+                     else {
                         this.errorService.showError('Une erreur est survenue lors de la sauvegarde du jeu');
-                        resolve();
+                        resolve(false);
                     }
                 },
             });
         });
     }
 
-    async createGame(gameMap: GameMap): Promise<void> {
-        // this.errorMessage = null;
+    async createGame(gameMap: GameMap): Promise<boolean> {
         return new Promise((resolve) => {
             this.http.post('http://localhost:3000/api/games', gameMap).subscribe({
                 next: () => {
-                    resolve();
+                    resolve(true);
                 },
                 error: (error) => {
                     if (error.status === HTTP_STATUS_CONFLICT) {
                         this.errorService.showError('Un jeu avec ce nom existe déjà, changez le nom.');
-                        resolve();
+                        resolve(false);
                     } else {
                         this.errorService.showError('Une erreur est survenue lors de la création du jeu.');
+                        resolve(false);
                     }
-                    resolve();
                 },
             });
         });

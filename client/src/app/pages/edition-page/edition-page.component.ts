@@ -14,6 +14,7 @@ import { SidebarComponent } from '@app/components/sidebar/sidebar.component';
 import { StarsBackgroundComponent } from '@app/components/stars-background/stars-background.component';
 import { Coordinate } from '@app/interfaces/coordinate';
 import { GameMap } from '@app/interfaces/game-map';
+import { ErrorService } from '@app/services/error/error.service';
 import { GameValidationService } from '@app/services/game-validation/game-validation.service';
 import { ItemContainerService } from '@app/services/Item-Container/item-container.service';
 import { ItemService } from '@app/services/item/item.service';
@@ -54,7 +55,6 @@ export class EditionPageComponent implements OnInit {
     tileType = TileType;
     selectedTile: TileType = TileType.Ground;
     gameMap: GameMap;
-    errorMessage: string;
     itemGotDeleted: boolean = false;
 
     constructor(
@@ -62,6 +62,7 @@ export class EditionPageComponent implements OnInit {
         private gameValidationService: GameValidationService,
         private itemContainerService: ItemContainerService,
         private mapCommunicationService: MapCommunicationService,
+        private errorService: ErrorService,
         private returnService: ReturnService,
     ) {}
 
@@ -130,8 +131,7 @@ export class EditionPageComponent implements OnInit {
         this.isDescriptionValid = validationResult.fields.isDescriptionValid;
 
         if (!validationResult.isValid) {
-            this.errorMessage = validationResult.errorMessage;
-            this.showErrorBox = true;
+            this.errorService.showError(validationResult.errorMessage);
             return;
         }
 
@@ -145,14 +145,8 @@ export class EditionPageComponent implements OnInit {
         }
     }
     async updateGameMap() {
-        await this.mapCommunicationService.updateGame(this.gameMap);
-        // if (this.mapCommunicationService.errorMessage) {
-        //     this.errorMessage = this.mapCommunicationService.errorMessage;
-
-        //     this.showErrorBox = true;
-        // } else {
-        //this.router.navigate(['/admin']);
-        this.goBackToAdmin();
+        if(await this.mapCommunicationService.updateGame(this.gameMap))
+            this.goBackToAdmin();
     }
 
     onCancel(): void {
@@ -179,14 +173,8 @@ export class EditionPageComponent implements OnInit {
     }
 
     async createGame() {
-        await this.mapCommunicationService.createGame(this.gameMap);
-        // if (this.mapCommunicationService.errorMessage) {
-        //     this.errorMessage = this.mapCommunicationService.errorMessage;
-        //     this.showErrorBox = true;
-        // } else {
-        //this.router.navigate(['/admin']);
-        this.goBackToAdmin();
-        // }
+        if(await this.mapCommunicationService.createGame(this.gameMap))
+            this.goBackToAdmin();
     }
 
     mouseUp(): void {
