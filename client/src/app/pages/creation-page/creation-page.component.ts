@@ -8,10 +8,8 @@ import { ErrorBoxComponent } from '@app/components/error-box/error-box.component
 import { MapListComponent } from '@app/components/map-list/map-list.component';
 import { ReturnButtonComponent } from '@app/components/return-button/return-button.component';
 import { StarsBackgroundComponent } from '@app/components/stars-background/stars-background.component';
-import { Character } from '@app/interfaces/character';
-import { GameMap } from '@app/interfaces/game-map';
 import { GameMapSummary } from '@app/interfaces/game-map-summary';
-import { CharacterService } from '@app/services/character/character.service';
+import { GameMap } from '@app/interfaces/game-map';
 import { MapCommunicationService } from '@app/services/map-communication/map-communication.service';
 
 @Component({
@@ -25,13 +23,11 @@ export class CreationPageComponent {
     selectedMap: WritableSignal<GameMapSummary | null>;
     showErrorBox: boolean = false;
     errorMessage: string = 'Veuillez choisir une carte avant de continuer';
-    character: Character;
     selectedGame: GameMap | null;
 
     constructor(
         private router: Router,
         public dialog: MatDialog,
-        private characterService: CharacterService,
         private mapCommunicationService: MapCommunicationService,
     ) {
         this.selectedMap = this.mapCommunicationService.selectedGame;
@@ -48,15 +44,8 @@ export class CreationPageComponent {
                     this.selectedGame = await this.mapCommunicationService.fetchFullGame(selectedGameMapID);
                 }
                 if (this.selectedGame?.isVisible) {
-                    this.character = this.characterService.createCharacter(
-                        result.playerName,
-                        result.selectedSkin,
-                        result.attributes,
-                        result.d6Attribute,
-                        result.d4Attribute,
-                    );
                     this.router.navigate(['/loading'], {
-                        state: { character: this.character, gameMap: this.selectedGame },
+                        state: { character: result.character, gameMap: this.selectedGame },
                     });
                 } else {
                     this.showErrorBox = true;

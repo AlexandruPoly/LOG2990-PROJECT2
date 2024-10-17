@@ -33,7 +33,7 @@ export class GameValidationService {
         }
 
         if (!this.verifyEachDoorBetweenTwoWall(game.mapGrid)) {
-            errorMessage += '• Chaque porte doit être entre deux murs.<br>';
+            errorMessage += '• Une porte doit être placé entre 2 murs et 2 tuiles de terrain pour être valide.<br>';
             isValid = false;
         }
 

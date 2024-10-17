@@ -3,12 +3,12 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { Router } from '@angular/router';
-import { MapCommunicationService } from '@app/services/map-communication/map-communication.service';
-import { mockGame2, mockGameValidNoId, mockGameInvisible } from '@app/mocks/mock-games';
-import { CreationPageComponent } from '@app/pages/creation-page/creation-page.component';
-import { of } from 'rxjs';
-import { CharacterService } from '@app/services/character/character.service';
 import { mockCharacter } from '@app/mocks/mock-character';
+import { mockGame2, mockGameInvisible, mockGameValidNoId } from '@app/mocks/mock-games';
+import { CreationPageComponent } from '@app/pages/creation-page/creation-page.component';
+import { CharacterService } from '@app/services/character/character.service';
+import { MapCommunicationService } from '@app/services/map-communication/map-communication.service';
+import { of } from 'rxjs';
 
 describe('CreationPageComponent', () => {
     let component: CreationPageComponent;
@@ -17,7 +17,6 @@ describe('CreationPageComponent', () => {
     let mockRouter: jasmine.SpyObj<Router>;
     let httpTestingController: HttpTestingController;
     let mapService: MapCommunicationService;
-    let characterService: CharacterService;
 
     beforeEach(async () => {
         mockDialog = jasmine.createSpyObj('MatDialog', ['open']);
@@ -26,16 +25,7 @@ describe('CreationPageComponent', () => {
         const mockDialogRef = {
             afterClosed: () =>
                 of({
-                    playerName: mockCharacter.name,
-                    selectedSkin: mockCharacter.skin,
-                    attributes: {
-                        health: mockCharacter.health,
-                        speed: mockCharacter.speed,
-                        damage: mockCharacter.damage,
-                        defense: mockCharacter.defense,
-                    },
-                    d6Attribute: mockCharacter.d6Attribute,
-                    d4Attribute: mockCharacter.d4Attribute,
+                    character: mockCharacter,
                 }),
         } as MatDialogRef<unknown>;
 
@@ -54,7 +44,6 @@ describe('CreationPageComponent', () => {
         }).compileComponents();
 
         mapService = TestBed.inject(MapCommunicationService);
-        characterService = TestBed.inject(CharacterService);
         httpTestingController = TestBed.inject(HttpTestingController);
     });
 
@@ -76,7 +65,6 @@ describe('CreationPageComponent', () => {
     });
 
     it('should navigate after dialog is closed with valid result', async () => {
-        spyOn(characterService, 'createCharacter').and.returnValue(mockCharacter);
         spyOn(mapService, 'fetchFullGame').and.resolveTo(mockGame2);
 
         component.selectedMap.set(mockGame2);

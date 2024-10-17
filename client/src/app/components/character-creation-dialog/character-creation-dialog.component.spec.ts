@@ -1,10 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
-import { CharacterCreationDialogComponent } from './character-creation-dialog.component';
 import { MatDialogRef } from '@angular/material/dialog';
-import { mockDialogRef } from '@app/mocks/mock-dialog';
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { MatInputModule } from '@angular/material/input';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+import { mockDialogRef } from '@app/mocks/mock-dialog';
+import { CharacterCreationDialogComponent } from './character-creation-dialog.component';
 
 describe('CharacterCreationDialogComponent', () => {
     let component: CharacterCreationDialogComponent;
