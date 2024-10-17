@@ -25,7 +25,8 @@ import { RoomSocketService } from '@app/services/room-socket/room-socket.service
 })
 export class JoinPageComponent {
     roomSocketService: RoomSocketService;
-    constructor(private joinPageService: JoinPageService,
+    constructor(
+        private joinPageService: JoinPageService,
         private returnService: ReturnService,
     ) {}
 

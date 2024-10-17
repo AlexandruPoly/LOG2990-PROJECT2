@@ -19,7 +19,8 @@ import { ReturnService } from '@app/services/return/return.service';
 export class CreationPageComponent {
     selectedMap: Signal<GameMapSummary | null>;
 
-    constructor(private creationPageService: CreationPageService,
+    constructor(
+        private creationPageService: CreationPageService,
         private returnService: ReturnService,
     ) {
         this.selectedMap = creationPageService.selectedMap;

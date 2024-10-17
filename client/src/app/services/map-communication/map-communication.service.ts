@@ -109,13 +109,13 @@ export class MapCommunicationService {
                     if (error.status === HTTP_STATUS_NOT_FOUND) {
                         this.createGame(gameMap);
                         resolve(true);
-                    } 
+                    }
                     // TODO : faire en sorte qu'on puisse pas changer le nom d'une map pour un nom qui existe déjà
                     // else if (error.status === HTTP_STATUS_CONFLICT) {
                     //     this.errorService.showError('Un jeu avec ce nom existe déjà, changez le nom.');
                     //     resolve(false);
                     // }
-                     else {
+                    else {
                         this.errorService.showError('Une erreur est survenue lors de la sauvegarde du jeu');
                         resolve(false);
                     }

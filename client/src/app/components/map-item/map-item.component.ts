@@ -69,7 +69,7 @@ export class MapItemComponent implements OnInit, OnDestroy {
             if (fullGame) {
                 this.router.navigate(['/edition'], { state: { gameMap: fullGame } });
             }
-        } 
+        }
     }
 
     confirmGameToDelete() {

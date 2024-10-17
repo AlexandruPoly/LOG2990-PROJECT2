@@ -89,7 +89,7 @@ export class CharacterCreationDialogComponent {
 
     onConfirm(): void {
         const maxLength = 20;
-        let errorList: string = '';
+        let errorList = '';
 
         if (!this.playerName.trim() || /\s/.test(this.playerName)) {
             errorList += '• Veuillez choisir un nom sans caractère vide.<br>';
@@ -100,22 +100,22 @@ export class CharacterCreationDialogComponent {
         }
 
         if (!this.selectedSkin) {
-            errorList += '• Veuillez choisir un avatar.<br>';
+            errorList += '•  Veuillez choisir un avatar.<br>';
         }
 
         if (!this.bonus) {
             errorList += '• Veuillez choisir un bonus.<br>';
         }
 
-        if(errorList) {
-            let errorMessage: string = 'Vous devez corriger la/les erreur(s) suivante(s):<br><br>' + errorList;
+        if (errorList) {
+            const errorMessage: string = 'Vous devez corriger la/les erreur(s) suivante(s):<br><br>' + errorList;
             this.errorService.showError(errorMessage);
             return;
         }
 
         this.character = this.characterService.createCharacter(
             this.playerName,
-            this.selectedSkin!,
+            this.selectedSkin as Skin,
             this.attributes,
             this.d6Attribute,
             this.d4Attribute,

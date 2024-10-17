@@ -14,7 +14,6 @@ import { SidebarComponent } from '@app/components/sidebar/sidebar.component';
 import { StarsBackgroundComponent } from '@app/components/stars-background/stars-background.component';
 import { Coordinate } from '@app/interfaces/coordinate';
 import { GameMap } from '@app/interfaces/game-map';
-import { ErrorService } from '@app/services/error/error.service';
 import { GameValidationService } from '@app/services/game-validation/game-validation.service';
 import { ItemContainerService } from '@app/services/Item-Container/item-container.service';
 import { ItemService } from '@app/services/item/item.service';
@@ -48,7 +47,6 @@ export class EditionPageComponent implements OnInit {
     itemContainerData: ItemContainerData = new ItemContainerData(new ItemService());
     showConfirmBox: boolean = false;
     showRestartBox: boolean = false;
-    showErrorBox: boolean = false;
     isNameValid: boolean = true;
     isDescriptionValid: boolean = true;
     availableItems: number = 0;
@@ -62,7 +60,6 @@ export class EditionPageComponent implements OnInit {
         private gameValidationService: GameValidationService,
         private itemContainerService: ItemContainerService,
         private mapCommunicationService: MapCommunicationService,
-        private errorService: ErrorService,
         private returnService: ReturnService,
     ) {}
 
@@ -127,11 +124,11 @@ export class EditionPageComponent implements OnInit {
         this.showConfirmBox = false;
         const validationResult = this.gameValidationService.validateGameData(this.gameMap, this.itemContainerData.numberSpawnPointToPlace);
 
+        // TODO : demander à quoi ce code sert
         this.isNameValid = validationResult.fields.isNameValid;
         this.isDescriptionValid = validationResult.fields.isDescriptionValid;
 
         if (!validationResult.isValid) {
-            this.errorService.showError(validationResult.errorMessage);
             return;
         }
 
@@ -145,8 +142,7 @@ export class EditionPageComponent implements OnInit {
         }
     }
     async updateGameMap() {
-        if(await this.mapCommunicationService.updateGame(this.gameMap))
-            this.goBackToAdmin();
+        if (await this.mapCommunicationService.updateGame(this.gameMap)) this.goBackToAdmin();
     }
 
     onCancel(): void {
@@ -173,8 +169,7 @@ export class EditionPageComponent implements OnInit {
     }
 
     async createGame() {
-        if(await this.mapCommunicationService.createGame(this.gameMap))
-            this.goBackToAdmin();
+        if (await this.mapCommunicationService.createGame(this.gameMap)) this.goBackToAdmin();
     }
 
     mouseUp(): void {

@@ -10,7 +10,7 @@ import { Component, EventEmitter, Output } from '@angular/core';
 })
 export class ReturnButtonComponent {
     @Output() return: EventEmitter<void> = new EventEmitter();
-    
+
     onReturn(): void {
         this.return.emit();
     }
