@@ -1,43 +1,30 @@
-// import { TestBed } from '@angular/core/testing';
-// import { Character } from '@app/interfaces/character';
-// import { Skin } from '@app/interfaces/skin';
-// import { CharacterService } from './character.service';
+import { TestBed } from '@angular/core/testing';
+import { ReturnService } from './return.service';
+import { Router } from '@angular/router';
 
-// describe('CharacterService', () => {
-//     let service: CharacterService;
+describe('ReturnService', () => {
+    let service: ReturnService;
+    let mockRouter: jasmine.SpyObj<Router>;
 
-//     beforeEach(() => {
-//         TestBed.configureTestingModule({});
-//         service = TestBed.inject(CharacterService);
-//     });
+    beforeEach(() => {
+        mockRouter = jasmine.createSpyObj('Router', ['navigate']);
+        TestBed.configureTestingModule({
+            providers: [{ provide: Router, useValue: mockRouter }],
+        });
+        service = TestBed.inject(ReturnService);
+    });
 
-//     it('should create', () => {
-//         expect(service).toBeTruthy();
-//     });
+    it('should create', () => {
+        expect(service).toBeTruthy();
+    });
 
-//     it('should generate an id', () => {
-//         const id1 = service.generateId();
-//         const id2 = service.generateId();
+    it('should go back to the menu', () => {
+        service.goBackToMenu();
+        expect(mockRouter.navigate).toHaveBeenCalledWith(['/']);
+    });
 
-//         expect(id1).toBeTruthy();
-//         expect(id2).toBeTruthy();
-//         expect(id1).not.toBe(id2);
-//     });
-
-//     it('should create a character', () => {
-//         const skin: Skin = { name: 'skin', skinUrl: 'url' };
-//         const attributes = { health: 6, speed: 4, damage: 4, defense: 4 };
-//         const character: Character = service.createCharacter('name', skin, attributes, 'defense', 'damage');
-
-//         expect(character).toBeTruthy();
-//         expect(character.name).toBe('name');
-//         expect(character.skin).toBe(skin);
-//         expect(character.health).toBe(attributes.health);
-//         expect(character.speed).toBe(attributes.speed);
-//         expect(character.damage).toBe(attributes.damage);
-//         expect(character.defense).toBe(attributes.defense);
-//         expect(character.d6Attribute).toBe('defense');
-//         expect(character.d4Attribute).toBe('damage');
-//         expect(character.id).toBeTruthy();
-//     });
-// });
+    it('should go back to the admin page', () => {
+        service.goBackToAdmin();
+        expect(mockRouter.navigate).toHaveBeenCalledWith(['/admin']);
+    });
+});

@@ -1,43 +1,28 @@
-// import { TestBed } from '@angular/core/testing';
-// import { Character } from '@app/interfaces/character';
-// import { Skin } from '@app/interfaces/skin';
-// import { CharacterService } from './character.service';
+import { TestBed } from '@angular/core/testing';
+import { ErrorService } from './error.service';
 
-// describe('CharacterService', () => {
-//     let service: CharacterService;
+describe('ErrorService', () => {
+    let service: ErrorService;
 
-//     beforeEach(() => {
-//         TestBed.configureTestingModule({});
-//         service = TestBed.inject(CharacterService);
-//     });
+    beforeEach(() => {
+        TestBed.configureTestingModule({});
+        service = TestBed.inject(ErrorService);
 
-//     it('should create', () => {
-//         expect(service).toBeTruthy();
-//     });
+        service.errorMessage.set(null);
+    });
 
-//     it('should generate an id', () => {
-//         const id1 = service.generateId();
-//         const id2 = service.generateId();
+    it('should create', () => {
+        expect(service).toBeTruthy();
+    });
 
-//         expect(id1).toBeTruthy();
-//         expect(id2).toBeTruthy();
-//         expect(id1).not.toBe(id2);
-//     });
+    it('should set an error message', () => {
+        service.showError('test error message');
+        expect(service.errorMessage()).toEqual('test error message');
+    });
 
-//     it('should create a character', () => {
-//         const skin: Skin = { name: 'skin', skinUrl: 'url' };
-//         const attributes = { health: 6, speed: 4, damage: 4, defense: 4 };
-//         const character: Character = service.createCharacter('name', skin, attributes, 'defense', 'damage');
-
-//         expect(character).toBeTruthy();
-//         expect(character.name).toBe('name');
-//         expect(character.skin).toBe(skin);
-//         expect(character.health).toBe(attributes.health);
-//         expect(character.speed).toBe(attributes.speed);
-//         expect(character.damage).toBe(attributes.damage);
-//         expect(character.defense).toBe(attributes.defense);
-//         expect(character.d6Attribute).toBe('defense');
-//         expect(character.d4Attribute).toBe('damage');
-//         expect(character.id).toBeTruthy();
-//     });
-// });
+    it('should clear the error message', () => {
+        service.showError('test error message');
+        service.onClearError();
+        expect(service.errorMessage()).toBeNull();
+    });
+});

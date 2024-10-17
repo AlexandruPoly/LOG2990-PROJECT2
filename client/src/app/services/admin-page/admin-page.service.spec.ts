@@ -1,43 +1,52 @@
-// import { TestBed } from '@angular/core/testing';
-// import { Character } from '@app/interfaces/character';
-// import { Skin } from '@app/interfaces/skin';
-// import { CharacterService } fro./creation-page.serviceice';
+import { TestBed } from '@angular/core/testing';
+import { MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
+import { Router } from '@angular/router';
+import { of } from 'rxjs';
+import {  } from '@app/mocks/mock-games';
+import { AdminPageService } from './admin-page.service';
 
-// describe('CharacterService', () => {
-//     let service: CharacterService;
+describe('AdminPageService', () => {
+    let service: AdminPageService;
+    let mockDialog: jasmine.SpyObj<MatDialog>;
+    let mockRouter: jasmine.SpyObj<Router>;
 
-//     beforeEach(() => {
-//         TestBed.configureTestingModule({});
-//         service = TestBed.inject(CharacterService);
-//     });
+    beforeEach(async () => {
+        mockDialog = jasmine.createSpyObj('MatDialog', ['open']);
+        mockRouter = jasmine.createSpyObj('Router', ['navigate']);
 
-//     it('should create', () => {
-//         expect(service).toBeTruthy();
-//     });
+        await TestBed.configureTestingModule({
+            imports: [MatDialogModule],
+            providers: [
+                { provide: MatDialog, useValue: mockDialog },
+                { provide: Router, useValue: mockRouter },
+            ],
+        }).compileComponents();
+        
+        service = TestBed.inject(AdminPageService);
+    });
 
-//     it('should generate an id', () => {
-//         const id1 = service.generateId();
-//         const id2 = service.generateId();
+    it('should create the service', () => {   
+        expect(service).toBeTruthy();
+    });
 
-//         expect(id1).toBeTruthy();
-//         expect(id2).toBeTruthy();
-//         expect(id1).not.toBe(id2);
-//     });
+    it('should create a new game', () => {
+        const mockDialogRef = {
+            afterClosed: () =>
+                of({ mapSize: '15', gameMode: 'Capture de drapeau' }),
+        } as MatDialogRef<unknown>;
 
-//     it('should create a character', () => {
-//         const skin: Skin = { name: 'skin', skinUrl: 'url' };
-//         const attributes = { health: 6, speed: 4, damage: 4, defense: 4 };
-//         const character: Character = service.createCharacter('name', skin, attributes, 'defense', 'damage');
+        mockDialog.open.and.returnValue(mockDialogRef);
+        
+        service.createNewGame();
 
-//         expect(character).toBeTruthy();
-//         expect(character.name).toBe('name');
-//         expect(character.skin).toBe(skin);
-//         expect(character.health).toBe(attributes.health);
-//         expect(character.speed).toBe(attributes.speed);
-//         expect(character.damage).toBe(attributes.damage);
-//         expect(character.defense).toBe(attributes.defense);
-//         expect(character.d6Attribute).toBe('defense');
-//         expect(character.d4Attribute).toBe('damage');
-//         expect(character.id).toBeTruthy();
-//     });
-// });
+        expect(mockRouter.navigate).toHaveBeenCalledWith(['/edition'], {
+            state: jasmine.objectContaining({
+                gameMap: jasmine.objectContaining({
+                    mapSize: 15,
+                    gameMode: 'Capture de drapeau',
+                    mapGrid: jasmine.any(Array),
+                }),
+            }),
+        });
+    });
+});

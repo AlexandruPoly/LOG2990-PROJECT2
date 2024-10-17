@@ -1,130 +1,119 @@
-// import { provideHttpClient } from '@angular/common/http';
-// import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-// import { ComponentFixture, TestBed } from '@angular/core/testing';
-// import { MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
-// import { Router } from '@angular/router';
-// import { MapCommunicationService } from '@app/services/map-communication/map-communication.service';
-// import { mockGame2, mockGameValidNoId, mockGameInvisible } from '@app/mocks/mock-games';
-// import { CreationPageComponent } from '@app/pages/creation-page/creation-page.component';
-// import { of } from 'rxjs';
-// import { CharacterService } from '@app/services/character/character.service';
-// import { mockCharacter } from '@app/mocks/mock-character';
-// import { CreationPageService } from './creation-page.service';
-// import { ErrorService } from '../error/error.service';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
+import { Router } from '@angular/router';
+import { MapCommunicationService } from '@app/services/map-communication/map-communication.service';
+import { mockGame2, mockGameValidNoId, mockGameInvisible } from '@app/mocks/mock-games';
+import { of } from 'rxjs';
+import { mockCharacter } from '@app/mocks/mock-character';
+import { CreationPageService } from './creation-page.service';
+import { ErrorService } from '@app/services/error/error.service';
 
-// describe('CreationPageService', () => {
-//     let service: CreationPageService;
-//     let mockDialog: jasmine.SpyObj<MatDialog>;
-//     let mockRouter: jasmine.SpyObj<Router>;
-//     let httpTestingController: HttpTestingController;
-//     let mapService: MapCommunicationService;
-//     let characterService: CharacterService;
-//     let errorService: ErrorService;
+describe('CreationPageService', () => {
+    let service: CreationPageService;
+    let mockDialog: jasmine.SpyObj<MatDialog>;
+    let mockRouter: jasmine.SpyObj<Router>;
+    let httpTestingController: HttpTestingController;
+    let mapService: MapCommunicationService;
+    let errorService: ErrorService;
 
-//     beforeEach(async () => {
-//         mockDialog = jasmine.createSpyObj('MatDialog', ['open']);
-//         mockRouter = jasmine.createSpyObj('Router', ['navigate']);
+    beforeEach(async () => {
+        mockDialog = jasmine.createSpyObj('MatDialog', ['open']);
+        mockRouter = jasmine.createSpyObj('Router', ['navigate']);
 
-//         const mockDialogRef = {
-//             afterClosed: () =>
-//                 of({
-//                     playerName: mockCharacter.name,
-//                     selectedSkin: mockCharacter.skin,
-//                     attributes: {
-//                         health: mockCharacter.health,
-//                         speed: mockCharacter.speed,
-//                         damage: mockCharacter.damage,
-//                         defense: mockCharacter.defense,
-//                     },
-//                     d6Attribute: mockCharacter.d6Attribute,
-//                     d4Attribute: mockCharacter.d4Attribute,
-//                 }),
-//         } as MatDialogRef<unknown>;
+        const mockDialogRef = {
+            afterClosed: () =>
+                of({
+                    character: mockCharacter,
+                }),
+        } as MatDialogRef<unknown>;
 
-//         mockDialog.open.and.returnValue(mockDialogRef);
+        mockDialog.open.and.returnValue(mockDialogRef);
 
-//         await TestBed.configureTestingModule({
-//             imports: [MatDialogModule, CreationPageComponent],
-//             providers: [
-//                 { provide: MatDialog, useValue: mockDialog },
-//                 { provide: Router, useValue: mockRouter },
-//                 provideHttpClient(),
-//                 provideHttpClientTesting(),
-//                 MapCommunicationService,
-//                 CharacterService,
-//             ],
-//         }).compileComponents();
+        await TestBed.configureTestingModule({
+            imports: [MatDialogModule],
+            providers: [
+                { provide: MatDialog, useValue: mockDialog },
+                { provide: Router, useValue: mockRouter },
+                provideHttpClient(),
+                provideHttpClientTesting(),
+                MapCommunicationService,
+                ErrorService,
+            ],
+        }).compileComponents();
 
-//         mapService = TestBed.inject(MapCommunicationService);
-//         characterService = TestBed.inject(CharacterService);
-//         httpTestingController = TestBed.inject(HttpTestingController);
-//     });
+        mapService = TestBed.inject(MapCommunicationService);
+        errorService = TestBed.inject(ErrorService);
+        httpTestingController = TestBed.inject(HttpTestingController);
+        
+        
+    });
 
-//     beforeEach(() => {
-//         service
+    beforeEach(() => {
+        service = TestBed.inject(CreationPageService);
 
-//         component.selectedMap.set(null);
-//         mapService.gamesSummary.set([mockGame2, mockGameValidNoId, mockGameInvisible]);
+        mapService.fetchGameSummaries();
 
-//         const req = httpTestingController.expectOne('http://localhost:3000/api/games/summary');
-//         expect(req.request.method).toBe('GET');
-//         req.flush([mockGame2, mockGameValidNoId]);
-//     });
+        service.selectedMap.set(null);
+        mapService.gamesSummary.set([mockGame2, mockGameValidNoId, mockGameInvisible]);
 
-//     it('should create the component', () => {
-//         expect(component).toBeTruthy();
-//     });
+        const req = httpTestingController.expectOne('http://localhost:3000/api/games/summary');
+        expect(req.request.method).toBe('GET');
+        req.flush([mockGame2, mockGameValidNoId]);
+    });
 
-//     it('should navigate after dialog is closed with valid result', async () => {
-//         spyOn(characterService, 'createCharacter').and.returnValue(mockCharacter);
-//         spyOn(mapService, 'fetchFullGame').and.resolveTo(mockGame2);
+    it('should create the service', () => {
+        expect(service).toBeTruthy();
+    });
 
-//         component.selectedMap.set(mockGame2);
+    it('should navigate after dialog is closed with valid result', async () => {
 
-//         await component.createCharacter();
+        spyOn(mapService, 'fetchFullGame').and.resolveTo(mockGame2);
 
-//         expect(mockRouter.navigate).toHaveBeenCalledWith(['/loading'], { state: { character: mockCharacter, gameMap: mockGame2 } });
-//     });
+        service.selectedMap.set(mockGame2);
 
-//     it('should show error box when createCharacter is called with a non-existent map', async () => {
-//         spyOn(mapService, 'fetchFullGame').and.resolveTo(mockGameValidNoId);
+        await service.createCharacter();
 
-//         component.selectedMap.set(mockGameValidNoId);
+        expect(mockRouter.navigate).toHaveBeenCalledWith(['/loading'], { state: { character: mockCharacter, gameMap: mockGame2 } });
+    });
 
-//         await component.createCharacter();
+    it('should show error box when createCharacter is called with a non-existent map', async () => {
+        spyOn(mapService, 'fetchFullGame').and.resolveTo(mockGameValidNoId);
+        spyOn(errorService, 'showError').and.callThrough();
 
-//         expect(component.showErrorBox).toBeTrue();
-//         expect(mockRouter.navigate).not.toHaveBeenCalled();
-//     });
+        service.selectedMap.set(mockGameValidNoId);
 
-//     it('should show error box when createCharacter is called with an invisible map', async () => {
-//         spyOn(mapService, 'fetchFullGame').and.resolveTo(mockGameInvisible);
+        await service.createCharacter();
 
-//         component.selectedMap.set(mockGameInvisible);
+        expect(errorService.showError).toHaveBeenCalledWith("Cette carte n'est plus disponible. Veuillez en choisir une autre.");
+        expect(mockRouter.navigate).not.toHaveBeenCalled();
+    });
 
-//         await component.createCharacter();
+    it('should show error box when createCharacter is called with an invisible map', async () => {
+        spyOn(mapService, 'fetchFullGame').and.resolveTo(mockGameInvisible);
+        spyOn(errorService, 'showError').and.callThrough();
 
-//         expect(component.showErrorBox).toBeTrue();
-//         expect(mockRouter.navigate).not.toHaveBeenCalled();
-//     });
+        service.selectedMap.set(mockGameInvisible);
 
-//     it('should clear error box when onClearError is called', () => {
-//         component.showErrorBox = true;
+        await service.createCharacter();
 
-//         component.onClearError();
+        expect(errorService.showError).toHaveBeenCalledWith("Cette carte n'est plus disponible. Veuillez en choisir une autre.");
+        expect(mockRouter.navigate).not.toHaveBeenCalled();
+    });
 
-//         expect(component.showErrorBox).toBeFalse();
-//     });
+    it('should set selected map when onMapSelected is called', () => {
+        service.onMapSelected(mockGame2);
 
-//     it('should navigate to main menu when goBackToMenu is called', () => {
-//         component.goBackToMenu();
+        expect(mapService.selectedGame()).toEqual(mockGame2);
+    });
 
-//         expect(mockRouter.navigate).toHaveBeenCalledWith(['/']);
-//     });
+    it('should show error when createCharacter is called with no selected map', async () => {
+        service.selectedMap.set(null);
+        spyOn(errorService, 'showError').and.callThrough();
+        
+        await service.createCharacter();
 
-//     it('should set selected map when onMapSelected is called', () => {
-//         component.onMapSelected(mockGame2);
-
-//         expect(mapService.selectedGame()).toEqual(mockGame2);
-//     });
-// });
+        expect(errorService.showError).toHaveBeenCalledWith('Veuillez sélectionner une carte.');
+    });
+});
