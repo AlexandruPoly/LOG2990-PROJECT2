@@ -46,8 +46,6 @@ describe('CreationPageService', () => {
         mapService = TestBed.inject(MapCommunicationService);
         errorService = TestBed.inject(ErrorService);
         httpTestingController = TestBed.inject(HttpTestingController);
-        
-        
     });
 
     beforeEach(() => {
@@ -68,7 +66,6 @@ describe('CreationPageService', () => {
     });
 
     it('should navigate after dialog is closed with valid result', async () => {
-
         spyOn(mapService, 'fetchFullGame').and.resolveTo(mockGame2);
 
         service.selectedMap.set(mockGame2);
@@ -111,7 +108,7 @@ describe('CreationPageService', () => {
     it('should show error when createCharacter is called with no selected map', async () => {
         service.selectedMap.set(null);
         spyOn(errorService, 'showError').and.callThrough();
-        
+
         await service.createCharacter();
 
         expect(errorService.showError).toHaveBeenCalledWith('Veuillez sélectionner une carte.');

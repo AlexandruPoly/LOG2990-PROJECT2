@@ -19,7 +19,7 @@ describe('ErrorBoxComponent', () => {
 
         errorService = TestBed.inject(ErrorService);
 
-        fixture.detectChanges();   
+        fixture.detectChanges();
     });
 
     it('should create', () => {

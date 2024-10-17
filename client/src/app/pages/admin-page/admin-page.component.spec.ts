@@ -13,15 +13,12 @@ describe('AdminPageComponent', () => {
     beforeEach(async () => {
         await TestBed.configureTestingModule({
             imports: [AdminPageComponent],
-            providers: [
-                provideHttpClient(),
-                ReturnService,
-            ],
+            providers: [provideHttpClient(), ReturnService],
         }).compileComponents();
 
         adminPageService = TestBed.inject(AdminPageService);
         returnService = TestBed.inject(ReturnService);
-        
+
         spyOn(adminPageService, 'createNewGame').and.callThrough();
         spyOn(returnService, 'goBackToMenu').and.callThrough();
     });
@@ -36,12 +33,12 @@ describe('AdminPageComponent', () => {
         expect(component).toBeTruthy();
     });
 
-    it('should call the service\'s game creation method when createNewGame is called', () => {
+    it("should call the service's game creation method when createNewGame is called", () => {
         component.createNewGame();
         expect(adminPageService.createNewGame).toHaveBeenCalled();
     });
 
-    it('should call the service\'s goBackToMenu method when goBackToMenu is called', () => {
+    it("should call the service's goBackToMenu method when goBackToMenu is called", () => {
         component.goBackToMenu();
         expect(returnService.goBackToMenu).toHaveBeenCalled();
     });

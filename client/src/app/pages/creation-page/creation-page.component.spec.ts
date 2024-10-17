@@ -12,17 +12,13 @@ describe('CreationPageComponent', () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-            imports: [
-                CreationPageComponent],
-            providers: [
-                provideHttpClient(),
-                ReturnService,
-            ],
+            imports: [CreationPageComponent],
+            providers: [provideHttpClient(), ReturnService],
         }).compileComponents();
 
         creationPageService = TestBed.inject(CreationPageService);
         returnService = TestBed.inject(ReturnService);
-        
+
         spyOn(creationPageService, 'createCharacter').and.callThrough();
         spyOn(returnService, 'goBackToMenu').and.callThrough();
     });
@@ -37,12 +33,12 @@ describe('CreationPageComponent', () => {
         expect(component).toBeTruthy();
     });
 
-    it('should call the service\'s character creation method when createCharacter is called', () => {
+    it("should call the service's character creation method when createCharacter is called", () => {
         component.createCharacter();
         expect(creationPageService.createCharacter).toHaveBeenCalled();
     });
 
-    it('should call the service\'s goBackToMenu method when goBackToMenu is called', () => {
+    it("should call the service's goBackToMenu method when goBackToMenu is called", () => {
         component.goBackToMenu();
         expect(returnService.goBackToMenu).toHaveBeenCalled();
     });
