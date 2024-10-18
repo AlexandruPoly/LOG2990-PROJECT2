@@ -139,7 +139,7 @@ export class EditionPageService {
             this.gameMap.mapImage = dataUrl;
         }
     }
-    
+
     goBackToAdmin(): void {
         this.returnService.goBackToAdmin();
     }
