@@ -1,15 +1,15 @@
 import { Injectable } from '@angular/core';
 import { ItemContainerData } from '@app/classes/item-container-data';
+import { Coordinate } from '@app/interfaces/coordinate';
 import { GameMap } from '@app/interfaces/game-map';
-import { ItemService } from '@app/services/item/item.service';
-import { TileType } from 'src/const/const-tile';
-import { Router } from '@angular/router';
-import { TileService } from '@app/services/tile/tile.service';
 import { GameValidationService } from '@app/services/game-validation/game-validation.service';
 import { ItemContainerService } from '@app/services/Item-Container/item-container.service';
+import { ItemService } from '@app/services/item/item.service';
 import { MapCommunicationService } from '@app/services/map-communication/map-communication.service';
-import { Coordinate } from '@app/interfaces/coordinate';
+import { ReturnService } from '@app/services/return/return.service';
+import { TileService } from '@app/services/tile/tile.service';
 import html2canvas from 'html2canvas';
+import { TileType } from 'src/const/const-tile';
 
 @Injectable({
     providedIn: 'root',
@@ -18,18 +18,16 @@ export class EditionPageService {
     itemContainerData: ItemContainerData = new ItemContainerData(new ItemService());
     showConfirmBox: boolean = false;
     showRestartBox: boolean = false;
-    showErrorBox: boolean = false;
-    isNameValid: boolean = true;
-    isDescriptionValid: boolean = true;
     availableItems: number = 0;
+    isDescriptionValid: boolean = true;
+    isNameValid: boolean = true;
     tileType = TileType;
     selectedTile: TileType = TileType.Ground;
     gameMap: GameMap;
-    errorMessage: string;
     itemGotDeleted: boolean = false;
 
     constructor(
-        private router: Router,
+        private returnService: ReturnService,
         private tileService: TileService,
         private gameValidationService: GameValidationService,
         private itemContainerService: ItemContainerService,
@@ -98,13 +96,9 @@ export class EditionPageService {
     async onConfirmSave() {
         this.showConfirmBox = false;
         const validationResult = this.gameValidationService.validateGameData(this.gameMap, this.itemContainerData.numberSpawnPointToPlace);
-
-        this.isNameValid = validationResult.fields.isNameValid;
-        this.isDescriptionValid = validationResult.fields.isDescriptionValid;
-
         if (!validationResult.isValid) {
-            this.errorMessage = validationResult.errorMessage;
-            this.showErrorBox = true;
+            this.isDescriptionValid = validationResult.fields.isDescriptionValid;
+            this.isNameValid = validationResult.fields.isNameValid;
             return;
         }
 
@@ -119,30 +113,26 @@ export class EditionPageService {
     }
 
     async updateGameMap() {
-        await this.mapCommunicationService.updateGame(this.gameMap);
-        if (this.mapCommunicationService.errorMessage) {
-            this.errorMessage = this.mapCommunicationService.errorMessage;
-            this.showErrorBox = true;
-        } else {
-            this.router.navigate(['/admin']);
+        const res = await this.mapCommunicationService.updateGame(this.gameMap);
+        if (res.success) {
+            this.goBackToAdmin();
+        } else if (res.isNameValid) {
+            this.isNameValid = false;
         }
-    }
-
-    onClearError(): void {
-        this.errorMessage = '';
-        this.showErrorBox = false;
     }
 
     onCancel(): void {
         this.showConfirmBox = false;
         this.showRestartBox = false;
     }
+
     onConfirmRestart(gameMap: GameMap): void {
         this.showRestartBox = false;
         this.gameMap = JSON.parse(JSON.stringify(gameMap));
         this.itemContainerData.gameMap = this.gameMap;
         this.itemContainerService.resetItemContainer(this.gameMap.mapGrid);
     }
+
     async mapToImage() {
         const node = document.getElementById('game-map-container');
         if (node) {
@@ -151,18 +141,13 @@ export class EditionPageService {
             this.gameMap.mapImage = dataUrl;
         }
     }
+
     goBackToAdmin(): void {
-        this.router.navigate(['/admin']);
+        this.returnService.goBackToAdmin();
     }
 
     async createGame() {
-        await this.mapCommunicationService.createGame(this.gameMap);
-        if (this.mapCommunicationService.errorMessage) {
-            this.errorMessage = this.mapCommunicationService.errorMessage;
-            this.showErrorBox = true;
-        } else {
-            this.router.navigate(['/admin']);
-        }
+        if (await this.mapCommunicationService.createGame(this.gameMap)) this.goBackToAdmin();
     }
 
     mouseUp(): void {

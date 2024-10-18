@@ -7,6 +7,7 @@ import { mockGame1 } from '@app/mocks/mock-games';
 import { SocketClientService } from '@app/services/room-socket/socket-client.service';
 import { Socket } from 'socket.io-client';
 
+import { ErrorService } from '@app/services/error/error.service';
 import { LoadingPageService } from './loading-page.service';
 
 class SocketClientServiceMock extends SocketClientService {
@@ -16,9 +17,10 @@ class SocketClientServiceMock extends SocketClientService {
 describe('LoadingPageService', () => {
     let service: LoadingPageService;
     let socketClientServiceMock: SocketClientServiceMock;
-
+    let errorMessageServiceMock: jasmine.SpyObj<ErrorService>;
     let routerSpy: jasmine.SpyObj<Router>;
     let socketHelper: SocketTestHelper;
+
     let spy: jasmine.Spy;
     beforeEach(() => {
         history.pushState({ character: mockCharacter }, '');
@@ -26,21 +28,22 @@ describe('LoadingPageService', () => {
         socketClientServiceMock = new SocketClientServiceMock();
         socketClientServiceMock.socket = socketHelper as unknown as Socket;
 
-        const userServiceMock = jasmine.createSpyObj('UserService', ['getUserId']);
         const routerMock = jasmine.createSpyObj('Router', ['navigate']);
+        const errorServiceMock = jasmine.createSpyObj('ErrorService', ['showError']);
 
         TestBed.configureTestingModule({
             providers: [
                 LoadingPageService,
                 { provide: SocketClientService, useValue: socketClientServiceMock },
-                { useValue: userServiceMock },
                 { provide: Router, useValue: routerMock },
+                { provide: ErrorService, useValue: errorServiceMock },
             ],
         });
 
         service = TestBed.inject(LoadingPageService);
         service.character = mockCharacter;
         routerSpy = TestBed.inject(Router) as jasmine.SpyObj<Router>;
+        errorMessageServiceMock = TestBed.inject(ErrorService) as jasmine.SpyObj<ErrorService>;
     });
 
     it('should be created', () => {
@@ -129,11 +132,12 @@ describe('LoadingPageService', () => {
 
         it('should change errorMessage on roomDestroyed event', () => {
             socketHelper.peerSideEmit('roomDestroyed', 'Room was destroyed');
-            expect(service.errorMessage).toBe('Room was destroyed');
+            expect(routerSpy.navigate).toHaveBeenCalledWith(['/join']);
+            expect(errorMessageServiceMock.showError).toHaveBeenCalledWith('Room was destroyed');
         });
-        it('should change adminErrorMessage on adminFailed event', () => {
+        it('should change showError on adminFailed event', () => {
             socketHelper.peerSideEmit('adminFailed', 'Room was destroyed');
-            expect(service.adminErrorMessage).toBe('Room was destroyed');
+            expect(errorMessageServiceMock.showError).toHaveBeenCalledWith('Room was destroyed');
         });
         it('should remove player from list on playerLeft event', () => {
             service.players = [
@@ -159,7 +163,8 @@ describe('LoadingPageService', () => {
 
         it('should set errorMessage on playerKicked event', () => {
             socketHelper.peerSideEmit('playerKicked', 'You have been kicked');
-            expect(service.errorMessage).toBe('You have been kicked');
+            expect(routerSpy.navigate).toHaveBeenCalledWith(['/join']);
+            expect(errorMessageServiceMock.showError).toHaveBeenCalledWith('You have been kicked');
         });
     });
     describe('send', () => {
@@ -219,19 +224,6 @@ describe('LoadingPageService', () => {
             service.selectPlayer(mockPlayer);
             mockPlayer.isAdmin = false;
             expect(service.selectedPlayer).toBeUndefined();
-        });
-    });
-    describe('clearError', () => {
-        it('should clear errorMessage and navigate to /join if errorMessage is present', () => {
-            service.errorMessage = 'error';
-            service.clearError();
-            expect(service.errorMessage).toBeNull();
-            expect(routerSpy.navigate).toHaveBeenCalledWith(['/join']);
-        });
-        it('should clear adminErrorMessage if present', () => {
-            service.adminErrorMessage = 'error';
-            service.clearError();
-            expect(service.adminErrorMessage).toBeNull();
         });
     });
     describe('goBackToMenu', () => {

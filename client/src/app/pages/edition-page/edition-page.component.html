@@ -1,7 +1,7 @@
 <body (dragend)="mouseUp()" (mouseup)="mouseUp()">
     <div class="container" [class.blur-background]="showConfirmBox">
         <app-sidebar id="sidebar-edition">
-            <app-return-button (click)="goBackToAdmin()"></app-return-button>
+            <app-return-button (return)="goBackToAdmin()"></app-return-button>
             <h1 id="title">Barre à Outil</h1>
             <div>
                 <app-stars-background></app-stars-background>
@@ -11,7 +11,7 @@
                     id="nomNiveau"
                     name="nomNiveau"
                     [(ngModel)]="gameMap.mapName"
-                    [ngClass]="{ 'invalid-input': !isNameValid }"
+                    [ngClass]="{ 'invalid-input': !editionPageService.isNameValid }"
                     maxlength="30"
                 />
                 <p>Description du niveau :</p>
@@ -21,7 +21,7 @@
                     rows="4"
                     cols="50"
                     maxlength="200"
-                    [ngClass]="{ 'invalid-input': !isDescriptionValid }"
+                    [ngClass]="{ 'invalid-input': !editionPageService.isDescriptionValid }"
                     [(ngModel)]="gameMap.mapComment"
                     >{{ this.gameMap.mapComment }} </textarea
                 >
@@ -104,7 +104,7 @@
         </section>
     </div>
 </body>
-<app-error-box *ngIf="showErrorBox" [message]="errorMessage" (clearError)="onClearError()"></app-error-box>
+<app-error-box></app-error-box>
 <app-confirm-box *ngIf="showConfirmBox" (confirm)="onConfirmSave()" (cancel)="onCancel()" confirmText="Sauvegarder" cancelText="Annuler">
     Voulez-vous vraiment sauvegarder ?
 </app-confirm-box>

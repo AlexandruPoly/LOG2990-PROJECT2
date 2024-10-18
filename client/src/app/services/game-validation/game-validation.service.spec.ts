@@ -1,52 +1,46 @@
 import { TestBed } from '@angular/core/testing';
 import { Tile } from '@app/interfaces/tile';
 import { mockGameInvalid, mockGameValid } from '@app/mocks/mock-games';
+import { ErrorService } from '@app/services/error/error.service';
 import { TileType } from 'src/const/const-tile';
 import { GameValidationService } from './game-validation.service';
 describe('GameValidationService', () => {
     let service: GameValidationService;
+    let errorServiceSpy: jasmine.SpyObj<ErrorService>;
     beforeEach(() => {
-        TestBed.configureTestingModule({});
+        const errorServiceMock = jasmine.createSpyObj('ErrorService', ['showError']);
+        TestBed.configureTestingModule({
+            providers: [{ provide: ErrorService, useValue: errorServiceMock }],
+        });
         service = TestBed.inject(GameValidationService);
+        errorServiceSpy = TestBed.inject(ErrorService) as jasmine.SpyObj<ErrorService>;
     });
     it('should be created', () => {
         expect(service).toBeTruthy();
     });
-    it('should return invalid when map name is empty', () => {
+    it('should return invalid with all the correct error', () => {
         const invalidGame = { ...mockGameInvalid, mapName: '' };
         const result = service.validateGameData(invalidGame, 0);
         expect(result.isValid).toBe(false);
-        expect(result.errorMessage).toBe(
-            'Vous devez corriger la/les erreur(s) suivante(s):<br><br>• Un nom de jeu valide est requis.<br>•' +
-                ' Une description de jeu valide est requise.<br>' +
-                '• Une porte doit être placé entre 2 murs et 2 tuiles de terrain pour être valide.<br>• Toutes les cases ne sont ' +
-                'pas accessibles.<br>• Il doit y avoir 50% de sol.',
+        expect(errorServiceSpy.showError).toHaveBeenCalledWith(
+            'Vous devez corriger la/les erreur(s) suivante(s):<br><br>• Une porte doit être placé' +
+                ' entre 2 murs et 2 tuiles de terrain pour être valide.<br>' +
+                '• Un nom de jeu valide est requis.<br>• Une description de jeu valide est requise.<br>' +
+                '• Toutes les cases ne sont pas accessibles.<br>• Il doit y avoir 50% de sol.',
         );
         expect(result.fields.isNameValid).toBe(false);
     });
-    it('should return invalid when map description is empty', () => {
-        const invalidGame = { ...mockGameInvalid, mapComment: '' };
-        const result = service.validateGameData(invalidGame, 0);
-        expect(result.isValid).toBe(false);
-        expect(result.errorMessage).toBe(
-            'Vous devez corriger la/les erreur(s) suivante(s):<br><br>• Un nom de jeu valide est requis.<br>• ' +
-                'Une description de jeu valide est requise.<br>' +
-                '• Une porte doit être placé entre 2 murs et 2 tuiles de terrain pour être valide.<br>• Toutes les cases' +
-                ' ne sont pas accessibles.<br>• Il doit y avoir 50% de sol.',
-        );
-        expect(result.fields.isDescriptionValid).toBe(false);
-    });
+
     it('should return invalid when there are spawn points to place', () => {
         const result = service.validateGameData(mockGameValid, 2);
         expect(result.isValid).toBe(false);
-        expect(result.errorMessage).toBe(
+        expect(errorServiceSpy.showError).toHaveBeenCalledWith(
             'Vous devez corriger la/les erreur(s) suivante(s):<br><br>• Tous les points de départ doivent être placés.<br>',
         );
     });
     it('should return valid when all fields are correctly populated', () => {
         const result = service.validateGameData(mockGameValid, 0);
         expect(result.isValid).toBe(true);
-        expect(result.errorMessage).toBe('Vous devez corriger la/les erreur(s) suivante(s):<br><br>');
         expect(result.fields.isNameValid).toBe(true);
         expect(result.fields.isDescriptionValid).toBe(true);
     });

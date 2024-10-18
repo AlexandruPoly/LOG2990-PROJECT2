@@ -8,33 +8,20 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTooltip } from '@angular/material/tooltip';
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
-import { ErrorBoxComponent } from '@app/components/error-box/error-box.component';
+import { Character } from '@app/interfaces/character';
 import { Skin } from '@app/interfaces/skin';
 import { CharacterService } from '@app/services/character/character.service';
-import { Character } from '@app/interfaces/character';
+import { ErrorService } from '@app/services/error/error.service';
 
 @Component({
     selector: 'app-game-dialog',
     standalone: true,
     templateUrl: './character-creation-dialog.component.html',
     styleUrls: ['./character-creation-dialog.component.scss'],
-    imports: [
-        CommonModule,
-        FormsModule,
-        MatFormFieldModule,
-        MatInputModule,
-        MatButtonModule,
-        MatSelectModule,
-        EightBitButtonComponent,
-        ErrorBoxComponent,
-        MatTooltip,
-    ],
+    imports: [CommonModule, FormsModule, MatFormFieldModule, MatInputModule, MatButtonModule, MatSelectModule, EightBitButtonComponent, MatTooltip],
 })
 export class CharacterCreationDialogComponent {
     skins = inject(CharacterService).skins;
-    showErrorBox: boolean = false;
-
-    errorMessage: string;
 
     playerName: string = '';
     selectedSkin: Skin | null = null;
@@ -51,6 +38,7 @@ export class CharacterCreationDialogComponent {
 
     constructor(
         public dialogRef: MatDialogRef<CharacterCreationDialogComponent>,
+        private errorService: ErrorService,
         private characterService: CharacterService,
     ) {}
 
@@ -90,34 +78,32 @@ export class CharacterCreationDialogComponent {
 
     onConfirm(): void {
         const maxLength = 20;
+        let errorList = '';
 
         if (!this.playerName.trim() || /\s/.test(this.playerName)) {
-            this.errorMessage = 'Veuillez choisir un nom sans caractère vide';
-            this.showErrorBox = true;
-            return;
+            errorList += '• Veuillez choisir un nom sans caractère vide.<br>';
         }
 
         if (this.playerName.length > maxLength) {
-            this.errorMessage = `Le nom ne doit pas dépasser ${maxLength} caractères`;
-            this.showErrorBox = true;
-            return;
+            errorList += `• Le nom ne doit pas dépasser ${maxLength} caractères.<br>`;
         }
 
         if (!this.selectedSkin) {
-            this.errorMessage = 'Veuillez choisir un personnage';
-            this.showErrorBox = true;
-            return;
+            errorList += '• Veuillez choisir un avatar.<br>';
         }
 
         if (!this.bonus) {
-            this.errorMessage = 'Veuillez choisir un bonus';
-            this.showErrorBox = true;
+            errorList += '• Veuillez choisir un bonus.<br>';
+        }
+
+        if (errorList) {
+            this.errorService.showError('Vous devez corriger la/les erreur(s) suivante(s):<br><br>' + errorList);
             return;
         }
 
         this.character = this.characterService.createCharacter(
             this.playerName,
-            this.selectedSkin,
+            this.selectedSkin as Skin,
             this.attributes,
             this.d6Attribute,
             this.d4Attribute,
@@ -126,10 +112,5 @@ export class CharacterCreationDialogComponent {
         this.dialogRef.close({
             character: this.character,
         });
-    }
-
-    onClearError(): void {
-        this.errorMessage = '';
-        this.showErrorBox = false;
     }
 }

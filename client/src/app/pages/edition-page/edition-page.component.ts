@@ -2,7 +2,6 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatTooltip } from '@angular/material/tooltip';
-import { Router } from '@angular/router';
 import { ItemContainerData } from '@app/classes/item-container-data';
 import { ConfirmBoxComponent } from '@app/components/confirm-box/confirm-box.component';
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
@@ -15,9 +14,8 @@ import { SidebarComponent } from '@app/components/sidebar/sidebar.component';
 import { StarsBackgroundComponent } from '@app/components/stars-background/stars-background.component';
 import { Coordinate } from '@app/interfaces/coordinate';
 import { GameMap } from '@app/interfaces/game-map';
-import { TileType } from 'src/const/const-tile';
-
 import { EditionPageService } from '@app/services/edition-page/edition-page.service';
+import { TileType } from 'src/const/const-tile';
 
 @Component({
     selector: 'app-edition-page',
@@ -40,10 +38,7 @@ import { EditionPageService } from '@app/services/edition-page/edition-page.serv
     ],
 })
 export class EditionPageComponent implements OnInit {
-    constructor(
-        private router: Router,
-        private editionPageService: EditionPageService,
-    ) {}
+    constructor(public editionPageService: EditionPageService) {}
 
     get gameMap(): GameMap {
         return this.editionPageService.gameMap;
@@ -61,28 +56,12 @@ export class EditionPageComponent implements OnInit {
         return this.editionPageService.selectedTile;
     }
 
-    get isNameValid(): boolean {
-        return this.editionPageService.isNameValid;
-    }
-
-    get isDescriptionValid(): boolean {
-        return this.editionPageService.isDescriptionValid;
-    }
-
     get showConfirmBox(): boolean {
         return this.editionPageService.showConfirmBox;
     }
 
     get showRestartBox(): boolean {
         return this.editionPageService.showRestartBox;
-    }
-
-    get showErrorBox(): boolean {
-        return this.editionPageService.showErrorBox;
-    }
-
-    get errorMessage(): string {
-        return this.editionPageService.errorMessage;
     }
 
     ngOnInit(): void {
@@ -121,10 +100,6 @@ export class EditionPageComponent implements OnInit {
         this.editionPageService.updateGameMap();
     }
 
-    onClearError(): void {
-        this.editionPageService.onClearError();
-    }
-
     onCancel(): void {
         this.editionPageService.onCancel();
     }
@@ -137,7 +112,7 @@ export class EditionPageComponent implements OnInit {
     }
 
     goBackToAdmin(): void {
-        this.router.navigate(['/admin']);
+        this.editionPageService.goBackToAdmin();
     }
 
     async createGame() {

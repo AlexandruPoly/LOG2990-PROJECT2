@@ -1,3 +1,4 @@
+import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
@@ -5,19 +6,19 @@ import { Coordinate } from '@app/interfaces/coordinate';
 import { mockGameInvalid, mockGameValid, mockGameValidNoId } from '@app/mocks/mock-games';
 import { GameValidationService } from '@app/services/game-validation/game-validation.service';
 import { ItemContainerService } from '@app/services/Item-Container/item-container.service';
+import { MapCommunicationService } from '@app/services/map-communication/map-communication.service';
 import { TileService } from '@app/services/tile/tile.service';
 import { TileType } from 'src/const/const-tile';
 import { EditionPageService } from './edition-page.service';
-import { provideHttpClient } from '@angular/common/http';
 
 describe('EditionPageService', () => {
     let service: EditionPageService;
     let itemContainerService: ItemContainerService;
     let tileService: TileService;
-    let gameValidationService: GameValidationService;
+    let gameValidationServiceSpy: GameValidationService;
     const mockGameMap = mockGameValid;
     let router: Router;
-
+    let mapCommunicationServiceMock: MapCommunicationService;
     beforeEach(() => {
         TestBed.configureTestingModule({
             providers: [
@@ -30,12 +31,12 @@ describe('EditionPageService', () => {
                 provideRouter([]),
             ],
         });
-
+        mapCommunicationServiceMock = TestBed.inject(MapCommunicationService);
         service = TestBed.inject(EditionPageService);
         router = TestBed.inject(Router);
         itemContainerService = TestBed.inject(ItemContainerService);
         tileService = TestBed.inject(TileService);
-        gameValidationService = TestBed.inject(GameValidationService);
+        gameValidationServiceSpy = TestBed.inject(GameValidationService) as jasmine.SpyObj<GameValidationService>;
 
         service.onInit(mockGameMap);
     });
@@ -189,44 +190,9 @@ describe('EditionPageService', () => {
             service.onConfirmSave();
             expect(service.showConfirmBox).toBeFalse();
         });
-
-        it('should set isNameValid and isDescriptionValid to false if the game is inValid', () => {
-            spyOn(gameValidationService, 'validateGameData').and.returnValue({
-                isValid: false,
-                errorMessage: '',
-                fields: { isNameValid: false, isDescriptionValid: false },
-            });
-            service.onConfirmSave();
-            expect(service.isNameValid).toBeFalse();
-            expect(service.isDescriptionValid).toBeFalse();
-        });
-
-        it('should set isNameValid and isDescriptionValid to true if the game is Valid', () => {
-            spyOn(gameValidationService, 'validateGameData').and.returnValue({
-                isValid: false,
-                errorMessage: '',
-                fields: { isNameValid: true, isDescriptionValid: true },
-            });
-            service.onConfirmSave();
-            expect(service.isNameValid).toBeTrue();
-            expect(service.isDescriptionValid).toBeTrue();
-        });
-
-        it('should set errorMessage and showErrorBox to true if the game is invalid', () => {
-            spyOn(gameValidationService, 'validateGameData').and.returnValue({
-                isValid: false,
-                errorMessage: 'Error',
-                fields: { isNameValid: false, isDescriptionValid: false },
-            });
-            service.onConfirmSave();
-            expect(service.errorMessage).toBe('Error');
-            expect(service.showErrorBox).toBeTrue();
-        });
-
         it('should set lastModified to the current date', () => {
-            spyOn(gameValidationService, 'validateGameData').and.returnValue({
+            spyOn(gameValidationServiceSpy, 'validateGameData').and.returnValue({
                 isValid: true,
-                errorMessage: '',
                 fields: { isNameValid: false, isDescriptionValid: false },
             });
             service.onConfirmSave();
@@ -234,9 +200,8 @@ describe('EditionPageService', () => {
         });
 
         it('should call mapToImage', () => {
-            spyOn(gameValidationService, 'validateGameData').and.returnValue({
+            spyOn(gameValidationServiceSpy, 'validateGameData').and.returnValue({
                 isValid: true,
-                errorMessage: '',
                 fields: { isNameValid: false, isDescriptionValid: false },
             });
             const mapToImageSpy = spyOn(service, 'mapToImage').and.callFake(async () => Promise.resolve());
@@ -245,9 +210,8 @@ describe('EditionPageService', () => {
         });
 
         it('should not call mapToImage if the game is invalid', () => {
-            spyOn(gameValidationService, 'validateGameData').and.returnValue({
+            spyOn(gameValidationServiceSpy, 'validateGameData').and.returnValue({
                 isValid: false,
-                errorMessage: 'Error',
                 fields: { isNameValid: true, isDescriptionValid: true },
             });
             const mapToImageSpy = spyOn(service, 'mapToImage').and.callFake(async () => Promise.resolve());
@@ -257,9 +221,8 @@ describe('EditionPageService', () => {
 
         it('should create a new game if the game dosent have an id', async () => {
             service.gameMap = mockGameValidNoId;
-            spyOn(gameValidationService, 'validateGameData').and.returnValue({
+            spyOn(gameValidationServiceSpy, 'validateGameData').and.returnValue({
                 isValid: true,
-                errorMessage: '',
                 fields: { isNameValid: true, isDescriptionValid: true },
             });
 
@@ -269,9 +232,8 @@ describe('EditionPageService', () => {
         });
 
         it('should call updateGameMap if the game has an id', async () => {
-            spyOn(gameValidationService, 'validateGameData').and.returnValue({
+            spyOn(gameValidationServiceSpy, 'validateGameData').and.returnValue({
                 isValid: true,
-                errorMessage: '',
                 fields: { isNameValid: true, isDescriptionValid: true },
             });
             spyOn(service, 'mapToImage').and.returnValue(Promise.resolve());
@@ -283,102 +245,61 @@ describe('EditionPageService', () => {
 
     describe('updateGameMap()', () => {
         let routerSpy: jasmine.Spy;
-        let mapCommunicationServiceSpy: jasmine.Spy;
         beforeEach(() => {
             routerSpy = spyOn(router, 'navigate');
-            mapCommunicationServiceSpy = spyOn(service['mapCommunicationService'], 'updateGame').and.returnValue(Promise.resolve());
+            spyOn(mapCommunicationServiceMock, 'updateGame').and.returnValue(Promise.resolve({ success: true, isNameValid: true }));
         });
         it('should navigate to /admin on successful game update', async () => {
             await service.updateGameMap();
-            expect(mapCommunicationServiceSpy).toHaveBeenCalledWith(service.gameMap);
+            expect(mapCommunicationServiceMock.updateGame).toHaveBeenCalledWith(service.gameMap);
             expect(routerSpy).toHaveBeenCalledWith(['/admin']);
         });
 
-        it('should set errorMessage and showErrorBox if update fails', async () => {
-            mapCommunicationServiceSpy.and.returnValue(Promise.resolve());
-            service['mapCommunicationService'].errorMessage = 'Update error';
-            await service.updateGameMap();
-            expect(service.errorMessage).toBe('Update error');
-            expect(service.showErrorBox).toBeTrue();
-            expect(routerSpy).not.toHaveBeenCalled();
-        });
-    });
+        describe('createGame()', () => {
+            it('should navigate to /admin on successful game creation', async () => {
+                spyOn(mapCommunicationServiceMock, 'createGame').and.returnValue(Promise.resolve(true));
+                await service.createGame();
 
-    describe('createGame()', () => {
-        let routerSpy: jasmine.Spy;
-        let mapCommunicationServiceSpy: jasmine.Spy;
+                expect(mapCommunicationServiceMock.createGame).toHaveBeenCalledWith(service.gameMap);
+                expect(routerSpy).toHaveBeenCalledWith(['/admin']);
+            });
 
-        beforeEach(() => {
-            routerSpy = spyOn(router, 'navigate');
-            mapCommunicationServiceSpy = spyOn(service['mapCommunicationService'], 'createGame').and.returnValue(Promise.resolve());
-        });
+            it('should open a confirm box when clicking on the restart button', () => {
+                service.showRestartBox = false;
+                service.onClickRestart();
+                expect(service.showRestartBox).toBeTrue();
+            });
 
-        it('should navigate to /admin on successful game creation', async () => {
-            await service.createGame();
-            expect(mapCommunicationServiceSpy).toHaveBeenCalledWith(service.gameMap);
-            expect(routerSpy).toHaveBeenCalledWith(['/admin']);
-        });
+            it('should close the confirm box on cancel', () => {
+                service.showConfirmBox = true;
+                service.onCancel();
+                expect(service.showConfirmBox).toBeFalse();
+            });
 
-        it('should set errorMessage and showErrorBox if creation fails', async () => {
-            mapCommunicationServiceSpy.and.returnValue(Promise.resolve());
-            service['mapCommunicationService'].errorMessage = 'Creation error';
-            await service.createGame();
-            expect(service.errorMessage).toBe('Creation error');
-            expect(service.showErrorBox).toBeTrue();
-            expect(routerSpy).not.toHaveBeenCalled();
-        });
-    });
+            it('should navigate to /admin when goBackToAdmin is called', () => {
+                service.goBackToAdmin();
+                expect(routerSpy).toHaveBeenCalledWith(['/admin']);
+            });
 
-    it('should open a confirm box when clicking on the restart button', () => {
-        service.showRestartBox = false;
-        service.onClickRestart();
-        expect(service.showRestartBox).toBeTrue();
-    });
-
-    it('should clear error when closing the error box', () => {
-        service.errorMessage = 'Error message';
-        service.showErrorBox = true;
-        service.onClearError();
-        expect(service.errorMessage).toBe('');
-        expect(service.showErrorBox).toBeFalse();
-    });
-
-    it('should close the confirm box on cancel', () => {
-        service.showConfirmBox = true;
-        service.onCancel();
-        expect(service.showConfirmBox).toBeFalse();
-    });
-
-    it('should navigate to /admin when goBackToAdmin is called', () => {
-        const routerSpy = spyOn(router, 'navigate');
-        service.goBackToAdmin();
-        expect(routerSpy).toHaveBeenCalledWith(['/admin']);
-    });
-
-    it('should call dragCoordinates, reset draggedItem, and set cursor to default', () => {
-        const itemContainerServiceMock = {
-            itemContainerData: { draggedItem: 'ui' },
-        };
-        service.mouseUp();
-        expect(itemContainerServiceMock.itemContainerData.draggedItem).toBe('ui');
-        expect(document.body.style.cursor).toBe('default');
-    });
-    describe('mapToImage()', () => {
-        it('should capture the map container as a PNG and set gameMap.mapImage on success', async () => {
-            let htmlToImage;
-            const mockDataUrl = 'data:image/png;base64,exampleImageData';
-            const node = document.createElement('div');
-            node.id = 'game-map-container';
-            document.body.appendChild(node);
-            (htmlToImage as unknown) = {
-                toPng: async () => Promise.resolve(mockDataUrl),
-            };
-            expect(htmlToImage).toBeDefined();
-            spyOn(document, 'getElementById').and.returnValue(node);
-            await service.mapToImage();
-            expect(service.gameMap.mapImage).toBe('data:,');
-
-            document.body.removeChild(node);
+            it('should call dragCoordinates, reset draggedItem, and set cursor to default', () => {
+                const itemContainerServiceMock = {
+                    itemContainerData: { draggedItem: 'ui' },
+                };
+                service.mouseUp();
+                expect(itemContainerServiceMock.itemContainerData.draggedItem).toBe('ui');
+                expect(document.body.style.cursor).toBe('default');
+            });
+            describe('mapToImage()', async () => {
+                it('should capture the map container as a PNG and set gameMap.mapImage on success', async () => {
+                    const node = document.createElement('div');
+                    node.id = 'game-map-container';
+                    document.body.appendChild(node);
+                    spyOn(document, 'getElementById').and.returnValue(node);
+                    await service.mapToImage();
+                    expect(service.gameMap.mapImage).toBe('data:,');
+                    document.body.removeChild(node);
+                });
+            });
         });
     });
 });

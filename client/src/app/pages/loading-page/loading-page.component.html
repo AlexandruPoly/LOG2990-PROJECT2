@@ -43,18 +43,10 @@
             ></app-eight-bit-button>
         </section>
     </div>
-
     <section class="game-actions row">
         <app-eight-bit-button (click)="loadingPageService.goBackToMenu()" label="Retour au Menu" backgroundColor="#FF69B4"></app-eight-bit-button>
     </section>
 
-    <div *ngIf="loadingPageService.errorMessage">
-        <app-error-box [message]="loadingPageService.errorMessage" (clearError)="loadingPageService.clearError()"></app-error-box>
-    </div>
-
-    <div *ngIf="loadingPageService.adminErrorMessage">
-        <app-error-box [message]="loadingPageService.adminErrorMessage" (clearError)="loadingPageService.clearError()"></app-error-box>
-    </div>
-
+    <app-error-box></app-error-box>
     <app-stars-background></app-stars-background>
 </div>
