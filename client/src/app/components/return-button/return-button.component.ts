@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, EventEmitter, Output } from '@angular/core';
 
 @Component({
     selector: 'app-return-button',
@@ -8,4 +8,10 @@ import { Component } from '@angular/core';
     standalone: true,
     imports: [CommonModule],
 })
-export class ReturnButtonComponent {}
+export class ReturnButtonComponent {
+    @Output() return: EventEmitter<void> = new EventEmitter();
+
+    onReturn(): void {
+        this.return.emit();
+    }
+}

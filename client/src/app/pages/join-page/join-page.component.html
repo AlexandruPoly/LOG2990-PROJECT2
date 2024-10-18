@@ -1,0 +1,12 @@
+<div class="container justified">
+    <h1 class="header-item">Rejoindre une partie</h1>
+    <app-stars-background></app-stars-background>
+    <app-return-button (return)="goBackToMenu()"></app-return-button>
+    <div class="input-container">
+        <input #accessCode type="text" class="access-code-input" placeholder="Entrez un code d'accès" (keydown)="onEnter($event, accessCode.value)" />
+    </div>
+    <section>
+        <app-eight-bit-button (click)="joinRoom(accessCode.value)" label="Rejoindre la partie" backgroundColor="#0000ff"></app-eight-bit-button>
+    </section>
+    <app-error-box></app-error-box>
+</div>

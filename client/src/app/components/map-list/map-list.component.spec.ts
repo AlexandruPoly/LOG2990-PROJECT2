@@ -4,22 +4,27 @@ import { MapListComponent } from '@app/components/map-list/map-list.component';
 import { GameMapSummary } from '@app/interfaces/game-map-summary';
 import { mockGame1, mockGame2 } from '@app/mocks/mock-games';
 import { MapCommunicationService } from '@app/services/map-communication/map-communication.service';
+import { of } from 'rxjs';
 
 describe('MapListComponent', () => {
     let component: MapListComponent;
     let fixture: ComponentFixture<MapListComponent>;
     let mockMapCommunicationService: Partial<MapCommunicationService>;
     let mockMapsSignal: WritableSignal<GameMapSummary[]>;
+    let mockSelectedGame: WritableSignal<GameMapSummary>;
 
     const mockMaps: GameMapSummary[] = [mockGame1, mockGame2];
 
     beforeEach(async () => {
         mockMapsSignal = signal<GameMapSummary[]>(mockMaps);
+        mockSelectedGame = signal(mockGame1);
 
         mockMapCommunicationService = {
             gamesSummary: mockMapsSignal,
             fetchGameSummaries: jasmine.createSpy('fetchGameSummaries'),
+            selectedGame: mockSelectedGame,
         };
+        mockMapCommunicationService.confirmation$ = of('anId');
 
         await TestBed.configureTestingModule({
             imports: [MapListComponent],
@@ -40,18 +45,5 @@ describe('MapListComponent', () => {
     it('should fetch the list of maps from the service', () => {
         expect(mockMapCommunicationService.fetchGameSummaries).toHaveBeenCalled();
         expect(component.maps().length).toBe(2);
-    });
-
-    it('should emit selected map on map item click', () => {
-        spyOn(component.selectedMap, 'emit');
-        const selectedMap: GameMapSummary = mockMaps[0]; // Corrected type
-
-        component.onMapItemClicked(selectedMap);
-
-        expect(component.selectedMap.emit).toHaveBeenCalledWith(selectedMap);
-    });
-
-    it('should compute the number of items correctly', () => {
-        expect(component.itemsCount()).toBe(2);
     });
 });

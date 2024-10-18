@@ -31,6 +31,7 @@ describe('EditionPageComponent', () => {
             'onCancel',
             'onConfirmRestart',
             'mapToImage',
+            'goBackToAdmin',
             'createGame',
             'mouseUp',
         ]);
@@ -42,8 +43,6 @@ describe('EditionPageComponent', () => {
         mockEditionPageService.isDescriptionValid = true;
         mockEditionPageService.showConfirmBox = false;
         mockEditionPageService.showRestartBox = false;
-        mockEditionPageService.showErrorBox = false;
-        mockEditionPageService.errorMessage = '';
 
         mockRouter = jasmine.createSpyObj('Router', ['navigate']);
 
@@ -112,11 +111,6 @@ describe('EditionPageComponent', () => {
         expect(mockEditionPageService.updateGameMap).toHaveBeenCalled();
     });
 
-    it('should call onClearError', () => {
-        component.onClearError();
-        expect(mockEditionPageService.onClearError).toHaveBeenCalled();
-    });
-
     it('should call onCancel', () => {
         component.onCancel();
         expect(mockEditionPageService.onCancel).toHaveBeenCalled();
@@ -132,9 +126,9 @@ describe('EditionPageComponent', () => {
         expect(mockEditionPageService.mapToImage).toHaveBeenCalled();
     });
 
-    it('should navigate back to admin on goBackToAdmin', () => {
+    it('should call goBackToAdmin', () => {
         component.goBackToAdmin();
-        expect(mockRouter.navigate).toHaveBeenCalledWith(['/admin']);
+        expect(mockEditionPageService.goBackToAdmin).toHaveBeenCalled();
     });
 
     it('should call createGame', async () => {
@@ -177,13 +171,5 @@ describe('EditionPageComponent', () => {
 
     it('should get showRestartBox from service', () => {
         expect(component.showRestartBox).toEqual(mockEditionPageService.showRestartBox);
-    });
-
-    it('should get showErrorBox from service', () => {
-        expect(component.showErrorBox).toEqual(mockEditionPageService.showErrorBox);
-    });
-
-    it('should get errorMessage from service', () => {
-        expect(component.errorMessage).toEqual(mockEditionPageService.errorMessage);
     });
 });
