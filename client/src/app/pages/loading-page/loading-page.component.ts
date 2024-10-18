@@ -4,6 +4,7 @@ import { ChatAndLogsComponent } from '@app/components/chat-and-logs/chat-and-log
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
 import { ErrorBoxComponent } from '@app/components/error-box/error-box.component';
 import { StarsBackgroundComponent } from '@app/components/stars-background/stars-background.component';
+
 import { LoadingPageService } from '@app/services/loading-page/loading-page.service';
 
 @Component({

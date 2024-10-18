@@ -1,33 +1,55 @@
-<li class="game-item" [ngClass]="{ 'selected': isSelected, invisible: !mapitem.isVisible }" (click)="clickItem()">
+@if(isAdminRoute||mapItem.isVisible){
+<li
+    class="game-item"
+    [ngClass]="{
+        selected: isSelectedMap(),
+        invisible: !mapItem.isVisible && isAdminRoute,
+        'greyed-out': !mapItem.isVisible,
+        'hover-effect-border': !isAdminRoute
+    }"
+    (click)="!isAdminRoute ? clickItem() : null"
+>
     <div class="game-details">
-      <h2>Nom du jeu: {{ mapitem.mapName }}</h2>
-      <p>Taille de la carte: {{ mapitem.mapSize }}</p>
-      <p>Mode de jeu: {{ mapitem.gameMode }}</p>
-      <p>Date de dernière modification: {{ mapitem.lastModified }}</p>
+        <h2>{{ mapItem.mapName.toUpperCase() }}</h2>
+        <p>Taille de la carte: {{ mapItem.mapSize }}</p>
+        <p>Mode de jeu: {{ mapItem.gameMode }}</p>
+        <p>Date de dernière modification: {{ mapItem.lastModified }}</p>
     </div>
-    <div class="game-image" matTooltip="{{ mapitem.mapComment }}">
-      <img [src]="mapitem.mapImage" alt="Game Preview" class="game-preview" title="{{ mapitem.mapComment }}" />
+    <div class="game-image" matTooltip="{{ mapItem.mapComment }}">
+        <img [src]="mapItem.mapImage" alt="Game Preview" class="game-preview" title="{{ mapItem.mapComment }}" />
     </div>
-  
-    <div *ngIf="isAdminRoute" class="game-actions">
-      <app-eight-bit-button
-        class="edit-map"
-        (click)="editGame(mapitem)"
-        label="Editer"
-        width="160px"
-      ></app-eight-bit-button>
-      <app-eight-bit-button
-        class="delete-map"
-        (click)="confirmDeleteGame(mapitem)"
-        label="Supprimer"
-        width="160px"
-      ></app-eight-bit-button>
-      <app-eight-bit-button
-        class="toggle-visibility-map"
-        (click)="toggleVisibility(mapitem)"
-        label="{{ mapitem.isVisible ? 'Rendre Invisible' : 'Rendre Visible' }}"
-        width="160px"
-      ></app-eight-bit-button>
+
+    @if(isAdminRoute){
+    <div class="game-actions">
+        <app-eight-bit-button
+            class="edit-map"
+            (click)="editGame(mapItem)"
+            label="Editer"
+            backgroundColor="#0000ff"
+            width="160px"
+            fontSize="8px"
+        ></app-eight-bit-button>
+        <app-eight-bit-button
+            class="delete-map"
+            (click)="confirmGameToDelete()"
+            label="Supprimer"
+            backgroundColor="#9932CC"
+            width="160px"
+            fontSize="8px"
+        ></app-eight-bit-button>
+        <app-eight-bit-button
+            class="toggle-visibility-map"
+            (click)="toggleVisibility(mapItem)"
+            label="{{ mapItem.isVisible ? 'Rendre Invisible' : 'Rendre Visible' }}"
+            backgroundColor="#FF69B4"
+            width="160px"
+            fontSize="8px"
+        ></app-eight-bit-button>
     </div>
-  </li>
-  
+    }
+</li>
+} @if(showConfirmDelete){
+<app-confirm-box [confirmText]="'Supprimer'" [cancelText]="'Annuler'" (confirm)="onConfirmDelete(mapItem)" (cancel)="onCancelDelete()">
+    Voulez-vous vraiment supprimer ce jeu?
+</app-confirm-box>
+}

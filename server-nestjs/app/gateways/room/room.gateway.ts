@@ -11,6 +11,7 @@ import { Server, Socket } from 'socket.io';
         credentials: true,
     },
 })
+@WebSocketGateway({ cors: true })
 export class RoomGateway implements OnGatewayDisconnect {
     @WebSocketServer()
     server: Server;

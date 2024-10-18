@@ -4,12 +4,9 @@ import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { json, urlencoded } from 'body-parser';
 import { PORT_NUMBER } from './const/const-tile';
-import { IoAdapter } from '@nestjs/platform-socket.io';
 
 const bootstrap = async () => {
     const app = await NestFactory.create(AppModule);
-    app.useWebSocketAdapter(new IoAdapter(app));
-
     app.setGlobalPrefix('api');
     app.useGlobalPipes(new ValidationPipe());
     app.enableCors();

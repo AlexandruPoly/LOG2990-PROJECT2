@@ -1,15 +1,19 @@
 import { Injectable } from '@angular/core';
 import { GameMap } from '@app/interfaces/game-map';
-import { ValidationFields } from '@app/interfaces/validation-fields';
 import { Tile } from '@app/interfaces/tile';
+import { ValidationFields } from '@app/interfaces/validation-fields';
+import { ErrorService } from '@app/services/error/error.service';
 import { TileType } from 'src/const/const-tile';
 
 @Injectable({
     providedIn: 'root',
 })
 export class GameValidationService {
-    validateGameData(game: GameMap, numberSpawnPointToPlace: number): { isValid: boolean; errorMessage: string; fields: ValidationFields } {
+    constructor(private errorService: ErrorService) {}
+
+    validateGameData(game: GameMap, numberSpawnPointToPlace: number): { isValid: boolean; fields: ValidationFields } {
         let errorMessage = 'Vous devez corriger la/les erreur(s) suivante(s):<br><br>';
+        let errorList = '';
         let isValid = true;
 
         const fields: ValidationFields = {
@@ -18,18 +22,15 @@ export class GameValidationService {
         };
 
         if (!game.mapName || game.mapName.trim() === '') {
-            errorMessage += '• Un nom de jeu valide est requis.<br>';
+            errorList += '• Un nom de jeu valide est requis.<br>';
             fields.isNameValid = false;
-            isValid = false;
         }
         if (!game.mapComment || game.mapComment.trim() === '') {
-            errorMessage += '• Une description de jeu valide est requise.<br>';
+            errorList += '• Une description de jeu valide est requise.<br>';
             fields.isDescriptionValid = false;
-            isValid = false;
         }
         if (numberSpawnPointToPlace !== 0) {
-            errorMessage += '• Tous les points de départ doivent être placés.<br>';
-            isValid = false;
+            errorList += '• Tous les points de départ doivent être placés.<br>';
         }
 
         if (!this.verifyEachDoorBetweenTwoWall(game.mapGrid)) {
@@ -38,16 +39,20 @@ export class GameValidationService {
         }
 
         if (!this.verifyAllTilesAreAccessible(game.mapGrid)) {
-            errorMessage += '• Toutes les cases ne sont pas accessibles.<br>';
-            isValid = false;
+            errorList += '• Toutes les cases ne sont pas accessibles.<br>';
         }
 
         if (!this.verify50PercentAreGround(game.mapGrid)) {
-            errorMessage += '• Il doit y avoir 50% de sol.';
+            errorList += '• Il doit y avoir 50% de sol.';
+        }
+
+        if (errorList) {
+            errorMessage += errorList;
+            this.errorService.showError(errorMessage);
             isValid = false;
         }
 
-        return { isValid, errorMessage, fields };
+        return { isValid, fields };
     }
 
     private verifyAllTilesAreAccessible(mapGrid: Tile[][]): boolean {

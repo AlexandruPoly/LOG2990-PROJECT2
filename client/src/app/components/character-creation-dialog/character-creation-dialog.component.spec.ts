@@ -3,27 +3,34 @@ import { FormsModule } from '@angular/forms';
 import { MatDialogRef } from '@angular/material/dialog';
 import { MatInputModule } from '@angular/material/input';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { mockDialogRef } from '@app/mocks/mock-dialog';
+import { mockCharacter } from '@app/mocks/mock-character';
+import { CharacterService } from '@app/services/character/character.service';
+import { ErrorService } from '@app/services/error/error.service';
 import { CharacterCreationDialogComponent } from './character-creation-dialog.component';
 
 describe('CharacterCreationDialogComponent', () => {
     let component: CharacterCreationDialogComponent;
     let fixture: ComponentFixture<CharacterCreationDialogComponent>;
-    let dialogRef: MatDialogRef<CharacterCreationDialogComponent>;
-
+    let dialogRef: jasmine.SpyObj<MatDialogRef<CharacterCreationDialogComponent>>;
+    let errorServiceSpy: jasmine.SpyObj<ErrorService>;
+    let characterServiceSpy: jasmine.SpyObj<CharacterService>;
     beforeEach(async () => {
-        await TestBed.configureTestingModule({
-            imports: [FormsModule, CharacterCreationDialogComponent, BrowserAnimationsModule, MatInputModule],
-            providers: [{ provide: MatDialogRef, useValue: mockDialogRef }],
-        }).compileComponents();
-    });
+        const errorServiceMock = jasmine.createSpyObj('ErrorService', ['showError']);
+        const dialogRefMock = jasmine.createSpyObj('MatDialogRef', ['close']);
 
-    beforeEach(() => {
+        await TestBed.configureTestingModule({
+            imports: [FormsModule, BrowserAnimationsModule, MatInputModule, CharacterCreationDialogComponent],
+            providers: [
+                { provide: MatDialogRef, useValue: dialogRefMock },
+                { provide: ErrorService, useValue: errorServiceMock },
+            ],
+        }).compileComponents();
+
         fixture = TestBed.createComponent(CharacterCreationDialogComponent);
         component = fixture.componentInstance;
-        dialogRef = TestBed.inject(MatDialogRef);
-        (dialogRef.close as jasmine.Spy).calls.reset();
-
+        errorServiceSpy = TestBed.inject(ErrorService) as jasmine.SpyObj<ErrorService>;
+        dialogRef = TestBed.inject(MatDialogRef) as jasmine.SpyObj<MatDialogRef<CharacterCreationDialogComponent>>;
+        characterServiceSpy = TestBed.inject(CharacterService) as jasmine.SpyObj<CharacterService>;
         fixture.detectChanges();
     });
 
@@ -68,41 +75,44 @@ describe('CharacterCreationDialogComponent', () => {
     });
 
     it('should not close the dialog if the player has not chosen a name', () => {
+        component.selectSkin({ name: 'skin', skinUrl: 'url' });
+        component.selectBonus('health');
         component.onConfirm();
-
-        expect(component.errorMessage).toBe('Veuillez choisir un nom sans caractère vide');
+        expect(errorServiceSpy.showError).toHaveBeenCalledWith(
+            'Vous devez corriger la/les erreur(s) suivante(s):<br><br>• Veuillez choisir un nom sans caractère vide.<br>',
+        );
         expect(dialogRef.close).not.toHaveBeenCalled();
     });
 
     it('should not close the dialog if the player uses a name with empty characters', () => {
         component.playerName = '      ';
+        component.selectSkin({ name: 'skin', skinUrl: 'url' });
+        component.selectBonus('health');
         component.onConfirm();
-
-        expect(component.errorMessage).toBe('Veuillez choisir un nom sans caractère vide');
-        expect(dialogRef.close).not.toHaveBeenCalled();
-
-        component.onClearError();
-
-        component.playerName = '    a a a a    ';
-        component.onConfirm();
-
-        expect(component.errorMessage).toBe('Veuillez choisir un nom sans caractère vide');
+        expect(errorServiceSpy.showError).toHaveBeenCalledWith(
+            'Vous devez corriger la/les erreur(s) suivante(s):<br><br>• Veuillez choisir un nom sans caractère vide.<br>',
+        );
         expect(dialogRef.close).not.toHaveBeenCalled();
     });
 
     it('should not close the dialog if the player chooses a name with over 20 characters', () => {
         component.playerName = 'aaaaaaaaaaaaaaaaaaaaa';
+        component.selectSkin({ name: 'skin', skinUrl: 'url' });
+        component.selectBonus('health');
         component.onConfirm();
-
-        expect(component.errorMessage).toBe('Le nom ne doit pas dépasser 20 caractères');
+        expect(errorServiceSpy.showError).toHaveBeenCalledWith(
+            'Vous devez corriger la/les erreur(s) suivante(s):<br><br>• Le nom ne doit pas dépasser 20 caractères.<br>',
+        );
         expect(dialogRef.close).not.toHaveBeenCalled();
     });
 
     it('should not allow the player to close the dialog if they have not selected a skin', () => {
         component.playerName = 'name';
+        component.selectBonus('health');
         component.onConfirm();
-
-        expect(component.errorMessage).toBe('Veuillez choisir un personnage');
+        expect(errorServiceSpy.showError).toHaveBeenCalledWith(
+            'Vous devez corriger la/les erreur(s) suivante(s):<br><br>• Veuillez choisir un avatar.<br>',
+        );
         expect(dialogRef.close).not.toHaveBeenCalled();
     });
 
@@ -113,8 +123,9 @@ describe('CharacterCreationDialogComponent', () => {
         component.d6Attribute = 'defense';
         component.d4Attribute = 'damage';
         component.onConfirm();
-
-        expect(component.errorMessage).toBe('Veuillez choisir un bonus');
+        expect(errorServiceSpy.showError).toHaveBeenCalledWith(
+            'Vous devez corriger la/les erreur(s) suivante(s):<br><br>• Veuillez choisir un bonus.<br>',
+        );
         expect(dialogRef.close).not.toHaveBeenCalled();
     });
 
@@ -130,15 +141,9 @@ describe('CharacterCreationDialogComponent', () => {
         component.bonus = 'health';
         component.d6Attribute = 'defense';
         component.d4Attribute = 'damage';
-
+        spyOn(characterServiceSpy, 'createCharacter').and.returnValue(mockCharacter);
         component.onConfirm();
-
-        expect(dialogRef.close).toHaveBeenCalledWith({
-            playerName: 'name',
-            selectedSkin: { name: 'skin', skinUrl: 'url' },
-            attributes: { health: 6, speed: 4, defense: 4, damage: 4 },
-            d6Attribute: 'defense',
-            d4Attribute: 'damage',
-        });
+        const character = mockCharacter;
+        expect(dialogRef.close).toHaveBeenCalledWith({ character });
     });
 });

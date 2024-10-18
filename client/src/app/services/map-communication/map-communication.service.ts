@@ -2,17 +2,40 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, signal, WritableSignal } from '@angular/core';
 import { GameMap } from '@app/interfaces/game-map';
 import { GameMapSummary } from '@app/interfaces/game-map-summary';
+import { ErrorService } from '@app/services/error/error.service';
+import { BehaviorSubject } from 'rxjs';
+
 const HTTP_STATUS_NOT_FOUND = 404;
 const HTTP_STATUS_CONFLICT = 409;
 @Injectable({
     providedIn: 'root',
 })
 export class MapCommunicationService {
-    selectedGame: WritableSignal<GameMapSummary | null> = signal<GameMapSummary | null>(null);
     gamesSummary: WritableSignal<GameMapSummary[]> = signal<GameMapSummary[]>([]);
-    fullGame: WritableSignal<GameMap | null> = signal<GameMap | null>(null);
-    errorMessage: string | null = null;
-    constructor(private http: HttpClient) {}
+    fullGame: GameMap | null;
+    selectedGame: WritableSignal<GameMapSummary | null>;
+    confirmDeleteMapID: WritableSignal<string | null> = signal(null);
+    confirmationSource = new BehaviorSubject<string | null>(null);
+    confirmation$ = this.confirmationSource.asObservable();
+
+    constructor(
+        private http: HttpClient,
+        private errorService: ErrorService,
+    ) {
+        this.selectedGame = signal<GameMapSummary | null>(null);
+    }
+
+    confirmAction() {
+        this.confirmationSource.next(this.confirmDeleteMapID());
+    }
+
+    resetConfirmation() {
+        this.confirmationSource.next(null);
+    }
+
+    setSelectedMap(mapItem: GameMapSummary) {
+        this.selectedGame.set(mapItem);
+    }
 
     fetchGameSummaries(): void {
         this.http.get<GameMapSummary[]>('http://localhost:3000/api/games/summary').subscribe({
@@ -20,29 +43,33 @@ export class MapCommunicationService {
                 this.gamesSummary.set(data);
             },
             error: (error) => {
-                this.errorMessage = 'Erreur de téléchargements: ' + error.message;
+                this.errorService.showError('Erreur de téléchargements: ' + error.message);
             },
         });
     }
 
     async fetchFullGame(gameId: string): Promise<GameMap | null> {
-        return new Promise((resolve) => {
-            this.http.get<GameMap>(`http://localhost:3000/api/games/${gameId}`).subscribe({
-                next: (game) => {
-                    this.fullGame.set(game);
-                    resolve(game);
-                },
-                error: (error) => {
-                    if (error.status === HTTP_STATUS_NOT_FOUND) {
-                        this.errorMessage = 'Le jeu a déjà été supprimé.';
-                    } else {
-                        this.errorMessage = 'Une erreur est survenue lors du chargement du jeu.';
-                    }
-                    this.fetchGameSummaries();
-                    resolve(null);
-                },
+        if (gameId) {
+            return new Promise((resolve) => {
+                this.http.get<GameMap>(`http://localhost:3000/api/games/${gameId}`).subscribe({
+                    next: (game) => {
+                        this.fullGame = game;
+                        resolve(game);
+                    },
+                    error: (error) => {
+                        if (error.status === HTTP_STATUS_NOT_FOUND) {
+                            this.errorService.showError('Le jeu a déjà été supprimé.');
+                        } else {
+                            this.errorService.showError('Une erreur est survenue lors du chargement du jeu.');
+                        }
+                        this.fetchGameSummaries();
+                        this.fullGame = null;
+                        resolve(null);
+                    },
+                });
             });
-        });
+        }
+        return null;
     }
 
     toggleVisibility(gameMap: GameMapSummary): void {
@@ -50,62 +77,67 @@ export class MapCommunicationService {
         this.http.patch(`http://localhost:3000/api/games/${gameMap._id}/visibility`, { isVisible: gameMap.isVisible }).subscribe();
     }
 
-    async delete(gameToDelete: GameMapSummary): Promise<string | null> {
+    async delete(gameToDelete: GameMapSummary): Promise<void> {
         const gameId = gameToDelete._id;
 
         return new Promise((resolve) => {
             this.http.delete(`http://localhost:3000/api/games/${gameId}`).subscribe({
                 next: () => {
                     this.fetchGameSummaries();
-                    resolve(null);
+                    resolve();
                 },
                 error: (error) => {
                     if (error?.status === HTTP_STATUS_NOT_FOUND) {
-                        this.errorMessage = 'Le jeu a déjà été supprimé. full game';
+                        this.errorService.showError('Le jeu a déjà été supprimé.');
                     } else {
-                        this.errorMessage = 'Une erreur est survenue lors de la suppression du jeu.';
+                        this.errorService.showError('Une erreur est survenue lors de la suppression du jeu.');
                     }
                     this.fetchGameSummaries();
-                    resolve(this.errorMessage);
+                    resolve();
                 },
             });
         });
     }
 
-    async updateGame(gameMap: GameMap): Promise<void> {
+    async updateGame(gameMap: GameMap): Promise<boolean> {
         return new Promise((resolve) => {
             this.http.put(`http://localhost:3000/api/games/${gameMap._id}`, gameMap).subscribe({
                 next: () => {
-                    resolve();
+                    resolve(true);
                 },
                 error: (error) => {
                     if (error.status === HTTP_STATUS_NOT_FOUND) {
                         this.createGame(gameMap);
-                        resolve();
-                    } else {
-                        this.errorMessage = 'Une erreur est survenue lors de la sauvegarde du jeu';
-                        resolve();
+                        resolve(true);
+                    }
+                    // TODO : faire en sorte qu'on puisse pas changer le nom d'une map pour un nom qui existe déjà
+                    // else if (error.status === HTTP_STATUS_CONFLICT) {
+                    //     this.errorService.showError('Un jeu avec ce nom existe déjà, changez le nom.');
+                    //     resolve(false);
+                    // }
+                    else {
+                        this.errorService.showError('Une erreur est survenue lors de la sauvegarde du jeu');
+                        resolve(false);
                     }
                 },
             });
         });
     }
 
-    async createGame(gameMap: GameMap): Promise<void> {
-        this.errorMessage = null;
+    async createGame(gameMap: GameMap): Promise<boolean> {
         return new Promise((resolve) => {
             this.http.post('http://localhost:3000/api/games', gameMap).subscribe({
                 next: () => {
-                    resolve();
+                    resolve(true);
                 },
                 error: (error) => {
                     if (error.status === HTTP_STATUS_CONFLICT) {
-                        this.errorMessage = 'Un jeu avec ce nom existe déjà, changez le nom.';
-                        resolve();
+                        this.errorService.showError('Un jeu avec ce nom existe déjà, changez le nom.');
+                        resolve(false);
                     } else {
-                        this.errorMessage = 'Une erreur est survenue lors de la création du jeu.';
+                        this.errorService.showError('Une erreur est survenue lors de la création du jeu.');
+                        resolve(false);
                     }
-                    resolve();
                 },
             });
         });

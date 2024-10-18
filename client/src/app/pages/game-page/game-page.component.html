@@ -1,0 +1,67 @@
+<app-stars-background></app-stars-background>
+<body>
+    <div class="container">
+        <app-sidebar class="sidebar">
+            <p id="map-size">Taille de la carte : {{ gameMap.mapSize }} x {{ gameMap.mapSize }}</p>
+            <p id="player-count">Nombre de joueurs : TODO</p>
+            <div id="character-info">
+                <p>Vos informations :</p>
+                <p>Nom : {{ character.name }}</p>
+                <p>Avatar :</p>
+                <img id="skin-image" [src]="character.skin.skinUrl" draggable="false" />
+                <div id="player-stats">
+                    <p>PV :</p>
+                    <div class="stat-container">
+                        @for(entry of statToArray(""); track entry){
+                        <img class="stat" src="assets/stats/HEART.png" />
+                        }
+                    </div>
+                    <p>Rapidité :</p>
+                    <div class="stat-container">
+                        @for(entry of statToArray("speed"); track entry){
+                        <img class="stat" src="assets/stats/BOOTS_SPEED.png" />
+                        }
+                    </div>
+                    <p>Attaque :</p>
+                    <div class="stat-container">
+                        @for(entry of statToArray("damage"); track entry){
+                        <img class="stat" src="assets/stats/SWORD.png" />
+                        }
+                    </div>
+                    <p>Défense :</p>
+                    <div class="stat-container">
+                        @for(entry of statToArray("shield"); track entry){
+                        <img class="stat" src="assets/stats/SHIELD.png" />
+                        }
+                    </div>
+                </div>
+                <div class="stat-container">
+                    <p>Dé 4 assigné : {{ character.d4Attribute }}</p>
+                    <!-- <img class="stat" src="assets/dice4F.png" /> -->
+                    <p>Dé 6 assigné : {{ character.d6Attribute }}</p>
+                    <!-- <img class="stat" src="assets/dice6F.png" /> -->
+                </div>
+            </div>
+            <p>Mouvement restants ce tour : TODO</p>
+            <p>Actions restantes ce tour : TODO</p>
+            <div>
+                <div class="item-container"></div>
+                <div class="item-container"></div>
+            </div>
+        </app-sidebar>
+        <section class="play-area-container">
+            <div id="game-map-container">
+                <app-game-map [gameMap]="gameMap"></app-game-map>
+            </div>
+        </section>
+        <app-sidebar class="sidebar" id="right-sidebar">
+            <p>Liste des joueurs : TODO</p>
+            <p>Interface de combat : TODO</p>
+            <p>Compte à rebours : TODO</p>
+            <app-eight-bit-button backgroundColor="#0000ff" label="Terminer son tour"></app-eight-bit-button>
+            <app-eight-bit-button backgroundColor="#00ff00" label="Exécuter une action"></app-eight-bit-button>
+            <app-eight-bit-button backgroundColor="#ff0000" label="Abandonner la partie"></app-eight-bit-button>
+        </app-sidebar>
+        <app-chat-and-logs [isLog]="true"></app-chat-and-logs>
+    </div>
+</body>

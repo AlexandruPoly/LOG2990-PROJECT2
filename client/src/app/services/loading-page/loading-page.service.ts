@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { Character } from '@app/interfaces/character';
 import { Player } from '@app/interfaces/player';
+import { ErrorService } from '@app/services/error/error.service';
 import { SocketClientService } from '@app/services/room-socket/socket-client.service';
 
 @Injectable({
@@ -12,14 +13,14 @@ export class LoadingPageService {
     isAdmin: boolean = false;
     players: Player[] = [];
     character: Character = history.state.character;
-    errorMessage: string | null;
-    adminErrorMessage: string | null = null;
     isLocked: boolean = false;
     selectedPlayer: Player | null;
     constructor(
         public socketClientService: SocketClientService,
         private router: Router,
+        private errorMessageService: ErrorService,
     ) {}
+
     connect() {
         this.accessCode = history.state.accessCode;
 
@@ -69,7 +70,8 @@ export class LoadingPageService {
         });
 
         this.socketClientService.on('roomDestroyed', (message: string) => {
-            this.errorMessage = message;
+            this.router.navigate(['/join']);
+            this.errorMessageService.showError(message);
         });
 
         this.socketClientService.on('playerLeft', (playerId: string) => {
@@ -81,15 +83,18 @@ export class LoadingPageService {
         });
 
         this.socketClientService.on('playerKicked', (message: string) => {
-            this.errorMessage = message;
+            this.router.navigate(['/join']);
+            this.errorMessageService.showError(message);
         });
 
         this.socketClientService.on('adminFailed', (message: string) => {
-            this.adminErrorMessage = message;
+            this.errorMessageService.showError(message);
         });
     }
+
     selectPlayer(player: Player): void {
         if (this.isAdmin && !player.isAdmin) {
+            this.selectedPlayer = player;
             this.selectedPlayer = player;
         }
     }
@@ -101,15 +106,6 @@ export class LoadingPageService {
         }
     }
 
-    clearError(): void {
-        if (this.errorMessage) {
-            this.errorMessage = null;
-            this.router.navigate(['/join']);
-        }
-        if (this.adminErrorMessage) {
-            this.adminErrorMessage = null;
-        }
-    }
     disconnect(): void {
         this.socketClientService.disconnect();
     }
