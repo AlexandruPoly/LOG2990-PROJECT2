@@ -8,7 +8,6 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTooltip } from '@angular/material/tooltip';
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
-import { ErrorBoxComponent } from '@app/components/error-box/error-box.component';
 import { Character } from '@app/interfaces/character';
 import { Skin } from '@app/interfaces/skin';
 import { CharacterService } from '@app/services/character/character.service';
@@ -19,17 +18,7 @@ import { ErrorService } from '@app/services/error/error.service';
     standalone: true,
     templateUrl: './character-creation-dialog.component.html',
     styleUrls: ['./character-creation-dialog.component.scss'],
-    imports: [
-        CommonModule,
-        FormsModule,
-        MatFormFieldModule,
-        MatInputModule,
-        MatButtonModule,
-        MatSelectModule,
-        EightBitButtonComponent,
-        ErrorBoxComponent,
-        MatTooltip,
-    ],
+    imports: [CommonModule, FormsModule, MatFormFieldModule, MatInputModule, MatButtonModule, MatSelectModule, EightBitButtonComponent, MatTooltip],
 })
 export class CharacterCreationDialogComponent {
     skins = inject(CharacterService).skins;
@@ -96,11 +85,11 @@ export class CharacterCreationDialogComponent {
         }
 
         if (this.playerName.length > maxLength) {
-            errorList += `• Le nom ne doit pas dépasser ${maxLength} caractère.<br>`;
+            errorList += `• Le nom ne doit pas dépasser ${maxLength} caractères.<br>`;
         }
 
         if (!this.selectedSkin) {
-            errorList += '•  Veuillez choisir un avatar.<br>';
+            errorList += '• Veuillez choisir un avatar.<br>';
         }
 
         if (!this.bonus) {
@@ -108,8 +97,7 @@ export class CharacterCreationDialogComponent {
         }
 
         if (errorList) {
-            const errorMessage: string = 'Vous devez corriger la/les erreur(s) suivante(s):<br><br>' + errorList;
-            this.errorService.showError(errorMessage);
+            this.errorService.showError('Vous devez corriger la/les erreur(s) suivante(s):<br><br>' + errorList);
             return;
         }
 

@@ -1,10 +1,10 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { getModelToken } from '@nestjs/mongoose';
-import { NotFoundException, ConflictException } from '@nestjs/common';
-import { GameService } from './game.service';
-import { GameMapModel } from '@app/model/schema/game-map.schema';
 import { CreateGameDto } from '@app/controllers/game/dto/create-game.dto';
 import { mockGame1 } from '@app/mocks/mock-games';
+import { GameMapModel } from '@app/model/schema/game-map.schema';
+import { ConflictException, NotFoundException } from '@nestjs/common';
+import { getModelToken } from '@nestjs/mongoose';
+import { Test, TestingModule } from '@nestjs/testing';
+import { GameService } from './game.service';
 
 describe('GameService', () => {
     let service: GameService;
@@ -130,6 +130,7 @@ describe('GameService', () => {
             };
 
             const mockUpdatedGame = { _id: '1', ...updateGameDto };
+            model.findOne.mockReturnValue({ exec: jest.fn().mockResolvedValue(null) });
             model.findById.mockReturnValue({ exec: jest.fn().mockResolvedValue(mockUpdatedGame) });
             model.findByIdAndUpdate.mockReturnValue({ exec: jest.fn().mockResolvedValue(mockUpdatedGame) });
 
@@ -138,6 +139,29 @@ describe('GameService', () => {
             expect(result).toEqual(mockUpdatedGame);
             expect(model.findById).toHaveBeenCalledWith('1');
             expect(model.findByIdAndUpdate).toHaveBeenCalledWith('1', updateGameDto, { new: true });
+        });
+
+        it('should throw ConflictException if a game with the same name already exists', async () => {
+            const updateGameDto: CreateGameDto = {
+                mapName: mockGame1.mapName,
+                mapGrid: mockGame1.mapGrid,
+                mapSize: mockGame1.mapSize,
+                gameMode: mockGame1.gameMode,
+                mapImage: mockGame1.mapImage,
+                isVisible: mockGame1.isVisible,
+                lastModified: mockGame1.lastModified,
+            };
+
+            const mockUpdatedGame = { _id: '1', ...updateGameDto };
+            const conflictingGame = { _id: '2', ...updateGameDto }; // Simule un autre jeu avec le même nom
+
+            // Simule l'existence d'un autre jeu avec le même nom
+            model.findById.mockReturnValue({ exec: jest.fn().mockResolvedValue(mockUpdatedGame) });
+            model.findOne.mockReturnValue({ exec: jest.fn().mockResolvedValue(conflictingGame) });
+
+            await expect(service.updateOrCreate('1', updateGameDto)).rejects.toThrow(ConflictException);
+
+            expect(model.findOne).toHaveBeenCalledWith({ mapName: updateGameDto.mapName, _id: { $ne: '1' } });
         });
 
         it('should create a new game if not found', async () => {

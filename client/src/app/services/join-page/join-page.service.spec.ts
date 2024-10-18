@@ -1,43 +1,99 @@
 // import { TestBed } from '@angular/core/testing';
-// import { Character } from '@app/interfaces/character';
-// import { Skin } from '@app/interfaces/skin';
-// import { CharacterService } fro./creation-page.serviceice';
+// import { MatDialog, MatDialogRef } from '@angular/material/dialog';
+// import { Router } from '@angular/router';
+// import { SocketTestHelper } from '@app/classes/socket-test-helper';
+// import { mockCharacter } from '@app/mocks/mock-character';
+// import { SocketClientService } from '@app/services/room-socket/socket-client.service';
+// import { of } from 'rxjs';
+// import { Socket } from 'socket.io-client';
+// import { JoinPageService } from './join-page.service';
 
-// describe('CharacterService', () => {
-//     let service: CharacterService;
+// class SocketClientServiceMock extends SocketClientService {
+//     override connect() {} // eslint-disable-line
+// }
+
+// describe('JoinPageComponent', () => {
+//     let component: JoinPageComponent;
+//     let routerSpy: jasmine.SpyObj<Router>;
+//     let dialogSpy: jasmine.SpyObj<MatDialog>;
+//     let socketClientServiceMock: SocketClientServiceMock;
+//     let socketHelper: SocketTestHelper;
 
 //     beforeEach(() => {
-//         TestBed.configureTestingModule({});
-//         service = TestBed.inject(CharacterService);
+//         const routerMock = jasmine.createSpyObj('Router', ['navigate']);
+//         const dialogMock = jasmine.createSpyObj('MatDialog', ['open']);
+//         socketHelper = new SocketTestHelper();
+//         socketClientServiceMock = new SocketClientServiceMock();
+//         socketClientServiceMock.socket = socketHelper as unknown as Socket;
+
+//         TestBed.configureTestingModule({
+//             providers: [
+//                 JoinPageService,
+//                 { provide: Router, useValue: routerMock },
+//                 { provide: MatDialog, useValue: dialogMock },
+//                 { provide: SocketClientService, useValue: socketClientServiceMock },
+//             ],
+//         });
+
+//         routerSpy = TestBed.inject(Router) as jasmine.SpyObj<Router>;
+//         dialogSpy = TestBed.inject(MatDialog) as jasmine.SpyObj<MatDialog>;
+
+//         component.accessCode = 'test-code';
 //     });
 
-//     it('should create', () => {
-//         expect(service).toBeTruthy();
+//     it('should be created', () => {
+//         expect(component).toBeTruthy();
 //     });
 
-//     it('should generate an id', () => {
-//         const id1 = service.generateId();
-//         const id2 = service.generateId();
+//     it('should open dialog and navigate on successful room join', async () => {
+//         spyOn(component.socketClientService, 'isSocketAlive').and.returnValue(true);
+//         type CallbackFunction = (response: { success: boolean; reason: string }) => void;
+//         const sendSpy = spyOn(component.socketClientService, 'send').and.callFake((event, data, cb: CallbackFunction) => {
+//             cb({ success: true, reason: '' });
+//         });
+//         const dialogRefSpy = { afterClosed: () => of({ character: mockCharacter }) };
+//         dialogSpy.open.and.returnValue(dialogRefSpy as unknown as MatDialogRef<unknown>);
+//         await component.joinRoom();
 
-//         expect(id1).toBeTruthy();
-//         expect(id2).toBeTruthy();
-//         expect(id1).not.toBe(id2);
+//         expect(sendSpy).toHaveBeenCalledWith('isRoomJoinable', 'test-code', jasmine.any(Function));
+//         expect(dialogSpy.open).toHaveBeenCalled();
+//         expect(routerSpy.navigate).toHaveBeenCalledWith(['/loading'], {
+//             state: {
+//                 character: mockCharacter,
+//                 player: {
+//                     id: mockCharacter.id,
+//                     name: mockCharacter.name,
+//                     character: mockCharacter,
+//                     isAdmin: false,
+//                 },
+//                 accessCode: 'test-code',
+//             },
+//         });
 //     });
 
-//     it('should create a character', () => {
-//         const skin: Skin = { name: 'skin', skinUrl: 'url' };
-//         const attributes = { health: 6, speed: 4, damage: 4, defense: 4 };
-//         const character: Character = service.createCharacter('name', skin, attributes, 'defense', 'damage');
+//     it('should not open dialog and set error message on unsuccessful room join', async () => {
+//         spyOn(component.socketClientService, 'isSocketAlive').and.returnValue(false);
+//         type CallbackFunction = (response: { success: boolean; reason: string }) => void;
+//         const sendSpy = spyOn(component.socketClientService, 'send').and.callFake((event, data, cb: CallbackFunction) => {
+//             cb({ success: false, reason: 'Room full' });
+//         });
+//         const disconnectSpy = spyOn(component.socketClientService, 'disconnect');
 
-//         expect(character).toBeTruthy();
-//         expect(character.name).toBe('name');
-//         expect(character.skin).toBe(skin);
-//         expect(character.health).toBe(attributes.health);
-//         expect(character.speed).toBe(attributes.speed);
-//         expect(character.damage).toBe(attributes.damage);
-//         expect(character.defense).toBe(attributes.defense);
-//         expect(character.d6Attribute).toBe('defense');
-//         expect(character.d4Attribute).toBe('damage');
-//         expect(character.id).toBeTruthy();
+//         await component.joinRoom();
+
+//         expect(sendSpy).toHaveBeenCalledWith('isRoomJoinable', 'test-code', jasmine.any(Function));
+//         expect(dialogSpy.open).not.toHaveBeenCalled();
+//         expect(component.errorMessage).toBe('Room full');
+//         expect(disconnectSpy).toHaveBeenCalled();
+//     });
+
+//     it('should navigate back to menu on goBackToMenu', () => {
+//         component.goBackToMenu();
+//         expect(routerSpy.navigate).toHaveBeenCalledWith(['/']);
+//     });
+//     it('should clear error message on clearErrorMessage', () => {
+//         component.errorMessage = 'error';
+//         component.clearErrorMessage();
+//         expect(component.errorMessage).toBe('');
 //     });
 // });

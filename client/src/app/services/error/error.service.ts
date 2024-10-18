@@ -4,7 +4,6 @@ import { Injectable, WritableSignal, signal } from '@angular/core';
     providedIn: 'root',
 })
 export class ErrorService {
-    // TODO
     errorMessage: WritableSignal<string | null> = signal(null);
 
     showError(errorMessage: string): void {

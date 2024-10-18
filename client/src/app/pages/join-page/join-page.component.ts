@@ -7,7 +7,6 @@ import { ReturnButtonComponent } from '@app/components/return-button/return-butt
 import { StarsBackgroundComponent } from '@app/components/stars-background/stars-background.component';
 import { JoinPageService } from '@app/services/join-page/join-page.service';
 import { ReturnService } from '@app/services/return/return.service';
-import { RoomSocketService } from '@app/services/room-socket/room-socket.service';
 
 @Component({
     selector: 'app-join-page',
@@ -24,7 +23,6 @@ import { RoomSocketService } from '@app/services/room-socket/room-socket.service
     ],
 })
 export class JoinPageComponent {
-    roomSocketService: RoomSocketService;
     constructor(
         private joinPageService: JoinPageService,
         private returnService: ReturnService,
@@ -37,8 +35,6 @@ export class JoinPageComponent {
     onEnter(event: KeyboardEvent, accessCode: string): void {
         if (event.key === 'Enter') {
             this.joinRoom(accessCode);
-            // this.createCharacter();
-            // this.submitAccessCode();
         }
     }
 

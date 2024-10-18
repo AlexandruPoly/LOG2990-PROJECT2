@@ -2,8 +2,8 @@ import { Injectable } from '@angular/core';
 import { GameMap } from '@app/interfaces/game-map';
 import { Tile } from '@app/interfaces/tile';
 import { ValidationFields } from '@app/interfaces/validation-fields';
-import { TileType } from 'src/const/const-tile';
 import { ErrorService } from '@app/services/error/error.service';
+import { TileType } from 'src/const/const-tile';
 
 @Injectable({
     providedIn: 'root',
@@ -30,11 +30,12 @@ export class GameValidationService {
             fields.isDescriptionValid = false;
         }
         if (numberSpawnPointToPlace !== 0) {
-            errorList += '• Tous les points de spawn doivent être placés.<br>';
+            errorList += '• Tous les points de départ doivent être placés.<br>';
         }
 
         if (!this.verifyEachDoorBetweenTwoWall(game.mapGrid)) {
-            errorList += '• Chaque porte doit être entre deux murs.<br>';
+            errorMessage += '• Une porte doit être placé entre 2 murs et 2 tuiles de terrain pour être valide.<br>';
+            isValid = false;
         }
 
         if (!this.verifyAllTilesAreAccessible(game.mapGrid)) {

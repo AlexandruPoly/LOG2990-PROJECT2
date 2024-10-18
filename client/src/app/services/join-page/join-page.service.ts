@@ -6,8 +6,6 @@ import { Character } from '@app/interfaces/character';
 import { Player } from '@app/interfaces/player';
 import { ErrorService } from '@app/services/error/error.service';
 import { RoomSocketService } from '@app/services/room-socket/room-socket.service';
-import { UserService } from '@app/services/room-socket/user.service';
-// import { ConfirmService } from '@app/services/confirm/confirm.service';
 
 @Injectable({
     providedIn: 'root',
@@ -18,7 +16,6 @@ export class JoinPageService {
         public dialog: MatDialog,
         private roomSocketService: RoomSocketService,
         private errorService: ErrorService,
-        private userService: UserService,
         private router: Router,
     ) {}
 
@@ -46,11 +43,9 @@ export class JoinPageService {
     }
 
     goToLoadingPage(result: { character: Character }) {
-        const userId = this.userService.getUserId();
         const character: Character = result.character;
-
         const player: Player = {
-            id: userId,
+            id: character.id,
             name: character.name,
             character,
             isAdmin: false,

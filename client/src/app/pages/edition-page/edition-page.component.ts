@@ -14,8 +14,8 @@ import { SidebarComponent } from '@app/components/sidebar/sidebar.component';
 import { StarsBackgroundComponent } from '@app/components/stars-background/stars-background.component';
 import { Coordinate } from '@app/interfaces/coordinate';
 import { GameMap } from '@app/interfaces/game-map';
-import { TileType } from 'src/const/const-tile';
 import { EditionPageService } from '@app/services/edition-page/edition-page.service';
+import { TileType } from 'src/const/const-tile';
 
 @Component({
     selector: 'app-edition-page',
@@ -38,7 +38,7 @@ import { EditionPageService } from '@app/services/edition-page/edition-page.serv
     ],
 })
 export class EditionPageComponent implements OnInit {
-    constructor(private editionPageService: EditionPageService) {}
+    constructor(public editionPageService: EditionPageService) {}
 
     get gameMap(): GameMap {
         return this.editionPageService.gameMap;
@@ -54,14 +54,6 @@ export class EditionPageComponent implements OnInit {
 
     get selectedTile(): TileType {
         return this.editionPageService.selectedTile;
-    }
-
-    get isNameValid(): boolean {
-        return this.editionPageService.isNameValid;
-    }
-
-    get isDescriptionValid(): boolean {
-        return this.editionPageService.isDescriptionValid;
     }
 
     get showConfirmBox(): boolean {

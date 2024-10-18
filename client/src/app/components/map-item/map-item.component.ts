@@ -2,12 +2,12 @@ import { CommonModule } from '@angular/common';
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { MatTooltip } from '@angular/material/tooltip';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
+import { ConfirmBoxComponent } from '@app/components/confirm-box/confirm-box.component';
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
 import { GameMapSummary } from '@app/interfaces/game-map-summary';
 import { MapCommunicationService } from '@app/services/map-communication/map-communication.service';
 import { Subscription } from 'rxjs';
 import { filter } from 'rxjs/operators';
-import { ConfirmBoxComponent } from '@app/components/confirm-box/confirm-box.component';
 
 @Component({
     selector: 'app-map-item',
@@ -17,7 +17,7 @@ import { ConfirmBoxComponent } from '@app/components/confirm-box/confirm-box.com
     imports: [RouterLink, EightBitButtonComponent, ConfirmBoxComponent, MatTooltip, CommonModule],
 })
 export class MapItemComponent implements OnInit, OnDestroy {
-    @Input() mapitem: GameMapSummary;
+    @Input() mapItem: GameMapSummary;
     @Input() index: number = 0;
 
     isAdminRoute: boolean = false;
@@ -39,8 +39,8 @@ export class MapItemComponent implements OnInit, OnDestroy {
         });
 
         this.confirmationSubscription = this.mapCommunicationService.confirmation$.subscribe((mapId) => {
-            if (mapId === this.mapitem._id) {
-                this.onConfirmDelete(this.mapitem);
+            if (mapId === this.mapItem._id) {
+                this.onConfirmDelete(this.mapItem);
                 this.mapCommunicationService.resetConfirmation();
             }
         });
@@ -54,12 +54,12 @@ export class MapItemComponent implements OnInit, OnDestroy {
 
     clickItem() {
         if (!this.isAdminRoute) {
-            this.mapCommunicationService.setSelectedMap(this.mapitem);
+            this.mapCommunicationService.setSelectedMap(this.mapItem);
         }
     }
 
     isSelectedMap() {
-        return this.mapCommunicationService.selectedGame() === this.mapitem;
+        return this.mapCommunicationService.selectedGame() === this.mapItem;
     }
 
     async editGame(map: GameMapSummary) {
@@ -74,7 +74,7 @@ export class MapItemComponent implements OnInit, OnDestroy {
 
     confirmGameToDelete() {
         this.showConfirmDelete = true;
-        if (this.mapitem._id) this.mapCommunicationService.confirmDeleteMapID.set(this.mapitem._id);
+        if (this.mapItem._id) this.mapCommunicationService.confirmDeleteMapID.set(this.mapItem._id);
     }
 
     onConfirmDelete(map: GameMapSummary) {
