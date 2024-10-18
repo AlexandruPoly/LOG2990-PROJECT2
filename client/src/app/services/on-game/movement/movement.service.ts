@@ -7,6 +7,8 @@ import { TileType } from 'src/const/const-tile';
     providedIn: 'root',
 })
 export class MovementService {
+
+    
     findShortestPathToTile(tiles: Tile[][], startCoord: Coordinate, targetCoord: Coordinate): Coordinate[] | null {
         const numRows = tiles.length;
         const numCols = tiles[0].length;
@@ -30,10 +32,10 @@ export class MovementService {
         heap.push({ x: startX, y: startY, cost: 0 });
 
         const directions = [
-            { dx: -1, dy: 0 }, // Up
-            { dx: 1, dy: 0 }, // Down
-            { dx: 0, dy: -1 }, // Left
-            { dx: 0, dy: 1 }, // Right
+            { dx: -1, dy: 0 },
+            { dx: 1, dy: 0 }, 
+            { dx: 0, dy: -1 }, 
+            { dx: 0, dy: 1 }, 
         ];
 
         while (heap.length > 0) {

@@ -38,9 +38,9 @@ describe('MovementService', () => {
             expect(result).toHaveLength(3);
 
             const expectedTiles = [
-                tiles[0][0], // Starting tile at (0,0)
-                tiles[0][1], // Tile at (0,1)
-                tiles[1][0], // Tile at (1,0)
+                tiles[0][0],
+                tiles[0][1],
+                tiles[1][0], 
             ];
 
             expect(result).toEqual(expect.arrayContaining(expectedTiles));
