@@ -247,7 +247,7 @@ describe('EditionPageService', () => {
         let routerSpy: jasmine.Spy;
         beforeEach(() => {
             routerSpy = spyOn(router, 'navigate');
-            spyOn(mapCommunicationServiceMock, 'updateGame').and.returnValue(Promise.resolve(true));
+            spyOn(mapCommunicationServiceMock, 'updateGame').and.returnValue(Promise.resolve({ success: true, isNameValid: true }));
         });
         it('should navigate to /admin on successful game update', async () => {
             await service.updateGameMap();
@@ -289,21 +289,14 @@ describe('EditionPageService', () => {
                 expect(itemContainerServiceMock.itemContainerData.draggedItem).toBe('ui');
                 expect(document.body.style.cursor).toBe('default');
             });
-            describe('mapToImage()', () => {
+            describe('mapToImage()', async () => {
                 it('should capture the map container as a PNG and set gameMap.mapImage on success', async () => {
-                    let htmlToImage;
-                    const mockDataUrl = 'data:image/png;base64,exampleImageData';
                     const node = document.createElement('div');
                     node.id = 'game-map-container';
                     document.body.appendChild(node);
-                    (htmlToImage as unknown) = {
-                        toPng: async () => Promise.resolve(mockDataUrl),
-                    };
-                    expect(htmlToImage).toBeDefined();
                     spyOn(document, 'getElementById').and.returnValue(node);
                     await service.mapToImage();
                     expect(service.gameMap.mapImage).toBe('data:,');
-
                     document.body.removeChild(node);
                 });
             });
