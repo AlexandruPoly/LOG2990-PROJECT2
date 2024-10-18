@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 
@@ -33,6 +33,8 @@ export class GameService {
         const existingGame = await this.gameModel.findById(id).exec();
         if (!existingGame) {
             return this.gameModel.create(updateGameDto);
+        } else if (await this.gameModel.findOne({ mapName: updateGameDto.mapName }).exec()) {
+            throw new ConflictException(`Game with name ${updateGameDto.mapName} already exists`);
         } else {
             return await this.gameModel.findByIdAndUpdate(id, updateGameDto, { new: true }).exec();
         }

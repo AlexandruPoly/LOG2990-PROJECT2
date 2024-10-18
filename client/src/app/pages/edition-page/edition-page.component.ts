@@ -38,7 +38,7 @@ import { TileType } from 'src/const/const-tile';
     ],
 })
 export class EditionPageComponent implements OnInit {
-    constructor(private editionPageService: EditionPageService) {}
+    constructor(public editionPageService: EditionPageService) {}
 
     get gameMap(): GameMap {
         return this.editionPageService.gameMap;

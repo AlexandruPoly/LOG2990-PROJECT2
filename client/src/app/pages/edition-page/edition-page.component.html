@@ -11,7 +11,7 @@
                     id="nomNiveau"
                     name="nomNiveau"
                     [(ngModel)]="gameMap.mapName"
-                    [ngClass]="{ 'invalid-input': !isNameValid }"
+                    [ngClass]="{ 'invalid-input': !editionPageService.isNameValid }"
                     maxlength="30"
                 />
                 <p>Description du niveau :</p>
@@ -21,7 +21,7 @@
                     rows="4"
                     cols="50"
                     maxlength="200"
-                    [ngClass]="{ 'invalid-input': !isDescriptionValid }"
+                    [ngClass]="{ 'invalid-input': !editionPageService.isDescriptionValid }"
                     [(ngModel)]="gameMap.mapComment"
                     >{{ this.gameMap.mapComment }} </textarea
                 >

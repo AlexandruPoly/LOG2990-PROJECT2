@@ -19,6 +19,8 @@ export class EditionPageService {
     showConfirmBox: boolean = false;
     showRestartBox: boolean = false;
     availableItems: number = 0;
+    isDescriptionValid: boolean = true;
+    isNameValid: boolean = true;
     tileType = TileType;
     selectedTile: TileType = TileType.Ground;
     gameMap: GameMap;
@@ -94,8 +96,9 @@ export class EditionPageService {
     async onConfirmSave() {
         this.showConfirmBox = false;
         const validationResult = this.gameValidationService.validateGameData(this.gameMap, this.itemContainerData.numberSpawnPointToPlace);
-
         if (!validationResult.isValid) {
+            this.isDescriptionValid = validationResult.fields.isDescriptionValid;
+            this.isNameValid = validationResult.fields.isNameValid;
             return;
         }
 
@@ -110,7 +113,12 @@ export class EditionPageService {
     }
 
     async updateGameMap() {
-        if (await this.mapCommunicationService.updateGame(this.gameMap)) this.goBackToAdmin();
+        const res = await this.mapCommunicationService.updateGame(this.gameMap);
+        if (res.success) {
+            this.goBackToAdmin();
+        } else if (res.isNameValid) {
+            this.isNameValid = false;
+        }
     }
 
     onCancel(): void {

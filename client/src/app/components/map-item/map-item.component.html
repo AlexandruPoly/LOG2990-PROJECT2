@@ -13,7 +13,7 @@
         <h2>{{ mapItem.mapName.toUpperCase() }}</h2>
         <p>Taille de la carte: {{ mapItem.mapSize }}</p>
         <p>Mode de jeu: {{ mapItem.gameMode }}</p>
-        <p>Date de dernière modification: {{ mapItem.lastModified }}</p>
+        <p>Date de modification: {{ mapItem.lastModified }}</p>
     </div>
     <div class="game-image" matTooltip="{{ mapItem.mapComment }}">
         <img [src]="mapItem.mapImage" alt="Game Preview" class="game-preview" title="{{ mapItem.mapComment }}" />
