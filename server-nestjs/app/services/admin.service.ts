@@ -15,7 +15,6 @@ export class AdminService {
     }
 
     unlockRoom(adminId: string, accessCode: string): { success: boolean; reason?: string } {
-        console.log('unlockRoom', accessCode);
         const room = this.roomService.getRoom(accessCode);
         if (room && room.organizerId === adminId) {
             if (room.players.length < room.maxPlayers) {
