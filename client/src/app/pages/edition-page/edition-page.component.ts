@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatTooltip } from '@angular/material/tooltip';
 import { ItemContainerData } from '@app/classes/item-container-data';
@@ -15,6 +15,7 @@ import { StarsBackgroundComponent } from '@app/components/stars-background/stars
 import { Coordinate } from '@app/interfaces/coordinate';
 import { GameMap } from '@app/interfaces/game-map';
 import { EditionPageService } from '@app/services/edition-page/edition-page.service';
+import { ItemService } from '@app/services/item/item.service';
 import { TileType } from 'src/const/const-tile';
 
 @Component({
@@ -37,7 +38,7 @@ import { TileType } from 'src/const/const-tile';
         MatTooltip,
     ],
 })
-export class EditionPageComponent implements OnInit {
+export class EditionPageComponent implements OnInit, OnDestroy {
     constructor(public editionPageService: EditionPageService) {}
 
     get gameMap(): GameMap {
@@ -66,6 +67,10 @@ export class EditionPageComponent implements OnInit {
 
     ngOnInit(): void {
         this.editionPageService.onInit(history.state.gameMap);
+    }
+
+    ngOnDestroy(): void {
+        this.editionPageService.itemContainerData = new ItemContainerData(new ItemService());
     }
 
     tileChanged(tileType: TileType): void {

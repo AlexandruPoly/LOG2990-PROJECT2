@@ -1,5 +1,5 @@
+import { RoomService } from '@app/services/room/room.service';
 import { Injectable } from '@nestjs/common';
-import { RoomService } from './room.service';
 
 @Injectable()
 export class PlayerService {

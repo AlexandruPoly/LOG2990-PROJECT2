@@ -15,6 +15,9 @@ body {
 
 .sidebar {
     width: 100vw;
+    display: flex;
+    justify-content: center;
+    align-items: center;
 }
 
 #right-sidebar {
@@ -32,7 +35,7 @@ body {
     aspect-ratio: 1/1;
 }
 
-#skin-image {
+.skin-image {
     height: 60%;
     width: 60%;
 }
@@ -50,4 +53,22 @@ body {
     width: 70px;
     height: 70px;
     margin-right: 10px;
+}
+
+#combat-zone {
+    min-height: 50vh;
+    border: solid;
+    border-radius: 2px;
+    border-color: white;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+}
+
+.stat-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
 }

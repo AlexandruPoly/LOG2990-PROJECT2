@@ -2,44 +2,42 @@
 <body>
     <div class="container">
         <app-sidebar class="sidebar">
-            <p id="map-size">Taille de la carte : {{ gameMap.mapSize }} x {{ gameMap.mapSize }}</p>
-            <p id="player-count">Nombre de joueurs : TODO</p>
+            <p id="map-size">Taille de la carte : {{ this.gamePageService.gameMap.mapSize }} x {{ this.gamePageService.gameMap.mapSize }}</p>
+            <p id="player-count">Nombre de joueurs : {{ this.gamePageService.characterList.length }}</p>
+
             <div id="character-info">
                 <p>Vos informations :</p>
-                <p>Nom : {{ character.name }}</p>
+                <p>Nom : {{ this.gamePageService.playerCharacter.name }}</p>
                 <p>Avatar :</p>
-                <img id="skin-image" [src]="character.skin.skinUrl" draggable="false" />
+                <img class="skin-image" [src]="this.gamePageService.playerCharacter.skin.skinUrl" draggable="false" />
                 <div id="player-stats">
                     <p>PV :</p>
-                    <div class="stat-container">
-                        @for(entry of statToArray(""); track entry){
-                        <img class="stat" src="assets/stats/HEART.png" />
-                        }
-                    </div>
+
+                    @for(img of this.gamePageService.statToArray("", this.gamePageService.playerCharacter); track $index){
+                    <img class="stat" src="assets/stats/HEART.png" />
+                    }
+
                     <p>Rapidité :</p>
-                    <div class="stat-container">
-                        @for(entry of statToArray("speed"); track entry){
-                        <img class="stat" src="assets/stats/BOOTS_SPEED.png" />
-                        }
-                    </div>
+
+                    @for(entry of this.gamePageService.statToArray("speed",this.gamePageService.playerCharacter); track $index){
+                    <img class="stat" src="assets/stats/BOOTS_SPEED.png" />
+                    }
+
                     <p>Attaque :</p>
-                    <div class="stat-container">
-                        @for(entry of statToArray("damage"); track entry){
-                        <img class="stat" src="assets/stats/SWORD.png" />
-                        }
-                    </div>
+
+                    @for(entry of this.gamePageService.statToArray("damage",this.gamePageService.playerCharacter); track $index){
+                    <img class="stat" src="assets/stats/SWORD.png" />
+                    }
+
                     <p>Défense :</p>
-                    <div class="stat-container">
-                        @for(entry of statToArray("shield"); track entry){
-                        <img class="stat" src="assets/stats/SHIELD.png" />
-                        }
-                    </div>
+
+                    @for(entry of this.gamePageService.statToArray("defense", this.gamePageService.playerCharacter); track $index){
+                    <img class="stat" src="assets/stats/SHIELD.png" />
+                    }
                 </div>
                 <div class="stat-container">
-                    <p>Dé 4 assigné : {{ character.d4Attribute }}</p>
-                    <!-- <img class="stat" src="assets/dice4F.png" /> -->
-                    <p>Dé 6 assigné : {{ character.d6Attribute }}</p>
-                    <!-- <img class="stat" src="assets/dice6F.png" /> -->
+                    <p>Dé 4 assigné : {{ this.gamePageService.playerCharacter.d4Attribute }}</p>
+                    <p>Dé 6 assigné : {{ this.gamePageService.playerCharacter.d6Attribute }}</p>
                 </div>
             </div>
             <p>Mouvement restants ce tour : TODO</p>
@@ -51,17 +49,61 @@
         </app-sidebar>
         <section class="play-area-container">
             <div id="game-map-container">
-                <app-game-map [gameMap]="gameMap"></app-game-map>
+                <app-game-map [gameMap]="this.gamePageService.gameMap"></app-game-map>
             </div>
         </section>
         <app-sidebar class="sidebar" id="right-sidebar">
-            <p>Liste des joueurs : TODO</p>
-            <p>Interface de combat : TODO</p>
+            <app-player-list-game-view
+                [characterList]="this.gamePageService.characterList"
+                [currentCharacter]="this.gamePageService.playerCharacter"
+            ></app-player-list-game-view>
             <p>Compte à rebours : TODO</p>
+            <div id="combat-zone">
+                @if(this.gamePageService.inCombat){
+                <p>Adversaire :</p>
+                <img class="skin-image" [src]="this.gamePageService.opponentCharacter.skin.skinUrl" alt="Adversaire" draggable="false" />
+                <div class="stat-container">
+                    @for(entry of this.gamePageService.statToArray("", this.gamePageService.opponentCharacter); track $index){
+                    <img class="stat" src="assets/stats/HEART.png" />
+                    }
+                </div>
+                <p>Rapidité :</p>
+                <div class="stat-container">
+                    @for(entry of this.gamePageService.statToArray("speed",this.gamePageService.opponentCharacter); track $index){
+                    <img class="stat" src="assets/stats/BOOTS_SPEED.png" />
+                    }
+                </div>
+                <p>Attaque :</p>
+                <div class="stat-container">
+                    @for(entry of this.gamePageService.statToArray("damage",this.gamePageService.opponentCharacter); track $index){
+                    <img class="stat" src="assets/stats/SWORD.png" />
+                    }
+                </div>
+                <p>Défense :</p>
+                <div class="stat-container">
+                    @for(entry of this.gamePageService.statToArray("shield", this.gamePageService.opponentCharacter); track $index){
+                    <img class="stat" src="assets/stats/SHIELD.png" />
+                    }
+                </div>
+                <app-eight-bit-button class="button" backgroundColor="#0000ff" label="Attaquer"></app-eight-bit-button>
+                <app-eight-bit-button class="button" backgroundColor="#00ff00" label="Fuire"></app-eight-bit-button>
+                }@else {
+                <p>Vous n'êtes pas en combat pour le moment</p>
+                }
+            </div>
             <app-eight-bit-button backgroundColor="#0000ff" label="Terminer son tour"></app-eight-bit-button>
-            <app-eight-bit-button backgroundColor="#00ff00" label="Exécuter une action"></app-eight-bit-button>
+            <app-eight-bit-button
+                backgroundColor="#00ff00"
+                label="Exécuter une action"
+                (click)="this.gamePageService.startCombat()"
+            ></app-eight-bit-button>
             <app-eight-bit-button backgroundColor="#ff0000" label="Abandonner la partie"></app-eight-bit-button>
         </app-sidebar>
-        <app-chat-and-logs [isLog]="true"></app-chat-and-logs>
+        <app-chat-and-logs
+            [username]="this.gamePageService.playerCharacter.name"
+            [accessCode]="this.gamePageService.accessCode"
+            [socketClientService]="gamePageService.socketClientService"
+            [isLog]="true"
+        ></app-chat-and-logs>
     </div>
 </body>
