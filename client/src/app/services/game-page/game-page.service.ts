@@ -3,6 +3,7 @@ import { Character } from '@app/interfaces/character';
 import { Coordinate } from '@app/interfaces/coordinate';
 import { GameMap } from '@app/interfaces/game-map';
 import { SocketClientService } from '@app/services/room-socket/socket-client.service';
+import { DrawingService } from '@app/services/drawing/drawing.service';
 
 @Injectable({
     providedIn: 'root',
@@ -15,7 +16,7 @@ export class GamePageService {
     accessCode: string;
     inCombat: boolean = false;
 
-    constructor(public socketClientService: SocketClientService) {}
+    constructor(public socketClientService: SocketClientService, private drawingService: DrawingService) {}
 
     connect() {
         this.socketClientService.connect();
@@ -23,6 +24,27 @@ export class GamePageService {
         this.accessCode = history.state.accessCode;
         this.gameMap = history.state.gameMap;
         this.characterList = history.state.characterList;
+    }
+
+    handleLeftClick(coordinate: Coordinate): void {
+        this.drawingService.drawImage('/assets/characters/PERSO2.png', coordinate);
+        console.log('Left Click at:', coordinate);
+    }
+
+    handleRightClick(coordinate: Coordinate): void {
+        console.log('Right Click at:', coordinate);
+    }
+
+    handleLeftEnter(coordinate: Coordinate): void {
+        console.log('Left Enter at:', coordinate);
+    }
+
+    handleRightEnter(coordinate: Coordinate): void {
+        console.log('Right Enter at:', coordinate);
+    }
+
+    handleMouseUp(coordinate: Coordinate): void {
+        console.log('Mouse Up at:', coordinate);
     }
 
     startCombat() {
