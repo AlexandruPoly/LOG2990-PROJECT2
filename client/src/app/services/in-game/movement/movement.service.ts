@@ -7,13 +7,10 @@ import { TileType } from 'src/const/const-tile';
     providedIn: 'root',
 })
 export class MovementService {
-
-    
     findShortestPathToTile(tiles: Tile[][], startCoord: Coordinate, targetCoord: Coordinate): Coordinate[] | null {
         const numRows = tiles.length;
         const numCols = tiles[0].length;
 
-        // Initialize distance and previous node grids
         const dist: number[][] = Array.from({ length: numRows }, () => Array(numCols).fill(Infinity));
         const prev: (Coordinate | null)[][] = Array.from({ length: numRows }, () => Array(numCols).fill(null));
 
@@ -23,7 +20,6 @@ export class MovementService {
             cost: number;
         };
 
-        // Min-heap priority queue
         const heap: Node[] = [];
 
         const startX = startCoord.x;
@@ -33,18 +29,16 @@ export class MovementService {
 
         const directions = [
             { dx: -1, dy: 0 },
-            { dx: 1, dy: 0 }, 
-            { dx: 0, dy: -1 }, 
-            { dx: 0, dy: 1 }, 
+            { dx: 1, dy: 0 },
+            { dx: 0, dy: -1 },
+            { dx: 0, dy: 1 },
         ];
 
         while (heap.length > 0) {
-            // Sort heap to simulate a priority queue
             heap.sort((a, b) => a.cost - b.cost);
             const current = heap.shift()!;
             const { x: currentX, y: currentY, cost: currentCost } = current;
 
-            // If we've reached the target, reconstruct the path
             if (currentX === targetCoord.x && currentY === targetCoord.y) {
                 const path: Coordinate[] = [];
                 let coord: Coordinate | null = { x: currentX, y: currentY };

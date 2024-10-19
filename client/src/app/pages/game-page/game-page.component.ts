@@ -7,6 +7,8 @@ import { SidebarComponent } from '@app/components/sidebar/sidebar.component';
 import { StarsBackgroundComponent } from '@app/components/stars-background/stars-background.component';
 import { Character } from '@app/interfaces/character';
 import { GameMap } from '@app/interfaces/game-map';
+import { Coordinate } from '@app/interfaces/coordinate';
+import { GamePageService } from '@app/services/in-game/game-page.service';
 
 @Component({
     selector: 'app-game-view',
@@ -14,10 +16,14 @@ import { GameMap } from '@app/interfaces/game-map';
     styleUrls: ['game-page.component.scss'],
     standalone: true,
     imports: [SidebarComponent, CommonModule, EightBitButtonComponent, StarsBackgroundComponent, GameMapComponent, ChatAndLogsComponent],
+    providers: [GamePageService],
 })
 export class GamePageComponent implements OnInit {
     character: Character;
     gameMap: GameMap;
+
+    constructor(private gamePageService: GamePageService) {}
+
     ngOnInit(): void {
         this.character = history.state.character;
         this.gameMap = history.state.gameMap;
@@ -33,5 +39,25 @@ export class GamePageComponent implements OnInit {
             default:
                 return new Array(this.character.health);
         }
+    }
+
+    onLeftClick(coordinate: Coordinate): void {
+        this.gamePageService.handleLeftClick(coordinate);
+    }
+
+    onRightClick(coordinate: Coordinate): void {
+        this.gamePageService.handleRightClick(coordinate);
+    }
+
+    onLeftEnter(coordinate: Coordinate): void {
+        this.gamePageService.handleLeftEnter(coordinate);
+    }
+
+    onRightEnter(coordinate: Coordinate): void {
+        this.gamePageService.handleRightEnter(coordinate);
+    }
+
+    onMouseUp(coordinate: Coordinate): void {
+        this.gamePageService.handleMouseUp(coordinate);
     }
 }

@@ -51,7 +51,14 @@
         </app-sidebar>
         <section class="play-area-container">
             <div id="game-map-container">
-                <app-game-map [gameMap]="gameMap"></app-game-map>
+                <app-game-map
+                    [gameMap]="gameMap"
+                    (leftClickOnTile)="onLeftClick($event)"
+                    (rightClickOnTile)="onRightClick($event)"
+                    (leftEnterOnTile)="onLeftEnter($event)"
+                    (rightEnterOnTile)="onRightEnter($event)"
+                    (mouseUpOnTile)="onMouseUp($event)"
+                ></app-game-map>
             </div>
         </section>
         <app-sidebar class="sidebar" id="right-sidebar">
