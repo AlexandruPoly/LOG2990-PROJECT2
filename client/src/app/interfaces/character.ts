@@ -10,4 +10,6 @@ export interface Character {
     defense: number;
     d6Attribute: string;
     d4Attribute: string;
+    isAdmin: boolean;
+    gamesWon: number;
 }

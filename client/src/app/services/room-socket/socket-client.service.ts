@@ -13,6 +13,7 @@ export class SocketClientService {
     }
     connect() {
         this.socket = io(environment.serverUrl, {
+            transports: ['websocket'],
             withCredentials: true,
         });
     }

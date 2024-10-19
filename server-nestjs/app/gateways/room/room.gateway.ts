@@ -1,9 +1,14 @@
-import { Player } from '@app/interfaces/player';
-import { AdminService } from '@app/services/admin.service';
-import { PlayerService } from '@app/services/player.service';
-import { RoomService } from '@app/services/room.service';
+import { Character } from '@app/interfaces/character';
+import { Coordinate } from '@app/interfaces/coordinate';
+import { GameMap } from '@app/interfaces/game-map';
+import { AdminService } from '@app/services/admin/admin.service';
+import { CombatService } from '@app/services/combat/combat.service';
+import { GameViewService } from '@app/services/game-view/game-view.service';
+import { PlayerService } from '@app/services/player/player.service';
+import { RoomService } from '@app/services/room/room.service';
 import { OnGatewayDisconnect, SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
+import * as zlib from 'zlib';
 
 @WebSocketGateway({
     cors: {
@@ -20,6 +25,8 @@ export class RoomGateway implements OnGatewayDisconnect {
         private readonly roomService: RoomService,
         private readonly playerService: PlayerService,
         private readonly adminService: AdminService,
+        private readonly gameViewService: GameViewService,
+        private readonly combatService: CombatService,
     ) {}
 
     @SubscribeMessage('kickPlayer')
@@ -36,9 +43,9 @@ export class RoomGateway implements OnGatewayDisconnect {
     }
 
     @SubscribeMessage('createRoom')
-    handleCreateRoom(client: Socket, data: { maxPlayers: number; player: Player }) {
-        const { room, success } = this.roomService.createRoomWithAdmin(data.player.id, data.maxPlayers, {
-            ...data.player,
+    handleCreateRoom(client: Socket, data: { maxPlayers: number; character: Character }) {
+        const { room, success } = this.roomService.createRoomWithAdmin(data.character.id, data.maxPlayers, {
+            ...data.character,
             socketId: client.id,
         });
 
@@ -59,9 +66,9 @@ export class RoomGateway implements OnGatewayDisconnect {
         return result;
     }
     @SubscribeMessage('joinRoom')
-    handleJoinRoom(client: Socket, data: { accessCode: string; player: Player }) {
-        const player: Player = {
-            ...data.player,
+    handleJoinRoom(client: Socket, data: { accessCode: string; character: Character }) {
+        const player: Character = {
+            ...data.character,
             socketId: client.id,
             isAdmin: false,
         };
@@ -97,16 +104,21 @@ export class RoomGateway implements OnGatewayDisconnect {
     }
 
     @SubscribeMessage('startGame')
-    handleStartGame(client: Socket, accessCode: string) {
-        const playerId = this.roomService.getPlayerIdBySocketId(client.id);
+    handleStartGame(client: Socket, compressedData: Buffer) {
+        zlib.inflate(compressedData, (err, buffer) => {
+            if (!err) {
+                const data = JSON.parse(buffer.toString());
 
-        const result = this.adminService.startGame(playerId, accessCode);
+                const playerId = this.roomService.getPlayerIdBySocketId(client.id);
+                const result = this.adminService.startGame(playerId, data.accessCode);
 
-        if (result.success) {
-            this.server.to(accessCode).emit('gameStarted', 'La partie est déjà commencée.');
-        } else {
-            client.emit('adminFailed', result.reason);
-        }
+                if (result.success) {
+                    this.server.to(data.accessCode).emit('gameStarted', 'La partie est déjà commencée.');
+                } else {
+                    client.emit('adminFailed', result.reason);
+                }
+            }
+        });
     }
     @SubscribeMessage('roomMessage')
     roomMessage(client: Socket, data: { accessCode: string; message: string; username: string }) {
@@ -117,6 +129,25 @@ export class RoomGateway implements OnGatewayDisconnect {
             hour12: false,
         });
         this.server.to(data.accessCode).emit('roomMessage', { message: data.message, username: data.username, sentTime });
+    }
+    @SubscribeMessage('gameViewInit')
+    gameViewInit(client: Socket, data: { gameMap: GameMap }) {
+        if (data.gameMap) {
+            this.gameViewService.setGameMap(data.gameMap);
+        }
+        client.emit('gameViewInitialized', this.gameViewService.getGameMap());
+    }
+    @SubscribeMessage('combatStart')
+    combatStart(client: Socket, data: { playerOne: Character; playerTwo: Character; playerOnePosition: Coordinate; playerTwoPosition: Coordinate }) {
+        this.combatService.startCombatInitialize(data.playerOne, data.playerTwo, data.playerOnePosition, data.playerTwoPosition);
+        client.emit('combatStarted', {});
+    }
+    @SubscribeMessage('playerAttack')
+    playerAttack(client: Socket) {
+        const result = this.combatService.attack();
+        if (result) {
+            client.emit('playerAttacked', result);
+        }
     }
     handleDisconnect(client: Socket) {
         const playerData = this.roomService.getPlayerRoomAndIdBySocketId(client.id);

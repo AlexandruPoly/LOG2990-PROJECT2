@@ -1,9 +1,11 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { Character } from '@app/interfaces/character';
-import { Player } from '@app/interfaces/player';
+import { GameMap } from '@app/interfaces/game-map';
 import { ErrorService } from '@app/services/error/error.service';
 import { SocketClientService } from '@app/services/room-socket/socket-client.service';
+import pako from 'pako';
+import { MAP_BIG_SPAWN_POINT, MAP_MEDIUM_SPAWN_POINT, MAP_SMALL_SPAWN_POINT, SpawnPointNumber } from 'src/const/const-game-map';
 
 @Injectable({
     providedIn: 'root',
@@ -11,10 +13,11 @@ import { SocketClientService } from '@app/services/room-socket/socket-client.ser
 export class LoadingPageService {
     accessCode: string;
     isAdmin: boolean = false;
-    players: Player[] = [];
+    characterList: Character[] = [];
     character: Character = history.state.character;
     isLocked: boolean = false;
-    selectedPlayer: Player | null;
+    selectedPlayer: Character | null;
+    gameMap: GameMap;
     constructor(
         public socketClientService: SocketClientService,
         private router: Router,
@@ -28,31 +31,29 @@ export class LoadingPageService {
             this.isAdmin = false;
             if (!this.socketClientService.isSocketAlive()) {
                 this.socketClientService.connect();
-                this.configureBaseSocketFeatures();
-                this.socketClientService.send('joinRoom', { accessCode: this.accessCode, player: history.state.player });
             }
+            this.configureBaseSocketFeatures();
+            this.socketClientService.send('gameViewInit', {});
+            this.socketClientService.send('joinRoom', { accessCode: this.accessCode, character: this.character });
         } else {
-            const player: Player = {
-                id: this.character.id,
-                name: this.character.name,
-                character: this.character,
-                isAdmin: true,
-            };
+            const character: Character = this.character;
+            character.isAdmin = true;
             this.isAdmin = true;
             if (!this.socketClientService.isSocketAlive()) {
                 this.socketClientService.connect();
-                this.configureBaseSocketFeatures();
-                this.socketClientService.send('createRoom', { maxPlayers: 6, player });
             }
+            this.configureBaseSocketFeatures();
+            this.socketClientService.send('gameViewInit', { gameMap: history.state.gameMap });
+            this.socketClientService.send('createRoom', { maxPlayers: this.nbPlayers(), character });
         }
     }
     configureBaseSocketFeatures() {
         this.socketClientService.on('roomCreated', (accessCode: string) => {
             this.accessCode = accessCode;
         });
-        this.socketClientService.on('playerJoined', (players: Player[]) => {
-            this.players = players;
-            this.players.sort((a, b) => (b.isAdmin ? 1 : 0) - (a.isAdmin ? 1 : 0));
+        this.socketClientService.on('playerJoined', (players: Character[]) => {
+            this.characterList = players;
+            this.characterList.sort((a, b) => (b.isAdmin ? 1 : 0) - (a.isAdmin ? 1 : 0));
         });
 
         this.socketClientService.on('roomLocked', () => {
@@ -65,7 +66,7 @@ export class LoadingPageService {
 
         this.socketClientService.on('gameStarted', () => {
             this.router.navigate(['/game'], {
-                state: { character: history.state.character, gameMap: history.state.gameMap },
+                state: { character: history.state.character, gameMap: this.gameMap, characterList: this.characterList },
             });
         });
 
@@ -75,11 +76,11 @@ export class LoadingPageService {
         });
 
         this.socketClientService.on('playerLeft', (playerId: string) => {
-            this.players = this.players.filter((p) => p.id !== playerId);
+            this.characterList = this.characterList.filter((p) => p.id !== playerId);
         });
 
         this.socketClientService.on('kickPlayer', (playerId: string) => {
-            this.players = this.players.filter((p) => p.id !== playerId);
+            this.characterList = this.characterList.filter((p) => p.id !== playerId);
         });
 
         this.socketClientService.on('playerKicked', (message: string) => {
@@ -90,11 +91,12 @@ export class LoadingPageService {
         this.socketClientService.on('adminFailed', (message: string) => {
             this.errorMessageService.showError(message);
         });
+        this.socketClientService.on('gameViewInitialized', (gameMap: GameMap) => {
+            this.gameMap = gameMap;
+        });
     }
-
-    selectPlayer(player: Player): void {
+    selectPlayer(player: Character): void {
         if (this.isAdmin && !player.isAdmin) {
-            this.selectedPlayer = player;
             this.selectedPlayer = player;
         }
     }
@@ -119,11 +121,27 @@ export class LoadingPageService {
     }
 
     startGame(): void {
-        this.socketClientService.send('startGame', this.accessCode);
+        const gameMap = history.state.gameMap;
+        const compressedData = pako.deflate(JSON.stringify({ accessCode: this.accessCode, gameMap }));
+        this.socketClientService.send('startGame', compressedData);
     }
 
     goBackToMenu(): void {
         this.disconnect();
         this.router.navigate(['/']);
+    }
+
+    private nbPlayers(): number {
+        const gameMap = history.state.gameMap;
+        switch (gameMap.mapSize) {
+            case SpawnPointNumber.SmallSpawnPointNum:
+                return MAP_SMALL_SPAWN_POINT;
+            case SpawnPointNumber.MediumSpawnPointNum:
+                return MAP_MEDIUM_SPAWN_POINT;
+            case SpawnPointNumber.BigSpawnPointNum:
+                return MAP_BIG_SPAWN_POINT;
+            default:
+                return MAP_SMALL_SPAWN_POINT;
+        }
     }
 }

@@ -43,6 +43,8 @@ export class CharacterService {
             d6Attribute,
             d4Attribute,
             id: this.generateId(),
+            isAdmin: false,
+            gamesWon: 0,
         };
     }
 }

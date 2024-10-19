@@ -18,7 +18,6 @@ export class EditionPageService {
     itemContainerData: ItemContainerData = new ItemContainerData(new ItemService());
     showConfirmBox: boolean = false;
     showRestartBox: boolean = false;
-    availableItems: number = 0;
     isDescriptionValid: boolean = true;
     isNameValid: boolean = true;
     tileType = TileType;
