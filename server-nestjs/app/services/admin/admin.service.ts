@@ -1,9 +1,13 @@
+import { GameViewService } from '@app/services/game-view/game-view.service';
+import { RoomService } from '@app/services/room/room.service';
 import { Injectable } from '@nestjs/common';
-import { RoomService } from './room.service';
 
 @Injectable()
 export class AdminService {
-    constructor(private readonly roomService: RoomService) {}
+    constructor(
+        private readonly roomService: RoomService,
+        private readonly gameViewService: GameViewService,
+    ) {}
 
     lockRoom(adminId: string, accessCode: string): { success: boolean } {
         const room = this.roomService.getRoom(accessCode);
@@ -46,6 +50,7 @@ export class AdminService {
         if (room && room.organizerId === adminId) {
             if (room.isLocked && room.players.length > 1) {
                 room.isStarted = true;
+                this.gameViewService.setCharacters(room.players);
                 return { success: true };
             } else if (!room.isLocked) {
                 return { success: false, reason: 'Il faut vérouiller la salle pour commencer la partie.' };

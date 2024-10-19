@@ -1,6 +1,6 @@
-import { Injectable } from '@nestjs/common';
-import { Player } from '@app/interfaces/player';
+import { Character } from '@app/interfaces/character';
 import { RoomData } from '@app/interfaces/room-data';
+import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class RoomService {
@@ -9,9 +9,9 @@ export class RoomService {
     private rooms: Map<string, RoomData> = new Map();
     private socketIdToPlayerData: Map<string, { accessCode: string; playerId: string }> = new Map();
 
-    createRoomWithAdmin(organizerId: string, maxPlayers: number, player: Player): { room: RoomData; success: boolean } {
+    createRoomWithAdmin(organizerId: string, maxPlayers: number, player: Character): { room: RoomData; success: boolean } {
         const room = this.createRoom(organizerId, maxPlayers);
-        const adminPlayer: Player = { ...player, isAdmin: true };
+        const adminPlayer: Character = { ...player, isAdmin: true };
 
         const success = this.addPlayerToRoom(room.accessCode, adminPlayer);
         return { room, success };
@@ -51,7 +51,7 @@ export class RoomService {
         return { success };
     }
 
-    addPlayerToRoom(accessCode: string, player: Player): boolean {
+    addPlayerToRoom(accessCode: string, player: Character): boolean {
         const room = this.getRoom(accessCode);
         if (room) {
             room.players.push(player);
@@ -98,7 +98,7 @@ export class RoomService {
         return this.socketIdToPlayerData.get(socketId);
     }
 
-    getPlayersInRoom(accessCode: string): Player[] {
+    getPlayersInRoom(accessCode: string): Character[] {
         const room = this.getRoom(accessCode);
         return room ? room.players : [];
     }

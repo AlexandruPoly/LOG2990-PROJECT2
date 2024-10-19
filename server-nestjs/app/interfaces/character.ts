@@ -1,8 +1,9 @@
 import { Skin } from './skin';
 
 export interface Character {
-    name: string;
     id: string;
+    socketId: string;
+    name: string;
     skin: Skin;
     health: number;
     speed: number;
@@ -10,4 +11,6 @@ export interface Character {
     defense: number;
     d6Attribute: string;
     d4Attribute: string;
+    isAdmin: boolean;
+    gamesWon: number;
 }
