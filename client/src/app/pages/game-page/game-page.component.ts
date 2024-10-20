@@ -3,38 +3,29 @@ import { Component, OnInit } from '@angular/core';
 import { ChatAndLogsComponent } from '@app/components/chat-and-logs/chat-and-logs.component';
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
 import { GameMapComponent } from '@app/components/map/game-map.component';
+import { PlayerListGameViewComponent } from '@app/components/player-list-game-view/player-list-game-view.component';
 import { SidebarComponent } from '@app/components/sidebar/sidebar.component';
 import { StarsBackgroundComponent } from '@app/components/stars-background/stars-background.component';
-import { Character } from '@app/interfaces/character';
-import { GameMap } from '@app/interfaces/game-map';
-import { SocketClientService } from '@app/services/room-socket/socket-client.service';
+import { GamePageService } from '@app/services/game-page/game-page.service';
 
 @Component({
     selector: 'app-game-view',
     templateUrl: 'game-page.component.html',
     styleUrls: ['game-page.component.scss'],
     standalone: true,
-    imports: [SidebarComponent, CommonModule, EightBitButtonComponent, StarsBackgroundComponent, GameMapComponent, ChatAndLogsComponent],
+    imports: [
+        SidebarComponent,
+        CommonModule,
+        EightBitButtonComponent,
+        StarsBackgroundComponent,
+        GameMapComponent,
+        ChatAndLogsComponent,
+        PlayerListGameViewComponent,
+    ],
 })
 export class GamePageComponent implements OnInit {
-    character: Character;
-    gameMap: GameMap;
-    constructor(public socketClientService: SocketClientService) {}
+    constructor(public gamePageService: GamePageService) {}
     ngOnInit(): void {
-        this.character = history.state.character;
-        this.gameMap = history.state.gameMap;
-    }
-
-    statToArray(stat: string): unknown[] {
-        switch (stat) {
-            case 'speed':
-                return new Array(this.character.speed);
-            case 'defense':
-                return new Array(this.character.defense);
-            case 'damage':
-                return new Array(this.character.damage);
-            default:
-                return new Array(this.character.health);
-        }
+        this.gamePageService.connect();
     }
 }

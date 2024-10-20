@@ -8,18 +8,18 @@
     <h2 class="header-item" *ngIf="loadingPageService.isLocked">Room is Locked</h2>
 
     <h2 class="header-item">Joueurs connectés:</h2>
-    <ul class="player-list">
+    <ul class="character-list">
         <li
-            *ngFor="let player of loadingPageService.players"
-            (click)="loadingPageService.selectPlayer(player)"
-            [class.selected]="loadingPageService.selectedPlayer && loadingPageService.selectedPlayer.id === player.id"
+            *ngFor="let character of loadingPageService.characterList"
+            (click)="loadingPageService.selectPlayer(character)"
+            [class.selected]="loadingPageService.selectedPlayer && loadingPageService.selectedPlayer.id === character.id"
         >
-            <span>{{ player.name }}</span>
-            <span *ngIf="player.isAdmin" class="admin-label">(Admin)</span>
+            <span>{{ character.name }}</span>
+            <span *ngIf="character.isAdmin" class="admin-label">(Admin)</span>
             <div class="character-details">
-                <p>Personnage: {{ player.character.name }}</p>
-                <p>Points de vie: {{ player.character.health }}</p>
-                <p>Vitesse: {{ player.character.speed }}</p>
+                <p>Personnage: {{ character.name }}</p>
+                <p>Points de vie: {{ character.health }}</p>
+                <p>Vitesse: {{ character.speed }}</p>
             </div>
         </li>
     </ul>

@@ -1,4 +1,4 @@
-import { Player } from '@app/interfaces/player';
+import { Character } from '@app/interfaces/character';
 import { RoomData } from '@app/interfaces/room-data';
 import { Injectable } from '@nestjs/common';
 
@@ -7,11 +7,11 @@ export class RoomService {
     private static readonly minAccessCode = 1000;
     private static readonly maxAccessCode = 9000;
     private rooms: Map<string, RoomData> = new Map();
-    private socketIdToPlayerData: Map<string, { accessCode: string; playerId: string; playerName: string }> = new Map();
+    private socketIdToPlayerData: Map<string, { accessCode: string; playerId: string }> = new Map();
 
-    createRoomWithAdmin(organizerId: string, maxPlayers: number, player: Player): { room: RoomData; success: boolean } {
+    createRoomWithAdmin(organizerId: string, maxPlayers: number, player: Character): { room: RoomData; success: boolean } {
         const room = this.createRoom(organizerId, maxPlayers);
-        const adminPlayer: Player = { ...player, isAdmin: true };
+        const adminPlayer: Character = { ...player, isAdmin: true };
 
         const success = this.addPlayerToRoom(room.accessCode, adminPlayer);
         return { room, success };
@@ -51,11 +51,11 @@ export class RoomService {
         return { success };
     }
 
-    addPlayerToRoom(accessCode: string, player: Player): boolean {
+    addPlayerToRoom(accessCode: string, player: Character): boolean {
         const room = this.getRoom(accessCode);
         if (room) {
             room.players.push(player);
-            this.socketIdToPlayerData.set(player.socketId, { accessCode, playerId: player.id, playerName: player.name });
+            this.socketIdToPlayerData.set(player.socketId, { accessCode, playerId: player.id });
             if (room.players.length >= room.maxPlayers) {
                 room.isLocked = true;
             }
@@ -94,11 +94,11 @@ export class RoomService {
         return room ? room.organizerId === playerId : false;
     }
 
-    getPlayerRoomAndIdBySocketId(socketId: string): { accessCode: string; playerId: string; playerName: string } | undefined {
+    getPlayerRoomAndIdBySocketId(socketId: string): { accessCode: string; playerId: string } | undefined {
         return this.socketIdToPlayerData.get(socketId);
     }
 
-    getPlayersInRoom(accessCode: string): Player[] {
+    getPlayersInRoom(accessCode: string): Character[] {
         const room = this.getRoom(accessCode);
         return room ? room.players : [];
     }

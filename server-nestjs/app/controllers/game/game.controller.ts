@@ -1,7 +1,6 @@
-import { Body, Controller, Delete, Get, Param, Post, Patch, Put } from '@nestjs/common';
-
 import { GameMapModel } from '@app/model/schema/game-map.schema';
-import { GameService } from '@app/services/game.service';
+import { GameService } from '@app/services/game-maps/game.service';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Put } from '@nestjs/common';
 import { CreateGameDto } from './dto/create-game.dto';
 
 @Controller('games')

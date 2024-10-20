@@ -1,10 +1,10 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { GameController } from './game.controller';
-import { GameService } from '@app/services/game.service';
-import { CreateGameDto } from './dto/create-game.dto';
-import { NotFoundException } from '@nestjs/common';
 import { mockGame1 } from '@app/mocks/mock-games';
 import { GameMapModel } from '@app/model/schema/game-map.schema';
+import { GameService } from '@app/services/game-maps/game.service';
+import { NotFoundException } from '@nestjs/common';
+import { Test, TestingModule } from '@nestjs/testing';
+import { CreateGameDto } from './dto/create-game.dto';
+import { GameController } from './game.controller';
 
 describe('GameController', () => {
     let controller: GameController;

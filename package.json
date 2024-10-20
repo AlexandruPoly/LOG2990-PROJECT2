@@ -2,5 +2,8 @@
   "dependencies": {
     "@nestjs/mongoose": "^10.0.10",
     "mongoose": "^8.6.2"
+  },
+  "devDependencies": {
+    "pako": "^2.1.0"
   }
 }

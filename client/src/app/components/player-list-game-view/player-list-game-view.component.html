@@ -1,0 +1,13 @@
+<div class="character-container">
+    @for (character of this.characterList; track $index) {
+    <div class="container">
+        @if (character.isAdmin) {
+        <img class="img" src="../../assets/CROWN.png" draggable="false" />
+        } @if (character.name === this.currentCharacter.name) {
+        <img class="img" src="../../assets/CURRENT_CHARACTER.png" draggable="false" />
+        }
+        <p>{{ character.name }}</p>
+        <p>{{ character.gamesWon }}</p>
+    </div>
+    }
+</div>
