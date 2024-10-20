@@ -121,7 +121,7 @@ export class RoomGateway implements OnGatewayDisconnect {
     handleDisconnect(client: Socket) {
         const playerData = this.roomService.getPlayerRoomAndIdBySocketId(client.id);
         if (playerData) {
-            const { accessCode, playerId } = playerData;
+            const { accessCode, playerId, playerName } = playerData;
             const roomDeleted = this.playerService.handlePlayerDisconnect(accessCode, playerId);
 
             if (roomDeleted) {
@@ -129,6 +129,13 @@ export class RoomGateway implements OnGatewayDisconnect {
                 this.server.in(accessCode).socketsLeave(accessCode);
             } else {
                 this.server.to(accessCode).emit('playerLeft', playerId);
+                const sentTime = new Date().toLocaleTimeString('fr-FR', {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit',
+                    hour12: false,
+                });
+                this.server.to(accessCode).emit('playerLeftMessage', { message: `Le joueur ${playerName} a quitté la partie`, sentTime });
             }
         }
     }

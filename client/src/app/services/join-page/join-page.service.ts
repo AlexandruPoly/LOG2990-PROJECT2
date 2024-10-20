@@ -5,7 +5,7 @@ import { CharacterCreationDialogComponent } from '@app/components/character-crea
 import { Character } from '@app/interfaces/character';
 import { Player } from '@app/interfaces/player';
 import { ErrorService } from '@app/services/error/error.service';
-import { RoomSocketService } from '@app/services/room-socket/room-socket.service';
+import { SocketClientService } from '../room-socket/socket-client.service';
 
 @Injectable({
     providedIn: 'root',
@@ -14,20 +14,20 @@ export class JoinPageService {
     private accessCode: string;
     constructor(
         public dialog: MatDialog,
-        private roomSocketService: RoomSocketService,
+        private socketClientService: SocketClientService,
         private errorService: ErrorService,
         private router: Router,
     ) {}
 
     async joinRoom(accessCode: string): Promise<boolean> {
         return new Promise((resolve) => {
-            this.roomSocketService.connect();
-            this.roomSocketService.send('isRoomJoinable', accessCode, (data: { success: boolean; reason: string }) => {
+            this.socketClientService.connect();
+            this.socketClientService.send('isRoomJoinable', accessCode, (data: { success: boolean; reason: string }) => {
                 if (data.success) {
                     this.accessCode = accessCode;
                     resolve(true);
                 } else {
-                    this.roomSocketService.disconnect();
+                    this.socketClientService.disconnect();
                     this.errorService.errorMessage.set(data.reason);
                     resolve(false);
                 }
@@ -39,6 +39,7 @@ export class JoinPageService {
         const dialogRef = this.dialog.open(CharacterCreationDialogComponent);
         dialogRef.afterClosed().subscribe(async (result) => {
             this.goToLoadingPage(result);
+            this.socketClientService.disconnect();
         });
     }
 

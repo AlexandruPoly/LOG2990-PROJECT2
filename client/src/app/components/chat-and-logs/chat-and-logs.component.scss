@@ -10,9 +10,12 @@
     width: 100%;
 }
 .chat-container {
-    height: calc(100vh - 134px);
-    width: 100%;
+    height: calc(100vh - 145px);
+    width: 96%;
     overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #888 transparent;
+    margin: 5px;
     box-sizing: border-box;
 }
 
@@ -54,6 +57,13 @@
 .message {
     display: inline;
     font-size: 10px;
+    word-wrap: break-word;
+}
+.server-message {
+    display: inline;
+
+    font-size: 12px;
+    text-decoration: underline;
     word-wrap: break-word;
 }
 .input-field {

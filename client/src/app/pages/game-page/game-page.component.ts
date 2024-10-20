@@ -7,6 +7,7 @@ import { SidebarComponent } from '@app/components/sidebar/sidebar.component';
 import { StarsBackgroundComponent } from '@app/components/stars-background/stars-background.component';
 import { Character } from '@app/interfaces/character';
 import { GameMap } from '@app/interfaces/game-map';
+import { SocketClientService } from '@app/services/room-socket/socket-client.service';
 
 @Component({
     selector: 'app-game-view',
@@ -18,10 +19,12 @@ import { GameMap } from '@app/interfaces/game-map';
 export class GamePageComponent implements OnInit {
     character: Character;
     gameMap: GameMap;
+    constructor(public socketClientService: SocketClientService) {}
     ngOnInit(): void {
         this.character = history.state.character;
         this.gameMap = history.state.gameMap;
     }
+
     statToArray(stat: string): unknown[] {
         switch (stat) {
             case 'speed':

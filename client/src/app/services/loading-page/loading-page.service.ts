@@ -28,9 +28,9 @@ export class LoadingPageService {
             this.isAdmin = false;
             if (!this.socketClientService.isSocketAlive()) {
                 this.socketClientService.connect();
-                this.configureBaseSocketFeatures();
-                this.socketClientService.send('joinRoom', { accessCode: this.accessCode, player: history.state.player });
             }
+            this.configureBaseSocketFeatures();
+            this.socketClientService.send('joinRoom', { accessCode: this.accessCode, player: history.state.player });
         } else {
             const player: Player = {
                 id: this.character.id,
@@ -41,9 +41,9 @@ export class LoadingPageService {
             this.isAdmin = true;
             if (!this.socketClientService.isSocketAlive()) {
                 this.socketClientService.connect();
-                this.configureBaseSocketFeatures();
-                this.socketClientService.send('createRoom', { maxPlayers: 6, player });
             }
+            this.configureBaseSocketFeatures();
+            this.socketClientService.send('createRoom', { maxPlayers: 6, player });
         }
     }
     configureBaseSocketFeatures() {

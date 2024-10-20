@@ -153,9 +153,8 @@ describe('GameService', () => {
             };
 
             const mockUpdatedGame = { _id: '1', ...updateGameDto };
-            const conflictingGame = { _id: '2', ...updateGameDto }; // Simule un autre jeu avec le même nom
+            const conflictingGame = { _id: '2', ...updateGameDto };
 
-            // Simule l'existence d'un autre jeu avec le même nom
             model.findById.mockReturnValue({ exec: jest.fn().mockResolvedValue(mockUpdatedGame) });
             model.findOne.mockReturnValue({ exec: jest.fn().mockResolvedValue(conflictingGame) });
 

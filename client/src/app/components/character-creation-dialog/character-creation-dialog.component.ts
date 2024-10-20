@@ -12,13 +12,24 @@ import { Character } from '@app/interfaces/character';
 import { Skin } from '@app/interfaces/skin';
 import { CharacterService } from '@app/services/character/character.service';
 import { ErrorService } from '@app/services/error/error.service';
+import { ErrorBoxComponent } from '../error-box/error-box.component';
 
 @Component({
     selector: 'app-game-dialog',
     standalone: true,
     templateUrl: './character-creation-dialog.component.html',
     styleUrls: ['./character-creation-dialog.component.scss'],
-    imports: [CommonModule, FormsModule, MatFormFieldModule, MatInputModule, MatButtonModule, MatSelectModule, EightBitButtonComponent, MatTooltip],
+    imports: [
+        CommonModule,
+        FormsModule,
+        MatFormFieldModule,
+        MatInputModule,
+        MatButtonModule,
+        MatSelectModule,
+        EightBitButtonComponent,
+        MatTooltip,
+        ErrorBoxComponent,
+    ],
 })
 export class CharacterCreationDialogComponent {
     skins = inject(CharacterService).skins;

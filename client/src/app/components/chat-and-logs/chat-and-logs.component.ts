@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { AfterViewChecked, Component, ElementRef, Input, OnInit, ViewChild } from '@angular/core';
 import { MatTabsModule } from '@angular/material/tabs';
 import { Msg } from '@app/interfaces/msg';
-import { SocketClientService } from '@app/services/room-socket/socket-client.service';
+import { ChatAndLogsSocketService } from '@app/services/room-socket/chat-and-logs-socket.service';
 @Component({
     selector: 'app-chat-and-logs',
     templateUrl: './chat-and-logs.component.html',
@@ -15,8 +15,10 @@ export class ChatAndLogsComponent implements AfterViewChecked, OnInit {
     @Input() isLog: boolean = false;
     @Input() username: string;
     @Input() accessCode: string;
-    @Input() socketClientService: SocketClientService;
-    msgList: Msg[] = [];
+    @Input() msgList: Msg[] = [];
+    constructor(private chatAndLogsService: ChatAndLogsSocketService) {
+        this.chatAndLogsService.msgList = this.msgList;
+    }
     ngOnInit() {
         this.configureBaseSocketFeatures();
     }
@@ -24,14 +26,10 @@ export class ChatAndLogsComponent implements AfterViewChecked, OnInit {
         this.messageScroll();
     }
     configureBaseSocketFeatures() {
-        this.socketClientService.on('roomMessage', (data: { message: string; username: string; sentTime: string }) => {
-            this.msgList.push({ sentTime: data.sentTime, username: data.username, message: data.message });
-        });
+        this.chatAndLogsService.configureBaseSocketFeatures();
     }
     sendMessage(messageInput: HTMLTextAreaElement) {
-        if (messageInput.value === '') return;
-        this.socketClientService.send('roomMessage', { accessCode: this.accessCode, message: messageInput.value, username: this.username });
-        messageInput.value = '';
+        this.chatAndLogsService.sendMessage(messageInput, this.username, this.accessCode);
     }
     messageScroll() {
         this.chatContainer.nativeElement.scrollTop = this.chatContainer.nativeElement.scrollHeight;
