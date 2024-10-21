@@ -41,6 +41,25 @@ describe('MapCommunicationService', () => {
         expect(service).toBeTruthy();
     });
 
+    it('should call confirmAction and update confirmationSource with confirmDeleteMapID value', () => {
+        const mockDeleteMapId = mockGame1._id;
+        service.confirmDeleteMapID.set(mockDeleteMapId!);
+
+        spyOn(service.confirmationSource, 'next');
+
+        service.confirmAction();
+
+        expect(service.confirmationSource.next).toHaveBeenCalledWith(mockDeleteMapId!);
+    });
+
+    it('should reset confirmation by calling resetConfirmation and setting confirmationSource to null', () => {
+        spyOn(service.confirmationSource, 'next');
+
+        service.resetConfirmation();
+
+        expect(service.confirmationSource.next).toHaveBeenCalledWith(null);
+    });
+
     describe('fetchGameSummaries', () => {
         it('should fetch game summaries and update gamesSummary signal', () => {
             service.fetchGameSummaries();
@@ -60,9 +79,9 @@ describe('MapCommunicationService', () => {
             req.flush({ message: 'Failed to fetch' }, { status: 500, statusText: 'Server Error' });
 
             expect(service.gamesSummary().length).toBe(0);
-            // expect(service.errorMessage).toBe(
-            //     'Erreur de téléchargements: Http failure response for http://localhost:3000/api/games/summary: 500 Server Error',
-            // );
+            expect(errorServiceSpy.showError).toHaveBeenCalledWith(
+                'Erreur de téléchargements: Http failure response for http://localhost:3000/api/games/summary: 500 Server Error',
+            );
         });
     });
 
@@ -77,7 +96,6 @@ describe('MapCommunicationService', () => {
             const result = await fetchFullGamePromise;
             expect(result).toEqual(mockFullGameResponse);
             expect(service.fullGame).toEqual(mockFullGameResponse);
-            // expect(service.errorMessage).toBeNull();
         });
 
         it('should handle 404 error when fetching full game', async () => {
@@ -90,7 +108,7 @@ describe('MapCommunicationService', () => {
             const result = await fetchFullGamePromise;
             expect(result).toBeNull();
             expect(service.fullGame).toBeNull();
-            // expect(service.errorMessage).toBe('Le jeu a déjà été supprimé.');
+            expect(errorServiceSpy.showError).toHaveBeenCalledWith('Le jeu a déjà été supprimé.');
 
             const summaryReq = httpMock.expectOne('http://localhost:3000/api/games/summary');
             expect(summaryReq.request.method).toBe('GET');
@@ -106,7 +124,7 @@ describe('MapCommunicationService', () => {
             const result = await fetchFullGamePromise;
             expect(result).toBeNull();
             expect(service.fullGame).toBeNull();
-            // expect(service.errorMessage).toBe('Une erreur est survenue lors du chargement du jeu.');
+            expect(errorServiceSpy.showError).toHaveBeenCalledWith('Une erreur est survenue lors du chargement du jeu.');
 
             const summaryReq = httpMock.expectOne('http://localhost:3000/api/games/summary');
             expect(summaryReq.request.method).toBe('GET');
@@ -188,8 +206,6 @@ describe('MapCommunicationService', () => {
             req.flush({});
 
             await updatePromise;
-
-            // expect(service.errorMessage).toBeNull();
         });
 
         it('should call createGame if update results in 404 error', async () => {
@@ -208,7 +224,6 @@ describe('MapCommunicationService', () => {
             await updatePromise;
 
             expect(service.createGame).toHaveBeenCalledWith(mockGame1);
-            // expect(service.errorMessage).toBeNull();
         });
 
         it('should set an error message for other errors', async () => {
@@ -220,7 +235,7 @@ describe('MapCommunicationService', () => {
 
             await updatePromise;
 
-            // expect(service.errorMessage).toBe('Une erreur est survenue lors de la sauvegarde du jeu');
+            expect(errorServiceSpy.showError).toHaveBeenCalledWith('Une erreur est survenue lors de la sauvegarde du jeu');
         });
     });
 
@@ -234,7 +249,7 @@ describe('MapCommunicationService', () => {
 
             await createPromise;
 
-            // expect(service.errorMessage).toBeNull();
+            expect(errorServiceSpy.showError).not.toHaveBeenCalled();
         });
 
         it('should set an error message if a game with the same name already exists (409 Conflict)', async () => {
@@ -246,7 +261,7 @@ describe('MapCommunicationService', () => {
 
             await createPromise;
 
-            // expect(service.errorMessage).toBe('Un jeu avec ce nom existe déjà, changez le nom.');
+            expect(errorServiceSpy.showError).toHaveBeenCalledWith('Un jeu avec ce nom existe déjà, changez le nom.');
         });
 
         it('should set a generic error message for non-409 errors during game creation', async () => {
@@ -258,7 +273,7 @@ describe('MapCommunicationService', () => {
 
             await createPromise;
 
-            // expect(service.errorMessage).toBe('Une erreur est survenue lors de la création du jeu.');
+            expect(errorServiceSpy.showError).toHaveBeenCalledWith('Une erreur est survenue lors de la création du jeu.');
         });
     });
     describe('setSelectedMap', () => {
