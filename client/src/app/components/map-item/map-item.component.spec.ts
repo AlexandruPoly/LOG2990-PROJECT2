@@ -41,7 +41,7 @@ describe('MapItemComponent', () => {
     beforeEach(() => {
         fixture = TestBed.createComponent(MapItemComponent);
         component = fixture.componentInstance;
-        component.mapitem = mockGame1;
+        component.mapItem = mockGame1;
         fixture.detectChanges();
     });
 
@@ -61,7 +61,7 @@ describe('MapItemComponent', () => {
 
     it('should call clickItem() when item is clicked and not on admin and visible', () => {
         component.isAdminRoute = false;
-        component.mapitem.isVisible = true;
+        component.mapItem.isVisible = true;
 
         spyOn(component, 'clickItem');
 
@@ -76,7 +76,7 @@ describe('MapItemComponent', () => {
     it('should call editGame() with correct game when item edit button is clicked and is on admin', () => {
         spyOn(component, 'editGame');
 
-        component.mapitem = mockGame1;
+        component.mapItem = mockGame1;
 
         component.isAdminRoute = true;
 
@@ -86,13 +86,13 @@ describe('MapItemComponent', () => {
 
         editButton.click();
 
-        expect(component.editGame).toHaveBeenCalledWith(component.mapitem);
+        expect(component.editGame).toHaveBeenCalledWith(component.mapItem);
     });
 
     it('should call confirmDeleteGame() with correct game when item delete button is clicked and is on admin', () => {
         spyOn(component, 'onConfirmDelete');
 
-        component.mapitem = mockGame1;
+        component.mapItem = mockGame1;
 
         component.isAdminRoute = true;
 
@@ -103,7 +103,7 @@ describe('MapItemComponent', () => {
         deleteButton.click();
         mapCommunicationService.confirmationSource.next('1');
 
-        expect(component.onConfirmDelete).toHaveBeenCalledWith(component.mapitem);
+        expect(component.onConfirmDelete).toHaveBeenCalledWith(component.mapItem);
     });
 
     it('should set showConfirmDelete to false when onCancelDelete is called', () => {
@@ -117,7 +117,7 @@ describe('MapItemComponent', () => {
     it('should call toggleVisibility() with correct game when item toggle visibility button is clicked and is on admin', () => {
         spyOn(component, 'toggleVisibility');
 
-        component.mapitem = mockGame1;
+        component.mapItem = mockGame1;
 
         component.isAdminRoute = true;
 
@@ -127,11 +127,11 @@ describe('MapItemComponent', () => {
 
         toggleButton.click();
 
-        expect(component.toggleVisibility).toHaveBeenCalledWith(component.mapitem);
+        expect(component.toggleVisibility).toHaveBeenCalledWith(component.mapItem);
     });
 
     it("shouldn't display admin buttons when not on the admin route", () => {
-        component.mapitem = mockGame1;
+        component.mapItem = mockGame1;
 
         component.isAdminRoute = false;
 
@@ -148,14 +148,14 @@ describe('MapItemComponent', () => {
 
     it('should handle case when game ID is undefined in editGame method', async () => {
         // Set the mapitem with no _id (i.e., undefined)
-        component.mapitem = { ...mockGame1, _id: undefined };
+        component.mapItem = { ...mockGame1, _id: undefined };
         component.isAdminRoute = true;
 
         // Spy on the mapCommunicationService's fetchFullGame to ensure it's not called
         spyOn(mapCommunicationService, 'fetchFullGame');
 
         // Call the editGame method
-        await component.editGame(component.mapitem);
+        await component.editGame(component.mapItem);
 
         // Check that the fetchFullGame was never called
         expect(mapCommunicationService.fetchFullGame).not.toHaveBeenCalled();
@@ -184,11 +184,11 @@ describe('MapItemComponent', () => {
         component.clickItem();
 
         // Assert that setSelectedMap was called with the correct map item
-        expect(mapCommunicationService.setSelectedMap).toHaveBeenCalledWith(component.mapitem);
+        expect(mapCommunicationService.setSelectedMap).toHaveBeenCalledWith(component.mapItem);
     });
 
     it('should return true from isSelectedMap when the selected game is the same as the map item', () => {
-        spyOn(mapCommunicationService, 'selectedGame').and.returnValue(component.mapitem);
+        spyOn(mapCommunicationService, 'selectedGame').and.returnValue(component.mapItem);
         expect(component.isSelectedMap()).toBeTrue();
     });
 

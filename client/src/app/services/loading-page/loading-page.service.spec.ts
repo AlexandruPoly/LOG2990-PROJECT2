@@ -139,7 +139,13 @@ describe('LoadingPageService', () => {
         });
 
         it('should navigate to /game on gameStarted event', () => {
+            history.pushState({ accessCode: '', character: mockCharacter1 }, '');
+            const mockGameMap: GameMap = { mapSize: 10 } as GameMap;
+            history.replaceState({ ...history.state, gameMap: mockGameMap }, '');
+
+            service.connect();
             socketHelper.peerSideEmit('gameStarted');
+
             expect(routerSpy.navigate).toHaveBeenCalledWith(['/game'], {
                 state: { character: mockCharacter1, gameMap: mockGame1, characterList: [mockCharacter1, mockCharacter2, mockCharacter3] },
             });

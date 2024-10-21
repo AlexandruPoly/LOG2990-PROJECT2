@@ -43,13 +43,13 @@ describe('MapCommunicationService', () => {
 
     it('should call confirmAction and update confirmationSource with confirmDeleteMapID value', () => {
         const mockDeleteMapId = mockGame1._id;
-        service.confirmDeleteMapID.set(mockDeleteMapId!);
+        service.confirmDeleteMapID.set(mockDeleteMapId);
 
         spyOn(service.confirmationSource, 'next');
 
         service.confirmAction();
 
-        expect(service.confirmationSource.next).toHaveBeenCalledWith(mockDeleteMapId!);
+        expect(service.confirmationSource.next).toHaveBeenCalledWith(mockDeleteMapId);
     });
 
     it('should reset confirmation by calling resetConfirmation and setting confirmationSource to null', () => {
@@ -57,7 +57,7 @@ describe('MapCommunicationService', () => {
 
         service.resetConfirmation();
 
-        expect(service.confirmationSource.next).toHaveBeenCalledWith(null);
+        expect(service.confirmationSource.next).toHaveBeenCalledWith(undefined);
     });
 
     describe('fetchGameSummaries', () => {
