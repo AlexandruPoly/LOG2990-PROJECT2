@@ -14,8 +14,8 @@ export class MapCommunicationService {
     gamesSummary: WritableSignal<GameMapSummary[]> = signal<GameMapSummary[]>([]);
     fullGame: GameMap | null;
     selectedGame: WritableSignal<GameMapSummary | null>;
-    confirmDeleteMapID: WritableSignal<string | null> = signal(null);
-    confirmationSource = new BehaviorSubject<string | null>(null);
+    confirmDeleteMapID: WritableSignal<string | undefined> = signal(undefined);
+    confirmationSource = new BehaviorSubject<string | undefined>(undefined);
     confirmation$ = this.confirmationSource.asObservable();
 
     constructor(
@@ -30,7 +30,7 @@ export class MapCommunicationService {
     }
 
     resetConfirmation() {
-        this.confirmationSource.next(null);
+        this.confirmationSource.next(undefined);
     }
 
     setSelectedMap(mapItem: GameMapSummary) {
