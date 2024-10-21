@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
+import { NavigationStart, Router } from '@angular/router';
 import { ChatAndLogsComponent } from '@app/components/chat-and-logs/chat-and-logs.component';
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
 import { ErrorBoxComponent } from '@app/components/error-box/error-box.component';
@@ -13,13 +14,26 @@ import { LoadingPageService } from '@app/services/loading-page/loading-page.serv
     styleUrls: ['./loading-page.component.scss'],
     imports: [CommonModule, StarsBackgroundComponent, EightBitButtonComponent, ErrorBoxComponent, ChatAndLogsComponent],
 })
-export class LoadingPageComponent implements OnInit, OnDestroy {
-    constructor(public loadingPageService: LoadingPageService) {}
+export class LoadingPageComponent implements OnInit {
+    constructor(
+        public loadingPageService: LoadingPageService,
+        private router: Router,
+    ) {
+        window.addEventListener('beforeunload', () => {
+            this.loadingPageService.disconnect();
+        });
+        this.router.events.subscribe((event) => {
+            if (event instanceof NavigationStart) {
+                const targetUrl = event.url;
+
+                if (!targetUrl.includes('/game')) {
+                    this.loadingPageService.disconnect();
+                }
+            }
+        });
+    }
 
     ngOnInit(): void {
         this.loadingPageService.connect();
-    }
-    ngOnDestroy(): void {
-        this.loadingPageService.disconnect();
     }
 }

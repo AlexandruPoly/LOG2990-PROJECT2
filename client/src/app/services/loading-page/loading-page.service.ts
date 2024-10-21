@@ -66,7 +66,7 @@ export class LoadingPageService {
 
         this.socketClientService.on('gameStarted', () => {
             this.router.navigate(['/game'], {
-                state: { character: history.state.character, gameMap: this.gameMap, characterList: this.characterList },
+                state: { character: history.state.character, gameMap: this.gameMap, characterList: this.characterList, accessCode: this.accessCode },
             });
         });
 

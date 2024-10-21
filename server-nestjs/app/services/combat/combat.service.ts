@@ -13,43 +13,48 @@ export class CombatService {
 
     playerOneMaxHealth: number;
     playerTwoMaxHealth: number;
-    playerOnePosition: Coordinate;
-    playerTwoPosition: Coordinate;
     playerOneEvadeAttemptRemaining: number = 2;
     playerTwoEvadeAttemptRemaining: number = 2;
     playerTurn: Character;
     playerNotTurn: Character;
+    gameMap: GameMap;
     turnCounter: number = 0;
 
     constructor(private gameViewService: GameViewService) {}
 
-    startCombatInitialize(player1: Character, player2: Character, player1Coordinate: Coordinate, player2Coordinate: Coordinate) {
+    startCombatInitialize(player1: Character, player2: Character, gameMap: GameMap) {
         this.playerOneMaxHealth = player1.health;
         this.playerTwoMaxHealth = player2.health;
-        this.playerOnePosition = player1Coordinate;
-        this.playerTwoPosition = player2Coordinate;
+        this.gameMap = gameMap;
         this.decideInitiative(player1, player2);
     }
 
-    attack(): boolean {
+    attack(): { attacker: Character; defender: Character; success: boolean } {
+        console.log('attack');
+        let response = { attacker: this.playerTurn, defender: this.playerNotTurn, success: false };
+
         let attackerDamage: number = this.playerTurn.damage;
         let defenderDefense: number = this.playerNotTurn.defense;
 
         attackerDamage = this.rollBonusDice(this.playerTurn, attackerDamage, 'attacker');
         defenderDefense = this.rollBonusDice(this.playerNotTurn, defenderDefense, 'defender');
 
-        attackerDamage = this.verifyIceDebuff(this.playerOnePosition, attackerDamage, this.gameViewService.gameMap);
-        defenderDefense = this.verifyIceDebuff(this.playerTwoPosition, defenderDefense, this.gameViewService.gameMap);
+        attackerDamage = this.verifyIceDebuff(this.playerTurn.position, attackerDamage);
+        defenderDefense = this.verifyIceDebuff(this.playerNotTurn.position, defenderDefense);
 
+        this.endTurn();
         this.turnCounter++;
 
         if (attackerDamage > defenderDefense) {
-            return true;
+            response.success = true;
+            response.defender.health--;
+            return response;
         }
-        return false;
+        return response;
     }
 
     evade(): boolean {
+        this.endTurn();
         this.turnCounter++;
         if (this.turnCounter % 2 === 0) {
             if (this.playerTwoEvadeAttemptRemaining > 0) {
@@ -88,6 +93,9 @@ export class CombatService {
             this.playerTurn = player2;
             this.playerNotTurn = player1;
         }
+        //temporaire pour test a enlever
+        this.playerTurn.position = { x: 0, y: 0 };
+        this.playerNotTurn.position = { x: 0, y: 1 };
     }
 
     private rollBonusDice(player: Character, stat: number, role: string): number {
@@ -106,8 +114,8 @@ export class CombatService {
         }
     }
 
-    private verifyIceDebuff(playerPosition: Coordinate, stat: number, map: GameMap): number {
-        if (map.mapGrid[playerPosition.x][playerPosition.y].tileType === TileType.Ice) {
+    private verifyIceDebuff(playerPosition: Coordinate, stat: number): number {
+        if (this.gameMap.mapGrid[playerPosition.x][playerPosition.y].tileType === TileType.Ice) {
             return stat - 2;
         } else return stat;
     }

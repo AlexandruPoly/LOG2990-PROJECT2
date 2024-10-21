@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import { Character } from '@app/interfaces/character';
-import { Coordinate } from '@app/interfaces/coordinate';
 import { GameMap } from '@app/interfaces/game-map';
 import { SocketClientService } from '@app/services/room-socket/socket-client.service';
 
@@ -14,28 +13,39 @@ export class GamePageService {
     characterList: Character[];
     accessCode: string;
     inCombat: boolean = false;
-
     constructor(public socketClientService: SocketClientService) {}
 
     connect() {
-        this.socketClientService.connect();
+        if (!this.socketClientService.isSocketAlive()) {
+            this.socketClientService.connect();
+        }
+        this.configureBaseSocketFeatures();
         this.playerCharacter = history.state.character;
         this.accessCode = history.state.accessCode;
         this.gameMap = history.state.gameMap;
         this.characterList = history.state.characterList;
+        //opponent temporaire pour tester
+        this.opponentCharacter = this.characterList.find((character) => character.id !== this.playerCharacter.id) ?? ({} as Character);
     }
-
-    startCombat() {
-        this.inCombat = true;
-        this.setOpponentCharacter(this.playerCharacter);
-        this.socketClientService.send('startCombat', {
-            playerCharacter: this.playerCharacter,
-            opponentCharacter: this.opponentCharacter,
-            playerPosition: { x: 0, y: 0 } as Coordinate,
-            opponentPosition: { x: 1, y: 1 } as Coordinate,
+    disconnect() {
+        this.socketClientService.disconnect();
+    }
+    configureBaseSocketFeatures() {
+        this.socketClientService.on('combatStarted', () => {
+            this.inCombat = true;
         });
+        this.socketClientService.on(
+            'playerAttacked',
+            (data: { playerOneName: String; playerTwoName: String; playerTwoHealth: number; success: boolean }) => {
+                this.setHealth(data.playerTwoName, data.playerTwoHealth);
+                if (data.success) {
+                    console.log(data.playerOneName + ' a attaqué ' + data.playerTwoName + ' avec succès');
+                } else {
+                    console.log(data.playerOneName + ' a raté son attaque sur ' + data.playerTwoName);
+                }
+            },
+        );
     }
-
     statToArray(stat: string, character: Character): unknown[] {
         if (!character) return [];
         switch (stat) {
@@ -49,8 +59,24 @@ export class GamePageService {
                 return new Array(character.health);
         }
     }
-    private setOpponentCharacter(yourCharacter: Character) {
-        const opponentCharacter = this.characterList.find((character) => character !== yourCharacter);
-        this.opponentCharacter = opponentCharacter ? opponentCharacter : yourCharacter;
+    getSocketClientService() {
+        return this.socketClientService;
+    }
+
+    startCombat(accessCode: string, playerCharacter: Character, opponentCharacter: Character, gameMap: GameMap) {
+        this.socketClientService.send('combatStart', {
+            accessCode: accessCode,
+            playerOne: playerCharacter,
+            playerTwo: opponentCharacter,
+            gameMap: gameMap,
+        });
+    }
+    attack() {
+        this.socketClientService.send('playerAttack', {});
+    }
+    private setHealth(playerName: String, health: number) {
+        if (playerName === this.playerCharacter.name) {
+            this.playerCharacter.health = health;
+        }
     }
 }
