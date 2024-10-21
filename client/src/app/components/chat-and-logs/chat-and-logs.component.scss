@@ -6,10 +6,16 @@
     overflow: hidden;
     margin: 10px;
 }
-#chat-container {
-    height: 80vh;
-    overflow-y: auto;
+#mat-tab-container {
+    width: 100%;
 }
+.chat-container {
+    height: calc(100vh - 134px);
+    width: 100%;
+    overflow-y: auto;
+    box-sizing: border-box;
+}
+
 .time {
     font-size: 10px;
     color: black;
@@ -30,7 +36,7 @@
     border: 1px solid rgb(255, 255, 255);
     border-radius: 5px;
     background-image: url('/assets/tiles/MOON.png');
-    background-size: 35px;
+    background-size: 30%;
     background-repeat: repeat;
     width: 80%;
     margin: 10px;
@@ -74,9 +80,10 @@
 ::ng-deep mat-tab-group {
     font-family: 'Press Start 2P';
 }
+
 ::ng-deep mat-tab-header {
     background-image: url('/assets/tiles/MOON.png');
-    background-size: 200px;
+    background-size: 50%;
     background-repeat: repeat;
     padding-top: 5px;
     text-shadow:

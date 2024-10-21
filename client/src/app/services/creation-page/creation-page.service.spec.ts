@@ -3,12 +3,12 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { Router } from '@angular/router';
-import { MapCommunicationService } from '@app/services/map-communication/map-communication.service';
-import { mockGame2, mockGameValidNoId, mockGameInvisible } from '@app/mocks/mock-games';
-import { of } from 'rxjs';
-import { mockCharacter } from '@app/mocks/mock-character';
-import { CreationPageService } from './creation-page.service';
+import { mockCharacter1 } from '@app/mocks/mock-character';
+import { mockGame2, mockGameInvisible, mockGameValidNoId } from '@app/mocks/mock-games';
 import { ErrorService } from '@app/services/error/error.service';
+import { MapCommunicationService } from '@app/services/map-communication/map-communication.service';
+import { of } from 'rxjs';
+import { CreationPageService } from './creation-page.service';
 
 describe('CreationPageService', () => {
     let service: CreationPageService;
@@ -25,7 +25,7 @@ describe('CreationPageService', () => {
         const mockDialogRef = {
             afterClosed: () =>
                 of({
-                    character: mockCharacter,
+                    character: mockCharacter1,
                 }),
         } as MatDialogRef<unknown>;
 
@@ -72,7 +72,7 @@ describe('CreationPageService', () => {
 
         await service.createCharacter();
 
-        expect(mockRouter.navigate).toHaveBeenCalledWith(['/loading'], { state: { character: mockCharacter, gameMap: mockGame2 } });
+        expect(mockRouter.navigate).toHaveBeenCalledWith(['/loading'], { state: { character: mockCharacter1, gameMap: mockGame2 } });
     });
 
     it('should show error box when createCharacter is called with a non-existent map', async () => {

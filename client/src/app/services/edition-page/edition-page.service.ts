@@ -1,15 +1,15 @@
 import { Injectable } from '@angular/core';
 import { ItemContainerData } from '@app/classes/item-container-data';
+import { Coordinate } from '@app/interfaces/coordinate';
 import { GameMap } from '@app/interfaces/game-map';
-import { ItemService } from '@app/services/item/item.service';
-import { TileType } from 'src/const/const-tile';
-import { TileService } from '@app/services/tile/tile.service';
 import { GameValidationService } from '@app/services/game-validation/game-validation.service';
 import { ItemContainerService } from '@app/services/Item-Container/item-container.service';
+import { ItemService } from '@app/services/item/item.service';
 import { MapCommunicationService } from '@app/services/map-communication/map-communication.service';
-import { Coordinate } from '@app/interfaces/coordinate';
-import html2canvas from 'html2canvas';
 import { ReturnService } from '@app/services/return/return.service';
+import { TileService } from '@app/services/tile/tile.service';
+import html2canvas from 'html2canvas';
+import { TileType } from 'src/const/const-tile';
 
 @Injectable({
     providedIn: 'root',
@@ -18,9 +18,8 @@ export class EditionPageService {
     itemContainerData: ItemContainerData = new ItemContainerData(new ItemService());
     showConfirmBox: boolean = false;
     showRestartBox: boolean = false;
-    isNameValid: boolean = true;
     isDescriptionValid: boolean = true;
-    availableItems: number = 0;
+    isNameValid: boolean = true;
     tileType = TileType;
     selectedTile: TileType = TileType.Ground;
     gameMap: GameMap;
@@ -96,12 +95,9 @@ export class EditionPageService {
     async onConfirmSave() {
         this.showConfirmBox = false;
         const validationResult = this.gameValidationService.validateGameData(this.gameMap, this.itemContainerData.numberSpawnPointToPlace);
-
-        // TODO : demander à quoi ce code sert
-        this.isNameValid = validationResult.fields.isNameValid;
-        this.isDescriptionValid = validationResult.fields.isDescriptionValid;
-
         if (!validationResult.isValid) {
+            this.isDescriptionValid = validationResult.fields.isDescriptionValid;
+            this.isNameValid = validationResult.fields.isNameValid;
             return;
         }
 
@@ -116,7 +112,12 @@ export class EditionPageService {
     }
 
     async updateGameMap() {
-        if (await this.mapCommunicationService.updateGame(this.gameMap)) this.goBackToAdmin();
+        const res = await this.mapCommunicationService.updateGame(this.gameMap);
+        if (res.success) {
+            this.goBackToAdmin();
+        } else if (res.isNameValid) {
+            this.isNameValid = false;
+        }
     }
 
     onCancel(): void {

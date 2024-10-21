@@ -3,11 +3,8 @@ import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { CharacterCreationDialogComponent } from '@app/components/character-creation-dialog/character-creation-dialog.component';
 import { Character } from '@app/interfaces/character';
-import { Player } from '@app/interfaces/player';
 import { ErrorService } from '@app/services/error/error.service';
-import { RoomSocketService } from '@app/services/room-socket/room-socket.service';
-import { UserService } from '@app/services/room-socket/user.service';
-// import { ConfirmService } from '@app/services/confirm/confirm.service';
+import { SocketClientService } from '@app/services/room-socket/socket-client.service';
 
 @Injectable({
     providedIn: 'root',
@@ -16,9 +13,8 @@ export class JoinPageService {
     private accessCode: string;
     constructor(
         public dialog: MatDialog,
-        private roomSocketService: RoomSocketService,
+        private roomSocketService: SocketClientService,
         private errorService: ErrorService,
-        private userService: UserService,
         private router: Router,
     ) {}
 
@@ -46,17 +42,11 @@ export class JoinPageService {
     }
 
     goToLoadingPage(result: { character: Character }) {
-        const userId = this.userService.getUserId();
         const character: Character = result.character;
-
-        const player: Player = {
-            id: userId,
-            name: character.name,
-            character,
-            isAdmin: false,
-        };
+        character.isAdmin = false;
         this.router.navigate(['/loading'], {
-            state: { character, player, accessCode: this.accessCode },
+            state: { character, accessCode: this.accessCode },
         });
+        this.roomSocketService.disconnect();
     }
 }

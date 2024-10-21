@@ -1,33 +1,32 @@
 import { Injectable } from '@angular/core';
 import { io, Socket } from 'socket.io-client';
 import { environment } from 'src/environments/environment';
-
+// code pris du cours https://gitlab.com/nikolayradoev/socket-io-exemple.git
 @Injectable({
     providedIn: 'root',
 })
-export class RoomSocketService {
+export class SocketClientService {
     socket: Socket;
-
-    connect(): void {
-        if (!this.isSocketAlive()) {
-            this.socket = io(environment.serverUrl, {
-                withCredentials: true,
-            });
-        }
-    }
 
     isSocketAlive() {
         return this.socket && this.socket.connected;
     }
-    disconnect(): void {
+    connect() {
+        this.socket = io(environment.serverUrl, {
+            transports: ['websocket'],
+            withCredentials: true,
+        });
+    }
+    disconnect() {
         this.socket.disconnect();
     }
 
     on<T>(event: string, action: (data: T) => void): void {
         this.socket.on(event, action);
     }
-
-    send<T>(event: string, data: T, callback?: (data: { success: boolean; reason: string }) => void): void {
+    // le eslint est desactivé pour cette fonction car le type de callback est inconnu
+    // eslint-disable-next-line
+    send<T>(event: string, data: T, callback?: Function): void {
         this.socket.emit(event, ...[data, callback].filter((x) => x));
     }
 }

@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatTooltip } from '@angular/material/tooltip';
 import { ItemContainerData } from '@app/classes/item-container-data';
@@ -14,8 +14,9 @@ import { SidebarComponent } from '@app/components/sidebar/sidebar.component';
 import { StarsBackgroundComponent } from '@app/components/stars-background/stars-background.component';
 import { Coordinate } from '@app/interfaces/coordinate';
 import { GameMap } from '@app/interfaces/game-map';
-import { TileType } from 'src/const/const-tile';
 import { EditionPageService } from '@app/services/edition-page/edition-page.service';
+import { ItemService } from '@app/services/item/item.service';
+import { TileType } from 'src/const/const-tile';
 
 @Component({
     selector: 'app-edition-page',
@@ -37,8 +38,8 @@ import { EditionPageService } from '@app/services/edition-page/edition-page.serv
         MatTooltip,
     ],
 })
-export class EditionPageComponent implements OnInit {
-    constructor(private editionPageService: EditionPageService) {}
+export class EditionPageComponent implements OnInit, OnDestroy {
+    constructor(public editionPageService: EditionPageService) {}
 
     get gameMap(): GameMap {
         return this.editionPageService.gameMap;
@@ -56,14 +57,6 @@ export class EditionPageComponent implements OnInit {
         return this.editionPageService.selectedTile;
     }
 
-    get isNameValid(): boolean {
-        return this.editionPageService.isNameValid;
-    }
-
-    get isDescriptionValid(): boolean {
-        return this.editionPageService.isDescriptionValid;
-    }
-
     get showConfirmBox(): boolean {
         return this.editionPageService.showConfirmBox;
     }
@@ -74,6 +67,10 @@ export class EditionPageComponent implements OnInit {
 
     ngOnInit(): void {
         this.editionPageService.onInit(history.state.gameMap);
+    }
+
+    ngOnDestroy(): void {
+        this.editionPageService.itemContainerData = new ItemContainerData(new ItemService());
     }
 
     tileChanged(tileType: TileType): void {

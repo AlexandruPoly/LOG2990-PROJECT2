@@ -1,11 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { Coordinate } from '@app/interfaces/coordinate';
+import { mockGameValid } from '@app/mocks/mock-games';
+import { ITEM_CONTAINER_DATA as MOCK_ITEM_CONTAINER_DATA } from '@app/mocks/mock-item-container-data';
 import { EditionPageService } from '@app/services/edition-page/edition-page.service';
 import { TileType } from 'src/const/const-tile';
 import { EditionPageComponent } from './edition-page.component';
-import { mockGameValid } from '@app/mocks/mock-games';
-import { ITEM_CONTAINER_DATA as MOCK_ITEM_CONTAINER_DATA } from '@app/mocks/mock-item-container-data';
 
 describe('EditionPageComponent', () => {
     let component: EditionPageComponent;
@@ -39,8 +39,6 @@ describe('EditionPageComponent', () => {
         mockEditionPageService.gameMap = mockGameValid;
         mockEditionPageService.itemContainerData = MOCK_ITEM_CONTAINER_DATA;
         mockEditionPageService.selectedTile = TileType.Ground;
-        mockEditionPageService.isNameValid = true;
-        mockEditionPageService.isDescriptionValid = true;
         mockEditionPageService.showConfirmBox = false;
         mockEditionPageService.showRestartBox = false;
 
@@ -155,14 +153,6 @@ describe('EditionPageComponent', () => {
 
     it('should get selectedTile from service', () => {
         expect(component.selectedTile).toEqual(mockEditionPageService.selectedTile);
-    });
-
-    it('should get isNameValid from service', () => {
-        expect(component.isNameValid).toEqual(mockEditionPageService.isNameValid);
-    });
-
-    it('should get isDescriptionValid from service', () => {
-        expect(component.isDescriptionValid).toEqual(mockEditionPageService.isDescriptionValid);
     });
 
     it('should get showConfirmBox from service', () => {

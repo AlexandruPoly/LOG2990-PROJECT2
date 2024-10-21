@@ -1,8 +1,8 @@
+import { GameMapModel } from '@app/model/schema/game-map.schema';
+import { GameService } from '@app/services/game-maps/game.service';
+import { getModelToken } from '@nestjs/mongoose';
 import { Test, TestingModule } from '@nestjs/testing';
 import { GameController } from './game.controller';
-import { GameService } from '@app/services/game.service';
-import { getModelToken } from '@nestjs/mongoose';
-import { GameMapModel } from '@app/model/schema/game-map.schema';
 
 describe('GameModule', () => {
     let module: TestingModule;

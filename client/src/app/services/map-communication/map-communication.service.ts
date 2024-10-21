@@ -99,25 +99,22 @@ export class MapCommunicationService {
         });
     }
 
-    async updateGame(gameMap: GameMap): Promise<boolean> {
+    async updateGame(gameMap: GameMap): Promise<{ success: boolean; isNameValid: boolean }> {
         return new Promise((resolve) => {
             this.http.put(`http://localhost:3000/api/games/${gameMap._id}`, gameMap).subscribe({
                 next: () => {
-                    resolve(true);
+                    resolve({ success: true, isNameValid: true });
                 },
                 error: (error) => {
                     if (error.status === HTTP_STATUS_NOT_FOUND) {
                         this.createGame(gameMap);
-                        resolve(true);
-                    }
-                    // TODO : faire en sorte qu'on puisse pas changer le nom d'une map pour un nom qui existe déjà
-                    // else if (error.status === HTTP_STATUS_CONFLICT) {
-                    //     this.errorService.showError('Un jeu avec ce nom existe déjà, changez le nom.');
-                    //     resolve(false);
-                    // }
-                    else {
+                        resolve({ success: true, isNameValid: true });
+                    } else if (error.status === HTTP_STATUS_CONFLICT) {
+                        this.errorService.showError('Un jeu avec ce nom existe déjà, changez le nom.');
+                        resolve({ success: false, isNameValid: true });
+                    } else {
                         this.errorService.showError('Une erreur est survenue lors de la sauvegarde du jeu');
-                        resolve(false);
+                        resolve({ success: false, isNameValid: true });
                     }
                 },
             });
