@@ -8,7 +8,6 @@ import { RoomService } from '@app/services/room/room.service';
 import { SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
 import * as pako from 'pako';
 import { Server, Socket } from 'socket.io';
-import * as zlib from 'zlib';
 
 @WebSocketGateway({
     cors: {
@@ -127,12 +126,9 @@ export class RoomGateway {
     @SubscribeMessage('gameViewInit')
     gameViewInit(client: Socket, compressedData: Buffer) {
         if (compressedData) {
-            zlib.inflate(compressedData, (err, buffer) => {
-                if (!err) {
-                    const data = JSON.parse(buffer.toString());
-                    this.gameViewService.setGameMap(data);
-                }
-            });
+            const decompressedData = pako.inflate(compressedData, { to: 'string' });
+            const data = JSON.parse(decompressedData);
+            this.gameViewService.setGameMap(data.gameMap);
         }
         const gameMap = this.gameViewService.getGameMap();
         const compressedDataReturn = pako.deflate(JSON.stringify({ gameMap }));
