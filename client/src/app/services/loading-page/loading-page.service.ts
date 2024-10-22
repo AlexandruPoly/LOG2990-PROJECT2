@@ -5,7 +5,7 @@ import { GameMap } from '@app/interfaces/game-map';
 import { ErrorService } from '@app/services/error/error.service';
 import { SocketClientService } from '@app/services/room-socket/socket-client.service';
 import pako from 'pako';
-import { MAP_BIG_SPAWN_POINT, MAP_MEDIUM_SPAWN_POINT, MAP_SMALL_SPAWN_POINT, SpawnPointNumber } from 'src/const/const-game-map';
+import { MAP_SMALL_SPAWN_POINT, MapSize, SpawnPointNumber } from 'src/const/const-game-map';
 
 @Injectable({
     providedIn: 'root',
@@ -33,12 +33,8 @@ export class LoadingPageService {
                 this.socketClientService.connect();
             }
             this.configureBaseSocketFeatures();
-<<<<<<< HEAD
-            this.socketClientService.send('joinRoom', { accessCode: this.accessCode, player: history.state.player });
-=======
             this.socketClientService.send('gameViewInit', {});
             this.socketClientService.send('joinRoom', { accessCode: this.accessCode, character: this.character });
->>>>>>> 1af8684fe4b8fc7b328d03ce728c184648b6f25c
         } else {
             const character: Character = this.character;
             character.isAdmin = true;
@@ -47,12 +43,8 @@ export class LoadingPageService {
                 this.socketClientService.connect();
             }
             this.configureBaseSocketFeatures();
-<<<<<<< HEAD
-            this.socketClientService.send('createRoom', { maxPlayers: 6, player });
-=======
             this.socketClientService.send('gameViewInit', { gameMap: history.state.gameMap });
             this.socketClientService.send('createRoom', { maxPlayers: this.nbPlayers(), character });
->>>>>>> 1af8684fe4b8fc7b328d03ce728c184648b6f25c
         }
     }
     configureBaseSocketFeatures() {
@@ -74,7 +66,7 @@ export class LoadingPageService {
 
         this.socketClientService.on('gameStarted', () => {
             this.router.navigate(['/game'], {
-                state: { character: history.state.character, gameMap: this.gameMap, characterList: this.characterList },
+                state: { character: this.character, gameMap: this.gameMap, characterList: this.characterList },
             });
         });
 
@@ -99,7 +91,7 @@ export class LoadingPageService {
         this.socketClientService.on('adminFailed', (message: string) => {
             this.errorMessageService.showError(message);
         });
-        this.socketClientService.on('gameViewInitialized', (gameMap: GameMap) => {
+        this.socketClientService.on('gameViewInit', (gameMap: GameMap) => {
             this.gameMap = gameMap;
         });
     }
@@ -142,12 +134,12 @@ export class LoadingPageService {
     private nbPlayers(): number {
         const gameMap = history.state.gameMap;
         switch (gameMap.mapSize) {
-            case SpawnPointNumber.SmallSpawnPointNum:
-                return MAP_SMALL_SPAWN_POINT;
-            case SpawnPointNumber.MediumSpawnPointNum:
-                return MAP_MEDIUM_SPAWN_POINT;
-            case SpawnPointNumber.BigSpawnPointNum:
-                return MAP_BIG_SPAWN_POINT;
+            case MapSize.SmallSizeMap:
+                return SpawnPointNumber.SmallSpawnPointNum;
+            case MapSize.MediumSizeMap:
+                return SpawnPointNumber.MediumSpawnPointNum;
+            case MapSize.BigSizeMap:
+                return SpawnPointNumber.BigSpawnPointNum;
             default:
                 return MAP_SMALL_SPAWN_POINT;
         }

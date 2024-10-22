@@ -34,8 +34,7 @@ export class GameValidationService {
         }
 
         if (!this.verifyEachDoorBetweenTwoWall(game.mapGrid)) {
-            errorMessage += '• Une porte doit être placé entre 2 murs et 2 tuiles de terrain pour être valide.<br>';
-            isValid = false;
+            errorList += '• Une porte doit être placé entre 2 murs et 2 tuiles de terrain pour être valide.<br>';
         }
 
         if (!this.verifyAllTilesAreAccessible(game.mapGrid)) {
@@ -51,7 +50,6 @@ export class GameValidationService {
             this.errorService.showError(errorMessage);
             isValid = false;
         }
-
         return { isValid, fields };
     }
 

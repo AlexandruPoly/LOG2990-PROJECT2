@@ -7,7 +7,7 @@ export class RoomService {
     private static readonly minAccessCode = 1000;
     private static readonly maxAccessCode = 9000;
     private rooms: Map<string, RoomData> = new Map();
-    private socketIdToPlayerData: Map<string, { accessCode: string; playerId: string }> = new Map();
+    private socketIdToPlayerData: Map<string, { accessCode: string; playerId: string; playerName: string }> = new Map();
 
     createRoomWithAdmin(organizerId: string, maxPlayers: number, player: Character): { room: RoomData; success: boolean } {
         const room = this.createRoom(organizerId, maxPlayers);
@@ -55,7 +55,7 @@ export class RoomService {
         const room = this.getRoom(accessCode);
         if (room) {
             room.players.push(player);
-            this.socketIdToPlayerData.set(player.socketId, { accessCode, playerId: player.id });
+            this.socketIdToPlayerData.set(player.socketId, { accessCode, playerId: player.id, playerName: player.name });
             if (room.players.length >= room.maxPlayers) {
                 room.isLocked = true;
             }
@@ -94,7 +94,7 @@ export class RoomService {
         return room ? room.organizerId === playerId : false;
     }
 
-    getPlayerRoomAndIdBySocketId(socketId: string): { accessCode: string; playerId: string } | undefined {
+    getPlayerRoomAndIdBySocketId(socketId: string): { accessCode: string; playerId: string; playerName: string } | undefined {
         return this.socketIdToPlayerData.get(socketId);
     }
 

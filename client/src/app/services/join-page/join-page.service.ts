@@ -48,6 +48,6 @@ export class JoinPageService {
         this.router.navigate(['/loading'], {
             state: { character, accessCode: this.accessCode },
         });
-        this.roomSocketService.disconnect();
+        this.socketClientService.disconnect();
     }
 }

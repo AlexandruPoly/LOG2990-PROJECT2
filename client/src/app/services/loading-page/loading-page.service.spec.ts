@@ -140,9 +140,11 @@ describe('LoadingPageService', () => {
 
         it('should navigate to /game on gameStarted event', () => {
             socketHelper.peerSideEmit('gameStarted');
+            service.isAdmin = true;
             expect(routerSpy.navigate).toHaveBeenCalledWith(['/game'], {
                 state: { character: mockCharacter1, gameMap: mockGame1, characterList: [mockCharacter1, mockCharacter2, mockCharacter3] },
             });
+            service.isAdmin = false;
         });
 
         it('should change errorMessage on roomDestroyed event', () => {

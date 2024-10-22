@@ -18,7 +18,17 @@
     margin: 5px;
     box-sizing: border-box;
 }
-
+.logs-container {
+    display: flex;
+    align-items: center;
+    height: 100vh;
+    width: 96%;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #888 transparent;
+    margin: 5px;
+    box-sizing: border-box;
+}
 .time {
     font-size: 10px;
     color: black;
@@ -33,7 +43,18 @@
         1px -1px 0 #000,
         -1px 1px 0 #000;
 }
-
+.log-msg-container {
+    display: flex;
+    border: 1px solid rgb(255, 255, 255);
+    border-radius: 5px;
+    background-image: url('/assets/tiles/MOON.png');
+    background-size: 30%;
+    background-repeat: repeat;
+    width: 80%;
+    margin: 10px;
+    color: white;
+    padding: 0px 5px 5px 5px;
+}
 .msg-container {
     float: right;
     border: 1px solid rgb(255, 255, 255);
@@ -49,7 +70,30 @@
 .this-user-msg {
     float: left;
 }
-.username {
+.user-name {
+    color: rgb(198, 46, 46);
+}
+.this-user-msg .user-name {
+    color: rgb(41, 41, 184);
+}
+.this-user-name {
+    color: rgb(41, 41, 184);
+}
+.user-name-header {
+    display: flex;
+    justify-content: center;
+    border: 1px solid rgb(255, 255, 255);
+    justify-self: center;
+    background-image: url('/assets/tiles/MOON.png');
+    background-size: 30%;
+    background-repeat: repeat;
+    width: 95%;
+    font-size: 14px;
+}
+.user-name-header .border {
+    margin: 3px 0 3px 0;
+}
+.title {
     display: inline;
     font-weight: normal;
     font-size: 12px;

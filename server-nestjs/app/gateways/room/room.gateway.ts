@@ -1,3 +1,4 @@
+import { logMessage } from '@app/const/cons-log';
 import { Character } from '@app/interfaces/character';
 import { Coordinate } from '@app/interfaces/coordinate';
 import { GameMap } from '@app/interfaces/game-map';
@@ -121,26 +122,32 @@ export class RoomGateway implements OnGatewayDisconnect {
         });
     }
     @SubscribeMessage('roomMessage')
-    roomMessage(client: Socket, data: { accessCode: string; message: string; username: string }) {
+    roomMessage(client: Socket, data: { accessCode: string; message: string; userName: string }) {
         const sentTime = new Date().toLocaleTimeString('fr-FR', {
             hour: '2-digit',
             minute: '2-digit',
             second: '2-digit',
             hour12: false,
         });
-        this.server.to(data.accessCode).emit('roomMessage', { message: data.message, username: data.username, sentTime });
+        this.server.to(data.accessCode).emit('roomMessage', { message: data.message, userName: data.userName, sentTime });
     }
     @SubscribeMessage('gameViewInit')
     gameViewInit(client: Socket, data: { gameMap: GameMap }) {
         if (data.gameMap) {
             this.gameViewService.setGameMap(data.gameMap);
         }
-        client.emit('gameViewInitialized', this.gameViewService.getGameMap());
+        client.emit('gameViewInit', this.gameViewService.getGameMap());
     }
     @SubscribeMessage('combatStart')
-    combatStart(client: Socket, data: { playerOne: Character; playerTwo: Character; playerOnePosition: Coordinate; playerTwoPosition: Coordinate }) {
+    combatStart(
+        client: Socket,
+        data: { accessCode: string; playerOne: Character; playerTwo: Character; playerOnePosition: Coordinate; playerTwoPosition: Coordinate },
+    ) {
         this.combatService.startCombatInitialize(data.playerOne, data.playerTwo, data.playerOnePosition, data.playerTwoPosition);
         client.emit('combatStarted', {});
+        this.server
+            .to(data.accessCode)
+            .emit('logMessage', { playerName: data.playerOne.name, message: logMessage.combatStart, playerName2: data.playerTwo.name });
     }
     @SubscribeMessage('playerAttack')
     playerAttack(client: Socket) {
@@ -154,7 +161,7 @@ export class RoomGateway implements OnGatewayDisconnect {
         if (playerData) {
             const { accessCode, playerId, playerName } = playerData;
             const roomDeleted = this.playerService.handlePlayerDisconnect(accessCode, playerId);
-
+            client.emit('clearChat', playerId);
             if (roomDeleted) {
                 this.server.to(accessCode).emit('roomDestroyed', "L'administrateur à quitté la partie.");
                 this.server.in(accessCode).socketsLeave(accessCode);
@@ -166,7 +173,7 @@ export class RoomGateway implements OnGatewayDisconnect {
                     second: '2-digit',
                     hour12: false,
                 });
-                this.server.to(accessCode).emit('playerLeftMessage', { message: `Le joueur ${playerName} a quitté la partie`, sentTime });
+                this.server.to(accessCode).emit('playerLeftMessage', { message: `a quitté la partie`, sentTime, playerName });
             }
         }
     }
