@@ -52,8 +52,16 @@ export class GamePageComponent implements OnInit {
         return this.gamePageService.inCombat;
     }
 
+    get myTurn(): boolean {
+        return this.gamePageService.myTurn;
+    }
+
     ngOnInit(): void {
-        this.gamePageService.connect();
+        this.gamePageService.initialize();
+    }
+
+    ngOnDestroy(): void {
+        this.gamePageService.disconnect();
     }
 
     startCombat() {

@@ -16,6 +16,7 @@ export class EightBitButtonComponent implements OnInit {
     @Input() width: string = 'auto';
     @Input() fontColor: string = 'white';
     @Input() fontSize: string = '15px';
+    @Input() isActive: boolean = true;
 
     boxShadow: string;
     boxShadowColor: string;
@@ -36,13 +37,17 @@ export class EightBitButtonComponent implements OnInit {
     }
 
     changeStyleEnter(): void {
-        this.dynamicBackgroundColor = this.backgroundHoverColor;
-        this.boxShadow = `inset 4px 4px 0px 0px ${this.boxShadowColor}`;
+        if (this.isActive) {
+            this.dynamicBackgroundColor = this.backgroundHoverColor;
+            this.boxShadow = `inset 4px 4px 0px 0px ${this.boxShadowColor}`;
+        }
     }
 
     changeStyleLeave(): void {
-        this.dynamicBackgroundColor = this.backgroundColor;
-        this.boxShadow = `inset -4px -4px 0px 0px ${this.boxShadowColor}`;
+        if (this.isActive) {
+            this.dynamicBackgroundColor = this.backgroundColor;
+            this.boxShadow = `inset -4px -4px 0px 0px ${this.boxShadowColor}`;
+        }
     }
 
     hexToRgb(hex: string): { r: number; g: number; b: number } {

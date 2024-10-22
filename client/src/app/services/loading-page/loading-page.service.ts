@@ -26,14 +26,17 @@ export class LoadingPageService {
 
     connect() {
         this.accessCode = history.state.accessCode;
+        const gameMap = history.state.gameMap;
+        const compressedData = pako.deflate(JSON.stringify({ gameMap }));
 
         if (this.accessCode) {
             this.isAdmin = false;
+            this.gameMap = history.state.gameMap;
             if (!this.socketClientService.isSocketAlive()) {
                 this.socketClientService.connect();
             }
             this.configureBaseSocketFeatures();
-            this.socketClientService.send('gameViewInit', {});
+            this.socketClientService.send('gameViewInit', null);
             this.socketClientService.send('joinRoom', { accessCode: this.accessCode, character: this.character });
         } else {
             const character: Character = this.character;
@@ -43,7 +46,7 @@ export class LoadingPageService {
                 this.socketClientService.connect();
             }
             this.configureBaseSocketFeatures();
-            this.socketClientService.send('gameViewInit', { gameMap: history.state.gameMap });
+            this.socketClientService.send('gameViewInit', compressedData);
             this.socketClientService.send('createRoom', { maxPlayers: this.nbPlayers(), character });
         }
     }
@@ -91,8 +94,10 @@ export class LoadingPageService {
         this.socketClientService.on('adminFailed', (message: string) => {
             this.errorMessageService.showError(message);
         });
-        this.socketClientService.on('gameViewInitialized', (gameMap: GameMap) => {
-            this.gameMap = gameMap;
+        this.socketClientService.on('gameViewInitialized', (compressedData: Uint8Array) => {
+            const decompressedData = pako.inflate(compressedData, { to: 'string' });
+            const data = JSON.parse(decompressedData);
+            this.gameMap = data.gameMap.gameMap;
         });
     }
     selectPlayer(player: Character): void {
@@ -121,9 +126,7 @@ export class LoadingPageService {
     }
 
     startGame(): void {
-        const gameMap = history.state.gameMap;
-        const compressedData = pako.deflate(JSON.stringify({ accessCode: this.accessCode, gameMap }));
-        this.socketClientService.send('startGame', compressedData);
+        this.socketClientService.send('startGame', this.accessCode);
     }
 
     goBackToMenu(): void {

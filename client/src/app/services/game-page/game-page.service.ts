@@ -13,16 +13,15 @@ export class GamePageService {
     characterList: Character[];
     accessCode: string;
     inCombat: boolean = false;
+    myTurn: boolean = false;
     constructor(public socketClientService: SocketClientService) {}
 
-    connect() {
-        if (!this.socketClientService.isSocketAlive()) {
-            this.socketClientService.connect();
-        }
+    initialize() {
         this.configureBaseSocketFeatures();
         this.playerCharacter = history.state.character;
         this.accessCode = history.state.accessCode;
         this.gameMap = history.state.gameMap;
+        console.log(this.gameMap);
         this.characterList = history.state.characterList;
         //opponent temporaire pour tester
         this.opponentCharacter = this.characterList.find((character) => character.id !== this.playerCharacter.id) ?? ({} as Character);
@@ -31,20 +30,29 @@ export class GamePageService {
         this.socketClientService.disconnect();
     }
     configureBaseSocketFeatures() {
-        this.socketClientService.on('combatStarted', () => {
+        this.socketClientService.on('combatStarted', (playerTurnName: String) => {
             this.inCombat = true;
+            console.log(playerTurnName);
+            if (playerTurnName === this.playerCharacter.name) {
+                console.log(playerTurnName);
+                this.myTurn = true;
+            }
         });
-        this.socketClientService.on(
-            'playerAttacked',
-            (data: { playerOneName: String; playerTwoName: String; playerTwoHealth: number; success: boolean }) => {
-                this.setHealth(data.playerTwoName, data.playerTwoHealth);
-                if (data.success) {
-                    console.log(data.playerOneName + ' a attaqué ' + data.playerTwoName + ' avec succès');
-                } else {
-                    console.log(data.playerOneName + ' a raté son attaque sur ' + data.playerTwoName);
-                }
-            },
-        );
+        this.socketClientService.on('playerAttacked', (data: { DefenderName: String; DefenderHealth: number; success: boolean }) => {
+            this.setHealth(data.DefenderName, data.DefenderHealth);
+            if (data.success) {
+                console.log('Attaque réussie sur ' + data.DefenderName);
+            } else {
+                console.log('Attaque échouée sur' + data.DefenderName);
+            }
+            this.myTurn = !this.myTurn;
+        });
+        this.socketClientService.on('playerDefeated', (data: { playerOneMaxHealth: number; playerTwoMaxHealth: number }) => {
+            this.playerCharacter.health = data.playerOneMaxHealth;
+            (this.characterList.find((character) => character.id !== this.opponentCharacter.id) ?? ({} as Character)).health =
+                data.playerTwoMaxHealth;
+            this.inCombat = false;
+        });
     }
     statToArray(stat: string, character: Character): unknown[] {
         if (!character) return [];
@@ -77,6 +85,9 @@ export class GamePageService {
     private setHealth(playerName: String, health: number) {
         if (playerName === this.playerCharacter.name) {
             this.playerCharacter.health = health;
+        }
+        if (playerName === this.opponentCharacter.name) {
+            this.opponentCharacter.health = health;
         }
     }
 }

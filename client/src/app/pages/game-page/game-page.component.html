@@ -82,9 +82,13 @@
                     <img class="stat" src="assets/stats/SHIELD.png" />
                     }
                 </div>
+                @if(this.myTurn){
                 <app-eight-bit-button class="button" backgroundColor="#0000ff" label="Attaquer" (click)="this.attack()"></app-eight-bit-button>
                 <app-eight-bit-button class="button" backgroundColor="#00ff00" label="Fuire" (click)="this.flee()"></app-eight-bit-button>
                 }@else {
+                <app-eight-bit-button class="button" backgroundColor="#A9A9A9" label="Attaquer" [isActive]="false"></app-eight-bit-button>
+                <app-eight-bit-button class="button" backgroundColor="#A9A9A9" label="Fuire" [isActive]="false"></app-eight-bit-button>
+                } }@else {
                 <p>Vous n'êtes pas en combat pour le moment</p>
                 }
             </div>

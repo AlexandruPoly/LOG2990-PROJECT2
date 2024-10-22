@@ -11,6 +11,8 @@ export class CombatService {
     readonly d6: number = 6;
     readonly evadeChance: number = 10;
 
+    playerOneSocketId: string;
+    playerTwoSocketId: string;
     playerOneMaxHealth: number;
     playerTwoMaxHealth: number;
     playerOneEvadeAttemptRemaining: number = 2;
@@ -22,16 +24,24 @@ export class CombatService {
 
     constructor(private gameViewService: GameViewService) {}
 
-    startCombatInitialize(player1: Character, player2: Character, gameMap: GameMap) {
+    startCombatInitialize(player1: Character, player2: Character, gameMap: GameMap, playerOneSocketId: string, playerTwoSocketId: string): Character {
+        this.playerOneSocketId = playerOneSocketId;
+        this.playerTwoSocketId = playerTwoSocketId;
         this.playerOneMaxHealth = player1.health;
         this.playerTwoMaxHealth = player2.health;
         this.gameMap = gameMap;
         this.decideInitiative(player1, player2);
+        return this.playerTurn;
     }
 
-    attack(): { attacker: Character; defender: Character; success: boolean } {
-        console.log('attack');
-        let response = { attacker: this.playerTurn, defender: this.playerNotTurn, success: false };
+    attack(): { attacker: Character; defender: Character; success: boolean; playerOneSocketId: string; playerTwoSocketId: string } {
+        let response = {
+            attacker: this.playerTurn,
+            defender: this.playerNotTurn,
+            success: false,
+            playerOneSocketId: this.playerOneSocketId,
+            playerTwoSocketId: this.playerTwoSocketId,
+        };
 
         let attackerDamage: number = this.playerTurn.damage;
         let defenderDefense: number = this.playerNotTurn.defense;
@@ -80,9 +90,8 @@ export class CombatService {
         this.playerNotTurn = temp;
     }
 
-    resetHealthPlayers(player1: Character, player2: Character): void {
-        player1.health = this.playerOneMaxHealth;
-        player2.health = this.playerTwoMaxHealth;
+    resetPlayersHealth(): { playerOneMaxHealth: number; playerTwoMaxHealth: number } {
+        return { playerOneMaxHealth: this.playerOneMaxHealth, playerTwoMaxHealth: this.playerTwoMaxHealth };
     }
 
     private decideInitiative(player1: Character, player2: Character) {

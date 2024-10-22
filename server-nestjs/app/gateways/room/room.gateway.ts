@@ -6,6 +6,7 @@ import { GameViewService } from '@app/services/game-view/game-view.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { RoomService } from '@app/services/room/room.service';
 import { SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
+import * as pako from 'pako';
 import { Server, Socket } from 'socket.io';
 import * as zlib from 'zlib';
 
@@ -103,21 +104,15 @@ export class RoomGateway {
     }
 
     @SubscribeMessage('startGame')
-    handleStartGame(client: Socket, compressedData: Buffer) {
-        zlib.inflate(compressedData, (err, buffer) => {
-            if (!err) {
-                const data = JSON.parse(buffer.toString());
+    handleStartGame(client: Socket, accessCode: string) {
+        const playerId = this.roomService.getPlayerIdBySocketId(client.id);
+        const result = this.adminService.startGame(playerId, accessCode);
 
-                const playerId = this.roomService.getPlayerIdBySocketId(client.id);
-                const result = this.adminService.startGame(playerId, data.accessCode);
-
-                if (result.success) {
-                    this.server.to(data.accessCode).emit('gameStarted', 'La partie est déjà commencée.');
-                } else {
-                    client.emit('adminFailed', result.reason);
-                }
-            }
-        });
+        if (result.success) {
+            this.server.to(accessCode).emit('gameStarted', 'La partie est déjà commencée.');
+        } else {
+            client.emit('adminFailed', result.reason);
+        }
     }
     @SubscribeMessage('roomMessage')
     roomMessage(client: Socket, data: { accessCode: string; message: string; username: string }) {
@@ -130,11 +125,18 @@ export class RoomGateway {
         this.server.to(data.accessCode).emit('roomMessage', { message: data.message, username: data.username, sentTime });
     }
     @SubscribeMessage('gameViewInit')
-    gameViewInit(client: Socket, data: { gameMap: GameMap }) {
-        if (data.gameMap) {
-            this.gameViewService.setGameMap(data.gameMap);
+    gameViewInit(client: Socket, compressedData: Buffer) {
+        if (compressedData) {
+            zlib.inflate(compressedData, (err, buffer) => {
+                if (!err) {
+                    const data = JSON.parse(buffer.toString());
+                    this.gameViewService.setGameMap(data);
+                }
+            });
         }
-        client.emit('gameViewInitialized', this.gameViewService.getGameMap());
+        const gameMap = this.gameViewService.getGameMap();
+        const compressedDataReturn = pako.deflate(JSON.stringify({ gameMap }));
+        client.emit('gameViewInitialized', compressedDataReturn);
     }
 
     @SubscribeMessage('combatStart')
@@ -142,19 +144,34 @@ export class RoomGateway {
         const room = this.roomService.getRoom(data.accessCode);
         const attackerPlayer = room.players.find((p) => p.id === data.playerOne.id);
         const defenderPlayer = room.players.find((p) => p.id === data.playerTwo.id);
-        this.combatService.startCombatInitialize(data.playerOne, data.playerTwo, data.gameMap);
-        this.server.to(attackerPlayer.socketId).emit('combatStarted', 'Le combat a commencé');
-        this.server.to(defenderPlayer.socketId).emit('combatStarted', 'Le combat a commencé');
+        const playerTurn = this.combatService.startCombatInitialize(
+            data.playerOne,
+            data.playerTwo,
+            data.gameMap,
+            attackerPlayer.socketId,
+            defenderPlayer.socketId,
+        );
+        this.server.to(attackerPlayer.socketId).emit('combatStarted', playerTurn.name);
+        this.server.to(defenderPlayer.socketId).emit('combatStarted', playerTurn.name);
     }
     @SubscribeMessage('playerAttack')
     playerAttack(client: Socket) {
         const result = this.combatService.attack();
-        const playerOneName = result.attacker.name;
-        const playerTwoName = result.defender.name;
-        const playerTwoHealth = result.defender.health;
+
+        const DefenderName = result.defender.name;
+        const DefenderHealth = result.defender.health;
         const success = result.success;
 
-        client.emit('playerAttacked', { playerOneName, playerTwoName, playerTwoHealth, success });
+        if (result.defender.health <= 0) {
+            const resetHealthPlayers = this.combatService.resetPlayersHealth();
+            const playerOneMaxHealth = resetHealthPlayers.playerOneMaxHealth;
+            const playerTwoMaxHealth = resetHealthPlayers.playerTwoMaxHealth;
+            this.server.to(result.playerOneSocketId).emit('playerDefeated', { playerOneMaxHealth, playerTwoMaxHealth });
+            this.server.to(result.playerTwoSocketId).emit('playerDefeated', { playerOneMaxHealth, playerTwoMaxHealth });
+        } else {
+            this.server.to(result.playerOneSocketId).emit('playerAttacked', { DefenderName, DefenderHealth, success });
+            this.server.to(result.playerTwoSocketId).emit('playerAttacked', { DefenderName, DefenderHealth, success });
+        }
     }
     handleDisconnect(client: Socket) {
         const playerData = this.roomService.getPlayerRoomAndIdBySocketId(client.id);

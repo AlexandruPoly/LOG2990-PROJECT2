@@ -1,7 +1,4 @@
 <div id="button">
-    <p>
-        <ng-content></ng-content>
-    </p>
     <button
         type="button"
         (mouseenter)="changeStyleEnter()"
@@ -14,6 +11,7 @@
             'font-size': fontSize,
             'box-shadow': boxShadow
         }"
+        [ngClass]="{ 'disabled-hover': !isActive }"
         class="eightbit-btn"
     >
         {{ label }}
