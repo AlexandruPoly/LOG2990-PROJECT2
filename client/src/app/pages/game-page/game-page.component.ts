@@ -72,7 +72,9 @@ export class GamePageComponent implements OnInit {
         this.gamePageService.attack();
     }
 
-    flee() {}
+    flee() {
+        this.gamePageService.flee();
+    }
 
     statToArray(stat: string, character: Character): unknown[] {
         return this.gamePageService.statToArray(stat, character);

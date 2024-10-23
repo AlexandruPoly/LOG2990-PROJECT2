@@ -8,6 +8,7 @@ import { SocketClientService } from '@app/services/room-socket/socket-client.ser
 })
 export class GamePageService {
     gameMap: GameMap;
+    fleeAttemptRemaining: number;
     playerCharacter: Character;
     opponentCharacter: Character;
     characterList: Character[];
@@ -19,9 +20,9 @@ export class GamePageService {
     initialize() {
         this.configureBaseSocketFeatures();
         this.playerCharacter = history.state.character;
+        this.fleeAttemptRemaining = 2;
         this.accessCode = history.state.accessCode;
         this.gameMap = history.state.gameMap;
-        console.log(this.gameMap);
         this.characterList = history.state.characterList;
         //opponent temporaire pour tester
         this.opponentCharacter = this.characterList.find((character) => character.id !== this.playerCharacter.id) ?? ({} as Character);
@@ -32,9 +33,7 @@ export class GamePageService {
     configureBaseSocketFeatures() {
         this.socketClientService.on('combatStarted', (playerTurnName: String) => {
             this.inCombat = true;
-            console.log(playerTurnName);
             if (playerTurnName === this.playerCharacter.name) {
-                console.log(playerTurnName);
                 this.myTurn = true;
             }
         });
@@ -43,15 +42,21 @@ export class GamePageService {
             if (data.success) {
                 console.log('Attaque réussie sur ' + data.DefenderName);
             } else {
-                console.log('Attaque échouée sur' + data.DefenderName);
+                console.log('Attaque échouée sur ' + data.DefenderName);
             }
             this.myTurn = !this.myTurn;
         });
-        this.socketClientService.on('playerDefeated', (data: { playerOneMaxHealth: number; playerTwoMaxHealth: number }) => {
-            this.playerCharacter.health = data.playerOneMaxHealth;
-            (this.characterList.find((character) => character.id !== this.opponentCharacter.id) ?? ({} as Character)).health =
-                data.playerTwoMaxHealth;
+        this.socketClientService.on('playerDefeated', (data: { playerMaxHealth: number; characterList: Character[] }) => {
             this.inCombat = false;
+            this.fleeAttemptRemaining = 2;
+            this.playerCharacter.health = data.playerMaxHealth;
+            this.characterList = data.characterList;
+            this.opponentCharacter = this.characterList.find((character) => character.id !== this.playerCharacter.id) ?? ({} as Character);
+        });
+        this.socketClientService.on('playerFailFlee', (data: { character: Character; fleeAttemptsRemaining: number }) => {
+            this.myTurn = !this.myTurn;
+            this.fleeAttemptRemaining = data.fleeAttemptsRemaining;
+            console.log(data.character.name + " n'a pas fui, il lui reste " + this.fleeAttemptRemaining + ' tentatives');
         });
     }
     statToArray(stat: string, character: Character): unknown[] {
@@ -81,6 +86,9 @@ export class GamePageService {
     }
     attack() {
         this.socketClientService.send('playerAttack', {});
+    }
+    flee() {
+        this.socketClientService.send('playerFlee', {});
     }
     private setHealth(playerName: String, health: number) {
         if (playerName === this.playerCharacter.name) {

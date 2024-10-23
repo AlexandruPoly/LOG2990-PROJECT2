@@ -63,25 +63,36 @@ export class CombatService {
         return response;
     }
 
-    evade(): boolean {
-        this.endTurn();
-        this.turnCounter++;
+    flee(): { success: boolean; character: Character; fleeAttemptsRemaining: number; playerOneSocketId: string; playerTwoSocketId: string } {
+        let response = {
+            success: false,
+            character: this.playerTurn,
+            fleeAttemptsRemaining: 0,
+            playerOneSocketId: this.playerOneSocketId,
+            playerTwoSocketId: this.playerTwoSocketId,
+        };
         if (this.turnCounter % 2 === 0) {
             if (this.playerTwoEvadeAttemptRemaining > 0) {
                 if (Math.floor(Math.random() * this.evadeChance) + 1 > this.d6) {
-                    return true;
+                    response.success = true;
+                    return response;
                 }
                 this.playerTwoEvadeAttemptRemaining--;
+                response.fleeAttemptsRemaining = this.playerTwoEvadeAttemptRemaining;
             }
         } else {
             if (this.playerOneEvadeAttemptRemaining > 0) {
                 if (Math.floor(Math.random() * this.evadeChance) + 1 > this.d6) {
-                    return true;
+                    response.success = true;
+                    return response;
                 }
                 this.playerOneEvadeAttemptRemaining--;
+                response.fleeAttemptsRemaining = this.playerOneEvadeAttemptRemaining;
             }
         }
-        return false;
+        this.turnCounter++;
+        this.endTurn();
+        return response;
     }
 
     endTurn() {
