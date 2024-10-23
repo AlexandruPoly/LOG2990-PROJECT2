@@ -1,13 +1,13 @@
 import { logMessage } from '@app/const/cons-log';
 import { Character } from '@app/interfaces/character';
-import { Coordinate } from '@app/interfaces/coordinate';
 import { GameMap } from '@app/interfaces/game-map';
 import { AdminService } from '@app/services/admin/admin.service';
 import { CombatService } from '@app/services/combat/combat.service';
 import { GameViewService } from '@app/services/game-view/game-view.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { RoomService } from '@app/services/room/room.service';
-import { OnGatewayDisconnect, SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
+import { SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
+import * as pako from 'pako';
 import { Server, Socket } from 'socket.io';
 import * as zlib from 'zlib';
 
@@ -18,7 +18,7 @@ import * as zlib from 'zlib';
     },
 })
 @WebSocketGateway({ cors: true })
-export class RoomGateway implements OnGatewayDisconnect {
+export class RoomGateway {
     @WebSocketServer()
     server: Server;
 
@@ -105,21 +105,15 @@ export class RoomGateway implements OnGatewayDisconnect {
     }
 
     @SubscribeMessage('startGame')
-    handleStartGame(client: Socket, compressedData: Buffer) {
-        zlib.inflate(compressedData, (err, buffer) => {
-            if (!err) {
-                const data = JSON.parse(buffer.toString());
+    handleStartGame(client: Socket, accessCode: string) {
+        const playerId = this.roomService.getPlayerIdBySocketId(client.id);
+        const result = this.adminService.startGame(playerId, accessCode);
 
-                const playerId = this.roomService.getPlayerIdBySocketId(client.id);
-                const result = this.adminService.startGame(playerId, data.accessCode);
-
-                if (result.success) {
-                    this.server.to(data.accessCode).emit('gameStarted', 'La partie est déjà commencée.');
-                } else {
-                    client.emit('adminFailed', result.reason);
-                }
-            }
-        });
+        if (result.success) {
+            this.server.to(accessCode).emit('gameStarted', 'La partie est déjà commencée.');
+        } else {
+            client.emit('adminFailed', result.reason);
+        }
     }
     @SubscribeMessage('roomMessage')
     roomMessage(client: Socket, data: { accessCode: string; message: string; userName: string }) {
@@ -132,19 +126,34 @@ export class RoomGateway implements OnGatewayDisconnect {
         this.server.to(data.accessCode).emit('roomMessage', { message: data.message, userName: data.userName, sentTime });
     }
     @SubscribeMessage('gameViewInit')
-    gameViewInit(client: Socket, data: { gameMap: GameMap }) {
-        if (data.gameMap) {
-            this.gameViewService.setGameMap(data.gameMap);
+    gameViewInit(client: Socket, compressedData: Buffer) {
+        if (compressedData) {
+            zlib.inflate(compressedData, (err, buffer) => {
+                if (!err) {
+                    const data = JSON.parse(buffer.toString());
+                    this.gameViewService.setGameMap(data);
+                }
+            });
         }
-        client.emit('gameViewInit', this.gameViewService.getGameMap());
+        const gameMap = this.gameViewService.getGameMap();
+        const compressedDataReturn = pako.deflate(JSON.stringify({ gameMap }));
+        client.emit('gameViewInitialized', compressedDataReturn);
     }
+
     @SubscribeMessage('combatStart')
-    combatStart(
-        client: Socket,
-        data: { accessCode: string; playerOne: Character; playerTwo: Character; playerOnePosition: Coordinate; playerTwoPosition: Coordinate },
-    ) {
-        this.combatService.startCombatInitialize(data.playerOne, data.playerTwo, data.playerOnePosition, data.playerTwoPosition);
-        client.emit('combatStarted', {});
+    combatStart(client: Socket, data: { accessCode: string; playerOne: Character; playerTwo: Character; gameMap: GameMap }) {
+        const room = this.roomService.getRoom(data.accessCode);
+        const attackerPlayer = room.players.find((p) => p.id === data.playerOne.id);
+        const defenderPlayer = room.players.find((p) => p.id === data.playerTwo.id);
+        const playerTurn = this.combatService.startCombatInitialize(
+            data.playerOne,
+            data.playerTwo,
+            data.gameMap,
+            attackerPlayer.socketId,
+            defenderPlayer.socketId,
+        );
+        this.server.to(attackerPlayer.socketId).emit('combatStarted', playerTurn.name);
+        this.server.to(defenderPlayer.socketId).emit('combatStarted', playerTurn.name);
         this.server
             .to(data.accessCode)
             .emit('logMessage', { playerName: data.playerOne.name, message: logMessage.combatStart, playerName2: data.playerTwo.name });
@@ -152,8 +161,20 @@ export class RoomGateway implements OnGatewayDisconnect {
     @SubscribeMessage('playerAttack')
     playerAttack(client: Socket) {
         const result = this.combatService.attack();
-        if (result) {
-            client.emit('playerAttacked', result);
+
+        const DefenderName = result.defender.name;
+        const DefenderHealth = result.defender.health;
+        const success = result.success;
+
+        if (result.defender.health <= 0) {
+            const resetHealthPlayers = this.combatService.resetPlayersHealth();
+            const playerOneMaxHealth = resetHealthPlayers.playerOneMaxHealth;
+            const playerTwoMaxHealth = resetHealthPlayers.playerTwoMaxHealth;
+            this.server.to(result.playerOneSocketId).emit('playerDefeated', { playerOneMaxHealth, playerTwoMaxHealth });
+            this.server.to(result.playerTwoSocketId).emit('playerDefeated', { playerOneMaxHealth, playerTwoMaxHealth });
+        } else {
+            this.server.to(result.playerOneSocketId).emit('playerAttacked', { DefenderName, DefenderHealth, success });
+            this.server.to(result.playerTwoSocketId).emit('playerAttacked', { DefenderName, DefenderHealth, success });
         }
     }
     handleDisconnect(client: Socket) {

@@ -1,3 +1,4 @@
+import { Coordinate } from './coordinate';
 import { Skin } from './skin';
 
 export interface Character {
@@ -13,4 +14,5 @@ export interface Character {
     d4Attribute: string;
     isAdmin: boolean;
     gamesWon: number;
+    position: Coordinate;
 }

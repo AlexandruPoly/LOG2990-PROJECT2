@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import { Character } from '@app/interfaces/character';
-import { Coordinate } from '@app/interfaces/coordinate';
 import { GameMap } from '@app/interfaces/game-map';
 import { SocketClientService } from '@app/services/room-socket/socket-client.service';
 
@@ -14,28 +13,47 @@ export class GamePageService {
     characterList: Character[];
     accessCode: string;
     inCombat: boolean = false;
-
+    myTurn: boolean = false;
     constructor(public socketClientService: SocketClientService) {}
 
-    connect() {
-        this.socketClientService.connect();
+    initialize() {
+        this.configureBaseSocketFeatures();
         this.playerCharacter = history.state.character;
         this.accessCode = history.state.accessCode;
         this.gameMap = history.state.gameMap;
+        console.log(this.gameMap);
         this.characterList = history.state.characterList;
+        //opponent temporaire pour tester
+        this.opponentCharacter = this.characterList.find((character) => character.id !== this.playerCharacter.id) ?? ({} as Character);
     }
-
-    startCombat() {
-        this.inCombat = true;
-        this.setOpponentCharacter(this.playerCharacter);
-        this.socketClientService.send('startCombat', {
-            playerCharacter: this.playerCharacter,
-            opponentCharacter: this.opponentCharacter,
-            playerPosition: { x: 0, y: 0 } as Coordinate,
-            opponentPosition: { x: 1, y: 1 } as Coordinate,
+    disconnect() {
+        this.socketClientService.disconnect();
+    }
+    configureBaseSocketFeatures() {
+        this.socketClientService.on('combatStarted', (playerTurnName: String) => {
+            this.inCombat = true;
+            console.log(playerTurnName);
+            if (playerTurnName === this.playerCharacter.name) {
+                console.log(playerTurnName);
+                this.myTurn = true;
+            }
+        });
+        this.socketClientService.on('playerAttacked', (data: { DefenderName: String; DefenderHealth: number; success: boolean }) => {
+            this.setHealth(data.DefenderName, data.DefenderHealth);
+            if (data.success) {
+                console.log('Attaque réussie sur ' + data.DefenderName);
+            } else {
+                console.log('Attaque échouée sur' + data.DefenderName);
+            }
+            this.myTurn = !this.myTurn;
+        });
+        this.socketClientService.on('playerDefeated', (data: { playerOneMaxHealth: number; playerTwoMaxHealth: number }) => {
+            this.playerCharacter.health = data.playerOneMaxHealth;
+            (this.characterList.find((character) => character.id !== this.opponentCharacter.id) ?? ({} as Character)).health =
+                data.playerTwoMaxHealth;
+            this.inCombat = false;
         });
     }
-
     statToArray(stat: string, character: Character): unknown[] {
         if (!character) return [];
         switch (stat) {
@@ -49,8 +67,27 @@ export class GamePageService {
                 return new Array(character.health);
         }
     }
-    private setOpponentCharacter(yourCharacter: Character) {
-        const opponentCharacter = this.characterList.find((character) => character !== yourCharacter);
-        this.opponentCharacter = opponentCharacter ? opponentCharacter : yourCharacter;
+    getSocketClientService() {
+        return this.socketClientService;
+    }
+
+    startCombat(accessCode: string, playerCharacter: Character, opponentCharacter: Character, gameMap: GameMap) {
+        this.socketClientService.send('combatStart', {
+            accessCode: accessCode,
+            playerOne: playerCharacter,
+            playerTwo: opponentCharacter,
+            gameMap: gameMap,
+        });
+    }
+    attack() {
+        this.socketClientService.send('playerAttack', {});
+    }
+    private setHealth(playerName: String, health: number) {
+        if (playerName === this.playerCharacter.name) {
+            this.playerCharacter.health = health;
+        }
+        if (playerName === this.opponentCharacter.name) {
+            this.opponentCharacter.health = health;
+        }
     }
 }
