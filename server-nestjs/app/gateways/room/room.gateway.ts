@@ -6,8 +6,9 @@ import { CombatService } from '@app/services/combat/combat.service';
 import { GameViewService } from '@app/services/game-view/game-view.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { RoomService } from '@app/services/room/room.service';
+import { TimeService } from '@app/services/Time/time.service';
 import { SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
-import * as pako from 'pako';
+
 import { Server, Socket } from 'socket.io';
 import * as zlib from 'zlib';
 
@@ -28,6 +29,7 @@ export class RoomGateway {
         private readonly adminService: AdminService,
         private readonly gameViewService: GameViewService,
         private readonly combatService: CombatService,
+        private readonly timeService: TimeService,
     ) {}
 
     @SubscribeMessage('kickPlayer')
@@ -110,20 +112,16 @@ export class RoomGateway {
         const result = this.adminService.startGame(playerId, accessCode);
 
         if (result.success) {
-            this.server.to(accessCode).emit('gameStarted', 'La partie est déjà commencée.');
+            this.server.to(accessCode).emit('gameStarted');
         } else {
             client.emit('adminFailed', result.reason);
         }
     }
     @SubscribeMessage('roomMessage')
     roomMessage(client: Socket, data: { accessCode: string; message: string; userName: string }) {
-        const sentTime = new Date().toLocaleTimeString('fr-FR', {
-            hour: '2-digit',
-            minute: '2-digit',
-            second: '2-digit',
-            hour12: false,
-        });
-        this.server.to(data.accessCode).emit('roomMessage', { message: data.message, userName: data.userName, sentTime });
+        this.server
+            .to(data.accessCode)
+            .emit('roomMessage', { message: data.message, userName: data.userName, sentTime: this.timeService.getCurrentTime() });
     }
     @SubscribeMessage('gameViewInit')
     gameViewInit(client: Socket, compressedData: Buffer) {
@@ -136,8 +134,7 @@ export class RoomGateway {
             });
         }
         const gameMap = this.gameViewService.getGameMap();
-        const compressedDataReturn = pako.deflate(JSON.stringify({ gameMap }));
-        client.emit('gameViewInitialized', compressedDataReturn);
+        client.emit('gameViewInitialized', gameMap);
     }
 
     @SubscribeMessage('combatStart')
@@ -154,9 +151,12 @@ export class RoomGateway {
         );
         this.server.to(attackerPlayer.socketId).emit('combatStarted', playerTurn.name);
         this.server.to(defenderPlayer.socketId).emit('combatStarted', playerTurn.name);
-        this.server
-            .to(data.accessCode)
-            .emit('logMessage', { playerName: data.playerOne.name, message: logMessage.combatStart, playerName2: data.playerTwo.name });
+        this.server.to(data.accessCode).emit('logMessage', {
+            playerName: data.playerOne.name,
+            message: logMessage.combatStart,
+            sentTime: this.timeService.getCurrentTime(),
+            playerName2: data.playerTwo.name,
+        });
     }
     @SubscribeMessage('playerAttack')
     playerAttack(client: Socket) {
@@ -182,19 +182,14 @@ export class RoomGateway {
         if (playerData) {
             const { accessCode, playerId, playerName } = playerData;
             const roomDeleted = this.playerService.handlePlayerDisconnect(accessCode, playerId);
-            client.emit('clearChat', playerId);
             if (roomDeleted) {
                 this.server.to(accessCode).emit('roomDestroyed', "L'administrateur à quitté la partie.");
                 this.server.in(accessCode).socketsLeave(accessCode);
             } else {
                 this.server.to(accessCode).emit('playerLeft', playerId);
-                const sentTime = new Date().toLocaleTimeString('fr-FR', {
-                    hour: '2-digit',
-                    minute: '2-digit',
-                    second: '2-digit',
-                    hour12: false,
-                });
-                this.server.to(accessCode).emit('playerLeftMessage', { message: `a quitté la partie`, sentTime, playerName });
+                this.server
+                    .to(accessCode)
+                    .emit('playerLeftMessage', { message: `a quitté la partie`, sentTime: this.timeService.getCurrentTime(), playerName });
             }
         }
     }
