@@ -7,7 +7,6 @@ import { environment } from 'src/environments/environment';
 })
 export class SocketClientService {
     socket: Socket;
-
     isSocketAlive() {
         return this.socket && this.socket.connected;
     }
@@ -19,6 +18,7 @@ export class SocketClientService {
     }
     disconnect() {
         this.socket.disconnect();
+        console.log('socket disconnected');
     }
 
     on<T>(event: string, action: (data: T) => void): void {

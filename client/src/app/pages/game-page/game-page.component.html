@@ -96,16 +96,6 @@
             <app-eight-bit-button backgroundColor="#00ff00" label="Exécuter une action" (click)="this.startCombat()"></app-eight-bit-button>
             <app-eight-bit-button backgroundColor="#ff0000" label="Abandonner la partie"></app-eight-bit-button>
         </app-sidebar>
-        <app-chat-and-logs
-<<<<<<< HEAD
-=======
-            [username]="this.playerCharacter.name"
-            [accessCode]="accessCode"
-            [socketClientService]="getSocketClientService()"
->>>>>>> a84c309569c5850f455a84e82f7cd7cb5d65729b
-            [isLog]="true"
-            [accessCode]="this.gamePageService.accessCode"
-            [userName]="gamePageService.playerCharacter.name"
-        ></app-chat-and-logs>
+        <app-chat-and-logs [isLog]="true" [userName]="this.playerCharacter.name" [accessCode]="accessCode" [isLog]="true"></app-chat-and-logs>
     </div>
 </body>

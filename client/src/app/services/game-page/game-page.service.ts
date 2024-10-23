@@ -2,37 +2,40 @@ import { Injectable } from '@angular/core';
 import { Character } from '@app/interfaces/character';
 import { GameMap } from '@app/interfaces/game-map';
 import { SocketClientService } from '@app/services/room-socket/socket-client.service';
+import { ChatAndLogsSocketService } from '../room-socket/chat-and-logs-socket.service';
 
 @Injectable({
     providedIn: 'root',
 })
 export class GamePageService {
-    gameMap: GameMap;
-    playerCharacter: Character;
+    gameMap: GameMap = history.state.gameMap;
+    playerCharacter: Character = history.state.character;
     opponentCharacter: Character;
-    characterList: Character[];
-    accessCode: string;
+    characterList: Character[] = history.state.characterList;
+    accessCode: string = history.state.accessCode;
     inCombat: boolean = false;
     myTurn: boolean = false;
-    constructor(public socketClientService: SocketClientService) {}
+    constructor(
+        public socketClientService: SocketClientService,
+        private chatAndLogsService: ChatAndLogsSocketService,
+    ) {}
 
     initialize() {
         this.configureBaseSocketFeatures();
-        this.playerCharacter = history.state.character;
-        this.accessCode = history.state.accessCode;
-        this.gameMap = history.state.gameMap;
-        console.log(this.gameMap);
-        this.characterList = history.state.characterList;
         //opponent temporaire pour tester
+        console.log(this.characterList);
+        console.log(this.playerCharacter);
+        console.log(this.gameMap);
         this.opponentCharacter = this.characterList.find((character) => character.id !== this.playerCharacter.id) ?? ({} as Character);
     }
     disconnect() {
+        console.log('disconnect game');
+        this.chatAndLogsService.disconnect();
         this.socketClientService.disconnect();
     }
     configureBaseSocketFeatures() {
         this.socketClientService.on('combatStarted', (playerTurnName: String) => {
             this.inCombat = true;
-            console.log(playerTurnName);
             if (playerTurnName === this.playerCharacter.name) {
                 console.log(playerTurnName);
                 this.myTurn = true;

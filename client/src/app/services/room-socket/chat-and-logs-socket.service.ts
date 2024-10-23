@@ -8,8 +8,11 @@ import { SocketClientService } from './socket-client.service';
 export class ChatAndLogsSocketService {
     msgList = signal<Msg[]>([]);
     logList: Msg[] = [];
+    isConfigured: boolean;
     constructor(private socketClientService: SocketClientService) {}
     configureBaseSocketFeatures() {
+        if (this.isConfigured) return;
+        this.isConfigured = true;
         this.socketClientService.on('roomMessage', (data: { message: string; userName: string; sentTime: string }) => {
             this.msgList.update((msgs) => [
                 ...msgs,
@@ -22,12 +25,6 @@ export class ChatAndLogsSocketService {
                 { sentTime: data.sentTime, userName: data.playerName, message: data.message, isServerMessage: true },
             ]);
             this.logList.push({ sentTime: data.sentTime, userName: data.playerName, message: 'a abandonné la partie', isServerMessage: true });
-        });
-        this.socketClientService.on('clearMessages', () => {
-            this.clearMessages();
-        });
-        this.socketClientService.on('logMessage', (data: { message: string; sentTime: string; playerName: string }) => {
-            this.logList.push({ sentTime: data.sentTime, userName: data.playerName, message: data.message, isServerMessage: true });
         });
         this.socketClientService.on('logMessage', (data: { message: string; sentTime: string; playerName: string; playerName2: string }) => {
             this.logList.push({
@@ -44,7 +41,9 @@ export class ChatAndLogsSocketService {
         this.socketClientService.send('roomMessage', { accessCode: accessCode, message: messageInput.value, userName: userName });
         messageInput.value = '';
     }
-    clearMessages() {
+    disconnect() {
         this.msgList.set([]);
+        this.isConfigured = false;
+        console.log('chat disconnected');
     }
 }

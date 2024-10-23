@@ -6,6 +6,7 @@ import { ErrorService } from '@app/services/error/error.service';
 import { SocketClientService } from '@app/services/room-socket/socket-client.service';
 import pako from 'pako';
 import { MAP_SMALL_SPAWN_POINT, MapSize, SpawnPointNumber } from 'src/const/const-game-map';
+import { ChatAndLogsSocketService } from '../room-socket/chat-and-logs-socket.service';
 
 @Injectable({
     providedIn: 'root',
@@ -22,6 +23,7 @@ export class LoadingPageService {
         public socketClientService: SocketClientService,
         private router: Router,
         private errorMessageService: ErrorService,
+        private chatAndLogsService: ChatAndLogsSocketService,
     ) {}
 
     connect() {
@@ -39,15 +41,14 @@ export class LoadingPageService {
             this.socketClientService.send('gameViewInit', null);
             this.socketClientService.send('joinRoom', { accessCode: this.accessCode, character: this.character });
         } else {
-            const character: Character = this.character;
-            character.isAdmin = true;
+            this.character.isAdmin = true;
             this.isAdmin = true;
             if (!this.socketClientService.isSocketAlive()) {
                 this.socketClientService.connect();
             }
             this.configureBaseSocketFeatures();
             this.socketClientService.send('gameViewInit', compressedData);
-            this.socketClientService.send('createRoom', { maxPlayers: this.nbPlayers(), character });
+            this.socketClientService.send('createRoom', { maxPlayers: this.nbPlayers(), character: this.character });
         }
     }
     configureBaseSocketFeatures() {
@@ -94,10 +95,10 @@ export class LoadingPageService {
         this.socketClientService.on('adminFailed', (message: string) => {
             this.errorMessageService.showError(message);
         });
-        this.socketClientService.on('gameViewInit', (compressedData: Uint8Array) => {
-            const decompressedData = pako.inflate(compressedData, { to: 'string' });
-            const data = JSON.parse(decompressedData);
-            this.gameMap = data.gameMap.gameMap;
+        this.socketClientService.on('gameViewInitialized', (gameMap: GameMap) => {
+            // const decompressedData = pako.inflate(compressedData, { to: 'string' });
+            // const data = JSON.parse(decompressedData);
+            this.gameMap = gameMap;
         });
     }
     selectPlayer(player: Character): void {
@@ -114,7 +115,9 @@ export class LoadingPageService {
     }
 
     disconnect(): void {
+        console.log('disconnect loading');
         this.socketClientService.disconnect();
+        this.chatAndLogsService.disconnect();
     }
 
     lockRoom(): void {

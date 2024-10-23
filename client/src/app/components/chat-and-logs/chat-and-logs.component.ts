@@ -14,6 +14,7 @@ export class ChatAndLogsComponent implements AfterViewChecked, OnInit {
     @Input() isLog: boolean = false;
     @Input() userName: string;
     @Input() accessCode: string;
+    isInitialized: boolean = false;
     constructor(private chatAndLogsService: ChatAndLogsSocketService) {}
     get msgList() {
         return this.chatAndLogsService.msgList;

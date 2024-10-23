@@ -1,4 +1,4 @@
-<div id="container" class="pixel-corners" class="pixel-corners--wrapper">
+<div id="container">
     <mat-tab-group id="mat-tab-container">
         <mat-tab label="Chat" color="green">
             <div class="chat-container" #chatContainer>
@@ -37,7 +37,7 @@
                     <h1 class="title user-name border" [ngClass]="{ 'this-user-name': this.userName === log.userName }">{{ log.userName }}</h1>
                     <p class="message border">{{ ' ' + log.message }}</p>
                     @if(log.userName2){
-                    <h1 class="title user-name border" [ngClass]="{ 'this-user-name': this.userName === log.userName2 }">{{ log.userName }}</h1>
+                    <h1 class="title user-name border" [ngClass]="{ 'this-user-name': this.userName === log.userName2 }">{{ log.userName2 }}</h1>
                     }
                     <p class="time">{{ log.sentTime }}</p>
                 </div>
