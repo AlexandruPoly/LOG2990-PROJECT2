@@ -15,8 +15,8 @@ export class CombatService {
     playerTwoSocketId: string;
     playerOneMaxHealth: number;
     playerTwoMaxHealth: number;
-    playerOneEvadeAttemptRemaining: number = 2;
-    playerTwoEvadeAttemptRemaining: number = 2;
+    playerOneEvadeAttemptRemaining: number;
+    playerTwoEvadeAttemptRemaining: number;
     playerTurn: Character;
     playerNotTurn: Character;
     gameMap: GameMap;
@@ -29,6 +29,8 @@ export class CombatService {
         this.playerTwoSocketId = playerTwoSocketId;
         this.playerOneMaxHealth = player1.health;
         this.playerTwoMaxHealth = player2.health;
+        this.playerOneEvadeAttemptRemaining = 2;
+        this.playerTwoEvadeAttemptRemaining = 2;
         this.gameMap = gameMap;
         this.decideInitiative(player1, player2);
         return this.playerTurn;
@@ -63,25 +65,36 @@ export class CombatService {
         return response;
     }
 
-    evade(): boolean {
-        this.endTurn();
-        this.turnCounter++;
+    flee(): { success: boolean; character: Character; fleeAttemptsRemaining: number; playerOneSocketId: string; playerTwoSocketId: string } {
+        let response = {
+            success: false,
+            character: this.playerTurn,
+            fleeAttemptsRemaining: 0,
+            playerOneSocketId: this.playerOneSocketId,
+            playerTwoSocketId: this.playerTwoSocketId,
+        };
         if (this.turnCounter % 2 === 0) {
             if (this.playerTwoEvadeAttemptRemaining > 0) {
                 if (Math.floor(Math.random() * this.evadeChance) + 1 > this.d6) {
-                    return true;
+                    response.success = true;
+                    return response;
                 }
                 this.playerTwoEvadeAttemptRemaining--;
+                response.fleeAttemptsRemaining = this.playerTwoEvadeAttemptRemaining;
             }
         } else {
             if (this.playerOneEvadeAttemptRemaining > 0) {
                 if (Math.floor(Math.random() * this.evadeChance) + 1 > this.d6) {
-                    return true;
+                    response.success = true;
+                    return response;
                 }
                 this.playerOneEvadeAttemptRemaining--;
+                response.fleeAttemptsRemaining = this.playerOneEvadeAttemptRemaining;
             }
         }
-        return false;
+        this.turnCounter++;
+        this.endTurn();
+        return response;
     }
 
     endTurn() {

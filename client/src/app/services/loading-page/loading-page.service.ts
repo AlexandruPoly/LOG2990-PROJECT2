@@ -101,7 +101,7 @@ export class LoadingPageService {
             console.log('gameViewInit');
             const decompressedData = pako.inflate(compressedData, { to: 'string' });
             const data = JSON.parse(decompressedData);
-            this.gameMap = data;
+            this.gameMap = data.gameMap;
         });
     }
     selectPlayer(player: Character): void {

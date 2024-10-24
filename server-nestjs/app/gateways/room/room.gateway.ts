@@ -165,9 +165,11 @@ export class RoomGateway {
 
         if (result.defender.health <= 0) {
             const resetHealthPlayers = this.combatService.resetPlayersHealth();
-            const playerOneMaxHealth = resetHealthPlayers.playerOneMaxHealth;
-            const playerTwoMaxHealth = resetHealthPlayers.playerTwoMaxHealth;
-            this.server.to([result.playerOneSocketId, result.playerTwoSocketId]).emit('playerDefeated', { playerOneMaxHealth, playerTwoMaxHealth });
+            const characterList = this.gameViewService.getCharacters();
+            let playerMaxHealth = resetHealthPlayers.playerOneMaxHealth;
+            this.server.to(result.playerOneSocketId).emit('combatEnded', { playerMaxHealth, characterList });
+            playerMaxHealth = resetHealthPlayers.playerTwoMaxHealth;
+            this.server.to(result.playerTwoSocketId).emit('combatEnded', { playerMaxHealth, characterList });
         } else {
             this.server.to([result.playerOneSocketId, result.playerTwoSocketId]).emit('playerAttacked', {
                 DefenderName,
@@ -176,7 +178,24 @@ export class RoomGateway {
                 playerName: this.combatService.playerTurn.name,
                 sentTime: this.timeService.getCurrentTime(),
                 playerName2: this.combatService.playerNotTurn.name,
-            });
+            });        }
+    }
+    @SubscribeMessage('playerFlee')
+    playerFlee(client: Socket) {
+        const result = this.combatService.flee();
+        const success = result.success;
+        if (success) {
+            const resetHealthPlayers = this.combatService.resetPlayersHealth();
+            const characterList = this.gameViewService.getCharacters();
+            let playerMaxHealth = resetHealthPlayers.playerOneMaxHealth;
+            this.server.to(result.playerOneSocketId).emit('combatEnded', { playerMaxHealth, characterList });
+            playerMaxHealth = resetHealthPlayers.playerTwoMaxHealth;
+            this.server.to(result.playerTwoSocketId).emit('combatEnded', { playerMaxHealth, characterList });
+        } else {
+            const character = result.character;
+            const fleeAttemptsRemaining = result.fleeAttemptsRemaining;
+            this.server.to(result.playerOneSocketId).emit('playerFailFlee', { character, fleeAttemptsRemaining });
+            this.server.to(result.playerTwoSocketId).emit('playerFailFlee', { character, fleeAttemptsRemaining });
         }
     }
     handleDisconnect(client: Socket) {
