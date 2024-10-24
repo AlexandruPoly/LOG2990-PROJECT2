@@ -10,12 +10,6 @@ import { OnGatewayDisconnect, SubscribeMessage, WebSocketGateway, WebSocketServe
 import { Server, Socket } from 'socket.io';
 import * as zlib from 'zlib';
 
-@WebSocketGateway({
-    cors: {
-        origin: 'http://localhost:4200',
-        credentials: true,
-    },
-})
 @WebSocketGateway({ cors: true })
 export class RoomGateway implements OnGatewayDisconnect {
     @WebSocketServer()
