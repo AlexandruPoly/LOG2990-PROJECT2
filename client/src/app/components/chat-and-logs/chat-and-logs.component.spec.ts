@@ -4,17 +4,16 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { ChatAndLogsComponent } from './chat-and-logs.component';
 import { ChatAndLogsSocketService } from '@app/services/room-socket/chat-and-logs-socket.service';
 
-
 describe('ChatAndLogsComponent', () => {
     let component: ChatAndLogsComponent;
     let chatAndLogsSocketServiceSpy: jasmine.SpyObj<ChatAndLogsSocketService>;
 
     beforeEach(async () => {
         const spy = jasmine.createSpyObj('ChatAndLogsSocketService', ['configureBaseSocketFeatures', 'sendMessage']);
-        
+
         await TestBed.configureTestingModule({
             imports: [ChatAndLogsComponent, BrowserAnimationsModule],
-            providers: [{ provide: ChatAndLogsSocketService, useValue: spy }]
+            providers: [{ provide: ChatAndLogsSocketService, useValue: spy }],
         }).compileComponents();
     });
 
@@ -45,12 +44,6 @@ describe('ChatAndLogsComponent', () => {
         const message = 'Hello World';
         const messageInput = { value: message } as HTMLTextAreaElement;
         component.sendMessage(messageInput);
-        expect(chatAndLogsSocketServiceSpy.sendMessage).toHaveBeenCalledWith(
-            messageInput,
-            component.userName,
-            component.accessCode,
-        );
+        expect(chatAndLogsSocketServiceSpy.sendMessage).toHaveBeenCalledWith(messageInput, component.userName, component.accessCode);
     });
-
-
 });

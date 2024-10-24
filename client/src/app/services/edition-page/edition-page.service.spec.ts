@@ -179,6 +179,10 @@ describe('EditionPageService', () => {
 
         beforeEach(() => {
             httpTestingController = TestBed.inject(HttpTestingController);
+            spyOn(service, 'mapToImage').and.callFake(async () => Promise.resolve());
+            spyOn(service, 'createGame').and.callFake(async () => Promise.resolve());
+            spyOn(service, 'updateGameMap').and.callFake(async () => Promise.resolve());
+            service.gameMap.mapImage = 'data:,';
         });
 
         afterEach(() => {
@@ -188,6 +192,7 @@ describe('EditionPageService', () => {
         it('should set showConfirmBox to false', () => {
             service.showConfirmBox = true;
             service.onConfirmSave();
+
             expect(service.showConfirmBox).toBeFalse();
         });
         it('should set lastModified to the current date', () => {
@@ -204,9 +209,8 @@ describe('EditionPageService', () => {
                 isValid: true,
                 fields: { isNameValid: false, isDescriptionValid: false },
             });
-            const mapToImageSpy = spyOn(service, 'mapToImage').and.callFake(async () => Promise.resolve());
             service.onConfirmSave();
-            expect(mapToImageSpy).toHaveBeenCalled();
+            expect(service.mapToImage).toHaveBeenCalled();
         });
 
         it('should not call mapToImage if the game is invalid', () => {
@@ -214,9 +218,9 @@ describe('EditionPageService', () => {
                 isValid: false,
                 fields: { isNameValid: true, isDescriptionValid: true },
             });
-            const mapToImageSpy = spyOn(service, 'mapToImage').and.callFake(async () => Promise.resolve());
+
             service.onConfirmSave();
-            expect(mapToImageSpy).not.toHaveBeenCalled();
+            expect(service.mapToImage).not.toHaveBeenCalled();
         });
 
         it('should create a new game if the game dosent have an id', async () => {
@@ -226,9 +230,8 @@ describe('EditionPageService', () => {
                 fields: { isNameValid: true, isDescriptionValid: true },
             });
 
-            const createGameSpy = spyOn(service, 'createGame');
             await service.onConfirmSave();
-            expect(createGameSpy).toHaveBeenCalled();
+            expect(service.createGame).toHaveBeenCalled();
         });
 
         it('should call updateGameMap if the game has an id', async () => {
@@ -236,10 +239,8 @@ describe('EditionPageService', () => {
                 isValid: true,
                 fields: { isNameValid: true, isDescriptionValid: true },
             });
-            spyOn(service, 'mapToImage').and.returnValue(Promise.resolve());
-            const updateGameMapSpy = spyOn(service, 'updateGameMap');
             await service.onConfirmSave();
-            expect(updateGameMapSpy).toHaveBeenCalled();
+            expect(service.updateGameMap).toHaveBeenCalled();
         });
     });
 

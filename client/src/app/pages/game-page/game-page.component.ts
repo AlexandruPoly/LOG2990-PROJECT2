@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { ChatAndLogsComponent } from '@app/components/chat-and-logs/chat-and-logs.component';
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
 import { GameMapComponent } from '@app/components/map/game-map.component';
@@ -25,7 +25,7 @@ import { GamePageService } from '@app/services/game-page/game-page.service';
         PlayerListGameViewComponent,
     ],
 })
-export class GamePageComponent implements OnInit {
+export class GamePageComponent implements OnInit, OnDestroy {
     constructor(private gamePageService: GamePageService) {}
 
     get gameMap(): GameMap {

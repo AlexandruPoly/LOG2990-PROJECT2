@@ -3,9 +3,9 @@ import { Router } from '@angular/router';
 import { Character } from '@app/interfaces/character';
 import { GameMap } from '@app/interfaces/game-map';
 import { ErrorService } from '@app/services/error/error.service';
+import { ItemService } from '@app/services/item/item.service';
+import { ChatAndLogsSocketService } from '@app/services/room-socket/chat-and-logs-socket.service';
 import { SocketClientService } from '@app/services/room-socket/socket-client.service';
-import { MAP_SMALL_SPAWN_POINT, MapSize, SpawnPointNumber } from 'src/const/const-game-map';
-import { ChatAndLogsSocketService } from '../room-socket/chat-and-logs-socket.service';
 
 @Injectable({
     providedIn: 'root',
@@ -23,6 +23,7 @@ export class LoadingPageService {
         private router: Router,
         private errorMessageService: ErrorService,
         private chatAndLogsService: ChatAndLogsSocketService,
+        private itemService: ItemService,
     ) {}
 
     connect() {
@@ -47,7 +48,10 @@ export class LoadingPageService {
             }
             this.configureBaseSocketFeatures();
             this.socketClientService.send('gameViewInit', this.gameMap);
-            this.socketClientService.send('createRoom', { maxPlayers: this.nbPlayers(), character: this.character });
+            this.socketClientService.send('createRoom', {
+                maxPlayers: this.itemService.getSpawnPointAndItemNumber(this.gameMap.mapSize),
+                character: this.character,
+            });
         }
     }
     configureBaseSocketFeatures() {
@@ -68,7 +72,6 @@ export class LoadingPageService {
         });
 
         this.socketClientService.on('gameStarted', () => {
-            console.log('game started', this.gameMap);
             this.router.navigate(['/game'], {
                 state: { character: this.character, gameMap: this.gameMap, characterList: this.characterList, accessCode: this.accessCode },
             });
@@ -96,7 +99,6 @@ export class LoadingPageService {
             this.errorMessageService.showError(message);
         });
         this.socketClientService.on('gameViewInitialized', (gameMap: GameMap) => {
-            console.log('gameViewInit');
             this.gameMap = gameMap;
         });
     }
@@ -114,7 +116,6 @@ export class LoadingPageService {
     }
 
     disconnect(): void {
-        console.log('disconnect loading');
         this.socketClientService.disconnect();
         this.chatAndLogsService.disconnect();
     }
@@ -134,19 +135,5 @@ export class LoadingPageService {
     goBackToMenu(): void {
         this.disconnect();
         this.router.navigate(['/']);
-    }
-
-    private nbPlayers(): number {
-        const gameMap = history.state.gameMap;
-        switch (gameMap.mapSize) {
-            case MapSize.SmallSizeMap:
-                return SpawnPointNumber.SmallSpawnPointNum;
-            case MapSize.MediumSizeMap:
-                return SpawnPointNumber.MediumSpawnPointNum;
-            case MapSize.BigSizeMap:
-                return SpawnPointNumber.BigSpawnPointNum;
-            default:
-                return MAP_SMALL_SPAWN_POINT;
-        }
     }
 }

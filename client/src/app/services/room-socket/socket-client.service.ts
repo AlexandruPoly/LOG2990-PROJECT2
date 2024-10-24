@@ -18,7 +18,6 @@ export class SocketClientService {
     }
     disconnect() {
         this.socket.disconnect();
-        console.log('socket disconnected');
     }
 
     on<T>(event: string, action: (data: T) => void): void {

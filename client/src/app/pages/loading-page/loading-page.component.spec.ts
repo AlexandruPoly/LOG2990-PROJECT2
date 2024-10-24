@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+
 import { LoadingPageService } from '@app/services/loading-page/loading-page.service';
 import { LoadingPageComponent } from './loading-page.component';
 
@@ -25,6 +26,4 @@ describe('LoadingPageComponent', () => {
         component.ngOnInit();
         expect(loadingPageServiceSpy.connect).toHaveBeenCalled();
     });
-
-   
 });

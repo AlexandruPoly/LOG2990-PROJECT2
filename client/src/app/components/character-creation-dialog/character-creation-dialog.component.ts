@@ -18,16 +18,7 @@ import { ErrorService } from '@app/services/error/error.service';
     standalone: true,
     templateUrl: './character-creation-dialog.component.html',
     styleUrls: ['./character-creation-dialog.component.scss'],
-    imports: [
-        CommonModule,
-        FormsModule,
-        MatFormFieldModule,
-        MatInputModule,
-        MatButtonModule,
-        MatSelectModule,
-        EightBitButtonComponent,
-        MatTooltip,
-    ],
+    imports: [CommonModule, FormsModule, MatFormFieldModule, MatInputModule, MatButtonModule, MatSelectModule, EightBitButtonComponent, MatTooltip],
 })
 export class CharacterCreationDialogComponent {
     skins = inject(CharacterService).skins;

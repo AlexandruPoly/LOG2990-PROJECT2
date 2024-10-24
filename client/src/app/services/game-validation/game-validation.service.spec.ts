@@ -24,8 +24,9 @@ describe('GameValidationService', () => {
         expect(result.isValid).toBe(false);
         expect(errorServiceSpy.showError).toHaveBeenCalledWith(
             'Vous devez corriger la/les erreur(s) suivante(s):<br><br>• Un nom de jeu valide est requis.<br>' +
-            '• Une description de jeu valide est requise.<br>• Une porte doit être placé entre 2 murs et 2 tuiles de terrain pour être valide.<br>' +
-            '• Toutes les cases ne sont pas accessibles.<br>• Il doit y avoir 50% de sol.',
+                '• Une description de jeu valide est requise.<br>• Une porte doit être placé entre 2 murs' +
+                ' et 2 tuiles de terrain pour être valide.<br>' +
+                '• Toutes les cases ne sont pas accessibles.<br>• Il doit y avoir 50% de sol.',
         );
         expect(result.fields.isNameValid).toBe(false);
     });

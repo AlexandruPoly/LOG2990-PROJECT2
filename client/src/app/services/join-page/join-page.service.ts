@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { CharacterCreationDialogComponent } from '@app/components/character-creation-dialog/character-creation-dialog.component';
 import { Character } from '@app/interfaces/character';
 import { ErrorService } from '@app/services/error/error.service';
-import { SocketClientService } from '../room-socket/socket-client.service';
+import { SocketClientService } from '@app/services/room-socket/socket-client.service';
 
 @Injectable({
     providedIn: 'root',
