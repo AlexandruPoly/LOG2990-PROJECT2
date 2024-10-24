@@ -6,6 +6,7 @@ import { GameMapSummary } from '@app/interfaces/game-map-summary';
 import { mockGame1, mockGame2 } from '@app/mocks/mock-games';
 import { mockTile } from '@app/mocks/mock-tiles';
 import { ErrorService } from '@app/services/error/error.service';
+import { environment } from 'src/environments/environment';
 import { MapCommunicationService } from './map-communication.service';
 
 describe('MapCommunicationService', () => {
@@ -64,7 +65,7 @@ describe('MapCommunicationService', () => {
         it('should fetch game summaries and update gamesSummary signal', () => {
             service.fetchGameSummaries();
 
-            const req = httpMock.expectOne('http://localhost:3000/api/games/summary');
+            const req = httpMock.expectOne(`${environment.serverUrl}/api/games/summary`);
             expect(req.request.method).toBe('GET');
             req.flush(mockSummaryResponse);
 
@@ -74,13 +75,13 @@ describe('MapCommunicationService', () => {
         it('should handle error during fetching game summaries', () => {
             service.fetchGameSummaries();
 
-            const req = httpMock.expectOne('http://localhost:3000/api/games/summary');
+            const req = httpMock.expectOne(`${environment.serverUrl}/api/games/summary`);
             expect(req.request.method).toBe('GET');
             req.flush({ message: 'Failed to fetch' }, { status: 500, statusText: 'Server Error' });
 
             expect(service.gamesSummary().length).toBe(0);
             expect(errorServiceSpy.showError).toHaveBeenCalledWith(
-                'Erreur de téléchargements: Http failure response for http://localhost:3000/api/games/summary: 500 Server Error',
+                `Erreur de téléchargements: Http failure response for ${environment.serverUrl}/api/games/summary: 500 Server Error`,
             );
         });
     });
@@ -89,7 +90,7 @@ describe('MapCommunicationService', () => {
         it('should fetch full game by ID and update fullGame signal', async () => {
             const fetchFullGamePromise = service.fetchFullGame('1');
 
-            const req = httpMock.expectOne('http://localhost:3000/api/games/1');
+            const req = httpMock.expectOne(`${environment.serverUrl}/api/games/1`);
             expect(req.request.method).toBe('GET');
             req.flush(mockFullGameResponse);
 
@@ -101,7 +102,7 @@ describe('MapCommunicationService', () => {
         it('should handle 404 error when fetching full game', async () => {
             const fetchFullGamePromise = service.fetchFullGame('1');
 
-            const req = httpMock.expectOne('http://localhost:3000/api/games/1');
+            const req = httpMock.expectOne(`${environment.serverUrl}/api/games/1`);
             expect(req.request.method).toBe('GET');
             req.flush({}, { status: 404, statusText: 'Not Found' });
 
@@ -110,14 +111,14 @@ describe('MapCommunicationService', () => {
             expect(service.fullGame).toBeNull();
             expect(errorServiceSpy.showError).toHaveBeenCalledWith('Le jeu a déjà été supprimé.');
 
-            const summaryReq = httpMock.expectOne('http://localhost:3000/api/games/summary');
+            const summaryReq = httpMock.expectOne(`${environment.serverUrl}/api/games/summary`);
             expect(summaryReq.request.method).toBe('GET');
         });
 
         it('should handle other errors during fetching full game', async () => {
             const fetchFullGamePromise = service.fetchFullGame('1');
 
-            const req = httpMock.expectOne('http://localhost:3000/api/games/1');
+            const req = httpMock.expectOne(`${environment.serverUrl}/api/games/1`);
             expect(req.request.method).toBe('GET');
             req.flush({}, { status: 500, statusText: 'Server Error' });
 
@@ -126,7 +127,7 @@ describe('MapCommunicationService', () => {
             expect(service.fullGame).toBeNull();
             expect(errorServiceSpy.showError).toHaveBeenCalledWith('Une erreur est survenue lors du chargement du jeu.');
 
-            const summaryReq = httpMock.expectOne('http://localhost:3000/api/games/summary');
+            const summaryReq = httpMock.expectOne(`${environment.serverUrl}/api/games/summary`);
             expect(summaryReq.request.method).toBe('GET');
         });
         it('should return null when no gameID found', async () => {
@@ -144,7 +145,7 @@ describe('MapCommunicationService', () => {
 
             expect(gameToToggle.isVisible).toBe(false);
 
-            const req = httpMock.expectOne(`http://localhost:3000/api/games/${gameToToggle._id}/visibility`);
+            const req = httpMock.expectOne(`${environment.serverUrl}/api/games/${gameToToggle._id}/visibility`);
             expect(req.request.method).toBe('PATCH');
             expect(req.request.body).toEqual({ isVisible: false });
             req.flush({});
@@ -156,11 +157,11 @@ describe('MapCommunicationService', () => {
             spyOn(service, 'fetchGameSummaries').and.callThrough();
 
             service.delete(mockGame1);
-            const req = httpMock.expectOne(`http://localhost:3000/api/games/${mockGame1._id}`);
+            const req = httpMock.expectOne(`${environment.serverUrl}/api/games/${mockGame1._id}`);
             expect(req.request.method).toBe('DELETE');
             req.flush({});
 
-            const summaryReq = httpMock.expectOne('http://localhost:3000/api/games/summary');
+            const summaryReq = httpMock.expectOne(`${environment.serverUrl}/api/games/summary`);
             expect(summaryReq.request.method).toBe('GET');
             summaryReq.flush([mockGame2]);
 
@@ -173,11 +174,11 @@ describe('MapCommunicationService', () => {
                 expect(errorServiceSpy.showError).toHaveBeenCalledWith('Le jeu a déjà été supprimé.');
             });
 
-            const req = httpMock.expectOne(`http://localhost:3000/api/games/${mockGame1._id}`);
+            const req = httpMock.expectOne(`${environment.serverUrl}/api/games/${mockGame1._id}`);
             expect(req.request.method).toBe('DELETE');
             req.flush({}, { status: 404, statusText: 'Not Found' });
 
-            const summaryReq = httpMock.expectOne('http://localhost:3000/api/games/summary');
+            const summaryReq = httpMock.expectOne(`${environment.serverUrl}/api/games/summary`);
             expect(summaryReq.request.method).toBe('GET');
             summaryReq.flush([mockGame2]);
         });
@@ -187,11 +188,11 @@ describe('MapCommunicationService', () => {
                 expect(errorServiceSpy.showError).toHaveBeenCalledWith('Une erreur est survenue lors de la suppression du jeu.');
             });
 
-            const req = httpMock.expectOne(`http://localhost:3000/api/games/${mockGame1._id}`);
+            const req = httpMock.expectOne(`${environment.serverUrl}/api/games/${mockGame1._id}`);
             expect(req.request.method).toBe('DELETE');
             req.flush({}, { status: 500, statusText: 'Server Error' });
 
-            const summaryReq = httpMock.expectOne('http://localhost:3000/api/games/summary');
+            const summaryReq = httpMock.expectOne(`${environment.serverUrl}/api/games/summary`);
             expect(summaryReq.request.method).toBe('GET');
             summaryReq.flush([mockGame2]);
         });
@@ -201,7 +202,7 @@ describe('MapCommunicationService', () => {
         it('should successfully update a game', async () => {
             const updatePromise = service.updateGame(mockGame1);
 
-            const req = httpMock.expectOne(`http://localhost:3000/api/games/${mockGame1._id}`);
+            const req = httpMock.expectOne(`${environment.serverUrl}/api/games/${mockGame1._id}`);
             expect(req.request.method).toBe('PUT');
             req.flush({});
 
@@ -213,11 +214,11 @@ describe('MapCommunicationService', () => {
 
             const updatePromise = service.updateGame(mockGame1);
 
-            const req = httpMock.expectOne(`http://localhost:3000/api/games/${mockGame1._id}`);
+            const req = httpMock.expectOne(`${environment.serverUrl}/api/games/${mockGame1._id}`);
             expect(req.request.method).toBe('PUT');
             req.flush({}, { status: 404, statusText: 'Not Found' });
 
-            const createReq = httpMock.expectOne('http://localhost:3000/api/games');
+            const createReq = httpMock.expectOne(`${environment.serverUrl}/api/games`);
             expect(createReq.request.method).toBe('POST');
             createReq.flush({});
 
@@ -229,7 +230,7 @@ describe('MapCommunicationService', () => {
         it('should set an error message for other errors', async () => {
             const updatePromise = service.updateGame(mockGame1);
 
-            const req = httpMock.expectOne(`http://localhost:3000/api/games/${mockGame1._id}`);
+            const req = httpMock.expectOne(`${environment.serverUrl}/api/games/${mockGame1._id}`);
             expect(req.request.method).toBe('PUT');
             req.flush({}, { status: 500, statusText: 'Server Error' });
 
@@ -243,7 +244,7 @@ describe('MapCommunicationService', () => {
         it('should successfully create a game', async () => {
             const createPromise = service.createGame(mockGame1);
 
-            const req = httpMock.expectOne('http://localhost:3000/api/games');
+            const req = httpMock.expectOne(`${environment.serverUrl}/api/games`);
             expect(req.request.method).toBe('POST');
             req.flush({});
 
@@ -255,7 +256,7 @@ describe('MapCommunicationService', () => {
         it('should set an error message if a game with the same name already exists (409 Conflict)', async () => {
             const createPromise = service.createGame(mockGame1);
 
-            const req = httpMock.expectOne('http://localhost:3000/api/games');
+            const req = httpMock.expectOne(`${environment.serverUrl}/api/games`);
             expect(req.request.method).toBe('POST');
             req.flush({}, { status: 409, statusText: 'Conflict' });
 
@@ -267,7 +268,7 @@ describe('MapCommunicationService', () => {
         it('should set a generic error message for non-409 errors during game creation', async () => {
             const createPromise = service.createGame(mockGame1);
 
-            const req = httpMock.expectOne('http://localhost:3000/api/games');
+            const req = httpMock.expectOne(`${environment.serverUrl}/api/games`);
             expect(req.request.method).toBe('POST');
             req.flush({}, { status: 500, statusText: 'Server Error' });
 
