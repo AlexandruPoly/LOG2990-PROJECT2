@@ -1,12 +1,10 @@
-@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
-
 .container {
     min-height: 100vh;
     height: auto;
 }
 
 .backImg {
-    background-image: url('../../../assets/SPACESBAH.jpg');
+    background-image: url('/assets/SPACESBAH.jpg');
     height: 100vh;
     width: 100vw;
     background-position: center;
