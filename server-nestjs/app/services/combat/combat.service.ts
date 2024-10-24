@@ -15,8 +15,8 @@ export class CombatService {
     playerTwoSocketId: string;
     playerOneMaxHealth: number;
     playerTwoMaxHealth: number;
-    playerOneEvadeAttemptRemaining: number = 2;
-    playerTwoEvadeAttemptRemaining: number = 2;
+    playerOneEvadeAttemptRemaining: number;
+    playerTwoEvadeAttemptRemaining: number;
     playerTurn: Character;
     playerNotTurn: Character;
     gameMap: GameMap;
@@ -29,6 +29,8 @@ export class CombatService {
         this.playerTwoSocketId = playerTwoSocketId;
         this.playerOneMaxHealth = player1.health;
         this.playerTwoMaxHealth = player2.health;
+        this.playerOneEvadeAttemptRemaining = 2;
+        this.playerTwoEvadeAttemptRemaining = 2;
         this.gameMap = gameMap;
         this.decideInitiative(player1, player2);
         return this.playerTurn;

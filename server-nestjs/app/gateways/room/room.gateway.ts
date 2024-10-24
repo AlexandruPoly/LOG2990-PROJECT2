@@ -159,12 +159,12 @@ export class RoomGateway {
         const success = result.success;
 
         if (result.defender.health <= 0) {
-            const characterList = this.gameViewService.getCharacters();
             const resetHealthPlayers = this.combatService.resetPlayersHealth();
+            const characterList = this.gameViewService.getCharacters();
             let playerMaxHealth = resetHealthPlayers.playerOneMaxHealth;
-            this.server.to(result.playerOneSocketId).emit('playerDefeated', { playerMaxHealth, characterList });
+            this.server.to(result.playerOneSocketId).emit('combatEnded', { playerMaxHealth, characterList });
             playerMaxHealth = resetHealthPlayers.playerTwoMaxHealth;
-            this.server.to(result.playerTwoSocketId).emit('playerDefeated', { playerMaxHealth, characterList });
+            this.server.to(result.playerTwoSocketId).emit('combatEnded', { playerMaxHealth, characterList });
         } else {
             this.server.to(result.playerOneSocketId).emit('playerAttacked', { DefenderName, DefenderHealth, success });
             this.server.to(result.playerTwoSocketId).emit('playerAttacked', { DefenderName, DefenderHealth, success });
@@ -173,13 +173,19 @@ export class RoomGateway {
     @SubscribeMessage('playerFlee')
     playerFlee(client: Socket) {
         const result = this.combatService.flee();
-        const character = result.character;
         const success = result.success;
         if (success) {
+            const resetHealthPlayers = this.combatService.resetPlayersHealth();
+            const characterList = this.gameViewService.getCharacters();
+            let playerMaxHealth = resetHealthPlayers.playerOneMaxHealth;
+            this.server.to(result.playerOneSocketId).emit('combatEnded', { playerMaxHealth, characterList });
+            playerMaxHealth = resetHealthPlayers.playerTwoMaxHealth;
+            this.server.to(result.playerTwoSocketId).emit('combatEnded', { playerMaxHealth, characterList });
         } else {
-            const fleeAttemptRemaining = result.fleeAttemptsRemaining;
-            this.server.to(result.playerOneSocketId).emit('playerFailFlee', { character, fleeAttemptRemaining });
-            this.server.to(result.playerTwoSocketId).emit('playerFailFlee', { character, fleeAttemptRemaining });
+            const character = result.character;
+            const fleeAttemptsRemaining = result.fleeAttemptsRemaining;
+            this.server.to(result.playerOneSocketId).emit('playerFailFlee', { character, fleeAttemptsRemaining });
+            this.server.to(result.playerTwoSocketId).emit('playerFailFlee', { character, fleeAttemptsRemaining });
         }
     }
     handleDisconnect(client: Socket) {
