@@ -56,6 +56,10 @@ export class GamePageComponent implements OnInit {
         return this.gamePageService.myTurn;
     }
 
+    get fleeAttemptRemaining(): number {
+        return this.gamePageService.fleeAttemptRemaining;
+    }
+
     ngOnInit(): void {
         this.gamePageService.initialize();
     }
