@@ -1,4 +1,4 @@
-export const LIGHTSABER = '/assets/items/LIGHTSABER.png';
+export const LIGHTSABER = 'assets/items/LIGHTSABER.png';
 export const HELMET = 'assets/items/HELMET.png';
 export const PORTAL = 'assets/items/PORTAL.png';
 export const RAY_GUN = 'assets/items/RAY_GUN.png';
