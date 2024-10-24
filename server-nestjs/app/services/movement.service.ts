@@ -1,12 +1,11 @@
 import { TileType } from '@app/const/const-tile';
 import { Injectable } from '@nestjs/common';
-import { Coordinate } from 'app/interfaces/coordinate';
+import { Coordinate } from '@common/coordinate';
 import { Tile } from 'app/interfaces/tile';
 
 @Injectable()
 export class MovementService {
-
-    //Use a djikstra Algorithm
+    // Use a djikstra Algorithm
     calculatePossibleMoves(tiles: Tile[][], startingCoordinate: Coordinate, maxMoves: number): Tile[] {
         const numRows = tiles.length;
         const numCols = tiles[0].length;
@@ -33,12 +32,10 @@ export class MovementService {
             { row: 0, col: 1 },
         ];
 
-
         while (heap.length > 0) {
             heap.sort((a, b) => a.cost - b.cost);
             const current = heap.shift()!;
             const { row: currentRow, col: currentCol, cost: currentCost } = current;
-
 
             if (currentCost > maxMoves) {
                 continue;
@@ -86,5 +83,5 @@ export class MovementService {
             return 1;
         }
         return tileType;
-    };
+    }
 }

@@ -1,6 +1,6 @@
 import { TileType } from '@app/const/const-tile';
-import { Character } from '@app/interfaces/character';
-import { Coordinate } from '@app/interfaces/coordinate';
+import { Character } from '@common/character';
+import { Coordinate } from '@common/coordinate';
 import { GameMap } from '@app/interfaces/game-map';
 import { GameViewService } from '@app/services/game-view/game-view.service';
 import { Test, TestingModule } from '@nestjs/testing';

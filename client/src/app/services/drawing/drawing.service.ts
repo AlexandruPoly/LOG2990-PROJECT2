@@ -19,7 +19,6 @@ export class DrawingService {
     }
 
     set context(value: CanvasRenderingContext2D | null) {
-        console.log('Setting context', value);
         this._context = value;
     }
 
@@ -53,7 +52,14 @@ export class DrawingService {
                 this._tileDimension,
                 this._tileDimension,
             );
-            this.rectangleCoordinates.push(coord);
+            this._context.globalAlpha = 0.5;
+            this._context.fillRect(
+                this.invertCoordinate(this.coordinatesToPixels(coord)).x,
+                this.invertCoordinate(this.coordinatesToPixels(coord)).y,
+                this._tileDimension,
+                this._tileDimension,
+            );
+            this._context.globalAlpha = 1;
         }
     }
 

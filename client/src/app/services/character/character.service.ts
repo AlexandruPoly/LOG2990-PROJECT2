@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
-import { Character } from '@app/interfaces/character';
-import { Skin } from '@app/interfaces/skin';
+import { Character } from '@common/character';
+import { Skin } from '@common/skin';
 
 @Injectable({
     providedIn: 'root',

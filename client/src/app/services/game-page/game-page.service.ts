@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Character } from '@app/interfaces/character';
+import { Character } from '@common/character';
 import { Coordinate } from '@app/interfaces/coordinate';
 import { GameMap } from '@app/interfaces/game-map';
 import { SocketClientService } from '@app/services/room-socket/socket-client.service';
@@ -16,7 +16,10 @@ export class GamePageService {
     accessCode: string;
     inCombat: boolean = false;
 
-    constructor(public socketClientService: SocketClientService, private drawingService: DrawingService) {}
+    constructor(
+        public socketClientService: SocketClientService,
+        private drawingService: DrawingService,
+    ) {}
 
     connect() {
         this.socketClientService.connect();
@@ -26,25 +29,42 @@ export class GamePageService {
         this.characterList = history.state.characterList;
     }
 
+    // Console log temporaire
     handleLeftClick(coordinate: Coordinate): void {
         this.drawingService.drawImage('/assets/characters/PERSO2.png', coordinate);
+        // eslint-disable-next-line no-console
         console.log('Left Click at:', coordinate);
     }
 
     handleRightClick(coordinate: Coordinate): void {
+        // eslint-disable-next-line no-console
         console.log('Right Click at:', coordinate);
     }
 
     handleLeftEnter(coordinate: Coordinate): void {
+        // eslint-disable-next-line no-console
         console.log('Left Enter at:', coordinate);
     }
 
     handleRightEnter(coordinate: Coordinate): void {
+        // eslint-disable-next-line no-console
         console.log('Right Enter at:', coordinate);
     }
 
     handleMouseUp(coordinate: Coordinate): void {
+        // eslint-disable-next-line no-console
         console.log('Mouse Up at:', coordinate);
+    }
+
+    handleMouseHover(coordinate: Coordinate): void {
+        this.drawingService.clearCanvas();
+        this.drawingService.setStrokeColor('cyan');
+        this.drawingService.setStrokeSize(5);
+        this.drawingService.rectangleFromCoordinate(coordinate);
+    }
+
+    handleMouseLeave(): void {
+        this.drawingService.clearCanvas();
     }
 
     startCombat() {

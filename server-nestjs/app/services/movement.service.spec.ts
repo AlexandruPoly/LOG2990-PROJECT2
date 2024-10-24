@@ -1,6 +1,6 @@
-import { TileType } from '../const/const-tile';
-import { Coordinate } from '../interfaces/coordinate';
-import { Tile } from '../interfaces/tile';
+import { TileType } from '@app/const/const-tile';
+import { Tile } from '@app/interfaces/tile';
+import { Coordinate } from '@common/coordinate';
 import { MovementService } from './movement.service';
 
 describe('MovementService', () => {
@@ -37,11 +37,7 @@ describe('MovementService', () => {
 
             expect(result).toHaveLength(3);
 
-            const expectedTiles = [
-                tiles[0][0],
-                tiles[0][1],
-                tiles[1][0], 
-            ];
+            const expectedTiles = [tiles[0][0], tiles[0][1], tiles[1][0]];
 
             expect(result).toEqual(expect.arrayContaining(expectedTiles));
         });
@@ -96,8 +92,6 @@ describe('MovementService', () => {
                 ],
             ];
 
-
-
             const startingCoordinate: Coordinate = { x: 0, y: 0 };
             const maxMoves = 4;
 
@@ -128,8 +122,6 @@ describe('MovementService', () => {
                     { tileType: TileType.Ground, tileUrl: 'grass', tileCoord: { x: 2, y: 2 } },
                 ],
             ];
-
-
 
             const startingCoordinate: Coordinate = { x: 0, y: 0 };
             const maxMoves = 3;

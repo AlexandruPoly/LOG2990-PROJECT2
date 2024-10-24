@@ -1,5 +1,6 @@
 import { GameMap } from '@app/interfaces/game-map';
 
+/* eslint-disable max-lines */
 export const tempMapTest: GameMap = {
     _id: '6713d48b4abc1a28919da374',
     mapName: 'BABA IS YOU',

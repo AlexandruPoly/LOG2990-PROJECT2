@@ -8,8 +8,8 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTooltip } from '@angular/material/tooltip';
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
-import { Character } from '@app/interfaces/character';
-import { Skin } from '@app/interfaces/skin';
+import { Character } from '@common/character';
+import { Skin } from '@common/skin';
 import { CharacterService } from '@app/services/character/character.service';
 import { ErrorService } from '@app/services/error/error.service';
 

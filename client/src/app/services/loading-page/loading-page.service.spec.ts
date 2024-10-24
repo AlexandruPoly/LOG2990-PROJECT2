@@ -6,7 +6,7 @@ import { mockGame1 } from '@app/mocks/mock-games';
 import { SocketClientService } from '@app/services/room-socket/socket-client.service';
 import { Socket } from 'socket.io-client';
 
-import { Character } from '@app/interfaces/character';
+import { Character } from '@common/character';
 import { GameMap } from '@app/interfaces/game-map';
 import { ErrorService } from '@app/services/error/error.service';
 import { LoadingPageService } from './loading-page.service';

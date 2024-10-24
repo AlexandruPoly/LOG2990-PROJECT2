@@ -6,7 +6,7 @@ import { Coordinate } from '@app/interfaces/coordinate';
 import { GameMap } from '@app/interfaces/game-map';
 import { ItemService } from '@app/services/item/item.service';
 import { FULL_MAP_DIMENSION } from 'src/const/const-game-map';
-import { GameDrawingComponent } from '@app/components/map-drawing/map-drawing.component';
+import { GameDrawingComponent } from '@app/components/map-drawing/game-drawing.component';
 
 @Component({
     selector: 'app-game-map',
@@ -23,6 +23,8 @@ export class GameMapComponent implements OnInit {
     @Output() leftEnterOnTile = new EventEmitter<Coordinate>();
     @Output() rightEnterOnTile = new EventEmitter<Coordinate>();
     @Output() mouseUpOnTile = new EventEmitter<Coordinate>();
+    @Output() mouseHoverOnTile = new EventEmitter<Coordinate>();
+    @Output() mouseLeaveOnTile = new EventEmitter<void>();
     tileDimension: string;
     ifIsDown: boolean = false;
     isLeftClick: boolean = true;
@@ -61,6 +63,12 @@ export class GameMapComponent implements OnInit {
             this.leftEnterOnTile.emit(coord);
         } else if (this.ifIsDown) {
             this.rightEnterOnTile.emit(coord);
+        }else{
+            this.mouseHoverOnTile.emit(coord);
         }
+    }
+
+    tileLeft() {
+        this.mouseLeaveOnTile.emit();
     }
 }
