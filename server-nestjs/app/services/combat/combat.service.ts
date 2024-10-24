@@ -49,8 +49,8 @@ export class CombatService {
         attackerDamage = this.rollBonusDice(this.playerTurn, attackerDamage, 'attacker');
         defenderDefense = this.rollBonusDice(this.playerNotTurn, defenderDefense, 'defender');
 
-        attackerDamage = this.verifyIceDebuff(this.playerTurn.position, attackerDamage);
-        defenderDefense = this.verifyIceDebuff(this.playerNotTurn.position, defenderDefense);
+        // attackerDamage = this.verifyIceDebuff(this.playerTurn.position, attackerDamage);
+        // defenderDefense = this.verifyIceDebuff(this.playerNotTurn.position, defenderDefense);
 
         this.endTurn();
         this.turnCounter++;

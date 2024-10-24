@@ -9,10 +9,10 @@ import { ChatAndLogsSocketService } from '../room-socket/chat-and-logs-socket.se
 })
 export class GamePageService {
     gameMap: GameMap = history.state.gameMap;
-    playerCharacter: Character = history.state.character;
     opponentCharacter: Character;
-    characterList: Character[] = history.state.characterList;
-    accessCode: string = history.state.accessCode;
+    playerCharacter: Character;
+    characterList: Character[];
+    accessCode: string;
     inCombat: boolean = false;
     myTurn: boolean = false;
     constructor(
@@ -22,10 +22,9 @@ export class GamePageService {
 
     initialize() {
         this.configureBaseSocketFeatures();
-        //opponent temporaire pour tester
-        console.log(this.characterList);
-        console.log(this.playerCharacter);
-        console.log(this.gameMap);
+        this.playerCharacter = history.state.character;
+        this.characterList = history.state.characterList;
+        this.accessCode = history.state.accessCode;
         this.opponentCharacter = this.characterList.find((character) => character.id !== this.playerCharacter.id) ?? ({} as Character);
     }
     disconnect() {

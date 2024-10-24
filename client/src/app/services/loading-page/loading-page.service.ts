@@ -15,7 +15,7 @@ export class LoadingPageService {
     accessCode: string;
     isAdmin: boolean = false;
     characterList: Character[] = [];
-    character: Character = history.state.character;
+    character: Character;
     isLocked: boolean = false;
     selectedPlayer: Character | null;
     gameMap: GameMap;
@@ -29,6 +29,7 @@ export class LoadingPageService {
     connect() {
         this.accessCode = history.state.accessCode;
         const gameMap = history.state.gameMap;
+        this.character = history.state.character;
         const compressedData = pako.deflate(JSON.stringify({ gameMap }));
 
         if (this.accessCode) {
@@ -69,6 +70,7 @@ export class LoadingPageService {
         });
 
         this.socketClientService.on('gameStarted', () => {
+            console.log('game started', this.gameMap);
             this.router.navigate(['/game'], {
                 state: { character: this.character, gameMap: this.gameMap, characterList: this.characterList, accessCode: this.accessCode },
             });
@@ -95,10 +97,11 @@ export class LoadingPageService {
         this.socketClientService.on('adminFailed', (message: string) => {
             this.errorMessageService.showError(message);
         });
-        this.socketClientService.on('gameViewInitialized', (gameMap: GameMap) => {
-            // const decompressedData = pako.inflate(compressedData, { to: 'string' });
-            // const data = JSON.parse(decompressedData);
-            this.gameMap = gameMap;
+        this.socketClientService.on('gameViewInitialized', (compressedData: Uint8Array) => {
+            console.log('gameViewInit');
+            const decompressedData = pako.inflate(compressedData, { to: 'string' });
+            const data = JSON.parse(decompressedData);
+            this.gameMap = data;
         });
     }
     selectPlayer(player: Character): void {

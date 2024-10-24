@@ -55,7 +55,7 @@
     width: 80%;
     margin: 10px;
     color: white;
-    padding: 0px 5px 5px 5px;
+    padding: 5px;
 }
 .msg-container {
     float: right;
@@ -99,6 +99,7 @@
     display: inline;
     font-weight: normal;
     font-size: 12px;
+    word-wrap: break-word;
 }
 .message {
     display: inline;
@@ -115,7 +116,6 @@
 .input-field {
     font-family: 'Press Start 2P';
     font-size: 10px;
-
     resize: none;
     height: auto;
     margin-left: 5px;

@@ -1,7 +1,7 @@
 import { Injectable, signal } from '@angular/core';
 import { Msg } from '@app/interfaces/msg';
+import { LogMessage } from '@common/cons-log';
 import { SocketClientService } from './socket-client.service';
-
 @Injectable({
     providedIn: 'root',
 })
@@ -27,10 +27,33 @@ export class ChatAndLogsSocketService {
             this.logList.push({ sentTime: data.sentTime, userName: data.playerName, message: 'a abandonné la partie', isServerMessage: true });
         });
         this.socketClientService.on('logMessage', (data: { message: string; sentTime: string; playerName: string; playerName2: string }) => {
-            this.logList.push({
+            this.logList.unshift({
                 sentTime: data.sentTime,
                 userName: data.playerName,
                 message: data.message,
+                isServerMessage: true,
+                userName2: data.playerName2,
+            });
+        });
+        this.socketClientService.on('CombatStarted', (data: { message: string; sentTime: string; playerName: string; playerName2: string }) => {
+            this.logList.unshift({
+                sentTime: data.sentTime,
+                userName: data.playerName,
+                message: data.message,
+                isServerMessage: true,
+                userName2: data.playerName2,
+            });
+        });
+        this.socketClientService.on('playerAttacked', (data: { success: boolean; playerName: string; playerName2: string; sentTime: string }) => {
+            let message = LogMessage.attackFailed;
+            if (data.success) {
+                message = LogMessage.attackSucceed;
+            }
+
+            this.logList.unshift({
+                sentTime: data.sentTime,
+                userName: data.playerName,
+                message: message,
                 isServerMessage: true,
                 userName2: data.playerName2,
             });
