@@ -8,16 +8,10 @@ import { RoomService } from '@app/services/room/room.service';
 import { TimeService } from '@app/services/Time/time.service';
 import { LogMessage } from '@common/cons-log';
 import { SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
-import * as pako from 'pako';
 import { Server, Socket } from 'socket.io';
 
-@WebSocketGateway({
-    cors: {
-        origin: 'http://localhost:4200',
-        credentials: true,
-    },
-})
-@WebSocketGateway({ cors: true })
+
+@WebSocketGateway()
 export class RoomGateway {
     @WebSocketServer()
     server: Server;
@@ -123,15 +117,13 @@ export class RoomGateway {
             .emit('roomMessage', { message: data.message, userName: data.userName, sentTime: this.timeService.getCurrentTime() });
     }
     @SubscribeMessage('gameViewInit')
-    gameViewInit(client: Socket, compressedData: Buffer) {
-        if (compressedData) {
-            const decompressedData = pako.inflate(compressedData, { to: 'string' });
-            const data = JSON.parse(decompressedData);
-            this.gameViewService.setGameMap(data.gameMap);
+    gameViewInit(client: Socket, gameMap: GameMap) {
+        if (gameMap) {
+            this.gameViewService.setGameMap(gameMap);
         }
-        const gameMap = this.gameViewService.getGameMap();
-        const compressedDataReturn = pako.deflate(JSON.stringify({ gameMap }));
-        client.emit('gameViewInitialized', compressedDataReturn);
+        const gameMapConst = this.gameViewService.getGameMap();
+
+        client.emit('gameViewInitialized', gameMapConst);
     }
 
     @SubscribeMessage('combatStart')
@@ -146,8 +138,7 @@ export class RoomGateway {
             attackerPlayer.socketId,
             defenderPlayer.socketId,
         );
-        this.server.to(attackerPlayer.socketId).emit('combatStarted', playerTurn.name);
-        this.server.to(defenderPlayer.socketId).emit('combatStarted', playerTurn.name);
+        this.server.to([attackerPlayer.socketId,defenderPlayer.socketId]).emit('combatStarted', playerTurn.name);
         this.server.to(data.accessCode).emit('logMessage', {
             playerName: data.playerOne.name,
             message: LogMessage.combatStart,
@@ -191,11 +182,18 @@ export class RoomGateway {
             this.server.to(result.playerOneSocketId).emit('combatEnded', { playerMaxHealth, characterList });
             playerMaxHealth = resetHealthPlayers.playerTwoMaxHealth;
             this.server.to(result.playerTwoSocketId).emit('combatEnded', { playerMaxHealth, characterList });
+            const playerOne = this.roomService.getPlayerRoomAndIdBySocketId(result.playerOneSocketId);
+            this.server.to(playerOne.accessCode).emit('logMessage', {
+                playerName: playerOne.playerName,
+                message: LogMessage.combatFleeSucceed,
+                sentTime: this.timeService.getCurrentTime(),
+            });
         } else {
             const character = result.character;
             const fleeAttemptsRemaining = result.fleeAttemptsRemaining;
-            this.server.to(result.playerOneSocketId).emit('playerFailFlee', { character, fleeAttemptsRemaining });
-            this.server.to(result.playerTwoSocketId).emit('playerFailFlee', { character, fleeAttemptsRemaining });
+            this.server.to([result.playerTwoSocketId,result.playerOneSocketId]).emit('playerFailFlee', { character, fleeAttemptsRemaining, playerName: character.name,
+                message: LogMessage.combatFleeFailed,
+                sentTime: this.timeService.getCurrentTime() });
         }
     }
     handleDisconnect(client: Socket) {

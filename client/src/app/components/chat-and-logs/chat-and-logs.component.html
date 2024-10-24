@@ -5,20 +5,17 @@
                 <div class="user-name-header this-user-name">
                     <p class="border">{{ userName }}</p>
                 </div>
-                @for (msg of msgList(); track $index) {
+                @for (msg of msgList; track $index) {
 
                 <div class="msg-container" [ngClass]="{ 'this-user-msg': this.userName === msg.userName }">
-                    @if(msg.isServerMessage) {
+                    
                     <h1 class="title user-name border">{{ msg.userName }}</h1>
-                    <p class="message border">{{ ' ' + msg.message }}</p>
-                    <p class="time">{{ msg.sentTime }}</p>
-                    }@else{
-
-                    <h1 class="title user-name border">{{ msg.userName }}</h1>
-                    <h1 class="title border">{{ ':' }}</h1>
+                    @if(!msg.isServerMessage) {
+                        <h1 class="title border">{{ ':' }}</h1>
+                    }
                     <p class="message border">{{ msg.message }}</p>
                     <p class="time">{{ msg.sentTime }}</p>
-                    }
+                    
                 </div>
                 }
             </div>

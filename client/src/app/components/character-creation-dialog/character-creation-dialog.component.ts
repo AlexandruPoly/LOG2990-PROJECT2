@@ -12,7 +12,6 @@ import { Character } from '@app/interfaces/character';
 import { Skin } from '@app/interfaces/skin';
 import { CharacterService } from '@app/services/character/character.service';
 import { ErrorService } from '@app/services/error/error.service';
-import { ErrorBoxComponent } from '../error-box/error-box.component';
 
 @Component({
     selector: 'app-game-dialog',
@@ -28,7 +27,6 @@ import { ErrorBoxComponent } from '../error-box/error-box.component';
         MatSelectModule,
         EightBitButtonComponent,
         MatTooltip,
-        ErrorBoxComponent,
     ],
 })
 export class CharacterCreationDialogComponent {

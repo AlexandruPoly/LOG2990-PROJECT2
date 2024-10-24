@@ -10,7 +10,7 @@ export const mockCharacter1: Character = {
     defense: 4,
     d6Attribute: 'defense',
     d4Attribute: 'damage',
-    isAdmin: true,
+    isAdmin: false,
     gamesWon: 1,
 };
 export const mockCharacter2: Character = {

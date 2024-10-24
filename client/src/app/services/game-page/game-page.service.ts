@@ -12,11 +12,10 @@ export class GamePageService {
     fleeAttemptRemaining: number;
     playerCharacter: Character;
     opponentCharacter: Character;
-    playerCharacter: Character;
     characterList: Character[];
     accessCode: string;
-    inCombat: boolean = false;
-    myTurn: boolean = false;
+    inCombat: boolean;
+    myTurn: boolean;
     constructor(
         public socketClientService: SocketClientService,
         private chatAndLogsService: ChatAndLogsSocketService,
@@ -30,7 +29,10 @@ export class GamePageService {
         this.gameMap = history.state.gameMap;
         this.characterList = history.state.characterList;
         this.accessCode = history.state.accessCode;
+        this.inCombat = false;
         this.opponentCharacter = this.characterList.find((character) => character.id !== this.playerCharacter.id) ?? ({} as Character);
+        this.myTurn = false;
+        this.chatAndLogsService.clearLogs();
     }
     disconnect() {
         console.log('disconnect game');

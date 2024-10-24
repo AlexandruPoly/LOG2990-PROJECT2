@@ -9,7 +9,8 @@ export enum LogMessage {
     diceRollAttack = "a lancé les dés d'attaque et a obtenu ",
     attackSucceed = 'a réussi son attaque sur',
     attackFailed = 'a raté son attaque sur',
-    fleeTry = "tente de s'enfuir",
+    playerDefeated = 'a gangé le combat',
+
     combatFleeSucceed = 'a fui le combat',
     combatFleeFailed = "n'a pas reussi à fuir le combat",
 }

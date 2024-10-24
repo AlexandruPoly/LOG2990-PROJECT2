@@ -4,7 +4,6 @@ import { Character } from '@app/interfaces/character';
 import { GameMap } from '@app/interfaces/game-map';
 import { ErrorService } from '@app/services/error/error.service';
 import { SocketClientService } from '@app/services/room-socket/socket-client.service';
-import pako from 'pako';
 import { MAP_SMALL_SPAWN_POINT, MapSize, SpawnPointNumber } from 'src/const/const-game-map';
 import { ChatAndLogsSocketService } from '../room-socket/chat-and-logs-socket.service';
 
@@ -28,13 +27,10 @@ export class LoadingPageService {
 
     connect() {
         this.accessCode = history.state.accessCode;
-        const gameMap = history.state.gameMap;
         this.character = history.state.character;
-        const compressedData = pako.deflate(JSON.stringify({ gameMap }));
 
         if (this.accessCode) {
             this.isAdmin = false;
-            this.gameMap = history.state.gameMap;
             if (!this.socketClientService.isSocketAlive()) {
                 this.socketClientService.connect();
             }
@@ -42,13 +38,15 @@ export class LoadingPageService {
             this.socketClientService.send('gameViewInit', null);
             this.socketClientService.send('joinRoom', { accessCode: this.accessCode, character: this.character });
         } else {
+            this.gameMap = history.state.gameMap;
+            this.gameMap.mapImage = '';
             this.character.isAdmin = true;
             this.isAdmin = true;
             if (!this.socketClientService.isSocketAlive()) {
                 this.socketClientService.connect();
             }
             this.configureBaseSocketFeatures();
-            this.socketClientService.send('gameViewInit', compressedData);
+            this.socketClientService.send('gameViewInit', this.gameMap);
             this.socketClientService.send('createRoom', { maxPlayers: this.nbPlayers(), character: this.character });
         }
     }
@@ -97,11 +95,9 @@ export class LoadingPageService {
         this.socketClientService.on('adminFailed', (message: string) => {
             this.errorMessageService.showError(message);
         });
-        this.socketClientService.on('gameViewInitialized', (compressedData: Uint8Array) => {
+        this.socketClientService.on('gameViewInitialized', (gameMap: GameMap) => {
             console.log('gameViewInit');
-            const decompressedData = pako.inflate(compressedData, { to: 'string' });
-            const data = JSON.parse(decompressedData);
-            this.gameMap = data.gameMap;
+            this.gameMap = gameMap;
         });
     }
     selectPlayer(player: Character): void {

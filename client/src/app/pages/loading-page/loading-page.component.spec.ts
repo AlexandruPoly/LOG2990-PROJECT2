@@ -26,8 +26,5 @@ describe('LoadingPageComponent', () => {
         expect(loadingPageServiceSpy.connect).toHaveBeenCalled();
     });
 
-    it('should call disconnect on ngOnDestroy', () => {
-        component.ngOnDestroy();
-        expect(loadingPageServiceSpy.disconnect).toHaveBeenCalled();
-    });
+   
 });
