@@ -10,7 +10,7 @@ export enum LogMessage {
     attackSucceed = 'a réussi son attaque sur',
     attackFailed = 'a raté son attaque sur',
     playerDefeated = 'a gangé le combat',
-
+    forfeit = 'a abandonné la partie',
     combatFleeSucceed = 'a fui le combat',
     combatFleeFailed = "n'a pas reussi à fuir le combat",
 }

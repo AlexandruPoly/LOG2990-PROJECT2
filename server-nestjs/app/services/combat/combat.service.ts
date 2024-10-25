@@ -37,7 +37,7 @@ export class CombatService {
     }
 
     attack(): { attacker: Character; defender: Character; success: boolean; playerOneSocketId: string; playerTwoSocketId: string } {
-        let response = {
+        const response = {
             attacker: this.playerTurn,
             defender: this.playerNotTurn,
             success: false,
@@ -66,7 +66,7 @@ export class CombatService {
     }
 
     flee(): { success: boolean; character: Character; fleeAttemptsRemaining: number; playerOneSocketId: string; playerTwoSocketId: string } {
-        let response = {
+        const response = {
             success: false,
             character: this.playerTurn,
             fleeAttemptsRemaining: 0,
@@ -115,7 +115,7 @@ export class CombatService {
             this.playerTurn = player2;
             this.playerNotTurn = player1;
         }
-        //temporaire pour test a enlever
+        // temporaire pour test a enlever
         this.playerTurn.position = { x: 0, y: 0 };
         this.playerNotTurn.position = { x: 0, y: 1 };
     }

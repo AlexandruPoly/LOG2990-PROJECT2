@@ -10,12 +10,11 @@ import { LogMessage } from '@common/cons-log';
 import { SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
 
-
 @WebSocketGateway()
 export class RoomGateway {
     @WebSocketServer()
     server: Server;
-
+    // eslint-disable-next-line max-params
     constructor(
         private readonly roomService: RoomService,
         private readonly playerService: PlayerService,
@@ -24,6 +23,7 @@ export class RoomGateway {
         private readonly combatService: CombatService,
         private readonly timeService: TimeService,
     ) {}
+    // on a besoin de ses services pour l'instant
 
     @SubscribeMessage('kickPlayer')
     handleKickPlayer(client: Socket, data: { accessCode: string; playerId: string }) {
@@ -138,20 +138,20 @@ export class RoomGateway {
             attackerPlayer.socketId,
             defenderPlayer.socketId,
         );
-        this.server.to([attackerPlayer.socketId,defenderPlayer.socketId]).emit('combatStarted', playerTurn.name);
+        this.server.to([attackerPlayer.socketId, defenderPlayer.socketId]).emit('combatStarted', playerTurn.name);
         this.server.to(data.accessCode).emit('logMessage', {
-            playerName: data.playerOne.name,
+            userName: data.playerOne.name,
             message: LogMessage.combatStart,
             sentTime: this.timeService.getCurrentTime(),
-            playerName2: data.playerTwo.name,
+            userName2: data.playerTwo.name,
         });
     }
     @SubscribeMessage('playerAttack')
-    playerAttack(client: Socket) {
+    playerAttack() {
         const result = this.combatService.attack();
 
-        const DefenderName = result.defender.name;
-        const DefenderHealth = result.defender.health;
+        const defenderName = result.defender.name;
+        const defenderHealth = result.defender.health;
         const success = result.success;
 
         if (result.defender.health <= 0) {
@@ -163,16 +163,17 @@ export class RoomGateway {
             this.server.to(result.playerTwoSocketId).emit('combatEnded', { playerMaxHealth, characterList });
         } else {
             this.server.to([result.playerOneSocketId, result.playerTwoSocketId]).emit('playerAttacked', {
-                DefenderName,
-                DefenderHealth,
+                defenderName,
+                defenderHealth,
                 success,
-                playerName: this.combatService.playerTurn.name,
+                userName: this.combatService.playerTurn.name,
                 sentTime: this.timeService.getCurrentTime(),
-                playerName2: this.combatService.playerNotTurn.name,
-            });        }
+                userName2: this.combatService.playerNotTurn.name,
+            });
+        }
     }
     @SubscribeMessage('playerFlee')
-    playerFlee(client: Socket) {
+    playerFlee() {
         const result = this.combatService.flee();
         const success = result.success;
         if (success) {
@@ -184,16 +185,20 @@ export class RoomGateway {
             this.server.to(result.playerTwoSocketId).emit('combatEnded', { playerMaxHealth, characterList });
             const playerOne = this.roomService.getPlayerRoomAndIdBySocketId(result.playerOneSocketId);
             this.server.to(playerOne.accessCode).emit('logMessage', {
-                playerName: playerOne.playerName,
+                userName: playerOne.playerName,
                 message: LogMessage.combatFleeSucceed,
                 sentTime: this.timeService.getCurrentTime(),
             });
         } else {
             const character = result.character;
             const fleeAttemptsRemaining = result.fleeAttemptsRemaining;
-            this.server.to([result.playerTwoSocketId,result.playerOneSocketId]).emit('playerFailFlee', { character, fleeAttemptsRemaining, playerName: character.name,
+            this.server.to([result.playerTwoSocketId, result.playerOneSocketId]).emit('playerFailFlee', {
+                character,
+                fleeAttemptsRemaining,
+                userName: character.name,
                 message: LogMessage.combatFleeFailed,
-                sentTime: this.timeService.getCurrentTime() });
+                sentTime: this.timeService.getCurrentTime(),
+            });
         }
     }
     handleDisconnect(client: Socket) {
@@ -208,7 +213,7 @@ export class RoomGateway {
                 this.server.to(accessCode).emit('playerLeft', playerId);
                 this.server
                     .to(accessCode)
-                    .emit('playerLeftMessage', { message: `a quitté la partie`, sentTime: this.timeService.getCurrentTime(), playerName });
+                    .emit('playerLeftMessage', { message: 'a quitté la partie', sentTime: this.timeService.getCurrentTime(), userName: playerName });
             }
         }
     }
