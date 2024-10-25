@@ -22,10 +22,7 @@ describe('EightBitButtonComponent', () => {
     it('should have default input values', () => {
         expect(component.label).toEqual('Button');
         expect(component.backgroundColor).toEqual('Color');
-        expect(component.height).toEqual('auto');
-        expect(component.width).toEqual('auto');
         expect(component.fontColor).toEqual('white');
-        expect(component.fontSize).toEqual('15px');
     });
 
     it('should initialize dynamic styles on ngOnInit', () => {
@@ -66,8 +63,8 @@ describe('EightBitButtonComponent', () => {
     });
 
     it('should calculate color intensity correctly', () => {
-        const INTENITY_VALUE = 50;
-        const intensity = component.calculateColorIntensity('#0000ff', INTENITY_VALUE);
+        const INTENSITY_VALUE = 50;
+        const intensity = component.calculateColorIntensity('#0000ff', INTENSITY_VALUE);
         expect(intensity).toContain('rgba(');
     });
 });

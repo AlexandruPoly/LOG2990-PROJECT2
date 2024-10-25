@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { SocketTestHelper } from '@app/classes/socket-test-helper';
 import { Character } from '@app/interfaces/character';
+import { GameMap } from '@app/interfaces/game-map';
 import { mockAdmin, mockCharacter1, mockCharacter2, mockCharacter3 } from '@app/mocks/mock-character';
 import { mockGame1, mockGame3 } from '@app/mocks/mock-games';
 import { ErrorService } from '@app/services/error/error.service';
