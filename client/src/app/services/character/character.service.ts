@@ -23,6 +23,7 @@ export class CharacterService {
     ];
 
     generateId(): string {
+        const crypto = require('node:crypto');
         return crypto.randomUUID();
     }
 
