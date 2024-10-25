@@ -14,6 +14,7 @@ import { HELMET, JETPACK, LIGHTSABER, PORTAL, RANDOM_ITEM, RAY_GUN, SHOES, SPAWN
         draggable="true"
         (dragstart)="onDragStart()"
         (mouseup)="onMouseUp()"
+        [style.backgroundImage]="'url(assets/ITEM_FRAME.png)'"
     >
         <img src="{{ item.itemType }}" alt="item" [ngClass]="{ 'active-class': item.isActive, 'inactive-class': !item.isActive }" />
         <label>{{ label }}</label>

@@ -1,10 +1,14 @@
 <div id="container" class="pixel-corners" class="pixel-corners--wrapper">
-    <mat-tab-group id="mat-tab-container">
+    <mat-tab-group id="mat-tab-container" [style.backgroundImage]="'url(assets/tiles/MOON.png)'">
         <mat-tab label="Chat" color="green">
             <div class="chat-container" #chatContainer>
                 @for (msg of msgList; track $index) {
 
-                <div class="msg-container" class="msg-container" [ngClass]="{ 'this-user-msg': this.username === msg.username }">
+                <div
+                    class="msg-container"
+                    [ngClass]="{ 'this-user-msg': this.username === msg.username }"
+                    [style.backgroundImage]="'url(assets/tiles/MOON.png)'"
+                >
                     <h1 class="username border">{{ msg.username + ':' }}</h1>
                     <p class="message border">{{ msg.message }}</p>
                     <p class="time">{{ msg.sentTime }}</p>
@@ -14,7 +18,7 @@
             <div class="input-msg">
                 <textarea #messageInput class="input-field" placeholder="Entrez votre message" maxlength="200"></textarea>
                 <a class="send-btn" (keydown.enter)="sendMessage(messageInput)" (click)="sendMessage(messageInput)">
-                    <img src="/assets/send_message.png" id="btn" />
+                    <img src="assets/send_message.png" id="btn" />
                 </a>
             </div>
         </mat-tab>
@@ -22,7 +26,7 @@
         <mat-tab class="logs-label" label="Journal">
             <div class="chat-container">
                 @for (msg of msgList; track $index) {
-                <div class="msg-container" class="msg-container">
+                <div class="msg-container" [style.backgroundImage]="'url(assets/tiles/MOON.png)'">
                     <p class="message border">{{ msg.message }}</p>
                     <p class="time">{{ msg.sentTime }}</p>
                 </div>
