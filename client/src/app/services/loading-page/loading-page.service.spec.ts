@@ -129,6 +129,11 @@ describe('LoadingPageService', () => {
         });
 
         it('should navigate to /game on gameStarted event', () => {
+            history.pushState({ accessCode: '', character: mockCharacter1 }, '');
+            const mockGameMap: GameMap = { mapSize: 10 } as GameMap;
+            history.replaceState({ ...history.state, gameMap: mockGameMap }, '');
+
+            service.connect();
             socketHelper.peerSideEmit('gameStarted');
             service.isAdmin = true;
             mockCharacter1.isAdmin = true;

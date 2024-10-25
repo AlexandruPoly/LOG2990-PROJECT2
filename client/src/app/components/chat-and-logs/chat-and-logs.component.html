@@ -1,5 +1,5 @@
-<div id="container">
-    <mat-tab-group id="mat-tab-container">
+<div id="container" class="pixel-corners" class="pixel-corners--wrapper">
+    <mat-tab-group id="mat-tab-container" [style.backgroundImage]="'url(assets/tiles/MOON.png)'">
         <mat-tab label="Chat" color="green">
             <div class="chat-container" #chatContainer>
                 <div class="user-name-header this-user-name">
@@ -7,22 +7,24 @@
                 </div>
                 @for (msg of msgList; track $index) {
 
-                <div class="msg-container" [ngClass]="{ 'this-user-msg': this.userName === msg.userName }">
-                    
+                <div
+                    class="msg-container"
+                    [ngClass]="{ 'this-user-msg': this.userName === msg.userName }"
+                    [style.backgroundImage]="'url(assets/tiles/MOON.png)'"
+                >
                     <h1 class="title user-name border">{{ msg.userName }}</h1>
                     @if(!msg.isServerMessage) {
-                        <h1 class="title border">{{ ':' }}</h1>
+                    <h1 class="title border">{{ ':' }}</h1>
                     }
                     <p class="message border">{{ msg.message }}</p>
                     <p class="time">{{ msg.sentTime }}</p>
-                    
                 </div>
                 }
             </div>
             <div class="input-msg">
                 <textarea #messageInput class="input-field" placeholder="Entrez votre message" maxlength="200"></textarea>
                 <a class="send-btn" (keydown.enter)="sendMessage(messageInput)" (click)="sendMessage(messageInput)">
-                    <img src="/assets/send_message.png" id="btn" />
+                    <img src="assets/send_message.png" id="btn" />
                 </a>
             </div>
         </mat-tab>
@@ -30,7 +32,7 @@
         <mat-tab class="logs-label" label="Journal">
             <div class="logs-container">
                 @for (log of logList; track $index) {
-                <div class="log-msg-container">
+                <div class="log-msg-container" [style.backgroundImage]="'url(assets/tiles/MOON.png)'">
                     <h1 class="title user-name border" [ngClass]="{ 'this-user-name': this.userName === log.userName }">{{ log.userName }}</h1>
                     <p class="message border">{{ ' ' + log.message }}</p>
                     @if(log.userName2){

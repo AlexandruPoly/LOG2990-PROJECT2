@@ -8,6 +8,7 @@ import { mockGame2, mockGameInvisible, mockGameValidNoId } from '@app/mocks/mock
 import { ErrorService } from '@app/services/error/error.service';
 import { MapCommunicationService } from '@app/services/map-communication/map-communication.service';
 import { of } from 'rxjs';
+import { environment } from 'src/environments/environment';
 import { CreationPageService } from './creation-page.service';
 
 describe('CreationPageService', () => {
@@ -56,7 +57,7 @@ describe('CreationPageService', () => {
         service.selectedMap.set(null);
         mapService.gamesSummary.set([mockGame2, mockGameValidNoId, mockGameInvisible]);
 
-        const req = httpTestingController.expectOne('http://localhost:3000/api/games/summary');
+        const req = httpTestingController.expectOne(`${environment.serverUrl}/api/games/summary`);
         expect(req.request.method).toBe('GET');
         req.flush([mockGame2, mockGameValidNoId]);
     });
