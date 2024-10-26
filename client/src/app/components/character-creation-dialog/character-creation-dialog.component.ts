@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialogRef } from '@angular/material/dialog';
@@ -10,8 +10,9 @@ import { MatTooltip } from '@angular/material/tooltip';
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
 import { Character } from '@app/interfaces/character';
 import { Skin } from '@app/interfaces/skin';
-import { CharacterService } from '@app/services/character/character.service';
 import { ErrorService } from '@app/services/error/error.service';
+import { SkinList } from 'src/const/const-skins';
+import { v4 as uuidv4 } from 'uuid';
 
 @Component({
     selector: 'app-game-dialog',
@@ -21,8 +22,7 @@ import { ErrorService } from '@app/services/error/error.service';
     imports: [CommonModule, FormsModule, MatFormFieldModule, MatInputModule, MatButtonModule, MatSelectModule, EightBitButtonComponent, MatTooltip],
 })
 export class CharacterCreationDialogComponent {
-    skins = inject(CharacterService).skins;
-
+    skins = SkinList;
     playerName: string = '';
     selectedSkin: Skin | null = null;
     bonus: string = '';
@@ -39,7 +39,6 @@ export class CharacterCreationDialogComponent {
     constructor(
         public dialogRef: MatDialogRef<CharacterCreationDialogComponent>,
         private errorService: ErrorService,
-        private characterService: CharacterService,
     ) {}
 
     selectSkin(skin: Skin): void {
@@ -101,13 +100,19 @@ export class CharacterCreationDialogComponent {
             return;
         }
 
-        this.character = this.characterService.createCharacter(
-            this.playerName,
-            this.selectedSkin as Skin,
-            this.attributes,
-            this.d6Attribute,
-            this.d4Attribute,
-        );
+        this.character = {
+            name: this.playerName,
+            id: uuidv4(),
+            skin: this.selectedSkin as Skin,
+            health: this.attributes.health,
+            speed: this.attributes.speed,
+            defense: this.attributes.defense,
+            damage: this.attributes.damage,
+            d6Attribute: this.d6Attribute,
+            d4Attribute: this.d4Attribute,
+            isAdmin: false,
+            gamesWon: 0,
+        };
 
         this.dialogRef.close({
             character: this.character,
