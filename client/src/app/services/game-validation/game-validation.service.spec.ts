@@ -24,12 +24,12 @@ describe('GameValidationService', () => {
         const result = service.validateGameData(invalidGame, 0);
         expect(result.isValid).toBe(false);
         expect(errorServiceSpy.showError).toHaveBeenCalledWith(
-            validationError.error +
-                validationError.name +
-                validationError.description +
-                validationError.door +
-                validationError.accessible +
-                validationError.ground,
+            validationError.Error +
+                validationError.Name +
+                validationError.Description +
+                validationError.Door +
+                validationError.Accessible +
+                validationError.Ground,
         );
         expect(result.fields.isNameValid).toBe(false);
     });
@@ -37,7 +37,7 @@ describe('GameValidationService', () => {
     it('should return invalid when there are spawn points to place', () => {
         const result = service.validateGameData(mockGameValid, 2);
         expect(result.isValid).toBe(false);
-        expect(errorServiceSpy.showError).toHaveBeenCalledWith(validationError.error + validationError.spawnPoint);
+        expect(errorServiceSpy.showError).toHaveBeenCalledWith(validationError.Error + validationError.SpawnPoint);
     });
     it('should return valid when all fields are correctly populated', () => {
         const result = service.validateGameData(mockGameValid, 0);
