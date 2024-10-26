@@ -2,7 +2,6 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { SocketTestHelper } from '@app/classes/socket-test-helper';
 import { Character } from '@app/interfaces/character';
-import { GameMap } from '@app/interfaces/game-map';
 import { mockAdmin, mockCharacter1, mockCharacter2, mockCharacter3 } from '@app/mocks/mock-character';
 import { mockGame1, mockGame3 } from '@app/mocks/mock-games';
 import { ErrorService } from '@app/services/error/error.service';
@@ -131,7 +130,7 @@ describe('LoadingPageService', () => {
 
         it('should navigate to /game on gameStarted event', () => {
             history.pushState({ accessCode: '', character: mockCharacter1 }, '');
-            const mockGameMap: GameMap = { mapSize: 10 } as GameMap;
+            const mockGameMap = mockGame1;
             history.replaceState({ ...history.state, gameMap: mockGameMap }, '');
 
             service.connect();

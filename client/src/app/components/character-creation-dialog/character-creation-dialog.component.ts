@@ -23,7 +23,7 @@ import { v4 as uuidv4 } from 'uuid';
 })
 export class CharacterCreationDialogComponent {
     skins = SkinList;
-    playerName: string = '';
+    characterName: string = '';
     selectedSkin: Skin | null = null;
     bonus: string = '';
     d6Attribute: string = 'defense';
@@ -79,11 +79,11 @@ export class CharacterCreationDialogComponent {
         const maxLength = 20;
         let errorList = '';
 
-        if (!this.playerName.trim() || /\s/.test(this.playerName)) {
+        if (!this.characterName.trim() || /\s/.test(this.characterName)) {
             errorList += '• Veuillez choisir un nom sans caractère vide.<br>';
         }
 
-        if (this.playerName.length > maxLength) {
+        if (this.characterName.length > maxLength) {
             errorList += `• Le nom ne doit pas dépasser ${maxLength} caractères.<br>`;
         }
 
@@ -101,7 +101,7 @@ export class CharacterCreationDialogComponent {
         }
 
         this.character = {
-            name: this.playerName,
+            name: this.characterName,
             id: uuidv4(),
             skin: this.selectedSkin as Skin,
             health: this.attributes.health,
@@ -114,8 +114,6 @@ export class CharacterCreationDialogComponent {
             gamesWon: 0,
         };
 
-        this.dialogRef.close({
-            character: this.character,
-        });
+        this.dialogRef.close(this.character);
     }
 }
