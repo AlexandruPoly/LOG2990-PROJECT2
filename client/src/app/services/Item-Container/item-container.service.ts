@@ -96,8 +96,8 @@ export class ItemContainerService {
 
     increaseNbItemPlacable(itemType: string) {
         switch (itemType) {
-            case ItemType.Lightsaber:
-                this.itemContainerData.lightsaber.isActive = true;
+            case ItemType.LightSaber:
+                this.itemContainerData.lightSaber.isActive = true;
                 break;
             case ItemType.Helmet:
                 this.itemContainerData.helmet.isActive = true;
@@ -108,8 +108,8 @@ export class ItemContainerService {
             case ItemType.RayGun:
                 this.itemContainerData.rayGun.isActive = true;
                 break;
-            case ItemType.Jetpack:
-                this.itemContainerData.jetpack.isActive = true;
+            case ItemType.JetPack:
+                this.itemContainerData.jetPack.isActive = true;
                 break;
             case ItemType.Shoes:
                 this.itemContainerData.shoes.isActive = true;
@@ -126,8 +126,8 @@ export class ItemContainerService {
     }
     decreaseNbItemPlacable(itemType: string) {
         switch (itemType) {
-            case ItemType.Lightsaber:
-                this.itemContainerData.lightsaber.isActive = false;
+            case ItemType.LightSaber:
+                this.itemContainerData.lightSaber.isActive = false;
                 break;
             case ItemType.Helmet:
                 this.itemContainerData.helmet.isActive = false;
@@ -138,8 +138,8 @@ export class ItemContainerService {
             case ItemType.RayGun:
                 this.itemContainerData.rayGun.isActive = false;
                 break;
-            case ItemType.Jetpack:
-                this.itemContainerData.jetpack.isActive = false;
+            case ItemType.JetPack:
+                this.itemContainerData.jetPack.isActive = false;
                 break;
             case ItemType.Shoes:
                 this.itemContainerData.shoes.isActive = false;

@@ -1,9 +1,3 @@
-export const MAP_SMALL_SIZE = 10;
-export const MAP_MEDIUM_SIZE = 15;
-export const MAP_BIG_SIZE = 20;
-export const MAP_SMALL_SPAWN_POINT = 2;
-export const MAP_MEDIUM_SPAWN_POINT = 4;
-export const MAP_BIG_SPAWN_POINT = 6;
 export const FULL_MAP_DIMENSION = 100;
 export enum SpawnPointNumber {
     SmallSpawnPointNum = 2,

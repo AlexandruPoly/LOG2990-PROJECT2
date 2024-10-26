@@ -13,7 +13,7 @@ describe('ItemComponent', () => {
     let itemContainerService: ItemContainerService;
 
     const mockItem: Item = {
-        itemType: ItemType.Lightsaber,
+        itemType: ItemType.LightSaber,
         isActive: true,
     };
 
@@ -45,7 +45,7 @@ describe('ItemComponent', () => {
     });
 
     it('should display the correct tooltip message for Jetpack item', () => {
-        const tooltipMsg = component.getMsg(ItemType.Lightsaber);
+        const tooltipMsg = component.getMsg(ItemType.LightSaber);
         expect(tooltipMsg).toEqual('Cet objet donne +2 attaque et +2 rapidité');
     });
 
@@ -65,7 +65,7 @@ describe('ItemComponent', () => {
     });
 
     it('should display the correct tooltip message for Jetpack item', () => {
-        const tooltipMsg = component.getMsg(ItemType.Jetpack);
+        const tooltipMsg = component.getMsg(ItemType.JetPack);
         expect(tooltipMsg).toEqual("Cet objet permet d'ignorer les murs et les portes pendant un tour");
     });
 
