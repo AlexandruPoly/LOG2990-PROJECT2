@@ -22,19 +22,19 @@ import { v4 as uuidv4 } from 'uuid';
     imports: [CommonModule, FormsModule, MatFormFieldModule, MatInputModule, MatButtonModule, MatSelectModule, EightBitButtonComponent, MatTooltip],
 })
 export class CharacterCreationDialogComponent {
-    skins = SkinList;
-    characterName: string = '';
-    selectedSkin: Skin | null = null;
-    bonus: string = '';
-    d6Attribute: string = 'defense';
-    d4Attribute: string = 'damage';
-    attributes = {
+    private characterName: string = '';
+    private selectedSkin: Skin | null = null;
+    private bonus: string = '';
+    private d6Attribute: string = 'defense';
+    private d4Attribute: string = 'damage';
+    private attributes = {
         health: 4,
         speed: 4,
         defense: 4,
         damage: 4,
     };
     character: Character;
+    skins = SkinList;
 
     constructor(
         public dialogRef: MatDialogRef<CharacterCreationDialogComponent>,
