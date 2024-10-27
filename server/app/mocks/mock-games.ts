@@ -17,12 +17,33 @@ const MOCK_TILE_2: TileDto = {
     tileCoord: { x: 1, y: 1 } as CoordinateDto,
 };
 
+const MOCK_TILE_3: TileDto = {
+    tileType: TileType.Ice,
+    tileUrl: 'another-url',
+    itemType: undefined,
+    tileCoord: { x: 1, y: 1 } as CoordinateDto,
+};
+
 export const MOCK_GAME_1: GameMap = {
     _id: '1',
     mapSize: 2,
     mapGrid: [
         [MOCK_TILE_1, MOCK_TILE_2],
         [MOCK_TILE_2, MOCK_TILE_1],
+    ],
+    mapName: 'Game 1',
+    gameMode: 'Classic',
+    mapImage: null,
+    isVisible: true,
+    mapComment: 'Allo',
+    lastModified: '2023-09-23',
+};
+export const MOCK_GAME_2: GameMap = {
+    _id: '1',
+    mapSize: 2,
+    mapGrid: [
+        [MOCK_TILE_3, MOCK_TILE_3],
+        [MOCK_TILE_3, MOCK_TILE_3],
     ],
     mapName: 'Game 1',
     gameMode: 'Classic',
