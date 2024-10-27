@@ -1,6 +1,5 @@
 import { TileType } from '@app/const/const-tile';
 import { Character } from '@app/interfaces/character';
-import { Coordinate } from '@app/interfaces/coordinate';
 import { GameMap } from '@app/interfaces/game-map';
 import { GameViewService } from '@app/services/game-view/game-view.service';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -9,8 +8,8 @@ import { CombatService } from './combat.service';
 describe('CombatService', () => {
     let service: CombatService;
     let gameViewService: GameViewService;
-    const evadeSuccess = 0.9;
-    const evadeFail = 0.1;
+    // const evadeSuccess = 0.9;
+    // const evadeFail = 0.1;
 
     const mockGameMap: GameMap = {
         mapName: 'Test Map',
@@ -34,8 +33,8 @@ describe('CombatService', () => {
 
     const player1: Character = { speed: 10, health: 100, damage: 15, defense: 5, d4Attribute: 'damage' } as Character;
     const player2: Character = { speed: 5, health: 100, damage: 10, defense: 10, d4Attribute: 'defense' } as Character;
-    const player1Coordinate: Coordinate = { x: 0, y: 0 };
-    const player2Coordinate: Coordinate = { x: 1, y: 1 };
+    // const player1Coordinate: Coordinate = { x: 0, y: 0 };
+    // const player2Coordinate: Coordinate = { x: 1, y: 1 };
 
     beforeEach(async () => {
         gameViewService = { gameMap: mockGameMap } as GameViewService;
