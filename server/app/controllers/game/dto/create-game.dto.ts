@@ -1,3 +1,4 @@
+import { Tile } from '@app/interfaces/tile';
 import { Type } from 'class-transformer';
 import { IsArray, IsBoolean, IsNotEmpty, IsNumber, IsString, ValidateNested } from 'class-validator';
 import { TileDto } from './tile.dto';
@@ -10,7 +11,7 @@ export class CreateGameDto {
     @IsArray()
     @ValidateNested({ each: true })
     @Type(() => TileDto)
-    mapGrid: TileDto[][];
+    mapGrid: Tile[][];
 
     @IsNumber()
     @IsNotEmpty()

@@ -3,7 +3,7 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Event, NavigationEnd, Router } from '@angular/router';
 import { MapItemComponent } from '@app/components/map-item/map-item.component';
-import { mockGame1 } from '@app/mocks/mock-games';
+import { MOCK_GAME_1 } from '@app/mocks/mock-games';
 import { ErrorService } from '@app/services/error/error.service';
 import { MapCommunicationService } from '@app/services/map-communication/map-communication.service';
 import { Subject } from 'rxjs';
@@ -41,7 +41,7 @@ describe('MapItemComponent', () => {
     beforeEach(() => {
         fixture = TestBed.createComponent(MapItemComponent);
         component = fixture.componentInstance;
-        component.mapItem = mockGame1;
+        component.mapItem = MOCK_GAME_1;
         fixture.detectChanges();
     });
 
@@ -76,7 +76,7 @@ describe('MapItemComponent', () => {
     it('should call editGame() with correct game when item edit button is clicked and is on admin', () => {
         spyOn(component, 'editGame');
 
-        component.mapItem = mockGame1;
+        component.mapItem = MOCK_GAME_1;
 
         component.isAdminRoute = true;
 
@@ -92,7 +92,7 @@ describe('MapItemComponent', () => {
     it('should call confirmDeleteGame() with correct game when item delete button is clicked and is on admin', () => {
         spyOn(component, 'onConfirmDelete');
 
-        component.mapItem = mockGame1;
+        component.mapItem = MOCK_GAME_1;
 
         component.isAdminRoute = true;
 
@@ -117,7 +117,7 @@ describe('MapItemComponent', () => {
     it('should call toggleVisibility() with correct game when item toggle visibility button is clicked and is on admin', () => {
         spyOn(component, 'toggleVisibility');
 
-        component.mapItem = mockGame1;
+        component.mapItem = MOCK_GAME_1;
 
         component.isAdminRoute = true;
 
@@ -131,7 +131,7 @@ describe('MapItemComponent', () => {
     });
 
     it("shouldn't display admin buttons when not on the admin route", () => {
-        component.mapItem = mockGame1;
+        component.mapItem = MOCK_GAME_1;
 
         component.isAdminRoute = false;
 
@@ -148,7 +148,7 @@ describe('MapItemComponent', () => {
 
     it('should handle case when game ID is undefined in editGame method', async () => {
         // Set the mapitem with no _id (i.e., undefined)
-        component.mapItem = { ...mockGame1, _id: undefined };
+        component.mapItem = { ...MOCK_GAME_1, _id: undefined };
         component.isAdminRoute = true;
 
         // Spy on the mapCommunicationService's fetchFullGame to ensure it's not called
@@ -162,13 +162,13 @@ describe('MapItemComponent', () => {
     });
 
     it('should navigate to /edition with the correct gameMap state in editGame method', async () => {
-        const mockFullGame = { ...mockGame1, someAdditionalData: 'test' }; // Mock the full game response
+        const mockFullGame = { ...MOCK_GAME_1, someAdditionalData: 'test' }; // Mock the full game response
 
         // Spy on the mapCommunicationService's fetchFullGame and return the mockFullGame
         spyOn(mapCommunicationService, 'fetchFullGame').and.returnValue(Promise.resolve(mockFullGame));
 
         // Call the editGame method with a valid game that has an _id
-        await component.editGame(mockGame1);
+        await component.editGame(MOCK_GAME_1);
 
         // Assert that fetchFullGame was called with the correct game ID
         expect(mapCommunicationService.fetchFullGame).toHaveBeenCalledWith('1');
@@ -194,13 +194,13 @@ describe('MapItemComponent', () => {
 
     it('should call mapCommunicationService.delete() with the provided map in confirmDeleteGame()', () => {
         spyOn(mapCommunicationService, 'delete').and.returnValue(Promise.resolve());
-        component.onConfirmDelete(mockGame1);
-        expect(mapCommunicationService.delete).toHaveBeenCalledWith(mockGame1);
+        component.onConfirmDelete(MOCK_GAME_1);
+        expect(mapCommunicationService.delete).toHaveBeenCalledWith(MOCK_GAME_1);
     });
 
     it('should call mapCommunicationService.toggleVisibility() with the provided map in toggleVisibility()', () => {
         spyOn(mapCommunicationService, 'toggleVisibility').and.returnValue(undefined);
-        component.toggleVisibility(mockGame1);
-        expect(mapCommunicationService.toggleVisibility).toHaveBeenCalledWith(mockGame1);
+        component.toggleVisibility(MOCK_GAME_1);
+        expect(mapCommunicationService.toggleVisibility).toHaveBeenCalledWith(MOCK_GAME_1);
     });
 });

@@ -1,13 +1,13 @@
 import { ItemContainerData } from '@app/classes/item-container-data';
 import { ItemService } from '@app/services/item/item.service';
 import { ItemType } from 'src/const/const-items';
-import { mockGame3 } from './mock-games';
+import { MOCK_GAME_3 } from './mock-games';
 
 export const ITEM_CONTAINER_DATA: ItemContainerData = new ItemContainerData(new ItemService());
 const itemService = new ItemService();
 
 export const MOCK_ITEM_CONTAINER_DATA = {
-    gameMap: mockGame3,
+    gameMap: MOCK_GAME_3,
     item1: itemService.createItem(ItemType.LightSaber),
     item2: itemService.createItem(ItemType.Helmet),
     item3: itemService.createItem(ItemType.Portal),

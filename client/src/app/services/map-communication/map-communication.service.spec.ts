@@ -3,8 +3,8 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { GameMap } from '@app/interfaces/game-map';
 import { GameMapSummary } from '@app/interfaces/game-map-summary';
-import { mockGame1, mockGame2 } from '@app/mocks/mock-games';
-import { mockTile } from '@app/mocks/mock-tiles';
+import { MOCK_GAME_1, MOCK_GAME_2 } from '@app/mocks/mock-games';
+import { MOCK_TILE } from '@app/mocks/mock-tiles';
 import { ErrorService } from '@app/services/error/error.service';
 import { environment } from 'src/environments/environment';
 import { MapCommunicationService } from './map-communication.service';
@@ -14,8 +14,8 @@ describe('MapCommunicationService', () => {
     let httpMock: HttpTestingController;
     let errorServiceSpy: jasmine.SpyObj<ErrorService>;
 
-    const mockSummaryResponse: GameMapSummary[] = [mockGame1, mockGame2];
-    const mockFullGameResponse: GameMap = { ...mockGame1, mapGrid: [[mockTile]] };
+    const mockSummaryResponse: GameMapSummary[] = [MOCK_GAME_1, MOCK_GAME_2];
+    const mockFullGameResponse: GameMap = { ...MOCK_GAME_1, mapGrid: [[MOCK_TILE]] };
 
     beforeEach(() => {
         const errorServiceMock = jasmine.createSpyObj('ErrorService', ['showError']);
@@ -43,7 +43,7 @@ describe('MapCommunicationService', () => {
     });
 
     it('should call confirmAction and update confirmationSource with confirmDeleteMapID value', () => {
-        const mockDeleteMapId = mockGame1._id;
+        const mockDeleteMapId = MOCK_GAME_1._id;
         service.confirmDeleteMapID.set(mockDeleteMapId);
 
         spyOn(service.confirmationSource, 'next');
@@ -139,7 +139,7 @@ describe('MapCommunicationService', () => {
 
     describe('toggleVisibility', () => {
         it('should toggle the visibility of a game and send a patch request', () => {
-            const gameToToggle = { ...mockGame1, isVisible: true };
+            const gameToToggle = { ...MOCK_GAME_1, isVisible: true };
 
             service.toggleVisibility(gameToToggle);
 
@@ -156,53 +156,53 @@ describe('MapCommunicationService', () => {
         it('should delete a game and update gamesSummary signal', async () => {
             spyOn(service, 'fetchGameSummaries').and.callThrough();
 
-            service.delete(mockGame1);
-            const req = httpMock.expectOne(`${environment.serverUrl}/api/games/${mockGame1._id}`);
+            service.delete(MOCK_GAME_1);
+            const req = httpMock.expectOne(`${environment.serverUrl}/api/games/${MOCK_GAME_1._id}`);
             expect(req.request.method).toBe('DELETE');
             req.flush({});
 
             const summaryReq = httpMock.expectOne(`${environment.serverUrl}/api/games/summary`);
             expect(summaryReq.request.method).toBe('GET');
-            summaryReq.flush([mockGame2]);
+            summaryReq.flush([MOCK_GAME_2]);
 
-            expect(service.gamesSummary()).toEqual([mockGame2]);
+            expect(service.gamesSummary()).toEqual([MOCK_GAME_2]);
             expect(service.fetchGameSummaries).toHaveBeenCalled();
         });
 
         it('should handle 404 error when deleting a game', async () => {
-            service.delete(mockGame1).then(() => {
+            service.delete(MOCK_GAME_1).then(() => {
                 expect(errorServiceSpy.showError).toHaveBeenCalledWith('Le jeu a déjà été supprimé.');
             });
 
-            const req = httpMock.expectOne(`${environment.serverUrl}/api/games/${mockGame1._id}`);
+            const req = httpMock.expectOne(`${environment.serverUrl}/api/games/${MOCK_GAME_1._id}`);
             expect(req.request.method).toBe('DELETE');
             req.flush({}, { status: 404, statusText: 'Not Found' });
 
             const summaryReq = httpMock.expectOne(`${environment.serverUrl}/api/games/summary`);
             expect(summaryReq.request.method).toBe('GET');
-            summaryReq.flush([mockGame2]);
+            summaryReq.flush([MOCK_GAME_2]);
         });
 
         it('should handle other errors during deleting a game', async () => {
-            service.delete(mockGame1).then(() => {
+            service.delete(MOCK_GAME_1).then(() => {
                 expect(errorServiceSpy.showError).toHaveBeenCalledWith('Une erreur est survenue lors de la suppression du jeu.');
             });
 
-            const req = httpMock.expectOne(`${environment.serverUrl}/api/games/${mockGame1._id}`);
+            const req = httpMock.expectOne(`${environment.serverUrl}/api/games/${MOCK_GAME_1._id}`);
             expect(req.request.method).toBe('DELETE');
             req.flush({}, { status: 500, statusText: 'Server Error' });
 
             const summaryReq = httpMock.expectOne(`${environment.serverUrl}/api/games/summary`);
             expect(summaryReq.request.method).toBe('GET');
-            summaryReq.flush([mockGame2]);
+            summaryReq.flush([MOCK_GAME_2]);
         });
     });
 
     describe('updateGame', () => {
         it('should successfully update a game', async () => {
-            const updatePromise = service.updateGame(mockGame1);
+            const updatePromise = service.updateGame(MOCK_GAME_1);
 
-            const req = httpMock.expectOne(`${environment.serverUrl}/api/games/${mockGame1._id}`);
+            const req = httpMock.expectOne(`${environment.serverUrl}/api/games/${MOCK_GAME_1._id}`);
             expect(req.request.method).toBe('PUT');
             req.flush({});
 
@@ -212,9 +212,9 @@ describe('MapCommunicationService', () => {
         it('should call createGame if update results in 404 error', async () => {
             spyOn(service, 'createGame').and.callThrough();
 
-            const updatePromise = service.updateGame(mockGame1);
+            const updatePromise = service.updateGame(MOCK_GAME_1);
 
-            const req = httpMock.expectOne(`${environment.serverUrl}/api/games/${mockGame1._id}`);
+            const req = httpMock.expectOne(`${environment.serverUrl}/api/games/${MOCK_GAME_1._id}`);
             expect(req.request.method).toBe('PUT');
             req.flush({}, { status: 404, statusText: 'Not Found' });
 
@@ -224,13 +224,13 @@ describe('MapCommunicationService', () => {
 
             await updatePromise;
 
-            expect(service.createGame).toHaveBeenCalledWith(mockGame1);
+            expect(service.createGame).toHaveBeenCalledWith(MOCK_GAME_1);
         });
 
         it('should set an error message for other errors', async () => {
-            const updatePromise = service.updateGame(mockGame1);
+            const updatePromise = service.updateGame(MOCK_GAME_1);
 
-            const req = httpMock.expectOne(`${environment.serverUrl}/api/games/${mockGame1._id}`);
+            const req = httpMock.expectOne(`${environment.serverUrl}/api/games/${MOCK_GAME_1._id}`);
             expect(req.request.method).toBe('PUT');
             req.flush({}, { status: 500, statusText: 'Server Error' });
 
@@ -242,7 +242,7 @@ describe('MapCommunicationService', () => {
 
     describe('createGame', () => {
         it('should successfully create a game', async () => {
-            const createPromise = service.createGame(mockGame1);
+            const createPromise = service.createGame(MOCK_GAME_1);
 
             const req = httpMock.expectOne(`${environment.serverUrl}/api/games`);
             expect(req.request.method).toBe('POST');
@@ -254,7 +254,7 @@ describe('MapCommunicationService', () => {
         });
 
         it('should set an error message if a game with the same name already exists (409 Conflict)', async () => {
-            const createPromise = service.createGame(mockGame1);
+            const createPromise = service.createGame(MOCK_GAME_1);
 
             const req = httpMock.expectOne(`${environment.serverUrl}/api/games`);
             expect(req.request.method).toBe('POST');
@@ -266,7 +266,7 @@ describe('MapCommunicationService', () => {
         });
 
         it('should set a generic error message for non-409 errors during game creation', async () => {
-            const createPromise = service.createGame(mockGame1);
+            const createPromise = service.createGame(MOCK_GAME_1);
 
             const req = httpMock.expectOne(`${environment.serverUrl}/api/games`);
             expect(req.request.method).toBe('POST');
@@ -279,8 +279,8 @@ describe('MapCommunicationService', () => {
     });
     describe('setSelectedMap', () => {
         it('should set the selected game map', () => {
-            service.setSelectedMap(mockGame1);
-            expect(service.selectedGame()).toEqual(mockGame1);
+            service.setSelectedMap(MOCK_GAME_1);
+            expect(service.selectedGame()).toEqual(MOCK_GAME_1);
         });
     });
 });

@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { MatDialogRef } from '@angular/material/dialog';
 import { MatInputModule } from '@angular/material/input';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { mockCharacter1 } from '@app/mocks/mock-character';
+import { MOCK_CHARACTER_1 } from '@app/mocks/mock-character';
 import { ErrorService } from '@app/services/error/error.service';
 import { CharacterCreationDialogComponent } from './character-creation-dialog.component';
 
@@ -132,7 +132,7 @@ describe('CharacterCreationDialogComponent', () => {
     });
 
     it("should close the dialog with the player's name, skin and attributes on confirm", () => {
-        let character = mockCharacter1;
+        let character = MOCK_CHARACTER_1;
         component.characterName = character.name;
         component.selectedSkin = character.skin;
         component.bonus = 'health';

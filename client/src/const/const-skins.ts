@@ -5,7 +5,7 @@ const SKIN_3_URL = 'assets/characters/PERSO3.png';
 const SKIN_4_URL = 'assets/characters/PERSO4.png';
 const SKIN_5_URL = 'assets/characters/PERSO5.png';
 
-export const skinList: Skin[] = [
+export const SKIN_LIST: Skin[] = [
     { name: 'Skin 1', skinUrl: SKIN_1_URL },
     { name: 'Skin 2', skinUrl: SKIN_2_URL },
     { name: 'Skin 3', skinUrl: SKIN_3_URL },

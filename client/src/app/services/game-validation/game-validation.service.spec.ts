@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Tile } from '@app/interfaces/tile';
-import { mockGameInvalid, mockGameValid } from '@app/mocks/mock-games';
+import { MOCK_GAME_INVALID, MOCK_GAME_VALID } from '@app/mocks/mock-games';
 import { ErrorService } from '@app/services/error/error.service';
 import { TileType } from 'src/const/const-tile';
 import { ValidationError } from 'src/const/const-validation';
@@ -20,7 +20,7 @@ describe('GameValidationService', () => {
         expect(service).toBeTruthy();
     });
     it('should return invalid with all the correct error', () => {
-        const invalidGame = { ...mockGameInvalid, mapName: '' };
+        const invalidGame = { ...MOCK_GAME_INVALID, mapName: '' };
         const result = service.validateGameData(invalidGame, 0);
         expect(result.isValid).toBe(false);
         expect(errorServiceSpy.showError).toHaveBeenCalledWith(
@@ -35,12 +35,12 @@ describe('GameValidationService', () => {
     });
 
     it('should return invalid when there are spawn points to place', () => {
-        const result = service.validateGameData(mockGameValid, 2);
+        const result = service.validateGameData(MOCK_GAME_VALID, 2);
         expect(result.isValid).toBe(false);
         expect(errorServiceSpy.showError).toHaveBeenCalledWith(ValidationError.Error + ValidationError.SpawnPoint);
     });
     it('should return valid when all fields are correctly populated', () => {
-        const result = service.validateGameData(mockGameValid, 0);
+        const result = service.validateGameData(MOCK_GAME_VALID, 0);
         expect(result.isValid).toBe(true);
         expect(result.fields.isNameValid).toBe(true);
         expect(result.fields.isDescriptionValid).toBe(true);
@@ -49,7 +49,7 @@ describe('GameValidationService', () => {
         let mapGrid: Tile[][];
         const BOUNDARY = 3;
         beforeEach(() => {
-            mapGrid = mockGameInvalid.mapGrid;
+            mapGrid = MOCK_GAME_INVALID.mapGrid;
         });
         it('should return 1 if the row is out of bounds', () => {
             const result = service['isWall'](mapGrid, -1, 1, BOUNDARY, BOUNDARY);
@@ -85,12 +85,12 @@ describe('GameValidationService', () => {
     describe('verifyEachDoorBetweenTwoWall()', () => {
         let mapGrid: Tile[][];
         it('should return false if a door is not between two walls', () => {
-            mapGrid = mockGameInvalid.mapGrid;
+            mapGrid = MOCK_GAME_INVALID.mapGrid;
             const result = service['verifyEachDoorBetweenTwoWall'](mapGrid);
             expect(result).toBe(false);
         });
         it('should return true if all doors are between two walls', () => {
-            mapGrid = mockGameValid.mapGrid;
+            mapGrid = MOCK_GAME_VALID.mapGrid;
             const result = service['verifyEachDoorBetweenTwoWall'](mapGrid);
             expect(result).toBe(true);
         });
@@ -168,12 +168,12 @@ describe('GameValidationService', () => {
         let mapGrid: Tile[][];
 
         it('should return false if there is less than 50% ground', () => {
-            mapGrid = mockGameInvalid.mapGrid;
+            mapGrid = MOCK_GAME_INVALID.mapGrid;
             const result = service['verify50PercentAreGround'](mapGrid);
             expect(result).toBe(false);
         });
         it('should return true if there is 50% ground', () => {
-            mapGrid = mockGameValid.mapGrid;
+            mapGrid = MOCK_GAME_VALID.mapGrid;
             const result = service['verify50PercentAreGround'](mapGrid);
             expect(result).toBe(true);
         });
@@ -182,13 +182,13 @@ describe('GameValidationService', () => {
         let mapGrid: Tile[][];
 
         it('should return false if not all tiles are accessible', () => {
-            mapGrid = mockGameInvalid.mapGrid;
+            mapGrid = MOCK_GAME_INVALID.mapGrid;
             const result = service['verifyAllTilesAreAccessible'](mapGrid);
             expect(result).toBe(false);
         });
 
         it('should return true if all tiles are accessible', () => {
-            mapGrid = mockGameValid.mapGrid;
+            mapGrid = MOCK_GAME_VALID.mapGrid;
             const result = service['verifyAllTilesAreAccessible'](mapGrid);
             expect(result).toBe(true);
         });

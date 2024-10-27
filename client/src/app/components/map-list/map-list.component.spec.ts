@@ -2,7 +2,7 @@ import { signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MapListComponent } from '@app/components/map-list/map-list.component';
 import { GameMapSummary } from '@app/interfaces/game-map-summary';
-import { mockGame1, mockGame2 } from '@app/mocks/mock-games';
+import { MOCK_GAME_1, MOCK_GAME_2 } from '@app/mocks/mock-games';
 import { MapCommunicationService } from '@app/services/map-communication/map-communication.service';
 import { of } from 'rxjs';
 
@@ -13,11 +13,11 @@ describe('MapListComponent', () => {
     let mockMapsSignal: WritableSignal<GameMapSummary[]>;
     let mockSelectedGame: WritableSignal<GameMapSummary>;
 
-    const mockMaps: GameMapSummary[] = [mockGame1, mockGame2];
+    const mockMaps: GameMapSummary[] = [MOCK_GAME_1, MOCK_GAME_2];
 
     beforeEach(async () => {
         mockMapsSignal = signal<GameMapSummary[]>(mockMaps);
-        mockSelectedGame = signal(mockGame1);
+        mockSelectedGame = signal(MOCK_GAME_1);
 
         mockMapCommunicationService = {
             gamesSummary: mockMapsSignal,

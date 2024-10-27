@@ -11,7 +11,7 @@ import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-
 import { Character } from '@app/interfaces/character';
 import { Skin } from '@app/interfaces/skin';
 import { ErrorService } from '@app/services/error/error.service';
-import { skinList } from 'src/const/const-skins';
+import { SKIN_LIST } from 'src/const/const-skins';
 import { v4 as uuidv4 } from 'uuid';
 
 @Component({
@@ -33,8 +33,8 @@ export class CharacterCreationDialogComponent {
         defense: 4,
         damage: 4,
     };
+    skins = SKIN_LIST;
     character: Character;
-    skins = skinList;
 
     constructor(
         public dialogRef: MatDialogRef<CharacterCreationDialogComponent>,
@@ -100,7 +100,7 @@ export class CharacterCreationDialogComponent {
             return;
         }
 
-        this.character = {
+        const character = {
             name: this.characterName,
             id: uuidv4(),
             skin: this.selectedSkin as Skin,
@@ -113,7 +113,8 @@ export class CharacterCreationDialogComponent {
             isAdmin: false,
             gamesWon: 0,
         };
+        this.character = character;
 
-        this.dialogRef.close(this.character);
+        this.dialogRef.close(character);
     }
 }
