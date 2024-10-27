@@ -39,7 +39,7 @@ export class CreationPageService {
                     this.selectedGame = await this.mapCommunicationService.fetchFullGame(selectedGameMapID);
                     if (this.selectedGame?.isVisible) {
                         this.router.navigate(['/loading'], {
-                            state: { character: result, gameMap: this.selectedGame },
+                            state: { character: result.character, gameMap: this.selectedGame },
                         });
                         return;
                     }

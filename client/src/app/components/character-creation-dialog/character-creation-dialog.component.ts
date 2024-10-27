@@ -100,7 +100,7 @@ export class CharacterCreationDialogComponent {
             return;
         }
 
-        const character = {
+        this.character = {
             name: this.characterName,
             id: uuidv4(),
             skin: this.selectedSkin as Skin,
@@ -113,8 +113,7 @@ export class CharacterCreationDialogComponent {
             isAdmin: false,
             gamesWon: 0,
         };
-        this.character = character;
 
-        this.dialogRef.close(character);
+        this.dialogRef.close({ character: this.character });
     }
 }

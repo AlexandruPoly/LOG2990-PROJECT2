@@ -139,6 +139,6 @@ describe('CharacterCreationDialogComponent', () => {
         component.attributes = { health: character.health, speed: character.speed, defense: character.defense, damage: character.damage };
         component.onConfirm();
         character = component.character;
-        expect(dialogRef.close).toHaveBeenCalledWith(character);
+        expect(dialogRef.close).toHaveBeenCalledWith({ character });
     });
 });
