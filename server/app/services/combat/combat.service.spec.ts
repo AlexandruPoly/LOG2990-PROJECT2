@@ -1,3 +1,4 @@
+import { FLEE_FAIL, FLEE_SUCCESS } from '@app/const/const-values';
 import { MOCK_CHARACTER_1, MOCK_CHARACTER_2 } from '@app/mocks/mock-character';
 import { MOCK_GAME_1, MOCK_GAME_2 } from '@app/mocks/mock-games';
 import { GameViewService } from '@app/services/game-view/game-view.service';
@@ -6,18 +7,14 @@ import { CombatService } from './combat.service';
 
 describe('CombatService', () => {
     let service: CombatService;
-    let gameViewService: GameViewService;
 
     beforeEach(async () => {
         const module: TestingModule = await Test.createTestingModule({
             providers: [CombatService, GameViewService],
         }).compile();
 
-        gameViewService = module.get<GameViewService>(GameViewService);
         service = module.get<CombatService>(CombatService);
     });
-
-    const createCharacter = MOCK_CHARACTER_1;
 
     it('should initialize combat with correct player turn based on speed', () => {
         const firstTurnPlayer = service.startCombatInitialize(MOCK_CHARACTER_1, MOCK_CHARACTER_2, MOCK_GAME_1, 'socket1', 'socket2');
@@ -51,7 +48,7 @@ describe('CombatService', () => {
 
     it('should attempt to flee and end fight on success for player 2', () => {
         service.startCombatInitialize(MOCK_CHARACTER_1, MOCK_CHARACTER_2, MOCK_GAME_1, 'socket1', 'socket2');
-        jest.spyOn(Math, 'random').mockReturnValue(0.1);
+        jest.spyOn(Math, 'random').mockReturnValue(FLEE_FAIL);
         const result = service.flee();
         expect(result.success).toBe(false);
         expect(service.playerTwoEvadeAttemptRemaining).toBe(1);
@@ -59,7 +56,7 @@ describe('CombatService', () => {
 
     it('should attempt to flee and decrease attempts on failed for player 2', () => {
         service.startCombatInitialize(MOCK_CHARACTER_2, MOCK_CHARACTER_1, MOCK_GAME_1, 'socket1', 'socket2');
-        jest.spyOn(Math, 'random').mockReturnValue(0.9);
+        jest.spyOn(Math, 'random').mockReturnValue(FLEE_SUCCESS);
         const result = service.flee();
         expect(result.success).toBe(true);
         expect(service.playerTwoEvadeAttemptRemaining).toBe(2);
@@ -68,7 +65,7 @@ describe('CombatService', () => {
     it('should attempt to flee and end fight on success for player 1', () => {
         service.startCombatInitialize(MOCK_CHARACTER_1, MOCK_CHARACTER_2, MOCK_GAME_1, 'socket1', 'socket2');
         service.attack();
-        jest.spyOn(Math, 'random').mockReturnValue(0.1);
+        jest.spyOn(Math, 'random').mockReturnValue(FLEE_FAIL);
         const result = service.flee();
         expect(result.success).toBe(false);
         expect(service.playerOneEvadeAttemptRemaining).toBe(1);
@@ -77,7 +74,7 @@ describe('CombatService', () => {
     it('should attempt to flee and decrease attempts on failed for player 1', () => {
         service.startCombatInitialize(MOCK_CHARACTER_1, MOCK_CHARACTER_2, MOCK_GAME_1, 'socket1', 'socket2');
         service.attack();
-        jest.spyOn(Math, 'random').mockReturnValue(0.9);
+        jest.spyOn(Math, 'random').mockReturnValue(FLEE_SUCCESS);
         const result = service.flee();
         expect(result.success).toBe(true);
         expect(service.playerOneEvadeAttemptRemaining).toBe(2);
