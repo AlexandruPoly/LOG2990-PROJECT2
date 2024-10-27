@@ -130,8 +130,8 @@ describe('LoadingPageService', () => {
 
         it('should navigate to /game on gameStarted event', () => {
             history.pushState({ accessCode: '', character: mockCharacter1 }, '');
-            const mockGameMap = mockGame1;
-            history.replaceState({ ...history.state, gameMap: mockGameMap }, '');
+
+            history.replaceState({ ...history.state, gameMap: mockGame1 }, '');
 
             service.connect();
             socketHelper.peerSideEmit('gameStarted');

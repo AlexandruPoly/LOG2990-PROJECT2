@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Item } from '@app/interfaces/item';
-import { MAP_BIG_SIZE, MAP_BIG_SPAWN_POINT, MAP_MEDIUM_SIZE, MAP_MEDIUM_SPAWN_POINT, MAP_SMALL_SPAWN_POINT } from 'src/const/const-game-map';
+import { MapSize, NbPlayers } from 'src/const/const-game-map';
 import { ItemType } from 'src/const/const-items';
 
 @Injectable({
@@ -16,12 +16,12 @@ export class ItemService {
     }
 
     getSpawnPointAndItemNumber(mapSize: number): number {
-        if (mapSize === MAP_BIG_SIZE) {
-            return MAP_BIG_SPAWN_POINT;
-        } else if (mapSize === MAP_MEDIUM_SIZE) {
-            return MAP_MEDIUM_SPAWN_POINT;
+        if (mapSize === MapSize.BigSizeMap) {
+            return NbPlayers.BigSizeMap;
+        } else if (mapSize === MapSize.MediumSizeMap) {
+            return NbPlayers.MediumSizeMap;
         } else {
-            return MAP_SMALL_SPAWN_POINT;
+            return NbPlayers.SmallSizeMap;
         }
     }
 

@@ -4,7 +4,7 @@ import { Tile } from '@app/interfaces/tile';
 import { ValidationFields } from '@app/interfaces/validation-fields';
 import { ErrorService } from '@app/services/error/error.service';
 import { TileType } from 'src/const/const-tile';
-import { validationError } from 'src/const/const-validation';
+import { ValidationError } from 'src/const/const-validation';
 
 @Injectable({
     providedIn: 'root',
@@ -13,8 +13,8 @@ export class GameValidationService {
     constructor(private errorService: ErrorService) {}
 
     validateGameData(game: GameMap, numberSpawnPointToPlace: number): { isValid: boolean; fields: ValidationFields } {
-        let errorMessage: string = validationError.error;
-        let errorList: string = '';
+        let errorMessage: string = ValidationError.Error;
+        let errorList = '';
         let isValid = true;
 
         const fields: ValidationFields = {
@@ -23,27 +23,27 @@ export class GameValidationService {
         };
 
         if (!game.mapName || game.mapName.trim() === '') {
-            errorList += validationError.name;
+            errorList += ValidationError.Name;
             fields.isNameValid = false;
         }
         if (!game.mapComment || game.mapComment.trim() === '') {
-            errorList += validationError.description;
+            errorList += ValidationError.Description;
             fields.isDescriptionValid = false;
         }
         if (numberSpawnPointToPlace !== 0) {
-            errorList += validationError.spawnPoint;
+            errorList += ValidationError.SpawnPoint;
         }
 
         if (!this.verifyEachDoorBetweenTwoWall(game.mapGrid)) {
-            errorList += validationError.door;
+            errorList += ValidationError.Door;
         }
 
         if (!this.verifyAllTilesAreAccessible(game.mapGrid)) {
-            errorList += validationError.accessible;
+            errorList += ValidationError.Accessible;
         }
 
         if (!this.verify50PercentAreGround(game.mapGrid)) {
-            errorList += validationError.ground;
+            errorList += ValidationError.Ground;
         }
 
         if (errorList) {
