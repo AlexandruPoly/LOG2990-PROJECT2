@@ -11,7 +11,7 @@ import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-
 import { Character } from '@app/interfaces/character';
 import { Skin } from '@app/interfaces/skin';
 import { ErrorService } from '@app/services/error/error.service';
-import { SkinList } from 'src/const/const-skins';
+import { skinList } from 'src/const/const-skins';
 import { v4 as uuidv4 } from 'uuid';
 
 @Component({
@@ -34,7 +34,7 @@ export class CharacterCreationDialogComponent {
         damage: 4,
     };
     character: Character;
-    skins = SkinList;
+    skins = skinList;
 
     constructor(
         public dialogRef: MatDialogRef<CharacterCreationDialogComponent>,

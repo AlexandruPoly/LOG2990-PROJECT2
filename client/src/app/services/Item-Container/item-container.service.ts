@@ -48,13 +48,14 @@ export class ItemContainerService {
 
     dragCoordinates(coord: Coordinate | null = null) {
         if (coord === null) {
+            this.dragOnPastCoordinate();
             return;
         }
         this.isDraggedCalled = true;
         const gameMap = this.itemContainerData.gameMap;
         const tile = gameMap.mapGrid[coord.x][coord.y];
         const itemType = tile.itemType;
-        if (coord && !itemType) {
+        if (!itemType) {
             this.addItemToTile(coord);
             this.itemContainerData.draggedItem = '';
         } else {

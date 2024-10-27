@@ -23,6 +23,14 @@ export class EightBitButtonComponent implements OnInit {
 
     constructor(private sanitizer: DomSanitizer) {}
 
+    @HostBinding('style')
+    get style(): SafeStyle {
+        return this.sanitizer.bypassSecurityTrustStyle(`
+      --background-color: ${this.dynamicBackgroundColor};
+      --font-color: ${this.fontColor};
+      --box-shadow: ${this.boxShadow};
+    `);
+    }
     ngOnInit() {
         this.dynamicBackgroundColor = this.backgroundColor;
         this.boxShadowColor = this.calculateColorIntensity(this.backgroundColor, SHADOW_VALUE);
@@ -59,14 +67,5 @@ export class EightBitButtonComponent implements OnInit {
                   b: parseInt(result[3], 16),
               }
             : { r: 0, g: 0, b: 0 };
-    }
-
-    @HostBinding('attr.style')
-    public get style(): SafeStyle {
-        return this.sanitizer.bypassSecurityTrustStyle(`
-      --background-color: ${this.dynamicBackgroundColor};
-      --font-color: ${this.fontColor};
-      --box-shadow: ${this.boxShadow};
-    `);
     }
 }
