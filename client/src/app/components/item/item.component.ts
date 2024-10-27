@@ -3,7 +3,7 @@ import { Component, Input } from '@angular/core';
 import { MatTooltip } from '@angular/material/tooltip';
 import { Item } from '@app/interfaces/item';
 import { ItemContainerService } from '@app/services/Item-Container/item-container.service';
-import { HELMET, JETPACK, LIGHTSABER, PORTAL, RANDOM_ITEM, RAY_GUN, SHOES, SPAWN_POINT } from 'src/const/const-items';
+import { ItemType } from 'src/const/const-items';
 
 @Component({
     selector: 'app-item',
@@ -14,6 +14,7 @@ import { HELMET, JETPACK, LIGHTSABER, PORTAL, RANDOM_ITEM, RAY_GUN, SHOES, SPAWN
         draggable="true"
         (dragstart)="onDragStart()"
         (mouseup)="onMouseUp()"
+        [style.backgroundImage]="'url(assets/ITEM_FRAME.png)'"
     >
         <img src="{{ item.itemType }}" alt="item" [ngClass]="{ 'active-class': item.isActive, 'inactive-class': !item.isActive }" />
         <label>{{ label }}</label>
@@ -40,21 +41,21 @@ export class ItemComponent {
 
     getMsg(itemType: string): string {
         switch (itemType) {
-            case LIGHTSABER:
+            case ItemType.LightSaber:
                 return 'Cet objet donne +2 attaque et +2 rapidité';
-            case HELMET:
+            case ItemType.Helmet:
                 return 'Cet objet donne +2 vie et +2 défense';
-            case PORTAL:
+            case ItemType.Portal:
                 return "Cet objet permet d'échanger les positions de deux joueurs";
-            case RAY_GUN:
+            case ItemType.RayGun:
                 return 'Cet objet permet de commencer un combat à distance';
-            case JETPACK:
+            case ItemType.JetPack:
                 return "Cet objet permet d'ignorer les murs et les portes pendant un tour";
-            case SHOES:
+            case ItemType.Shoes:
                 return "Cet objet permet d'ignorer les effets de la glace et de l'eau pendant un tour";
-            case RANDOM_ITEM:
+            case ItemType.RandomItem:
                 return "Un objet aléatoire sera choisi à la place de celui-ci au début d'une partie";
-            case SPAWN_POINT:
+            case ItemType.SpawnPoint:
                 return "Ceci détermine l'emplacement de départ des joueurs";
         }
         return '';

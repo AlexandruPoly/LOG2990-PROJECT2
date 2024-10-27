@@ -3,6 +3,7 @@ import { Tile } from '@app/interfaces/tile';
 import { mockGameInvalid, mockGameValid } from '@app/mocks/mock-games';
 import { ErrorService } from '@app/services/error/error.service';
 import { TileType } from 'src/const/const-tile';
+import { ValidationError } from 'src/const/const-validation';
 import { GameValidationService } from './game-validation.service';
 describe('GameValidationService', () => {
     let service: GameValidationService;
@@ -23,10 +24,12 @@ describe('GameValidationService', () => {
         const result = service.validateGameData(invalidGame, 0);
         expect(result.isValid).toBe(false);
         expect(errorServiceSpy.showError).toHaveBeenCalledWith(
-            'Vous devez corriger la/les erreur(s) suivante(s):<br><br>• Une porte doit être placé' +
-                ' entre 2 murs et 2 tuiles de terrain pour être valide.<br>' +
-                '• Un nom de jeu valide est requis.<br>• Une description de jeu valide est requise.<br>' +
-                '• Toutes les cases ne sont pas accessibles.<br>• Il doit y avoir 50% de sol.',
+            ValidationError.Error +
+                ValidationError.Name +
+                ValidationError.Description +
+                ValidationError.Door +
+                ValidationError.Accessible +
+                ValidationError.Ground,
         );
         expect(result.fields.isNameValid).toBe(false);
     });
@@ -34,9 +37,7 @@ describe('GameValidationService', () => {
     it('should return invalid when there are spawn points to place', () => {
         const result = service.validateGameData(mockGameValid, 2);
         expect(result.isValid).toBe(false);
-        expect(errorServiceSpy.showError).toHaveBeenCalledWith(
-            'Vous devez corriger la/les erreur(s) suivante(s):<br><br>• Tous les points de départ doivent être placés.<br>',
-        );
+        expect(errorServiceSpy.showError).toHaveBeenCalledWith(ValidationError.Error + ValidationError.SpawnPoint);
     });
     it('should return valid when all fields are correctly populated', () => {
         const result = service.validateGameData(mockGameValid, 0);

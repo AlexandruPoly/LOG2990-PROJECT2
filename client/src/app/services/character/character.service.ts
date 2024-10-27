@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Character } from '@app/interfaces/character';
 import { Skin } from '@app/interfaces/skin';
+import { v4 as uuidv4 } from 'uuid';
 
 @Injectable({
     providedIn: 'root',
@@ -23,7 +24,7 @@ export class CharacterService {
     ];
 
     generateId(): string {
-        return crypto.randomUUID();
+        return uuidv4();
     }
 
     createCharacter(

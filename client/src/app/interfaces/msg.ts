@@ -1,5 +1,7 @@
 export interface Msg {
     sentTime: string;
-    username: string;
+    userName: string;
     message: string;
+    isServerMessage: boolean;
+    userName2?: string;
 }

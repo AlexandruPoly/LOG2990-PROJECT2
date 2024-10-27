@@ -7,7 +7,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
-import { GameMode, MAP_BIG_SIZE, MAP_MEDIUM_SIZE, MAP_SMALL_SIZE, NbPlayers, NbTile } from 'src/const/const-game-map';
+import { GameMode, MapSize, NbPlayers, NbTile } from 'src/const/const-game-map';
 
 @Component({
     selector: 'app-create-game-dialog',
@@ -17,7 +17,7 @@ import { GameMode, MAP_BIG_SIZE, MAP_MEDIUM_SIZE, MAP_SMALL_SIZE, NbPlayers, NbT
     imports: [FormsModule, MatFormFieldModule, MatInputModule, MatButtonModule, MatSelectModule, EightBitButtonComponent, CommonModule],
 })
 export class CreateGameDialogComponent {
-    mapSize: number = MAP_SMALL_SIZE;
+    mapSize: number = MapSize.SmallSizeMap;
     gameMode: string = GameMode.Classic;
     nbPlayers: number = NbPlayers.SmallSizeMap;
     nbTile: string = NbTile.SmallSizeMap;
@@ -26,15 +26,15 @@ export class CreateGameDialogComponent {
 
     onMapSizeChange() {
         switch (Number(this.mapSize)) {
-            case MAP_SMALL_SIZE:
+            case MapSize.SmallSizeMap:
                 this.nbPlayers = NbPlayers.SmallSizeMap;
                 this.nbTile = NbTile.SmallSizeMap;
                 break;
-            case MAP_MEDIUM_SIZE:
+            case MapSize.MediumSizeMap:
                 this.nbPlayers = NbPlayers.MediumSizeMap;
                 this.nbTile = NbTile.MediumSizeMap;
                 break;
-            case MAP_BIG_SIZE:
+            case MapSize.BigSizeMap:
                 this.nbPlayers = NbPlayers.BigSizeMap;
                 this.nbTile = NbTile.BigSizeMap;
                 break;

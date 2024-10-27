@@ -10,7 +10,7 @@ export const mockCharacter1: Character = {
     defense: 4,
     d6Attribute: 'defense',
     d4Attribute: 'damage',
-    isAdmin: true,
+    isAdmin: false,
     gamesWon: 1,
 };
 export const mockCharacter2: Character = {
@@ -37,5 +37,18 @@ export const mockCharacter3: Character = {
     d6Attribute: 'defense',
     d4Attribute: 'damage',
     isAdmin: false,
+    gamesWon: 0,
+};
+export const mockAdmin: Character = {
+    name: 'Richard',
+    id: '345',
+    skin: { name: 'skinRichard', skinUrl: 'urlRichard' },
+    health: 6,
+    speed: 4,
+    damage: 4,
+    defense: 4,
+    d6Attribute: 'defense',
+    d4Attribute: 'damage',
+    isAdmin: true,
     gamesWon: 0,
 };

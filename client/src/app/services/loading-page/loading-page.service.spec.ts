@@ -1,14 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { SocketTestHelper } from '@app/classes/socket-test-helper';
-import { mockCharacter1, mockCharacter2, mockCharacter3 } from '@app/mocks/mock-character';
-import { mockGame1 } from '@app/mocks/mock-games';
+import { Character } from '@app/interfaces/character';
+import { mockAdmin, mockCharacter1, mockCharacter2, mockCharacter3 } from '@app/mocks/mock-character';
+import { mockGame1, mockGame3 } from '@app/mocks/mock-games';
+import { ErrorService } from '@app/services/error/error.service';
 import { SocketClientService } from '@app/services/room-socket/socket-client.service';
 import { Socket } from 'socket.io-client';
-
-import { Character } from '@app/interfaces/character';
-import { GameMap } from '@app/interfaces/game-map';
-import { ErrorService } from '@app/services/error/error.service';
 import { LoadingPageService } from './loading-page.service';
 
 class SocketClientServiceMock extends SocketClientService {
@@ -60,46 +58,40 @@ describe('LoadingPageService', () => {
     });
     describe('connect', () => {
         beforeEach(() => {
-            history.pushState({}, '', '');
+            service.characterList = [mockCharacter1, mockCharacter2];
         });
-
         it('should connect the socket and join the room if accessCode is present', () => {
             const accessCode = 'test-room';
-            const character = { id: '123', name: 'test-character' };
-            history.pushState({ accessCode, character }, '');
-
+            history.pushState({ accessCode, character: mockCharacter2 }, '');
             spyOn(socketClientServiceMock, 'isSocketAlive').and.returnValue(false);
             spyOn(socketClientServiceMock, 'connect');
             spyOn(socketClientServiceMock, 'send');
 
             service.connect();
-
             expect(socketClientServiceMock.connect).toHaveBeenCalled();
-            expect(socketClientServiceMock.send).toHaveBeenCalledWith('gameViewInit', {});
+            expect(socketClientServiceMock.send).toHaveBeenCalledWith('gameViewInit', null);
             expect(socketClientServiceMock.send).toHaveBeenCalledWith('joinRoom', {
                 accessCode,
-                character: mockCharacter1,
+                character: mockCharacter2,
             });
             expect(service.isAdmin).toBe(false);
         });
 
         it('should create a room if accessCode is absent', () => {
-            history.pushState({ accessCode: '', character: mockCharacter1 }, '');
-            const mockGameMap: GameMap = { mapSize: 10 } as GameMap;
-            history.replaceState({ ...history.state, gameMap: mockGameMap }, '');
-
+            history.pushState({ character: mockCharacter1, gameMap: mockGame3 }, '');
             spyOn(socketClientServiceMock, 'isSocketAlive').and.returnValue(false);
             spyOn(socketClientServiceMock, 'connect');
             spyOn(socketClientServiceMock, 'send');
-
             service.connect();
 
             expect(socketClientServiceMock.connect).toHaveBeenCalled();
-            expect(socketClientServiceMock.send).toHaveBeenCalledWith('gameViewInit', { gameMap: Object({ mapSize: 10 }) });
+            expect(socketClientServiceMock.send).toHaveBeenCalledWith('gameViewInit', mockGame3);
+            mockCharacter1.isAdmin = true;
             expect(socketClientServiceMock.send).toHaveBeenCalledWith('createRoom', {
                 maxPlayers: 2,
                 character: mockCharacter1,
             });
+            mockCharacter1.isAdmin = false;
             expect(service.isAdmin).toBe(true);
         });
     });
@@ -108,8 +100,6 @@ describe('LoadingPageService', () => {
         beforeEach(() => {
             const mockState = { character: mockCharacter1, gameMap: mockGame1 };
             history.pushState(mockState, '');
-            service.character = mockCharacter1;
-            service.gameMap = mockGame1;
             service.characterList = [mockCharacter1, mockCharacter2, mockCharacter3];
             service.connect();
         });
@@ -121,11 +111,11 @@ describe('LoadingPageService', () => {
         });
 
         it('should set players and sort them by admin status on playerJoined event', () => {
-            const players: Character[] = [mockCharacter1, mockCharacter2, mockCharacter3];
+            const players: Character[] = [mockCharacter1, mockCharacter2, mockAdmin];
 
             socketHelper.peerSideEmit('playerJoined', players);
             expect(service.characterList).toEqual(players);
-            expect(service.characterList[0].id).toBe('123');
+            expect(service.characterList[0].id).toBe('345');
         });
 
         it('should set isLocked to true on roomLocked event', () => {
@@ -140,15 +130,23 @@ describe('LoadingPageService', () => {
 
         it('should navigate to /game on gameStarted event', () => {
             history.pushState({ accessCode: '', character: mockCharacter1 }, '');
-            const mockGameMap: GameMap = { mapSize: 10 } as GameMap;
-            history.replaceState({ ...history.state, gameMap: mockGameMap }, '');
+
+            history.replaceState({ ...history.state, gameMap: mockGame1 }, '');
 
             service.connect();
             socketHelper.peerSideEmit('gameStarted');
-
+            service.isAdmin = true;
+            mockCharacter1.isAdmin = true;
             expect(routerSpy.navigate).toHaveBeenCalledWith(['/game'], {
-                state: { character: mockCharacter1, gameMap: mockGame1, characterList: [mockCharacter1, mockCharacter2, mockCharacter3] },
+                state: {
+                    character: mockCharacter1,
+                    gameMap: mockGame1,
+                    characterList: [mockCharacter1, mockCharacter2, mockCharacter3],
+                    accessCode: service.accessCode,
+                },
             });
+            mockCharacter1.isAdmin = false;
+            service.isAdmin = false;
         });
 
         it('should change errorMessage on roomDestroyed event', () => {
@@ -180,6 +178,10 @@ describe('LoadingPageService', () => {
             socketHelper.peerSideEmit('playerKicked', 'You have been kicked');
             expect(routerSpy.navigate).toHaveBeenCalledWith(['/join']);
             expect(errorMessageServiceMock.showError).toHaveBeenCalledWith('You have been kicked');
+        });
+        it('should set gameMap on gameViewInitialized event', () => {
+            socketHelper.peerSideEmit('gameViewInitialized', mockGame1);
+            expect(service.gameMap).toBe(mockGame1);
         });
     });
     describe('send', () => {
@@ -214,7 +216,7 @@ describe('LoadingPageService', () => {
 
                 service.startGame();
 
-                expect(spy).toHaveBeenCalledWith('startGame', jasmine.any(Uint8Array));
+                expect(spy).toHaveBeenCalledWith('startGame', accessCode);
                 service.accessCode = '';
             });
         });

@@ -4,6 +4,7 @@ import { Tile } from '@app/interfaces/tile';
 import { ValidationFields } from '@app/interfaces/validation-fields';
 import { ErrorService } from '@app/services/error/error.service';
 import { TileType } from 'src/const/const-tile';
+import { ValidationError } from 'src/const/const-validation';
 
 @Injectable({
     providedIn: 'root',
@@ -12,7 +13,7 @@ export class GameValidationService {
     constructor(private errorService: ErrorService) {}
 
     validateGameData(game: GameMap, numberSpawnPointToPlace: number): { isValid: boolean; fields: ValidationFields } {
-        let errorMessage = 'Vous devez corriger la/les erreur(s) suivante(s):<br><br>';
+        let errorMessage: string = ValidationError.Error;
         let errorList = '';
         let isValid = true;
 
@@ -22,28 +23,27 @@ export class GameValidationService {
         };
 
         if (!game.mapName || game.mapName.trim() === '') {
-            errorList += '• Un nom de jeu valide est requis.<br>';
+            errorList += ValidationError.Name;
             fields.isNameValid = false;
         }
         if (!game.mapComment || game.mapComment.trim() === '') {
-            errorList += '• Une description de jeu valide est requise.<br>';
+            errorList += ValidationError.Description;
             fields.isDescriptionValid = false;
         }
         if (numberSpawnPointToPlace !== 0) {
-            errorList += '• Tous les points de départ doivent être placés.<br>';
+            errorList += ValidationError.SpawnPoint;
         }
 
         if (!this.verifyEachDoorBetweenTwoWall(game.mapGrid)) {
-            errorMessage += '• Une porte doit être placé entre 2 murs et 2 tuiles de terrain pour être valide.<br>';
-            isValid = false;
+            errorList += ValidationError.Door;
         }
 
         if (!this.verifyAllTilesAreAccessible(game.mapGrid)) {
-            errorList += '• Toutes les cases ne sont pas accessibles.<br>';
+            errorList += ValidationError.Accessible;
         }
 
         if (!this.verify50PercentAreGround(game.mapGrid)) {
-            errorList += '• Il doit y avoir 50% de sol.';
+            errorList += ValidationError.Ground;
         }
 
         if (errorList) {
@@ -51,7 +51,6 @@ export class GameValidationService {
             this.errorService.showError(errorMessage);
             isValid = false;
         }
-
         return { isValid, fields };
     }
 

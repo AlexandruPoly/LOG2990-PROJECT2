@@ -6,9 +6,9 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { CreateGameDialogComponent } from './create-game-dialog.component';
 import { mockDialogRef } from '@app/mocks/mock-dialog';
-import { MAP_SMALL_SIZE, MAP_MEDIUM_SIZE, MAP_BIG_SIZE, GameMode } from 'src/const/const-game-map';
+import { GameMode, MapSize } from 'src/const/const-game-map';
+import { CreateGameDialogComponent } from './create-game-dialog.component';
 
 describe('GameDialogComponent', () => {
     let component: CreateGameDialogComponent;
@@ -59,17 +59,17 @@ describe('GameDialogComponent', () => {
     });
 
     it('should set nbPlayers and nbTile correctly when mapSize changes', () => {
-        component.mapSize = MAP_SMALL_SIZE;
+        component.mapSize = MapSize.SmallSizeMap;
         component.onMapSizeChange();
         expect(component.nbPlayers).toBe(EXPECTED_SMALL_NB_PLAYERS);
         expect(component.nbTile).toBe('100 (10x10)');
 
-        component.mapSize = MAP_MEDIUM_SIZE;
+        component.mapSize = MapSize.MediumSizeMap;
         component.onMapSizeChange();
         expect(component.nbPlayers).toBe(EXPECTED_MEDIUM_NB_PLAYERS);
         expect(component.nbTile).toBe('225 (15x15)');
 
-        component.mapSize = MAP_BIG_SIZE;
+        component.mapSize = MapSize.BigSizeMap;
         component.onMapSizeChange();
         expect(component.nbPlayers).toBe(EXPECTED_BIG_NB_PLAYERS);
         expect(component.nbTile).toBe('400 (20x20)');

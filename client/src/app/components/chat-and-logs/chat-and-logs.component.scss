@@ -5,17 +5,33 @@
     width: 280px;
     overflow: hidden;
     margin: 10px;
+    border: 4px solid #6a6868;
+    border-radius: 15px;
 }
 #mat-tab-container {
     width: 100%;
 }
 .chat-container {
-    height: calc(100vh - 134px);
-    width: 100%;
+    height: calc(100vh - 135px);
+    width: 96%;
     overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #888 transparent;
+    margin: 5px;
     box-sizing: border-box;
 }
+.logs-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
 
+    width: 96%;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #888 transparent;
+    margin: 5px;
+    box-sizing: border-box;
+}
 .time {
     font-size: 10px;
     color: black;
@@ -30,12 +46,20 @@
         1px -1px 0 #000,
         -1px 1px 0 #000;
 }
-
+.log-msg-container {
+    border: 1px solid rgb(255, 255, 255);
+    border-radius: 5px;
+    background-size: 30%;
+    background-repeat: repeat;
+    width: 80%;
+    margin: 10px;
+    color: white;
+    padding: 5px;
+}
 .msg-container {
     float: right;
     border: 1px solid rgb(255, 255, 255);
     border-radius: 5px;
-    background-image: url('/assets/tiles/MOON.png');
     background-size: 30%;
     background-repeat: repeat;
     width: 80%;
@@ -46,20 +70,50 @@
 .this-user-msg {
     float: left;
 }
-.username {
+.user-name {
+    color: rgb(198, 46, 46);
+}
+.this-user-msg .user-name {
+    color: rgb(41, 41, 184);
+}
+.this-user-name {
+    color: rgb(41, 41, 184);
+}
+.user-name-header {
+    display: flex;
+    justify-content: center;
+    border: 1px solid rgb(255, 255, 255);
+    justify-self: center;
+    background-image: url('/assets/tiles/MOON.png');
+    background-size: 30%;
+    background-repeat: repeat;
+    width: 95%;
+    font-size: 14px;
+}
+.user-name-header .border {
+    margin: 3px 0 3px 0;
+}
+.title {
     display: inline;
     font-weight: normal;
     font-size: 12px;
+    word-wrap: break-word;
 }
 .message {
     display: inline;
     font-size: 10px;
     word-wrap: break-word;
 }
+.server-message {
+    display: inline;
+
+    font-size: 12px;
+    text-decoration: underline;
+    word-wrap: break-word;
+}
 .input-field {
     font-family: 'Press Start 2P';
     font-size: 10px;
-    width: calc(100% - 40px);
     resize: none;
     height: auto;
     margin-left: 5px;
@@ -110,26 +164,4 @@
     --mat-tab-header-active-hover-label-text-color: white;
     --mat-tab-header-active-focus-indicator-color: #6a6868;
     --mat-tab-header-active-hover-indicator-color: #6a6868;
-}
-
-.pixel-corners {
-    border: 6px solid transparent;
-}
-.pixel-corners--wrapper {
-    width: fit-content;
-    height: fit-content;
-}
-.pixel-corners::after,
-.pixel-corners::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    border: 6px solid transparent;
-    clip-path: inherit;
-}
-.pixel-corners::after {
-    margin: -6px;
 }
