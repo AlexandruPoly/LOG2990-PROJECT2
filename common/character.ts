@@ -1,10 +1,9 @@
-import { Coordinate } from './coordinate';
+import { Coordinate } from '@common/coordinate';
 import { Skin } from './skin';
 
 export interface Character {
-    id: string;
-    socketId: string;
     name: string;
+    id: string;
     skin: Skin;
     health: number;
     speed: number;
@@ -14,5 +13,6 @@ export interface Character {
     d4Attribute: string;
     isAdmin: boolean;
     gamesWon: number;
-    position: Coordinate;
+    socketId?: string;
+    position?: Coordinate;
 }

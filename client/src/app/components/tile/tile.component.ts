@@ -19,6 +19,7 @@ export class TileComponent {
     @Output() rightClickOnTile = new EventEmitter<Coordinate>();
     @Output() leftClickOnTile = new EventEmitter<Coordinate>();
     @Output() enterTile = new EventEmitter<Coordinate>();
+    @Output() leaveTile = new EventEmitter<void>();
     @Output() mouseUpTile = new EventEmitter<Coordinate>();
     @Output() itemDragOver = new EventEmitter<Coordinate>();
     drag: boolean = false;
@@ -47,11 +48,15 @@ export class TileComponent {
             this.itemContainerService.dragCoordinates(coord);
             this.drag = false;
         }
-
         document.body.style.cursor = 'default';
     }
+
     onTileEnter(coord: Coordinate) {
         this.enterTile.emit(coord);
+    }
+
+    onTileLeave() {
+        this.leaveTile.emit();
     }
 
     onDragOver(event: DragEvent): void {

@@ -1,4 +1,4 @@
-import { Character } from '@app/interfaces/character';
+import { Character } from '@common/character';
 import { GameMap } from '@app/interfaces/game-map';
 import { AdminService } from '@app/services/admin/admin.service';
 import { CombatService } from '@app/services/combat/combat.service';

@@ -1,4 +1,4 @@
-import { Character } from '@app/interfaces/character';
+import { Character } from '@common/character';
 
 export const MOCK_CHARACTER_1: Character = {
     name: 'Max',
