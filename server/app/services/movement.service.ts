@@ -34,7 +34,7 @@ export class MovementService {
 
         while (heap.length > 0) {
             heap.sort((a, b) => a.cost - b.cost);
-            const current = heap.shift()!;
+            const current = heap.shift();
             const { row: currentRow, col: currentCol, cost: currentCost } = current;
 
             if (currentCost > maxMoves) {
