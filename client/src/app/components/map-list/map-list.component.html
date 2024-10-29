@@ -1,7 +1,5 @@
 <ul class="map-container">
     @for(map of maps(); track map._id; let idx = $index){
     <app-map-item class="container" [mapItem]="map" [index]="idx + 1"></app-map-item>
-    } @empty {
-    <p class="center-text placeholder">Entrez un nouvel item pour créer la liste</p>
     }
 </ul>

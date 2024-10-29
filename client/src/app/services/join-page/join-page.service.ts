@@ -13,20 +13,20 @@ export class JoinPageService {
     private accessCode: string;
     constructor(
         public dialog: MatDialog,
-        private roomSocketService: SocketClientService,
+        private socketClientService: SocketClientService,
         private errorService: ErrorService,
         private router: Router,
     ) {}
 
     async joinRoom(accessCode: string): Promise<boolean> {
         return new Promise((resolve) => {
-            this.roomSocketService.connect();
-            this.roomSocketService.send('isRoomJoinable', accessCode, (data: { success: boolean; reason: string }) => {
+            this.socketClientService.connect();
+            this.socketClientService.send('isRoomJoinable', accessCode, (data: { success: boolean; reason: string }) => {
                 if (data.success) {
                     this.accessCode = accessCode;
                     resolve(true);
                 } else {
-                    this.roomSocketService.disconnect();
+                    this.socketClientService.disconnect();
                     this.errorService.errorMessage.set(data.reason);
                     resolve(false);
                 }
@@ -38,15 +38,15 @@ export class JoinPageService {
         const dialogRef = this.dialog.open(CharacterCreationDialogComponent);
         dialogRef.afterClosed().subscribe(async (result) => {
             this.goToLoadingPage(result);
+            this.socketClientService.disconnect();
         });
     }
 
     goToLoadingPage(result: { character: Character }) {
-        const character: Character = result.character;
-        character.isAdmin = false;
+        const character = result;
         this.router.navigate(['/loading'], {
             state: { character, accessCode: this.accessCode },
         });
-        this.roomSocketService.disconnect();
+        this.socketClientService.disconnect();
     }
 }

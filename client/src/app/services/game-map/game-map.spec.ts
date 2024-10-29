@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { GameMap } from '@app/interfaces/game-map';
-import { GameMode, MAP_BIG_SIZE } from 'src/const/const-game-map';
+import { GameMode, MapSize } from 'src/const/const-game-map';
 import { GameMapService } from './game-map.service';
 
 describe('GameMapService', () => {
@@ -11,7 +11,7 @@ describe('GameMapService', () => {
         service = TestBed.inject(GameMapService);
     });
     it('should create a game map with the correct properties', () => {
-        const mapSize = MAP_BIG_SIZE;
+        const mapSize = MapSize.BigSizeMap;
         const gameMode = GameMode.Classic;
         const gameMap: GameMap = service.createGameMap(mapSize, gameMode);
 
@@ -30,14 +30,14 @@ describe('GameMapService', () => {
     });
 
     it('should generate a map grid with the correct size', () => {
-        const mapSize = MAP_BIG_SIZE;
+        const mapSize = MapSize.BigSizeMap;
         const grid = service['generateMapGrid'](mapSize);
         expect(grid.length).toBe(mapSize);
         expect(grid[0].length).toBe(mapSize);
     });
 
     it('should generate a map grid with Tile objects', () => {
-        const mapSize = MAP_BIG_SIZE;
+        const mapSize = MapSize.BigSizeMap;
         const grid = service['generateMapGrid'](mapSize);
         for (const row of grid) {
             for (const tile of row) {

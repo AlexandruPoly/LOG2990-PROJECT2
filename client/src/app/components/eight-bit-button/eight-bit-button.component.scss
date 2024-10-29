@@ -10,7 +10,9 @@ button {
     padding: 10px;
     font-family: 'Press Start 2P';
     text-decoration: none;
-    color: white;
+    box-shadow: var(--box-shadow);
+    color: var(--font-color);
+    background-color: var(--background-color);
 
     &:before,
     &:after {

@@ -1,11 +1,11 @@
 <div class="container">
-    <div class="backImg">
-        <img src="../../../assets/MOONERS.png" class="logo" alt="Logo Projet" />
+    <div class="backImg" [style.backgroundImage]="'url(assets/SPACESBAH.jpg)'">
+        <img src="assets/MOONERS.png" class="logo" alt="Logo Projet" />
         <section class="button-group">
             <app-eight-bit-button
                 class="eight-bit-button"
                 [label]="'Rejoindre une partie'"
-                [backgroundColor]="'#0000ff'"
+                [backgroundColor]="'#0000FF'"
                 routerLink="/join"
             ></app-eight-bit-button>
             <app-eight-bit-button

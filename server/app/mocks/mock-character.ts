@@ -1,0 +1,32 @@
+import { Character } from '@common/character';
+
+export const MOCK_CHARACTER_1: Character = {
+    name: 'Max',
+    id: '123',
+    skin: { name: 'skinMax', skinUrl: 'urlMax' },
+    health: 6,
+    speed: 4,
+    damage: 40,
+    defense: 40,
+    d6Attribute: 'defense',
+    d4Attribute: 'damage',
+    isAdmin: false,
+    gamesWon: 1,
+    socketId: 'socket1',
+    position: { x: 0, y: 0 },
+};
+export const MOCK_CHARACTER_2: Character = {
+    name: 'John',
+    id: '234',
+    skin: { name: 'skinJohn', skinUrl: 'urlJohn' },
+    health: 4,
+    speed: 6,
+    damage: 4,
+    defense: 4,
+    d6Attribute: 'damage',
+    d4Attribute: 'defense',
+    isAdmin: false,
+    gamesWon: 3,
+    socketId: 'socket1',
+    position: { x: 1, y: 1 },
+};

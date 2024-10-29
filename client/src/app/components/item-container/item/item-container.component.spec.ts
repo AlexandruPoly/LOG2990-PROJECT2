@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ItemContainerComponent } from './item-container.component';
 import { ItemService } from '@app/services/item/item.service';
-import { MAP_BIG_SPAWN_POINT } from 'src/const/const-game-map';
+import { NbPlayers } from 'src/const/const-game-map';
+import { ItemContainerComponent } from './item-container.component';
 
 describe('ItemContainerComponent', () => {
     let component: ItemContainerComponent;
@@ -29,7 +29,7 @@ describe('ItemContainerComponent', () => {
     });
 
     it('should return numberPlaced as string if numberPlaced is greater than 0', () => {
-        const result = component.getLabelItem(MAP_BIG_SPAWN_POINT);
-        expect(result).toBe('6');
+        const result = component.getLabelItem(NbPlayers.BigSizeMap);
+        expect(result).toBe(NbPlayers.BigSizeMap.toString());
     });
 });

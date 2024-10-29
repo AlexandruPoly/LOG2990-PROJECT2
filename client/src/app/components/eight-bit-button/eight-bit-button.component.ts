@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, HostBinding, Input, OnInit } from '@angular/core';
+import { DomSanitizer, SafeStyle } from '@angular/platform-browser';
 import { HOVER_BACKGROUND_VALUE, SHADOW_VALUE } from 'src/const/colors-buttons';
 
 @Component({
@@ -12,16 +13,24 @@ import { HOVER_BACKGROUND_VALUE, SHADOW_VALUE } from 'src/const/colors-buttons';
 export class EightBitButtonComponent implements OnInit {
     @Input() label: string = 'Button';
     @Input() backgroundColor: string = 'Color';
-    @Input() height: string = 'auto';
-    @Input() width: string = 'auto';
     @Input() fontColor: string = 'white';
-    @Input() fontSize: string = '15px';
+    @Input() isActive: boolean = true;
 
     boxShadow: string;
     boxShadowColor: string;
     backgroundHoverColor: string;
     dynamicBackgroundColor: string;
 
+    constructor(private sanitizer: DomSanitizer) {}
+
+    @HostBinding('style')
+    get style(): SafeStyle {
+        return this.sanitizer.bypassSecurityTrustStyle(`
+      --background-color: ${this.dynamicBackgroundColor};
+      --font-color: ${this.fontColor};
+      --box-shadow: ${this.boxShadow};
+    `);
+    }
     ngOnInit() {
         this.dynamicBackgroundColor = this.backgroundColor;
         this.boxShadowColor = this.calculateColorIntensity(this.backgroundColor, SHADOW_VALUE);
@@ -36,13 +45,17 @@ export class EightBitButtonComponent implements OnInit {
     }
 
     changeStyleEnter(): void {
-        this.dynamicBackgroundColor = this.backgroundHoverColor;
-        this.boxShadow = `inset 4px 4px 0px 0px ${this.boxShadowColor}`;
+        if (this.isActive) {
+            this.dynamicBackgroundColor = this.backgroundHoverColor;
+            this.boxShadow = `inset 4px 4px 0px 0px ${this.boxShadowColor}`;
+        }
     }
 
     changeStyleLeave(): void {
-        this.dynamicBackgroundColor = this.backgroundColor;
-        this.boxShadow = `inset -4px -4px 0px 0px ${this.boxShadowColor}`;
+        if (this.isActive) {
+            this.dynamicBackgroundColor = this.backgroundColor;
+            this.boxShadow = `inset -4px -4px 0px 0px ${this.boxShadowColor}`;
+        }
     }
 
     hexToRgb(hex: string): { r: number; g: number; b: number } {

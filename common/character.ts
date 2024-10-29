@@ -14,5 +14,5 @@ export interface Character {
     isAdmin: boolean;
     gamesWon: number;
     socketId?: string;
-    coordinates?: Coordinate;
+    position?: Coordinate;
 }
