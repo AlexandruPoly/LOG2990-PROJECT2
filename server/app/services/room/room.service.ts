@@ -1,4 +1,4 @@
-import { Character } from '@app/interfaces/character';
+import { Character } from '@common/character';
 import { RoomData } from '@app/interfaces/room-data';
 import { Injectable } from '@nestjs/common';
 

@@ -1,4 +1,4 @@
-import { Skin } from '@app/interfaces/skin';
+import { Skin } from '@common/skin';
 const SKIN_1_URL = 'assets/characters/PERSO1.png';
 const SKIN_2_URL = 'assets/characters/PERSO2.png';
 const SKIN_3_URL = 'assets/characters/PERSO3.png';
