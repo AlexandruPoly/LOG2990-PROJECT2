@@ -35,7 +35,8 @@ describe('MovementService', () => {
 
             const result = service.calculatePossibleMoves(tiles, startingCoordinate, maxMoves);
 
-            expect(result).toHaveLength(3);
+            const expectedSize = 3;
+            expect(result).toHaveLength(expectedSize);
 
             const expectedTiles = [tiles[0][0], tiles[0][1], tiles[1][0]];
 
@@ -66,7 +67,8 @@ describe('MovementService', () => {
 
             const result = service.calculatePossibleMoves(tiles, startingCoordinate, maxMoves);
 
-            expect(result).toHaveLength(7);
+            const expectedSize = 7;
+            expect(result).toHaveLength(expectedSize);
 
             const expectedTiles = [tiles[0][0], tiles[0][1], tiles[0][2], tiles[1][0], tiles[1][1], tiles[1][2], tiles[2][1]];
 
@@ -97,7 +99,8 @@ describe('MovementService', () => {
 
             const result = service.calculatePossibleMoves(tiles, startingCoordinate, maxMoves);
 
-            expect(result).toHaveLength(9);
+            const expectedSize = 9;
+            expect(result).toHaveLength(expectedSize);
 
             const expectedTiles = tiles.flat();
 
@@ -128,7 +131,8 @@ describe('MovementService', () => {
 
             const result = service.calculatePossibleMoves(tiles, startingCoordinate, maxMoves);
 
-            expect(result).toHaveLength(8);
+            const expectedSize = 8;
+            expect(result).toHaveLength(expectedSize);
 
             const expectedTiles = [tiles[0][0], tiles[0][1], tiles[0][2], tiles[1][0], tiles[1][1], tiles[1][2], tiles[2][0], tiles[2][1]];
 
@@ -159,7 +163,8 @@ describe('MovementService', () => {
 
             const result = service.calculatePossibleMoves(tiles, startingCoordinate, maxMoves);
 
-            expect(result).toHaveLength(3);
+            const expectedSize = 3;
+            expect(result).toHaveLength(expectedSize);
 
             const expectedTiles = [tiles[0][0], tiles[0][1], tiles[0][2]];
 
@@ -190,7 +195,8 @@ describe('MovementService', () => {
 
             const result = service.calculatePossibleMoves(tiles, startingCoordinate, maxMoves);
 
-            expect(result).toHaveLength(9);
+            const expectedSize = 9;
+            expect(result).toHaveLength(expectedSize);
 
             const expectedTiles = tiles.flat();
 
@@ -219,8 +225,10 @@ describe('MovementService', () => {
             const startingCoordinate: Coordinate = { x: 0, y: 0 };
             const maxMoves = 6;
 
+            const expectedSize = 8;
+
             const result = service.calculatePossibleMoves(tiles, startingCoordinate, maxMoves);
-            expect(result).toHaveLength(8);
+            expect(result).toHaveLength(expectedSize);
         });
     });
 });

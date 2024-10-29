@@ -50,13 +50,13 @@ export class TileComponent {
         }
         document.body.style.cursor = 'default';
     }
-    
+
     onTileEnter(coord: Coordinate) {
         this.enterTile.emit(coord);
     }
 
     onTileLeave() {
-        this.enterTile.emit();
+        this.leaveTile.emit();
     }
 
     onDragOver(event: DragEvent): void {

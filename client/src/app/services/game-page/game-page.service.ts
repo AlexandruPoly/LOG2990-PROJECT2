@@ -1,10 +1,10 @@
 import { Injectable } from '@angular/core';
-import { Character } from '@common/character';
 import { Coordinate } from '@app/interfaces/coordinate';
 import { GameMap } from '@app/interfaces/game-map';
+import { DrawingService } from '@app/services/drawing/drawing.service';
 import { ChatAndLogsSocketService } from '@app/services/room-socket/chat-and-logs-socket.service';
 import { SocketClientService } from '@app/services/room-socket/socket-client.service';
-import { DrawingService } from '@app/services/drawing/drawing.service';
+import { Character } from '@common/character';
 
 @Injectable({
     providedIn: 'root',
@@ -73,6 +73,7 @@ export class GamePageService {
     handleMouseHover(coordinate: Coordinate): void {
         this.drawingService.clearCanvas();
         this.drawingService.setStrokeColor('cyan');
+        // eslint-disable-next-line
         this.drawingService.setStrokeSize(5);
         this.drawingService.rectangleFromCoordinate(coordinate);
     }
@@ -80,7 +81,7 @@ export class GamePageService {
     handleMouseLeave(): void {
         this.drawingService.clearCanvas();
     }
-        
+
     disconnect() {
         this.chatAndLogsService.disconnect();
         this.socketClientService.disconnect();

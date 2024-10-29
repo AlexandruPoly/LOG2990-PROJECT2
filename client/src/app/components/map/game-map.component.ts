@@ -63,7 +63,7 @@ export class GameMapComponent implements OnInit {
             this.leftEnterOnTile.emit(coord);
         } else if (this.ifIsDown) {
             this.rightEnterOnTile.emit(coord);
-        }else{
+        } else {
             this.mouseHoverOnTile.emit(coord);
         }
     }
