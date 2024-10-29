@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 
 import { Coordinate } from '@app/interfaces/coordinate';
-import { mockGame3, mockTile, mockTileWall } from '@app/mocks/mock-games';
+import { MOCK_GAME_3, MOCK_TILE, MOCK_TILE_WALL } from '@app/mocks/mock-games';
 import { ITEM_CONTAINER_DATA } from '@app/mocks/mock-item-container-data';
 import { ItemService } from '@app/services/item/item.service';
 import { ItemType } from 'src/const/const-items';
@@ -20,7 +20,7 @@ describe('ItemContainerService', () => {
         service = TestBed.inject(ItemContainerService);
         itemServiceSpy = TestBed.inject(ItemService) as jasmine.SpyObj<ItemService>;
         service.itemContainerData = JSON.parse(JSON.stringify(ITEM_CONTAINER_DATA));
-        service.itemContainerData.gameMap = JSON.parse(JSON.stringify(mockGame3));
+        service.itemContainerData.gameMap = JSON.parse(JSON.stringify(MOCK_GAME_3));
     });
 
     it('should be created', () => {
@@ -35,21 +35,21 @@ describe('ItemContainerService', () => {
 
     it('should add item to a valid tile', () => {
         const coord: Coordinate = { x: 0, y: 0 };
-        service.itemContainerData.gameMap.mapGrid[0][0] = mockTile;
+        service.itemContainerData.gameMap.mapGrid[0][0] = MOCK_TILE;
         service.itemContainerData.draggedItem = ItemType.LightSaber;
         service.addItemToTile(coord);
         expect(service.itemContainerData.gameMap.mapGrid[0][0].itemType).toBe(ItemType.LightSaber);
     });
     it('should not add item to an invalid tile', () => {
         const coord: Coordinate = { x: 0, y: 0 };
-        service.itemContainerData.gameMap.mapGrid[0][0] = mockTileWall;
+        service.itemContainerData.gameMap.mapGrid[0][0] = MOCK_TILE_WALL;
         service.itemContainerData.draggedItem = ItemType.LightSaber;
         service.addItemToTile(coord);
         expect(service.itemContainerData.gameMap.mapGrid[0][0].itemType).toBe('');
     });
     it('should increase number of items placable when removing item from invalid tile', () => {
         const coord: Coordinate = { x: 0, y: 0 };
-        service.itemContainerData.gameMap.mapGrid[0][0] = mockTileWall;
+        service.itemContainerData.gameMap.mapGrid[0][0] = MOCK_TILE_WALL;
         service.itemContainerData.draggedItem = ItemType.LightSaber;
         service.addItemToTile(coord);
         expect(service.itemContainerData.lightSaber.isActive).toBe(true);
@@ -81,7 +81,7 @@ describe('ItemContainerService', () => {
     });
     it('should remove item from tile correctly', () => {
         const coord: Coordinate = { x: 0, y: 0 };
-        service.itemContainerData.gameMap.mapGrid[0][0] = mockTile;
+        service.itemContainerData.gameMap.mapGrid[0][0] = MOCK_TILE;
         service.removeItemFromTile(coord);
 
         expect(service.itemContainerData.gameMap.mapGrid[0][0].itemType).toBe(undefined);
@@ -89,8 +89,8 @@ describe('ItemContainerService', () => {
 
     it('should delete item and increase count of placable items', () => {
         const coord: Coordinate = { x: 0, y: 0 };
-        mockTile.itemType = ItemType.LightSaber;
-        service.itemContainerData.gameMap.mapGrid[0][0] = mockTile;
+        MOCK_TILE.itemType = ItemType.LightSaber;
+        service.itemContainerData.gameMap.mapGrid[0][0] = MOCK_TILE;
         service.deleteItemFromTile(coord);
         expect(service.itemContainerData.lightSaber.isActive).toBe(true);
         expect(service.itemContainerData.gameMap.mapGrid[0][0].itemType).toBe(undefined);
@@ -98,39 +98,39 @@ describe('ItemContainerService', () => {
 
     it('should initiate container values correctly', () => {
         itemServiceSpy.getSpawnPointAndItemNumber.and.returnValue(2);
-        mockGame3.mapGrid[0][0] = mockTile;
-        mockGame3.mapGrid[0][0].itemType = ItemType.LightSaber;
-        service.initiateContainerValue(mockGame3.mapGrid);
+        MOCK_GAME_3.mapGrid[0][0] = MOCK_TILE;
+        MOCK_GAME_3.mapGrid[0][0].itemType = ItemType.LightSaber;
+        service.initiateContainerValue(MOCK_GAME_3.mapGrid);
         expect(service.itemContainerData.numberSpawnPointToPlace).toBe(2);
         expect(service.itemContainerData.numberRandItemToPlace).toBe(2);
         expect(service.itemContainerData.lightSaber.isActive).toBe(false);
-        mockGame3.mapGrid[0][0].itemType = '';
+        MOCK_GAME_3.mapGrid[0][0].itemType = '';
     });
     it('should addItemToTile if  dragCoordinate is called with coord', () => {
         service.itemContainerData.draggedItem = ItemType.LightSaber;
-        service.itemContainerData.gameMap.mapGrid[0][0] = mockTile;
+        service.itemContainerData.gameMap.mapGrid[0][0] = MOCK_TILE;
         service.itemContainerData.gameMap.mapGrid[0][0].itemType = '';
         service.dragCoordinates({ x: 0, y: 0 });
         expect(service.itemContainerData.gameMap.mapGrid[0][0].itemType).toBe(ItemType.LightSaber);
     });
     it('should put back the item at the last coord if  dragCoordinate is called with no coord', () => {
         service.itemContainerData.draggedItem = ItemType.LightSaber;
-        service.itemContainerData.gameMap.mapGrid[0][0] = mockTile;
+        service.itemContainerData.gameMap.mapGrid[0][0] = MOCK_TILE;
         service.itemContainerData.coord = { x: 0, y: 0 };
         service.dragCoordinates();
         expect(service.itemContainerData.gameMap.mapGrid[0][0].itemType).toBe(ItemType.LightSaber);
     });
-    it('should put back the item at the itemContainer if  dragCoordinate is called with no coord and the las coord is -1 -1', () => {
+    it('should put back the item at the itemContainer if dragCoordinate is called with no coord and the last coord is -1 -1', () => {
         service.itemContainerData.draggedItem = ItemType.LightSaber;
-        service.itemContainerData.gameMap.mapGrid[0][0] = mockTile;
+        service.itemContainerData.gameMap.mapGrid[0][0] = MOCK_TILE;
         service.itemContainerData.lightSaber.isActive = false;
         service.itemContainerData.coord = { x: -1, y: -1 };
         service.dragCoordinates();
         expect(service.itemContainerData.lightSaber.isActive).toBe(true);
     });
     it('should set coord, set dragged item and remove item from tile if dragItemFromTile is called', () => {
-        mockTile.itemType = ItemType.LightSaber;
-        service.itemContainerData.gameMap.mapGrid[0][0] = mockTile;
+        MOCK_TILE.itemType = ItemType.LightSaber;
+        service.itemContainerData.gameMap.mapGrid[0][0] = MOCK_TILE;
         service.itemContainerData.lightSaber.isActive = false;
         const coord: Coordinate = { x: 0, y: 0 };
         service.dragItemFromTile(ItemType.LightSaber, coord);
@@ -139,8 +139,8 @@ describe('ItemContainerService', () => {
         expect(service.itemContainerData.gameMap.mapGrid[0][0].itemType).toBe(undefined);
     });
     it('should set coord, set dragged item and decrease item if dragItemFromItem is called', () => {
-        mockTile.itemType = ItemType.LightSaber;
-        service.itemContainerData.gameMap.mapGrid[0][0] = mockTile;
+        MOCK_TILE.itemType = ItemType.LightSaber;
+        service.itemContainerData.gameMap.mapGrid[0][0] = MOCK_TILE;
         service.dragItemFromItem(ItemType.LightSaber);
         expect(service.itemContainerData.draggedItem).toBe(ItemType.LightSaber);
         expect(service.itemContainerData.coord).toEqual({ x: -1, y: -1 });
@@ -149,8 +149,8 @@ describe('ItemContainerService', () => {
 
     it('should reset item container values', () => {
         service.itemContainerData.lightSaber.isActive = true;
-        mockGame3.mapGrid[0][0] = mockTileWall;
-        service.resetItemContainer(mockGame3.mapGrid);
+        MOCK_GAME_3.mapGrid[0][0] = MOCK_TILE_WALL;
+        service.resetItemContainer(MOCK_GAME_3.mapGrid);
         expect(service.itemContainerData.lightSaber.isActive).toBe(true);
     });
     it('should increase number of items placable', () => {

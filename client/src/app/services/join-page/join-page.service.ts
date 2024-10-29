@@ -43,8 +43,7 @@ export class JoinPageService {
     }
 
     goToLoadingPage(result: { character: Character }) {
-        const character: Character = result.character;
-        character.isAdmin = false;
+        const character = result;
         this.router.navigate(['/loading'], {
             state: { character, accessCode: this.accessCode },
         });

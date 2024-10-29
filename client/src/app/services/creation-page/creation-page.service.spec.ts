@@ -3,8 +3,8 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { Router } from '@angular/router';
-import { mockCharacter1 } from '@app/mocks/mock-character';
-import { mockGame2, mockGameInvisible, mockGameValidNoId } from '@app/mocks/mock-games';
+import { MOCK_CHARACTER_1 } from '@app/mocks/mock-character';
+import { MOCK_GAME_2, MOCK_GAME_INVISIBLE, MOCK_GAME_VALID_NO_ID } from '@app/mocks/mock-games';
 import { ErrorService } from '@app/services/error/error.service';
 import { MapCommunicationService } from '@app/services/map-communication/map-communication.service';
 import { of } from 'rxjs';
@@ -26,7 +26,7 @@ describe('CreationPageService', () => {
         const mockDialogRef = {
             afterClosed: () =>
                 of({
-                    character: mockCharacter1,
+                    character: MOCK_CHARACTER_1,
                 }),
         } as MatDialogRef<unknown>;
 
@@ -55,11 +55,11 @@ describe('CreationPageService', () => {
         mapService.fetchGameSummaries();
 
         service.selectedMap.set(null);
-        mapService.gamesSummary.set([mockGame2, mockGameValidNoId, mockGameInvisible]);
+        mapService.gamesSummary.set([MOCK_GAME_2, MOCK_GAME_VALID_NO_ID, MOCK_GAME_INVISIBLE]);
 
         const req = httpTestingController.expectOne(`${environment.serverUrl}/api/games/summary`);
         expect(req.request.method).toBe('GET');
-        req.flush([mockGame2, mockGameValidNoId]);
+        req.flush([MOCK_GAME_2, MOCK_GAME_VALID_NO_ID]);
     });
 
     it('should create the service', () => {
@@ -67,20 +67,20 @@ describe('CreationPageService', () => {
     });
 
     it('should navigate after dialog is closed with valid result', async () => {
-        spyOn(mapService, 'fetchFullGame').and.resolveTo(mockGame2);
+        spyOn(mapService, 'fetchFullGame').and.resolveTo(MOCK_GAME_2);
 
-        service.selectedMap.set(mockGame2);
+        service.selectedMap.set(MOCK_GAME_2);
 
         await service.createCharacter();
 
-        expect(mockRouter.navigate).toHaveBeenCalledWith(['/loading'], { state: { character: mockCharacter1, gameMap: mockGame2 } });
+        expect(mockRouter.navigate).toHaveBeenCalledWith(['/loading'], { state: { character: MOCK_CHARACTER_1, gameMap: MOCK_GAME_2 } });
     });
 
     it('should show error box when createCharacter is called with a non-existent map', async () => {
-        spyOn(mapService, 'fetchFullGame').and.resolveTo(mockGameValidNoId);
+        spyOn(mapService, 'fetchFullGame').and.resolveTo(MOCK_GAME_VALID_NO_ID);
         spyOn(errorService, 'showError').and.callThrough();
 
-        service.selectedMap.set(mockGameValidNoId);
+        service.selectedMap.set(MOCK_GAME_VALID_NO_ID);
 
         await service.createCharacter();
 
@@ -89,10 +89,10 @@ describe('CreationPageService', () => {
     });
 
     it('should show error box when createCharacter is called with an invisible map', async () => {
-        spyOn(mapService, 'fetchFullGame').and.resolveTo(mockGameInvisible);
+        spyOn(mapService, 'fetchFullGame').and.resolveTo(MOCK_GAME_INVISIBLE);
         spyOn(errorService, 'showError').and.callThrough();
 
-        service.selectedMap.set(mockGameInvisible);
+        service.selectedMap.set(MOCK_GAME_INVISIBLE);
 
         await service.createCharacter();
 
@@ -101,9 +101,9 @@ describe('CreationPageService', () => {
     });
 
     it('should set selected map when onMapSelected is called', () => {
-        service.onMapSelected(mockGame2);
+        service.onMapSelected(MOCK_GAME_2);
 
-        expect(mapService.selectedGame()).toEqual(mockGame2);
+        expect(mapService.selectedGame()).toEqual(MOCK_GAME_2);
     });
 
     it('should show error when createCharacter is called with no selected map', async () => {

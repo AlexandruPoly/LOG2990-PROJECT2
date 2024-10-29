@@ -1,5 +1,5 @@
 import { CreateGameDto } from '@app/controllers/game/dto/create-game.dto';
-import { mockGame1 } from '@app/mocks/mock-games';
+import { MOCK_GAME_1 } from '@app/mocks/mock-games';
 import { GameMapModel } from '@app/model/schema/game-map.schema';
 import { ConflictException, NotFoundException } from '@nestjs/common';
 import { getModelToken } from '@nestjs/mongoose';
@@ -48,7 +48,7 @@ describe('GameService', () => {
 
     describe('getGameSummaries', () => {
         it('should return an array of game summaries', async () => {
-            const mockSummaries = [{ mapName: mockGame1.mapName, mapSize: mockGame1.mapSize }];
+            const mockSummaries = [{ mapName: MOCK_GAME_1.mapName, mapSize: MOCK_GAME_1.mapSize }];
             model.find.mockReturnValue({ exec: jest.fn().mockResolvedValue(mockSummaries) });
 
             const result = await service.getGameSummaries();
@@ -61,12 +61,12 @@ describe('GameService', () => {
 
     describe('findGameById', () => {
         it('should return game details if game exists', async () => {
-            model.findById.mockReturnValue({ exec: jest.fn().mockResolvedValue(mockGame1) });
+            model.findById.mockReturnValue({ exec: jest.fn().mockResolvedValue(MOCK_GAME_1) });
 
-            const result = await service.findGameById(mockGame1._id || '');
+            const result = await service.findGameById(MOCK_GAME_1._id || '');
 
-            expect(result).toEqual(mockGame1);
-            expect(model.findById).toHaveBeenCalledWith(mockGame1._id);
+            expect(result).toEqual(MOCK_GAME_1);
+            expect(model.findById).toHaveBeenCalledWith(MOCK_GAME_1._id);
         });
 
         it('should throw NotFoundException if game not found', async () => {
@@ -80,36 +80,36 @@ describe('GameService', () => {
     describe('create', () => {
         it('should create and return the newly created game', async () => {
             const createGameDto: CreateGameDto = {
-                mapName: mockGame1.mapName,
-                mapGrid: mockGame1.mapGrid,
-                mapSize: mockGame1.mapSize,
-                gameMode: mockGame1.gameMode,
-                mapImage: mockGame1.mapImage,
-                isVisible: mockGame1.isVisible,
-                lastModified: mockGame1.lastModified,
+                mapName: MOCK_GAME_1.mapName,
+                mapGrid: MOCK_GAME_1.mapGrid,
+                mapSize: MOCK_GAME_1.mapSize,
+                gameMode: MOCK_GAME_1.gameMode,
+                mapImage: MOCK_GAME_1.mapImage,
+                isVisible: MOCK_GAME_1.isVisible,
+                lastModified: MOCK_GAME_1.lastModified,
             };
 
-            model.create.mockResolvedValue(mockGame1);
+            model.create.mockResolvedValue(MOCK_GAME_1);
             model.findOne.mockReturnValue({ exec: jest.fn().mockResolvedValue(null) });
 
             const result = await service.create(createGameDto);
 
-            expect(result).toEqual(mockGame1);
+            expect(result).toEqual(MOCK_GAME_1);
             expect(model.create).toHaveBeenCalledWith(createGameDto);
         });
 
         it('should throw ConflictException if a game with the same name already exists', async () => {
             const createGameDto: CreateGameDto = {
-                mapName: mockGame1.mapName,
-                mapGrid: mockGame1.mapGrid,
-                mapSize: mockGame1.mapSize,
-                gameMode: mockGame1.gameMode,
-                mapImage: mockGame1.mapImage,
-                isVisible: mockGame1.isVisible,
-                lastModified: mockGame1.lastModified,
+                mapName: MOCK_GAME_1.mapName,
+                mapGrid: MOCK_GAME_1.mapGrid,
+                mapSize: MOCK_GAME_1.mapSize,
+                gameMode: MOCK_GAME_1.gameMode,
+                mapImage: MOCK_GAME_1.mapImage,
+                isVisible: MOCK_GAME_1.isVisible,
+                lastModified: MOCK_GAME_1.lastModified,
             };
 
-            model.findOne.mockReturnValue({ exec: jest.fn().mockResolvedValue(mockGame1) });
+            model.findOne.mockReturnValue({ exec: jest.fn().mockResolvedValue(MOCK_GAME_1) });
 
             await expect(service.create(createGameDto)).rejects.toThrow(ConflictException);
             expect(model.create).not.toHaveBeenCalled();
@@ -120,13 +120,13 @@ describe('GameService', () => {
     describe('updateOrCreate', () => {
         it('should update an existing game', async () => {
             const updateGameDto: CreateGameDto = {
-                mapName: mockGame1.mapName,
-                mapGrid: mockGame1.mapGrid,
-                mapSize: mockGame1.mapSize,
-                gameMode: mockGame1.gameMode,
-                mapImage: mockGame1.mapImage,
-                isVisible: mockGame1.isVisible,
-                lastModified: mockGame1.lastModified,
+                mapName: MOCK_GAME_1.mapName,
+                mapGrid: MOCK_GAME_1.mapGrid,
+                mapSize: MOCK_GAME_1.mapSize,
+                gameMode: MOCK_GAME_1.gameMode,
+                mapImage: MOCK_GAME_1.mapImage,
+                isVisible: MOCK_GAME_1.isVisible,
+                lastModified: MOCK_GAME_1.lastModified,
             };
 
             const mockUpdatedGame = { _id: '1', ...updateGameDto };
@@ -143,13 +143,13 @@ describe('GameService', () => {
 
         it('should throw ConflictException if a game with the same name already exists', async () => {
             const updateGameDto: CreateGameDto = {
-                mapName: mockGame1.mapName,
-                mapGrid: mockGame1.mapGrid,
-                mapSize: mockGame1.mapSize,
-                gameMode: mockGame1.gameMode,
-                mapImage: mockGame1.mapImage,
-                isVisible: mockGame1.isVisible,
-                lastModified: mockGame1.lastModified,
+                mapName: MOCK_GAME_1.mapName,
+                mapGrid: MOCK_GAME_1.mapGrid,
+                mapSize: MOCK_GAME_1.mapSize,
+                gameMode: MOCK_GAME_1.gameMode,
+                mapImage: MOCK_GAME_1.mapImage,
+                isVisible: MOCK_GAME_1.isVisible,
+                lastModified: MOCK_GAME_1.lastModified,
             };
 
             const mockUpdatedGame = { _id: '1', ...updateGameDto };
@@ -165,21 +165,21 @@ describe('GameService', () => {
 
         it('should create a new game if not found', async () => {
             const createGameDto: CreateGameDto = {
-                mapName: mockGame1.mapName,
-                mapGrid: mockGame1.mapGrid,
-                mapSize: mockGame1.mapSize,
-                gameMode: mockGame1.gameMode,
-                mapImage: mockGame1.mapImage,
-                isVisible: mockGame1.isVisible,
-                lastModified: mockGame1.lastModified,
+                mapName: MOCK_GAME_1.mapName,
+                mapGrid: MOCK_GAME_1.mapGrid,
+                mapSize: MOCK_GAME_1.mapSize,
+                gameMode: MOCK_GAME_1.gameMode,
+                mapImage: MOCK_GAME_1.mapImage,
+                isVisible: MOCK_GAME_1.isVisible,
+                lastModified: MOCK_GAME_1.lastModified,
             };
 
             model.findById.mockReturnValue({ exec: jest.fn().mockResolvedValue(null) });
-            model.create.mockResolvedValue(mockGame1);
+            model.create.mockResolvedValue(MOCK_GAME_1);
 
             const result = await service.updateOrCreate('1', createGameDto);
 
-            expect(result).toEqual(mockGame1);
+            expect(result).toEqual(MOCK_GAME_1);
             expect(model.findById).toHaveBeenCalledWith('1');
             expect(model.create).toHaveBeenCalledWith(createGameDto);
         });

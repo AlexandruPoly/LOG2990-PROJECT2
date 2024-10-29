@@ -7,19 +7,8 @@ import { ItemType } from 'src/const/const-items';
 
 @Component({
     selector: 'app-item',
-    template: ` <div
-        [matTooltip]="getMsg(this.item.itemType)"
-        class="item"
-        [style.width]="itemDimension"
-        draggable="true"
-        (dragstart)="onDragStart()"
-        (mouseup)="onMouseUp()"
-        [style.backgroundImage]="'url(assets/ITEM_FRAME.png)'"
-    >
-        <img src="{{ item.itemType }}" alt="item" [ngClass]="{ 'active-class': item.isActive, 'inactive-class': !item.isActive }" />
-        <label>{{ label }}</label>
-    </div>`,
-    styleUrls: ['./item.component.scss'],
+    templateUrl: './item.component.html',
+    styleUrl: './item.component.scss',
     standalone: true,
     imports: [CommonModule, MatTooltip],
 })

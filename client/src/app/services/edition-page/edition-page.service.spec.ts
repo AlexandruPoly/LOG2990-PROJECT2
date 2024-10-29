@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { Coordinate } from '@app/interfaces/coordinate';
-import { mockGameInvalid, mockGameValid, mockGameValidNoId } from '@app/mocks/mock-games';
+import { MOCK_GAME_INVALID, MOCK_GAME_VALID, MOCK_GAME_VALID_NO_ID } from '@app/mocks/mock-games';
 import { GameValidationService } from '@app/services/game-validation/game-validation.service';
 import { ItemContainerService } from '@app/services/Item-Container/item-container.service';
 import { MapCommunicationService } from '@app/services/map-communication/map-communication.service';
@@ -16,7 +16,7 @@ describe('EditionPageService', () => {
     let itemContainerService: ItemContainerService;
     let tileService: TileService;
     let gameValidationServiceSpy: GameValidationService;
-    const mockGameMap = mockGameValid;
+    const mockGameMap = MOCK_GAME_VALID;
     let router: Router;
     let mapCommunicationServiceMock: MapCommunicationService;
     beforeEach(() => {
@@ -163,13 +163,13 @@ describe('EditionPageService', () => {
     });
 
     it('should hide the restart box, reload the page, and reset the item container', () => {
-        service.gameMap = mockGameInvalid;
+        service.gameMap = MOCK_GAME_INVALID;
         const resetItemContainerSpy = spyOn(itemContainerService, 'resetItemContainer');
 
-        service.onConfirmRestart(mockGameValid);
+        service.onConfirmRestart(MOCK_GAME_VALID);
 
-        expect(service.gameMap).toEqual(mockGameValid);
-        expect(service.itemContainerData.gameMap).toEqual(mockGameValid);
+        expect(service.gameMap).toEqual(MOCK_GAME_VALID);
+        expect(service.itemContainerData.gameMap).toEqual(MOCK_GAME_VALID);
         expect(service.showRestartBox).toBeFalse();
         expect(resetItemContainerSpy).toHaveBeenCalled();
     });
@@ -224,7 +224,7 @@ describe('EditionPageService', () => {
         });
 
         it('should create a new game if the game dosent have an id', async () => {
-            service.gameMap = mockGameValidNoId;
+            service.gameMap = MOCK_GAME_VALID_NO_ID;
             spyOn(gameValidationServiceSpy, 'validateGameData').and.returnValue({
                 isValid: true,
                 fields: { isNameValid: true, isDescriptionValid: true },
