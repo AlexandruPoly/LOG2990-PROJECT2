@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { CharacterCreationDialogComponent } from '@app/components/character-creation-dialog/character-creation-dialog.component';
 import { ErrorService } from '@app/services/error/error.service';
 import { SocketClientService } from '@app/services/room-socket/socket-client.service';
+import { SocketEvent } from '@common/cons-socket-events';
 import { Character } from '@common/character';
 
 @Injectable({
@@ -21,7 +22,7 @@ export class JoinPageService {
     async joinRoom(accessCode: string): Promise<boolean> {
         return new Promise((resolve) => {
             this.socketClientService.connect();
-            this.socketClientService.send('isRoomJoinable', accessCode, (data: { success: boolean; reason: string }) => {
+            this.socketClientService.send(SocketEvent.IsRoomJoinable, accessCode, (data: { success: boolean; reason: string }) => {
                 if (data.success) {
                     this.accessCode = accessCode;
                     resolve(true);
