@@ -60,7 +60,10 @@ export class GamePageService {
         this.drawingService.drawHoverZone(Layer.FRONT, coordinate);
     }
 
-    // handleMouseLeave(): void {}
+    handleMouseLeave(): void {
+        // eslint-disable-next-line no-console
+        console.log('Mouse Leave');
+    }
 
     disconnect() {
         this.gameDataService.disconnect();
