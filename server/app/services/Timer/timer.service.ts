@@ -3,32 +3,34 @@ import { Server } from 'socket.io';
 
 @Injectable()
 export class TimerService {
-    private countDown : number;
+    private countDown: number;
     private interval;
+    private lowerBound: number = 0;
 
-    setCountDown(countDown : number) {
+    setCountDown(countDown: number) {
         this.countDown = countDown;
-    };
-    
+    }
+
     getCountDown() {
         return this.countDown;
-    };
+    }
 
     stopTimer() {
         clearInterval(this.interval);
     }
 
     startTimer(server: Server) {
+        const second = 1000;
+
         if (this.interval) clearInterval(this.interval);
 
         this.interval = setInterval(() => {
-            if (this.getCountDown() >= 0) {
+            if (this.getCountDown() >= this.lowerBound) {
                 server.emit('countDownUpdate', this.countDown);
                 this.countDown--;
-                console.log(this.countDown);
             } else {
                 this.stopTimer();
             }
-        }, 1000);
+        }, second);
     }
 }

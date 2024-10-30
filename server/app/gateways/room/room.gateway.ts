@@ -25,13 +25,15 @@ export class RoomGateway {
         private readonly combatService: CombatService,
         private readonly timeService: TimeService,
         private readonly timerService: TimerService,
-    ) {
-    }
+    ) {}
     // on a besoin de ses services pour l'instant
 
     @SubscribeMessage('timerStart')
     handleStartTimer() {
-        this.timerService.setCountDown(10);
+        // TODO : mettre la bonne valeur
+        const turnDuration = 10;
+
+        this.timerService.setCountDown(turnDuration);
         this.timerService.startTimer(this.server);
     }
 

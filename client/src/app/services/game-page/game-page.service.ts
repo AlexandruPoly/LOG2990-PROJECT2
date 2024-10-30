@@ -16,7 +16,7 @@ export class GamePageService {
     accessCode: string;
     inCombat: boolean;
     myTurn: boolean;
-    serverCountDown : number;
+    serverCountDown: number;
 
     constructor(
         public socketClientService: SocketClientService,
@@ -42,7 +42,7 @@ export class GamePageService {
         this.socketClientService.disconnect();
     }
     configureBaseSocketFeatures() {
-        this.socketClientService.on("countDownUpdate", (countDown: number) => {
+        this.socketClientService.on('countDownUpdate', (countDown: number) => {
             this.serverCountDown = countDown;
         });
         this.socketClientService.on('combatStarted', (playerTurnName: string) => {
