@@ -29,9 +29,10 @@ import { GameDataService } from '@app/services/in-game/game-data.service';
     ],
 })
 export class GamePageComponent implements OnInit, OnDestroy {
-    constructor(private gamePageService: GamePageService,
-                private inGameService: InGameService,
-                private gameDataService: GameDataService
+    constructor(
+        private gamePageService: GamePageService,
+        private inGameService: InGameService,
+        private gameDataService: GameDataService,
     ) {}
 
     get gameMap(): GameMap {

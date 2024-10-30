@@ -15,4 +15,5 @@ export interface Character {
     gamesWon: number;
     socketId?: string;
     position?: Coordinate;
+    spawnPosition?: Coordinate;
 }

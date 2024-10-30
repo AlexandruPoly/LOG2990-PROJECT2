@@ -1,21 +1,22 @@
 import { Injectable } from '@angular/core';
 import { Coordinate } from '@app/interfaces/coordinate';
-import { DrawingService } from '@app/services/drawing/drawing.service';
+import { DrawingService, Layer } from '@app/services/drawing/drawing.service';
 import { ChatAndLogsSocketService } from '@app/services/room-socket/chat-and-logs-socket.service';
 import { Character } from '@common/character';
 import { InGameService } from '@app/services/in-game/in-game.service';
-import { GameDataService } from '../in-game/game-data.service';
+import { GameDataService } from '@app/services/in-game/game-data.service';
+import { Router } from '@angular/router';
 
 @Injectable({
     providedIn: 'root',
 })
 export class GamePageService {
-
     constructor(
         private inGameService: InGameService,
         private drawingService: DrawingService,
         private chatAndLogsService: ChatAndLogsSocketService,
-        private gameDataService: GameDataService
+        private gameDataService: GameDataService,
+        private router: Router,
     ) {}
 
     initialize() {
@@ -26,7 +27,7 @@ export class GamePageService {
 
     // Console log temporaire
     handleLeftClick(coordinate: Coordinate): void {
-        this.drawingService.drawImage('/assets/characters/PERSO2.png', coordinate);
+        this.drawingService.drawImage(Layer.BACK, '/assets/characters/PERSO2.png', coordinate);
         // eslint-disable-next-line no-console
         console.log('Left Click at:', coordinate);
     }
@@ -52,21 +53,17 @@ export class GamePageService {
     }
 
     handleMouseHover(coordinate: Coordinate): void {
-        this.inGameService.drawEverything();
-        this.drawingService.clearCanvas();
-        this.drawingService.setStrokeColor('cyan');
-        // eslint-disable-next-line
-        this.drawingService.setStrokeSize(5);
-        this.drawingService.rectangleFromCoordinate(coordinate);
+        this.drawingService.clearCanvas(Layer.FRONT);
+        this.drawingService.drawHoverZone(Layer.FRONT, coordinate);
     }
 
-    handleMouseLeave(): void {
-        this.drawingService.clearCanvas();
-    }
+    // handleMouseLeave(): void {}
 
     disconnect() {
         this.gameDataService.disconnect();
         this.chatAndLogsService.disconnect();
+        // console.log('Disconnected');
+        this.router.navigate(['/home']);
     }
 
     statToArray(stat: string, character: Character): unknown[] {
@@ -86,5 +83,4 @@ export class GamePageService {
     getSocketClientService() {
         return this.gameDataService.socketClientService;
     }
-
 }
