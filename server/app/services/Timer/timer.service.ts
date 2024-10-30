@@ -14,17 +14,20 @@ export class TimerService {
         return this.countDown;
     };
 
+    stopTimer() {
+        clearInterval(this.interval);
+    }
+
     startTimer(server: Server) {
-        if (this.interval) clearInterval(this.interval); // Clear any existing interval
+        if (this.interval) clearInterval(this.interval);
 
         this.interval = setInterval(() => {
-            if (this.getCountDown() > 0) {
+            if (this.getCountDown() >= 0) {
                 server.emit('countDownUpdate', this.countDown);
                 this.countDown--;
                 console.log(this.countDown);
             } else {
-                server.emit('countDownComplete', 'Countdown has finished.');
-                this.setCountDown(10); 
+                this.stopTimer();
             }
         }, 1000);
     }
