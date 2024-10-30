@@ -6,6 +6,7 @@ import { GameViewService } from '@app/services/game-view/game-view.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { RoomService } from '@app/services/room/room.service';
 import { TimeService } from '@app/services/Time/time.service';
+import { TimerService } from '@app/services/Timer/timer.service';
 import { LogMessage } from '@common/cons-log';
 import { SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
@@ -15,6 +16,7 @@ export class RoomGateway {
     @WebSocketServer()
     server: Server;
     // eslint-disable-next-line max-params
+
     constructor(
         private readonly roomService: RoomService,
         private readonly playerService: PlayerService,
@@ -22,20 +24,15 @@ export class RoomGateway {
         private readonly gameViewService: GameViewService,
         private readonly combatService: CombatService,
         private readonly timeService: TimeService,
-    ) {}
+        private readonly timerService: TimerService,
+    ) {
+    }
     // on a besoin de ses services pour l'instant
 
-    @SubscribeMessage('kickPlayer')
-    handleKickPlayer(client: Socket, data: { accessCode: string; playerId: string }) {
-        const adminId = this.roomService.getPlayerIdBySocketId(client.id);
-        const result = this.adminService.kickPlayer(adminId, data.accessCode, data.playerId);
-
-        if (result.success && result.playerSocketId) {
-            this.server.to(data.accessCode).emit('kickPlayer', data.playerId);
-            this.server.to(result.playerSocketId).emit('playerKicked', 'Vous avez été exclus de la partie.');
-        } else {
-            client.emit('adminFailed', 'Joueur non-existant dans la salle');
-        }
+    @SubscribeMessage('timerStart')
+    handleStartTimer() {
+        this.timerService.setCountDown(10);
+        this.timerService.startTimer(this.server);
     }
 
     @SubscribeMessage('createRoom')

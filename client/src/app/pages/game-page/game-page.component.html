@@ -54,7 +54,7 @@
         </section>
         <app-sidebar class="sidebar" id="right-sidebar">
             <app-player-list-game-view [characterList]="this.characterList" [currentCharacter]="this.playerCharacter"></app-player-list-game-view>
-            <p>Compte à rebours : TODO</p>
+            <p>Compte à rebours : {{ this.countDown }}</p>
             <div id="combat-zone">
                 @if(this.inCombat){
                 <p>Adversaire :</p>

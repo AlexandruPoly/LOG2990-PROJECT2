@@ -5,9 +5,10 @@ import { GameViewService } from '@app/services/game-view/game-view.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { RoomService } from '@app/services/room/room.service';
 import { TimeService } from '@app/services/Time/time.service';
+import { TimerService } from '@app/services/Timer/timer.service';
 import { Module } from '@nestjs/common';
 
 @Module({
-    providers: [RoomGateway, RoomService, PlayerService, AdminService, GameViewService, CombatService, TimeService],
+    providers: [RoomGateway, RoomService, PlayerService, AdminService, GameViewService, CombatService, TimeService, TimerService],
 })
 export class RoomModule {}

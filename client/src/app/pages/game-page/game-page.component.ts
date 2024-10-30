@@ -60,6 +60,10 @@ export class GamePageComponent implements OnInit, OnDestroy {
         return this.gamePageService.fleeAttemptRemaining;
     }
 
+    get countDown(): number {
+        return this.gamePageService.serverCountDown;
+    }
+
     ngOnInit(): void {
         this.gamePageService.initialize();
     }
