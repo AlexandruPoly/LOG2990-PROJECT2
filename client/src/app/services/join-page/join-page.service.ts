@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { CharacterCreationDialogComponent } from '@app/components/character-creation-dialog/character-creation-dialog.component';
-import { Character } from '@app/interfaces/character';
+import { Character } from '@common/character';
 import { ErrorService } from '@app/services/error/error.service';
 import { SocketClientService } from '@app/services/room-socket/socket-client.service';
 import { SocketEvent } from '@common/cons-socket-events';

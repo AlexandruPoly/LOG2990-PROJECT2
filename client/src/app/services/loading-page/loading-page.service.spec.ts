@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { SocketTestHelper } from '@app/classes/socket-test-helper';
-import { Character } from '@app/interfaces/character';
+import { Character } from '@common/character';
 import { MOCK_ADMIN, MOCK_CHARACTER_1, MOCK_CHARACTER_2, MOCK_CHARACTER_3 } from '@app/mocks/mock-character';
 import { MOCK_GAME_1, MOCK_GAME_3 } from '@app/mocks/mock-games';
 import { ErrorService } from '@app/services/error/error.service';

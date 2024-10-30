@@ -1,4 +1,4 @@
-import { Character } from '@app/interfaces/character';
+import { Character } from '@common/character';
 import { GameMap } from '@app/interfaces/game-map';
 import { Injectable } from '@nestjs/common';
 

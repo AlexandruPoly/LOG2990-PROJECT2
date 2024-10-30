@@ -1,4 +1,4 @@
-import { Character } from './character';
+import { Character } from '@common/character';
 
 export interface RoomData {
     accessCode: string;

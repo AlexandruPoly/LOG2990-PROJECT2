@@ -1,5 +1,4 @@
 import { ServerMessage } from '@app/const/const-message';
-import { Character } from '@app/interfaces/character';
 import { GameMap } from '@app/interfaces/game-map';
 import { AdminService } from '@app/services/admin/admin.service';
 import { CombatService } from '@app/services/combat/combat.service';
@@ -7,6 +6,7 @@ import { GameViewService } from '@app/services/game-view/game-view.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { RoomService } from '@app/services/room/room.service';
 import { TimeService } from '@app/services/Time/time.service';
+import { Character } from '@common/character';
 import { LogMessage } from '@common/cons-log';
 import { SocketEvent } from '@common/cons-socket-events';
 import { SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';

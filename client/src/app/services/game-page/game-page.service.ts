@@ -1,8 +1,10 @@
 import { Injectable } from '@angular/core';
-import { Character } from '@app/interfaces/character';
+import { Coordinate } from '@app/interfaces/coordinate';
 import { GameMap } from '@app/interfaces/game-map';
+import { DrawingService } from '@app/services/drawing/drawing.service';
 import { ChatAndLogsSocketService } from '@app/services/room-socket/chat-and-logs-socket.service';
 import { SocketClientService } from '@app/services/room-socket/socket-client.service';
+import { Character } from '@common/character';
 import { SocketEvent } from '@common/cons-socket-events';
 
 @Injectable({
@@ -17,10 +19,16 @@ export class GamePageService {
     accessCode: string;
     inCombat: boolean;
     myTurn: boolean;
+
     constructor(
         public socketClientService: SocketClientService,
+        private drawingService: DrawingService,
         private chatAndLogsService: ChatAndLogsSocketService,
     ) {}
+
+    connect() {
+        this.socketClientService.connect();
+    }
 
     initialize() {
         this.configureBaseSocketFeatures();
@@ -35,6 +43,46 @@ export class GamePageService {
         this.myTurn = false;
         this.chatAndLogsService.clearLogs();
     }
+
+    // Console log temporaire
+    handleLeftClick(coordinate: Coordinate): void {
+        this.drawingService.drawImage('/assets/characters/PERSO2.png', coordinate);
+        // eslint-disable-next-line no-console
+        console.log('Left Click at:', coordinate);
+    }
+
+    handleRightClick(coordinate: Coordinate): void {
+        // eslint-disable-next-line no-console
+        console.log('Right Click at:', coordinate);
+    }
+
+    handleLeftEnter(coordinate: Coordinate): void {
+        // eslint-disable-next-line no-console
+        console.log('Left Enter at:', coordinate);
+    }
+
+    handleRightEnter(coordinate: Coordinate): void {
+        // eslint-disable-next-line no-console
+        console.log('Right Enter at:', coordinate);
+    }
+
+    handleMouseUp(coordinate: Coordinate): void {
+        // eslint-disable-next-line no-console
+        console.log('Mouse Up at:', coordinate);
+    }
+
+    handleMouseHover(coordinate: Coordinate): void {
+        this.drawingService.clearCanvas();
+        this.drawingService.setStrokeColor('cyan');
+        // eslint-disable-next-line
+        this.drawingService.setStrokeSize(5);
+        this.drawingService.rectangleFromCoordinate(coordinate);
+    }
+
+    handleMouseLeave(): void {
+        this.drawingService.clearCanvas();
+    }
+
     disconnect() {
         this.chatAndLogsService.disconnect();
         this.socketClientService.disconnect();
