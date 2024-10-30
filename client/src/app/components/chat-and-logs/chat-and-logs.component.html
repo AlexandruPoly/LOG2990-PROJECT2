@@ -31,16 +31,21 @@
         @if (isLog) {
         <mat-tab class="logs-label" label="Journal">
             <div class="logs-container">
-                @for (log of logList; track $index) {
+                <div class="checkbox-container">
+                    <input type="checkbox" name="filter" class="filter-checkbox" [(ngModel)]="isFiltered" />
+                    <p>Filtrer les messages</p>
+                </div>
+                @for (log of logList; track $index) { @if (!isFiltered || log.userName === userName || log.userName2 === userName) {
+
                 <div class="log-msg-container" [style.backgroundImage]="'url(assets/tiles/MOON.png)'">
                     <h1 class="title user-name border" [ngClass]="{ 'this-user-name': this.userName === log.userName }">{{ log.userName }}</h1>
                     <p class="message border">{{ ' ' + log.message }}</p>
-                    @if(log.userName2){
+                    @if(log.is2PlayersToShow){
                     <h1 class="title user-name border" [ngClass]="{ 'this-user-name': this.userName === log.userName2 }">{{ log.userName2 }}</h1>
                     }
                     <p class="time">{{ log.sentTime }}</p>
                 </div>
-                }
+                } }
             </div>
         </mat-tab>
         }

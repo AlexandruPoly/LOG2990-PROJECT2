@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 
-import { ChatAndLogsComponent } from './chat-and-logs.component';
 import { ChatAndLogsSocketService } from '@app/services/room-socket/chat-and-logs-socket.service';
+import { ChatAndLogsComponent } from './chat-and-logs.component';
 
 describe('ChatAndLogsComponent', () => {
     let component: ChatAndLogsComponent;
@@ -45,5 +45,15 @@ describe('ChatAndLogsComponent', () => {
         const messageInput = { value: message } as HTMLTextAreaElement;
         component.sendMessage(messageInput);
         expect(chatAndLogsSocketServiceSpy.sendMessage).toHaveBeenCalledWith(messageInput, component.userName, component.accessCode);
+    });
+
+    it('should return the correct log list from the service', () => {
+        const mockLogList = [
+            { message: 'Test Message', userName: 'test-user', sentTime: '12:00' },
+            { message: 'Test Message 2', userName: 'test-user', sentTime: '12:01' },
+            { message: 'Test Message 3', userName: 'test-user', sentTime: '12:01' },
+        ];
+        chatAndLogsSocketServiceSpy.logList = mockLogList;
+        expect(component.logList).toEqual(mockLogList);
     });
 });
