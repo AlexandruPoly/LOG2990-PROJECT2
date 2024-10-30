@@ -11,6 +11,8 @@ import { Router } from '@angular/router';
     providedIn: 'root',
 })
 export class GamePageService {
+    serverCountDown: number;
+
     constructor(
         private inGameService: InGameService,
         private drawingService: DrawingService,
@@ -23,6 +25,7 @@ export class GamePageService {
         this.gameDataService.initialize(history.state.gameMap, history.state.character, history.state.characterList, history.state.accessCode);
         this.inGameService.initialize();
         this.chatAndLogsService.clearLogs();
+        this.startTimer();
     }
 
     // Console log temporaire
@@ -66,6 +69,12 @@ export class GamePageService {
         this.router.navigate(['/home']);
     }
 
+    configureBaseSocketFeatures() {
+        this.gameDataService.socketClientService.on('countDownUpdate', (countDown: number) => {
+            this.serverCountDown = countDown;
+        });
+    }
+
     statToArray(stat: string, character: Character): unknown[] {
         if (!character) return [];
         switch (stat) {
@@ -80,6 +89,9 @@ export class GamePageService {
         }
     }
 
+    startTimer() {
+        this.gameDataService.socketClientService.send('timerStart', {});
+    }
     getSocketClientService() {
         return this.gameDataService.socketClientService;
     }
