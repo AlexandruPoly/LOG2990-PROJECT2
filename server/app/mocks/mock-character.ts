@@ -1,5 +1,8 @@
 import { Character } from '@common/character';
 
+export const mockPlayerId = 'player-456';
+export const mockOrganizerId = 'organizer-id';
+
 export const MOCK_CHARACTER_1: Character = {
     name: 'Max',
     id: '123',
@@ -30,3 +33,5 @@ export const MOCK_CHARACTER_2: Character = {
     socketId: 'socket1',
     position: { x: 1, y: 1 },
 };
+
+export const MOCK_CHARACTER_LIST = [MOCK_CHARACTER_1, MOCK_CHARACTER_2];
