@@ -4,8 +4,9 @@
     <h1 class="header-item loading">En attente de création</h1>
     <h2 class="header-item">Votre code d'accès est</h2>
     <h2 class="header-item">{{ loadingPageService.accessCode }}</h2>
-
-    <h2 class="header-item" *ngIf="loadingPageService.isLocked">Room is Locked</h2>
+    @if(loadingPageService.isLocked){
+    <h2 class="header-item">Room is Locked</h2>
+    }
 
     <h2 class="header-item">Joueurs connectés:</h2>
     <ul class="character-list">

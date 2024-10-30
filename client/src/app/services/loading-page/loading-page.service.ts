@@ -1,12 +1,13 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { Character } from '@common/character';
 import { GameMap } from '@app/interfaces/game-map';
 import { ErrorService } from '@app/services/error/error.service';
 import { ItemService } from '@app/services/item/item.service';
 import { ChatAndLogsSocketService } from '@app/services/room-socket/chat-and-logs-socket.service';
 import { SocketClientService } from '@app/services/room-socket/socket-client.service';
 import { SocketEvent } from '@common/cons-socket-events';
+import { Character } from '@common/character';
+
 @Injectable({
     providedIn: 'root',
 })
