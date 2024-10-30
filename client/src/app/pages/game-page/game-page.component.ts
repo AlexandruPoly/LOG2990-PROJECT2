@@ -10,6 +10,8 @@ import { Character } from '@common/character';
 import { Coordinate } from '@app/interfaces/coordinate';
 import { GameMap } from '@app/interfaces/game-map';
 import { GamePageService } from '@app/services/game-page/game-page.service';
+import { InGameService } from '@app/services/in-game/in-game.service';
+import { GameDataService } from '@app/services/in-game/game-data.service';
 
 @Component({
     selector: 'app-game-view',
@@ -27,38 +29,42 @@ import { GamePageService } from '@app/services/game-page/game-page.service';
     ],
 })
 export class GamePageComponent implements OnInit, OnDestroy {
-    constructor(private gamePageService: GamePageService) {}
+    constructor(
+        private gamePageService: GamePageService,
+        private inGameService: InGameService,
+        private gameDataService: GameDataService,
+    ) {}
 
     get gameMap(): GameMap {
-        return this.gamePageService.gameMap;
+        return this.gameDataService.gameMap;
     }
 
     get playerCharacter(): Character {
-        return this.gamePageService.playerCharacter;
+        return this.gameDataService.playerCharacter;
     }
 
     get accessCode(): string {
-        return this.gamePageService.accessCode;
+        return this.gameDataService.accessCode;
     }
 
     get characterList(): Character[] {
-        return this.gamePageService.characterList;
+        return this.gameDataService.characterList;
     }
 
     get opponentCharacter(): Character {
-        return this.gamePageService.opponentCharacter;
+        return this.gameDataService.opponentCharacter;
     }
 
     get inCombat(): boolean {
-        return this.gamePageService.inCombat;
+        return this.gameDataService.inCombat;
     }
 
     get myTurn(): boolean {
-        return this.gamePageService.myTurn;
+        return this.gameDataService.myTurn;
     }
 
     get fleeAttemptRemaining(): number {
-        return this.gamePageService.fleeAttemptRemaining;
+        return this.gameDataService.fleeAttemptRemaining;
     }
 
     get countDown(): number {
@@ -74,15 +80,15 @@ export class GamePageComponent implements OnInit, OnDestroy {
     }
 
     startCombat() {
-        this.gamePageService.startCombat(this.accessCode, this.playerCharacter, this.opponentCharacter, this.gameMap);
+        this.inGameService.startCombat(this.opponentCharacter);
     }
 
     attack() {
-        this.gamePageService.attack();
+        this.inGameService.attack();
     }
 
     flee() {
-        this.gamePageService.flee();
+        this.inGameService.flee();
     }
 
     statToArray(stat: string, character: Character): unknown[] {

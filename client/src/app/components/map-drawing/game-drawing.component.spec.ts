@@ -106,13 +106,13 @@ describe('GameDrawingComponent', () => {
     });
 
     it('should set drawingService.context in ngOnInit', () => {
-        const canvas = document.getElementById('myCanvas') as HTMLCanvasElement;
-        const getContextSpy = spyOn(canvas, 'getContext').and.returnValue({} as CanvasRenderingContext2D);
+        const canvas1 = document.getElementById('canvasFront') as HTMLCanvasElement;
+        const getContextSpy = spyOn(canvas1, 'getContext').and.returnValue({} as CanvasRenderingContext2D);
 
         component.ngOnInit();
 
         expect(getContextSpy).toHaveBeenCalledWith('2d');
-        expect(drawingService.context).toBeDefined();
+        expect(drawingService.contextFront).toBeDefined();
     });
 
     // it('should set up canvas dimensions correctly in setupCanvas', () => {

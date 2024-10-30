@@ -16,8 +16,8 @@ import { Server, Socket } from 'socket.io';
 export class RoomGateway {
     @WebSocketServer()
     server: Server;
+
     // eslint-disable-next-line max-params
-    
     constructor(
         private readonly roomService: RoomService,
         private readonly playerService: PlayerService,
