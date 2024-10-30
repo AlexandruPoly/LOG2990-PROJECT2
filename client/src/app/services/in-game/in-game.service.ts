@@ -1,22 +1,44 @@
 import { Injectable } from '@angular/core';
 import { DrawingService } from '@app/services/drawing/drawing.service';
 import { Character } from '@common/character';
-import { SocketClientService } from '@app/services/room-socket/socket-client.service';
+import { CombatService } from '@app/services/in-game/combat/combat.service';
+import { GameDataService } from '../in-game/game-data.service';
 
 @Injectable({
     providedIn: 'root',
 })
 export class InGameService {
     constructor(
+        private gameDataService: GameDataService,
         private drawingService: DrawingService,
-        private socketClientService: SocketClientService,
+        private combatService: CombatService,
     ) {}
 
-    drawAllCharacters(): void {
-        this.socketClientService.send('getCharacters', {}, (data: { characters: Character[] }) => {
-            data.characters.forEach((character) => {
-                this.drawingService.drawImage(character.d4Attribute, { x: 0, y: 0 });
-            });
-        });
+    initialize() {
+        this.combatService.initialize();
+        this.drawEverything();
     }
+
+    drawEverything() {
+        this.drawingService.clearCanvas();
+        // for (const character of this.gameDataService.characterList) {
+        //     this.drawingService.drawImage(character.skin.skinUrl, character.position);
+        // }
+        // this.drawingService.drawImage(this.gameDataService.playerCharacter.skin.skinUrl, this.gameDataService.playerCharacter.position);
+    }
+        
+
+    startCombat( opponentCharacter: Character) {
+        this.combatService.startCombat(this.gameDataService.accessCode, this.gameDataService.playerCharacter, opponentCharacter, this.gameDataService.gameMap);
+    }
+
+    flee() {
+        this.combatService.flee();
+    }
+
+    attack() {
+        this.combatService.attack();
+    }
+
+
 }

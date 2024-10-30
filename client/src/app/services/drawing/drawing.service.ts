@@ -90,7 +90,8 @@ export class DrawingService {
         }
     }
 
-    drawImage(imageSrc: string, coord: Coordinate) {
+    drawImage(imageSrc: string, coord: Coordinate | undefined) {
+        if (!coord) return;
         const image = new Image();
         image.src = imageSrc;
         image.onload = () => {

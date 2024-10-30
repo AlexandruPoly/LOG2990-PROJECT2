@@ -1,45 +1,26 @@
 import { Injectable } from '@angular/core';
 import { Coordinate } from '@app/interfaces/coordinate';
-import { GameMap } from '@app/interfaces/game-map';
 import { DrawingService } from '@app/services/drawing/drawing.service';
 import { ChatAndLogsSocketService } from '@app/services/room-socket/chat-and-logs-socket.service';
-import { SocketClientService } from '@app/services/room-socket/socket-client.service';
 import { Character } from '@common/character';
+import { InGameService } from '@app/services/in-game/in-game.service';
+import { GameDataService } from '../in-game/game-data.service';
 
 @Injectable({
     providedIn: 'root',
 })
 export class GamePageService {
-    gameMap: GameMap;
-    fleeAttemptRemaining: number;
-    playerCharacter: Character;
-    opponentCharacter: Character;
-    characterList: Character[];
-    accessCode: string;
-    inCombat: boolean;
-    myTurn: boolean;
 
     constructor(
-        public socketClientService: SocketClientService,
+        private inGameService: InGameService,
         private drawingService: DrawingService,
         private chatAndLogsService: ChatAndLogsSocketService,
+        private gameDataService: GameDataService
     ) {}
 
-    connect() {
-        this.socketClientService.connect();
-    }
-
     initialize() {
-        this.configureBaseSocketFeatures();
-        this.playerCharacter = history.state.character;
-        this.fleeAttemptRemaining = 2;
-        this.accessCode = history.state.accessCode;
-        this.gameMap = history.state.gameMap;
-        this.characterList = history.state.characterList;
-        this.accessCode = history.state.accessCode;
-        this.inCombat = false;
-        this.opponentCharacter = this.characterList.find((character) => character.id !== this.playerCharacter.id) ?? ({} as Character);
-        this.myTurn = false;
+        this.gameDataService.initialize(history.state.gameMap, history.state.character, history.state.characterList, history.state.accessCode);
+        this.inGameService.initialize();
         this.chatAndLogsService.clearLogs();
     }
 
@@ -71,6 +52,7 @@ export class GamePageService {
     }
 
     handleMouseHover(coordinate: Coordinate): void {
+        this.inGameService.drawEverything();
         this.drawingService.clearCanvas();
         this.drawingService.setStrokeColor('cyan');
         // eslint-disable-next-line
@@ -83,34 +65,10 @@ export class GamePageService {
     }
 
     disconnect() {
+        this.gameDataService.disconnect();
         this.chatAndLogsService.disconnect();
-        this.socketClientService.disconnect();
     }
-    configureBaseSocketFeatures() {
-        this.socketClientService.on('combatStarted', (playerTurnName: string) => {
-            this.inCombat = true;
-            if (playerTurnName === this.playerCharacter.name) {
-                this.myTurn = true;
-            }
-        });
-        this.socketClientService.on('playerAttacked', (data: { defenderName: string; defenderHealth: number; success: boolean }) => {
-            this.setHealth(data.defenderName, data.defenderHealth);
-            this.myTurn = !this.myTurn;
-        });
-        this.socketClientService.on('playerFailFlee', (data: { character: Character; fleeAttemptsRemaining: number }) => {
-            this.myTurn = !this.myTurn;
-            if (data.character.name === this.playerCharacter.name) {
-                this.fleeAttemptRemaining = data.fleeAttemptsRemaining;
-            }
-        });
-        this.socketClientService.on('combatEnded', (data: { playerMaxHealth: number; characterList: Character[] }) => {
-            this.inCombat = false;
-            this.fleeAttemptRemaining = 2;
-            this.playerCharacter.health = data.playerMaxHealth;
-            this.characterList = data.characterList;
-            this.opponentCharacter = this.characterList.find((character) => character.id !== this.playerCharacter.id) ?? ({} as Character);
-        });
-    }
+
     statToArray(stat: string, character: Character): unknown[] {
         if (!character) return [];
         switch (stat) {
@@ -124,30 +82,9 @@ export class GamePageService {
                 return new Array(character.health);
         }
     }
+
     getSocketClientService() {
-        return this.socketClientService;
+        return this.gameDataService.socketClientService;
     }
 
-    startCombat(accessCode: string, playerCharacter: Character, opponentCharacter: Character, gameMap: GameMap) {
-        this.socketClientService.send('combatStart', {
-            accessCode,
-            playerOne: playerCharacter,
-            playerTwo: opponentCharacter,
-            gameMap,
-        });
-    }
-    attack() {
-        this.socketClientService.send('playerAttack', {});
-    }
-    flee() {
-        this.socketClientService.send('playerFlee', {});
-    }
-    private setHealth(playerName: string, health: number) {
-        if (playerName === this.playerCharacter.name) {
-            this.playerCharacter.health = health;
-        }
-        if (playerName === this.opponentCharacter.name) {
-            this.opponentCharacter.health = health;
-        }
-    }
 }
