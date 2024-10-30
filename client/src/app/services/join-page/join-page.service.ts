@@ -2,9 +2,9 @@ import { Injectable } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { CharacterCreationDialogComponent } from '@app/components/character-creation-dialog/character-creation-dialog.component';
-import { Character } from '@common/character';
 import { ErrorService } from '@app/services/error/error.service';
 import { SocketClientService } from '@app/services/room-socket/socket-client.service';
+import { Character } from '@common/character';
 
 @Injectable({
     providedIn: 'root',
@@ -43,9 +43,8 @@ export class JoinPageService {
     }
 
     goToLoadingPage(result: { character: Character }) {
-        const character = result;
         this.router.navigate(['/loading'], {
-            state: { character, accessCode: this.accessCode },
+            state: { character: result.character, accessCode: this.accessCode },
         });
         this.socketClientService.disconnect();
     }
