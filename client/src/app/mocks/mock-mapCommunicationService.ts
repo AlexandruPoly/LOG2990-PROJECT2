@@ -5,5 +5,5 @@ export const MOCK_MAP_COMMUNICATION_SERVICE = jasmine.createSpyObj<MapCommunicat
     'toggleVisibility',
 ]);
 
-MOCK_MAP_COMMUNICATION_SERVICE.delete.and.returnValue(Promise.resolve(null));
+MOCK_MAP_COMMUNICATION_SERVICE.delete.and.returnValue(Promise.resolve());
 MOCK_MAP_COMMUNICATION_SERVICE.toggleVisibility.and.returnValue(undefined);

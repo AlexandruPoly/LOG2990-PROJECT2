@@ -10,7 +10,6 @@ import { MapCommunicationService } from '@app/services/map-communication/map-com
 import { TileService } from '@app/services/tile/tile.service';
 import { TileType } from 'src/const/const-tile';
 import { EditionPageService } from './edition-page.service';
-
 describe('EditionPageService', () => {
     let service: EditionPageService;
     let itemContainerService: ItemContainerService;
@@ -296,6 +295,7 @@ describe('EditionPageService', () => {
                     node.id = 'game-map-container';
                     document.body.appendChild(node);
                     spyOn(document, 'getElementById').and.returnValue(node);
+                    spyOn(service, 'mapToImage').and.callThrough();
                     await service.mapToImage();
                     expect(service.gameMap.mapImage).toBe('data:,');
                     document.body.removeChild(node);
