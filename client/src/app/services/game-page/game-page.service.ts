@@ -19,6 +19,7 @@ export class GamePageService {
     accessCode: string;
     inCombat: boolean;
     myTurn: boolean;
+    serverCountDown: number;
 
     constructor(
         public socketClientService: SocketClientService,
@@ -42,6 +43,7 @@ export class GamePageService {
         this.opponentCharacter = this.characterList.find((character) => character.id !== this.playerCharacter.id) ?? ({} as Character);
         this.myTurn = false;
         this.chatAndLogsService.clearLogs();
+        this.startTimer();
     }
 
     // Console log temporaire
@@ -88,6 +90,9 @@ export class GamePageService {
         this.socketClientService.disconnect();
     }
     configureBaseSocketFeatures() {
+        this.socketClientService.on('countDownUpdate', (countDown: number) => {
+            this.serverCountDown = countDown;
+        });
         this.socketClientService.on(SocketEvent.CombatStarted, (playerTurnName: string) => {
             this.inCombat = true;
             if (playerTurnName === this.playerCharacter.name) {
@@ -142,6 +147,9 @@ export class GamePageService {
     }
     flee() {
         this.socketClientService.send(SocketEvent.PlayerFlee, {});
+    }
+    startTimer() {
+        this.socketClientService.send('timerStart', {});
     }
     private setHealth(playerName: string, health: number) {
         if (playerName === this.playerCharacter.name) {

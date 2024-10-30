@@ -6,6 +6,7 @@ import { GameViewService } from '@app/services/game-view/game-view.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { RoomService } from '@app/services/room/room.service';
 import { TimeService } from '@app/services/Time/time.service';
+import { TimerService } from '@app/services/Timer/timer.service';
 import { Character } from '@common/character';
 import { LogMessage } from '@common/cons-log';
 import { SocketEvent } from '@common/cons-socket-events';
@@ -16,6 +17,7 @@ export class RoomGateway {
     @WebSocketServer()
     server: Server;
     // eslint-disable-next-line max-params
+    
     constructor(
         private readonly roomService: RoomService,
         private readonly playerService: PlayerService,
@@ -23,8 +25,18 @@ export class RoomGateway {
         private readonly gameViewService: GameViewService,
         private readonly combatService: CombatService,
         private readonly timeService: TimeService,
+        private readonly timerService: TimerService,
     ) {}
     // on a besoin de ses services pour l'instant
+
+    @SubscribeMessage('timerStart')
+    handleStartTimer() {
+        // TODO : mettre la bonne valeur
+        const turnDuration = 10;
+
+        this.timerService.setCountDown(turnDuration);
+        this.timerService.startTimer(this.server);
+    }
 
     @SubscribeMessage(SocketEvent.KickPlayer)
     handleKickPlayer(client: Socket, data: { accessCode: string; playerId: string }) {
