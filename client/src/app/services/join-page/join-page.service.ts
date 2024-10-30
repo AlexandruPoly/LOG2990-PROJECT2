@@ -5,7 +5,7 @@ import { CharacterCreationDialogComponent } from '@app/components/character-crea
 import { Character } from '@app/interfaces/character';
 import { ErrorService } from '@app/services/error/error.service';
 import { SocketClientService } from '@app/services/room-socket/socket-client.service';
-
+import { SocketEvent } from '@common/cons-socket-events';
 @Injectable({
     providedIn: 'root',
 })
@@ -21,7 +21,7 @@ export class JoinPageService {
     async joinRoom(accessCode: string): Promise<boolean> {
         return new Promise((resolve) => {
             this.socketClientService.connect();
-            this.socketClientService.send('isRoomJoinable', accessCode, (data: { success: boolean; reason: string }) => {
+            this.socketClientService.send(SocketEvent.IsRoomJoinable, accessCode, (data: { success: boolean; reason: string }) => {
                 if (data.success) {
                     this.accessCode = accessCode;
                     resolve(true);
@@ -43,9 +43,8 @@ export class JoinPageService {
     }
 
     goToLoadingPage(result: { character: Character }) {
-        const character = result;
         this.router.navigate(['/loading'], {
-            state: { character, accessCode: this.accessCode },
+            state: { character: result.character, accessCode: this.accessCode },
         });
         this.socketClientService.disconnect();
     }

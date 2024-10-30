@@ -1,5 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { AfterViewChecked, Component, ElementRef, Input, OnInit, ViewChild } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatTabsModule } from '@angular/material/tabs';
 import { ChatAndLogsSocketService } from '@app/services/room-socket/chat-and-logs-socket.service';
 @Component({
@@ -7,7 +9,7 @@ import { ChatAndLogsSocketService } from '@app/services/room-socket/chat-and-log
     templateUrl: './chat-and-logs.component.html',
     styleUrls: ['./chat-and-logs.component.scss'],
     standalone: true,
-    imports: [MatTabsModule, CommonModule],
+    imports: [MatTabsModule, CommonModule, MatCheckboxModule, FormsModule],
 })
 export class ChatAndLogsComponent implements AfterViewChecked, OnInit {
     @ViewChild('chatContainer') chatContainer: ElementRef;
@@ -15,6 +17,7 @@ export class ChatAndLogsComponent implements AfterViewChecked, OnInit {
     @Input() userName: string;
     @Input() accessCode: string;
     isInitialized: boolean = false;
+    isFiltered: boolean = false;
     constructor(private chatAndLogsService: ChatAndLogsSocketService) {}
     get msgList() {
         return this.chatAndLogsService.msgList;

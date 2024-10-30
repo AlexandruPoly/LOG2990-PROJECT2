@@ -3,6 +3,7 @@ import { Character } from '@app/interfaces/character';
 import { GameMap } from '@app/interfaces/game-map';
 import { ChatAndLogsSocketService } from '@app/services/room-socket/chat-and-logs-socket.service';
 import { SocketClientService } from '@app/services/room-socket/socket-client.service';
+import { SocketEvent } from '@common/cons-socket-events';
 
 @Injectable({
     providedIn: 'root',
@@ -39,23 +40,23 @@ export class GamePageService {
         this.socketClientService.disconnect();
     }
     configureBaseSocketFeatures() {
-        this.socketClientService.on('combatStarted', (playerTurnName: string) => {
+        this.socketClientService.on(SocketEvent.CombatStarted, (playerTurnName: string) => {
             this.inCombat = true;
             if (playerTurnName === this.playerCharacter.name) {
                 this.myTurn = true;
             }
         });
-        this.socketClientService.on('playerAttacked', (data: { defenderName: string; defenderHealth: number; success: boolean }) => {
+        this.socketClientService.on(SocketEvent.PlayerAttacked, (data: { defenderName: string; defenderHealth: number; success: boolean }) => {
             this.setHealth(data.defenderName, data.defenderHealth);
             this.myTurn = !this.myTurn;
         });
-        this.socketClientService.on('playerFailFlee', (data: { character: Character; fleeAttemptsRemaining: number }) => {
+        this.socketClientService.on(SocketEvent.PlayerFailFlee, (data: { character: Character; fleeAttemptsRemaining: number }) => {
             this.myTurn = !this.myTurn;
             if (data.character.name === this.playerCharacter.name) {
                 this.fleeAttemptRemaining = data.fleeAttemptsRemaining;
             }
         });
-        this.socketClientService.on('combatEnded', (data: { playerMaxHealth: number; characterList: Character[] }) => {
+        this.socketClientService.on(SocketEvent.CombatEnded, (data: { playerMaxHealth: number; characterList: Character[] }) => {
             this.inCombat = false;
             this.fleeAttemptRemaining = 2;
             this.playerCharacter.health = data.playerMaxHealth;
@@ -81,7 +82,7 @@ export class GamePageService {
     }
 
     startCombat(accessCode: string, playerCharacter: Character, opponentCharacter: Character, gameMap: GameMap) {
-        this.socketClientService.send('combatStart', {
+        this.socketClientService.send(SocketEvent.CombatStart, {
             accessCode,
             playerOne: playerCharacter,
             playerTwo: opponentCharacter,
@@ -89,10 +90,10 @@ export class GamePageService {
         });
     }
     attack() {
-        this.socketClientService.send('playerAttack', {});
+        this.socketClientService.send(SocketEvent.PlayerAttack, {});
     }
     flee() {
-        this.socketClientService.send('playerFlee', {});
+        this.socketClientService.send(SocketEvent.PlayerFlee, {});
     }
     private setHealth(playerName: string, health: number) {
         if (playerName === this.playerCharacter.name) {

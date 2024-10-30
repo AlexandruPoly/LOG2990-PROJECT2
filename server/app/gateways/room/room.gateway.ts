@@ -1,3 +1,4 @@
+import { ServerMessage } from '@app/const/const-message';
 import { Character } from '@app/interfaces/character';
 import { GameMap } from '@app/interfaces/game-map';
 import { AdminService } from '@app/services/admin/admin.service';
@@ -7,9 +8,9 @@ import { PlayerService } from '@app/services/player/player.service';
 import { RoomService } from '@app/services/room/room.service';
 import { TimeService } from '@app/services/Time/time.service';
 import { LogMessage } from '@common/cons-log';
+import { SocketEvent } from '@common/cons-socket-events';
 import { SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
-
 @WebSocketGateway()
 export class RoomGateway {
     @WebSocketServer()
@@ -25,20 +26,20 @@ export class RoomGateway {
     ) {}
     // on a besoin de ses services pour l'instant
 
-    @SubscribeMessage('kickPlayer')
+    @SubscribeMessage(SocketEvent.KickPlayer)
     handleKickPlayer(client: Socket, data: { accessCode: string; playerId: string }) {
         const adminId = this.roomService.getPlayerIdBySocketId(client.id);
         const result = this.adminService.kickPlayer(adminId, data.accessCode, data.playerId);
 
         if (result.success && result.playerSocketId) {
-            this.server.to(data.accessCode).emit('kickPlayer', data.playerId);
-            this.server.to(result.playerSocketId).emit('playerKicked', 'Vous avez été exclus de la partie.');
+            this.server.to(data.accessCode).emit(SocketEvent.KickPlayer, data.playerId);
+            this.server.to(result.playerSocketId).emit(SocketEvent.PlayerKicked, ServerMessage.PlayerKickedMessage);
         } else {
-            client.emit('adminFailed', 'Joueur non-existant dans la salle');
+            client.emit(SocketEvent.AdminFailed, ServerMessage.PlayerNotFound);
         }
     }
 
-    @SubscribeMessage('createRoom')
+    @SubscribeMessage(SocketEvent.CreateRoom)
     handleCreateRoom(client: Socket, data: { maxPlayers: number; character: Character }) {
         const { room, success } = this.roomService.createRoomWithAdmin(data.character.id, data.maxPlayers, {
             ...data.character,
@@ -47,21 +48,21 @@ export class RoomGateway {
 
         if (success) {
             client.join(room.accessCode);
-            client.emit('roomCreated', room.accessCode);
+            client.emit(SocketEvent.RoomCreated, room.accessCode);
 
             const players = this.roomService.getPlayersInRoom(room.accessCode);
-            this.server.to(room.accessCode).emit('playerJoined', players);
+            this.server.to(room.accessCode).emit(SocketEvent.PlayerJoined, players);
         } else {
-            client.emit('adminFailed', 'Erreur lors de la création de la salle');
+            client.emit(SocketEvent.AdminFailed, ServerMessage.RoomCreationFailed);
         }
     }
 
-    @SubscribeMessage('isRoomJoinable')
+    @SubscribeMessage(SocketEvent.IsRoomJoinable)
     handleIsRoomJoinable(client: Socket, accessCode: string) {
         const result = this.roomService.isRoomJoinable(accessCode);
         return result;
     }
-    @SubscribeMessage('joinRoom')
+    @SubscribeMessage(SocketEvent.JoinRoom)
     handleJoinRoom(client: Socket, data: { accessCode: string; character: Character }) {
         const player: Character = {
             ...data.character,
@@ -71,62 +72,62 @@ export class RoomGateway {
         client.join(data.accessCode);
         this.roomService.addPlayerToRoom(data.accessCode, player);
         const players = this.roomService.getPlayersInRoom(data.accessCode);
-        this.server.to(data.accessCode).emit('playerJoined', players);
+        this.server.to(data.accessCode).emit(SocketEvent.PlayerJoined, players);
         return;
     }
 
-    @SubscribeMessage('lockRoom')
+    @SubscribeMessage(SocketEvent.LockRoom)
     handleLockRoom(client: Socket, accessCode: string) {
         const playerId = this.roomService.getPlayerIdBySocketId(client.id);
 
         const result = this.adminService.lockRoom(playerId, accessCode);
 
         if (result.success) {
-            this.server.to(accessCode).emit('roomLocked', "La salle a été vérouillée par l'administrateur.");
+            this.server.to(accessCode).emit(SocketEvent.RoomLocked, ServerMessage.RoomLocked);
         }
     }
 
-    @SubscribeMessage('unlockRoom')
+    @SubscribeMessage(SocketEvent.UnlockRoom)
     handleUnlockRoom(client: Socket, accessCode: string) {
         const playerId = this.roomService.getPlayerIdBySocketId(client.id);
 
         const result = this.adminService.unlockRoom(playerId, accessCode);
 
         if (result.success) {
-            this.server.to(accessCode).emit('roomUnlocked', "La salle a été dévérouillée par l'administrateur.");
+            this.server.to(accessCode).emit(SocketEvent.RoomUnlocked, ServerMessage.RoomUnlocked);
         } else {
-            client.emit('adminFailed', result.reason);
+            client.emit(SocketEvent.AdminFailed, result.reason);
         }
     }
 
-    @SubscribeMessage('startGame')
+    @SubscribeMessage(SocketEvent.StartGame)
     handleStartGame(client: Socket, accessCode: string) {
         const playerId = this.roomService.getPlayerIdBySocketId(client.id);
         const result = this.adminService.startGame(playerId, accessCode);
 
         if (result.success) {
-            this.server.to(accessCode).emit('gameStarted');
+            this.server.to(accessCode).emit(SocketEvent.GameStarted);
         } else {
-            client.emit('adminFailed', result.reason);
+            client.emit(SocketEvent.AdminFailed, result.reason);
         }
     }
-    @SubscribeMessage('roomMessage')
+    @SubscribeMessage(SocketEvent.RoomMessage)
     roomMessage(client: Socket, data: { accessCode: string; message: string; userName: string }) {
         this.server
             .to(data.accessCode)
-            .emit('roomMessage', { message: data.message, userName: data.userName, sentTime: this.timeService.getCurrentTime() });
+            .emit(SocketEvent.RoomMessage, { message: data.message, sentTime: this.timeService.getCurrentTime(), userName: data.userName });
     }
-    @SubscribeMessage('gameViewInit')
+    @SubscribeMessage(SocketEvent.GameViewInit)
     gameViewInit(client: Socket, gameMap: GameMap) {
         if (gameMap) {
             this.gameViewService.setGameMap(gameMap);
         }
         const gameMapConst = this.gameViewService.getGameMap();
 
-        client.emit('gameViewInitialized', gameMapConst);
+        client.emit(SocketEvent.GameViewInitialized, gameMapConst);
     }
 
-    @SubscribeMessage('combatStart')
+    @SubscribeMessage(SocketEvent.CombatStart)
     combatStart(client: Socket, data: { accessCode: string; playerOne: Character; playerTwo: Character; gameMap: GameMap }) {
         const room = this.roomService.getRoom(data.accessCode);
         const attackerPlayer = room.players.find((p) => p.id === data.playerOne.id);
@@ -138,15 +139,16 @@ export class RoomGateway {
             attackerPlayer.socketId,
             defenderPlayer.socketId,
         );
-        this.server.to([attackerPlayer.socketId, defenderPlayer.socketId]).emit('combatStarted', playerTurn.name);
-        this.server.to(data.accessCode).emit('logMessage', {
+        this.server.to([attackerPlayer.socketId, defenderPlayer.socketId]).emit(SocketEvent.CombatStarted, playerTurn.name);
+        this.server.to(data.accessCode).emit(SocketEvent.LogMessage, {
             userName: data.playerOne.name,
             message: LogMessage.combatStart,
             sentTime: this.timeService.getCurrentTime(),
             userName2: data.playerTwo.name,
+            is2PlayersToShow: true,
         });
     }
-    @SubscribeMessage('playerAttack')
+    @SubscribeMessage(SocketEvent.PlayerAttack)
     playerAttack() {
         const result = this.combatService.attack();
 
@@ -158,11 +160,18 @@ export class RoomGateway {
             const resetHealthPlayers = this.combatService.resetPlayersHealth();
             const characterList = this.gameViewService.getCharacters();
             let playerMaxHealth = resetHealthPlayers.playerOneMaxHealth;
-            this.server.to(result.playerOneSocketId).emit('combatEnded', { playerMaxHealth, characterList });
+            this.server.to(result.playerOneSocketId).emit(SocketEvent.CombatEnded, { playerMaxHealth, characterList });
             playerMaxHealth = resetHealthPlayers.playerTwoMaxHealth;
-            this.server.to(result.playerTwoSocketId).emit('combatEnded', { playerMaxHealth, characterList });
+            this.server.to(result.playerTwoSocketId).emit(SocketEvent.CombatEnded, { playerMaxHealth, characterList });
+            this.server.to(result.playerOneSocketId).emit(SocketEvent.LogMessage, {
+                userName: result.attacker.name,
+                message: LogMessage.combatEnd,
+                sentTime: this.timeService.getCurrentTime(),
+                userName2: result.defender.name,
+                is2PlayersToShow: true,
+            });
         } else {
-            this.server.to([result.playerOneSocketId, result.playerTwoSocketId]).emit('playerAttacked', {
+            this.server.to([result.playerOneSocketId, result.playerTwoSocketId]).emit(SocketEvent.PlayerAttacked, {
                 defenderName,
                 defenderHealth,
                 success,
@@ -172,32 +181,35 @@ export class RoomGateway {
             });
         }
     }
-    @SubscribeMessage('playerFlee')
+    @SubscribeMessage(SocketEvent.PlayerFlee)
     playerFlee() {
         const result = this.combatService.flee();
         const success = result.success;
+        const player = this.roomService.getPlayerRoomAndIdBySocketId(result.playerOneSocketId);
         if (success) {
             const resetHealthPlayers = this.combatService.resetPlayersHealth();
             const characterList = this.gameViewService.getCharacters();
             let playerMaxHealth = resetHealthPlayers.playerOneMaxHealth;
-            this.server.to(result.playerOneSocketId).emit('combatEnded', { playerMaxHealth, characterList });
+            this.server.to(result.playerOneSocketId).emit(SocketEvent.CombatEnded, { playerMaxHealth, characterList });
             playerMaxHealth = resetHealthPlayers.playerTwoMaxHealth;
-            this.server.to(result.playerTwoSocketId).emit('combatEnded', { playerMaxHealth, characterList });
-            const playerOne = this.roomService.getPlayerRoomAndIdBySocketId(result.playerOneSocketId);
-            this.server.to(playerOne.accessCode).emit('logMessage', {
-                userName: playerOne.playerName,
+            this.server.to(result.playerTwoSocketId).emit(SocketEvent.CombatEnded, { playerMaxHealth, characterList });
+
+            this.server.to(player.accessCode).emit(SocketEvent.LogMessage, {
+                userName: result.character.name,
                 message: LogMessage.combatFleeSucceed,
                 sentTime: this.timeService.getCurrentTime(),
+                userName2: this.combatService.playerNotTurn.name,
             });
         } else {
             const character = result.character;
             const fleeAttemptsRemaining = result.fleeAttemptsRemaining;
-            this.server.to([result.playerTwoSocketId, result.playerOneSocketId]).emit('playerFailFlee', {
+            this.server.to([result.playerTwoSocketId, result.playerOneSocketId]).emit(SocketEvent.PlayerFailFlee, {
                 character,
                 fleeAttemptsRemaining,
                 userName: character.name,
                 message: LogMessage.combatFleeFailed,
                 sentTime: this.timeService.getCurrentTime(),
+                userName2: this.combatService.playerNotTurn.name,
             });
         }
     }
@@ -207,13 +219,15 @@ export class RoomGateway {
             const { accessCode, playerId, playerName } = playerData;
             const roomDeleted = this.playerService.handlePlayerDisconnect(accessCode, playerId);
             if (roomDeleted) {
-                this.server.to(accessCode).emit('roomDestroyed', "L'administrateur à quitté la partie.");
+                this.server.to(accessCode).emit(SocketEvent.RoomDestroyed, ServerMessage.AdminLeftMessage);
                 this.server.in(accessCode).socketsLeave(accessCode);
             } else {
-                this.server.to(accessCode).emit('playerLeft', playerId);
-                this.server
-                    .to(accessCode)
-                    .emit('playerLeftMessage', { message: 'a quitté la partie', sentTime: this.timeService.getCurrentTime(), userName: playerName });
+                this.server.to(accessCode).emit(SocketEvent.PlayerLeft, {
+                    playerId,
+                    message: ServerMessage.PlayerLeftMessage,
+                    sentTime: this.timeService.getCurrentTime(),
+                    userName: playerName,
+                });
             }
         }
     }
