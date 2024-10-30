@@ -1,19 +1,5 @@
 <div id="button">
-    <button
-        type="button"
-        (mouseenter)="changeStyleEnter()"
-        (mouseleave)="changeStyleLeave()"
-        [ngStyle]="{
-            'background-color': dynamicBackgroundColor,
-            width: width,
-            height: height,
-            color: fontColor,
-            'font-size': fontSize,
-            'box-shadow': boxShadow
-        }"
-        [ngClass]="{ 'disabled-hover': !isActive }"
-        class="eightbit-btn"
-    >
+    <button type="button" class="eightbit-btn" (mouseenter)="changeStyleEnter()" (mouseleave)="changeStyleLeave()">
         {{ label }}
     </button>
 </div>

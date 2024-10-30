@@ -16,7 +16,7 @@
     width: 96%;
     overflow-y: auto;
     scrollbar-width: thin;
-    scrollbar-color: #888 transparent;
+    scrollbar-color: #da8e8e transparent;
     margin: 5px;
     box-sizing: border-box;
 }
@@ -24,13 +24,24 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-
     width: 96%;
     overflow-y: auto;
     scrollbar-width: thin;
     scrollbar-color: #888 transparent;
     margin: 5px;
     box-sizing: border-box;
+}
+.checkbox-container {
+    border: 1px solid rgb(255, 255, 255);
+    border-radius: 5px;
+    width: 80%;
+
+    font-size: 8px;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-around;
+    color: white;
+    align-self: flex-start;
 }
 .time {
     font-size: 10px;
@@ -78,6 +89,9 @@
 }
 .this-user-name {
     color: rgb(41, 41, 184);
+}
+.filter-checkbox {
+    display: inline;
 }
 .user-name-header {
     display: flex;

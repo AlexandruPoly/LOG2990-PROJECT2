@@ -1,5 +1,5 @@
 import { Component, Input } from '@angular/core';
-import { Character } from '@app/interfaces/character';
+import { Character } from '@common/character';
 
 @Component({
     selector: 'app-player-list-game-view',

@@ -5,7 +5,7 @@
             <h2>Nom du personnage</h2>
             <mat-form-field>
                 <mat-label>Nom</mat-label>
-                <input matInput required [(ngModel)]="playerName" />
+                <input matInput required [(ngModel)]="characterName" maxlength="15" />
             </mat-form-field>
         </section>
         <section>
@@ -97,4 +97,3 @@
         <app-eight-bit-button class="button" (click)="onCancel()" label="Annuler" backgroundColor="#9932CC"></app-eight-bit-button>
     </div>
 </div>
-

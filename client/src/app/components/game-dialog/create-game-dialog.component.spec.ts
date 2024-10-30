@@ -6,7 +6,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { mockDialogRef } from '@app/mocks/mock-dialog';
+import { MOCK_DIALOG_REF } from '@app/mocks/mock-dialog';
 import { GameMode, MapSize } from 'src/const/const-game-map';
 import { CreateGameDialogComponent } from './create-game-dialog.component';
 
@@ -30,7 +30,7 @@ describe('GameDialogComponent', () => {
                 BrowserAnimationsModule,
                 CreateGameDialogComponent,
             ],
-            providers: [{ provide: MatDialogRef, useValue: mockDialogRef }],
+            providers: [{ provide: MatDialogRef, useValue: MOCK_DIALOG_REF }],
         }).compileComponents();
     });
 

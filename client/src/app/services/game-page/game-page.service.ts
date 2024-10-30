@@ -1,8 +1,11 @@
 import { Injectable } from '@angular/core';
-import { Character } from '@app/interfaces/character';
+import { Coordinate } from '@app/interfaces/coordinate';
 import { GameMap } from '@app/interfaces/game-map';
+import { DrawingService } from '@app/services/drawing/drawing.service';
 import { ChatAndLogsSocketService } from '@app/services/room-socket/chat-and-logs-socket.service';
 import { SocketClientService } from '@app/services/room-socket/socket-client.service';
+import { Character } from '@common/character';
+import { SocketEvent } from '@common/cons-socket-events';
 
 @Injectable({
     providedIn: 'root',
@@ -20,8 +23,13 @@ export class GamePageService {
 
     constructor(
         public socketClientService: SocketClientService,
+        private drawingService: DrawingService,
         private chatAndLogsService: ChatAndLogsSocketService,
     ) {}
+
+    connect() {
+        this.socketClientService.connect();
+    }
 
     initialize() {
         this.configureBaseSocketFeatures();
@@ -37,6 +45,46 @@ export class GamePageService {
         this.chatAndLogsService.clearLogs();
         this.startTimer();
     }
+
+    // Console log temporaire
+    handleLeftClick(coordinate: Coordinate): void {
+        this.drawingService.drawImage('/assets/characters/PERSO2.png', coordinate);
+        // eslint-disable-next-line no-console
+        console.log('Left Click at:', coordinate);
+    }
+
+    handleRightClick(coordinate: Coordinate): void {
+        // eslint-disable-next-line no-console
+        console.log('Right Click at:', coordinate);
+    }
+
+    handleLeftEnter(coordinate: Coordinate): void {
+        // eslint-disable-next-line no-console
+        console.log('Left Enter at:', coordinate);
+    }
+
+    handleRightEnter(coordinate: Coordinate): void {
+        // eslint-disable-next-line no-console
+        console.log('Right Enter at:', coordinate);
+    }
+
+    handleMouseUp(coordinate: Coordinate): void {
+        // eslint-disable-next-line no-console
+        console.log('Mouse Up at:', coordinate);
+    }
+
+    handleMouseHover(coordinate: Coordinate): void {
+        this.drawingService.clearCanvas();
+        this.drawingService.setStrokeColor('cyan');
+        // eslint-disable-next-line
+        this.drawingService.setStrokeSize(5);
+        this.drawingService.rectangleFromCoordinate(coordinate);
+    }
+
+    handleMouseLeave(): void {
+        this.drawingService.clearCanvas();
+    }
+
     disconnect() {
         this.chatAndLogsService.disconnect();
         this.socketClientService.disconnect();
@@ -45,23 +93,23 @@ export class GamePageService {
         this.socketClientService.on('countDownUpdate', (countDown: number) => {
             this.serverCountDown = countDown;
         });
-        this.socketClientService.on('combatStarted', (playerTurnName: string) => {
+        this.socketClientService.on(SocketEvent.CombatStarted, (playerTurnName: string) => {
             this.inCombat = true;
             if (playerTurnName === this.playerCharacter.name) {
                 this.myTurn = true;
             }
         });
-        this.socketClientService.on('playerAttacked', (data: { defenderName: string; defenderHealth: number; success: boolean }) => {
+        this.socketClientService.on(SocketEvent.PlayerAttacked, (data: { defenderName: string; defenderHealth: number; success: boolean }) => {
             this.setHealth(data.defenderName, data.defenderHealth);
             this.myTurn = !this.myTurn;
         });
-        this.socketClientService.on('playerFailFlee', (data: { character: Character; fleeAttemptsRemaining: number }) => {
+        this.socketClientService.on(SocketEvent.PlayerFailFlee, (data: { character: Character; fleeAttemptsRemaining: number }) => {
             this.myTurn = !this.myTurn;
             if (data.character.name === this.playerCharacter.name) {
                 this.fleeAttemptRemaining = data.fleeAttemptsRemaining;
             }
         });
-        this.socketClientService.on('combatEnded', (data: { playerMaxHealth: number; characterList: Character[] }) => {
+        this.socketClientService.on(SocketEvent.CombatEnded, (data: { playerMaxHealth: number; characterList: Character[] }) => {
             this.inCombat = false;
             this.fleeAttemptRemaining = 2;
             this.playerCharacter.health = data.playerMaxHealth;
@@ -87,7 +135,7 @@ export class GamePageService {
     }
 
     startCombat(accessCode: string, playerCharacter: Character, opponentCharacter: Character, gameMap: GameMap) {
-        this.socketClientService.send('combatStart', {
+        this.socketClientService.send(SocketEvent.CombatStart, {
             accessCode,
             playerOne: playerCharacter,
             playerTwo: opponentCharacter,
@@ -95,10 +143,10 @@ export class GamePageService {
         });
     }
     attack() {
-        this.socketClientService.send('playerAttack', {});
+        this.socketClientService.send(SocketEvent.PlayerAttack, {});
     }
     flee() {
-        this.socketClientService.send('playerFlee', {});
+        this.socketClientService.send(SocketEvent.PlayerFlee, {});
     }
     startTimer() {
         this.socketClientService.send('timerStart', {});

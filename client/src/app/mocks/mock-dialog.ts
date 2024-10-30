@@ -1,7 +1,7 @@
 import { MatDialogRef } from '@angular/material/dialog';
 import { Observable, of } from 'rxjs';
 
-export const mockDialogRef: Partial<MatDialogRef<unknown>> = {
+export const MOCK_DIALOG_REF: Partial<MatDialogRef<unknown>> = {
     close: jasmine.createSpy('close').and.callFake(() => {
         // No-op function to satisfy linter
     }),

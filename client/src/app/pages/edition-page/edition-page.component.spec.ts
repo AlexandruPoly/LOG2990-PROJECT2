@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { Coordinate } from '@app/interfaces/coordinate';
-import { mockGameValid } from '@app/mocks/mock-games';
+import { MOCK_GAME_VALID } from '@app/mocks/mock-games';
 import { ITEM_CONTAINER_DATA as MOCK_ITEM_CONTAINER_DATA } from '@app/mocks/mock-item-container-data';
 import { EditionPageService } from '@app/services/edition-page/edition-page.service';
 import { TileType } from 'src/const/const-tile';
@@ -12,7 +12,7 @@ describe('EditionPageComponent', () => {
     let fixture: ComponentFixture<EditionPageComponent>;
     let mockEditionPageService: jasmine.SpyObj<EditionPageService>;
     let mockRouter: jasmine.SpyObj<Router>;
-    const gameMap = mockGameValid;
+    const gameMap = MOCK_GAME_VALID;
 
     beforeEach(async () => {
         window.history.pushState({ gameMap }, 'Test Title');
@@ -36,7 +36,7 @@ describe('EditionPageComponent', () => {
             'mouseUp',
         ]);
 
-        mockEditionPageService.gameMap = mockGameValid;
+        mockEditionPageService.gameMap = MOCK_GAME_VALID;
         mockEditionPageService.itemContainerData = MOCK_ITEM_CONTAINER_DATA;
         mockEditionPageService.selectedTile = TileType.Ground;
         mockEditionPageService.showConfirmBox = false;

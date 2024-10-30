@@ -1,101 +1,96 @@
-import { TileType } from '@app/const/const-tile';
-import { Character } from '@app/interfaces/character';
-import { GameMap } from '@app/interfaces/game-map';
+import { FLEE_FAIL, FLEE_SUCCESS } from '@app/const/const-values';
+import { MOCK_CHARACTER_1, MOCK_CHARACTER_2 } from '@app/mocks/mock-character';
+import { MOCK_GAME_1, MOCK_GAME_2 } from '@app/mocks/mock-games';
 import { GameViewService } from '@app/services/game-view/game-view.service';
 import { Test, TestingModule } from '@nestjs/testing';
 import { CombatService } from './combat.service';
 
 describe('CombatService', () => {
     let service: CombatService;
-    let gameViewService: GameViewService;
-    // const evadeSuccess = 0.9;
-    // const evadeFail = 0.1;
-
-    const mockGameMap: GameMap = {
-        mapName: 'Test Map',
-        mapSize: 10,
-        gameMode: 'Test Mode',
-        mapImage: 'test-image.png',
-        mapGrid: [
-            [
-                { tileType: TileType.Ground, tileUrl: '', tileCoord: { x: 0, y: 0 } },
-                { tileType: TileType.Ice, tileUrl: '', tileCoord: { x: 0, y: 1 } },
-            ],
-            [
-                { tileType: TileType.Ground, tileUrl: '', tileCoord: { x: 1, y: 0 } },
-                { tileType: TileType.Ground, tileUrl: '', tileCoord: { x: 1, y: 1 } },
-            ],
-        ],
-        isVisible: true,
-        mapComment: '',
-        lastModified: '',
-    };
-
-    const player1: Character = { speed: 10, health: 100, damage: 15, defense: 5, d4Attribute: 'damage' } as Character;
-    const player2: Character = { speed: 5, health: 100, damage: 10, defense: 10, d4Attribute: 'defense' } as Character;
-    // const player1Coordinate: Coordinate = { x: 0, y: 0 };
-    // const player2Coordinate: Coordinate = { x: 1, y: 1 };
 
     beforeEach(async () => {
-        gameViewService = { gameMap: mockGameMap } as GameViewService;
-
         const module: TestingModule = await Test.createTestingModule({
-            providers: [CombatService, { provide: GameViewService, useValue: gameViewService }],
+            providers: [CombatService, GameViewService],
         }).compile();
 
         service = module.get<CombatService>(CombatService);
-        service.startCombatInitialize(player1, player2, mockGameMap, 'id1', 'id2');
     });
 
-    it('should initialize combat correctly', () => {
-        expect(service.playerOneMaxHealth).toBe(player1.health);
-        expect(service.playerTwoMaxHealth).toBe(player2.health);
-        expect(service.playerTurn).toBe(player1);
-        expect(service.playerNotTurn).toBe(player2);
+    it('should initialize combat with correct player turn based on speed', () => {
+        const firstTurnPlayer = service.startCombatInitialize(MOCK_CHARACTER_1, MOCK_CHARACTER_2, MOCK_GAME_1, 'socket1', 'socket2');
+        expect(service.playerOneSocketId).toBe('socket1');
+        expect(service.playerTwoSocketId).toBe('socket2');
+        expect(service.playerTurn).toBe(firstTurnPlayer);
     });
 
-    //     it('should execute attack correctly with damage and defense', () => {
-    //         const success = service.attack();
-    //         expect(success).toBe(true);
-    //     });
+    it('should correctly handle an attack and update health on success', () => {
+        const health = MOCK_CHARACTER_2.health;
+        service.startCombatInitialize(MOCK_CHARACTER_1, MOCK_CHARACTER_2, MOCK_GAME_1, 'socket1', 'socket2');
+        service.attack();
+        const result = service.attack();
+        expect(result.attacker).toBe(MOCK_CHARACTER_1);
+        expect(result.defender).toBe(MOCK_CHARACTER_2);
+        expect(result.playerOneSocketId).toBe('socket1');
+        expect(result.playerTwoSocketId).toBe('socket2');
+        expect(MOCK_CHARACTER_2.health).toBe(health - 1);
+    });
 
-    //     it('should fail attack if damage is less than defense', () => {
-    //         service.playerTurn = { ...player1, damage: 5 } as Character;
-    //         const success = service.attack();
-    //         expect(success).toBe(false);
-    //     });
+    it('should correctly handle an attack and do nothing on failure', () => {
+        const health = MOCK_CHARACTER_1.health;
+        service.startCombatInitialize(MOCK_CHARACTER_1, MOCK_CHARACTER_2, MOCK_GAME_2, 'socket1', 'socket2');
+        const result = service.attack();
+        expect(result.attacker).toBe(MOCK_CHARACTER_2);
+        expect(result.defender).toBe(MOCK_CHARACTER_1);
+        expect(result.playerOneSocketId).toBe('socket1');
+        expect(result.playerTwoSocketId).toBe('socket2');
+        expect(MOCK_CHARACTER_1.health).toBe(health);
+    });
 
-    //     it('should handle evading successfully for player one', () => {
-    //         jest.spyOn(Math, 'random').mockReturnValue(evadeSuccess);
-    //         const result = service.flee();
-    //         expect(result).toBe(true);
-    //     });
+    it('should attempt to flee and end fight on success for player 2', () => {
+        service.startCombatInitialize(MOCK_CHARACTER_1, MOCK_CHARACTER_2, MOCK_GAME_1, 'socket1', 'socket2');
+        jest.spyOn(Math, 'random').mockReturnValue(FLEE_FAIL);
+        const result = service.flee();
+        expect(result.success).toBe(false);
+        expect(service.playerTwoEvadeAttemptRemaining).toBe(1);
+    });
 
-    //     it('should handle failing evade for player one', () => {
-    //         jest.spyOn(Math, 'random').mockReturnValue(evadeFail);
-    //         const result = service.flee();
-    //         expect(result).toBe(false);
-    //         expect(service.playerOneEvadeAttemptRemaining).toBe(1);
-    //     });
+    it('should attempt to flee and decrease attempts on failed for player 2', () => {
+        service.startCombatInitialize(MOCK_CHARACTER_2, MOCK_CHARACTER_1, MOCK_GAME_1, 'socket1', 'socket2');
+        jest.spyOn(Math, 'random').mockReturnValue(FLEE_SUCCESS);
+        const result = service.flee();
+        expect(result.success).toBe(true);
+        expect(service.playerTwoEvadeAttemptRemaining).toBe(2);
+    });
 
-    //     it('should change turn correctly on endTurn', () => {
-    //         service.endTurn();
-    //         expect(service.playerTurn).toBe(player2);
-    //         expect(service.playerNotTurn).toBe(player1);
-    //         service.endTurn();
-    //         expect(service.playerTurn).toBe(player1);
-    //         expect(service.playerNotTurn).toBe(player2);
-    //     });
+    it('should attempt to flee and end fight on success for player 1', () => {
+        service.startCombatInitialize(MOCK_CHARACTER_1, MOCK_CHARACTER_2, MOCK_GAME_1, 'socket1', 'socket2');
+        service.attack();
+        jest.spyOn(Math, 'random').mockReturnValue(FLEE_FAIL);
+        const result = service.flee();
+        expect(result.success).toBe(false);
+        expect(service.playerOneEvadeAttemptRemaining).toBe(1);
+    });
 
-    //     it('should reset player health to max after combat', () => {
-    //         player1.health = 50;
-    //         player2.health = 30;
-    //         service..resetHealthPlayers(player1, player2);
-    //         expect(player1.health).toBe(service.playerOneMaxHealth);
-    //         expect(player2.health).toBe(service.playerTwoMaxHealth);
-    //     });
+    it('should attempt to flee and decrease attempts on failed for player 1', () => {
+        service.startCombatInitialize(MOCK_CHARACTER_1, MOCK_CHARACTER_2, MOCK_GAME_1, 'socket1', 'socket2');
+        service.attack();
+        jest.spyOn(Math, 'random').mockReturnValue(FLEE_SUCCESS);
+        const result = service.flee();
+        expect(result.success).toBe(true);
+        expect(service.playerOneEvadeAttemptRemaining).toBe(2);
+    });
 
-    //     afterEach(() => {
-    //         jest.clearAllMocks();
-    //     });
+    it('should swap turns after each turn', () => {
+        service.startCombatInitialize(MOCK_CHARACTER_1, MOCK_CHARACTER_2, MOCK_GAME_1, 'socket1', 'socket2');
+        service.endTurn();
+        expect(service.playerTurn).toBe(MOCK_CHARACTER_1);
+        expect(service.playerNotTurn).toBe(MOCK_CHARACTER_2);
+    });
+
+    it('should reset players health correctly', () => {
+        service.startCombatInitialize(MOCK_CHARACTER_1, MOCK_CHARACTER_2, MOCK_GAME_1, 'socket1', 'socket2');
+        const healthStatus = service.resetPlayersHealth();
+        expect(healthStatus.playerOneMaxHealth).toBe(MOCK_CHARACTER_1.health);
+        expect(healthStatus.playerTwoMaxHealth).toBe(MOCK_CHARACTER_2.health);
+    });
 });

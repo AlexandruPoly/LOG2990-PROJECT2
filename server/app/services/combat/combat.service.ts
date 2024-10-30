@@ -1,6 +1,6 @@
 import { TileType } from '@app/const/const-tile';
-import { Character } from '@app/interfaces/character';
-import { Coordinate } from '@app/interfaces/coordinate';
+import { Character } from '@common/character';
+import { Coordinate } from '@common/coordinate';
 import { GameMap } from '@app/interfaces/game-map';
 import { GameViewService } from '@app/services/game-view/game-view.service';
 import { Injectable } from '@nestjs/common';
@@ -51,8 +51,8 @@ export class CombatService {
         attackerDamage = this.rollBonusDice(this.playerTurn, attackerDamage, 'attacker');
         defenderDefense = this.rollBonusDice(this.playerNotTurn, defenderDefense, 'defender');
 
-        // attackerDamage = this.verifyIceDebuff(this.playerTurn.position, attackerDamage);
-        // defenderDefense = this.verifyIceDebuff(this.playerNotTurn.position, defenderDefense);
+        attackerDamage = this.verifyIceDebuff(this.playerTurn.position, attackerDamage);
+        defenderDefense = this.verifyIceDebuff(this.playerNotTurn.position, defenderDefense);
 
         this.endTurn();
         this.turnCounter++;
