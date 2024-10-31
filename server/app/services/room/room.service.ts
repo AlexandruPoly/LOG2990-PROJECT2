@@ -1,5 +1,5 @@
-import { Character } from '@common/character';
 import { RoomData } from '@app/interfaces/room-data';
+import { Character } from '@common/character';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
@@ -54,6 +54,7 @@ export class RoomService {
     addPlayerToRoom(accessCode: string, player: Character): boolean {
         const room = this.getRoom(accessCode);
         if (room) {
+            player.name = this.checkForTwins(room, player.name);
             room.players.push(player);
             this.socketIdToPlayerData.set(player.socketId, { accessCode, playerId: player.id, playerName: player.name });
             if (room.players.length >= room.maxPlayers) {
@@ -128,5 +129,17 @@ export class RoomService {
             }
         }
         return '';
+    }
+
+    private checkForTwins(room: RoomData, characterName: string): string {
+        const charactersInRoom = this.getPlayersInRoom(room.accessCode);
+        let suffix = 1;
+        let uniqueName = characterName;
+
+        while (charactersInRoom.some((character) => character.name === uniqueName)) {
+            suffix++;
+            uniqueName = `${characterName}-${suffix}`;
+        }
+        return uniqueName;
     }
 }
