@@ -1,104 +1,110 @@
 import { Injectable } from '@angular/core';
 import { Coordinate } from '@app/interfaces/coordinate';
 
+export enum Layer {
+    FRONT,
+    BACK,
+}
+
 @Injectable({
     providedIn: 'root',
 })
 export class DrawingService {
     private _tileDimension: number;
-    private _context: CanvasRenderingContext2D | null = null;
+    private _contextFront: CanvasRenderingContext2D | null = null;
+    private _contextBack: CanvasRenderingContext2D | null = null;
 
     private rectangleCoordinates: Coordinate[] = [];
 
-    get context(): CanvasRenderingContext2D | null {
-        return this._context;
+    get contextFront(): CanvasRenderingContext2D | null {
+        return this._contextFront;
+    }
+
+    get contextBack(): CanvasRenderingContext2D | null {
+        return this._contextBack;
     }
 
     get tileDimension(): number {
         return this._tileDimension;
     }
 
-    set context(value: CanvasRenderingContext2D | null) {
-        this._context = value;
+    set contextFront(value: CanvasRenderingContext2D | null) {
+        this._contextFront = value;
+    }
+
+    set contextBack(value: CanvasRenderingContext2D | null) {
+        this._contextBack = value;
     }
 
     set tileDimension(value: number) {
         this._tileDimension = value;
     }
 
-    setStrokeSize(size: number) {
-        if (this._context) {
-            this._context.lineWidth = size;
+    setStrokeSize(layer: Layer, size: number) {
+        const context = this.getContext(layer);
+        if (context) {
+            context.lineWidth = size;
         }
     }
 
-    setStrokeColor(color: string) {
-        if (this._context) {
-            this._context.strokeStyle = color;
+    setStrokeColor(layer: Layer, color: string) {
+        const context = this.getContext(layer);
+        if (context) {
+            context.strokeStyle = color;
         }
     }
 
-    clearCanvas() {
-        if (this._context) {
-            this._context.clearRect(0, 0, this._context.canvas.width, this._context.canvas.height);
+    clearCanvas(layer: Layer) {
+        const context = this.getContext(layer);
+        if (context) {
+            context.clearRect(0, 0, context.canvas.width, context.canvas.height);
         }
     }
 
-    rectangleFromCoordinate(coord: Coordinate) {
-        if (this._context) {
-            this._context.strokeRect(
-                this.invertCoordinate(this.coordinatesToPixels(coord)).x,
-                this.invertCoordinate(this.coordinatesToPixels(coord)).y,
-                this._tileDimension,
-                this._tileDimension,
-            );
-            this._context.globalAlpha = 0.5;
-            this._context.fillRect(
-                this.invertCoordinate(this.coordinatesToPixels(coord)).x,
-                this.invertCoordinate(this.coordinatesToPixels(coord)).y,
-                this._tileDimension,
-                this._tileDimension,
-            );
-            this._context.globalAlpha = 1;
+    clearAllCanvas() {
+        this.clearCanvas(Layer.FRONT);
+        this.clearCanvas(Layer.BACK);
+    }
+
+    rectangleFromCoordinate(layer: Layer, coord: Coordinate) {
+        const context = this.getContext(layer);
+        if (context) {
+            context.strokeRect(this.coordinatesToPixels(coord).x, this.coordinatesToPixels(coord).y, this._tileDimension, this._tileDimension);
+            context.globalAlpha = 0.5;
+            context.fillRect(this.coordinatesToPixels(coord).x, this.coordinatesToPixels(coord).y, this._tileDimension, this._tileDimension);
+            context.globalAlpha = 1;
         }
     }
 
-    drawZoneOfRectangle() {
-        if (this._context) {
-            this._context.globalCompositeOperation = 'destination-out';
+    drawZoneOfRectangle(layer: Layer) {
+        const context = this.getContext(layer);
+        if (context) {
+            context.globalCompositeOperation = 'destination-out';
             for (const coord of this.rectangleCoordinates) {
-                this._context.fillRect(
-                    this.invertCoordinate(this.coordinatesToPixels(coord)).x,
-                    this.invertCoordinate(this.coordinatesToPixels(coord)).y,
-                    this._tileDimension,
-                    this._tileDimension,
-                );
+                context.fillRect(this.coordinatesToPixels(coord).x, this.coordinatesToPixels(coord).y, this._tileDimension, this._tileDimension);
             }
-            this._context.globalCompositeOperation = 'source-over';
-            this._context.globalAlpha = 0.5;
-            this._context.fillStyle = 'green';
+            context.globalCompositeOperation = 'source-over';
+            context.globalAlpha = 0.5;
+            context.fillStyle = 'green';
             for (const coord of this.rectangleCoordinates) {
-                this._context.fillRect(
-                    this.invertCoordinate(this.coordinatesToPixels(coord)).x,
-                    this.invertCoordinate(this.coordinatesToPixels(coord)).y,
-                    this._tileDimension,
-                    this._tileDimension,
-                );
+                context.fillRect(this.coordinatesToPixels(coord).x, this.coordinatesToPixels(coord).y, this._tileDimension, this._tileDimension);
             }
-            this._context.globalAlpha = 1;
+            context.globalAlpha = 1;
             this.rectangleCoordinates = [];
         }
     }
 
-    drawImage(imageSrc: string, coord: Coordinate) {
+    drawImage(layer: Layer, imageSrc: string, coord: Coordinate | undefined) {
+        const context = this.getContext(layer);
+        if (!coord) return;
         const image = new Image();
         image.src = imageSrc;
         image.onload = () => {
-            if (this._context) {
-                this._context.drawImage(
+            if (context) {
+                context.drawImage(
                     image,
-                    this.invertCoordinate(this.coordinatesToPixels(coord)).x,
-                    this.invertCoordinate(this.coordinatesToPixels(coord)).y,
+                    this.coordinatesToPixels(coord).x,
+                    this.coordinatesToPixels(coord).y,
                     this._tileDimension,
                     this._tileDimension,
                 );
@@ -106,38 +112,48 @@ export class DrawingService {
         };
     }
 
-    drawPathTileToTile(co1: Coordinate, co2: Coordinate) {
-        if (this._context) {
-            this._context.beginPath();
-            this.moveToCenter(this.invertCoordinate(this.coordinatesToPixels(co1)));
-            this.lineToCenter(this.invertCoordinate(this.coordinatesToPixels(co2)));
-            this._context.stroke();
+    drawPathTileToTile(layer: Layer, co1: Coordinate, co2: Coordinate) {
+        const context = this.getContext(layer);
+        if (context) {
+            context.beginPath();
+            this.moveToCenter(layer, this.coordinatesToPixels(co1));
+            this.lineToCenter(layer, this.coordinatesToPixels(co2));
+            context.stroke();
         }
     }
 
-    private moveToCenter(coordinatePixel: Coordinate) {
-        if (this._context) {
-            this._context.moveTo(coordinatePixel.x + this._tileDimension / 2, coordinatePixel.y + this._tileDimension / 2);
+    drawHoverZone(layer: Layer, coord: Coordinate) {
+        const context = this.getContext(layer);
+        if (context) {
+            context.strokeStyle = 'cyan';
+            context.lineWidth = 2;
+            context.strokeRect(this.coordinatesToPixels(coord).x, this.coordinatesToPixels(coord).y, this._tileDimension, this._tileDimension);
         }
     }
 
-    private lineToCenter(coordinatePixel: Coordinate) {
-        if (this._context) {
-            this._context.lineTo(coordinatePixel.x + this._tileDimension / 2, coordinatePixel.y + this._tileDimension / 2);
+    private getContext(layer: Layer): CanvasRenderingContext2D | null {
+        return layer === Layer.FRONT ? this._contextFront : this._contextBack;
+    }
+
+    private moveToCenter(layer: Layer, coordinatePixel: Coordinate) {
+        const context = this.getContext(layer);
+        if (context) {
+            context.moveTo(coordinatePixel.x + this._tileDimension / 2, coordinatePixel.y + this._tileDimension / 2);
         }
     }
 
-    private invertCoordinate(coordinate: Coordinate): Coordinate {
-        return {
-            x: coordinate.y,
-            y: coordinate.x,
-        };
+    private lineToCenter(layer: Layer, coordinatePixel: Coordinate) {
+        const context = this.getContext(layer);
+        if (context) {
+            context.lineTo(coordinatePixel.x + this._tileDimension / 2, coordinatePixel.y + this._tileDimension / 2);
+        }
     }
 
     private coordinatesToPixels(coordinate: Coordinate): Coordinate {
+        // Invert x and y because of the way the canvas is drawn
         return {
-            x: coordinate.x * this._tileDimension,
-            y: coordinate.y * this._tileDimension,
+            x: coordinate.y * this._tileDimension,
+            y: coordinate.x * this._tileDimension,
         };
     }
 }

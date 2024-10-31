@@ -81,7 +81,7 @@
         "collectCoverageFrom": [
             "app/**/*.(t|j)s",
             "!app/app.module.ts",
-            "!app/**/game.module.ts",
+            "!app/**/**.module.ts",
             "!app/index.ts",
             "!app/**/*dto.ts",
             "!app/**/*schema.ts"
