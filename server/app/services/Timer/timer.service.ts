@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { Server } from 'socket.io';
 
 @Injectable()
+
 export class TimerService {
     private countDown: number;
     private interval;

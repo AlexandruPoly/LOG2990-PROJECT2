@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
+
 export class TimeService {
     getCurrentTime(): string {
         const sentTime = new Date().toLocaleTimeString('fr-FR', {
