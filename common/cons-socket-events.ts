@@ -34,4 +34,6 @@ export enum SocketEvent {
     StartTurn = 'StartTurn',
     EndTurn = 'endTurn',
     TurnEnd = 'turnEnd',
+    StopTurnTimer = 'stopTurnTimer',
+    ResumeTimer = 'resumeTimer',
 }

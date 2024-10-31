@@ -43,6 +43,16 @@ export class RoomGateway {
         this.timerManagementService.startTurnTimer(this.server);
     }
 
+    @SubscribeMessage(SocketEvent.StopTurnTimer)
+    handleStopTurnTimer() {
+        this.timerManagementService.stopTurnTimer(this.server);
+    }
+
+    @SubscribeMessage(SocketEvent.ResumeTimer)
+    handleResumeTimer() {
+        this.timerManagementService.resumeTimer(this.server);
+    }
+
     @SubscribeMessage(SocketEvent.KickPlayer)
     handleKickPlayer(client: Socket, data: { accessCode: string; playerId: string }) {
         this.lobbyManagementService.kickPlayer(client, data, this.server);
