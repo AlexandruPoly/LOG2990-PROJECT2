@@ -26,8 +26,8 @@ export class CreationPageComponent {
         this.selectedMap = creationPageService.selectedMap;
     }
 
-    async createCharacter(): Promise<void> {
-        await this.creationPageService.createCharacter();
+    createCharacter(): void {
+        this.creationPageService.createCharacter();
     }
 
     goBackToMenu(): void {

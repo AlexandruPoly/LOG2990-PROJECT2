@@ -7,4 +7,5 @@ export interface RoomData {
     isStarted: boolean;
     players: Character[];
     maxPlayers: number;
+    currentPlayerIndex: number;
 }

@@ -1,6 +1,7 @@
 import { Character } from '@common/character';
 import { RoomData } from '@app/interfaces/room-data';
 import { Injectable } from '@nestjs/common';
+import { MAX_SPEED, MIN_SPEED } from '@app/const/const-values';
 
 @Injectable()
 export class RoomService {
@@ -19,6 +20,8 @@ export class RoomService {
 
     createRoom(organizerId: string, maxPlayers: number): RoomData {
         const accessCode = this.generateUniqueAccessCode();
+        const FIRST_PLAYER_INDEX = 0;
+
         const room: RoomData = {
             accessCode,
             organizerId,
@@ -26,6 +29,7 @@ export class RoomService {
             isStarted: false,
             players: [],
             maxPlayers,
+            currentPlayerIndex: FIRST_PLAYER_INDEX,
         };
         this.rooms.set(accessCode, room);
         return room;
@@ -33,6 +37,24 @@ export class RoomService {
 
     getRoom(accessCode: string): RoomData | undefined {
         return this.rooms.get(accessCode);
+    }
+
+    getRoomCurrentPlayerIndex(accessCode: string): number {
+        const room = this.getRoom(accessCode);
+        return room ? room.currentPlayerIndex : -1;
+    }
+
+    changePlayerTurn(accessCode: string): void {
+        const room = this.getRoom(accessCode);
+        if (room) {
+            room.currentPlayerIndex = (room.currentPlayerIndex + 1) % room.players.length;
+        }
+    }
+
+    getCurrentPlayerSocketId(accessCode: string): Character {
+        const room = this.getRoom(accessCode);
+        
+        return room.players[room.currentPlayerIndex];
     }
 
     isRoomJoinable(accessCode: string): { success: boolean; reason?: string } {
@@ -101,6 +123,27 @@ export class RoomService {
     getPlayersInRoom(accessCode: string): Character[] {
         const room = this.getRoom(accessCode);
         return room ? room.players : [];
+    }
+
+    randomizePlayerOrder(room: RoomData, startIndex: number, endIndex: number, speed: number): void {
+        const sameSpeedPlayers = room.players.filter((p) => p.speed === speed);
+        let randomIndex: number;
+
+        for (let i = startIndex; i < endIndex; i++) {
+            randomIndex = Math.floor(Math.random() * sameSpeedPlayers.length);
+            room.players[i] = sameSpeedPlayers[randomIndex];
+            sameSpeedPlayers.splice(randomIndex, 1);
+        }
+    }
+
+    determinePlayersTurn(room: RoomData): void {
+        room.players.sort((a, b) => b.speed - a.speed);
+
+        const firstHalfStart = 0;
+        const secondHalfStart = room.players.findIndex((player) => player.speed === MIN_SPEED);
+
+        this.randomizePlayerOrder(room, firstHalfStart, secondHalfStart, MAX_SPEED);
+        this.randomizePlayerOrder(room, secondHalfStart, room.players.length, MIN_SPEED);
     }
 
     private autoUnlockRoomIfNeeded(room: RoomData): void {

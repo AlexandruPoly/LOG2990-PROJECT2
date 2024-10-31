@@ -36,7 +36,7 @@
                 </div>
                 @for (log of logList; track $index) { @if (!isFiltered || log.userName === userName || log.userName2 === userName) {
 
-                <div class="log-msg-container" [style.backgroundImage]="'url(assets/tiles/MOON.png)'">
+                <div class="log-msg-container">
                     <h1 class="title user-name border" [ngClass]="{ 'this-user-name': this.userName === log.userName }">{{ log.userName }}</h1>
                     <p class="message border">{{ ' ' + log.message }}</p>
                     @if(log.is2PlayersToShow){

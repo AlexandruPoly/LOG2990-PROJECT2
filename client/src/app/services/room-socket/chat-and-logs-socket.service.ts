@@ -61,9 +61,6 @@ export class ChatAndLogsSocketService {
                 });
             },    
         );
-        this.socketClientService.on(SocketEvent.TurnStart, (data: { userName: string, sentTime: string}) => {
-            this.logList.unshift({ sentTime: data.sentTime, userName:  data.userName, message: LogMessage.TurnStart });
-        });
         this.socketClientService.on(SocketEvent.DoorClosed, (data: { userName: string, sentTime: string }) => {
             this.logList.unshift({ sentTime: data.sentTime, userName: data.userName, message: data.userName + LogMessage.DoorClosed });
         }

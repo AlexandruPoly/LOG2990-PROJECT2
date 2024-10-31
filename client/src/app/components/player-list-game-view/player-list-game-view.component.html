@@ -1,13 +1,23 @@
 <div class="character-container">
     @for (character of this.characterList; track $index) {
     <div class="container">
-        @if (character.isAdmin) {
-        <img class="img" src="assets/CROWN.png" draggable="false" />
-        } @if (character.name === this.currentCharacter.name) {
+        @if (character.name === this.currentCharacter.name) {
+        <img class="img" src="assets/NOT_CURRENT_TURN.png" draggable="false" />
+        }@else {
         <img class="img" src="assets/CURRENT_CHARACTER.png" draggable="false" />
+        } @if (character.isAdmin) {
+        <img class="img" src="assets/CROWN.png" draggable="false" />
         }
-        <p>{{ character.name }}</p>
-        <p>{{ character.gamesWon }}</p>
+        <p [ngClass]="{ 'line-through': !character.isConnected }">
+            {{ character.name }}
+        </p>
+        <div id="wins">
+            @for(img of this.statToArray(this.currentCharacter.gamesWon); track $index){
+            <img class="wins" src="assets/VICTORY_POINT_FILLED.png" draggable="false" />
+            } @for(img of this.statToArray((this.combatsToWin-this.currentCharacter.gamesWon)); track $index) {
+            <img class="wins" src="assets/VICTORY_POINT_EMPTY.png" draggable="false" />
+            }
+        </div>
     </div>
     }
 </div>
