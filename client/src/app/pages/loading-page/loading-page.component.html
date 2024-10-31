@@ -9,21 +9,7 @@
     }
 
     <h2 class="header-item">Joueurs connectés:</h2>
-    <ul class="character-list">
-        <li
-            *ngFor="let character of loadingPageService.characterList"
-            (click)="loadingPageService.selectPlayer(character)"
-            [class.selected]="loadingPageService.selectedPlayer && loadingPageService.selectedPlayer.id === character.id"
-        >
-            <span>{{ character.name }}</span>
-            <span *ngIf="character.isAdmin" class="admin-label">(Admin)</span>
-            <div class="character-details">
-                <p>Personnage: {{ character.name }}</p>
-                <p>Points de vie: {{ character.health }}</p>
-                <p>Vitesse: {{ character.speed }}</p>
-            </div>
-        </li>
-    </ul>
+    <app-player-list-loading></app-player-list-loading>
 
     <div class="admin-controls" *ngIf="loadingPageService.isAdmin">
         <section class="game-actions row">
@@ -43,7 +29,6 @@
     <section class="game-actions row">
         <app-eight-bit-button (click)="loadingPageService.goBackToMenu()" label="Retour au Menu" backgroundColor="#FF69B4"></app-eight-bit-button>
     </section>
-
     <app-error-box></app-error-box>
     <app-stars-background></app-stars-background>
 </div>

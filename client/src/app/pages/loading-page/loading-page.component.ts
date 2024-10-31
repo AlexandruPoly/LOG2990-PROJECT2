@@ -4,6 +4,7 @@ import { NavigationStart, Router } from '@angular/router';
 import { ChatAndLogsComponent } from '@app/components/chat-and-logs/chat-and-logs.component';
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
 import { ErrorBoxComponent } from '@app/components/error-box/error-box.component';
+import { PlayerListLoadingComponent } from '@app/components/player-list-loading/player-list-loading.component';
 import { StarsBackgroundComponent } from '@app/components/stars-background/stars-background.component';
 import { LoadingPageService } from '@app/services/loading-page/loading-page.service';
 
@@ -12,7 +13,7 @@ import { LoadingPageService } from '@app/services/loading-page/loading-page.serv
     standalone: true,
     templateUrl: './loading-page.component.html',
     styleUrls: ['./loading-page.component.scss'],
-    imports: [CommonModule, StarsBackgroundComponent, EightBitButtonComponent, ErrorBoxComponent, ChatAndLogsComponent],
+    imports: [CommonModule, StarsBackgroundComponent, EightBitButtonComponent, ErrorBoxComponent, ChatAndLogsComponent, PlayerListLoadingComponent],
 })
 export class LoadingPageComponent implements OnInit {
     constructor(
