@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { GameMap } from '@app/interfaces/game-map';
-import { Character } from '@common/character';
 import { GameDataService } from '@app/services/in-game/game-data.service';
+import { Character } from '@common/character';
 import { SocketEvent } from '@common/cons-socket-events';
 
 @Injectable({
@@ -15,7 +15,6 @@ export class CombatService {
         this.configureBaseSocketFeatures();
         this.gameDataService.fleeAttemptRemaining = 2;
         this.gameDataService.inCombat = false;
-        this.gameDataService.myTurn = true;
         this.gameDataService.opponentCharacter = {} as Character;
 
         this.gameDataService.opponentCharacter =

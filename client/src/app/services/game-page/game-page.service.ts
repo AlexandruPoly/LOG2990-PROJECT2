@@ -1,11 +1,10 @@
 import { Injectable } from '@angular/core';
+import { Router } from '@angular/router';
 import { Coordinate } from '@app/interfaces/coordinate';
 import { DrawingService, Layer } from '@app/services/drawing/drawing.service';
-import { ChatAndLogsSocketService } from '@app/services/room-socket/chat-and-logs-socket.service';
-import { Character } from '@common/character';
-import { InGameService } from '@app/services/in-game/in-game.service';
 import { GameDataService } from '@app/services/in-game/game-data.service';
-import { Router } from '@angular/router';
+import { InGameService } from '@app/services/in-game/in-game.service';
+import { ChatAndLogsSocketService } from '@app/services/room-socket/chat-and-logs-socket.service';
 
 @Injectable({
     providedIn: 'root',
@@ -69,17 +68,7 @@ export class GamePageService {
         this.router.navigate(['/home']);
     }
 
-    statToArray(stat: string, character: Character): unknown[] {
-        if (!character) return [];
-        switch (stat) {
-            case 'speed':
-                return new Array(character.speed);
-            case 'defense':
-                return new Array(character.defense);
-            case 'damage':
-                return new Array(character.damage);
-            default:
-                return new Array(character.health);
-        }
+    statToArray(stat: number): number[] {
+        return new Array(stat);
     }
 }

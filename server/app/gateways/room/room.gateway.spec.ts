@@ -9,6 +9,7 @@ import { SocketDisconnectManagementService } from '@app/services/socket-disconne
 import { Server, Socket } from 'socket.io';
 import { GameMap } from '@app/interfaces/game-map';
 import { Character } from '@common/character';
+import { TurnManagementService } from '@app/services/turn-management/turn-management.service';
 
 describe('RoomGateway', () => {
     let gateway: RoomGateway;
@@ -18,8 +19,8 @@ describe('RoomGateway', () => {
     let gameViewManagementService: GameViewManagementService;
     let combatManagementService: CombatManagementService;
     let socketDisconnectManagementService: SocketDisconnectManagementService;
-    let ;
     let mockServer: Server;
+    let turnManagementService: TurnManagementService;
 
     beforeEach(async () => {
         const module: TestingModule = await Test.createTestingModule({
@@ -27,7 +28,7 @@ describe('RoomGateway', () => {
                 RoomGateway,
                 {
                     provide: TimerManagementService,
-                    useValue: { startTimer: jest.fn() },
+                    useValue: { startTurnTimer: jest.fn() },
                 },
                 {
                     provide: LobbyManagementService,
@@ -60,6 +61,10 @@ describe('RoomGateway', () => {
                 {
                     provide: SocketDisconnectManagementService,
                     useValue: { handleDisconnect: jest.fn() },
+                },
+                {
+                    provide: TurnManagementService,
+                    useValue: { handleStartTurn: jest.fn(), handleEndTurn: jest.fn() },
                 },
             ],
         }).compile();

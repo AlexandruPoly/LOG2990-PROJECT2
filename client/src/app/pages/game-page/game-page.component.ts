@@ -1,17 +1,17 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ChatAndLogsComponent } from '@app/components/chat-and-logs/chat-and-logs.component';
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
 import { GameMapComponent } from '@app/components/map/game-map.component';
 import { PlayerListGameViewComponent } from '@app/components/player-list-game-view/player-list-game-view.component';
 import { SidebarComponent } from '@app/components/sidebar/sidebar.component';
 import { StarsBackgroundComponent } from '@app/components/stars-background/stars-background.component';
-import { Character } from '@common/character';
 import { Coordinate } from '@app/interfaces/coordinate';
 import { GameMap } from '@app/interfaces/game-map';
 import { GamePageService } from '@app/services/game-page/game-page.service';
-import { InGameService } from '@app/services/in-game/in-game.service';
 import { GameDataService } from '@app/services/in-game/game-data.service';
+import { InGameService } from '@app/services/in-game/in-game.service';
+import { Character } from '@common/character';
 
 @Component({
     selector: 'app-game-view',
@@ -91,8 +91,8 @@ export class GamePageComponent implements OnInit, OnDestroy {
         this.inGameService.flee();
     }
 
-    statToArray(stat: string, character: Character): unknown[] {
-        return this.gamePageService.statToArray(stat, character);
+    statToArray(stat: number): number[] {
+        return this.gamePageService.statToArray(stat);
     }
 
     onLeftClick(coordinate: Coordinate): void {

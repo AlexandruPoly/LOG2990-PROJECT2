@@ -3,7 +3,12 @@
     height: 10%;
 }
 
+.wins {
+    width: 20%;
+}
+
 .character-container {
+    height: 20%;
     border: solid;
     border-radius: 2px;
     border-color: white;
@@ -11,5 +16,10 @@
 
 .container {
     display: flex;
+    align-items: center;
     gap: 5px;
+}
+
+.line-through {
+    text-decoration: line-through;
 }

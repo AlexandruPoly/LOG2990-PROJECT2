@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { GameMap } from '@app/interfaces/game-map';
-import { Character } from '@common/character';
 import { SocketClientService } from '@app/services/room-socket/socket-client.service';
+import { Character } from '@common/character';
 
 @Injectable({
     providedIn: 'root',
@@ -12,7 +12,6 @@ export class GameDataService {
     private _playerCharacter: Character;
     private _characterList: Character[];
     private _serverCountDown: number;
-    private _currentPlayerIndex: number;
 
     // Combat
     private _fleeAttemptRemaining: number;
@@ -29,10 +28,6 @@ export class GameDataService {
 
     get isActivePlayer(): boolean {
         return this._isActivePlayer;
-    }
-
-    get currentPlayerIndex(): number {
-        return this._currentPlayerIndex;
     }
 
     get playerCharacter(): Character {
@@ -76,10 +71,6 @@ export class GameDataService {
         this._gameMap = gameMap;
     }
 
-    set currentPlayerIndex(currentPlayerIndex: number) {
-        this._currentPlayerIndex = currentPlayerIndex;
-    }
-
     set playerCharacter(playerCharacter: Character) {
         this._playerCharacter = playerCharacter;
     }
@@ -121,7 +112,6 @@ export class GameDataService {
         this.playerCharacter = playerCharacter;
         this.characterList = characterList;
         this.accessCode = accessCode;
-        this.currentPlayerIndex = 0;
     }
 
     disconnect() {

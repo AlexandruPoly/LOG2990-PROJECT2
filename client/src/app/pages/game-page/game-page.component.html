@@ -14,25 +14,25 @@
                 <div id="player-stats">
                     <p>PV :</p>
 
-                    @for(img of this.statToArray("", this.playerCharacter); track $index){
+                    @for(img of this.statToArray(this.playerCharacter.health); track $index){
                     <img class="stat" src="assets/stats/HEART.png" />
                     }
 
                     <p>Rapidité :</p>
 
-                    @for(entry of this.statToArray("speed",this.playerCharacter); track $index){
+                    @for(entry of this.statToArray(this.playerCharacter.speed); track $index){
                     <img class="stat" src="assets/stats/BOOTS_SPEED.png" />
                     }
 
                     <p>Attaque :</p>
 
-                    @for(entry of this.statToArray("damage",this.playerCharacter); track $index){
+                    @for(entry of this.statToArray(this.playerCharacter.damage); track $index){
                     <img class="stat" src="assets/stats/SWORD.png" />
                     }
 
                     <p>Défense :</p>
 
-                    @for(entry of this.statToArray("defense", this.playerCharacter); track $index){
+                    @for(entry of this.statToArray(this.playerCharacter.defense); track $index){
                     <img class="stat" src="assets/stats/SHIELD.png" />
                     }
                 </div>
@@ -60,7 +60,6 @@
                     (mouseUpOnTile)="onMouseUp($event)"
                     (mouseHoverOnTile)="onMouseHover($event)"
                     (mouseLeaveOnTile)="onMouseLeave()"
-
                 ></app-game-map>
             </div>
         </section>
@@ -72,25 +71,25 @@
                 <p>Adversaire :</p>
                 <img class="skin-image" [src]="this.opponentCharacter.skin.skinUrl" alt="Adversaire" draggable="false" />
                 <div class="stat-container">
-                    @for(entry of this.statToArray("", this.opponentCharacter); track $index){
+                    @for(entry of this.statToArray(this.opponentCharacter.health); track $index){
                     <img class="stat" src="assets/stats/HEART.png" />
                     }
                 </div>
                 <p>Rapidité :</p>
                 <div class="stat-container">
-                    @for(entry of this.statToArray("speed",this.opponentCharacter); track $index){
+                    @for(entry of this.statToArray(this.opponentCharacter.speed); track $index){
                     <img class="stat" src="assets/stats/BOOTS_SPEED.png" />
                     }
                 </div>
                 <p>Attaque :</p>
                 <div class="stat-container">
-                    @for(entry of this.statToArray("damage",this.opponentCharacter); track $index){
+                    @for(entry of this.statToArray(this.opponentCharacter.damage); track $index){
                     <img class="stat" src="assets/stats/SWORD.png" />
                     }
                 </div>
                 <p>Défense :</p>
                 <div class="stat-container">
-                    @for(entry of this.statToArray("defense", this.opponentCharacter); track $index){
+                    @for(entry of this.statToArray(this.opponentCharacter.defense); track $index){
                     <img class="stat" src="assets/stats/SHIELD.png" />
                     }
                 </div>
