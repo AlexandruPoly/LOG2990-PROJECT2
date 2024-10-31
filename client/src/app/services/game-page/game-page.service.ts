@@ -10,8 +10,6 @@ import { ChatAndLogsSocketService } from '@app/services/room-socket/chat-and-log
     providedIn: 'root',
 })
 export class GamePageService {
-    serverCountDown: number;
-
     constructor(
         private inGameService: InGameService,
         private drawingService: DrawingService,
@@ -24,7 +22,6 @@ export class GamePageService {
         this.gameDataService.initialize(history.state.gameMap, history.state.character, history.state.characterList, history.state.accessCode);
         this.inGameService.initialize();
         this.chatAndLogsService.clearLogs();
-        this.startTimer();
     }
 
     // Console log temporaire
@@ -71,20 +68,7 @@ export class GamePageService {
         this.router.navigate(['/home']);
     }
 
-    configureBaseSocketFeatures() {
-        this.gameDataService.socketClientService.on('countDownUpdate', (countDown: number) => {
-            this.serverCountDown = countDown;
-        });
-    }
-
     statToArray(stat: number): number[] {
         return new Array(stat);
-    }
-
-    startTimer() {
-        this.gameDataService.socketClientService.send('timerStart', {});
-    }
-    getSocketClientService() {
-        return this.gameDataService.socketClientService;
     }
 }

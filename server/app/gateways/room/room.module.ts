@@ -12,6 +12,7 @@ import { SocketDisconnectManagementService } from '@app/services/socket-disconne
 import { TimeService } from '@app/services/time/time.service';
 import { TimerManagementService } from '@app/services/timer-management/timer-management.service';
 import { TimerService } from '@app/services/timer/timer.service';
+import { TurnManagementService } from '@app/services/turn-management/turn-management.service';
 import { Module } from '@nestjs/common';
 
 @Module({
@@ -30,6 +31,7 @@ import { Module } from '@nestjs/common';
         LobbyManagementService,
         SocketDisconnectManagementService,
         TimerManagementService,
+        TurnManagementService,
     ],
 })
 export class RoomModule {}

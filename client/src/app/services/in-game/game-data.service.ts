@@ -11,17 +11,23 @@ export class GameDataService {
     private _accessCode: string;
     private _playerCharacter: Character;
     private _characterList: Character[];
+    private _serverCountDown: number;
 
     // Combat
     private _fleeAttemptRemaining: number;
     private _inCombat: boolean;
     private _myTurn: boolean;
+    private _isActivePlayer: boolean;
     private _opponentCharacter: Character;
 
     constructor(private _socketClientService: SocketClientService) {}
 
     get gameMap(): GameMap {
         return this._gameMap;
+    }
+
+    get isActivePlayer(): boolean {
+        return this._isActivePlayer;
     }
 
     get playerCharacter(): Character {
@@ -40,7 +46,9 @@ export class GameDataService {
         return this._socketClientService;
     }
 
-    // Combat
+    get serverCountDown(): number {
+        return this._serverCountDown;
+    }
 
     get fleeAttemptRemaining(): number {
         return this._fleeAttemptRemaining;
@@ -50,6 +58,7 @@ export class GameDataService {
         return this._inCombat;
     }
 
+    // TODO : faire une autre var pour tour de jeu
     get myTurn(): boolean {
         return this._myTurn;
     }
@@ -88,6 +97,14 @@ export class GameDataService {
 
     set opponentCharacter(opponentCharacter: Character) {
         this._opponentCharacter = opponentCharacter;
+    }
+
+    set serverCountDown(serverCountDown: number) {
+        this._serverCountDown = serverCountDown;
+    }
+
+    set isActivePlayer(isActivePlayer: boolean) {
+        this._isActivePlayer = isActivePlayer;
     }
 
     initialize(gameMap: GameMap, playerCharacter: Character, characterList: Character[], accessCode: string) {
