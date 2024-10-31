@@ -12,18 +12,16 @@ export class TurnManagementService {
     ) {}
 
     handleEndTurn(client: Socket, server: Server, accessCode: string) {
-        client.emit(SocketEvent.turnEnd);
+        client.emit(SocketEvent.TurnEnd);
         this.roomService.changePlayerTurn(accessCode);
         this.handleStartTurn(client, server, accessCode);
     }
 
     handleStartTurn(client: Socket, server: Server, accessCode: string) {
-        const players = this.roomService.getPlayersInRoom(accessCode);
-
-        const currentPlayerIndex = this.roomService.getRoomCurrentPlayerIndex(accessCode);
-        const currentPlayerSocket = players[currentPlayerIndex].socketId;
-
-        server.to(currentPlayerSocket).emit(SocketEvent.turnStart);
         this.timerService.startTurnTimer(server);
+
+        const currentPlayerSocketId = this.roomService.getCurrentPlayerSocketId(accessCode);
+
+        server.to(currentPlayerSocketId).emit(SocketEvent.TurnStart);
     }
 }

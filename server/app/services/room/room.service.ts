@@ -51,6 +51,12 @@ export class RoomService {
         }
     }
 
+    getCurrentPlayerSocketId(accessCode: string): string | string[] {
+        const room = this.getRoom(accessCode);
+        
+        return room.players[room.currentPlayerIndex].socketId;
+    }
+
     isRoomJoinable(accessCode: string): { success: boolean; reason?: string } {
         const room = this.getRoom(accessCode);
         if (!room) {

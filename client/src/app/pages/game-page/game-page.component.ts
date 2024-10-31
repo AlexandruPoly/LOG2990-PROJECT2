@@ -71,6 +71,10 @@ export class GamePageComponent implements OnInit, OnDestroy {
         return this.gameDataService.serverCountDown;
     }
 
+    get isActivePlayer(): boolean {
+        return this.gameDataService.isActivePlayer;
+    }
+
     ngOnInit(): void {
         this.gamePageService.initialize();
     }

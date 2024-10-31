@@ -24,13 +24,8 @@ export class CreationPageService {
         this.selectedGame = null;
     }
 
-    async createCharacter(): Promise<void> {
-        if (!this.selectedMap()) {
-            this.errorService.showError('Veuillez sélectionner une carte.');
-            return;
-        }
-
-        const dialogRef = this.dialog.open(CharacterCreationDialogComponent);
+    createCharacter(): void {
+       const dialogRef = this.dialog.open(CharacterCreationDialogComponent);
         dialogRef.afterClosed().subscribe(async (result) => {
             if (result) {
                 const selectedGameMapID = this.selectedMap()?._id;
