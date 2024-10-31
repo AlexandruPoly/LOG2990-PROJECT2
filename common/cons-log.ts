@@ -12,5 +12,10 @@ export enum LogMessage {
     Forfeit = 'a abandonné la partie',
     CombatFleeSucceed = 'a fui le combat',
     CombatFleeFailed = "n'a pas reussi à fuir le combat",
+    GameEnd = 'La partie est terminée /n',
+    GameEndThanks = 'Merci d\'avoir joué',
+    PlayerRemaining = 'Liste des joueurs restants\n',
+    TurnStart = ' va commencer son tour',
 
+    
 }

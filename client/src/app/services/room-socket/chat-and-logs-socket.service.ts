@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Msg } from '@app/interfaces/msg';
 import { SocketClientService } from '@app/services/room-socket/socket-client.service';
+import { Character } from '@common/character';
 import { LogMessage } from '@common/cons-log';
 import { SocketEvent } from '@common/cons-socket-events';
 @Injectable({
@@ -40,7 +41,6 @@ export class ChatAndLogsSocketService {
                 if (data.success) {
                     message = LogMessage.AttackSucceed;
                 }
-
                 this.logList.unshift({
                     sentTime: data.sentTime,
                     userName: data.userName,
@@ -59,14 +59,39 @@ export class ChatAndLogsSocketService {
                     message: data.message,
                     userName2: data.userName2,
                 });
-            },
-            
+            },    
         );
+        this.socketClientService.on(SocketEvent.TurnStart, (data: { userName: string, sentTime: string}) => {
+            this.logList.unshift({ sentTime: data.sentTime, userName:  data.userName, message: LogMessage.TurnStart });
+        });
+        this.socketClientService.on(SocketEvent.DoorClosed, (data: { userName: string, sentTime: string }) => {
+            this.logList.unshift({ sentTime: data.sentTime, userName: data.userName, message: data.userName + LogMessage.DoorClosed });
+        }
+        );
+        this.socketClientService.on(SocketEvent.DoorOpened, (data: { userName: string, sentTime: string }) => {
+            this.logList.unshift({ sentTime: data.sentTime, userName: data.userName, message: data.userName + LogMessage.DoorOpened });
+        });
+        this.socketClientService.on(SocketEvent.GameEnded, (data: { characterList: Character[], sentTime: string }) => {
+            this.sendEndGameMessage(data.characterList, data.sentTime);
+        });
+
+    
     }
     sendMessage(messageInput: HTMLTextAreaElement, userName: string, accessCode: string) {
         if (messageInput.value === '') return;
         this.socketClientService.send(SocketEvent.RoomMessage, { accessCode, message: messageInput.value, userName });
         messageInput.value = '';
+    }
+    sendEndGameMessage(characterList: Character[], sentTime: string) {
+        let message: string = LogMessage.GameEnd;
+        message += LogMessage.PlayerRemaining;
+        for(let character of characterList) {
+            if(character.isConnected){       
+                message += character.name + '\n';
+            }
+        }
+        message += LogMessage.GameEndThanks;
+        this.logList.unshift({ sentTime: sentTime, userName: '', message });
     }
     clearLogs() {
         this.logList = [];
