@@ -68,7 +68,7 @@ export class GamePageComponent implements OnInit, OnDestroy {
     }
 
     get countDown(): number {
-        return this.gamePageService.serverCountDown;
+        return this.gameDataService.serverCountDown;
     }
 
     ngOnInit(): void {
@@ -93,10 +93,6 @@ export class GamePageComponent implements OnInit, OnDestroy {
 
     statToArray(stat: number): number[] {
         return this.gamePageService.statToArray(stat);
-    }
-
-    getSocketClientService() {
-        return this.gamePageService.getSocketClientService();
     }
 
     onLeftClick(coordinate: Coordinate): void {
