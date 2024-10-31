@@ -31,5 +31,6 @@ export enum SocketEvent {
     turnChange = 'turnChange',
     timerExpired = 'timerExpired',
     countDownUpdate = 'countDownUpdate',
-    startTurnTimer = 'startTurnTimer',
+    startTurnTimer = 'startTurnTimer', 
+    isActivePlayer = 'isActivePlayer',
 }

@@ -34,14 +34,15 @@ export class RoomGateway {
     handleEndTurn(client: Socket, data: { accessCode: string; currentPlayerIndex: number  }) {
         const players = this.roomService.getPlayersInRoom(data.accessCode);
 
-        if (data.currentPlayerIndex >= players.length - 1) {
+        if (data.currentPlayerIndex >= players.length - 1) 
             data.currentPlayerIndex = 0;
-        } else {
+        else 
             data.currentPlayerIndex++;
-        }
 
-        console.log('new currentPlayerIndex', data.currentPlayerIndex);
-        this.server.to(data.accessCode).emit(SocketEvent.turnChange, data.currentPlayerIndex);
+        const activePlayerId = players[data.currentPlayerIndex].id;
+
+        console.log('new active player id', activePlayerId);
+        this.server.to(data.accessCode).emit(SocketEvent.turnChange, activePlayerId);
         this.timerService.startTurnTimer(this.server);
     }
 

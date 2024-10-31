@@ -20,11 +20,15 @@ export class InGameService {
         this.combatService.initialize();
         this.drawEverything();
         this.startTurnTimer();
+        this.isActivePlayer();
     }
 
     startTurnTimer() {
         this.gameDataService.socketClientService.send(SocketEvent.startTurnTimer, {});
-        console.log('timer started');
+    }
+
+    isActivePlayer() {
+        this.gameDataService.socketClientService.send(SocketEvent.isActivePlayer, { playerId : this.gameDataService.playerCharacter.id });
     }
 
     drawEverything() {
@@ -70,10 +74,8 @@ export class InGameService {
             this.endTurn(this.gameDataService.accessCode, this.gameDataService.currentPlayerIndex);
         });
 
-        this.gameDataService.socketClientService.on(SocketEvent.turnChange, (currentPlayerIndex: number) => {
-            console.log(currentPlayerIndex);
-            this.gameDataService.currentPlayerIndex = currentPlayerIndex;
-            if (this.gameDataService.playerCharacter.id === this.gameDataService.characterList[this.gameDataService.currentPlayerIndex].id) {
+        this.gameDataService.socketClientService.on(SocketEvent.turnChange, (activePlayerId: string) => {
+            if (this.gameDataService.playerCharacter.id === activePlayerId) {
                 this.gameDataService.isActivePlayer = true;
                 console.log('ITS MY TURN');
             }
