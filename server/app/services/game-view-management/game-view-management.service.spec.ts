@@ -4,8 +4,8 @@ import { GameViewService } from '@app/services/game-view/game-view.service';
 import { Socket } from 'socket.io';
 import { GameMap } from '@app/interfaces/game-map';
 import { mockSocket } from '@app/mocks/mock-socket';
-import { mockSocketEvents } from '@app/mocks/mock-socket-events';
 import { MOCK_GAME_1 } from '@app/mocks/mock-games';
+import { SocketEvent } from '@common/cons-socket-events';
 
 describe('GameViewManagementService', () => {
     let service: GameViewManagementService;
@@ -42,7 +42,7 @@ describe('GameViewManagementService', () => {
 
             expect(gameViewService.setGameMap).toHaveBeenCalledWith(gameMap);
             expect(gameViewService.getGameMap).toHaveBeenCalled();
-            expect(client.emit).toHaveBeenCalledWith(mockSocketEvents.gameViewInitialized, gameMap);
+            expect(client.emit).toHaveBeenCalledWith(SocketEvent.GameViewInitialized, gameMap);
         });
 
         it('should emit GameViewInitialized event without setting game map if not provided', () => {
@@ -52,7 +52,7 @@ describe('GameViewManagementService', () => {
 
             expect(gameViewService.setGameMap).not.toHaveBeenCalled();
             expect(gameViewService.getGameMap).toHaveBeenCalled();
-            expect(client.emit).toHaveBeenCalledWith(mockSocketEvents.gameViewInitialized, MOCK_GAME_1);
+            expect(client.emit).toHaveBeenCalledWith(SocketEvent.GameViewInitialized, MOCK_GAME_1);
         });
     });
 });

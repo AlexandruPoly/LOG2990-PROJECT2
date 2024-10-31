@@ -1,7 +1,7 @@
 import { Character } from '@common/character';
 
-export const mockPlayerId = 'player-456';
-export const mockOrganizerId = 'organizer-id';
+export const MOCK_PLAYER_ID = 'player-456';
+export const MOCK_ORGANIZER_ID = 'organizer-id';
 
 export const MOCK_CHARACTER_1: Character = {
     name: 'Max',

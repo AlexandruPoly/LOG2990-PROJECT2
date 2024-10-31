@@ -4,11 +4,11 @@ import { RoomService } from '@app/services/room/room.service';
 import { AdminService } from '@app/services/admin/admin.service';
 import { Socket } from 'socket.io';
 import { mockSocket } from '@app/mocks/mock-socket';
-import { mockRoomAccessCode, mockRoomService } from '@app/mocks/mock-room-service';
-import { MOCK_CHARACTER_1, mockPlayerId } from '@app/mocks/mock-character';
+import { MOCK_ROOM_ACCESS_CODE, mockRoomService } from '@app/mocks/mock-room-service';
+import { MOCK_CHARACTER_1, MOCK_PLAYER_ID } from '@app/mocks/mock-character';
 
 import { mockServer } from '@app/mocks/mock-server';
-import { mockSocketEvents } from '@app/mocks/mock-socket-events';
+import { SocketEvent } from '@common/cons-socket-events';
 
 import { mockAdminService } from '@app/mocks/mock-admin-service';
 import { ServerMessage } from '@app/const/const-message';
@@ -46,21 +46,21 @@ describe('LobbyManagementService', () => {
         it('should call server methods to kick player if successful', () => {
             const client = { ...mockSocket, id: 'admin-socket-id' } as unknown as Socket;
 
-            service.kickPlayer(client, { accessCode: mockRoomAccessCode, playerId: mockPlayerId }, mockServer);
+            service.kickPlayer(client, { accessCode: MOCK_ROOM_ACCESS_CODE, playerId: MOCK_PLAYER_ID }, mockServer);
 
-            expect(mockServer.to).toHaveBeenCalledWith(mockRoomAccessCode);
-            expect(mockServer.emit).toHaveBeenCalledWith(mockSocketEvents.kickPlayer, mockPlayerId);
+            expect(mockServer.to).toHaveBeenCalledWith(MOCK_ROOM_ACCESS_CODE);
+            expect(mockServer.emit).toHaveBeenCalledWith(SocketEvent.KickPlayer, MOCK_PLAYER_ID);
             expect(mockServer.to).toHaveBeenCalledWith('player-socket-id');
-            expect(mockServer.emit).toHaveBeenCalledWith(mockSocketEvents.playerKicked, ServerMessage.PlayerKickedMessage);
+            expect(mockServer.emit).toHaveBeenCalledWith(SocketEvent.PlayerKicked, ServerMessage.PlayerKickedMessage);
         });
 
         it('should emit AdminFailed if kickPlayer fails', () => {
             jest.spyOn(adminService, 'kickPlayer').mockReturnValue({ success: false });
             const client = { ...mockSocket, emit: jest.fn() } as unknown as Socket;
 
-            service.kickPlayer(client, { accessCode: mockRoomAccessCode, playerId: mockPlayerId }, mockServer);
+            service.kickPlayer(client, { accessCode: MOCK_ROOM_ACCESS_CODE, playerId: MOCK_PLAYER_ID }, mockServer);
 
-            expect(client.emit).toHaveBeenCalledWith(mockSocketEvents.adminFailed, ServerMessage.PlayerNotFound);
+            expect(client.emit).toHaveBeenCalledWith(SocketEvent.AdminFailed, ServerMessage.PlayerNotFound);
         });
     });
 
@@ -70,10 +70,10 @@ describe('LobbyManagementService', () => {
 
             service.createRoom(client, { maxPlayers: 4, character: MOCK_CHARACTER_1 }, mockServer);
 
-            expect(client.join).toHaveBeenCalledWith(mockRoomAccessCode);
-            expect(client.emit).toHaveBeenCalledWith(mockSocketEvents.roomCreated, mockRoomAccessCode);
-            expect(mockServer.to).toHaveBeenCalledWith(mockRoomAccessCode);
-            expect(mockServer.emit).toHaveBeenCalledWith(mockSocketEvents.playerJoined, ['player1', 'player2']);
+            expect(client.join).toHaveBeenCalledWith(MOCK_ROOM_ACCESS_CODE);
+            expect(client.emit).toHaveBeenCalledWith(SocketEvent.RoomCreated, MOCK_ROOM_ACCESS_CODE);
+            expect(mockServer.to).toHaveBeenCalledWith(MOCK_ROOM_ACCESS_CODE);
+            expect(mockServer.emit).toHaveBeenCalledWith(SocketEvent.PlayerJoined, ['player1', 'player2']);
         });
 
         it('should emit AdminFailed if room creation fails', () => {
@@ -82,15 +82,15 @@ describe('LobbyManagementService', () => {
 
             service.createRoom(client, { maxPlayers: 4, character: MOCK_CHARACTER_1 }, mockServer);
 
-            expect(client.emit).toHaveBeenCalledWith(mockSocketEvents.adminFailed, ServerMessage.RoomCreationFailed);
+            expect(client.emit).toHaveBeenCalledWith(SocketEvent.AdminFailed, ServerMessage.RoomCreationFailed);
         });
     });
 
     describe('isRoomJoinable', () => {
         it('should return the result from roomService.isRoomJoinable', () => {
-            const result = service.isRoomJoinable(mockRoomAccessCode);
+            const result = service.isRoomJoinable(MOCK_ROOM_ACCESS_CODE);
             expect(result).toEqual({ success: true });
-            expect(roomService.isRoomJoinable).toHaveBeenCalledWith(mockRoomAccessCode);
+            expect(roomService.isRoomJoinable).toHaveBeenCalledWith(MOCK_ROOM_ACCESS_CODE);
         });
     });
 
@@ -98,16 +98,16 @@ describe('LobbyManagementService', () => {
         it('should add player to room and emit events', () => {
             const client = { ...mockSocket, id: 'player-socket-id', join: jest.fn() } as unknown as Socket;
 
-            service.joinRoom(client, { accessCode: mockRoomAccessCode, character: MOCK_CHARACTER_1 }, mockServer);
+            service.joinRoom(client, { accessCode: MOCK_ROOM_ACCESS_CODE, character: MOCK_CHARACTER_1 }, mockServer);
 
-            expect(client.join).toHaveBeenCalledWith(mockRoomAccessCode);
-            expect(roomService.addPlayerToRoom).toHaveBeenCalledWith(mockRoomAccessCode, {
+            expect(client.join).toHaveBeenCalledWith(MOCK_ROOM_ACCESS_CODE);
+            expect(roomService.addPlayerToRoom).toHaveBeenCalledWith(MOCK_ROOM_ACCESS_CODE, {
                 ...MOCK_CHARACTER_1,
                 socketId: 'player-socket-id',
                 isAdmin: false,
             });
-            expect(mockServer.to).toHaveBeenCalledWith(mockRoomAccessCode);
-            expect(mockServer.emit).toHaveBeenCalledWith(mockSocketEvents.playerJoined, ['player1', 'player2']);
+            expect(mockServer.to).toHaveBeenCalledWith(MOCK_ROOM_ACCESS_CODE);
+            expect(mockServer.emit).toHaveBeenCalledWith(SocketEvent.PlayerJoined, ['player1', 'player2']);
         });
     });
 
@@ -115,12 +115,12 @@ describe('LobbyManagementService', () => {
         it('should lock the room and emit events', () => {
             const client = { ...mockSocket, id: 'admin-socket-id' } as unknown as Socket;
 
-            service.lockRoom(client, mockRoomAccessCode, mockServer);
+            service.lockRoom(client, MOCK_ROOM_ACCESS_CODE, mockServer);
 
             expect(roomService.getPlayerIdBySocketId).toHaveBeenCalledWith('admin-socket-id');
-            expect(adminService.lockRoom).toHaveBeenCalledWith('admin-id', mockRoomAccessCode);
-            expect(mockServer.to).toHaveBeenCalledWith(mockRoomAccessCode);
-            expect(mockServer.emit).toHaveBeenCalledWith(mockSocketEvents.roomLocked, ServerMessage.RoomLocked);
+            expect(adminService.lockRoom).toHaveBeenCalledWith('admin-id', MOCK_ROOM_ACCESS_CODE);
+            expect(mockServer.to).toHaveBeenCalledWith(MOCK_ROOM_ACCESS_CODE);
+            expect(mockServer.emit).toHaveBeenCalledWith(SocketEvent.RoomLocked, ServerMessage.RoomLocked);
         });
     });
 
@@ -128,21 +128,21 @@ describe('LobbyManagementService', () => {
         it('should unlock the room and emit events if successful', () => {
             const client = { ...mockSocket, id: 'admin-socket-id', emit: jest.fn() } as unknown as Socket;
 
-            service.unlockRoom(client, mockRoomAccessCode, mockServer);
+            service.unlockRoom(client, MOCK_ROOM_ACCESS_CODE, mockServer);
 
             expect(roomService.getPlayerIdBySocketId).toHaveBeenCalledWith('admin-socket-id');
-            expect(adminService.unlockRoom).toHaveBeenCalledWith('admin-id', mockRoomAccessCode);
-            expect(mockServer.to).toHaveBeenCalledWith(mockRoomAccessCode);
-            expect(mockServer.emit).toHaveBeenCalledWith(mockSocketEvents.roomUnlocked, ServerMessage.RoomUnlocked);
+            expect(adminService.unlockRoom).toHaveBeenCalledWith('admin-id', MOCK_ROOM_ACCESS_CODE);
+            expect(mockServer.to).toHaveBeenCalledWith(MOCK_ROOM_ACCESS_CODE);
+            expect(mockServer.emit).toHaveBeenCalledWith(SocketEvent.RoomUnlocked, ServerMessage.RoomUnlocked);
         });
 
         it('should emit AdminFailed if unlocking the room fails', () => {
             jest.spyOn(adminService, 'unlockRoom').mockReturnValue({ success: false, reason: 'Test failure reason' });
             const client = { ...mockSocket, id: 'admin-socket-id', emit: jest.fn() } as unknown as Socket;
 
-            service.unlockRoom(client, mockRoomAccessCode, mockServer);
+            service.unlockRoom(client, MOCK_ROOM_ACCESS_CODE, mockServer);
 
-            expect(client.emit).toHaveBeenCalledWith(mockSocketEvents.adminFailed, 'Test failure reason');
+            expect(client.emit).toHaveBeenCalledWith(SocketEvent.AdminFailed, 'Test failure reason');
         });
     });
 
@@ -150,21 +150,21 @@ describe('LobbyManagementService', () => {
         it('should start the game and emit GameStarted event', () => {
             const client = { ...mockSocket, id: 'admin-socket-id', emit: jest.fn() } as unknown as Socket;
 
-            service.startGame(client, mockRoomAccessCode, mockServer);
+            service.startGame(client, MOCK_ROOM_ACCESS_CODE, mockServer);
 
             expect(roomService.getPlayerIdBySocketId).toHaveBeenCalledWith('admin-socket-id');
-            expect(adminService.startGame).toHaveBeenCalledWith('admin-id', mockRoomAccessCode);
-            expect(mockServer.to).toHaveBeenCalledWith(mockRoomAccessCode);
-            expect(mockServer.emit).toHaveBeenCalledWith(mockSocketEvents.gameStarted);
+            expect(adminService.startGame).toHaveBeenCalledWith('admin-id', MOCK_ROOM_ACCESS_CODE);
+            expect(mockServer.to).toHaveBeenCalledWith(MOCK_ROOM_ACCESS_CODE);
+            expect(mockServer.emit).toHaveBeenCalledWith(SocketEvent.GameStarted);
         });
 
         it('should emit AdminFailed if starting the game fails', () => {
             jest.spyOn(adminService, 'startGame').mockReturnValue({ success: false, reason: 'Test failure reason' });
             const client = { ...mockSocket, emit: jest.fn() } as unknown as Socket;
 
-            service.startGame(client, mockRoomAccessCode, mockServer);
+            service.startGame(client, MOCK_ROOM_ACCESS_CODE, mockServer);
 
-            expect(client.emit).toHaveBeenCalledWith(mockSocketEvents.adminFailed, 'Test failure reason');
+            expect(client.emit).toHaveBeenCalledWith(SocketEvent.AdminFailed, 'Test failure reason');
         });
     });
 });
