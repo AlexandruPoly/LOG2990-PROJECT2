@@ -131,6 +131,45 @@ export class DrawingService {
         }
     }
 
+    drawFullPath(layer: Layer, path: Coordinate[]) {
+        const context = this.getContext(layer);
+        const lineStrokeSize = 7;
+        this.setStrokeSize(layer, lineStrokeSize);
+        this.setStrokeColor(layer, 'White');
+        if (context) {
+            for (let i = 1; i < path.length; i++) {
+                this.drawPathTileToTile(layer, path[i - 1], path[i]);
+            }
+            context.lineWidth = 15;
+            this.moveToCenter(layer, this.coordinatesToPixels(path[path.length - 1]));
+            this.lineToCenter(layer, this.coordinatesToPixels(path[path.length - 1]));
+        }
+    }
+
+    drawPossibleMove(layer: Layer, coords: Coordinate[]) {
+        const context = this.getContext(layer);
+
+        if (context) {
+            context.fillStyle = 'lime';
+            for (const coord of coords) {
+                context.strokeRect(this.coordinatesToPixels(coord).x, this.coordinatesToPixels(coord).y, this._tileDimension, this._tileDimension);
+            }
+
+            context.globalCompositeOperation = 'destination-out';
+            for (const coord of coords) {
+                context.fillRect(this.coordinatesToPixels(coord).x, this.coordinatesToPixels(coord).y, this._tileDimension, this._tileDimension);
+            }
+            context.globalCompositeOperation = 'source-over';
+
+            context.globalAlpha = 0.5;
+            context.fillStyle = 'green';
+            for (const coord of coords) {
+                context.fillRect(this.coordinatesToPixels(coord).x, this.coordinatesToPixels(coord).y, this._tileDimension, this._tileDimension);
+            }
+            context.globalAlpha = 1;
+        }
+    }
+
     private getContext(layer: Layer): CanvasRenderingContext2D | null {
         return layer === Layer.FRONT ? this._contextFront : this._contextBack;
     }

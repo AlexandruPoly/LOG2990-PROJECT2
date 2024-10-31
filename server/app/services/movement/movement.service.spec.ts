@@ -8,7 +8,6 @@ interface MockCharacter {
     position: Coordinate;
 }
 
-
 describe('MovementService', () => {
     let service: MovementService;
 
@@ -47,15 +46,7 @@ describe('MovementService', () => {
             expect(result.size).toBe(expectedNumberOfTiles);
 
             // Vérifier que les tuiles attendues sont présentes
-            const expectedTiles = [
-                tiles[0][0],
-                tiles[0][1],
-                tiles[0][2],
-                tiles[1][0],
-                tiles[1][1],
-                tiles[1][2],
-                tiles[2][1],
-            ];
+            const expectedTiles = [tiles[0][0], tiles[0][1], tiles[0][2], tiles[1][0], tiles[1][1], tiles[1][2], tiles[2][1]];
 
             for (const tile of expectedTiles) {
                 expect(result.has(tile)).toBeTruthy();
@@ -90,9 +81,7 @@ describe('MovementService', () => {
             ];
 
             const startingCoordinate: Coordinate = { x: 0, y: 0 };
-            const characterList: MockCharacter[] = [
-                { position: { x: 0, y: 1 }},
-            ];
+            const characterList: MockCharacter[] = [{ position: { x: 0, y: 1 } }];
             const maxMoves = 2;
 
             const result = service.calculateReachableTilesWithPaths(tiles, startingCoordinate, characterList as unknown as Character[], maxMoves);
@@ -101,6 +90,7 @@ describe('MovementService', () => {
             expect(result.has(tiles[0][1])).toBeFalsy();
 
             // Vérifier que les autres tuiles sont accessibles
+            expect(result.has(tiles[0][0])).toBeTruthy();
             expect(result.has(tiles[1][0])).toBeTruthy();
             expect(result.has(tiles[1][1])).toBeTruthy();
         });
@@ -126,7 +116,6 @@ describe('MovementService', () => {
             const result = service.calculateReachableTilesWithPaths(tiles, startingCoordinate, characterList, maxMoves);
 
             // Vérifier que les tuiles hors du coût maximal ne sont pas accessibles
-
             expect(result.has(tiles[1][2])).toBeFalsy();
 
             // Vérifier que les tuiles dans les limites du coût sont accessibles
