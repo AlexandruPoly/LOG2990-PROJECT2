@@ -99,6 +99,10 @@ export class GamePageComponent implements OnInit, OnDestroy {
         return this.gamePageService.statToArray(stat);
     }
 
+    endTurn() {
+        this.inGameService.endTurn();
+    }
+
     onLeftClick(coordinate: Coordinate): void {
         this.gamePageService.handleLeftClick(coordinate);
     }

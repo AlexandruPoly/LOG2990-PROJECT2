@@ -37,5 +37,6 @@ export enum SocketEvent {
     TurnStart = 'turnStart',
     DoorOpened = 'doorOpened',
     DoorClosed = 'doorClosed',
-
+    StopTurnTimer = 'stopTurnTimer',
+    ResumeTimer = 'resumeTimer',
 }

@@ -4,3 +4,4 @@ export const LOWER_BOUND = 0;
 export const TURN_DURATION = 10;
 export const MIN_SPEED = 4;
 export const MAX_SPEED = 6;
+export const FIRST_PLAYER_INDEX = 0;
