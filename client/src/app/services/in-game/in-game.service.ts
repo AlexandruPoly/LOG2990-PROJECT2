@@ -52,8 +52,7 @@ export class InGameService {
     }
 
     endTurn() {
-        if (this.gameDataService.isActivePlayer)
-            this.gameDataService.socketClientService.send(SocketEvent.EndTurn, this.gameDataService.accessCode);
+        if (this.gameDataService.isActivePlayer) this.gameDataService.socketClientService.send(SocketEvent.EndTurn, this.gameDataService.accessCode);
     }
 
     configureBaseSocketFeatures() {

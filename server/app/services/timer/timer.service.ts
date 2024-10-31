@@ -7,7 +7,7 @@ import { Server } from 'socket.io';
 export class TimerService {
     private countDown: number;
     private interval;
-    
+
     setCountDown(countDown: number) {
         this.countDown = countDown;
     }
@@ -24,11 +24,11 @@ export class TimerService {
         const second = 1000;
 
         if (this.interval) clearInterval(this.interval);
-        
+
         this.interval = setInterval(() => {
             server.emit(SocketEvent.CountDownUpdate, this.countDown);
-            
-            if(this.countDown == LOWER_BOUND){
+
+            if (this.countDown === LOWER_BOUND) {
                 this.stopTimer();
                 server.emit(SocketEvent.TimerExpired);
             }

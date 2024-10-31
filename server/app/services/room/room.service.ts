@@ -52,7 +52,7 @@ export class RoomService {
 
     getCurrentPlayerSocketId(accessCode: string): Character {
         const room = this.getRoom(accessCode);
-        
+
         return room.players[room.activePlayerIndex];
     }
 

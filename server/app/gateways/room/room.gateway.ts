@@ -45,7 +45,7 @@ export class RoomGateway {
 
     @SubscribeMessage(SocketEvent.StopTurnTimer)
     handleStopTurnTimer() {
-        this.timerManagementService.stopTurnTimer(this.server);
+        this.timerManagementService.stopTurnTimer();
     }
 
     @SubscribeMessage(SocketEvent.ResumeTimer)

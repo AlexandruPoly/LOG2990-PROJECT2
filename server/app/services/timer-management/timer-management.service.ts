@@ -10,7 +10,7 @@ export class TimerManagementService {
         this.timerService.startTurnTimer(server);
     }
 
-    stopTurnTimer(server: Server) {
+    stopTurnTimer() {
         this.timerService.stopTimer();
     }
 
