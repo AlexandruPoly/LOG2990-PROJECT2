@@ -2,78 +2,100 @@ import { TileType } from '@app/const/const-tile';
 import { Injectable } from '@nestjs/common';
 import { Coordinate } from '@common/coordinate';
 import { Tile } from 'app/interfaces/tile';
+import { Character } from '@common/character';
 
 @Injectable()
 export class MovementService {
     // Use a djikstra Algorithm
-    calculatePossibleMoves(tiles: Tile[][], startingCoordinate: Coordinate, maxMoves: number): Tile[] {
+    public calculateReachableTilesWithPaths(
+        tiles: Tile[][],
+        startingCoordinate: Coordinate,
+        characterList: Character[],
+        maxMoves: number
+    ): Map<Tile, { cost: number; path: Coordinate[] }> {
         const numRows = tiles.length;
         const numCols = tiles[0].length;
-
+    
         const dist: number[][] = Array.from({ length: numRows }, () => Array(numCols).fill(Infinity));
-
+        const prev: (Coordinate | null)[][] = Array.from({ length: numRows }, () => Array(numCols).fill(null));
+    
         type Node = {
             row: number;
             col: number;
             cost: number;
         };
-
+    
         const heap: Node[] = [];
-
+    
         const startRow = startingCoordinate.x;
         const startCol = startingCoordinate.y;
         dist[startRow][startCol] = 0;
         heap.push({ row: startRow, col: startCol, cost: 0 });
-
+    
         const directions = [
             { row: -1, col: 0 },
             { row: 1, col: 0 },
             { row: 0, col: -1 },
             { row: 0, col: 1 },
         ];
-
+    
         while (heap.length > 0) {
             heap.sort((a, b) => a.cost - b.cost);
             const current = heap.shift();
+            if (!current) continue;
             const { row: currentRow, col: currentCol, cost: currentCost } = current;
-
+    
             if (currentCost > maxMoves) {
                 continue;
             }
-
+    
             for (const dir of directions) {
                 const newRow = currentRow + dir.row;
                 const newCol = currentCol + dir.col;
-
+    
                 if (newRow >= 0 && newRow < numRows && newCol >= 0 && newCol < numCols) {
                     const neighborTile = tiles[newRow][newCol];
                     const moveCost = this.movementCost(neighborTile.tileType);
-
+    
                     if (moveCost === Infinity) {
                         continue;
                     }
-
+    
+                    if (this.isCharacterOnTile(characterList, { x: newRow, y: newCol })) {
+                        continue;
+                    }
+    
                     const newCost = currentCost + moveCost;
-
-                    if (newCost < dist[newRow][newCol] && newCost <= maxMoves) {
+    
+                    if (newCost <= maxMoves && newCost < dist[newRow][newCol]) {
                         dist[newRow][newCol] = newCost;
+                        prev[newRow][newCol] = { x: currentRow, y: currentCol };
                         heap.push({ row: newRow, col: newCol, cost: newCost });
                     }
                 }
             }
         }
-
-        const reachableTiles: Tile[] = [];
-        for (let i = 0; i < numRows; i++) {
-            for (let j = 0; j < numCols; j++) {
-                if (dist[i][j] <= maxMoves) {
-                    reachableTiles.push(tiles[i][j]);
+    
+        const reachableTiles = new Map<Tile, { cost: number; path: Coordinate[] }>();
+    
+        for (let row = 0; row < numRows; row++) {
+            for (let col = 0; col < numCols; col++) {
+                const cost = dist[row][col];
+                if (cost <= maxMoves) {
+                    const path: Coordinate[] = [];
+                    let currCoord: Coordinate | null = { x: row, y: col };
+                    while (currCoord) {
+                        path.unshift(currCoord);
+                        currCoord = prev[currCoord.x][currCoord.y];
+                    }
+                    reachableTiles.set(tiles[row][col], { cost, path });
                 }
             }
         }
-
+    
         return reachableTiles;
     }
+    
 
     private movementCost(tileType: number): number {
         if (tileType < 0) {
@@ -84,4 +106,14 @@ export class MovementService {
         }
         return tileType;
     }
+
+    isCharacterOnTile(characters: Character[], coordinate: Coordinate): boolean {
+        for (const character of characters) {
+            if (character.position.x === coordinate.x && character.position.y === coordinate.y) {
+                return true;
+            }
+        }
+        return false;
+    }
+
 }

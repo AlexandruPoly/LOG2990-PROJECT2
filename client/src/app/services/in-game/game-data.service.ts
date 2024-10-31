@@ -40,8 +40,6 @@ export class GameDataService {
         return this._socketClientService;
     }
 
-    // Combat
-
     get fleeAttemptRemaining(): number {
         return this._fleeAttemptRemaining;
     }
@@ -91,8 +89,6 @@ export class GameDataService {
     }
 
     initialize(gameMap: GameMap, playerCharacter: Character, characterList: Character[], accessCode: string) {
-        this._socketClientService.connect();
-
         this.gameMap = gameMap;
         this.playerCharacter = playerCharacter;
         this.characterList = characterList;
