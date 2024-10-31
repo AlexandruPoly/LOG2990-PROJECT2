@@ -1,9 +1,10 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { ChatLogManagementService } from './chat-log-management.service';
-import { TimeService } from '@app/services/time/time.service';
-import { Socket } from 'socket.io';
-import { SocketEvent } from '@common/cons-socket-events';
+
 import { mockServer } from '@app/mocks/mock-server';
+import { TimeService } from '@app/services/time/time.service';
+import { SocketEvent } from '@common/cons-socket-events';
+import { Socket } from 'socket.io';
 
 describe('ChatLogManagementService', () => {
     let service: ChatLogManagementService;
