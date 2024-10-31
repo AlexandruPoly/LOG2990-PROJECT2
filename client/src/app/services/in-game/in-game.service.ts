@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
 import { DrawingService, Layer } from '@app/services/drawing/drawing.service';
-import { Character } from '@common/character';
 import { CombatService } from '@app/services/in-game/combat/combat.service';
 import { GameDataService } from '@app/services/in-game/game-data.service';
+import { Character } from '@common/character';
 import { SocketEvent } from '@common/cons-socket-events';
 
 @Injectable({
@@ -19,7 +19,7 @@ export class InGameService {
         this.configureBaseSocketFeatures();
         this.combatService.initialize();
         this.drawEverything();
-        this.startTurn(this.gameDataService.accessCode);
+        if (this.gameDataService.playerCharacter.isAdmin) this.startTurn(this.gameDataService.accessCode);
     }
 
     drawEverything() {
@@ -56,17 +56,14 @@ export class InGameService {
             this.gameDataService.serverCountDown = countDown;
         });
         this.gameDataService.socketClientService.on(SocketEvent.timerExpired, () => {
-            this.startTurn(this.gameDataService.accessCode);
+            if (this.gameDataService.isActivePlayer)
+                this.gameDataService.socketClientService.send(SocketEvent.endTurn, this.gameDataService.accessCode);
         });
-        this.gameDataService.socketClientService.on(SocketEvent.turnChange, (activePlayerId: string) => {
-            console.log('client active player id', activePlayerId);
-            console.log('client player id', this.gameDataService.playerCharacter.id);
-            if (this.gameDataService.playerCharacter.id === activePlayerId) {
-                this.gameDataService.isActivePlayer = true;
-                console.log('ITS MY TURN');
-            } else {
-                this.gameDataService.isActivePlayer = false;
-            }
+        this.gameDataService.socketClientService.on(SocketEvent.turnEnd, () => {
+            this.gameDataService.isActivePlayer = false;
+        });
+        this.gameDataService.socketClientService.on(SocketEvent.turnStart, () => {
+            this.gameDataService.isActivePlayer = true;
         });
     }
 }

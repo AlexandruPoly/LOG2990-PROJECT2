@@ -32,6 +32,11 @@ export class RoomGateway {
         this.turnManagementService.handleStartTurn(client, this.server, accessCode);
     }
 
+    @SubscribeMessage(SocketEvent.endTurn)
+    handleEndTurn(client: Socket, accessCode: string) {
+        this.turnManagementService.handleEndTurn(client, this.server, accessCode);
+    }
+
     @SubscribeMessage(SocketEvent.startTurnTimer)
     handleStartTurnTimer() {
         this.timerManagementService.startTurnTimer(this.server);

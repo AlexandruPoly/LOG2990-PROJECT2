@@ -18,6 +18,7 @@ describe('RoomGateway', () => {
     let gameViewManagementService: GameViewManagementService;
     let combatManagementService: CombatManagementService;
     let socketDisconnectManagementService: SocketDisconnectManagementService;
+    let ;
     let mockServer: Server;
 
     beforeEach(async () => {
@@ -80,8 +81,8 @@ describe('RoomGateway', () => {
 
     describe('handleStartTimer', () => {
         it('should call startTimer', () => {
-            gateway.handleStartTimer();
-            expect(timerManagementService.startTimer).toHaveBeenCalledWith(mockServer);
+            gateway.handleStartTurnTimer();
+            expect(timerManagementService.startTurnTimer).toHaveBeenCalledWith(mockServer);
         });
     });
 

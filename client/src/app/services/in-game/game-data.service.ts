@@ -27,7 +27,7 @@ export class GameDataService {
         return this._gameMap;
     }
 
-    get isActivePlayer() : boolean {
+    get isActivePlayer(): boolean {
         return this._isActivePlayer;
     }
 
@@ -111,7 +111,7 @@ export class GameDataService {
     set serverCountDown(serverCountDown: number) {
         this._serverCountDown = serverCountDown;
     }
-    
+
     set isActivePlayer(isActivePlayer: boolean) {
         this._isActivePlayer = isActivePlayer;
     }

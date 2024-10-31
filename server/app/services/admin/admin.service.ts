@@ -50,7 +50,9 @@ export class AdminService {
         if (room && room.organizerId === adminId) {
             if (room.isLocked && room.players.length > 1) {
                 room.isStarted = true;
+                this.roomService.determinePlayersTurn(room);
                 this.gameViewService.setCharacters(room.players);
+
                 return { success: true };
             } else if (!room.isLocked) {
                 return { success: false, reason: 'Il faut vérouiller la salle pour commencer la partie.' };
