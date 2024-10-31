@@ -21,9 +21,14 @@ export class GameDrawingComponent implements OnInit, AfterViewInit, OnDestroy {
     ) {}
 
     ngOnInit(): void {
-        const canvas = document.getElementById('myCanvas');
-        if (canvas) {
-            this.drawingService.context = (canvas as HTMLCanvasElement).getContext('2d');
+        const canvasFront = document.getElementById('canvasFront');
+        if (canvasFront) {
+            this.drawingService.contextFront = (canvasFront as HTMLCanvasElement).getContext('2d');
+        }
+
+        const canvasBack = document.getElementById('canvasBack');
+        if (canvasBack) {
+            this.drawingService.contextBack = (canvasBack as HTMLCanvasElement).getContext('2d');
         }
     }
 
@@ -39,7 +44,8 @@ export class GameDrawingComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     private setupCanvas() {
-        const canvas = this.elementRef.nativeElement.querySelector('canvas');
+        const canvasFront = this.elementRef.nativeElement.querySelector('#canvasFront');
+        const canvasBack = this.elementRef.nativeElement.querySelector('#canvasBack');
         const parentElement = this.elementRef.nativeElement.parentElement;
 
         if (parentElement) {
@@ -47,12 +53,20 @@ export class GameDrawingComponent implements OnInit, AfterViewInit, OnDestroy {
 
             this.pixelWidth = rect.width;
             this.pixelHeight = rect.height;
-            canvas.width = rect.width;
-            canvas.height = rect.height;
 
             this.drawingService.tileDimension = this.pixelWidth / this.mapSize;
 
-            this.drawingService.context = canvas.getContext('2d');
+            if (canvasFront) {
+                canvasFront.width = rect.width;
+                canvasFront.height = rect.height;
+                this.drawingService.contextFront = canvasFront.getContext('2d');
+            }
+
+            if (canvasBack) {
+                canvasBack.width = rect.width;
+                canvasBack.height = rect.height;
+                this.drawingService.contextBack = canvasBack.getContext('2d');
+            }
         }
     }
 
