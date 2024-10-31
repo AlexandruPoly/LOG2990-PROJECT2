@@ -20,7 +20,6 @@ describe('RoomGateway', () => {
     let combatManagementService: CombatManagementService;
     let socketDisconnectManagementService: SocketDisconnectManagementService;
     let mockServer: Server;
-    let turnManagementService: TurnManagementService;
 
     beforeEach(async () => {
         const module: TestingModule = await Test.createTestingModule({
