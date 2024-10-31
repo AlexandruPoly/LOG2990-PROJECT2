@@ -51,13 +51,17 @@ export class InGameService {
         this.gameDataService.socketClientService.send(SocketEvent.StartTurn, accessCode);
     }
 
+    endTurn() {
+        if (this.gameDataService.isActivePlayer)
+            this.gameDataService.socketClientService.send(SocketEvent.EndTurn, this.gameDataService.accessCode);
+    }
+
     configureBaseSocketFeatures() {
         this.gameDataService.socketClientService.on(SocketEvent.CountDownUpdate, (countDown: number) => {
             this.gameDataService.serverCountDown = countDown;
         });
         this.gameDataService.socketClientService.on(SocketEvent.TimerExpired, () => {
-            if (this.gameDataService.isActivePlayer)
-                this.gameDataService.socketClientService.send(SocketEvent.EndTurn, this.gameDataService.accessCode);
+            this.endTurn();
         });
         this.gameDataService.socketClientService.on(SocketEvent.TurnEnd, () => {
             this.gameDataService.isActivePlayer = false;
