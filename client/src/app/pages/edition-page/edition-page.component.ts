@@ -1,12 +1,12 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatTooltip } from '@angular/material/tooltip';
 import { ItemContainerData } from '@app/classes/item-container-data';
 import { ConfirmBoxComponent } from '@app/components/confirm-box/confirm-box.component';
+import { EditionPageItemGroupComponent } from '@app/components/edition-page-item-group/edition-page-item-group.component';
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
 import { ErrorBoxComponent } from '@app/components/error-box/error-box.component';
-import { ItemContainerComponent } from '@app/components/item-container/item/item-container.component';
 import { ItemComponent } from '@app/components/item/item.component';
 import { GameMapComponent } from '@app/components/map/game-map.component';
 import { ReturnButtonComponent } from '@app/components/return-button/return-button.component';
@@ -32,7 +32,7 @@ import { TileType } from 'src/const/const-tile';
         ItemComponent,
         FormsModule,
         ErrorBoxComponent,
-        ItemContainerComponent,
+        EditionPageItemGroupComponent,
         StarsBackgroundComponent,
         ReturnButtonComponent,
         MatTooltip,

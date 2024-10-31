@@ -9,7 +9,7 @@ import { TileType } from 'src/const/const-tile';
 @Injectable({
     providedIn: 'root',
 })
-export class ItemContainerService {
+export class EditionPageItemGroupService {
     itemContainerData: ItemContainerData;
     isDraggedCalled: boolean = false;
     constructor(private itemService: ItemService) {}
