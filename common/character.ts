@@ -16,4 +16,5 @@ export interface Character {
     socketId?: string;
     position?: Coordinate;
     spawnPosition?: Coordinate;
+    isConnected: boolean;
 }

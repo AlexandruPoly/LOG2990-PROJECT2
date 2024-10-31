@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { GameMap } from '@app/interfaces/game-map';
-import { Character } from '@common/character';
 import { SocketClientService } from '@app/services/room-socket/socket-client.service';
+import { Character } from '@common/character';
 
 @Injectable({
     providedIn: 'root',
