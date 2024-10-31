@@ -1,4 +1,6 @@
 export const FULL_MAP_DIMENSION = 100;
+export const WIN_CONDITION = 3;
+
 export enum SpawnPointNumber {
     SmallSpawnPointNum = 2,
     MediumSpawnPointNum = 4,

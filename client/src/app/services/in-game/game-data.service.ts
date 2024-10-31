@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { GameMap } from '@app/interfaces/game-map';
-import { Character } from '@common/character';
 import { SocketClientService } from '@app/services/room-socket/socket-client.service';
+import { Character } from '@common/character';
 
 @Injectable({
     providedIn: 'root',
@@ -91,8 +91,6 @@ export class GameDataService {
     }
 
     initialize(gameMap: GameMap, playerCharacter: Character, characterList: Character[], accessCode: string) {
-        this._socketClientService.connect();
-
         this.gameMap = gameMap;
         this.playerCharacter = playerCharacter;
         this.characterList = characterList;
