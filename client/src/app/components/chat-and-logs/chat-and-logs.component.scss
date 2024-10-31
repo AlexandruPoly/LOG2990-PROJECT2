@@ -5,7 +5,7 @@
     width: 280px;
     overflow: hidden;
     margin: 10px;
-    border: 4px solid #6a6868;
+    border: 4px solid white;
     border-radius: 15px;
 }
 #mat-tab-container {
@@ -59,36 +59,34 @@
 }
 .log-msg-container {
     border: 1px solid rgb(255, 255, 255);
-    border-radius: 5px;
-    background-size: 30%;
-    background-repeat: repeat;
     width: 80%;
     margin: 10px;
     color: white;
+    background-color: rgb(55, 57, 77);
     padding: 5px;
 }
 .msg-container {
     float: right;
     border: 1px solid rgb(255, 255, 255);
     border-radius: 5px;
-    background-size: 30%;
-    background-repeat: repeat;
     width: 80%;
     margin: 10px;
     color: white;
+    background-color: rgb(55, 57, 77);
     padding: 0px 5px 5px 5px;
 }
 .this-user-msg {
     float: left;
 }
 .user-name {
-    color: rgb(198, 46, 46);
+    color: rgb(255, 60, 112);
+
 }
 .this-user-msg .user-name {
-    color: rgb(41, 41, 184);
+    color: rgb(41, 194, 254);
 }
 .this-user-name {
-    color: rgb(41, 41, 184);
+    color: rgb(41, 194, 254);
 }
 .filter-checkbox {
     display: inline;
@@ -98,9 +96,7 @@
     justify-content: center;
     border: 1px solid rgb(255, 255, 255);
     justify-self: center;
-    background-image: url('/assets/tiles/MOON.png');
-    background-size: 30%;
-    background-repeat: repeat;
+    background-color: rgb(55, 57, 77);
     width: 95%;
     font-size: 14px;
 }
@@ -150,32 +146,29 @@
 }
 
 ::ng-deep mat-tab-header {
-    background-image: url('/assets/tiles/MOON.png');
-    background-size: 50%;
-    background-repeat: repeat;
+    background-color: rgb(55, 57, 77);
     padding-top: 5px;
     text-shadow:
         1px 1px 0 #000,
         -1px -1px 0 #000,
         1px -1px 0 #000,
         -1px 1px 0 #000;
-    background-color: white;
-    border-bottom: 4px solid #6a6868;
+    border-bottom: 4px solid white;
 }
 ::ng-deep .mat-mdc-tab-group,
 .mat-mdc-tab-nav-bar {
     --mat-tab-header-active-label-text-color: white;
-    --mdc-tab-indicator-active-indicator-color: #6a6868;
+    --mdc-tab-indicator-active-indicator-color: white;
     --mat-tab-header-disabled-ripple-color: white;
     --mat-tab-header-pagination-icon-color: white;
-    --mat-tab-header-inactive-label-text-color: #6a6868;
+    --mat-tab-header-inactive-label-text-color: white;
     --mat-tab-header-active-label-text-color: white;
     --mat-tab-header-active-ripple-color: white;
     --mat-tab-header-inactive-ripple-color: white;
     --mat-tab-header-inactive-focus-label-text-color: white;
-    --mat-tab-header-inactive-hover-label-text-color: gray;
+    --mat-tab-header-inactive-hover-label-text-color: white;
     --mat-tab-header-active-focus-label-text-color: white;
     --mat-tab-header-active-hover-label-text-color: white;
-    --mat-tab-header-active-focus-indicator-color: #6a6868;
-    --mat-tab-header-active-hover-indicator-color: #6a6868;
+    --mat-tab-header-active-focus-indicator-color: white;
+    --mat-tab-header-active-hover-indicator-color: white;
 }

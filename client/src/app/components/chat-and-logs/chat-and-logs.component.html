@@ -10,7 +10,6 @@
                 <div
                     class="msg-container"
                     [ngClass]="{ 'this-user-msg': this.userName === msg.userName }"
-                    [style.backgroundImage]="'url(assets/tiles/MOON.png)'"
                 >
                     <h1 class="title user-name border">{{ msg.userName }}</h1>
                     @if(!msg.isServerMessage) {

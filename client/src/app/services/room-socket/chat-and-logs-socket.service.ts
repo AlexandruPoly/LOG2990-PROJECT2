@@ -19,7 +19,7 @@ export class ChatAndLogsSocketService {
         });
         this.socketClientService.on(SocketEvent.PlayerLeft, (data: { message: string; sentTime: string; userName: string }) => {
             this.msgList.push({ sentTime: data.sentTime, userName: data.userName, message: data.message, isServerMessage: true });
-            this.logList.push({ sentTime: data.sentTime, userName: data.userName, message: LogMessage.forfeit });
+            this.logList.push({ sentTime: data.sentTime, userName: data.userName, message: LogMessage.Forfeit });
         });
         this.socketClientService.on(
             SocketEvent.LogMessage,
@@ -36,9 +36,9 @@ export class ChatAndLogsSocketService {
         this.socketClientService.on(
             SocketEvent.PlayerAttacked,
             (data: { success: boolean; userName: string; userName2: string; sentTime: string }) => {
-                let message = LogMessage.attackFailed;
+                let message = LogMessage.AttackFailed;
                 if (data.success) {
-                    message = LogMessage.attackSucceed;
+                    message = LogMessage.AttackSucceed;
                 }
 
                 this.logList.unshift({
@@ -60,6 +60,7 @@ export class ChatAndLogsSocketService {
                     userName2: data.userName2,
                 });
             },
+            
         );
     }
     sendMessage(messageInput: HTMLTextAreaElement, userName: string, accessCode: string) {

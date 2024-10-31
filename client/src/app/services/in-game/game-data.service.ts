@@ -91,8 +91,6 @@ export class GameDataService {
     }
 
     initialize(gameMap: GameMap, playerCharacter: Character, characterList: Character[], accessCode: string) {
-        this._socketClientService.connect();
-
         this.gameMap = gameMap;
         this.playerCharacter = playerCharacter;
         this.characterList = characterList;
@@ -106,7 +104,6 @@ export class GameDataService {
         this._playerCharacter = {} as Character;
         this._characterList = [];
         this._accessCode = '';
-
         this._fleeAttemptRemaining = 0;
         this._inCombat = false;
         this._myTurn = false;

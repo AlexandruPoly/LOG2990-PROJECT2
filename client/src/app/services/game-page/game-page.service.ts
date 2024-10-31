@@ -68,7 +68,6 @@ export class GamePageService {
     disconnect() {
         this.gameDataService.disconnect();
         this.chatAndLogsService.disconnect();
-        // console.log('Disconnected');
         this.router.navigate(['/home']);
     }
 

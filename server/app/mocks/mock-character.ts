@@ -17,6 +17,7 @@ export const MOCK_CHARACTER_1: Character = {
     gamesWon: 1,
     socketId: 'socket1',
     position: { x: 0, y: 0 },
+    isConnected: true,
 };
 export const MOCK_CHARACTER_2: Character = {
     name: 'John',
@@ -32,6 +33,7 @@ export const MOCK_CHARACTER_2: Character = {
     gamesWon: 3,
     socketId: 'socket1',
     position: { x: 1, y: 1 },
+    isConnected: true,
 };
 
 export const MOCK_CHARACTER_LIST = [MOCK_CHARACTER_1, MOCK_CHARACTER_2];
