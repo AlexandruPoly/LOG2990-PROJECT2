@@ -8,9 +8,9 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTooltip } from '@angular/material/tooltip';
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
+import { ErrorService } from '@app/services/error/error.service';
 import { Character } from '@common/character';
 import { Skin } from '@common/skin';
-import { ErrorService } from '@app/services/error/error.service';
 import { SKIN_LIST } from 'src/const/const-skins';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -112,6 +112,7 @@ export class CharacterCreationDialogComponent {
             d4Attribute: this.d4Attribute,
             isAdmin: false,
             gamesWon: 0,
+            isConnected: true,
         };
 
         this.dialogRef.close({ character: this.character });
