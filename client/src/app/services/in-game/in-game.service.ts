@@ -19,16 +19,7 @@ export class InGameService {
         this.configureBaseSocketFeatures();
         this.combatService.initialize();
         this.drawEverything();
-        this.startTurnTimer();
-        this.isActivePlayer();
-    }
-
-    startTurnTimer() {
-        this.gameDataService.socketClientService.send(SocketEvent.startTurnTimer, {});
-    }
-
-    isActivePlayer() {
-        this.gameDataService.socketClientService.send(SocketEvent.isActivePlayer, { playerId : this.gameDataService.playerCharacter.id });
+        this.startTurn(this.gameDataService.accessCode);
     }
 
     drawEverything() {
@@ -56,28 +47,25 @@ export class InGameService {
         this.combatService.attack();
     }
 
-    endTurn(accessCode: string, currentPlayerIndex: number) {
-        this.gameDataService.socketClientService.send(SocketEvent.endTurn, {
-            accessCode,
-            currentPlayerIndex,
-        });
-        this.gameDataService.socketClientService.send(SocketEvent.startTimer, {});
+    startTurn(accessCode: string) {
+        this.gameDataService.socketClientService.send(SocketEvent.startTurn, accessCode);
     }
 
     configureBaseSocketFeatures() {
         this.gameDataService.socketClientService.on(SocketEvent.countDownUpdate, (countDown: number) => {
-            console.log('countdown updated', countDown);
             this.gameDataService.serverCountDown = countDown;
         });
-        //TODO mettre ca dans in game service
         this.gameDataService.socketClientService.on(SocketEvent.timerExpired, () => {
-            this.endTurn(this.gameDataService.accessCode, this.gameDataService.currentPlayerIndex);
+            this.startTurn(this.gameDataService.accessCode);
         });
-
         this.gameDataService.socketClientService.on(SocketEvent.turnChange, (activePlayerId: string) => {
+            console.log('client active player id', activePlayerId);
+            console.log('client player id', this.gameDataService.playerCharacter.id);
             if (this.gameDataService.playerCharacter.id === activePlayerId) {
                 this.gameDataService.isActivePlayer = true;
                 console.log('ITS MY TURN');
+            } else {
+                this.gameDataService.isActivePlayer = false;
             }
         });
     }

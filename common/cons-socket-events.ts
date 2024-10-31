@@ -27,10 +27,9 @@ export enum SocketEvent {
     PlayerFlee = 'playerFlee',
     PlayerAttack = 'playerAttack',
     startTimer = 'startTimer',
-    endTurn = 'endTurn',
     turnChange = 'turnChange',
     timerExpired = 'timerExpired',
     countDownUpdate = 'countDownUpdate',
     startTurnTimer = 'startTurnTimer', 
-    isActivePlayer = 'isActivePlayer',
+    startTurn = 'StartTurn',
 }

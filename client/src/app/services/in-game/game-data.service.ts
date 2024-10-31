@@ -122,10 +122,6 @@ export class GameDataService {
         this.characterList = characterList;
         this.accessCode = accessCode;
         this.currentPlayerIndex = 0;
-        if (this.playerCharacter.id === this.characterList[this.currentPlayerIndex].id) 
-            this._isActivePlayer = true; 
-        else 
-            this._isActivePlayer = false;
     }
 
     disconnect() {

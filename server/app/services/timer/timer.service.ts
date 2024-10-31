@@ -1,6 +1,7 @@
 import { SocketEvent } from '@common/cons-socket-events';
 import { Injectable } from '@nestjs/common';
 import { Server } from 'socket.io';
+const TURN_DURATION = 10;
 
 @Injectable()
 export class TimerService {
@@ -28,11 +29,9 @@ export class TimerService {
         this.interval = setInterval(() => {
             if (this.countDown >= this.lowerBound) {
                 server.emit(SocketEvent.countDownUpdate, this.countDown);
-                console.log('countDownUpdate', this.countDown);
                 this.countDown--;
             } else {
                 this.stopTimer();
-                console.log('Timer expired');
                 server.emit(SocketEvent.timerExpired);
             }
         }, second);
@@ -44,10 +43,7 @@ export class TimerService {
     }
 
     startTurnTimer(server: Server) {
-        const turnDuration = 10;
-
-        console.log('Timer started');
-        this.countDown = turnDuration;
+        this.countDown = TURN_DURATION;
         this.startTimer(server);
     }
 }
