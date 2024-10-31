@@ -20,6 +20,7 @@ export class GamePageService {
     inCombat: boolean;
     myTurn: boolean;
     serverCountDown: number;
+    currentPlayerIndex: number = 0;
 
     constructor(
         public socketClientService: SocketClientService,
@@ -43,6 +44,10 @@ export class GamePageService {
         this.opponentCharacter = this.characterList.find((character) => character.id !== this.playerCharacter.id) ?? ({} as Character);
         this.myTurn = false;
         this.chatAndLogsService.clearLogs();
+        if (this.playerCharacter.id === this.characterList[this.currentPlayerIndex].id) {
+            this.myTurn = true;
+            console.log('ITS MY TURN');
+        }
         this.startTimer();
     }
 
@@ -116,6 +121,18 @@ export class GamePageService {
             this.characterList = data.characterList;
             this.opponentCharacter = this.characterList.find((character) => character.id !== this.playerCharacter.id) ?? ({} as Character);
         });
+        this.socketClientService.on(SocketEvent.timerExpired, () => {
+            this.endTurn(this.accessCode, this.currentPlayerIndex);
+        });
+
+        this.socketClientService.on(SocketEvent.turnChange, (currentPlayerIndex: number) => {
+            console.log(currentPlayerIndex);
+            this.currentPlayerIndex = currentPlayerIndex;
+            if (this.playerCharacter.id === this.characterList[this.currentPlayerIndex].id) {
+                this.myTurn = true;
+                console.log('ITS MY TURN');
+            }
+        });
     }
     statToArray(stat: string, character: Character): unknown[] {
         if (!character) return [];
@@ -149,8 +166,19 @@ export class GamePageService {
         this.socketClientService.send(SocketEvent.PlayerFlee, {});
     }
     startTimer() {
-        this.socketClientService.send('timerStart', {});
+        this.socketClientService.send(SocketEvent.startTimer, {});
     }
+
+    endTurn(accessCode: string, currentPlayerIndex: number) {
+        console.log('ending turn');
+        console.log('client side access code', accessCode);
+        console.log('client side current player index', currentPlayerIndex);
+        this.socketClientService.send(SocketEvent.endTurn, {
+            accessCode,
+            currentPlayerIndex,
+        });
+    }
+
     private setHealth(playerName: string, health: number) {
         if (playerName === this.playerCharacter.name) {
             this.playerCharacter.health = health;

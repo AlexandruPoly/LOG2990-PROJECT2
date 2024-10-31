@@ -5,8 +5,8 @@ import { CombatService } from '@app/services/combat/combat.service';
 import { GameViewService } from '@app/services/game-view/game-view.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { RoomService } from '@app/services/room/room.service';
-import { TimeService } from '@app/services/Time/time.service';
-import { TimerService } from '@app/services/Timer/timer.service';
+import { TimeService } from '@app/services/time/time.service';
+import { TimerService } from '@app/services/timer/timer.service';
 import { Character } from '@common/character';
 import { LogMessage } from '@common/cons-log';
 import { SocketEvent } from '@common/cons-socket-events';
@@ -17,7 +17,7 @@ export class RoomGateway {
     @WebSocketServer()
     server: Server;
     // eslint-disable-next-line max-params
-    
+
     constructor(
         private readonly roomService: RoomService,
         private readonly playerService: PlayerService,
@@ -26,16 +26,28 @@ export class RoomGateway {
         private readonly combatService: CombatService,
         private readonly timeService: TimeService,
         private readonly timerService: TimerService,
+        
     ) {}
     // on a besoin de ses services pour l'instant
 
-    @SubscribeMessage('timerStart')
-    handleStartTimer() {
-        // TODO : mettre la bonne valeur
-        const turnDuration = 10;
+    @SubscribeMessage(SocketEvent.endTurn)
+    handleEndTurn(client: Socket, data: { accessCode: string; currentPlayerIndex: number  }) {
+        const players = this.roomService.getPlayersInRoom(data.accessCode);
 
-        this.timerService.setCountDown(turnDuration);
-        this.timerService.startTimer(this.server);
+        if (data.currentPlayerIndex >= players.length - 1) {
+            data.currentPlayerIndex = 0;
+        } else {
+            data.currentPlayerIndex++;
+        }
+
+        console.log('new currentPlayerIndex', data.currentPlayerIndex);
+        this.server.to(data.accessCode).emit(SocketEvent.turnChange, data.currentPlayerIndex);
+        this.timerService.startTurnTimer(this.server);
+    }
+
+    @SubscribeMessage(SocketEvent.startTimer)
+    handleStartTimer() {
+        this.timerService.startTurnTimer(this.server);
     }
 
     @SubscribeMessage(SocketEvent.KickPlayer)
