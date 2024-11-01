@@ -36,12 +36,7 @@ export class InGameService {
     }
 
     startCombat(opponentCharacter: Character) {
-        this.combatService.startCombat(
-            this.gameDataService.accessCode,
-            this.gameDataService.playerCharacter,
-            opponentCharacter,
-            this.gameDataService.gameMap,
-        );
+        this.combatService.startCombat(this.gameDataService.accessCode, this.gameDataService.playerCharacter, opponentCharacter);
     }
 
     flee() {

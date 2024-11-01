@@ -10,6 +10,7 @@ import { SocketEvent } from '@common/cons-socket-events';
 describe('GameViewManagementService', () => {
     let service: GameViewManagementService;
     let gameViewService: GameViewService;
+    const accessCode = 'test-access-code';
 
     beforeEach(async () => {
         const module: TestingModule = await Test.createTestingModule({
@@ -18,7 +19,7 @@ describe('GameViewManagementService', () => {
                 {
                     provide: GameViewService,
                     useValue: {
-                        setGameMap: jest.fn(),
+                        initializeGameData: jest.fn(),
                         getGameMap: jest.fn().mockReturnValue(MOCK_GAME_1),
                     },
                 },
@@ -33,25 +34,25 @@ describe('GameViewManagementService', () => {
         expect(service).toBeDefined();
     });
 
-    describe('initializeGameView', () => {
-        it('should set the game map and emit GameViewInitialized event', () => {
+    describe('initializeGameData', () => {
+        it('should initialize game data and emit GameViewInitialized event', () => {
             const client = { ...mockSocket, emit: jest.fn() } as unknown as Socket;
             const gameMap: GameMap = MOCK_GAME_1;
 
-            service.initializeGameView(client, gameMap);
+            service.initializeGameData(client, accessCode, gameMap);
 
-            expect(gameViewService.setGameMap).toHaveBeenCalledWith(gameMap);
-            expect(gameViewService.getGameMap).toHaveBeenCalled();
+            expect(gameViewService.initializeGameData).toHaveBeenCalledWith(accessCode, gameMap);
+            expect(gameViewService.getGameMap).toHaveBeenCalledWith(accessCode);
             expect(client.emit).toHaveBeenCalledWith(SocketEvent.GameViewInitialized, gameMap);
         });
 
         it('should emit GameViewInitialized event without setting game map if not provided', () => {
             const client = { ...mockSocket, emit: jest.fn() } as unknown as Socket;
 
-            service.initializeGameView(client, null);
+            service.initializeGameData(client, accessCode, null);
 
-            expect(gameViewService.setGameMap).not.toHaveBeenCalled();
-            expect(gameViewService.getGameMap).toHaveBeenCalled();
+            expect(gameViewService.initializeGameData).not.toHaveBeenCalled();
+            expect(gameViewService.getGameMap).toHaveBeenCalledWith(accessCode);
             expect(client.emit).toHaveBeenCalledWith(SocketEvent.GameViewInitialized, MOCK_GAME_1);
         });
     });

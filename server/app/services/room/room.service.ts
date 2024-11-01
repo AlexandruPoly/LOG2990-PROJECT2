@@ -76,6 +76,7 @@ export class RoomService {
     addPlayerToRoom(accessCode: string, player: Character): boolean {
         const room = this.getRoom(accessCode);
         if (room) {
+            player.name = this.generateUniqueName(room, player.name);
             room.players.push(player);
             this.socketIdToPlayerData.set(player.socketId, { accessCode, playerId: player.id, playerName: player.name });
             if (room.players.length >= room.maxPlayers) {
@@ -146,14 +147,26 @@ export class RoomService {
         this.randomizePlayerOrder(room, secondHalfStart, room.players.length, MIN_SPEED);
     }
 
-    assignSpawnPointsToPlayers(accessCode: string, spawnPoints: Coordinate[]): void {
-        const room = this.getRoom(accessCode);
-        if (room) {
-            for (let i = 0; i < room.players.length; i++) {
-                room.players[i].position = spawnPoints[i];
-                room.players[i].spawnPosition = spawnPoints[i];
-            }
+    // assignSpawnPointsToPlayers(accessCode: string, spawnPoints: Coordinate[]): void {
+    //     const room = this.getRoom(accessCode);
+    //     if (room) {
+    //         for (let i = 0; i < room.players.length; i++) {
+    //             room.players[i].position = spawnPoints[i];
+    //             room.players[i].spawnPosition = spawnPoints[i];
+    //         }
+    //     }
+    // }
+    private generateUniqueName(room: RoomData, playerName: string): string {
+        const existingNames = new Set(room.players.map((player) => player.name));
+        let uniqueName = playerName;
+        let suffix = 2;
+
+        while (existingNames.has(uniqueName)) {
+            uniqueName = `${playerName}-${suffix}`;
+            suffix++;
         }
+
+        return uniqueName;
     }
 
     private autoUnlockRoomIfNeeded(room: RoomData): void {

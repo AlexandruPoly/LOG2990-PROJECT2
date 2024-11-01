@@ -10,10 +10,10 @@ import { MatTooltip } from '@angular/material/tooltip';
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
 import { ErrorService } from '@app/services/error/error.service';
 import { Character } from '@common/character';
+import { N_FLEE_ATTEMPT } from '@common/const';
 import { Skin } from '@common/skin';
 import { SKIN_LIST } from 'src/const/const-skins';
 import { v4 as uuidv4 } from 'uuid';
-
 @Component({
     selector: 'app-game-dialog',
     standalone: true,
@@ -104,6 +104,7 @@ export class CharacterCreationDialogComponent {
             name: this.characterName,
             id: uuidv4(),
             skin: this.selectedSkin as Skin,
+            maxHealth: this.attributes.health,
             health: this.attributes.health,
             speed: this.attributes.speed,
             defense: this.attributes.defense,
@@ -113,6 +114,7 @@ export class CharacterCreationDialogComponent {
             isAdmin: false,
             gamesWon: 0,
             isConnected: true,
+            fleeAttemptRemaining: N_FLEE_ATTEMPT,
         };
 
         this.dialogRef.close({ character: this.character });
