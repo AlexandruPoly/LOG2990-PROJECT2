@@ -3,13 +3,13 @@ import { ItemContainerData } from '@app/classes/item-container-data';
 import { ItemComponent } from '@app/components/item/item.component';
 
 @Component({
-    selector: 'app-item-container',
-    templateUrl: './item-container.component.html',
+    selector: 'app-edition-page-item-group',
+    templateUrl: './edition-page-item-group.component.html',
     standalone: true,
-    styleUrls: ['./item-container.component.scss'],
+    styleUrls: ['./edition-page-item-group.component.scss'],
     imports: [ItemComponent],
 })
-export class ItemContainerComponent {
+export class EditionPageItemGroupComponent {
     @Input() itemContainerData: ItemContainerData;
     getLabelItem(numberPlaced: number): string {
         if (numberPlaced === 0) {

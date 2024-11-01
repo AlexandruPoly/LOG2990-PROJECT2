@@ -19,6 +19,8 @@ export class GameDataService {
     private _myTurn: boolean;
     private _isActivePlayer: boolean;
     private _opponentCharacter: Character;
+    private _attackerDice: number;
+    private _defenderDice: number;
 
     constructor(private _socketClientService: SocketClientService) {}
 
@@ -67,6 +69,14 @@ export class GameDataService {
         return this._opponentCharacter;
     }
 
+    get attackerDice(): number {
+        return this._attackerDice;
+    }
+
+    get defenderDice(): number {
+        return this._defenderDice;
+    }
+
     set gameMap(gameMap: GameMap) {
         this._gameMap = gameMap;
     }
@@ -95,6 +105,14 @@ export class GameDataService {
         this._myTurn = myTurn;
     }
 
+    set attackerDice(attackerDice: number) {
+        this._attackerDice = attackerDice;
+    }
+
+    set defenderDice(defenderDice: number) {
+        this._defenderDice = defenderDice;
+    }
+
     set opponentCharacter(opponentCharacter: Character) {
         this._opponentCharacter = opponentCharacter;
     }
@@ -116,7 +134,6 @@ export class GameDataService {
 
     disconnect() {
         this._socketClientService.disconnect();
-
         this._gameMap = {} as GameMap;
         this._playerCharacter = {} as Character;
         this._characterList = [];

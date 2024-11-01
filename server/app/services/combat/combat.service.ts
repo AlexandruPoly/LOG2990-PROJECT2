@@ -1,5 +1,6 @@
 import { TileType } from '@app/const/const-tile';
-import { D4, D6 } from '@app/const/const-values';
+import { D4, D6, EVADE_CHANCE, ICE_DEBUFF } from '@app/const/const-values';
+import { AttackData } from '@app/interfaces/game-data';
 import { GameViewService } from '@app/services/game-view/game-view.service';
 import { Character } from '@common/character';
 import { N_FLEE_ATTEMPT } from '@common/const';
@@ -7,10 +8,6 @@ import { Coordinate } from '@common/coordinate';
 import { Injectable } from '@nestjs/common';
 @Injectable()
 export class CombatService {
-    readonly d4: number = 4;
-    readonly d6: number = 6;
-    readonly evadeChance: number = 10;
-
     constructor(private gameViewService: GameViewService) {}
 
     startCombatInitialize(player1: Character, player2: Character, accessCode: string): Character {
@@ -20,28 +17,38 @@ export class CombatService {
         return this.gameViewService.getPlayerOne(accessCode);
     }
 
-    attack(accessCode: string): boolean {
+    attack(accessCode: string): AttackData {
+        const response: AttackData = { success: false, attackerDice: 0, defenderDice: 0 };
         const playerTurn: Character = this.gameViewService.getPlayerOne(accessCode);
         const playerNotTurn: Character = this.gameViewService.getPlayerTwo(accessCode);
         let attackerDamage: number = playerTurn.damage;
         let defenderDefense: number = playerNotTurn.defense;
 
-        attackerDamage = this.rollBonusDice(playerTurn, attackerDamage, 'attacker');
-        defenderDefense = this.rollBonusDice(playerNotTurn, defenderDefense, 'defender');
+        response.attackerDice = this.rollBonusDice(playerTurn, 'attacker');
+        response.defenderDice = this.rollBonusDice(playerNotTurn, 'defender');
+        attackerDamage += response.attackerDice;
+        defenderDefense += response.defenderDice;
 
-        attackerDamage = this.verifyIceDebuff(playerTurn.position, attackerDamage, accessCode);
-        defenderDefense = this.verifyIceDebuff(playerNotTurn.position, defenderDefense, accessCode);
+        if (this.verifyIceDebuff(playerTurn.position, accessCode)) {
+            response.attackerDebuff = ICE_DEBUFF;
+            attackerDamage -= ICE_DEBUFF;
+        }
+        if (this.verifyIceDebuff(playerNotTurn.position, accessCode)) {
+            response.defenderDebuff = ICE_DEBUFF;
+            defenderDefense -= ICE_DEBUFF;
+        }
 
         if (attackerDamage > defenderDefense) {
             this.gameViewService.decrementLifePlayer2(accessCode);
-            return true;
+            response.success = true;
+            return response;
         }
-        return false;
+        return response;
     }
 
     flee(accessCode: string): boolean {
         if (this.gameViewService.getPlayerOne(accessCode).fleeAttemptRemaining > 0) {
-            if (Math.floor(Math.random() * this.evadeChance) + 1 > D6) {
+            if (Math.floor(Math.random() * EVADE_CHANCE) + 1 > D6) {
                 return true;
             } else {
                 this.gameViewService.decrementFleeAttemptPlayer1(accessCode);
@@ -70,25 +77,26 @@ export class CombatService {
         }
     }
 
-    private rollBonusDice(player: Character, stat: number, role: string): number {
+    private rollBonusDice(player: Character, role: string): number {
         if (role === 'attacker') {
             if (player.d4Attribute === 'damage') {
-                return stat + (Math.floor(Math.random() * D4) + 1);
+                return Math.floor(Math.random() * D4) + 1;
             } else {
-                return stat + (Math.floor(Math.random() * D6) + 1);
+                return Math.floor(Math.random() * D6) + 1;
             }
         } else {
             if (player.d4Attribute === 'defense') {
-                return stat + (Math.floor(Math.random() * D4) + 1);
+                return Math.floor(Math.random() * D4) + 1;
             } else {
-                return stat + (Math.floor(Math.random() * D6) + 1);
+                return Math.floor(Math.random() * D6) + 1;
             }
         }
     }
 
-    private verifyIceDebuff(playerPosition: Coordinate, stat: number, accessCode: string): number {
+    private verifyIceDebuff(playerPosition: Coordinate, accessCode: string): boolean {
         if (this.gameViewService.getGameMapTile(accessCode, playerPosition).tileType === TileType.Ice) {
-            return stat - 2;
-        } else return stat;
+            return true;
+        }
+        return false;
     }
 }

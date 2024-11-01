@@ -15,7 +15,6 @@ export class CombatService {
         this.gameDataService.fleeAttemptRemaining = 2;
         this.gameDataService.inCombat = false;
         this.gameDataService.opponentCharacter = {} as Character;
-
         this.gameDataService.opponentCharacter =
             this.gameDataService.characterList.find((character) => character.id !== this.gameDataService.playerCharacter.id) ?? ({} as Character);
     }
@@ -40,11 +39,16 @@ export class CombatService {
             this.gameDataService.inCombat = true;
             this.gameDataService.myTurn = playerTurnName === this.gameDataService.playerCharacter.name;
         });
-        this.gameDataService.socketClientService.on(SocketEvent.PlayerAttacked, (data: { defender: Character }) => {
-            if (!this.gameDataService.myTurn) this.gameDataService.playerCharacter = data.defender;
-            else this.gameDataService.opponentCharacter = data.defender;
-            this.gameDataService.myTurn = !this.gameDataService.myTurn;
-        });
+        this.gameDataService.socketClientService.on(
+            SocketEvent.PlayerAttacked,
+            (data: { defender: Character; attackerDice: number; defenderDice: number }) => {
+                if (!this.gameDataService.myTurn) this.gameDataService.playerCharacter = data.defender;
+                else this.gameDataService.opponentCharacter = data.defender;
+                this.gameDataService.attackerDice = data.attackerDice;
+                this.gameDataService.defenderDice = data.defenderDice;
+                this.gameDataService.myTurn = !this.gameDataService.myTurn;
+            },
+        );
         this.gameDataService.socketClientService.on(SocketEvent.PlayerFailFlee, (data: { playerOne: Character }) => {
             if (this.gameDataService.myTurn) this.gameDataService.playerCharacter = data.playerOne;
             else this.gameDataService.opponentCharacter = data.playerOne;
@@ -56,6 +60,9 @@ export class CombatService {
             else this.gameDataService.playerCharacter = data.playerTwo;
             this.gameDataService.opponentCharacter =
                 this.gameDataService.characterList.find((character) => character.id !== this.gameDataService.playerCharacter.id) ?? ({} as Character);
+        });
+        this.gameDataService.socketClientService.on(SocketEvent.UpdatePlayerList, (data: { playerList: Character[] }) => {
+            this.gameDataService.characterList = data.playerList;
         });
     }
 }

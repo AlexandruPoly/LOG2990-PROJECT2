@@ -43,16 +43,16 @@ describe('CombatService', () => {
     it('should correctly handle an attack and update health on success', () => {
         service.startCombatInitialize(mockPlayerOne, mockPlayerTwo, accessCode);
         const result = service.attack(accessCode);
-        expect(result).toBe(true);
+        expect(result.success).toBe(true);
         expect(gameViewService.decrementLifePlayer2).toHaveBeenCalled();
     });
 
     it('should correctly handle an attack and do nothing on failure', () => {
         const health = mockPlayerOne.health;
         service.startCombatInitialize(mockPlayerOne, mockPlayerTwo, accessCode);
-        jest.spyOn(service, 'attack').mockReturnValue(false);
+        jest.spyOn(service, 'attack').mockReturnValue({ success: false, attackerDice: 0, defenderDice: 0 });
         const result = service.attack(accessCode);
-        expect(result).toBe(false);
+        expect(result.success).toBe(false);
         expect(gameViewService.getPlayerOne(accessCode).health).toBe(health);
     });
 
