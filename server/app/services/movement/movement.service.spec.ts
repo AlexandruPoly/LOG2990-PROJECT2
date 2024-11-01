@@ -1,7 +1,7 @@
-import { TileType } from '@app/const/const-tile';
-import { Tile } from '@app/interfaces/tile';
-import { Coordinate } from '@common/coordinate';
 import { Character } from '@common/character';
+import { TileType } from '@common/const-tile';
+import { Coordinate } from '@common/coordinate';
+import { Tile } from '@common/tile';
 import { MovementService } from './movement.service';
 
 interface MockCharacter {

@@ -1,8 +1,8 @@
-import { TileType } from '@app/const/const-tile';
-import { Character } from '@common/character';
-import { Coordinate } from '@common/coordinate';
 import { GameMap } from '@app/interfaces/game-map';
 import { GameViewService } from '@app/services/game-view/game-view.service';
+import { Character } from '@common/character';
+import { TileType } from '@common/const-tile';
+import { Coordinate } from '@common/coordinate';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()

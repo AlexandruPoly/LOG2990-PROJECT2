@@ -16,7 +16,7 @@ import { Coordinate } from '@app/interfaces/coordinate';
 import { GameMap } from '@app/interfaces/game-map';
 import { EditionPageService } from '@app/services/edition-page/edition-page.service';
 import { ItemService } from '@app/services/item/item.service';
-import { TileType } from 'src/const/const-tile';
+import { TileType } from '@common/const-tile';
 
 @Component({
     selector: 'app-edition-page',

@@ -1,10 +1,10 @@
 import { Injectable } from '@angular/core';
 import { ItemContainerData } from '@app/classes/item-container-data';
 import { Coordinate } from '@app/interfaces/coordinate';
-import { Tile } from '@app/interfaces/tile';
+import { Tile } from '@common/tile';
 import { ItemService } from '@app/services/item/item.service';
 import { ItemType } from '@common/const-items';
-import { TileType } from 'src/const/const-tile';
+import { TileType } from '@common/const-tile';
 
 @Injectable({
     providedIn: 'root',

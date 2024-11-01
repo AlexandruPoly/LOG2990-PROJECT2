@@ -4,6 +4,8 @@ import { CombatService } from '@app/services/in-game/combat/combat.service';
 import { GameDataService } from '@app/services/in-game/game-data.service';
 import { Character } from '@common/character';
 import { SocketEvent } from '@common/cons-socket-events';
+// import { Coordinate } from '@common/coordinate';
+// import { Tile } from '@common/tile';
 
 @Injectable({
     providedIn: 'root',
@@ -22,7 +24,6 @@ export class InGameService {
             this.startTurn(this.gameDataService.accessCode);
             this.gameDataService.socketClientService.send(SocketEvent.PlayerList, this.gameDataService.accessCode);
         }
-        this.drawEverythingBack();
     }
 
     drawEverythingBack() {
@@ -30,8 +31,7 @@ export class InGameService {
         for (const character of this.gameDataService.characterList) {
             this.drawingService.drawImage(Layer.BACK, character.skin.skinUrl, character.position);
         }
-        if(this.gameDataService.isActivePlayer){
-            
+        if (this.gameDataService.isActivePlayer) {
         }
     }
 
@@ -54,6 +54,11 @@ export class InGameService {
 
     startTurn(accessCode: string) {
         this.gameDataService.socketClientService.send(SocketEvent.StartTurn, accessCode);
+        // this.gameDataService.socketClientService.send(SocketEvent.PlayerList, accessCode);
+        // if (this.gameDataService.isActivePlayer) {
+        //     this.gameDataService.socketClientService.send(SocketEvent.GetPossibleMoves, {accessCode: accessCode, character: this.gameDataService.playerCharacter});
+        // }
+        // this.drawEverythingBack();
     }
 
     endTurn() {
@@ -73,5 +78,14 @@ export class InGameService {
         this.gameDataService.socketClientService.on(SocketEvent.TurnStart, () => {
             this.gameDataService.isActivePlayer = true;
         });
+
+        // this.gameDataService.socketClientService.on(
+        //     SocketEvent.GetPossibleMoves,
+        //     (possibleMoves: Map<Tile, { cost: number; path: Coordinate[] }>) => {
+        //         console.log(possibleMoves);
+        //         this.gameDataService.possibleMoves = possibleMoves;
+        //         this.drawEverythingBack();
+        //     }
+        // );
     }
 }

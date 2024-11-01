@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
 import { GameMap } from '@app/interfaces/game-map';
-import { Tile } from '@app/interfaces/tile';
+import { Tile } from '@common/tile';
 import { ValidationFields } from '@app/interfaces/validation-fields';
 import { ErrorService } from '@app/services/error/error.service';
-import { TileType } from 'src/const/const-tile';
+import { TileType } from '@common/const-tile';
 import { ValidationError } from 'src/const/const-validation';
 
 @Injectable({

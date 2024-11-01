@@ -3,7 +3,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { ItemComponent } from '@app/components/item/item.component';
 import { Coordinate } from '@app/interfaces/coordinate';
 import { Item } from '@app/interfaces/item';
-import { Tile } from '@app/interfaces/tile';
+import { Tile } from '@common/tile';
 import { ItemContainerService } from '@app/services/Item-Container/item-container.service';
 
 @Component({

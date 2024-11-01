@@ -1,4 +1,4 @@
-import { Tile } from '@app/interfaces/tile';
+import { Tile } from '@common/tile';
 import { Type } from 'class-transformer';
 import { IsArray, IsBoolean, IsNotEmpty, IsNumber, IsString, ValidateNested } from 'class-validator';
 import { TileDto } from './tile.dto';

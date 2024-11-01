@@ -3,6 +3,8 @@ import { GameMap } from '@app/interfaces/game-map';
 import { SocketClientService } from '@app/services/room-socket/socket-client.service';
 import { Character } from '@common/character';
 import { SocketEvent } from '@common/cons-socket-events';
+import { Coordinate } from '@common/coordinate';
+import { Tile } from '@common/tile';
 
 @Injectable({
     providedIn: 'root',
@@ -13,6 +15,8 @@ export class GameDataService {
     private _playerCharacter: Character;
     private _characterList: Character[];
     private _serverCountDown: number;
+
+    private _possibleMoves: Map<Tile, { cost: number; path: Coordinate[] }>;
 
     // Combat
     private _fleeAttemptRemaining: number;
@@ -43,6 +47,10 @@ export class GameDataService {
         return this._accessCode;
     }
 
+    get possibleMoves(): Map<Tile, { cost: number; path: Coordinate[] }> {
+        return this._possibleMoves;
+    }
+
     get socketClientService(): SocketClientService {
         return this._socketClientService;
     }
@@ -70,6 +78,10 @@ export class GameDataService {
 
     set gameMap(gameMap: GameMap) {
         this._gameMap = gameMap;
+    }
+
+    set possibleMoves(possibleMoves: Map<Tile, { cost: number; path: Coordinate[] }>) {
+        this._possibleMoves = possibleMoves;
     }
 
     set playerCharacter(playerCharacter: Character) {
@@ -114,7 +126,6 @@ export class GameDataService {
         this.accessCode = accessCode;
         this.configureBaseSocketFeatures();
 
-        this.socketClientService.send(SocketEvent.PlayerList, accessCode);
     }
 
     disconnect() {

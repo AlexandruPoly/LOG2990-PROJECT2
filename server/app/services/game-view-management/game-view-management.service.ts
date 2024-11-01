@@ -26,6 +26,7 @@ export class GameViewManagementService {
     }
 
     getPossibleMoves(client: Socket, characterId: string) {
+        console.log('getPossibleMoves');
         const possibleMoves = this.movementService.calculateReachableTilesWithPaths(
             this.gameViewService.getGameMap().mapGrid,
             this.gameViewService.getCharacterById(characterId).position,

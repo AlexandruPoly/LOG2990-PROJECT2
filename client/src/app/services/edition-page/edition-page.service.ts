@@ -9,7 +9,7 @@ import { MapCommunicationService } from '@app/services/map-communication/map-com
 import { ReturnService } from '@app/services/return/return.service';
 import { TileService } from '@app/services/tile/tile.service';
 import html2canvas from 'html2canvas';
-import { TileType } from 'src/const/const-tile';
+import { TileType } from '@common/const-tile';
 
 @Injectable({
     providedIn: 'root',

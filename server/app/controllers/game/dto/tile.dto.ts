@@ -1,4 +1,4 @@
-import { TileType } from '@app/const/const-tile';
+import { TileType } from '@common/const-tile';
 import { Type } from 'class-transformer';
 import { IsEnum, IsOptional, IsString, ValidateNested } from 'class-validator';
 import { CoordinateDto } from './coordinate.dto';

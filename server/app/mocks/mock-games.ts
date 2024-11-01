@@ -1,7 +1,7 @@
-import { TileType } from '@app/const/const-tile';
 import { CoordinateDto } from '@app/controllers/game/dto/coordinate.dto';
 import { TileDto } from '@app/controllers/game/dto/tile.dto';
 import { GameMap } from '@app/interfaces/game-map';
+import { TileType } from '@common/const-tile';
 
 const MOCK_TILE_1: TileDto = {
     tileType: TileType.Ground,
