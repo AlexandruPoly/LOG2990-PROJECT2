@@ -11,17 +11,25 @@ export class GameDataService {
     private _accessCode: string;
     private _playerCharacter: Character;
     private _characterList: Character[];
+    private _serverCountDown: number;
 
     // Combat
     private _fleeAttemptRemaining: number;
     private _inCombat: boolean;
     private _myTurn: boolean;
+    private _isActivePlayer: boolean;
     private _opponentCharacter: Character;
+    private _attackerDice: number;
+    private _defenderDice: number;
 
     constructor(private _socketClientService: SocketClientService) {}
 
     get gameMap(): GameMap {
         return this._gameMap;
+    }
+
+    get isActivePlayer(): boolean {
+        return this._isActivePlayer;
     }
 
     get playerCharacter(): Character {
@@ -40,7 +48,9 @@ export class GameDataService {
         return this._socketClientService;
     }
 
-    // Combat
+    get serverCountDown(): number {
+        return this._serverCountDown;
+    }
 
     get fleeAttemptRemaining(): number {
         return this._fleeAttemptRemaining;
@@ -50,12 +60,21 @@ export class GameDataService {
         return this._inCombat;
     }
 
+    // TODO : faire une autre var pour tour de jeu
     get myTurn(): boolean {
         return this._myTurn;
     }
 
     get opponentCharacter(): Character {
         return this._opponentCharacter;
+    }
+
+    get attackerDice(): number {
+        return this._attackerDice;
+    }
+
+    get defenderDice(): number {
+        return this._defenderDice;
     }
 
     set gameMap(gameMap: GameMap) {
@@ -86,8 +105,24 @@ export class GameDataService {
         this._myTurn = myTurn;
     }
 
+    set attackerDice(attackerDice: number) {
+        this._attackerDice = attackerDice;
+    }
+
+    set defenderDice(defenderDice: number) {
+        this._defenderDice = defenderDice;
+    }
+
     set opponentCharacter(opponentCharacter: Character) {
         this._opponentCharacter = opponentCharacter;
+    }
+
+    set serverCountDown(serverCountDown: number) {
+        this._serverCountDown = serverCountDown;
+    }
+
+    set isActivePlayer(isActivePlayer: boolean) {
+        this._isActivePlayer = isActivePlayer;
     }
 
     initialize(gameMap: GameMap, playerCharacter: Character, characterList: Character[], accessCode: string) {
@@ -99,12 +134,10 @@ export class GameDataService {
 
     disconnect() {
         this._socketClientService.disconnect();
-
         this._gameMap = {} as GameMap;
         this._playerCharacter = {} as Character;
         this._characterList = [];
         this._accessCode = '';
-
         this._fleeAttemptRemaining = 0;
         this._inCombat = false;
         this._myTurn = false;

@@ -1,21 +1,21 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ItemService } from '@app/services/item/item.service';
 import { NbPlayers } from 'src/const/const-game-map';
-import { ItemContainerComponent } from './item-container.component';
+import { EditionPageItemGroupComponent } from './edition-page-item-group.component';
 
 describe('ItemContainerComponent', () => {
-    let component: ItemContainerComponent;
-    let fixture: ComponentFixture<ItemContainerComponent>;
+    let component: EditionPageItemGroupComponent;
+    let fixture: ComponentFixture<EditionPageItemGroupComponent>;
 
     beforeEach(() => {
         const itemServiceSpy = jasmine.createSpyObj('ItemService', ['createItem']);
 
         TestBed.configureTestingModule({
-            imports: [ItemContainerComponent],
+            imports: [EditionPageItemGroupComponent],
             providers: [{ provide: ItemService, useValue: itemServiceSpy }],
         }).compileComponents();
 
-        fixture = TestBed.createComponent(ItemContainerComponent);
+        fixture = TestBed.createComponent(EditionPageItemGroupComponent);
         component = fixture.componentInstance;
     });
 

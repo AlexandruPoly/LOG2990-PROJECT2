@@ -1,10 +1,9 @@
 import { GameMap } from '@app/interfaces/game-map';
-import { ChatLogManagementService } from '@app/services/chat-log-management/chat-log-management.service';
 import { CombatManagementService } from '@app/services/combat-management/combat-management.service';
 import { GameViewManagementService } from '@app/services/game-view-management/game-view-management.service';
 import { LobbyManagementService } from '@app/services/lobby-management/lobby-management.service';
-import { SocketDisconnectManagementService } from '@app/services/socket-disconnect-management/socket-disconnect-management.service';
 import { TimerManagementService } from '@app/services/timer-management/timer-management.service';
+import { TurnManagementService } from '@app/services/turn-management/turn-management.service';
 import { Character } from '@common/character';
 import { SocketEvent } from '@common/cons-socket-events';
 import { SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
@@ -19,16 +18,35 @@ export class RoomGateway {
     constructor(
         private readonly timerManagementService: TimerManagementService,
         private readonly lobbyManagementService: LobbyManagementService,
-        private readonly chatLogManagementService: ChatLogManagementService,
         private readonly gameViewManagementService: GameViewManagementService,
         private readonly combatManagementService: CombatManagementService,
-        private readonly socketDisconnectManagementService: SocketDisconnectManagementService,
+        private readonly turnManagementService: TurnManagementService,
     ) {}
     // on a besoin de ses services pour l'instant
+    @SubscribeMessage(SocketEvent.StartTurn)
+    handleStartTurn(client: Socket, accessCode: string) {
+        this.turnManagementService.handleStartTurn(client, this.server, accessCode);
+    }
 
-    @SubscribeMessage('timerStart')
-    handleStartTimer() {
-        this.timerManagementService.startTimer(this.server);
+    @SubscribeMessage(SocketEvent.EndTurn)
+    handleEndTurn(client: Socket, accessCode: string) {
+        this.turnManagementService.handleEndTurn(client, this.server, accessCode);
+    }
+
+    // TODO : supprimer timerManagementService et juste utiliser timerService
+    @SubscribeMessage(SocketEvent.StartTurnTimer)
+    handleStartTurnTimer(client: Socket, accessCode: string) {
+        this.timerManagementService.startTurnTimer(accessCode, this.server);
+    }
+
+    @SubscribeMessage(SocketEvent.StopTurnTimer)
+    handleStopTurnTimer(client: Socket, accessCode: string) {
+        this.timerManagementService.stopTurnTimer(accessCode);
+    }
+
+    @SubscribeMessage(SocketEvent.ResumeTimer)
+    handleResumeTimer(client: Socket, accessCode: string) {
+        this.timerManagementService.resumeTimer(accessCode, this.server);
     }
 
     @SubscribeMessage(SocketEvent.KickPlayer)
@@ -68,30 +86,30 @@ export class RoomGateway {
 
     @SubscribeMessage(SocketEvent.RoomMessage)
     roomMessage(client: Socket, data: { accessCode: string; message: string; userName: string }) {
-        this.chatLogManagementService.sendRoomMessage(client, data, this.server);
+        this.lobbyManagementService.sendRoomMessage(client, data, this.server);
     }
 
     @SubscribeMessage(SocketEvent.GameViewInit)
-    gameViewInit(client: Socket, gameMap: GameMap) {
-        this.gameViewManagementService.initializeGameView(client, gameMap);
+    gameViewInit(client: Socket, data: { gameMap: GameMap; accessCode: string }) {
+        this.gameViewManagementService.initializeGameData(client, data.accessCode, data.gameMap);
     }
 
     @SubscribeMessage(SocketEvent.CombatStart)
-    combatStart(client: Socket, data: { accessCode: string; playerOne: Character; playerTwo: Character; gameMap: GameMap }) {
+    combatStart(client: Socket, data: { accessCode: string; playerOne: Character; playerTwo: Character }) {
         this.combatManagementService.handleCombatStart(client, data, this.server);
     }
 
     @SubscribeMessage(SocketEvent.PlayerAttack)
-    playerAttack() {
-        this.combatManagementService.handlePlayerAttack(this.server);
+    playerAttack(socket: Socket, accessCode: string) {
+        this.combatManagementService.handlePlayerAttack(this.server, accessCode);
     }
 
     @SubscribeMessage(SocketEvent.PlayerFlee)
-    playerFlee() {
-        this.combatManagementService.handlePlayerFlee(this.server);
+    playerFlee(socket: Socket, accessCode: string) {
+        this.combatManagementService.handlePlayerFlee(this.server, accessCode);
     }
 
     handleDisconnect(client: Socket) {
-        this.socketDisconnectManagementService.handleDisconnect(client, this.server);
+        this.lobbyManagementService.handleDisconnect(client, this.server);
     }
 }

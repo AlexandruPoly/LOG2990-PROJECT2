@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, Input } from '@angular/core';
 import { MatTooltip } from '@angular/material/tooltip';
 import { Item } from '@app/interfaces/item';
-import { ItemContainerService } from '@app/services/Item-Container/item-container.service';
+import { EditionPageItemGroupService } from '@app/services/edition-page-item-group/edition-page-item-group.service';
 import { ItemType } from 'src/const/const-items';
 
 @Component({
@@ -16,15 +16,15 @@ export class ItemComponent {
     @Input() item: Item;
     @Input() itemDimension: string;
     @Input() label: string;
-    constructor(private itemContainerService: ItemContainerService) {}
+    constructor(private editionPageItemGroup: EditionPageItemGroupService) {}
 
     onDragStart(): void {
-        if (this.item.isActive) this.itemContainerService.dragItemFromItem(this.item.itemType);
+        if (this.item.isActive) this.editionPageItemGroup.dragItemFromItem(this.item.itemType);
     }
 
     onMouseUp() {
-        if (this.itemContainerService.itemContainerData.draggedItem === this.item.itemType) {
-            this.itemContainerService.itemContainerData.coord = { x: -1, y: -1 };
+        if (this.editionPageItemGroup.itemContainerData.draggedItem === this.item.itemType) {
+            this.editionPageItemGroup.itemContainerData.coord = { x: -1, y: -1 };
         }
     }
 

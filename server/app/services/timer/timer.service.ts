@@ -1,36 +1,63 @@
+import { LOWER_BOUND, TURN_DURATION, SECOND_IN_MS } from '@app/const/const-values';
+import { SocketEvent } from '@common/cons-socket-events';
 import { Injectable } from '@nestjs/common';
 import { Server } from 'socket.io';
 
 @Injectable()
 export class TimerService {
-    private countDown: number;
-    private interval;
-    private lowerBound: number = 0;
+    private timers: Map<string, { countDown: number; interval: NodeJS.Timeout | null }> = new Map();
 
-    setCountDown(countDown: number) {
-        this.countDown = countDown;
+    initializeTimer(accessCode: string) {
+        this.timers.set(accessCode, { countDown: TURN_DURATION, interval: null });
     }
 
-    getCountDown() {
-        return this.countDown;
+    setCountDown(accessCode: string, countDown: number) {
+        const timer = this.timers.get(accessCode);
+        if (timer) {
+            timer.countDown = countDown;
+        }
     }
 
-    stopTimer() {
-        clearInterval(this.interval);
+    getCountDown(accessCode: string): number | undefined {
+        return this.timers.get(accessCode)?.countDown;
     }
 
-    startTimer(server: Server) {
-        const second = 1000;
+    stopTimer(accessCode: string) {
+        const timer = this.timers.get(accessCode);
+        if (timer && timer.interval) {
+            clearInterval(timer.interval);
+            timer.interval = null;
+        }
+    }
 
-        if (this.interval) clearInterval(this.interval);
+    startTimer(accessCode: string, server: Server) {
+        const timer = this.timers.get(accessCode);
+        if (!timer) return;
 
-        this.interval = setInterval(() => {
-            if (this.getCountDown() >= this.lowerBound) {
-                server.emit('countDownUpdate', this.countDown);
-                this.countDown--;
-            } else {
-                this.stopTimer();
+        if (timer.interval) clearInterval(timer.interval);
+
+        timer.interval = setInterval(() => {
+            server.to(accessCode).emit(SocketEvent.CountDownUpdate, timer.countDown);
+            if (timer.countDown === LOWER_BOUND) {
+                this.stopTimer(accessCode);
+                server.to(accessCode).emit(SocketEvent.TimerExpired);
             }
-        }, second);
+            timer.countDown--;
+        }, SECOND_IN_MS);
+    }
+
+    startTurnTimer(accessCode: string, server: Server) {
+        const timer = this.timers.get(accessCode);
+        if (!timer) return;
+
+        timer.countDown = TURN_DURATION;
+        server.to(accessCode).emit(SocketEvent.CountDownUpdate, timer.countDown);
+        timer.countDown--;
+        this.startTimer(accessCode, server);
+    }
+
+    clearTimer(accessCode: string) {
+        this.stopTimer(accessCode);
+        this.timers.delete(accessCode);
     }
 }
