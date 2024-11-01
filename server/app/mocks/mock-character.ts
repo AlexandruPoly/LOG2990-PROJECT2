@@ -8,6 +8,7 @@ export const MOCK_CHARACTER_1: Character = {
     id: '123',
     skin: { name: 'skinMax', skinUrl: 'urlMax' },
     health: 6,
+    maxHealth: 6,
     speed: 4,
     damage: 40,
     defense: 40,
@@ -18,6 +19,7 @@ export const MOCK_CHARACTER_1: Character = {
     socketId: 'socket1',
     position: { x: 0, y: 0 },
     isConnected: true,
+    fleeAttemptRemaining: 2,
 };
 export const MOCK_CHARACTER_2: Character = {
     name: 'John',
@@ -27,6 +29,7 @@ export const MOCK_CHARACTER_2: Character = {
     speed: 6,
     damage: 4,
     defense: 4,
+    maxHealth: 4,
     d6Attribute: 'damage',
     d4Attribute: 'defense',
     isAdmin: false,
@@ -34,6 +37,7 @@ export const MOCK_CHARACTER_2: Character = {
     socketId: 'socket1',
     position: { x: 1, y: 1 },
     isConnected: true,
+    fleeAttemptRemaining: 2,
 };
 
 export const MOCK_CHARACTER_LIST = [MOCK_CHARACTER_1, MOCK_CHARACTER_2];

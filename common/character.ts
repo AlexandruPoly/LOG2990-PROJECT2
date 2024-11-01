@@ -5,6 +5,7 @@ export interface Character {
     name: string;
     id: string;
     skin: Skin;
+    maxHealth: number;
     health: number;
     speed: number;
     damage: number;
@@ -13,8 +14,9 @@ export interface Character {
     d4Attribute: string;
     isAdmin: boolean;
     gamesWon: number;
+    isConnected: boolean;
     socketId?: string;
     position?: Coordinate;
     spawnPosition?: Coordinate;
-    isConnected: boolean;
+    fleeAttemptRemaining: number;
 }

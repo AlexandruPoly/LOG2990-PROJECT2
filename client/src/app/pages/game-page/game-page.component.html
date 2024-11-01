@@ -81,7 +81,7 @@
                     <img class="stat" src="assets/stats/BOOTS_SPEED.png" />
                     }
                 </div>
-                <p>Attaque :</p>
+                <p>Attaque : {{ this.playerCharacter.fleeAttemptRemaining }}</p>
                 <div class="stat-container">
                     @for(entry of this.statToArray(this.opponentCharacter.damage); track $index){
                     <img class="stat" src="assets/stats/SWORD.png" />
@@ -95,7 +95,7 @@
                 </div>
                 @if(this.myTurn){
                 <app-eight-bit-button class="button" backgroundColor="#0000ff" label="Attaquer" (click)="this.attack()"></app-eight-bit-button>
-                @if(this.fleeAttemptRemaining>0){
+                @if(this.playerCharacter.fleeAttemptRemaining){
                 <app-eight-bit-button class="button" backgroundColor="#00ff00" label="Fuire" (click)="this.flee()"></app-eight-bit-button>
                 }@else {
                 <app-eight-bit-button class="button" backgroundColor="#A9A9A9" label="Fuire" [isActive]="false"></app-eight-bit-button>
@@ -106,8 +106,18 @@
                 <p>Vous n'êtes pas en combat pour le moment</p>
                 }
             </div>
-            <app-eight-bit-button [ngClass] = "{ 'button-disabled' : !isActivePlayer}" backgroundColor="#0000ff" label="Terminer son tour" (click)="endTurn()"></app-eight-bit-button>
-            <app-eight-bit-button [ngClass] = "{ 'button-disabled' : !isActivePlayer}" backgroundColor="#00ff00" label="Exécuter une action" (click)="this.startCombat()"></app-eight-bit-button>
+            <app-eight-bit-button
+                [ngClass]="{ 'button-disabled': !isActivePlayer }"
+                backgroundColor="#0000ff"
+                label="Terminer son tour"
+                (click)="endTurn()"
+            ></app-eight-bit-button>
+            <app-eight-bit-button
+                [ngClass]="{ 'button-disabled': !isActivePlayer }"
+                backgroundColor="#00ff00"
+                label="Exécuter une action"
+                (click)="this.startCombat()"
+            ></app-eight-bit-button>
             <app-eight-bit-button backgroundColor="#ff0000" label="Abandonner la partie"></app-eight-bit-button>
         </app-sidebar>
         <app-chat-and-logs [isLog]="true" [userName]="this.playerCharacter.name" [accessCode]="accessCode" [isLog]="true"></app-chat-and-logs>

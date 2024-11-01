@@ -1,16 +1,22 @@
-import { Injectable } from '@nestjs/common';
-import { Server, Socket } from 'socket.io';
-import { RoomService } from '@app/services/room/room.service';
+import { ServerMessage } from '@app/const/const-message';
 import { AdminService } from '@app/services/admin/admin.service';
+import { RoomService } from '@app/services/room/room.service';
 import { Character } from '@common/character';
 import { SocketEvent } from '@common/cons-socket-events';
-import { ServerMessage } from '@app/const/const-message';
+import { Injectable } from '@nestjs/common';
+import { Server, Socket } from 'socket.io';
+import { GameViewService } from '@app/services/game-view/game-view.service';
+import { PlayerService } from '@app/services/player/player.service';
+import { TimeService } from '@app/services/time/time.service';
 
 @Injectable()
 export class LobbyManagementService {
     constructor(
         private readonly roomService: RoomService,
         private readonly adminService: AdminService,
+        private readonly timeService: TimeService,
+        private readonly playerService: PlayerService,
+        private readonly gameViewService: GameViewService,
     ) {}
 
     kickPlayer(client: Socket, data: { accessCode: string; playerId: string }, server: Server) {
@@ -26,6 +32,7 @@ export class LobbyManagementService {
     }
 
     createRoom(client: Socket, data: { maxPlayers: number; character: Character }, server: Server) {
+        data.character.socketId = client.id;
         const { room, success } = this.roomService.createRoomWithAdmin(data.character.id, data.maxPlayers, {
             ...data.character,
             socketId: client.id,
@@ -47,15 +54,13 @@ export class LobbyManagementService {
     }
 
     joinRoom(client: Socket, data: { accessCode: string; character: Character }, server: Server) {
-        const player: Character = {
-            ...data.character,
-            socketId: client.id,
-            isAdmin: false,
-        };
-        client.join(data.accessCode);
-        this.roomService.addPlayerToRoom(data.accessCode, player);
-        const players = this.roomService.getPlayersInRoom(data.accessCode);
-        server.to(data.accessCode).emit(SocketEvent.PlayerJoined, players);
+        data.character.socketId = client.id;
+        const success = this.roomService.addPlayerToRoom(data.accessCode, data.character);
+        if (success) {
+            client.join(data.accessCode);
+            const players = this.roomService.getPlayersInRoom(data.accessCode);
+            server.to(data.accessCode).emit(SocketEvent.PlayerJoined, players);
+        }
     }
 
     lockRoom(client: Socket, accessCode: string, server: Server) {
@@ -83,9 +88,40 @@ export class LobbyManagementService {
         const result = this.adminService.startGame(playerId, accessCode);
 
         if (result.success) {
+            this.gameViewService.setPlayerList(accessCode, this.roomService.getPlayersInRoom(accessCode));
             server.to(accessCode).emit(SocketEvent.GameStarted);
         } else {
             client.emit(SocketEvent.AdminFailed, result.reason);
+        }
+    }
+
+    sendRoomMessage(client: Socket, data: { accessCode: string; message: string }, server: Server) {
+        const playerData = this.roomService.getPlayerRoomAndIdBySocketId(client.id);
+        const playerName = playerData?.playerName || 'Unknown';
+
+        server.to(data.accessCode).emit(SocketEvent.RoomMessage, {
+            message: data.message,
+            sentTime: this.timeService.getCurrentTime(),
+            userName: playerName,
+        });
+    }
+
+    handleDisconnect(client: Socket, server: Server) {
+        const playerData = this.roomService.getPlayerRoomAndIdBySocketId(client.id);
+        if (playerData) {
+            const { accessCode, playerId, playerName } = playerData;
+            const roomDeleted = this.playerService.handlePlayerDisconnect(accessCode, playerId);
+            if (roomDeleted) {
+                server.to(accessCode).emit(SocketEvent.RoomDestroyed, ServerMessage.AdminLeftMessage);
+                server.in(accessCode).socketsLeave(accessCode);
+            } else {
+                server.to(accessCode).emit(SocketEvent.PlayerLeft, {
+                    playerId,
+                    message: ServerMessage.PlayerLeftMessage,
+                    sentTime: this.timeService.getCurrentTime(),
+                    userName: playerName,
+                });
+            }
         }
     }
 }
