@@ -8,7 +8,7 @@ import { GameViewService } from '@app/services/game-view/game-view.service';
 import { LobbyManagementService } from '@app/services/lobby-management/lobby-management.service';
 import { PlayerService } from '@app/services/player/player.service';
 import { RoomService } from '@app/services/room/room.service';
-import { SocketDisconnectManagementService } from '@app/services/socket-disconnect-management/socket-disconnect-management.service';
+
 import { TimeService } from '@app/services/time/time.service';
 import { TimerManagementService } from '@app/services/timer-management/timer-management.service';
 import { TimerService } from '@app/services/timer/timer.service';
@@ -29,7 +29,6 @@ import { Module } from '@nestjs/common';
         CombatManagementService,
         GameViewManagementService,
         LobbyManagementService,
-        SocketDisconnectManagementService,
         TimerManagementService,
         TurnManagementService,
     ],
