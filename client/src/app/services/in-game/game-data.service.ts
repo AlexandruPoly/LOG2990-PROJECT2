@@ -120,12 +120,12 @@ export class GameDataService {
         this._isActivePlayer = isActivePlayer;
     }
 
-    initialize(gameMap: GameMap, playerCharacter: Character, accessCode: string) {
+    initialize(gameMap: GameMap, playerCharacter: Character, characterList: Character[], accessCode: string) {
         this.gameMap = gameMap;
         this.playerCharacter = playerCharacter;
         this.accessCode = accessCode;
-        this.configureBaseSocketFeatures();
-
+        this.characterList = characterList;
+        // this.configureBaseSocketFeatures();
     }
 
     disconnect() {

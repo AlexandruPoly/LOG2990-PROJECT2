@@ -19,7 +19,7 @@ export class GamePageService {
     ) {}
 
     initialize() {
-        this.gameDataService.initialize(history.state.gameMap, history.state.character, history.state.accessCode);
+        this.gameDataService.initialize(history.state.gameMap, history.state.character, history.state.characterList, history.state.accessCode);
         this.inGameService.initialize();
         this.chatAndLogsService.clearLogs();
     }
