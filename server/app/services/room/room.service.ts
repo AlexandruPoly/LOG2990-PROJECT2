@@ -10,6 +10,19 @@ export class RoomService {
     private rooms: Map<string, RoomData> = new Map();
     private socketIdToPlayerData: Map<string, { accessCode: string; playerId: string; playerName: string }> = new Map();
 
+    private generateUniqueName(room: RoomData, playerName: string): string {
+        const existingNames = new Set(room.players.map(player => player.name));
+        let uniqueName = playerName;
+        let suffix = 2;
+
+        while (existingNames.has(uniqueName)) {
+            uniqueName = `${playerName}-${suffix}`;
+            suffix++;
+        }
+
+        return uniqueName;
+    }
+
     createRoomWithAdmin(organizerId: string, maxPlayers: number, player: Character): { room: RoomData; success: boolean } {
         const room = this.createRoom(organizerId, maxPlayers);
         const adminPlayer: Character = { ...player, isAdmin: true };
@@ -75,6 +88,7 @@ export class RoomService {
     addPlayerToRoom(accessCode: string, player: Character): boolean {
         const room = this.getRoom(accessCode);
         if (room) {
+            player.name = this.generateUniqueName(room, player.name);
             room.players.push(player);
             this.socketIdToPlayerData.set(player.socketId, { accessCode, playerId: player.id, playerName: player.name });
             if (room.players.length >= room.maxPlayers) {
