@@ -1,40 +1,31 @@
-import { signal, WritableSignal } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MapListComponent } from '@app/components/map-list/map-list.component';
-import { GameMapSummary } from '@app/interfaces/game-map-summary';
-import { MOCK_GAME_1, MOCK_GAME_2 } from '@app/mocks/mock-games';
-import { MapCommunicationService } from '@app/services/map-communication/map-communication.service';
-import { of } from 'rxjs';
+import { PlayerListLoadingComponent } from '@app/components/player-list-loading/player-list-loading.component';
+import { MOCK_ADMIN, MOCK_CHARACTER_1 } from '@app/mocks/mock-character';
+import { LoadingPageService } from '@app/services/loading-page/loading-page.service';
+import { Character } from '@common/character';
+import { EightBitButtonComponent } from '../eight-bit-button/eight-bit-button.component';
 
-describe('MapListComponent', () => {
-    let component: MapListComponent;
-    let fixture: ComponentFixture<MapListComponent>;
-    let mockMapCommunicationService: Partial<MapCommunicationService>;
-    let mockMapsSignal: WritableSignal<GameMapSummary[]>;
-    let mockSelectedGame: WritableSignal<GameMapSummary>;
+class MockLoadingPageService {
+    selectedPlayer: Character | null = null;
+}
 
-    const mockMaps: GameMapSummary[] = [MOCK_GAME_1, MOCK_GAME_2];
+describe('PlayerListLoadingComponent', () => {
+    let component: PlayerListLoadingComponent;
+    let fixture: ComponentFixture<PlayerListLoadingComponent>;
+    let mockLoadingPageService: MockLoadingPageService;
 
     beforeEach(async () => {
-        mockMapsSignal = signal<GameMapSummary[]>(mockMaps);
-        mockSelectedGame = signal(MOCK_GAME_1);
-
-        mockMapCommunicationService = {
-            gamesSummary: mockMapsSignal,
-            fetchGameSummaries: jasmine.createSpy('fetchGameSummaries'),
-            selectedGame: mockSelectedGame,
-        };
-        mockMapCommunicationService.confirmation$ = of('anId');
-
         await TestBed.configureTestingModule({
-            imports: [MapListComponent],
-            providers: [{ provide: MapCommunicationService, useValue: mockMapCommunicationService }],
+            imports: [CommonModule, EightBitButtonComponent, PlayerListLoadingComponent],
+            providers: [{ provide: LoadingPageService, useClass: MockLoadingPageService }],
         }).compileComponents();
     });
 
     beforeEach(() => {
-        fixture = TestBed.createComponent(MapListComponent);
+        fixture = TestBed.createComponent(PlayerListLoadingComponent);
         component = fixture.componentInstance;
+        mockLoadingPageService = TestBed.inject(LoadingPageService) as MockLoadingPageService;
         fixture.detectChanges();
     });
 
@@ -42,8 +33,22 @@ describe('MapListComponent', () => {
         expect(component).toBeTruthy();
     });
 
-    it('should fetch the list of maps from the service', () => {
-        expect(mockMapCommunicationService.fetchGameSummaries).toHaveBeenCalled();
-        expect(component.maps().length).toBe(2);
+    it('should select a player if they are not admin and not already selected', () => {
+        component.select(MOCK_CHARACTER_1);
+
+        expect(mockLoadingPageService.selectedPlayer).toEqual(MOCK_CHARACTER_1);
+    });
+
+    it('should deselect a player if they are already selected', () => {
+        component.select(MOCK_CHARACTER_1); // Select the player first
+        component.select(MOCK_CHARACTER_1); // Deselect the player
+
+        expect(mockLoadingPageService.selectedPlayer).toBeNull();
+    });
+
+    it('should not select an admin character', () => {
+        component.select(MOCK_ADMIN);
+
+        expect(mockLoadingPageService.selectedPlayer).toBeNull();
     });
 });

@@ -8,15 +8,21 @@
         <div class="character-name-container">
             @if(character.isAdmin){
             <h4 class="admin-label">(Admin)</h4>
-            } @if(loadingPageService.character.id === character.id){
-            <h4>Moi:</h4>
             }
-            <h4 class="character-name">{{ character.name }}</h4>
+            <h4 [ngClass]="{ self: loadingPageService.character.id === character.id }" class="character-name">{{ character.name }}</h4>
         </div>
         <div class="character-details">
             <p>Points de vie: {{ character.health }}</p>
             <p>Vitesse: {{ character.speed }}</p>
         </div>
+        @if(loadingPageService.selectedPlayer?.id === character.id){
+        <app-eight-bit-button
+            class="kick-button"
+            label="X"
+            backgroundColor="#FF5B5B"
+            (click)="loadingPageService.kickPlayer()"
+        ></app-eight-bit-button>
+        }
     </li>
     }
 </ul>

@@ -12,9 +12,11 @@ import { HOVER_BACKGROUND_VALUE, SHADOW_VALUE } from 'src/const/colors-buttons';
 })
 export class EightBitButtonComponent implements OnInit {
     @Input() label: string = 'Button';
-    @Input() backgroundColor: string = 'Color';
+    @Input() backgroundColor: string = '#000000';
     @Input() fontColor: string = 'white';
     @Input() isActive: boolean = true;
+    @Input() width: string;
+    @Input() height: string;
 
     boxShadow: string;
     boxShadowColor: string;
@@ -29,6 +31,8 @@ export class EightBitButtonComponent implements OnInit {
       --background-color: ${this.dynamicBackgroundColor};
       --font-color: ${this.fontColor};
       --box-shadow: ${this.boxShadow};
+      --width: ${this.width};
+      --height: ${this.height};
     `);
     }
     ngOnInit() {

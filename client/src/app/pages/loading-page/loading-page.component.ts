@@ -5,6 +5,7 @@ import { ChatAndLogsComponent } from '@app/components/chat-and-logs/chat-and-log
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
 import { ErrorBoxComponent } from '@app/components/error-box/error-box.component';
 import { PlayerListLoadingComponent } from '@app/components/player-list-loading/player-list-loading.component';
+import { ReturnButtonComponent } from '@app/components/return-button/return-button.component';
 import { StarsBackgroundComponent } from '@app/components/stars-background/stars-background.component';
 import { LoadingPageService } from '@app/services/loading-page/loading-page.service';
 
@@ -13,28 +14,48 @@ import { LoadingPageService } from '@app/services/loading-page/loading-page.serv
     standalone: true,
     templateUrl: './loading-page.component.html',
     styleUrls: ['./loading-page.component.scss'],
-    imports: [CommonModule, StarsBackgroundComponent, EightBitButtonComponent, ErrorBoxComponent, ChatAndLogsComponent, PlayerListLoadingComponent],
+    imports: [
+        CommonModule,
+        StarsBackgroundComponent,
+        EightBitButtonComponent,
+        ErrorBoxComponent,
+        ChatAndLogsComponent,
+        PlayerListLoadingComponent,
+        ReturnButtonComponent,
+    ],
 })
 export class LoadingPageComponent implements OnInit {
     constructor(
-        public loadingPageService: LoadingPageService,
+        public _loadingPageService: LoadingPageService,
         private router: Router,
     ) {
         window.addEventListener('beforeunload', () => {
-            this.loadingPageService.disconnect();
+            this._loadingPageService.disconnect();
         });
         this.router.events.subscribe((event) => {
             if (event instanceof NavigationStart) {
                 const targetUrl = event.url;
 
                 if (!targetUrl.includes('/game')) {
-                    this.loadingPageService.disconnect();
+                    this._loadingPageService.disconnect();
                 }
             }
         });
     }
 
     ngOnInit(): void {
-        this.loadingPageService.connect();
+        this._loadingPageService.connect();
+    }
+
+    goBackToJoin(): void {
+        this._loadingPageService.goBackToJoin();
+    }
+
+    isFull(): boolean {
+        return this._loadingPageService.maxPlayers === this._loadingPageService.characterList.length;
+    }
+
+    get loadingPageService(): LoadingPageService {
+        return this._loadingPageService;
     }
 }

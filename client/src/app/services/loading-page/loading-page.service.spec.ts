@@ -1,11 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { SocketTestHelper } from '@app/classes/socket-test-helper';
-import { Character } from '@common/character';
 import { MOCK_ADMIN, MOCK_CHARACTER_1, MOCK_CHARACTER_2, MOCK_CHARACTER_3 } from '@app/mocks/mock-character';
 import { MOCK_GAME_1, MOCK_GAME_3 } from '@app/mocks/mock-games';
 import { ErrorService } from '@app/services/error/error.service';
 import { SocketClientService } from '@app/services/room-socket/socket-client.service';
+import { Character } from '@common/character';
 import { SocketEvent } from '@common/cons-socket-events';
 import { Socket } from 'socket.io-client';
 import { LoadingPageService } from './loading-page.service';
@@ -242,12 +242,12 @@ describe('LoadingPageService', () => {
             expect(service.selectedPlayer).toBeUndefined();
         });
     });
-    describe('goBackToMenu', () => {
-        it('should call disconnect and navigate to "/"', () => {
+    describe('goBackToJoin', () => {
+        it('should call disconnect and navigate to "/join"', () => {
             spyOn(service, 'disconnect');
-            service.goBackToMenu();
+            service.goBackToJoin();
             expect(service.disconnect).toHaveBeenCalled();
-            expect(routerSpy.navigate).toHaveBeenCalledWith(['/']);
+            expect(routerSpy.navigate).toHaveBeenCalledWith(['/join']);
         });
     });
 });

@@ -1,5 +1,5 @@
-import { Character } from '@common/character';
 import { RoomData } from '@app/interfaces/room-data';
+import { Character } from '@common/character';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
@@ -70,7 +70,6 @@ export class RoomService {
             room.players = room.players.filter((p) => p.id !== playerId);
             const playerSocketId = this.getSocketIdByPlayerId(playerId);
             this.socketIdToPlayerData.delete(playerSocketId);
-            this.autoUnlockRoomIfNeeded(room);
         }
     }
 
@@ -101,12 +100,6 @@ export class RoomService {
     getPlayersInRoom(accessCode: string): Character[] {
         const room = this.getRoom(accessCode);
         return room ? room.players : [];
-    }
-
-    private autoUnlockRoomIfNeeded(room: RoomData): void {
-        if (room.players.length < room.maxPlayers) {
-            room.isLocked = false;
-        }
     }
 
     private generateUniqueAccessCode(): string {

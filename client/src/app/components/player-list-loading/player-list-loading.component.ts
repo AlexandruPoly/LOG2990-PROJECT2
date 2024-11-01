@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
+import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
 import { LoadingPageService } from '@app/services/loading-page/loading-page.service';
 import { Character } from '@common/character';
 
@@ -8,13 +9,17 @@ import { Character } from '@common/character';
     standalone: true,
     templateUrl: './player-list-loading.component.html',
     styleUrls: ['./player-list-loading.component.scss'],
-    imports: [CommonModule],
+    imports: [CommonModule, EightBitButtonComponent],
 })
 export class PlayerListLoadingComponent {
-    constructor(public loadingPageService: LoadingPageService) {}
+    constructor(private _loadingPageService: LoadingPageService) {}
+
+    get loadingPageService(): LoadingPageService {
+        return this._loadingPageService;
+    }
+
     select(character: Character) {
-        if (!this.loadingPageService.selectedPlayer && this.loadingPageService.character.id !== character.id)
-            this.loadingPageService.selectedPlayer = character;
+        if (!character.isAdmin && this.loadingPageService.selectedPlayer?.id !== character.id) this.loadingPageService.selectedPlayer = character;
         else this.loadingPageService.selectedPlayer = null;
     }
 }
