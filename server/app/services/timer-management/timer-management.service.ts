@@ -6,15 +6,23 @@ import { Server } from 'socket.io';
 export class TimerManagementService {
     constructor(private readonly timerService: TimerService) {}
 
-    startTurnTimer(server: Server) {
-        this.timerService.startTurnTimer(server);
+    startTurnTimer(accessCode: string, server: Server) {
+        this.timerService.startTurnTimer(accessCode, server);
     }
 
-    stopTurnTimer() {
-        this.timerService.stopTimer();
+    stopTurnTimer(accessCode: string) {
+        this.timerService.stopTimer(accessCode);
     }
 
-    resumeTimer(server: Server) {
-        this.timerService.startTimer(server);
+    resumeTimer(accessCode: string, server: Server) {
+        this.timerService.startTimer(accessCode, server);
+    }
+
+    initializeTimer(accessCode: string) {
+        this.timerService.initializeTimer(accessCode);
+    }
+
+    clearTimer(accessCode: string) {
+        this.timerService.clearTimer(accessCode);
     }
 }

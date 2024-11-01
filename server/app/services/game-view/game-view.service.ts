@@ -5,10 +5,13 @@ import { Tile } from '@app/interfaces/tile';
 import { Character } from '@common/character';
 import { Coordinate } from '@common/coordinate';
 import { Injectable } from '@nestjs/common';
+import { TimerManagementService } from '@app/services/timer-management/timer-management.service';
 
 @Injectable()
 export class GameViewService {
     gameData: Map<string, GameData> = new Map();
+
+    constructor(private readonly timeManagementService: TimerManagementService) {}
 
     initializeGameData(accessCode: string, gameMap: GameMap): void {
         const newGameData: GameData = {
@@ -21,6 +24,8 @@ export class GameViewService {
             interval: null,
         };
         this.gameData.set(accessCode, newGameData);
+
+        this.timeManagementService.initializeTimer(accessCode);
     }
 
     getGameData(accessCode: string): GameData | undefined {
