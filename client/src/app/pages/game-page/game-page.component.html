@@ -16,6 +16,8 @@
 
                     @for(img of this.statToArray(this.playerCharacter.health); track $index){
                     <img class="stat" src="assets/stats/HEART.png" />
+                    } @for(img of this.statToArray(this.playerCharacter.maxHealth - this.playerCharacter.health); track $index){
+                    <img class="stat" src="assets/stats/EMPTY_HEART.png" />
                     }
 
                     <p>Rapidité :</p>
@@ -73,6 +75,8 @@
                 <div class="stat-container">
                     @for(entry of this.statToArray(this.opponentCharacter.health); track $index){
                     <img class="stat" src="assets/stats/HEART.png" />
+                    }@for(img of this.statToArray(this.opponentCharacter.maxHealth - this.opponentCharacter.health); track $index){
+                    <img class="stat" src="assets/stats/EMPTY_HEART.png" />
                     }
                 </div>
                 <p>Rapidité :</p>
@@ -81,7 +85,7 @@
                     <img class="stat" src="assets/stats/BOOTS_SPEED.png" />
                     }
                 </div>
-                <p>Attaque : {{ this.playerCharacter.fleeAttemptRemaining }}</p>
+                <p>Attaque :</p>
                 <div class="stat-container">
                     @for(entry of this.statToArray(this.opponentCharacter.damage); track $index){
                     <img class="stat" src="assets/stats/SWORD.png" />
@@ -92,6 +96,11 @@
                     @for(entry of this.statToArray(this.opponentCharacter.defense); track $index){
                     <img class="stat" src="assets/stats/SHIELD.png" />
                     }
+                </div>
+                <div>
+                    <p>Résultat dé attaquant : {{ this.attackerDice }}</p>
+                    <p>Résultat dé défendant : {{ this.defenderDice }}</p>
+                    <p>Nombre d'évasions restantes : {{ this.playerCharacter.fleeAttemptRemaining }}</p>
                 </div>
                 @if(this.myTurn){
                 <app-eight-bit-button class="button" backgroundColor="#0000ff" label="Attaquer" (click)="this.attack()"></app-eight-bit-button>

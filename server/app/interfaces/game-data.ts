@@ -10,3 +10,11 @@ export interface GameData {
     countDown: number;
     interval;
 }
+
+export interface attackData {
+    success: boolean;
+    attackerDice: number;
+    defenderDice: number;
+    attackerDebuff?: number;
+    defenderDebuff?: number;
+}
