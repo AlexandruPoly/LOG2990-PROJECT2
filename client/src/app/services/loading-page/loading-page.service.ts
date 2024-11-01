@@ -5,8 +5,8 @@ import { ErrorService } from '@app/services/error/error.service';
 import { ItemService } from '@app/services/item/item.service';
 import { ChatAndLogsSocketService } from '@app/services/room-socket/chat-and-logs-socket.service';
 import { SocketClientService } from '@app/services/room-socket/socket-client.service';
-import { SocketEvent } from '@common/cons-socket-events';
 import { Character } from '@common/character';
+import { SocketEvent } from '@common/cons-socket-events';
 
 @Injectable({
     providedIn: 'root',
@@ -36,7 +36,7 @@ export class LoadingPageService {
                 this.socketClientService.connect();
             }
             this.configureBaseSocketFeatures();
-            this.socketClientService.send(SocketEvent.GameViewInit, null);
+            this.socketClientService.send(SocketEvent.GameViewInit, { accessCode: this.accessCode });
             this.socketClientService.send(SocketEvent.JoinRoom, { accessCode: this.accessCode, character: this.character });
         } else {
             this.gameMap = history.state.gameMap;
@@ -47,7 +47,7 @@ export class LoadingPageService {
                 this.socketClientService.connect();
             }
             this.configureBaseSocketFeatures();
-            this.socketClientService.send(SocketEvent.GameViewInit, this.gameMap);
+
             this.socketClientService.send(SocketEvent.CreateRoom, {
                 maxPlayers: this.itemService.getSpawnPointAndItemNumber(this.gameMap.mapSize),
                 character: this.character,
@@ -57,6 +57,7 @@ export class LoadingPageService {
     configureBaseSocketFeatures() {
         this.socketClientService.on(SocketEvent.RoomCreated, (accessCode: string) => {
             this.accessCode = accessCode;
+            this.socketClientService.send(SocketEvent.GameViewInit, { gameMap: this.gameMap, accessCode: this.accessCode });
         });
         this.socketClientService.on(SocketEvent.PlayerJoined, (players: Character[]) => {
             this.characterList = players;
@@ -72,6 +73,7 @@ export class LoadingPageService {
         });
 
         this.socketClientService.on(SocketEvent.GameStarted, () => {
+            this.character = this.characterList.find((p) => p.id === this.character.id) as Character;
             this.router.navigate(['/game'], {
                 state: { character: this.character, gameMap: this.gameMap, characterList: this.characterList, accessCode: this.accessCode },
             });
