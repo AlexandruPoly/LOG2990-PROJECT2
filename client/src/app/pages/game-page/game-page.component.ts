@@ -71,6 +71,10 @@ export class GamePageComponent implements OnInit, OnDestroy {
         return this.gameDataService.serverCountDown;
     }
 
+    get isActivePlayer(): boolean {
+        return this.gameDataService.isActivePlayer;
+    }
+
     ngOnInit(): void {
         this.gamePageService.initialize();
     }
@@ -93,6 +97,10 @@ export class GamePageComponent implements OnInit, OnDestroy {
 
     statToArray(stat: number): number[] {
         return this.gamePageService.statToArray(stat);
+    }
+
+    endTurn() {
+        this.inGameService.endTurn();
     }
 
     onLeftClick(coordinate: Coordinate): void {
