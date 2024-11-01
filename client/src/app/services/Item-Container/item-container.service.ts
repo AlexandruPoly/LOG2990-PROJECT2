@@ -3,7 +3,7 @@ import { ItemContainerData } from '@app/classes/item-container-data';
 import { Coordinate } from '@app/interfaces/coordinate';
 import { Tile } from '@app/interfaces/tile';
 import { ItemService } from '@app/services/item/item.service';
-import { ItemType } from 'src/const/const-items';
+import { ItemType } from '@common/const-items';
 import { TileType } from 'src/const/const-tile';
 
 @Injectable({

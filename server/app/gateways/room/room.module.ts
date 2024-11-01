@@ -13,6 +13,7 @@ import { TimeService } from '@app/services/time/time.service';
 import { TimerManagementService } from '@app/services/timer-management/timer-management.service';
 import { TimerService } from '@app/services/timer/timer.service';
 import { TurnManagementService } from '@app/services/turn-management/turn-management.service';
+import { MovementService } from '@app/services/movement/movement.service';
 import { Module } from '@nestjs/common';
 
 @Module({
@@ -32,6 +33,7 @@ import { Module } from '@nestjs/common';
         SocketDisconnectManagementService,
         TimerManagementService,
         TurnManagementService,
+        MovementService,
     ],
 })
 export class RoomModule {}

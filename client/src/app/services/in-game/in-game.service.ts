@@ -18,16 +18,21 @@ export class InGameService {
     initialize() {
         this.configureBaseSocketFeatures();
         this.combatService.initialize();
-        this.drawEverything();
-        if (this.gameDataService.playerCharacter.isAdmin) this.startTurn(this.gameDataService.accessCode);
+        if (this.gameDataService.playerCharacter.isAdmin) {
+            this.startTurn(this.gameDataService.accessCode);
+            this.gameDataService.socketClientService.send(SocketEvent.PlayerList, this.gameDataService.accessCode);
+        }
+        this.drawEverythingBack();
     }
 
-    drawEverything() {
-        this.drawingService.clearAllCanvas();
+    drawEverythingBack() {
+        this.drawingService.clearCanvas(Layer.BACK);
         for (const character of this.gameDataService.characterList) {
             this.drawingService.drawImage(Layer.BACK, character.skin.skinUrl, character.position);
         }
-        // this.drawingService.drawImage(this.gameDataService.playerCharacter.skin.skinUrl, this.gameDataService.playerCharacter.position);
+        if(this.gameDataService.isActivePlayer){
+            
+        }
     }
 
     startCombat(opponentCharacter: Character) {

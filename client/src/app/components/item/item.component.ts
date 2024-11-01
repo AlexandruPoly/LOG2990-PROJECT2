@@ -3,7 +3,7 @@ import { Component, Input } from '@angular/core';
 import { MatTooltip } from '@angular/material/tooltip';
 import { Item } from '@app/interfaces/item';
 import { ItemContainerService } from '@app/services/Item-Container/item-container.service';
-import { ItemType } from 'src/const/const-items';
+import { ItemType } from '@common/const-items';
 
 @Component({
     selector: 'app-item',

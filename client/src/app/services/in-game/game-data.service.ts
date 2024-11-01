@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { GameMap } from '@app/interfaces/game-map';
 import { SocketClientService } from '@app/services/room-socket/socket-client.service';
 import { Character } from '@common/character';
+import { SocketEvent } from '@common/cons-socket-events';
 
 @Injectable({
     providedIn: 'root',
@@ -107,11 +108,13 @@ export class GameDataService {
         this._isActivePlayer = isActivePlayer;
     }
 
-    initialize(gameMap: GameMap, playerCharacter: Character, characterList: Character[], accessCode: string) {
+    initialize(gameMap: GameMap, playerCharacter: Character, accessCode: string) {
         this.gameMap = gameMap;
         this.playerCharacter = playerCharacter;
-        this.characterList = characterList;
         this.accessCode = accessCode;
+        this.configureBaseSocketFeatures();
+
+        this.socketClientService.send(SocketEvent.PlayerList, accessCode);
     }
 
     disconnect() {
@@ -126,5 +129,12 @@ export class GameDataService {
         this._inCombat = false;
         this._myTurn = false;
         this._opponentCharacter = {} as Character;
+    }
+
+    configureBaseSocketFeatures() {
+        this._socketClientService.on(SocketEvent.PlayerList, (characterList: Character[]) => {
+            console.log('PlayerList', characterList);
+            this.characterList = characterList;
+        });
     }
 }

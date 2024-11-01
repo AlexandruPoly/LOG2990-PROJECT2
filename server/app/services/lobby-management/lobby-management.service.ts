@@ -5,12 +5,14 @@ import { AdminService } from '@app/services/admin/admin.service';
 import { Character } from '@common/character';
 import { SocketEvent } from '@common/cons-socket-events';
 import { ServerMessage } from '@app/const/const-message';
+import { GameViewService } from '../game-view/game-view.service';
 
 @Injectable()
 export class LobbyManagementService {
     constructor(
         private readonly roomService: RoomService,
         private readonly adminService: AdminService,
+        private readonly gameViewService: GameViewService,
     ) {}
 
     kickPlayer(client: Socket, data: { accessCode: string; playerId: string }, server: Server) {
@@ -81,6 +83,9 @@ export class LobbyManagementService {
     startGame(client: Socket, accessCode: string, server: Server) {
         const playerId = this.roomService.getPlayerIdBySocketId(client.id);
         const result = this.adminService.startGame(playerId, accessCode);
+
+        this.roomService.assignSpawnPointsToPlayers(accessCode, this.gameViewService.getSpawnPoint());
+        this.gameViewService.setCharacters(this.roomService.getPlayersInRoom(accessCode));
 
         if (result.success) {
             server.to(accessCode).emit(SocketEvent.GameStarted);

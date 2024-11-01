@@ -2,7 +2,7 @@ import { Coordinate } from '@app/interfaces/coordinate';
 import { GameMap } from '@app/interfaces/game-map';
 import { Item } from '@app/interfaces/item';
 import { ItemService } from '@app/services/item/item.service';
-import { ItemType } from 'src/const/const-items';
+import { ItemType } from '@common/const-items';
 export class ItemContainerData {
     gameMap: GameMap;
     lightSaber: Item = this.itemService.createItem(ItemType.LightSaber);

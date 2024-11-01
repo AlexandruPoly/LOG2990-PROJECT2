@@ -1,8 +1,8 @@
-import { TileType } from '@app/const/const-tile';
 import { Injectable } from '@nestjs/common';
 import { Coordinate } from '@common/coordinate';
 import { Tile } from 'app/interfaces/tile';
 import { Character } from '@common/character';
+import { TileType } from '@app/const/const-tile';
 
 @Injectable()
 export class MovementService {

@@ -19,37 +19,22 @@ export class GamePageService {
     ) {}
 
     initialize() {
-        this.gameDataService.initialize(history.state.gameMap, history.state.character, history.state.characterList, history.state.accessCode);
+        this.gameDataService.initialize(history.state.gameMap, history.state.character, history.state.accessCode);
         this.inGameService.initialize();
         this.chatAndLogsService.clearLogs();
     }
 
     // Console log temporaire
     handleLeftClick(coordinate: Coordinate): void {
-        const coordPathTest = [{x:0,y:0},
-            {x:1,y:0},
-            {x:2,y:0},
-            {x:3,y:0},
-            {x:4,y:0},
-            {x:4,y:1},
-            {x:4,y:2},
-            {x:5,y:2}];
-        this.drawingService.drawPossibleMove(Layer.BACK, coordPathTest);
-        this.drawingService.drawFullPath(Layer.BACK, coordPathTest);
+        
         // eslint-disable-next-line no-console
         console.log('Left Click at:', coordinate);
     }
 
     handleRightClick(coordinate: Coordinate): void {
-        const coordPathTest = [{x:0,y:0},
-            {x:1,y:0},
-            {x:2,y:0},
-            {x:3,y:0},
-            {x:4,y:0},
-            {x:4,y:1},
-            {x:4,y:2},
-            {x:5,y:2}];
-        this.drawingService.drawMouvementAnimation(Layer.FRONT, coordPathTest, '/assets/characters/PERSO2.png');
+        for (const character of this.gameDataService.characterList) {
+            this.drawingService.drawImage(Layer.BACK, character.skin.skinUrl, character.position);
+        }
         // eslint-disable-next-line no-console
         console.log('Right Click at:', coordinate);
     }

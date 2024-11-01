@@ -34,4 +34,6 @@ export enum SocketEvent {
     startTurn = 'StartTurn',
     endTurn = 'endTurn',
     turnEnd = 'turnEnd',
+    PlayerList = 'playerList',
+    GetPossibleMoves = 'getPossibleMoves',
 }

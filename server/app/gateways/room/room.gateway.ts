@@ -5,11 +5,11 @@ import { GameViewManagementService } from '@app/services/game-view-management/ga
 import { LobbyManagementService } from '@app/services/lobby-management/lobby-management.service';
 import { SocketDisconnectManagementService } from '@app/services/socket-disconnect-management/socket-disconnect-management.service';
 import { TimerManagementService } from '@app/services/timer-management/timer-management.service';
+import { TurnManagementService } from '@app/services/turn-management/turn-management.service';
 import { Character } from '@common/character';
 import { SocketEvent } from '@common/cons-socket-events';
 import { SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
-import { TurnManagementService } from '@app/services/turn-management/turn-management.service';
 
 @WebSocketGateway()
 export class RoomGateway {
@@ -100,6 +100,16 @@ export class RoomGateway {
     @SubscribeMessage(SocketEvent.PlayerFlee)
     playerFlee() {
         this.combatManagementService.handlePlayerFlee(this.server);
+    }
+
+    @SubscribeMessage(SocketEvent.PlayerList)
+    playerList(client: Socket, accessCode: string) {
+        this.gameViewManagementService.getPlayerList(accessCode, this.server);
+    }
+
+    @SubscribeMessage(SocketEvent.GetPossibleMoves)
+    getPossibleMoves(client: Socket, data: { accessCode: string; character: Character }) {
+        this.gameViewManagementService.getPossibleMoves(client, data.character.id);
     }
 
     handleDisconnect(client: Socket) {
