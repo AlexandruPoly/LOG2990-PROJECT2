@@ -19,7 +19,7 @@ export class InGameService {
         this.configureBaseSocketFeatures();
         this.combatService.initialize();
         this.drawEverything();
-        if (this.gameDataService.playerCharacter.isAdmin) this.startTurn(this.gameDataService.accessCode);
+        this.startBreak();
     }
 
     drawEverything() {
@@ -47,8 +47,12 @@ export class InGameService {
         this.combatService.attack();
     }
 
-    startTurn(accessCode: string) {
-        this.gameDataService.socketClientService.send(SocketEvent.StartTurn, accessCode);
+    startBreak() {
+        this.gameDataService.socketClientService.send(SocketEvent.StartBreak, {});
+    }
+
+    startTurn() {
+        this.gameDataService.socketClientService.send(SocketEvent.StartTurn, this.gameDataService.accessCode);
     }
 
     endTurn() {
@@ -59,6 +63,9 @@ export class InGameService {
     configureBaseSocketFeatures() {
         this.gameDataService.socketClientService.on(SocketEvent.CountDownUpdate, (countDown: number) => {
             this.gameDataService.serverCountDown = countDown;
+        });
+        this.gameDataService.socketClientService.on(SocketEvent.BreakTimerExpired, () => {
+            this.startTurn();
         });
         this.gameDataService.socketClientService.on(SocketEvent.TimerExpired, () => {
             this.endTurn();

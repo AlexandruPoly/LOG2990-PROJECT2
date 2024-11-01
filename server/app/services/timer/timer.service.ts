@@ -20,7 +20,7 @@ export class TimerService {
         clearInterval(this.interval);
     }
 
-    startTimer(server: Server) {
+    startTimer(server: Server,  socketEvent: string) {
         const second = 1000;
 
         if (this.interval) clearInterval(this.interval);
@@ -30,17 +30,17 @@ export class TimerService {
             
             if(this.countDown == LOWER_BOUND){
                 this.stopTimer();
-                server.emit(SocketEvent.TimerExpired);
+                server.emit(socketEvent);
             }
 
             this.countDown--;
         }, second);
     }
 
-    startTurnTimer(server: Server) {
-        this.countDown = TURN_DURATION;
+    setAndStartTimer(server: Server, countDown: number, socketEvent: string) {
+        this.countDown = countDown;
         server.emit(SocketEvent.CountDownUpdate, this.countDown);
-        this.countDown--;
-        this.startTimer(server);
+        this.countDown--; // décrémentation du décompte pour compenser le délai d'attente avant le premier appel à setInterval (ne pas effacer ce commentaire svp)
+        this.startTimer(server, socketEvent);
     }
 }

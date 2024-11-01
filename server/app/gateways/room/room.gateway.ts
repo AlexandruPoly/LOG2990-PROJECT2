@@ -37,6 +37,11 @@ export class RoomGateway {
         this.turnManagementService.handleEndTurn(client, this.server, accessCode);
     }
 
+    @SubscribeMessage(SocketEvent.StartBreak)
+    handleStartBreak() {
+        this.timerManagementService.startBreakTimer(this.server);
+    }
+
     // TODO : supprimer timerManagementService et juste utiliser timerService
     @SubscribeMessage(SocketEvent.StartTurnTimer)
     handleStartTurnTimer() {

@@ -2,6 +2,7 @@ import { FIRST_PLAYER_INDEX, MAX_SPEED, MIN_SPEED } from '@app/const/const-value
 import { RoomData } from '@app/interfaces/room-data';
 import { Character } from '@common/character';
 import { Injectable } from '@nestjs/common';
+import { after } from 'node:test';
 
 @Injectable()
 export class RoomService {
@@ -38,7 +39,7 @@ export class RoomService {
         return this.rooms.get(accessCode);
     }
 
-    getRoomactivePlayerIndex(accessCode: string): number {
+    getRoomActivePlayerIndex(accessCode: string): number {
         const room = this.getRoom(accessCode);
         return room ? room.activePlayerIndex : -1;
     }
@@ -128,6 +129,7 @@ export class RoomService {
         const sameSpeedPlayers = room.players.filter((p) => p.speed === speed);
         let randomIndex: number;
 
+        
         for (let i = startIndex; i < endIndex; i++) {
             randomIndex = Math.floor(Math.random() * sameSpeedPlayers.length);
             room.players[i] = sameSpeedPlayers[randomIndex];
@@ -139,10 +141,17 @@ export class RoomService {
         room.players.sort((a, b) => b.speed - a.speed);
 
         const firstHalfStart = 0;
-        const secondHalfStart = room.players.findIndex((player) => player.speed === MIN_SPEED);
+        let secondHalfStart = room.players.findIndex((player) => player.speed === MIN_SPEED);
+        secondHalfStart = secondHalfStart === -1 ? room.players.length : secondHalfStart;
+
+        console.log('first half', firstHalfStart);
+        console.log('second half', secondHalfStart);
+        console.log('before sort', room.players);
 
         this.randomizePlayerOrder(room, firstHalfStart, secondHalfStart, MAX_SPEED);
         this.randomizePlayerOrder(room, secondHalfStart, room.players.length, MIN_SPEED);
+    
+        console.log('after sort', room.players);
     }
 
     private autoUnlockRoomIfNeeded(room: RoomData): void {
