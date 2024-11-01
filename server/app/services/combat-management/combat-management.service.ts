@@ -81,7 +81,6 @@ export class CombatManagementService {
     }
     combatEnd(server: Server, accessCode: string, playerOne: Character, playerTwo: Character) {
         this.gameViewService.resetPlayerHealth(accessCode);
-        const characterList = this.gameViewService.getPlayerList(accessCode);
         server.to([playerOne.socketId, playerTwo.socketId]).emit(SocketEvent.CombatEnded, { playerOne, playerTwo });
     }
 }

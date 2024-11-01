@@ -15,7 +15,7 @@ export class GameViewService {
 
     initializeGameData(accessCode: string, gameMap: GameMap): void {
         const newGameData: GameData = {
-            gameMap: gameMap,
+            gameMap,
             playerList: [],
             playerOne: null,
             playerTwo: null,

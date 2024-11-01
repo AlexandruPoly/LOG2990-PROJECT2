@@ -43,10 +43,10 @@ export class CombatService {
         if (this.gameViewService.getPlayerOne(accessCode).fleeAttemptRemaining > 0) {
             if (Math.floor(Math.random() * this.evadeChance) + 1 > D6) {
                 return true;
+            } else {
+                this.gameViewService.decrementFleeAttemptPlayer1(accessCode);
             }
         }
-        this.gameViewService.decrementFleeAttemptPlayer1(accessCode);
-
         return false;
     }
 

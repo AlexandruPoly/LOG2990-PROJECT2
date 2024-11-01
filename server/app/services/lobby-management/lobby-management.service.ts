@@ -5,9 +5,9 @@ import { Character } from '@common/character';
 import { SocketEvent } from '@common/cons-socket-events';
 import { Injectable } from '@nestjs/common';
 import { Server, Socket } from 'socket.io';
-import { GameViewService } from '../game-view/game-view.service';
-import { PlayerService } from '../player/player.service';
-import { TimeService } from '../time/time.service';
+import { GameViewService } from '@app/services/game-view/game-view.service';
+import { PlayerService } from '@app/services/player/player.service';
+import { TimeService } from '@app/services/time/time.service';
 
 @Injectable()
 export class LobbyManagementService {

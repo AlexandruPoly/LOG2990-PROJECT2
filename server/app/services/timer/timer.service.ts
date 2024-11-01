@@ -1,4 +1,4 @@
-import { LOWER_BOUND, TURN_DURATION } from '@app/const/const-values';
+import { LOWER_BOUND, TURN_DURATION, SECOND_IN_MS } from '@app/const/const-values';
 import { SocketEvent } from '@common/cons-socket-events';
 import { Injectable } from '@nestjs/common';
 import { Server } from 'socket.io';
@@ -6,7 +6,6 @@ import { Server } from 'socket.io';
 @Injectable()
 export class TimerService {
     private timers: Map<string, { countDown: number; interval: NodeJS.Timeout | null }> = new Map();
-
 
     initializeTimer(accessCode: string) {
         this.timers.set(accessCode, { countDown: TURN_DURATION, interval: null });
@@ -44,7 +43,7 @@ export class TimerService {
                 server.to(accessCode).emit(SocketEvent.TimerExpired);
             }
             timer.countDown--;
-        }, 1000);
+        }, SECOND_IN_MS);
     }
 
     startTurnTimer(accessCode: string, server: Server) {
