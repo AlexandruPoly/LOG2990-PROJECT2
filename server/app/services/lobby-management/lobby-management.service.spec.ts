@@ -51,6 +51,7 @@ describe('LobbyManagementService', () => {
         adminService = module.get<AdminService>(AdminService);
         module.get<TimeService>(TimeService);
     });
+
     it('should be defined', () => {
         expect(service).toBeDefined();
     });
@@ -111,6 +112,10 @@ describe('LobbyManagementService', () => {
         it('should add player to room and emit events', () => {
             const client = { ...mockSocket, id: 'player-socket-id', join: jest.fn() } as unknown as Socket;
 
+            // Mock return values for addPlayerToRoom and getPlayersInRoom
+            jest.spyOn(roomService, 'addPlayerToRoom').mockReturnValue(true);
+            jest.spyOn(roomService, 'getPlayersInRoom').mockReturnValue([{ ...MOCK_CHARACTER_1, socketId: 'player-socket-id' }]);
+
             service.joinRoom(client, { accessCode: MOCK_ROOM_ACCESS_CODE, character: MOCK_CHARACTER_1 }, mockServer);
 
             expect(client.join).toHaveBeenCalledWith(MOCK_ROOM_ACCESS_CODE);
@@ -120,7 +125,7 @@ describe('LobbyManagementService', () => {
                 isAdmin: false,
             });
             expect(mockServer.to).toHaveBeenCalledWith(MOCK_ROOM_ACCESS_CODE);
-            expect(mockServer.emit).toHaveBeenCalledWith(SocketEvent.PlayerJoined, ['player1', 'player2']);
+            expect(mockServer.emit).toHaveBeenCalledWith(SocketEvent.PlayerJoined, [{ ...MOCK_CHARACTER_1, socketId: 'player-socket-id' }]);
         });
     });
 

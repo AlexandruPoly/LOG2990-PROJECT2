@@ -55,10 +55,12 @@ export class LobbyManagementService {
 
     joinRoom(client: Socket, data: { accessCode: string; character: Character }, server: Server) {
         data.character.socketId = client.id;
-        client.join(data.accessCode);
-        this.roomService.addPlayerToRoom(data.accessCode, data.character);
-        const players = this.roomService.getPlayersInRoom(data.accessCode);
-        server.to(data.accessCode).emit(SocketEvent.PlayerJoined, players);
+        const success = this.roomService.addPlayerToRoom(data.accessCode, data.character);
+        if (success) {
+            client.join(data.accessCode);
+            const players = this.roomService.getPlayersInRoom(data.accessCode);
+            server.to(data.accessCode).emit(SocketEvent.PlayerJoined, players);
+        }
     }
 
     lockRoom(client: Socket, accessCode: string, server: Server) {
@@ -92,13 +94,18 @@ export class LobbyManagementService {
             client.emit(SocketEvent.AdminFailed, result.reason);
         }
     }
-    sendRoomMessage(client: Socket, data: { accessCode: string; message: string; userName: string }, server: Server) {
+
+    sendRoomMessage(client: Socket, data: { accessCode: string; message: string }, server: Server) {
+        const playerData = this.roomService.getPlayerRoomAndIdBySocketId(client.id);
+        const playerName = playerData?.playerName || 'Unknown';
+
         server.to(data.accessCode).emit(SocketEvent.RoomMessage, {
             message: data.message,
             sentTime: this.timeService.getCurrentTime(),
-            userName: data.userName,
+            userName: playerName,
         });
     }
+
     handleDisconnect(client: Socket, server: Server) {
         const playerData = this.roomService.getPlayerRoomAndIdBySocketId(client.id);
         if (playerData) {
