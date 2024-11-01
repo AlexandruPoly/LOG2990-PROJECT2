@@ -11,7 +11,7 @@ export interface GameData {
     interval;
 }
 
-export interface attackData {
+export interface AttackData {
     success: boolean;
     attackerDice: number;
     defenderDice: number;

@@ -1,6 +1,6 @@
 import { TileType } from '@app/const/const-tile';
 import { D4, D6, EVADE_CHANCE, ICE_DEBUFF } from '@app/const/const-values';
-import { attackData } from '@app/interfaces/game-data';
+import { AttackData } from '@app/interfaces/game-data';
 import { GameViewService } from '@app/services/game-view/game-view.service';
 import { Character } from '@common/character';
 import { N_FLEE_ATTEMPT } from '@common/const';
@@ -17,8 +17,8 @@ export class CombatService {
         return this.gameViewService.getPlayerOne(accessCode);
     }
 
-    attack(accessCode: string): attackData {
-        let response: attackData = { success: false, attackerDice: 0, defenderDice: 0 };
+    attack(accessCode: string): AttackData {
+        const response: AttackData = { success: false, attackerDice: 0, defenderDice: 0 };
         const playerTurn: Character = this.gameViewService.getPlayerOne(accessCode);
         const playerNotTurn: Character = this.gameViewService.getPlayerTwo(accessCode);
         let attackerDamage: number = playerTurn.damage;
