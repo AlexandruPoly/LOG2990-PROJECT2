@@ -1,3 +1,4 @@
+// TODO : faire en sorte que user puisse pas faire d'actions si c'est pas son tour
 <app-stars-background></app-stars-background>
 <body>
     <div class="container">
@@ -47,6 +48,7 @@
                 <div class="item-container" [style.backgroundImage]="'url(assets/ITEM_FRAME.png)'"></div>
             </div>
         </app-sidebar>
+
         <section class="play-area-container">
             <div id="game-map-container">
                 <app-game-map
@@ -104,8 +106,8 @@
                 <p>Vous n'êtes pas en combat pour le moment</p>
                 }
             </div>
-            <app-eight-bit-button backgroundColor="#0000ff" label="Terminer son tour"></app-eight-bit-button>
-            <app-eight-bit-button backgroundColor="#00ff00" label="Exécuter une action" (click)="this.startCombat()"></app-eight-bit-button>
+            <app-eight-bit-button [ngClass] = "{ 'button-disabled' : !isActivePlayer}" backgroundColor="#0000ff" label="Terminer son tour" (click)="endTurn()"></app-eight-bit-button>
+            <app-eight-bit-button [ngClass] = "{ 'button-disabled' : !isActivePlayer}" backgroundColor="#00ff00" label="Exécuter une action" (click)="this.startCombat()"></app-eight-bit-button>
             <app-eight-bit-button backgroundColor="#ff0000" label="Abandonner la partie"></app-eight-bit-button>
         </app-sidebar>
         <app-chat-and-logs [isLog]="true" [userName]="this.playerCharacter.name" [accessCode]="accessCode" [isLog]="true"></app-chat-and-logs>

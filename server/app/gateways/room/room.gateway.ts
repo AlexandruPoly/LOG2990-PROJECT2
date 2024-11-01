@@ -9,6 +9,7 @@ import { Character } from '@common/character';
 import { SocketEvent } from '@common/cons-socket-events';
 import { SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
+import { TurnManagementService } from '@app/services/turn-management/turn-management.service';
 
 @WebSocketGateway()
 export class RoomGateway {
@@ -23,12 +24,33 @@ export class RoomGateway {
         private readonly gameViewManagementService: GameViewManagementService,
         private readonly combatManagementService: CombatManagementService,
         private readonly socketDisconnectManagementService: SocketDisconnectManagementService,
+        private readonly turnManagementService: TurnManagementService,
     ) {}
     // on a besoin de ses services pour l'instant
+    @SubscribeMessage(SocketEvent.StartTurn)
+    handleStartTurn(client: Socket, accessCode: string) {
+        this.turnManagementService.handleStartTurn(client, this.server, accessCode);
+    }
 
-    @SubscribeMessage('timerStart')
-    handleStartTimer() {
-        this.timerManagementService.startTimer(this.server);
+    @SubscribeMessage(SocketEvent.EndTurn)
+    handleEndTurn(client: Socket, accessCode: string) {
+        this.turnManagementService.handleEndTurn(client, this.server, accessCode);
+    }
+
+    // TODO : supprimer timerManagementService et juste utiliser timerService
+    @SubscribeMessage(SocketEvent.StartTurnTimer)
+    handleStartTurnTimer() {
+        this.timerManagementService.startTurnTimer(this.server);
+    }
+
+    @SubscribeMessage(SocketEvent.StopTurnTimer)
+    handleStopTurnTimer() {
+        this.timerManagementService.stopTurnTimer();
+    }
+
+    @SubscribeMessage(SocketEvent.ResumeTimer)
+    handleResumeTimer() {
+        this.timerManagementService.resumeTimer(this.server);
     }
 
     @SubscribeMessage(SocketEvent.KickPlayer)

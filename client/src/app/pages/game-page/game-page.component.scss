@@ -71,3 +71,8 @@ body {
     justify-content: center;
     align-items: center;
 }
+
+.button-disabled {
+    pointer-events: none;
+    filter: grayscale(100%);
+}
