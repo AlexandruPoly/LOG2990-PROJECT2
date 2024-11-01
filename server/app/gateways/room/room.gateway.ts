@@ -35,18 +35,18 @@ export class RoomGateway {
 
     // TODO : supprimer timerManagementService et juste utiliser timerService
     @SubscribeMessage(SocketEvent.StartTurnTimer)
-    handleStartTurnTimer() {
-        this.timerManagementService.startTurnTimer(this.server);
+    handleStartTurnTimer(client: Socket, accessCode: string) {
+        this.timerManagementService.startTurnTimer(accessCode, this.server);
     }
 
     @SubscribeMessage(SocketEvent.StopTurnTimer)
-    handleStopTurnTimer() {
-        this.timerManagementService.stopTurnTimer();
+    handleStopTurnTimer(client: Socket, accessCode: string) {
+        this.timerManagementService.stopTurnTimer(accessCode);
     }
 
     @SubscribeMessage(SocketEvent.ResumeTimer)
-    handleResumeTimer() {
-        this.timerManagementService.resumeTimer(this.server);
+    handleResumeTimer(client: Socket, accessCode: string) {
+        this.timerManagementService.resumeTimer(accessCode, this.server);
     }
 
     @SubscribeMessage(SocketEvent.KickPlayer)

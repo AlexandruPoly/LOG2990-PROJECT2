@@ -74,7 +74,7 @@ export class RoomService {
     addPlayerToRoom(accessCode: string, player: Character): boolean {
         const room = this.getRoom(accessCode);
         if (room) {
-            player.name = this.checkForTwins(room, player.name);
+            player.name = this.generateUniqueName(room, player.name);
             room.players.push(player);
             this.socketIdToPlayerData.set(player.socketId, { accessCode, playerId: player.id, playerName: player.name });
             if (room.players.length >= room.maxPlayers) {
@@ -145,6 +145,19 @@ export class RoomService {
         this.randomizePlayerOrder(room, secondHalfStart, room.players.length, MIN_SPEED);
     }
 
+    private generateUniqueName(room: RoomData, playerName: string): string {
+        const existingNames = new Set(room.players.map((player) => player.name));
+        let uniqueName = playerName;
+        let suffix = 2;
+
+        while (existingNames.has(uniqueName)) {
+            uniqueName = `${playerName}-${suffix}`;
+            suffix++;
+        }
+
+        return uniqueName;
+    }
+
     private autoUnlockRoomIfNeeded(room: RoomData): void {
         if (room.players.length < room.maxPlayers) {
             room.isLocked = false;
@@ -170,17 +183,5 @@ export class RoomService {
             }
         }
         return '';
-    }
-
-    private checkForTwins(room: RoomData, characterName: string): string {
-        const charactersInRoom = this.getPlayersInRoom(room.accessCode);
-        let suffix = 1;
-        let uniqueName = characterName;
-
-        while (charactersInRoom.some((character) => character.name === uniqueName)) {
-            suffix++;
-            uniqueName = `${characterName}-${suffix}`;
-        }
-        return uniqueName;
     }
 }

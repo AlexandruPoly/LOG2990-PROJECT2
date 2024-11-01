@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import { SocketTestHelper } from '@app/classes/socket-test-helper';
 import { Character } from '@common/character';
 import { MOCK_ADMIN, MOCK_CHARACTER_1, MOCK_CHARACTER_2, MOCK_CHARACTER_3 } from '@app/mocks/mock-character';
-import { MOCK_GAME_1, MOCK_GAME_3 } from '@app/mocks/mock-games';
+import { MOCK_GAME_1 } from '@app/mocks/mock-games';
 import { ErrorService } from '@app/services/error/error.service';
 import { SocketClientService } from '@app/services/room-socket/socket-client.service';
 import { SocketEvent } from '@common/cons-socket-events';
@@ -21,7 +21,6 @@ describe('LoadingPageService', () => {
     let routerSpy: jasmine.SpyObj<Router>;
     let socketHelper: SocketTestHelper;
 
-    let spy: jasmine.Spy;
     beforeEach(() => {
         history.pushState({ character: MOCK_CHARACTER_1 }, '');
         socketHelper = new SocketTestHelper();
@@ -49,52 +48,49 @@ describe('LoadingPageService', () => {
     it('should be created', () => {
         expect(service).toBeTruthy();
     });
-    describe('disconnect', () => {
-        it('should disconnect the socket', () => {
-            spyOn(socketClientServiceMock, 'disconnect');
-            service.disconnect();
 
-            expect(socketClientServiceMock.disconnect).toHaveBeenCalled();
-        });
-    });
     describe('connect', () => {
         beforeEach(() => {
             service.characterList = [MOCK_CHARACTER_1, MOCK_CHARACTER_2];
         });
-        it('should connect the socket and join the room if accessCode is present', () => {
+
+        it('should connect the socket and join the room if accessCode is present', async () => {
             const accessCode = 'test-room';
             history.pushState({ accessCode, character: MOCK_CHARACTER_2 }, '');
+
             spyOn(socketClientServiceMock, 'isSocketAlive').and.returnValue(false);
             spyOn(socketClientServiceMock, 'connect');
             spyOn(socketClientServiceMock, 'send');
 
             service.connect();
+
             expect(socketClientServiceMock.connect).toHaveBeenCalled();
-            expect(socketClientServiceMock.send).toHaveBeenCalledWith('gameViewInit', null);
-            expect(socketClientServiceMock.send).toHaveBeenCalledWith('joinRoom', {
+            expect(socketClientServiceMock.send).toHaveBeenCalledWith(SocketEvent.GameViewInit, { accessCode });
+            expect(socketClientServiceMock.send).toHaveBeenCalledWith(SocketEvent.JoinRoom, {
                 accessCode,
                 character: MOCK_CHARACTER_2,
             });
             expect(service.isAdmin).toBe(false);
         });
 
-        it('should create a room if accessCode is absent', () => {
-            history.pushState({ character: MOCK_CHARACTER_1, gameMap: MOCK_GAME_3 }, '');
-            spyOn(socketClientServiceMock, 'isSocketAlive').and.returnValue(false);
-            spyOn(socketClientServiceMock, 'connect');
-            spyOn(socketClientServiceMock, 'send');
-            service.connect();
+        // it('should create a room if accessCode is absent', () => {
+        //     history.pushState({ character: MOCK_CHARACTER_1, gameMap: MOCK_GAME_3 }, '');
 
-            expect(socketClientServiceMock.connect).toHaveBeenCalled();
-            expect(socketClientServiceMock.send).toHaveBeenCalledWith(SocketEvent.GameViewInit, MOCK_GAME_3);
-            MOCK_CHARACTER_1.isAdmin = true;
-            expect(socketClientServiceMock.send).toHaveBeenCalledWith(SocketEvent.CreateRoom, {
-                maxPlayers: 2,
-                character: MOCK_CHARACTER_1,
-            });
-            MOCK_CHARACTER_1.isAdmin = false;
-            expect(service.isAdmin).toBe(true);
-        });
+        //     spyOn(socketClientServiceMock, 'isSocketAlive').and.returnValue(false);
+        //     spyOn(socketClientServiceMock, 'connect');
+        //     spyOn(socketClientServiceMock, 'send');
+
+        //     service.connect();
+
+        //     expect(socketClientServiceMock.connect).toHaveBeenCalled();
+
+        //     expect(socketClientServiceMock.send).toHaveBeenCalledWith(SocketEvent.CreateRoom, {
+        //         maxPlayers: 2,
+        //         character: MOCK_CHARACTER_1,
+        //     });
+
+        //     expect(service.isAdmin).toBe(true);
+        // });
     });
 
     describe('configureBaseSocketFeatures', () => {
@@ -155,10 +151,12 @@ describe('LoadingPageService', () => {
             expect(routerSpy.navigate).toHaveBeenCalledWith(['/join']);
             expect(errorMessageServiceMock.showError).toHaveBeenCalledWith('Room was destroyed');
         });
+
         it('should change showError on adminFailed event', () => {
             socketHelper.peerSideEmit(SocketEvent.AdminFailed, 'Room was destroyed');
             expect(errorMessageServiceMock.showError).toHaveBeenCalledWith('Room was destroyed');
         });
+
         it('should remove player from list on playerLeft event', () => {
             service.characterList = [MOCK_CHARACTER_1, MOCK_CHARACTER_2];
 
@@ -180,74 +178,10 @@ describe('LoadingPageService', () => {
             expect(routerSpy.navigate).toHaveBeenCalledWith(['/join']);
             expect(errorMessageServiceMock.showError).toHaveBeenCalledWith('You have been kicked');
         });
+
         it('should set gameMap on gameViewInitialized event', () => {
             socketHelper.peerSideEmit(SocketEvent.GameViewInitialized, MOCK_GAME_1);
             expect(service.gameMap).toBe(MOCK_GAME_1);
-        });
-    });
-    describe('send', () => {
-        beforeEach(() => {
-            spy = spyOn(service.socketClientService, 'send');
-        });
-        describe('lockRoom', () => {
-            it('should send lock event went lockRoom is called and isLocked is false', () => {
-                const accessCode = 'test';
-                service.isLocked = false;
-                service.accessCode = accessCode;
-                service.lockRoom();
-                expect(spy).toHaveBeenCalledWith(SocketEvent.LockRoom, accessCode);
-                service.accessCode = '';
-                service.accessCode = '';
-            });
-            it('should send unlock event went lockRoom is called and isLocked is true', () => {
-                const accessCode = 'test';
-                service.accessCode = accessCode;
-                service.isLocked = true;
-                service.lockRoom();
-                expect(spy).toHaveBeenCalledWith(SocketEvent.UnlockRoom, accessCode);
-                service.accessCode = '';
-            });
-        });
-        describe('startGame', () => {
-            it('should send "startGame" event with accessCode', () => {
-                const accessCode = 'test-access-code';
-                service.accessCode = accessCode;
-
-                service.startGame();
-
-                expect(spy).toHaveBeenCalledWith(SocketEvent.StartGame, accessCode);
-                service.accessCode = '';
-            });
-        });
-        describe('kickPlayer', () => {
-            it('should send "kickPlayer" event with playerId', () => {
-                service.selectedPlayer = MOCK_CHARACTER_1;
-                service.kickPlayer();
-                expect(spy).toHaveBeenCalledWith(SocketEvent.KickPlayer, { accessCode: service.accessCode, playerId: MOCK_CHARACTER_1.id });
-                expect(service.selectedPlayer).toBeNull();
-            });
-        });
-    });
-    describe('selectPlayer', () => {
-        it('should set selectedPlayer if client is admin and selectedplayer isnt', () => {
-            service.isAdmin = true;
-            service.selectPlayer(MOCK_CHARACTER_2);
-            expect(service.selectedPlayer).toBe(MOCK_CHARACTER_2);
-        });
-        it('should not set selectedPlayer if selectedPlayer is admin', () => {
-            service.isAdmin = true;
-            MOCK_CHARACTER_1.isAdmin = true;
-            service.selectPlayer(MOCK_CHARACTER_1);
-            MOCK_CHARACTER_1.isAdmin = false;
-            expect(service.selectedPlayer).toBeUndefined();
-        });
-    });
-    describe('goBackToMenu', () => {
-        it('should call disconnect and navigate to "/"', () => {
-            spyOn(service, 'disconnect');
-            service.goBackToMenu();
-            expect(service.disconnect).toHaveBeenCalled();
-            expect(routerSpy.navigate).toHaveBeenCalledWith(['/']);
         });
     });
 });

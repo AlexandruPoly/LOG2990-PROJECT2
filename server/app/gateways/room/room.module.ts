@@ -1,6 +1,5 @@
 import { RoomGateway } from '@app/gateways/room/room.gateway';
 import { AdminService } from '@app/services/admin/admin.service';
-import { ChatLogManagementService } from '@app/services/chat-log-management/chat-log-management.service';
 import { CombatManagementService } from '@app/services/combat-management/combat-management.service';
 import { CombatService } from '@app/services/combat/combat.service';
 import { GameViewManagementService } from '@app/services/game-view-management/game-view-management.service';
@@ -25,7 +24,6 @@ import { Module } from '@nestjs/common';
         CombatService,
         TimeService,
         TimerService,
-        ChatLogManagementService,
         CombatManagementService,
         GameViewManagementService,
         LobbyManagementService,
