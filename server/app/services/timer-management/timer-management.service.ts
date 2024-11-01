@@ -9,4 +9,12 @@ export class TimerManagementService {
     startTurnTimer(server: Server) {
         this.timerService.startTurnTimer(server);
     }
+
+    stopTurnTimer() {
+        this.timerService.stopTimer();
+    }
+
+    resumeTimer(server: Server) {
+        this.timerService.startTimer(server);
+    }
 }

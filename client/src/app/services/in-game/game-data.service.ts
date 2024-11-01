@@ -121,7 +121,6 @@ export class GameDataService {
         this._playerCharacter = {} as Character;
         this._characterList = [];
         this._accessCode = '';
-
         this._fleeAttemptRemaining = 0;
         this._inCombat = false;
         this._myTurn = false;

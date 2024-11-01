@@ -1,7 +1,7 @@
-import { Character } from '@common/character';
+import { FIRST_PLAYER_INDEX, MAX_SPEED, MIN_SPEED } from '@app/const/const-values';
 import { RoomData } from '@app/interfaces/room-data';
+import { Character } from '@common/character';
 import { Injectable } from '@nestjs/common';
-import { MAX_SPEED, MIN_SPEED } from '@app/const/const-values';
 
 @Injectable()
 export class RoomService {
@@ -20,7 +20,6 @@ export class RoomService {
 
     createRoom(organizerId: string, maxPlayers: number): RoomData {
         const accessCode = this.generateUniqueAccessCode();
-        const FIRST_PLAYER_INDEX = 0;
 
         const room: RoomData = {
             accessCode,
@@ -29,7 +28,7 @@ export class RoomService {
             isStarted: false,
             players: [],
             maxPlayers,
-            currentPlayerIndex: FIRST_PLAYER_INDEX,
+            activePlayerIndex: FIRST_PLAYER_INDEX,
         };
         this.rooms.set(accessCode, room);
         return room;
@@ -39,16 +38,22 @@ export class RoomService {
         return this.rooms.get(accessCode);
     }
 
-    getRoomCurrentPlayerIndex(accessCode: string): number {
+    getRoomactivePlayerIndex(accessCode: string): number {
         const room = this.getRoom(accessCode);
-        return room ? room.currentPlayerIndex : -1;
+        return room ? room.activePlayerIndex : -1;
     }
 
     changePlayerTurn(accessCode: string): void {
         const room = this.getRoom(accessCode);
         if (room) {
-            room.currentPlayerIndex = (room.currentPlayerIndex + 1) % room.players.length;
+            room.activePlayerIndex = (room.activePlayerIndex + 1) % room.players.length;
         }
+    }
+
+    getCurrentPlayerSocketId(accessCode: string): Character {
+        const room = this.getRoom(accessCode);
+
+        return room.players[room.activePlayerIndex];
     }
 
     isRoomJoinable(accessCode: string): { success: boolean; reason?: string } {

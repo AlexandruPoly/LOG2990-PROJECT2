@@ -27,19 +27,30 @@ export class RoomGateway {
         private readonly turnManagementService: TurnManagementService,
     ) {}
     // on a besoin de ses services pour l'instant
-    @SubscribeMessage(SocketEvent.startTurn)
+    @SubscribeMessage(SocketEvent.StartTurn)
     handleStartTurn(client: Socket, accessCode: string) {
         this.turnManagementService.handleStartTurn(client, this.server, accessCode);
     }
 
-    @SubscribeMessage(SocketEvent.endTurn)
+    @SubscribeMessage(SocketEvent.EndTurn)
     handleEndTurn(client: Socket, accessCode: string) {
         this.turnManagementService.handleEndTurn(client, this.server, accessCode);
     }
 
-    @SubscribeMessage(SocketEvent.startTurnTimer)
+    // TODO : supprimer timerManagementService et juste utiliser timerService
+    @SubscribeMessage(SocketEvent.StartTurnTimer)
     handleStartTurnTimer() {
         this.timerManagementService.startTurnTimer(this.server);
+    }
+
+    @SubscribeMessage(SocketEvent.StopTurnTimer)
+    handleStopTurnTimer() {
+        this.timerManagementService.stopTurnTimer();
+    }
+
+    @SubscribeMessage(SocketEvent.ResumeTimer)
+    handleResumeTimer() {
+        this.timerManagementService.resumeTimer(this.server);
     }
 
     @SubscribeMessage(SocketEvent.KickPlayer)

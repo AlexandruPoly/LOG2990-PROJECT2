@@ -32,7 +32,7 @@ export class CombatManagementService {
         server.to([attackerPlayer.socketId, defenderPlayer.socketId]).emit(SocketEvent.CombatStarted, playerTurn.name);
         server.to(data.accessCode).emit(SocketEvent.LogMessage, {
             userName: data.playerOne.name,
-            message: LogMessage.combatStart,
+            message: LogMessage.CombatStart,
             sentTime: this.timeService.getCurrentTime(),
             userName2: data.playerTwo.name,
             is2PlayersToShow: true,
@@ -55,7 +55,7 @@ export class CombatManagementService {
             server.to(result.playerTwoSocketId).emit(SocketEvent.CombatEnded, { playerMaxHealth, characterList });
             server.to(result.playerOneSocketId).emit(SocketEvent.LogMessage, {
                 userName: result.attacker.name,
-                message: LogMessage.combatEnd,
+                message: LogMessage.CombatEnd,
                 sentTime: this.timeService.getCurrentTime(),
                 userName2: result.defender.name,
                 is2PlayersToShow: true,
@@ -86,7 +86,7 @@ export class CombatManagementService {
 
             server.to(player.accessCode).emit(SocketEvent.LogMessage, {
                 userName: result.character.name,
-                message: LogMessage.combatFleeSucceed,
+                message: LogMessage.CombatFleeSucceed,
                 sentTime: this.timeService.getCurrentTime(),
                 userName2: this.combatService.playerNotTurn.name,
             });
@@ -97,7 +97,7 @@ export class CombatManagementService {
                 character,
                 fleeAttemptsRemaining,
                 userName: character.name,
-                message: LogMessage.combatFleeFailed,
+                message: LogMessage.CombatFleeFailed,
                 sentTime: this.timeService.getCurrentTime(),
                 userName2: this.combatService.playerNotTurn.name,
             });
