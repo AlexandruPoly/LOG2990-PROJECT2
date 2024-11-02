@@ -2,17 +2,17 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Coordinate } from '@app/interfaces/coordinate';
 import { Tile } from '@common/tile';
 import { TileType } from '@common/const-tile';
+import { EditionPageItemGroupService } from '@app/services/edition-page-item-group/edition-page-item-group.service';
 import { TileComponent } from './tile.component';
-import { ItemContainerService } from '@app/services/Item-Container/item-container.service';
 describe('TileComponent', () => {
     let component: TileComponent;
     let fixture: ComponentFixture<TileComponent>;
-    let itemContainerSpy: jasmine.SpyObj<ItemContainerService>;
+    let itemContainerSpy: jasmine.SpyObj<EditionPageItemGroupService>;
     beforeEach(() => {
         itemContainerSpy = jasmine.createSpyObj('ItemContainerService', ['dragCoordinates', 'dragItemFromTile']);
         TestBed.configureTestingModule({
             imports: [TileComponent],
-            providers: [{ provide: ItemContainerService, useValue: itemContainerSpy }],
+            providers: [{ provide: EditionPageItemGroupService, useValue: itemContainerSpy }],
         }).compileComponents();
 
         fixture = TestBed.createComponent(TileComponent);

@@ -75,6 +75,14 @@ export class GamePageComponent implements OnInit, OnDestroy {
         return this.gameDataService.isActivePlayer;
     }
 
+    get attackerDice(): number {
+        return this.gameDataService.attackerDice;
+    }
+
+    get defenderDice(): number {
+        return this.gameDataService.defenderDice;
+    }
+
     ngOnInit(): void {
         this.gamePageService.initialize();
     }

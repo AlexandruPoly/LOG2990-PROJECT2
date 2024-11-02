@@ -39,7 +39,7 @@ export class RoomService {
         return this.rooms.get(accessCode);
     }
 
-    getRoomactivePlayerIndex(accessCode: string): number {
+    getRoomActivePlayerIndex(accessCode: string): number {
         const room = this.getRoom(accessCode);
         return room ? room.activePlayerIndex : -1;
     }
@@ -53,7 +53,6 @@ export class RoomService {
 
     getCurrentPlayerSocketId(accessCode: string): Character {
         const room = this.getRoom(accessCode);
-
         return room.players[room.activePlayerIndex];
     }
 
