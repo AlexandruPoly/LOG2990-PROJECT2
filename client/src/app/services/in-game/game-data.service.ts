@@ -2,6 +2,8 @@ import { Injectable } from '@angular/core';
 import { GameMap } from '@app/interfaces/game-map';
 import { SocketClientService } from '@app/services/room-socket/socket-client.service';
 import { Character } from '@common/character';
+import { SocketEvent } from '@common/cons-socket-events';
+import { ExitedPlayers } from '@common/exited-players';
 import { ReachableTileInfo } from '@common/reachable-tile-info';
 
 @Injectable({
@@ -16,6 +18,8 @@ export class GameDataService {
 
     private _possibleMoves: ReachableTileInfo[];
 
+    private _exitedPlayers: ExitedPlayers[];
+
     // Combat
     private _fleeAttemptRemaining: number;
     private _inCombat: boolean;
@@ -25,7 +29,14 @@ export class GameDataService {
     private _attackerDice: number;
     private _defenderDice: number;
 
-    constructor(private _socketClientService: SocketClientService) {}
+    constructor(private _socketClientService: SocketClientService) {this.listenForExitedPlayersUpdates()}
+
+    listenForExitedPlayersUpdates(): void {
+        this._socketClientService.on(SocketEvent.ExitedPlayersUpdated, (exitedPlayers: ExitedPlayers[]) => {
+            this.setExitedPlayers(exitedPlayers);
+            console.log("Received exited players update:", exitedPlayers); // Log to confirm reception
+        });
+    }
 
     get gameMap(): GameMap {
         return this._gameMap;
@@ -72,6 +83,10 @@ export class GameDataService {
         return this._myTurn;
     }
 
+    get exitedPlayers(): ExitedPlayers[]{
+        console.log("Exited players:", this._exitedPlayers);
+        return this._exitedPlayers;
+    }
     get opponentCharacter(): Character {
         return this._opponentCharacter;
     }
@@ -86,6 +101,11 @@ export class GameDataService {
 
     set gameMap(gameMap: GameMap) {
         this._gameMap = gameMap;
+    }
+
+    setExitedPlayers(exitedPlayers: ExitedPlayers[]): void {
+        this._exitedPlayers = exitedPlayers;
+        console.log("Exited players updated:", this._exitedPlayers);
     }
 
     set possibleMoves(possibleMoves: ReachableTileInfo[]) {

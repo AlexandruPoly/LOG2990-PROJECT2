@@ -12,6 +12,7 @@ import { GamePageService } from '@app/services/game-page/game-page.service';
 import { GameDataService } from '@app/services/in-game/game-data.service';
 import { InGameService } from '@app/services/in-game/in-game.service';
 import { Character } from '@common/character';
+import { ExitedPlayers } from '@common/exited-players';
 
 @Component({
     selector: 'app-game-view',
@@ -49,6 +50,10 @@ export class GamePageComponent implements OnInit, OnDestroy {
 
     get characterList(): Character[] {
         return this.gameDataService.characterList;
+    }
+
+    get exitedPlayers(): ExitedPlayers[]{
+        return this.gameDataService.exitedPlayers;
     }
 
     get opponentCharacter(): Character {
