@@ -6,6 +6,7 @@ import { Coordinate } from '@common/coordinate';
 import { Tile } from '@common/tile';
 import { Injectable } from '@nestjs/common';
 import { TimerService } from '@app/services/timer/timer.service';
+import { Timer } from '@app/interfaces/timer';
 
 @Injectable()
 export class GameViewService {
@@ -91,6 +92,16 @@ export class GameViewService {
             gameData.activePlayerIndex = (gameData.activePlayerIndex + 1) % gameData.playerList.length;
             this.gameData.set(accessCode, gameData);
         }
+    }
+
+    getTimer(accessCode: string): Timer | undefined {
+        const gameData = this.gameData.get(accessCode);
+        return gameData ? gameData.timer : undefined;
+    }
+
+    getActivePlayerId(accessCode: string): string | undefined {
+        const gameData = this.gameData.get(accessCode);
+        return gameData ? gameData.playerList[gameData.activePlayerIndex].id : undefined;
     }
 
     getCurrentPlayerSocketId(accessCode: string): Character {

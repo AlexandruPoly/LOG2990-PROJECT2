@@ -108,8 +108,10 @@ export class InGameService {
             this.gameDataService.isActivePlayer = false;
             this.gameDataService.socketClientService.send(SocketEvent.PlayerList, this.gameDataService.accessCode);
         });
-        this.gameDataService.socketClientService.on(SocketEvent.SetActivePlayer, () => {
-            this.gameDataService.isActivePlayer = true;
+        this.gameDataService.socketClientService.on(SocketEvent.SetActivePlayer, (activePlayerId : String) => {
+            if(activePlayerId === this.gameDataService.playerCharacter.id)
+                this.gameDataService.isActivePlayer = true;
+            
             this.gameDataService.socketClientService.send(SocketEvent.GetPossibleMoves, {
                 accessCode: this.gameDataService.accessCode,
                 character: this.gameDataService.playerCharacter,
