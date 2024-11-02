@@ -20,12 +20,11 @@ export class PlayerListGameViewComponent {
         private gamePageService: GamePageService,
         private gameDataService: GameDataService,
     ) {}
+    get activePlayerID(): string {
+        return this.gameDataService.activePlayerID;
+    }
 
     statToArray(stat: number): number[] {
         return this.gamePageService.statToArray(stat);
-    }
-
-    get activePlayerID(): string {
-        return this.gameDataService.activePlayerID;
     }
 }

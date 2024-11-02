@@ -1,15 +1,15 @@
 import { ServerMessage } from '@app/const/const-message';
 import { ExitedPlayers, GameData } from '@app/interfaces/game-data';
 import { GameMap } from '@app/interfaces/game-map';
+import { Timer } from '@app/interfaces/timer';
+import { TimerService } from '@app/services/timer/timer.service';
 import { Character } from '@common/character';
+import { SocketEvent } from '@common/cons-socket-events';
 import { ItemType } from '@common/const-items';
 import { Coordinate } from '@common/coordinate';
 import { Tile } from '@common/tile';
 import { Injectable } from '@nestjs/common';
 import { Server } from 'socket.io';
-import { SocketEvent } from '@common/cons-socket-events';
-import { TimerService } from '@app/services/timer/timer.service';
-import { Timer } from '@app/interfaces/timer';
 
 @Injectable()
 export class GameViewService {
@@ -134,11 +134,6 @@ export class GameViewService {
     getTimer(accessCode: string): Timer | undefined {
         const gameData = this.gameData.get(accessCode);
         return gameData ? gameData.timer : undefined;
-    }
-
-    getActivePlayerId(accessCode: string): string | undefined {
-        const gameData = this.gameData.get(accessCode);
-        return gameData ? gameData.playerList[gameData.activePlayerIndex].id : undefined;
     }
 
     getCurrentPlayerSocketId(accessCode: string): Character {

@@ -1,10 +1,10 @@
 import { Component } from '@angular/core';
+import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
+import { GamePageService } from '@app/services/game-page/game-page.service';
+import { GameDataService } from '@app/services/in-game/game-data.service';
+import { InGameService } from '@app/services/in-game/in-game.service';
 import { Character } from '@common/character';
-import { DiceLinks } from 'src/const/const-dice';
-import { GamePageService } from '../../services/game-page/game-page.service';
-import { GameDataService } from '../../services/in-game/game-data.service';
-import { InGameService } from '../../services/in-game/in-game.service';
-import { EightBitButtonComponent } from '../eight-bit-button/eight-bit-button.component';
+import { DiceLinks, FIVE, FOUR, ONE, SIX, THREE, TWO } from 'src/const/const-dice';
 
 @Component({
     selector: 'app-combat-view',
@@ -19,25 +19,6 @@ export class CombatViewComponent {
         private gamePageService: GamePageService,
         private inGameService: InGameService,
     ) {}
-
-    diceImage(dice: number): string {
-        switch (dice) {
-            case 1:
-                return DiceLinks.dice1;
-            case 2:
-                return DiceLinks.dice2;
-            case 3:
-                return DiceLinks.dice3;
-            case 4:
-                return DiceLinks.dice4;
-            case 5:
-                return DiceLinks.dice5;
-            case 6:
-                return DiceLinks.dice6;
-            default:
-                return DiceLinks.dice0;
-        }
-    }
 
     get playerCharacter(): Character {
         return this.gameDataService.playerCharacter;
@@ -61,6 +42,25 @@ export class CombatViewComponent {
 
     get inCombat(): boolean {
         return this.gameDataService.inCombat;
+    }
+
+    diceImage(dice: number): string {
+        switch (dice) {
+            case ONE:
+                return DiceLinks.Dice1;
+            case TWO:
+                return DiceLinks.Dice2;
+            case THREE:
+                return DiceLinks.Dice3;
+            case FOUR:
+                return DiceLinks.Dice4;
+            case FIVE:
+                return DiceLinks.Dice5;
+            case SIX:
+                return DiceLinks.Dice6;
+            default:
+                return DiceLinks.Dice0;
+        }
     }
 
     statToArray(stat: number): number[] {
