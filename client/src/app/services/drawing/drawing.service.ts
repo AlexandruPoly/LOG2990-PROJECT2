@@ -14,8 +14,6 @@ export class DrawingService {
     private _contextFront: CanvasRenderingContext2D | null = null;
     private _contextBack: CanvasRenderingContext2D | null = null;
 
-    private rectangleCoordinates: Coordinate[] = [];
-
     get contextFront(): CanvasRenderingContext2D | null {
         return this._contextFront;
     }
@@ -76,24 +74,6 @@ export class DrawingService {
         }
     }
 
-    drawZoneOfRectangle(layer: Layer) {
-        const context = this.getContext(layer);
-        if (context) {
-            context.globalCompositeOperation = 'destination-out';
-            for (const coord of this.rectangleCoordinates) {
-                context.fillRect(this.coordinatesToPixels(coord).x, this.coordinatesToPixels(coord).y, this._tileDimension, this._tileDimension);
-            }
-            context.globalCompositeOperation = 'source-over';
-            context.globalAlpha = 0.5;
-            context.fillStyle = 'green';
-            for (const coord of this.rectangleCoordinates) {
-                context.fillRect(this.coordinatesToPixels(coord).x, this.coordinatesToPixels(coord).y, this._tileDimension, this._tileDimension);
-            }
-            context.globalAlpha = 1;
-            this.rectangleCoordinates = [];
-        }
-    }
-
     drawImage(layer: Layer, imageSrc: string, coord: Coordinate | undefined) {
         const context = this.getContext(layer);
         if (!coord) return;
@@ -115,10 +95,8 @@ export class DrawingService {
     drawPathTileToTile(layer: Layer, co1: Coordinate, co2: Coordinate) {
         const context = this.getContext(layer);
         if (context) {
-            context.beginPath();
             this.moveToCenter(layer, this.coordinatesToPixels(co1));
             this.lineToCenter(layer, this.coordinatesToPixels(co2));
-            context.stroke();
         }
     }
 
@@ -128,6 +106,63 @@ export class DrawingService {
             context.strokeStyle = 'cyan';
             context.lineWidth = 2;
             context.strokeRect(this.coordinatesToPixels(coord).x, this.coordinatesToPixels(coord).y, this._tileDimension, this._tileDimension);
+        }
+    }
+
+    drawFullPath(layer: Layer, path: Coordinate[]) {
+        const context = this.getContext(layer);
+        const lineStrokeSize = 10;
+        this.setStrokeSize(layer, lineStrokeSize);
+        this.setStrokeColor(layer, 'White');
+        const lineDashSize = 10;
+
+        if (context) {
+            context.setLineDash([lineDashSize, lineDashSize * 2]);
+            context.beginPath();
+            this.moveToCenter(layer, this.coordinatesToPixels(path[0]));
+            for (let i = 1; i < path.length; i++) {
+                this.lineToCenter(layer, this.coordinatesToPixels(path[i]));
+            }
+            context.stroke();
+            context.setLineDash([]);
+
+            // context.lineWidth = 7;
+            // let middlePixelCoord = this.coordinatesToPixels(path[path.length - 1]);
+            // middlePixelCoord.x += this._tileDimension / 2;
+            // middlePixelCoord.y += this._tileDimension / 2;
+
+            // context.beginPath();
+            // context.moveTo(middlePixelCoord.x - this._tileDimension/4, middlePixelCoord.y - this.tileDimension/4);
+            // context.lineTo(middlePixelCoord.x + this._tileDimension/4, middlePixelCoord.y + this.tileDimension/4);
+            // context.moveTo(middlePixelCoord.x + this._tileDimension/4, middlePixelCoord.y - this.tileDimension/4);
+            // context.lineTo(middlePixelCoord.x - this._tileDimension/4, middlePixelCoord.y + this.tileDimension/4);
+            // context.stroke();
+        }
+    }
+
+    drawPossibleMove(layer: Layer, coords: Coordinate[]) {
+        const context = this.getContext(layer);
+
+        if (context) {
+            context.lineWidth = 10;
+            context.fillStyle = 'lime';
+            context.strokeStyle = 'lime';
+            for (const coord of coords) {
+                context.strokeRect(this.coordinatesToPixels(coord).x, this.coordinatesToPixels(coord).y, this._tileDimension, this._tileDimension);
+            }
+
+            context.globalCompositeOperation = 'destination-out';
+            for (const coord of coords) {
+                context.fillRect(this.coordinatesToPixels(coord).x, this.coordinatesToPixels(coord).y, this._tileDimension, this._tileDimension);
+            }
+            context.globalCompositeOperation = 'source-over';
+
+            context.globalAlpha = 0.5;
+            context.fillStyle = 'green';
+            for (const coord of coords) {
+                context.fillRect(this.coordinatesToPixels(coord).x, this.coordinatesToPixels(coord).y, this._tileDimension, this._tileDimension);
+            }
+            context.globalAlpha = 1;
         }
     }
 

@@ -2,14 +2,14 @@ import { Injectable } from '@angular/core';
 import { ItemContainerData } from '@app/classes/item-container-data';
 import { Coordinate } from '@app/interfaces/coordinate';
 import { GameMap } from '@app/interfaces/game-map';
+import { EditionPageItemGroupService } from '@app/services/edition-page-item-group/edition-page-item-group.service';
 import { GameValidationService } from '@app/services/game-validation/game-validation.service';
-import { ItemContainerService } from '@app/services/Item-Container/item-container.service';
 import { ItemService } from '@app/services/item/item.service';
 import { MapCommunicationService } from '@app/services/map-communication/map-communication.service';
 import { ReturnService } from '@app/services/return/return.service';
 import { TileService } from '@app/services/tile/tile.service';
 import html2canvas from 'html2canvas';
-import { TileType } from 'src/const/const-tile';
+import { TileType } from '@common/const-tile';
 
 @Injectable({
     providedIn: 'root',
@@ -29,24 +29,24 @@ export class EditionPageService {
         private returnService: ReturnService,
         private tileService: TileService,
         private gameValidationService: GameValidationService,
-        private itemContainerService: ItemContainerService,
+        private editionPageItemGroupService: EditionPageItemGroupService,
         private mapCommunicationService: MapCommunicationService,
     ) {}
 
     onInit(gameMap: GameMap): void {
         this.gameMap = JSON.parse(JSON.stringify(gameMap));
         this.itemContainerData.gameMap = this.gameMap;
-        this.itemContainerService.itemContainerData = this.itemContainerData;
-        this.itemContainerService.initiateContainerValue(this.itemContainerData.gameMap.mapGrid);
+        this.editionPageItemGroupService.itemContainerData = this.itemContainerData;
+        this.editionPageItemGroupService.initiateContainerValue(this.itemContainerData.gameMap.mapGrid);
     }
 
     tileChanged(tileType: TileType): void {
         if (this.selectedTile === tileType) {
             this.selectedTile = TileType.Ground;
-            this.itemContainerService.itemContainerData.isTileSelected = false;
+            this.editionPageItemGroupService.itemContainerData.isTileSelected = false;
         } else {
             this.selectedTile = tileType;
-            this.itemContainerService.itemContainerData.isTileSelected = true;
+            this.editionPageItemGroupService.itemContainerData.isTileSelected = true;
         }
     }
 
@@ -57,8 +57,8 @@ export class EditionPageService {
         ) {
             const itemType = this.gameMap.mapGrid[co.x][co.y].itemType;
             if (itemType) {
-                this.itemContainerService.increaseNbItemPlacable(itemType);
-                this.itemContainerService.removeItemFromTile(co);
+                this.editionPageItemGroupService.increaseNbItemPlacable(itemType);
+                this.editionPageItemGroupService.removeItemFromTile(co);
             }
         }
         if (!(this.selectedTile === TileType.Ground)) {
@@ -68,7 +68,7 @@ export class EditionPageService {
 
     deleteTileOnClick(co: Coordinate): void {
         if (this.gameMap.mapGrid[co.x][co.y].itemType) {
-            this.itemContainerService.deleteItemFromTile(co);
+            this.editionPageItemGroupService.deleteItemFromTile(co);
             this.itemGotDeleted = true;
         } else {
             this.tileService.changeTileType(this.gameMap.mapGrid[co.x][co.y], TileType.Ground);
@@ -129,7 +129,7 @@ export class EditionPageService {
         this.showRestartBox = false;
         this.gameMap = JSON.parse(JSON.stringify(gameMap));
         this.itemContainerData.gameMap = this.gameMap;
-        this.itemContainerService.resetItemContainer(this.gameMap.mapGrid);
+        this.editionPageItemGroupService.resetItemContainer(this.gameMap.mapGrid);
     }
 
     async mapToImage() {
@@ -150,8 +150,8 @@ export class EditionPageService {
     }
 
     mouseUp(): void {
-        this.itemContainerService.dragCoordinatesOutOfMap();
-        this.itemContainerService.itemContainerData.draggedItem = '';
+        this.editionPageItemGroupService.dragCoordinatesOutOfMap();
+        this.editionPageItemGroupService.itemContainerData.draggedItem = '';
         document.body.style.cursor = 'default';
     }
 }

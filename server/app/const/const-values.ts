@@ -1,12 +1,18 @@
 export const FLEE_FAIL = 0.1;
 export const FLEE_SUCCESS = 0.9;
 export const LOWER_BOUND = 0;
-export const TURN_DURATION = 10; // TODO : mettre la bonne valeur
+export const TURN_DURATION = 30;
 export const TIME_BETWEEN_TURNS = 3;
 export const MIN_SPEED = 4;
 export const MAX_SPEED = 6;
 export const FIRST_PLAYER_INDEX = 0;
 export const SECOND_IN_MS = 1000;
 
+export const MOVEMENT_INTERVAL = 150;
+export const FALL_ON_ICE_CHANCE = 10;
+export const PERCENT = 100;
+
 export const D4 = 4;
 export const D6 = 6;
+export const ICE_DEBUFF = 2;
+export const EVADE_CHANCE = 10;

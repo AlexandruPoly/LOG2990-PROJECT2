@@ -28,11 +28,11 @@ export class CombatManagementService {
     }
 
     handlePlayerAttack(server: Server, accessCode: string) {
-        const success = this.combatService.attack(accessCode);
+        const response = this.combatService.attack(accessCode);
         const attacker = this.gameViewService.getPlayerOne(accessCode);
         const defender = this.gameViewService.getPlayerTwo(accessCode);
-
         if (defender.health <= 0) {
+            attacker.gamesWon++;
             this.combatEnd(server, accessCode, attacker, defender);
             server.to(accessCode).emit(SocketEvent.LogMessage, {
                 userName: attacker.name,
@@ -45,7 +45,9 @@ export class CombatManagementService {
             server.to([attacker.socketId, defender.socketId]).emit(SocketEvent.PlayerAttacked, {
                 attacker,
                 defender,
-                success,
+                success: response.success,
+                attackerDice: response.attackerDice,
+                defenderDice: response.defenderDice,
                 userName: attacker.name,
                 sentTime: this.timeService.getCurrentTime(),
                 userName2: defender.name,
@@ -56,12 +58,10 @@ export class CombatManagementService {
 
     handlePlayerFlee(server: Server, accessCode: string) {
         const success = this.combatService.flee(accessCode);
-
         const playerOne = this.gameViewService.getPlayerOne(accessCode);
         const playerTwo = this.gameViewService.getPlayerTwo(accessCode);
         if (success) {
             this.combatEnd(server, accessCode, playerOne, playerTwo);
-
             server.to(accessCode).emit(SocketEvent.LogMessage, {
                 userName: playerOne.name,
                 message: LogMessage.CombatFleeSucceed,
@@ -82,5 +82,7 @@ export class CombatManagementService {
     combatEnd(server: Server, accessCode: string, playerOne: Character, playerTwo: Character) {
         this.gameViewService.resetPlayerHealth(accessCode);
         server.to([playerOne.socketId, playerTwo.socketId]).emit(SocketEvent.CombatEnded, { playerOne, playerTwo });
+        this.gameViewService.setPlayerOne(accessCode, playerOne);
+        server.to(accessCode).emit(SocketEvent.UpdatePlayerList, { playerList: this.gameViewService.getPlayerList(accessCode) });
     }
 }

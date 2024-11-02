@@ -1,16 +1,24 @@
-import { TileType } from '@app/const/const-tile';
-import { Injectable } from '@nestjs/common';
+import { Character } from '@common/character';
+import { TileType } from '@common/const-tile';
 import { Coordinate } from '@common/coordinate';
-import { Tile } from 'app/interfaces/tile';
+import { ReachableTileInfo } from '@common/reachable-tile-info';
+import { Tile } from '@common/tile';
+import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class MovementService {
     // Use a djikstra Algorithm
-    calculatePossibleMoves(tiles: Tile[][], startingCoordinate: Coordinate, maxMoves: number): Tile[] {
+    calculateReachableTilesWithPaths(
+        tiles: Tile[][],
+        startingCoordinate: Coordinate,
+        characterList: Character[],
+        maxMoves: number,
+    ): ReachableTileInfo[] {
         const numRows = tiles.length;
         const numCols = tiles[0].length;
 
         const dist: number[][] = Array.from({ length: numRows }, () => Array(numCols).fill(Infinity));
+        const prev: (Coordinate | null)[][] = Array.from({ length: numRows }, () => Array(numCols).fill(null));
 
         type Node = {
             row: number;
@@ -35,6 +43,7 @@ export class MovementService {
         while (heap.length > 0) {
             heap.sort((a, b) => a.cost - b.cost);
             const current = heap.shift();
+            if (!current) continue;
             const { row: currentRow, col: currentCol, cost: currentCost } = current;
 
             if (currentCost > maxMoves) {
@@ -49,29 +58,46 @@ export class MovementService {
                     const neighborTile = tiles[newRow][newCol];
                     const moveCost = this.movementCost(neighborTile.tileType);
 
-                    if (moveCost === Infinity) {
+                    if (moveCost === Infinity || this.isCharacterOnTile(characterList, { x: newRow, y: newCol })) {
                         continue;
                     }
 
                     const newCost = currentCost + moveCost;
 
-                    if (newCost < dist[newRow][newCol] && newCost <= maxMoves) {
+                    if (newCost <= maxMoves && newCost < dist[newRow][newCol]) {
                         dist[newRow][newCol] = newCost;
+                        prev[newRow][newCol] = { x: currentRow, y: currentCol };
                         heap.push({ row: newRow, col: newCol, cost: newCost });
                     }
                 }
             }
         }
+        return this.findReachableTiles(dist, maxMoves, prev, tiles);
+    }
 
-        const reachableTiles: Tile[] = [];
-        for (let i = 0; i < numRows; i++) {
-            for (let j = 0; j < numCols; j++) {
-                if (dist[i][j] <= maxMoves) {
-                    reachableTiles.push(tiles[i][j]);
+    private findReachableTiles(dist: number[][], maxMoves: number, prev: Coordinate[][], tiles: Tile[][]): ReachableTileInfo[] {
+        const reachableTiles: ReachableTileInfo[] = [];
+        const numCols = tiles[0].length;
+        const numRows = tiles.length;
+
+        for (let row = 0; row < numRows; row++) {
+            for (let col = 0; col < numCols; col++) {
+                const cost = dist[row][col];
+                if (cost <= maxMoves) {
+                    const path: Coordinate[] = [];
+                    let currCoord: Coordinate | null = { x: row, y: col };
+                    while (currCoord) {
+                        path.unshift(currCoord);
+                        currCoord = prev[currCoord.x][currCoord.y];
+                    }
+                    reachableTiles.push({
+                        coordinate: { x: row, y: col },
+                        cost,
+                        path,
+                    });
                 }
             }
         }
-
         return reachableTiles;
     }
 
@@ -83,5 +109,14 @@ export class MovementService {
             return 1;
         }
         return tileType;
+    }
+
+    private isCharacterOnTile(characters: Character[], coordinate: Coordinate): boolean {
+        for (const character of characters) {
+            if (character.position.x === coordinate.x && character.position.y === coordinate.y) {
+                return true;
+            }
+        }
+        return false;
     }
 }

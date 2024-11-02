@@ -3,14 +3,14 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatTooltip } from '@angular/material/tooltip';
 import { By } from '@angular/platform-browser';
 import { Item } from '@app/interfaces/item';
-import { ItemContainerService } from '@app/services/Item-Container/item-container.service';
-import { ItemType } from 'src/const/const-items';
+import { ItemType } from '@common/const-items';
+import { EditionPageItemGroupService } from '@app/services/edition-page-item-group/edition-page-item-group.service';
 import { ItemComponent } from './item.component';
 
 describe('ItemComponent', () => {
     let component: ItemComponent;
     let fixture: ComponentFixture<ItemComponent>;
-    let itemContainerService: ItemContainerService;
+    let editionPageItemGroupService: EditionPageItemGroupService;
 
     const mockItem: Item = {
         itemType: ItemType.LightSaber,
@@ -18,7 +18,7 @@ describe('ItemComponent', () => {
     };
 
     beforeEach(async () => {
-        const itemContainerServiceMock = {
+        const editionPageItemGroupServiceMock = {
             dragItemFromItem: jasmine.createSpy('dragItemFromItem'),
             itemContainerData: {
                 draggedItem: '',
@@ -28,12 +28,12 @@ describe('ItemComponent', () => {
 
         await TestBed.configureTestingModule({
             imports: [CommonModule, MatTooltip, ItemComponent],
-            providers: [{ provide: ItemContainerService, useValue: itemContainerServiceMock }],
+            providers: [{ provide: EditionPageItemGroupService, useValue: editionPageItemGroupServiceMock }],
         }).compileComponents();
 
         fixture = TestBed.createComponent(ItemComponent);
         component = fixture.componentInstance;
-        itemContainerService = TestBed.inject(ItemContainerService);
+        editionPageItemGroupService = TestBed.inject(EditionPageItemGroupService);
         component.item = mockItem;
         component.itemDimension = '100px';
         component.label = 'Test Item';
@@ -109,25 +109,25 @@ describe('ItemComponent', () => {
         component.item.isActive = true;
         component.onDragStart();
 
-        expect(itemContainerService.dragItemFromItem).toHaveBeenCalled();
+        expect(editionPageItemGroupService.dragItemFromItem).toHaveBeenCalled();
     });
 
     it('should not call dragItemFromItem on drag start if item is inactive', () => {
         component.item.isActive = false;
         component.onDragStart();
-        expect(itemContainerService.dragItemFromItem).not.toHaveBeenCalled();
+        expect(editionPageItemGroupService.dragItemFromItem).not.toHaveBeenCalled();
     });
 
     it('should set coordinates to -1 on mouse up if the dragged item matches the item type', () => {
-        itemContainerService.itemContainerData.draggedItem = mockItem.itemType;
+        editionPageItemGroupService.itemContainerData.draggedItem = mockItem.itemType;
         component.onMouseUp();
-        expect(itemContainerService.itemContainerData.coord).toEqual({ x: -1, y: -1 });
+        expect(editionPageItemGroupService.itemContainerData.coord).toEqual({ x: -1, y: -1 });
     });
 
     it('should not change coordinates on mouse up if the dragged item does not match', () => {
-        itemContainerService.itemContainerData.draggedItem = 'OTHER_ITEM';
-        const initialCoord = { ...itemContainerService.itemContainerData.coord };
+        editionPageItemGroupService.itemContainerData.draggedItem = 'OTHER_ITEM';
+        const initialCoord = { ...editionPageItemGroupService.itemContainerData.coord };
         component.onMouseUp();
-        expect(itemContainerService.itemContainerData.coord).toEqual(initialCoord);
+        expect(editionPageItemGroupService.itemContainerData.coord).toEqual(initialCoord);
     });
 });

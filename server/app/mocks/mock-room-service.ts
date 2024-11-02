@@ -9,4 +9,5 @@ export const mockRoomService = {
     getRoom: jest.fn(),
     removePlayerFromRoom: jest.fn(),
     deleteRoom: jest.fn(),
+    assignSpawnPointsToPlayers: jest.fn(),
 };

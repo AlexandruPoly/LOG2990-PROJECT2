@@ -4,7 +4,7 @@ import { Coordinate } from '@app/interfaces/coordinate';
 import { MOCK_GAME_VALID } from '@app/mocks/mock-games';
 import { ITEM_CONTAINER_DATA as MOCK_ITEM_CONTAINER_DATA } from '@app/mocks/mock-item-container-data';
 import { EditionPageService } from '@app/services/edition-page/edition-page.service';
-import { TileType } from 'src/const/const-tile';
+import { TileType } from '@common/const-tile';
 import { EditionPageComponent } from './edition-page.component';
 
 describe('EditionPageComponent', () => {

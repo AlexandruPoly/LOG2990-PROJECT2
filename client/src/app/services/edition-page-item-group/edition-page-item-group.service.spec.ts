@@ -4,20 +4,20 @@ import { Coordinate } from '@app/interfaces/coordinate';
 import { MOCK_GAME_3, MOCK_TILE, MOCK_TILE_WALL } from '@app/mocks/mock-games';
 import { ITEM_CONTAINER_DATA } from '@app/mocks/mock-item-container-data';
 import { ItemService } from '@app/services/item/item.service';
-import { ItemType } from 'src/const/const-items';
-import { ItemContainerService } from './item-container.service';
+import { ItemType } from '@common/const-items';
+import { EditionPageItemGroupService } from './edition-page-item-group.service';
 
 describe('ItemContainerService', () => {
-    let service: ItemContainerService;
+    let service: EditionPageItemGroupService;
     let itemServiceSpy: jasmine.SpyObj<ItemService>;
 
     beforeEach(() => {
         const spy = jasmine.createSpyObj('ItemService', ['getSpawnPointAndItemNumber']);
 
         TestBed.configureTestingModule({
-            providers: [ItemContainerService, { provide: ItemService, useValue: spy }],
+            providers: [EditionPageItemGroupService, { provide: ItemService, useValue: spy }],
         });
-        service = TestBed.inject(ItemContainerService);
+        service = TestBed.inject(EditionPageItemGroupService);
         itemServiceSpy = TestBed.inject(ItemService) as jasmine.SpyObj<ItemService>;
         service.itemContainerData = JSON.parse(JSON.stringify(ITEM_CONTAINER_DATA));
         service.itemContainerData.gameMap = JSON.parse(JSON.stringify(MOCK_GAME_3));

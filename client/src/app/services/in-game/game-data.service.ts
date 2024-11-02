@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { GameMap } from '@app/interfaces/game-map';
 import { SocketClientService } from '@app/services/room-socket/socket-client.service';
 import { Character } from '@common/character';
+import { ReachableTileInfo } from '@common/reachable-tile-info';
 
 @Injectable({
     providedIn: 'root',
@@ -13,12 +14,16 @@ export class GameDataService {
     private _characterList: Character[];
     private _serverCountDown: number;
 
+    private _possibleMoves: ReachableTileInfo[];
+
     // Combat
     private _fleeAttemptRemaining: number;
     private _inCombat: boolean;
     private _myTurn: boolean;
     private _isActivePlayer: boolean;
     private _opponentCharacter: Character;
+    private _attackerDice: number;
+    private _defenderDice: number;
 
     constructor(private _socketClientService: SocketClientService) {}
 
@@ -40,6 +45,10 @@ export class GameDataService {
 
     get accessCode(): string {
         return this._accessCode;
+    }
+
+    get possibleMoves(): ReachableTileInfo[] {
+        return this._possibleMoves;
     }
 
     get socketClientService(): SocketClientService {
@@ -67,8 +76,20 @@ export class GameDataService {
         return this._opponentCharacter;
     }
 
+    get attackerDice(): number {
+        return this._attackerDice;
+    }
+
+    get defenderDice(): number {
+        return this._defenderDice;
+    }
+
     set gameMap(gameMap: GameMap) {
         this._gameMap = gameMap;
+    }
+
+    set possibleMoves(possibleMoves: ReachableTileInfo[]) {
+        this._possibleMoves = possibleMoves;
     }
 
     set playerCharacter(playerCharacter: Character) {
@@ -95,6 +116,14 @@ export class GameDataService {
         this._myTurn = myTurn;
     }
 
+    set attackerDice(attackerDice: number) {
+        this._attackerDice = attackerDice;
+    }
+
+    set defenderDice(defenderDice: number) {
+        this._defenderDice = defenderDice;
+    }
+
     set opponentCharacter(opponentCharacter: Character) {
         this._opponentCharacter = opponentCharacter;
     }
@@ -110,13 +139,12 @@ export class GameDataService {
     initialize(gameMap: GameMap, playerCharacter: Character, characterList: Character[], accessCode: string) {
         this.gameMap = gameMap;
         this.playerCharacter = playerCharacter;
-        this.characterList = characterList;
         this.accessCode = accessCode;
+        this.characterList = characterList;
     }
 
     disconnect() {
         this._socketClientService.disconnect();
-
         this._gameMap = {} as GameMap;
         this._playerCharacter = {} as Character;
         this._characterList = [];

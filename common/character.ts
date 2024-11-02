@@ -1,5 +1,5 @@
 import { Coordinate } from '@common/coordinate';
-import { Skin } from './skin';
+import { Skin } from '@common/skin';
 
 export interface Character {
     name: string;
@@ -19,4 +19,5 @@ export interface Character {
     position?: Coordinate;
     spawnPosition?: Coordinate;
     fleeAttemptRemaining: number;
+    movementLeft?: number;
 }

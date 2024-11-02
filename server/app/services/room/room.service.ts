@@ -2,6 +2,7 @@ import { MAX_SPEED, MIN_SPEED } from '@app/const/const-values';
 import { RoomData } from '@app/interfaces/room-data';
 import { Character } from '@common/character';
 import { Injectable } from '@nestjs/common';
+import { Coordinate } from '@common/coordinate';
 
 @Injectable()
 export class RoomService {
@@ -73,7 +74,6 @@ export class RoomService {
             room.players = room.players.filter((p) => p.id !== playerId);
             const playerSocketId = this.getSocketIdByPlayerId(playerId);
             this.socketIdToPlayerData.delete(playerSocketId);
-            this.autoUnlockRoomIfNeeded(room);
         }
     }
 
@@ -128,6 +128,16 @@ export class RoomService {
         this.randomizePlayerOrder(room, secondHalfStart, room.players.length, MIN_SPEED);
     }
 
+    assignSpawnPointsToPlayers(accessCode: string, spawnPoints: Coordinate[]): void {
+        const room = this.getRoom(accessCode);
+        if (room) {
+            for (let i = 0; i < room.players.length; i++) {
+                room.players[i].position = spawnPoints[i];
+                room.players[i].spawnPosition = spawnPoints[i];
+            }
+        }
+    }
+
     private generateUniqueName(room: RoomData, playerName: string): string {
         const existingNames = new Set(room.players.map((player) => player.name));
         let uniqueName = playerName;
@@ -139,12 +149,6 @@ export class RoomService {
         }
 
         return uniqueName;
-    }
-
-    private autoUnlockRoomIfNeeded(room: RoomData): void {
-        if (room.players.length < room.maxPlayers) {
-            room.isLocked = false;
-        }
     }
 
     private generateUniqueAccessCode(): string {

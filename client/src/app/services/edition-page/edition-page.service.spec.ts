@@ -4,15 +4,15 @@ import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { Coordinate } from '@app/interfaces/coordinate';
 import { MOCK_GAME_INVALID, MOCK_GAME_VALID, MOCK_GAME_VALID_NO_ID } from '@app/mocks/mock-games';
+import { EditionPageItemGroupService } from '@app/services/edition-page-item-group/edition-page-item-group.service';
 import { GameValidationService } from '@app/services/game-validation/game-validation.service';
-import { ItemContainerService } from '@app/services/Item-Container/item-container.service';
 import { MapCommunicationService } from '@app/services/map-communication/map-communication.service';
 import { TileService } from '@app/services/tile/tile.service';
-import { TileType } from 'src/const/const-tile';
+import { TileType } from '@common/const-tile';
 import { EditionPageService } from './edition-page.service';
 describe('EditionPageService', () => {
     let service: EditionPageService;
-    let itemContainerService: ItemContainerService;
+    let editionPageItemGroupService: EditionPageItemGroupService;
     let tileService: TileService;
     let gameValidationServiceSpy: GameValidationService;
     const mockGameMap = MOCK_GAME_VALID;
@@ -22,7 +22,7 @@ describe('EditionPageService', () => {
         TestBed.configureTestingModule({
             providers: [
                 EditionPageService,
-                ItemContainerService,
+                EditionPageItemGroupService,
                 TileService,
                 GameValidationService,
                 provideHttpClient(),
@@ -33,7 +33,7 @@ describe('EditionPageService', () => {
         mapCommunicationServiceMock = TestBed.inject(MapCommunicationService);
         service = TestBed.inject(EditionPageService);
         router = TestBed.inject(Router);
-        itemContainerService = TestBed.inject(ItemContainerService);
+        editionPageItemGroupService = TestBed.inject(EditionPageItemGroupService);
         tileService = TestBed.inject(TileService);
         gameValidationServiceSpy = TestBed.inject(GameValidationService) as jasmine.SpyObj<GameValidationService>;
 
@@ -47,7 +47,7 @@ describe('EditionPageService', () => {
     it('should set game and gameBase if gameMap is in history.state and call item container service', () => {
         expect(service.gameMap).toEqual(mockGameMap);
         expect(service.itemContainerData.gameMap).toEqual(mockGameMap);
-        expect(itemContainerService.itemContainerData).toEqual(service.itemContainerData);
+        expect(editionPageItemGroupService.itemContainerData).toEqual(service.itemContainerData);
     });
 
     describe('tileChanged', () => {
@@ -59,14 +59,14 @@ describe('EditionPageService', () => {
             service.tileChanged(TileType.Water);
 
             expect(service.selectedTile).toBe(TileType.Ground);
-            expect(itemContainerService.itemContainerData.isTileSelected).toBe(false);
+            expect(editionPageItemGroupService.itemContainerData.isTileSelected).toBe(false);
         });
 
         it('should set selectedTile to the new tile and isTileSelected to true if a different tile is selected', () => {
             service.tileChanged(TileType.Wall);
 
             expect(service.selectedTile).toBe(TileType.Wall);
-            expect(itemContainerService.itemContainerData.isTileSelected).toBe(true);
+            expect(editionPageItemGroupService.itemContainerData.isTileSelected).toBe(true);
         });
     });
 
@@ -82,8 +82,8 @@ describe('EditionPageService', () => {
 
         it('should remove item from tile if the selected tile is a closed door', () => {
             const coordinate: Coordinate = { x: 0, y: 0 };
-            const increaseNbItemPlacableSpy = spyOn(itemContainerService, 'increaseNbItemPlacable');
-            const removeItemFromTileSpy = spyOn(itemContainerService, 'removeItemFromTile');
+            const increaseNbItemPlacableSpy = spyOn(editionPageItemGroupService, 'increaseNbItemPlacable');
+            const removeItemFromTileSpy = spyOn(editionPageItemGroupService, 'removeItemFromTile');
 
             service.selectedTile = TileType.ClosedDoor;
             service.changeTileType(coordinate);
@@ -94,8 +94,8 @@ describe('EditionPageService', () => {
 
         it('should remove item from tile if the selected tile is a Wall', () => {
             const coordinate: Coordinate = { x: 0, y: 0 };
-            const increaseNbItemPlacableSpy = spyOn(itemContainerService, 'increaseNbItemPlacable');
-            const removeItemFromTileSpy = spyOn(itemContainerService, 'removeItemFromTile');
+            const increaseNbItemPlacableSpy = spyOn(editionPageItemGroupService, 'increaseNbItemPlacable');
+            const removeItemFromTileSpy = spyOn(editionPageItemGroupService, 'removeItemFromTile');
 
             service.selectedTile = TileType.Wall;
             service.changeTileType(coordinate);
@@ -106,8 +106,8 @@ describe('EditionPageService', () => {
 
         it('should not remove item from the tile if there is no item on the tile', () => {
             const coordinate: Coordinate = { x: 1, y: 0 };
-            const increaseNbItemPlacableSpy = spyOn(itemContainerService, 'increaseNbItemPlacable');
-            const removeItemFromTileSpy = spyOn(itemContainerService, 'removeItemFromTile');
+            const increaseNbItemPlacableSpy = spyOn(editionPageItemGroupService, 'increaseNbItemPlacable');
+            const removeItemFromTileSpy = spyOn(editionPageItemGroupService, 'removeItemFromTile');
 
             service.selectedTile = TileType.ClosedDoor;
             service.changeTileType(coordinate);
@@ -120,7 +120,7 @@ describe('EditionPageService', () => {
     describe('deleteTileOnClick', () => {
         it('should remove item from tile if there is an item on the tile', () => {
             const coordinate: Coordinate = { x: 0, y: 0 };
-            const removeItemFromTileSpy = spyOn(itemContainerService, 'deleteItemFromTile');
+            const removeItemFromTileSpy = spyOn(editionPageItemGroupService, 'deleteItemFromTile');
 
             service.deleteTileOnClick(coordinate);
 
@@ -163,7 +163,7 @@ describe('EditionPageService', () => {
 
     it('should hide the restart box, reload the page, and reset the item container', () => {
         service.gameMap = MOCK_GAME_INVALID;
-        const resetItemContainerSpy = spyOn(itemContainerService, 'resetItemContainer');
+        const resetItemContainerSpy = spyOn(editionPageItemGroupService, 'resetItemContainer');
 
         service.onConfirmRestart(MOCK_GAME_VALID);
 
@@ -282,11 +282,11 @@ describe('EditionPageService', () => {
             });
 
             it('should call dragCoordinates, reset draggedItem, and set cursor to default', () => {
-                const itemContainerServiceMock = {
+                const editionPageItemGroupServiceMock = {
                     itemContainerData: { draggedItem: 'ui' },
                 };
                 service.mouseUp();
-                expect(itemContainerServiceMock.itemContainerData.draggedItem).toBe('ui');
+                expect(editionPageItemGroupServiceMock.itemContainerData.draggedItem).toBe('ui');
                 expect(document.body.style.cursor).toBe('default');
             });
             describe('mapToImage()', async () => {

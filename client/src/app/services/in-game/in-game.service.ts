@@ -4,11 +4,15 @@ import { CombatService } from '@app/services/in-game/combat/combat.service';
 import { GameDataService } from '@app/services/in-game/game-data.service';
 import { Character } from '@common/character';
 import { SocketEvent } from '@common/cons-socket-events';
+import { Coordinate } from '@common/coordinate';
+import { ReachableTileInfo } from '@common/reachable-tile-info';
 
 @Injectable({
     providedIn: 'root',
 })
 export class InGameService {
+    private activeAnimation: boolean = false;
+
     constructor(
         private gameDataService: GameDataService,
         private drawingService: DrawingService,
@@ -18,16 +22,52 @@ export class InGameService {
     initialize() {
         this.configureBaseSocketFeatures();
         this.combatService.initialize();
-        this.drawEverything();
         this.startBreak();
     }
 
-    drawEverything() {
-        this.drawingService.clearAllCanvas();
+    drawEverythingBack() {
+        this.drawingService.clearCanvas(Layer.BACK);
+        if (this.gameDataService.isActivePlayer && !this.activeAnimation) {
+            const tileCoordinate: Coordinate[] = [];
+            for (const possibleMove of this.gameDataService.possibleMoves) {
+                tileCoordinate.push(possibleMove.coordinate);
+            }
+            this.drawingService.drawPossibleMove(Layer.BACK, tileCoordinate);
+        }
         for (const character of this.gameDataService.characterList) {
             this.drawingService.drawImage(Layer.BACK, character.skin.skinUrl, character.position);
         }
-        // this.drawingService.drawImage(this.gameDataService.playerCharacter.skin.skinUrl, this.gameDataService.playerCharacter.position);
+    }
+
+    drawEverythingFront(coordinate: Coordinate): void {
+        if (!this.activeAnimation) {
+            this.drawingService.clearCanvas(Layer.FRONT);
+            this.drawingService.drawHoverZone(Layer.FRONT, coordinate);
+            if (this.gameDataService.isActivePlayer) {
+                for (const possibleMove of this.gameDataService.possibleMoves) {
+                    if (possibleMove.coordinate.x === coordinate.x && possibleMove.coordinate.y === coordinate.y) {
+                        this.drawingService.drawFullPath(Layer.FRONT, possibleMove.path);
+                        break;
+                    }
+                }
+            }
+        }
+    }
+
+    leftClick(coordinate: Coordinate) {
+        if (this.gameDataService.isActivePlayer) {
+            for (const possibleMove of this.gameDataService.possibleMoves) {
+                if (possibleMove.coordinate.x === coordinate.x && possibleMove.coordinate.y === coordinate.y) {
+                    this.activeAnimation = true;
+                    this.drawingService.clearCanvas(Layer.FRONT);
+                    this.gameDataService.socketClientService.send(SocketEvent.PlayerMoved, {
+                        accessCode: this.gameDataService.accessCode,
+                        character: this.gameDataService.playerCharacter,
+                        destination: coordinate,
+                    });
+                }
+            }
+        }
     }
 
     startCombat(opponentCharacter: Character) {
@@ -66,9 +106,35 @@ export class InGameService {
         });
         this.gameDataService.socketClientService.on(SocketEvent.TurnPassed, () => {
             this.gameDataService.isActivePlayer = false;
+            this.gameDataService.socketClientService.send(SocketEvent.PlayerList, this.gameDataService.accessCode);
         });
         this.gameDataService.socketClientService.on(SocketEvent.SetActivePlayer, () => {
             this.gameDataService.isActivePlayer = true;
+            this.gameDataService.socketClientService.send(SocketEvent.GetPossibleMoves, {
+                accessCode: this.gameDataService.accessCode,
+                character: this.gameDataService.playerCharacter,
+            });
+        });
+
+        this.gameDataService.socketClientService.on(SocketEvent.PlayerList, (characterList: Character[]) => {
+            this.gameDataService.playerCharacter = characterList.find(
+                (character) => character.id === this.gameDataService.playerCharacter.id,
+            ) as Character;
+            this.gameDataService.characterList = characterList;
+            this.drawEverythingBack();
+        });
+
+        this.gameDataService.socketClientService.on(SocketEvent.GetPossibleMoves, (possibleMoves: ReachableTileInfo[]) => {
+            this.gameDataService.possibleMoves = possibleMoves;
+            this.drawEverythingBack();
+        });
+
+        this.gameDataService.socketClientService.on(SocketEvent.PlayerMoved, () => {
+            this.activeAnimation = false;
+            this.gameDataService.socketClientService.send(SocketEvent.GetPossibleMoves, {
+                accessCode: this.gameDataService.accessCode,
+                character: this.gameDataService.playerCharacter,
+            });
         });
     }
 }

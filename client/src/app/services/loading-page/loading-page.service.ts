@@ -18,7 +18,9 @@ export class LoadingPageService {
     character: Character;
     isLocked: boolean = false;
     selectedPlayer: Character | null;
+    maxPlayers: number;
     gameMap: GameMap;
+
     constructor(
         public socketClientService: SocketClientService,
         private router: Router,
@@ -40,6 +42,7 @@ export class LoadingPageService {
             this.socketClientService.send(SocketEvent.JoinRoom, { accessCode: this.accessCode, character: this.character });
         } else {
             this.gameMap = history.state.gameMap;
+            this.maxPlayers = this.itemService.getSpawnPointAndItemNumber(this.gameMap.mapSize);
             this.gameMap.mapImage = '';
             this.character.isAdmin = true;
             this.isAdmin = true;
@@ -49,7 +52,7 @@ export class LoadingPageService {
             this.configureBaseSocketFeatures();
 
             this.socketClientService.send(SocketEvent.CreateRoom, {
-                maxPlayers: this.itemService.getSpawnPointAndItemNumber(this.gameMap.mapSize),
+                maxPlayers: this.maxPlayers,
                 character: this.character,
             });
         }
@@ -59,9 +62,13 @@ export class LoadingPageService {
             this.accessCode = accessCode;
             this.socketClientService.send(SocketEvent.GameViewInit, { gameMap: this.gameMap, accessCode: this.accessCode });
         });
+
         this.socketClientService.on(SocketEvent.PlayerJoined, (players: Character[]) => {
             this.characterList = players;
             this.characterList.sort((a, b) => (b.isAdmin ? 1 : 0) - (a.isAdmin ? 1 : 0));
+            if (this.characterList.length === this.maxPlayers && !this.isLocked) {
+                this.lockRoom();
+            }
         });
 
         this.socketClientService.on(SocketEvent.RoomLocked, () => {
@@ -102,6 +109,9 @@ export class LoadingPageService {
         });
         this.socketClientService.on(SocketEvent.GameViewInitialized, (gameMap: GameMap) => {
             this.gameMap = gameMap;
+            if (!this.isAdmin) {
+                this.maxPlayers = this.itemService.getSpawnPointAndItemNumber(this.gameMap.mapSize);
+            }
         });
     }
     selectPlayer(player: Character): void {
@@ -132,10 +142,5 @@ export class LoadingPageService {
 
     startGame(): void {
         this.socketClientService.send(SocketEvent.StartGame, this.accessCode);
-    }
-
-    goBackToMenu(): void {
-        this.disconnect();
-        this.router.navigate(['/']);
     }
 }
