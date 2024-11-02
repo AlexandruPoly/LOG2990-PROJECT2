@@ -91,7 +91,6 @@ export class RoomService {
             room.players = room.players.filter((p) => p.id !== playerId);
             const playerSocketId = this.getSocketIdByPlayerId(playerId);
             this.socketIdToPlayerData.delete(playerSocketId);
-            this.autoUnlockRoomIfNeeded(room);
         }
     }
 
@@ -156,12 +155,6 @@ export class RoomService {
         }
 
         return uniqueName;
-    }
-
-    private autoUnlockRoomIfNeeded(room: RoomData): void {
-        if (room.players.length < room.maxPlayers) {
-            room.isLocked = false;
-        }
     }
 
     private generateUniqueAccessCode(): string {
