@@ -16,7 +16,7 @@ describe('MovementService', () => {
     });
 
     describe('calculateReachableTilesWithPaths', () => {
-        it('devrait calculer les tuiles accessibles avec les chemins correspondants', () => {
+        it('should calculate reachable tiles with corresponding paths', async () => {
             const tiles: Tile[][] = [
                 [
                     { tileType: TileType.Ground, tileUrl: 'grass', tileCoord: { x: 0, y: 0 } },
@@ -39,13 +39,11 @@ describe('MovementService', () => {
             const characterList: Character[] = [];
             const maxMoves = 4;
 
-            const result = service.calculateReachableTilesWithPaths(tiles, startingCoordinate, characterList, maxMoves);
+            const result = await service.calculateReachableTilesWithPaths(tiles, startingCoordinate, characterList, maxMoves);
 
-            // Vérifier le nombre de tuiles accessibles
             const expectedNumberOfTiles = 7;
             expect(result.length).toBe(expectedNumberOfTiles);
 
-            // Vérifier que les tuiles attendues sont présentes
             const expectedCoordinates = [
                 { x: 0, y: 0 },
                 { x: 0, y: 1 },
@@ -61,7 +59,6 @@ describe('MovementService', () => {
                 expect(tileInfo).toBeDefined();
             }
 
-            // Vérifier les coûts et les chemins pour une tuile spécifique
             const targetCoord = { x: 2, y: 1 };
             const tileData = result.find((r) => r.coordinate.x === targetCoord.x && r.coordinate.y === targetCoord.y);
             expect(tileData).toBeDefined();
@@ -77,7 +74,7 @@ describe('MovementService', () => {
             expect(tileData?.path).toEqual(expectedPath);
         });
 
-        it('devrait tenir compte des personnages sur les tuiles', () => {
+        it('should account for characters on tiles', async () => {
             const tiles: Tile[][] = [
                 [
                     { tileType: TileType.Ground, tileUrl: 'grass', tileCoord: { x: 0, y: 0 } },
@@ -93,13 +90,16 @@ describe('MovementService', () => {
             const characterList: MockCharacter[] = [{ position: { x: 0, y: 1 } }];
             const maxMoves = 2;
 
-            const result = service.calculateReachableTilesWithPaths(tiles, startingCoordinate, characterList as unknown as Character[], maxMoves);
+            const result = await service.calculateReachableTilesWithPaths(
+                tiles,
+                startingCoordinate,
+                characterList as unknown as Character[],
+                maxMoves,
+            );
 
-            // Vérifier que la tuile avec le personnage est exclue
             const blockedTile = result.find((r) => r.coordinate.x === 0 && r.coordinate.y === 1);
             expect(blockedTile).toBeUndefined();
 
-            // Vérifier que les autres tuiles sont accessibles
             const accessibleTiles = [
                 { x: 0, y: 0 },
                 { x: 1, y: 0 },
@@ -112,7 +112,7 @@ describe('MovementService', () => {
             }
         });
 
-        it('devrait arrêter les chemins lorsque le coût maximal est atteint', () => {
+        it('should stop paths when maximum cost is reached', async () => {
             const tiles: Tile[][] = [
                 [
                     { tileType: TileType.Ground, tileUrl: 'grass', tileCoord: { x: 0, y: 0 } },
@@ -130,13 +130,11 @@ describe('MovementService', () => {
             const characterList: Character[] = [];
             const maxMoves = 3;
 
-            const result = service.calculateReachableTilesWithPaths(tiles, startingCoordinate, characterList, maxMoves);
+            const result = await service.calculateReachableTilesWithPaths(tiles, startingCoordinate, characterList, maxMoves);
 
-            // Vérifier que les tuiles hors du coût maximal ne sont pas accessibles
             const inaccessibleTile = result.find((r) => r.coordinate.x === 1 && r.coordinate.y === 2);
             expect(inaccessibleTile).toBeUndefined();
 
-            // Vérifier que les tuiles dans les limites du coût sont accessibles
             const accessibleTiles = [
                 { x: 0, y: 0 },
                 { x: 0, y: 1 },
