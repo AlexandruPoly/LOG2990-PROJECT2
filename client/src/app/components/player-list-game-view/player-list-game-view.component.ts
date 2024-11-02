@@ -15,7 +15,7 @@ export class PlayerListGameViewComponent {
     @Input() characterList: Character[];
     @Input() currentCharacter: Character;
     readonly combatsToWin = WIN_CONDITION;
-    constructor(public gamePageService: GamePageService) {}
+    constructor(private gamePageService: GamePageService) {}
 
     statToArray(stat: number): number[] {
         return this.gamePageService.statToArray(stat);

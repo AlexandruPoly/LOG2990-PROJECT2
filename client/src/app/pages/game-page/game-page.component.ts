@@ -12,6 +12,7 @@ import { GamePageService } from '@app/services/game-page/game-page.service';
 import { GameDataService } from '@app/services/in-game/game-data.service';
 import { InGameService } from '@app/services/in-game/in-game.service';
 import { Character } from '@common/character';
+import { CombatViewComponent } from '../../components/combat-view/combat-view.component';
 
 @Component({
     selector: 'app-game-view',
@@ -26,6 +27,7 @@ import { Character } from '@common/character';
         GameMapComponent,
         ChatAndLogsComponent,
         PlayerListGameViewComponent,
+        CombatViewComponent,
     ],
 })
 export class GamePageComponent implements OnInit, OnDestroy {
@@ -51,10 +53,6 @@ export class GamePageComponent implements OnInit, OnDestroy {
         return this.gameDataService.characterList;
     }
 
-    get opponentCharacter(): Character {
-        return this.gameDataService.opponentCharacter;
-    }
-
     get inCombat(): boolean {
         return this.gameDataService.inCombat;
     }
@@ -63,24 +61,16 @@ export class GamePageComponent implements OnInit, OnDestroy {
         return this.gameDataService.myTurn;
     }
 
-    get fleeAttemptRemaining(): number {
-        return this.gameDataService.fleeAttemptRemaining;
-    }
-
     get countDown(): number {
         return this.gameDataService.serverCountDown;
     }
 
+    get opponentCharacter(): Character {
+        return this.gameDataService.opponentCharacter;
+    }
+
     get isActivePlayer(): boolean {
         return this.gameDataService.isActivePlayer;
-    }
-
-    get attackerDice(): number {
-        return this.gameDataService.attackerDice;
-    }
-
-    get defenderDice(): number {
-        return this.gameDataService.defenderDice;
     }
 
     ngOnInit(): void {
@@ -93,14 +83,6 @@ export class GamePageComponent implements OnInit, OnDestroy {
 
     startCombat() {
         this.inGameService.startCombat(this.opponentCharacter);
-    }
-
-    attack() {
-        this.inGameService.attack();
-    }
-
-    flee() {
-        this.inGameService.flee();
     }
 
     statToArray(stat: number): number[] {
