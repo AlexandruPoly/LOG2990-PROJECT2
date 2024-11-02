@@ -9,7 +9,6 @@ import { PlayerService } from '@app/services/player/player.service';
 import { RoomService } from '@app/services/room/room.service';
 
 import { TimeService } from '@app/services/time/time.service';
-import { TimerManagementService } from '@app/services/timer-management/timer-management.service';
 import { TimerService } from '@app/services/timer/timer.service';
 import { TurnManagementService } from '@app/services/turn-management/turn-management.service';
 import { MovementService } from '@app/services/movement/movement.service';
@@ -28,7 +27,6 @@ import { Module } from '@nestjs/common';
         CombatManagementService,
         GameViewManagementService,
         LobbyManagementService,
-        TimerManagementService,
         TurnManagementService,
         MovementService,
     ],

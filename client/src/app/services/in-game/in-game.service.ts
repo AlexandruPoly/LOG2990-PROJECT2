@@ -22,10 +22,7 @@ export class InGameService {
     initialize() {
         this.configureBaseSocketFeatures();
         this.combatService.initialize();
-        if (this.gameDataService.playerCharacter.isAdmin) {
-            this.startTurn(this.gameDataService.accessCode);
-            this.gameDataService.socketClientService.send(SocketEvent.PlayerList, this.gameDataService.accessCode);
-        }
+        this.startBreak();
     }
 
     drawEverythingBack() {
@@ -85,10 +82,12 @@ export class InGameService {
         this.combatService.attack();
     }
 
-    startTurn(accessCode: string) {
-        this.gameDataService.socketClientService.send(SocketEvent.StartTurn, accessCode);
-        this.gameDataService.socketClientService.send(SocketEvent.PlayerList, accessCode);
-        this.drawEverythingBack();
+    startBreak() {
+        this.gameDataService.socketClientService.send(SocketEvent.StartBreak, this.gameDataService.accessCode);
+    }
+
+    startTurn() {
+        this.gameDataService.socketClientService.send(SocketEvent.StartTurn, this.gameDataService.accessCode);
     }
 
     endTurn() {
@@ -99,14 +98,17 @@ export class InGameService {
         this.gameDataService.socketClientService.on(SocketEvent.CountDownUpdate, (countDown: number) => {
             this.gameDataService.serverCountDown = countDown;
         });
+        this.gameDataService.socketClientService.on(SocketEvent.BreakTimerExpired, () => {
+            this.startTurn();
+        });
         this.gameDataService.socketClientService.on(SocketEvent.TimerExpired, () => {
             this.endTurn();
         });
-        this.gameDataService.socketClientService.on(SocketEvent.TurnEnd, () => {
+        this.gameDataService.socketClientService.on(SocketEvent.TurnPassed, () => {
             this.gameDataService.isActivePlayer = false;
             this.gameDataService.socketClientService.send(SocketEvent.PlayerList, this.gameDataService.accessCode);
         });
-        this.gameDataService.socketClientService.on(SocketEvent.TurnStart, () => {
+        this.gameDataService.socketClientService.on(SocketEvent.SetActivePlayer, () => {
             this.gameDataService.isActivePlayer = true;
             this.gameDataService.socketClientService.send(SocketEvent.GetPossibleMoves, {
                 accessCode: this.gameDataService.accessCode,

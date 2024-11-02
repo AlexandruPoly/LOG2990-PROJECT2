@@ -1,4 +1,4 @@
-import { FIRST_PLAYER_INDEX, MAX_SPEED, MIN_SPEED } from '@app/const/const-values';
+import { MAX_SPEED, MIN_SPEED } from '@app/const/const-values';
 import { RoomData } from '@app/interfaces/room-data';
 import { Character } from '@common/character';
 import { Injectable } from '@nestjs/common';
@@ -29,7 +29,6 @@ export class RoomService {
             isStarted: false,
             players: [],
             maxPlayers,
-            activePlayerIndex: FIRST_PLAYER_INDEX,
         };
         this.rooms.set(accessCode, room);
         return room;
@@ -37,23 +36,6 @@ export class RoomService {
 
     getRoom(accessCode: string): RoomData | undefined {
         return this.rooms.get(accessCode);
-    }
-
-    getRoomActivePlayerIndex(accessCode: string): number {
-        const room = this.getRoom(accessCode);
-        return room ? room.activePlayerIndex : -1;
-    }
-
-    changePlayerTurn(accessCode: string): void {
-        const room = this.getRoom(accessCode);
-        if (room) {
-            room.activePlayerIndex = (room.activePlayerIndex + 1) % room.players.length;
-        }
-    }
-
-    getCurrentPlayerSocketId(accessCode: string): Character {
-        const room = this.getRoom(accessCode);
-        return room.players[room.activePlayerIndex];
     }
 
     isRoomJoinable(accessCode: string): { success: boolean; reason?: string } {
@@ -139,7 +121,8 @@ export class RoomService {
         room.players.sort((a, b) => b.speed - a.speed);
 
         const firstHalfStart = 0;
-        const secondHalfStart = room.players.findIndex((player) => player.speed === MIN_SPEED);
+        let secondHalfStart = room.players.findIndex((player) => player.speed === MIN_SPEED);
+        secondHalfStart = secondHalfStart === -1 ? room.players.length : secondHalfStart;
 
         this.randomizePlayerOrder(room, firstHalfStart, secondHalfStart, MAX_SPEED);
         this.randomizePlayerOrder(room, secondHalfStart, room.players.length, MIN_SPEED);
