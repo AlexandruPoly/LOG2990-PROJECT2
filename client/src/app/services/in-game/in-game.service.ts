@@ -83,6 +83,7 @@ export class InGameService {
     }
 
     startBreak() {
+        this.updatePlayerList();
         this.gameDataService.socketClientService.send(SocketEvent.StartBreak, this.gameDataService.accessCode);
     }
 
@@ -106,14 +107,11 @@ export class InGameService {
         });
         this.gameDataService.socketClientService.on(SocketEvent.TurnPassed, () => {
             this.gameDataService.isActivePlayer = false;
-            this.gameDataService.socketClientService.send(SocketEvent.PlayerList, this.gameDataService.accessCode);
+            this.updatePlayerList();
         });
         this.gameDataService.socketClientService.on(SocketEvent.SetActivePlayer, () => {
             this.gameDataService.isActivePlayer = true;
-            this.gameDataService.socketClientService.send(SocketEvent.GetPossibleMoves, {
-                accessCode: this.gameDataService.accessCode,
-                character: this.gameDataService.playerCharacter,
-            });
+            this.updatePossibleMoves();
         });
 
         this.gameDataService.socketClientService.on(SocketEvent.PlayerList, (characterList: Character[]) => {
@@ -131,10 +129,18 @@ export class InGameService {
 
         this.gameDataService.socketClientService.on(SocketEvent.PlayerMoved, () => {
             this.activeAnimation = false;
-            this.gameDataService.socketClientService.send(SocketEvent.GetPossibleMoves, {
-                accessCode: this.gameDataService.accessCode,
-                character: this.gameDataService.playerCharacter,
-            });
+            this.updatePossibleMoves();
+        });
+    }
+
+    private updatePlayerList() {
+        this.gameDataService.socketClientService.send(SocketEvent.PlayerList, this.gameDataService.accessCode);
+    }
+
+    private updatePossibleMoves() {
+        this.gameDataService.socketClientService.send(SocketEvent.GetPossibleMoves, {
+            accessCode: this.gameDataService.accessCode,
+            character: this.gameDataService.playerCharacter,
         });
     }
 }
