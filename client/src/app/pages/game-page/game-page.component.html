@@ -47,6 +47,12 @@
                 <div class="item-container" [style.backgroundImage]="'url(assets/ITEM_FRAME.png)'"></div>
                 <div class="item-container" [style.backgroundImage]="'url(assets/ITEM_FRAME.png)'"></div>
             </div>
+            <span>Déplacement restants: </span>
+            @if(this.playerCharacter.movementLeft){
+            <span>{{ this.playerCharacter.movementLeft }}</span>
+            }@else {
+            <span>0</span>
+            }
         </app-sidebar>
 
         <section class="play-area-container">

@@ -147,15 +147,16 @@ export class RoomService {
         this.randomizePlayerOrder(room, secondHalfStart, room.players.length, MIN_SPEED);
     }
 
-    // assignSpawnPointsToPlayers(accessCode: string, spawnPoints: Coordinate[]): void {
-    //     const room = this.getRoom(accessCode);
-    //     if (room) {
-    //         for (let i = 0; i < room.players.length; i++) {
-    //             room.players[i].position = spawnPoints[i];
-    //             room.players[i].spawnPosition = spawnPoints[i];
-    //         }
-    //     }
-    // }
+    assignSpawnPointsToPlayers(accessCode: string, spawnPoints: Coordinate[]): void {
+        const room = this.getRoom(accessCode);
+        if (room) {
+            for (let i = 0; i < room.players.length; i++) {
+                room.players[i].position = spawnPoints[i];
+                room.players[i].spawnPosition = spawnPoints[i];
+            }
+        }
+    }
+
     private generateUniqueName(room: RoomData, playerName: string): string {
         const existingNames = new Set(room.players.map((player) => player.name));
         let uniqueName = playerName;

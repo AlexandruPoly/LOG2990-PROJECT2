@@ -6,7 +6,9 @@ import { TimerManagementService } from '@app/services/timer-management/timer-man
 import { TurnManagementService } from '@app/services/turn-management/turn-management.service';
 import { Character } from '@common/character';
 import { SocketEvent } from '@common/cons-socket-events';
+import { Coordinate } from '@common/coordinate';
 import { SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
+
 import { Server, Socket } from 'socket.io';
 
 @WebSocketGateway()
@@ -115,8 +117,13 @@ export class RoomGateway {
     }
 
     @SubscribeMessage(SocketEvent.GetPossibleMoves)
-    getPossibleMoves(client: Socket, data: { accessCode: string; character: Character }) {
-        this.gameViewManagementService.getPossibleMoves(client, data.character.id);
+    getPossibleMoves(client: Socket, data: { accessCode: string; character: Character; maxMoves?: number }) {
+        this.gameViewManagementService.getPossibleMoves(client, data.accessCode, data.character.id);
+    }
+
+    @SubscribeMessage(SocketEvent.PlayerMoved)
+    playerMoves(client: Socket, data: { accessCode: string; character: Character; destination: Coordinate }) {
+        this.gameViewManagementService.setPlayerMove(client, this.server, data.accessCode, data.character.id, data.destination);
     }
 
     handleDisconnect(client: Socket) {

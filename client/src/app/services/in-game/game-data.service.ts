@@ -2,9 +2,7 @@ import { Injectable } from '@angular/core';
 import { GameMap } from '@app/interfaces/game-map';
 import { SocketClientService } from '@app/services/room-socket/socket-client.service';
 import { Character } from '@common/character';
-import { SocketEvent } from '@common/cons-socket-events';
-import { Coordinate } from '@common/coordinate';
-import { Tile } from '@common/tile';
+import { ReachableTileInfo } from '@common/reachable-tile-info';
 
 @Injectable({
     providedIn: 'root',
@@ -16,7 +14,7 @@ export class GameDataService {
     private _characterList: Character[];
     private _serverCountDown: number;
 
-    private _possibleMoves: Map<Tile, { cost: number; path: Coordinate[] }>;
+    private _possibleMoves: ReachableTileInfo[];
 
     // Combat
     private _fleeAttemptRemaining: number;
@@ -47,7 +45,7 @@ export class GameDataService {
         return this._accessCode;
     }
 
-    get possibleMoves(): Map<Tile, { cost: number; path: Coordinate[] }> {
+    get possibleMoves(): ReachableTileInfo[] {
         return this._possibleMoves;
     }
 
@@ -80,7 +78,7 @@ export class GameDataService {
         this._gameMap = gameMap;
     }
 
-    set possibleMoves(possibleMoves: Map<Tile, { cost: number; path: Coordinate[] }>) {
+    set possibleMoves(possibleMoves: ReachableTileInfo[]) {
         this._possibleMoves = possibleMoves;
     }
 
@@ -125,7 +123,6 @@ export class GameDataService {
         this.playerCharacter = playerCharacter;
         this.accessCode = accessCode;
         this.characterList = characterList;
-        // this.configureBaseSocketFeatures();
     }
 
     disconnect() {
@@ -139,12 +136,5 @@ export class GameDataService {
         this._inCombat = false;
         this._myTurn = false;
         this._opponentCharacter = {} as Character;
-    }
-
-    configureBaseSocketFeatures() {
-        this._socketClientService.on(SocketEvent.PlayerList, (characterList: Character[]) => {
-            console.log('PlayerList', characterList);
-            this.characterList = characterList;
-        });
     }
 }

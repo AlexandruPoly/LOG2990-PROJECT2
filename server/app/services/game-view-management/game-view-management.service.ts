@@ -1,15 +1,25 @@
+import { FALL_ON_ICE_CHANCE, MOVEMENT_INTERVAL, PERCENT } from '@app/const/const-values';
 import { GameMap } from '@app/interfaces/game-map';
 import { GameViewService } from '@app/services/game-view/game-view.service';
-import { SocketEvent } from '@common/cons-socket-events';
-import { Server } from 'Socket.io';
 import { MovementService } from '@app/services/movement/movement.service';
+import { TimeService } from '@app/services/time/time.service';
+import { TurnManagementService } from '@app/services/turn-management/turn-management.service';
+import { LogMessage } from '@common/cons-log';
+import { SocketEvent } from '@common/cons-socket-events';
+import { TileType } from '@common/const-tile';
+import { Coordinate } from '@common/coordinate';
+import { ReachableTileInfo } from '@common/reachable-tile-info';
+import { Tile } from '@common/tile';
 import { Injectable } from '@nestjs/common';
-import { Socket } from 'socket.io';
+import { Server, Socket } from 'socket.io';
 
 @Injectable()
 export class GameViewManagementService {
-    constructor(private readonly gameViewService: GameViewService,
-                private readonly movementService: MovementService
+    constructor(
+        private readonly gameViewService: GameViewService,
+        private readonly movementService: MovementService,
+        private readonly timeService: TimeService,
+        private readonly turnManagementService: TurnManagementService,
     ) {}
 
     initializeGameData(client: Socket, accessCode: string, gameMap: GameMap) {
@@ -20,20 +30,85 @@ export class GameViewManagementService {
         client.emit(SocketEvent.GameViewInitialized, gameMapConst);
     }
 
-    // getPlayerList(accessCode: string, server: Server) {
-    //     const players = this.gameViewService.getCharacters();
-    //     server.to(accessCode).emit(SocketEvent.PlayerList, players);
-    // }
+    getPlayerList(accessCode: string, server: Server) {
+        const players = this.gameViewService.getPlayerList(accessCode);
+        server.to(accessCode).emit(SocketEvent.PlayerList, players);
+    }
 
-    // getPossibleMoves(client: Socket, characterId: string) {
-    //     console.log('getPossibleMoves');
-    //     const possibleMoves = this.movementService.calculateReachableTilesWithPaths(
-    //         this.gameViewService.getGameMap().mapGrid,
-    //         this.gameViewService.getCharacterById(characterId).position,
-    //         this.gameViewService.getCharacters(),
-    //         this.gameViewService.getCharacterById(characterId).speed);
+    getPossibleMoves(client: Socket, accessCode: string, characterId: string) {
+        const possibleMoves = this.movementService.calculateReachableTilesWithPaths(
+            this.gameViewService.getGameMap(accessCode).mapGrid,
+            this.gameViewService.getPlayerById(accessCode, characterId).position,
+            this.gameViewService.getPlayerList(accessCode),
+            this.gameViewService.getPlayerById(accessCode, characterId).movementLeft,
+        );
 
-    //     client.emit(SocketEvent.GetPossibleMoves, possibleMoves);
-    // }
+        client.emit(SocketEvent.GetPossibleMoves, possibleMoves);
+    }
 
+    async setPlayerMove(client: Socket, server: Server, accessCode: string, characterId: string, destination: Coordinate) {
+        const possibleMoves = this.movementService.calculateReachableTilesWithPaths(
+            this.gameViewService.getGameMap(accessCode).mapGrid,
+            this.gameViewService.getPlayerById(accessCode, characterId).position,
+            this.gameViewService.getPlayerList(accessCode),
+            this.gameViewService.getPlayerById(accessCode, characterId).speed,
+        );
+
+        let reachableTileInfo: ReachableTileInfo;
+        const characterName = this.gameViewService.getPlayerById(accessCode, characterId).name;
+        const gameMap = this.gameViewService.getGameMap(accessCode);
+        possibleMoves.forEach((element) => {
+            if (element.coordinate.x === destination.x && element.coordinate.y === destination.y) {
+                reachableTileInfo = element;
+            }
+        });
+
+        for (let i = 1; i < reachableTileInfo.path.length; i++) {
+            await new Promise((resolve) => setTimeout(resolve, MOVEMENT_INTERVAL));
+            this.gameViewService.getPlayerById(accessCode, characterId).position = reachableTileInfo.path[i];
+
+            const tileCost = this.getMovementCostForTileType(gameMap.mapGrid[reachableTileInfo.path[i].x][reachableTileInfo.path[i].y]);
+
+            if (tileCost === 0) {
+                if (this.fallOnIce(client, accessCode, server, characterName)) {
+                    return;
+                }
+            }
+
+            this.gameViewService.getPlayerById(accessCode, characterId).movementLeft =
+                this.gameViewService.getPlayerById(accessCode, characterId).movementLeft - tileCost;
+            this.getPlayerList(accessCode, server);
+        }
+
+        server.to(accessCode).emit(SocketEvent.PlayerMoved);
+    }
+
+    private fallOnIce(client: Socket, accessCode: string, server: Server, characterName: string): boolean {
+        if (Math.floor(Math.random() * PERCENT) < FALL_ON_ICE_CHANCE) {
+            server.to(accessCode).emit(SocketEvent.LogMessage, {
+                userName: characterName,
+                message: LogMessage.FailOnIce,
+                sentTime: this.timeService.getCurrentTime(),
+                is2PlayersToShow: true,
+            });
+            this.turnManagementService.handleEndTurn(client, server, accessCode);
+            return true;
+        }
+        return false;
+    }
+
+    private getMovementCostForTileType(tile: Tile) {
+        switch (tile.tileType) {
+            case TileType.Ice:
+                return 0;
+            case TileType.Water:
+                return 2;
+            case TileType.Ground:
+                return 1;
+            case TileType.OpenedDoor:
+                return 1;
+            default:
+                return 1;
+        }
+    }
 }

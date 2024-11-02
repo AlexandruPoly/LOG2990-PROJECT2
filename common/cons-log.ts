@@ -16,6 +16,7 @@ export enum LogMessage {
     GameEndThanks = 'Merci d\'avoir joué',
     PlayerRemaining = 'Liste des joueurs restants\n',
     TurnStart = ' va commencer son tour',
+    FailOnIce = 'est tombé sur une plaque de glace et a glissé',
 
     
 }

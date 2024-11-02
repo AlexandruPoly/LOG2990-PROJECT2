@@ -1,4 +1,3 @@
-import { GameMap } from '@app/interfaces/game-map';
 import { TileType } from '@common/const-tile';
 import { D4, D6 } from '@app/const/const-values';
 import { GameViewService } from '@app/services/game-view/game-view.service';

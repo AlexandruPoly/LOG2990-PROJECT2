@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Coordinate } from '@app/interfaces/coordinate';
-import { Tile } from '@app/interfaces/tile';
-import { TileType } from 'src/const/const-tile';
+import { Tile } from '@common/tile';
+import { TileType } from '@common/const-tile';
 import { TileComponent } from './tile.component';
 import { ItemContainerService } from '@app/services/Item-Container/item-container.service';
 describe('TileComponent', () => {

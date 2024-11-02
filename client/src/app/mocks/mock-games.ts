@@ -1,6 +1,6 @@
 import { GameMap } from '@app/interfaces/game-map';
-import { Tile } from '@app/interfaces/tile';
-import { TileType } from 'src/const/const-tile';
+import { Tile } from '@common/tile';
+import { TileType } from '@common/const-tile';
 
 export const MOCK_GAME_1: GameMap = {
     _id: '1',

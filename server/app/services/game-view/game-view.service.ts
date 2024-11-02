@@ -1,11 +1,12 @@
 import { TURN_DURATION } from '@app/const/const-values';
 import { GameData } from '@app/interfaces/game-data';
 import { GameMap } from '@app/interfaces/game-map';
-import { Tile } from '@common/tile';
-import { Character } from '@common/character';
-import { Coordinate } from '@common/coordinate';
-import { Injectable } from '@nestjs/common';
 import { TimerManagementService } from '@app/services/timer-management/timer-management.service';
+import { Character } from '@common/character';
+import { ItemType } from '@common/const-items';
+import { Coordinate } from '@common/coordinate';
+import { Tile } from '@common/tile';
+import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class GameViewService {
@@ -36,9 +37,10 @@ export class GameViewService {
         this.gameData.set(accessCode, gameData);
     }
 
-    // getCharacterById(characterId: string): Character {
-    //     return this.characterList.find((character) => character.id === characterId);
-    // }
+    getPlayerById(accessCode: string, playerId: string): Character | undefined {
+        const gameData = this.gameData.get(accessCode);
+        return gameData ? gameData.playerList.find((player) => player.id === playerId) : undefined;
+    }
 
     getPlayerList(accessCode: string): Character[] | undefined {
         const gameData = this.gameData.get(accessCode);
@@ -192,19 +194,28 @@ export class GameViewService {
         }
     }
 
-    // getSpawnPoint(): Coordinate[] {
-    //     return this.spawnPoint;
-    // }
+    resetPlayerMovementLeft(accessCode: string): void {
+        const gameData = this.gameData.get(accessCode);
+        if (gameData) {
+            for (const player of gameData.playerList) {
+                player.movementLeft = player.speed;
+            }
+        }
+    }
 
-    // private findSpawnPoint(): void {
-    //     console.log('GameViewService:findSpawnPoint');
-    //     for (let x = 0; x < this.gameMap.mapGrid.length; x++) {
-    //         for (let y = 0; y < this.gameMap.mapGrid[x].length; y++) {
-    //             if (this.gameMap.mapGrid[x][y].itemType === ItemType.SpawnPoint) {
-    //                 console.log('SpawnPoint found at:', { x, y });
-    //                 this.spawnPoint.push({ x, y });
-    //             }
-    //         }
-    //     }
-    // }
+    findSpawnPoint(accessCode: string): Coordinate[] {
+        const gameData = this.gameData.get(accessCode);
+        if (gameData) {
+            const spawnPoint: Coordinate[] = [];
+            for (let x = 0; x < gameData.gameMap.mapGrid.length; x++) {
+                for (let y = 0; y < gameData.gameMap.mapGrid[x].length; y++) {
+                    if (gameData.gameMap.mapGrid[x][y].itemType === ItemType.SpawnPoint) {
+                        spawnPoint.push({ x, y });
+                    }
+                }
+            }
+            return spawnPoint;
+        }
+        return [];
+    }
 }

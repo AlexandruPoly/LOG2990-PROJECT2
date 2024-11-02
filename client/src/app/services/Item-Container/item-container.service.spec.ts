@@ -4,7 +4,7 @@ import { Coordinate } from '@app/interfaces/coordinate';
 import { MOCK_GAME_3, MOCK_TILE, MOCK_TILE_WALL } from '@app/mocks/mock-games';
 import { ITEM_CONTAINER_DATA } from '@app/mocks/mock-item-container-data';
 import { ItemService } from '@app/services/item/item.service';
-import { ItemType } from 'src/const/const-items';
+import { ItemType } from '@common/const-items';
 import { ItemContainerService } from './item-container.service';
 
 describe('ItemContainerService', () => {

@@ -1,6 +1,6 @@
 import { ItemContainerData } from '@app/classes/item-container-data';
 import { ItemService } from '@app/services/item/item.service';
-import { ItemType } from 'src/const/const-items';
+import { ItemType } from '@common/const-items';
 import { MOCK_GAME_3 } from './mock-games';
 
 export const ITEM_CONTAINER_DATA: ItemContainerData = new ItemContainerData(new ItemService());

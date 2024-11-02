@@ -41,4 +41,5 @@ export enum SocketEvent {
     DoorClosed = 'doorClosed',
     StopTurnTimer = 'stopTurnTimer',
     ResumeTimer = 'resumeTimer',
+    PlayerMoved = 'playerMoved',
 }

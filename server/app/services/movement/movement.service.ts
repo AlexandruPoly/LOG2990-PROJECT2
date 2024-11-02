@@ -1,6 +1,7 @@
 import { Character } from '@common/character';
 import { TileType } from '@common/const-tile';
 import { Coordinate } from '@common/coordinate';
+import { ReachableTileInfo } from '@common/reachable-tile-info';
 import { Tile } from '@common/tile';
 import { Injectable } from '@nestjs/common';
 
@@ -12,7 +13,7 @@ export class MovementService {
         startingCoordinate: Coordinate,
         characterList: Character[],
         maxMoves: number,
-    ): Map<Tile, { cost: number; path: Coordinate[] }> {
+    ): ReachableTileInfo[] {
         const numRows = tiles.length;
         const numCols = tiles[0].length;
 
@@ -74,13 +75,8 @@ export class MovementService {
         return this.findReachableTiles(dist, maxMoves, prev, tiles);
     }
 
-    private findReachableTiles(
-        dist: number[][],
-        maxMoves: number,
-        prev: Coordinate[][],
-        tiles: Tile[][],
-    ): Map<Tile, { cost: number; path: Coordinate[] }> {
-        const reachableTiles = new Map<Tile, { cost: number; path: Coordinate[] }>();
+    private findReachableTiles(dist: number[][], maxMoves: number, prev: Coordinate[][], tiles: Tile[][]): ReachableTileInfo[] {
+        const reachableTiles: ReachableTileInfo[] = [];
         const numCols = tiles[0].length;
         const numRows = tiles.length;
 
@@ -94,7 +90,11 @@ export class MovementService {
                         path.unshift(currCoord);
                         currCoord = prev[currCoord.x][currCoord.y];
                     }
-                    reachableTiles.set(tiles[row][col], { cost, path });
+                    reachableTiles.push({
+                        coordinate: { x: row, y: col },
+                        cost,
+                        path,
+                    });
                 }
             }
         }

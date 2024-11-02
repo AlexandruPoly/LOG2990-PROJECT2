@@ -4,7 +4,7 @@ import { MatTooltip } from '@angular/material/tooltip';
 import { By } from '@angular/platform-browser';
 import { Item } from '@app/interfaces/item';
 import { ItemContainerService } from '@app/services/Item-Container/item-container.service';
-import { ItemType } from 'src/const/const-items';
+import { ItemType } from '@common/const-items';
 import { ItemComponent } from './item.component';
 
 describe('ItemComponent', () => {
