@@ -1,195 +1,199 @@
-// import { TestBed } from '@angular/core/testing';
-// import { Coordinate } from '@app/interfaces/coordinate';
-// import { DrawingService } from './drawing.service';
+import { TestBed } from '@angular/core/testing';
+import { DrawingService, Layer } from './drawing.service';
+import { Coordinate } from '@app/interfaces/coordinate';
 
-// describe('DrawingService', () => {
-//     let service: DrawingService;
-//     let mockContext: jasmine.SpyObj<CanvasRenderingContext2D>;
-//     let originalImage: typeof Image;
+describe('DrawingService', () => {
+    let service: DrawingService;
+    let mockContextFront: CanvasRenderingContext2D;
+    let mockContextBack: CanvasRenderingContext2D;
 
-//     const WIDTH = 800;
-//     const HEIGHT = 600;
+    beforeEach(() => {
+        TestBed.configureTestingModule({});
+        service = TestBed.inject(DrawingService);
 
-//     beforeEach(() => {
-//         TestBed.configureTestingModule({
-//             providers: [DrawingService],
-//         });
-//         service = TestBed.inject(DrawingService);
+        mockContextFront = document.createElement('canvas').getContext('2d') as CanvasRenderingContext2D;
+        mockContextBack = document.createElement('canvas').getContext('2d') as CanvasRenderingContext2D;
 
-//         mockContext = jasmine.createSpyObj<CanvasRenderingContext2D>('CanvasRenderingContext2D', [
-//             'clearRect',
-//             'strokeRect',
-//             'fillRect',
-//             'beginPath',
-//             'moveTo',
-//             'lineTo',
-//             'stroke',
-//             'drawImage',
-//         ]);
+        service.contextFront = mockContextFront;
+        service.contextBack = mockContextBack;
+        service.tileDimension = 50;
+    });
 
-//         Object.defineProperty(mockContext, 'canvas', {
-//             value: { width: WIDTH, height: HEIGHT } as HTMLCanvasElement,
-//         });
+    class MockImage {
+        onload: () => void = () => {};
+        set src(_src: string) {
+            setTimeout(() => {
+                this.onload();
+            }, 0);
+        }
+    }
 
-//         service.context = mockContext;
-//         service.tileDimension = 50;
-//     });
+    it('should be created', () => {
+        expect(service).toBeTruthy();
+    });
 
-//     beforeAll(() => {
-//         originalImage = window.Image;
-//     });
+    it('should set stroke size', () => {
+        service.setStrokeSize(Layer.FRONT, 5);
+        expect(mockContextFront.lineWidth).toBe(5);
+    });
 
-//     afterAll(() => {
-//         window.Image = originalImage;
-//     });
+    it('should set stroke color', () => {
+        service.setStrokeColor(Layer.BACK, 'red');
+        expect(mockContextBack.strokeStyle).toBe('#ff0000'); // Updated expected value
+    });
 
-//     it('should be created', () => {
-//         expect(service).toBeTruthy();
-//     });
+    it('should clear canvas', () => {
+        spyOn(mockContextFront, 'clearRect');
+        service.clearCanvas(Layer.FRONT);
+        expect(mockContextFront.clearRect).toHaveBeenCalledWith(0, 0, mockContextFront.canvas.width, mockContextFront.canvas.height);
+    });
 
-//     it('should set and get context', () => {
-//         const newContext = {} as CanvasRenderingContext2D;
-//         service.context = newContext;
-//         expect(service.context).toBe(newContext);
-//     });
+    it('should clear all canvases', () => {
+        spyOn(service, 'clearCanvas');
+        service.clearAllCanvas();
+        expect(service.clearCanvas).toHaveBeenCalledWith(Layer.FRONT);
+        expect(service.clearCanvas).toHaveBeenCalledWith(Layer.BACK);
+    });
 
-//     it('should set and get tileDimension', () => {
-//         service.tileDimension = 100;
-//         const expected = 100;
-//         expect(service.tileDimension).toBe(expected);
-//     });
+    it('should draw rectangle from coordinate', () => {
+        spyOn(mockContextFront, 'strokeRect');
+        spyOn(mockContextFront, 'fillRect');
+        service.rectangleFromCoordinate(Layer.FRONT, { x: 1, y: 1 });
+        expect(mockContextFront.strokeRect).toHaveBeenCalled();
+        expect(mockContextFront.fillRect).toHaveBeenCalled();
+    });
 
-//     describe('setStrokeSize', () => {
-//         const strokeSize = 5;
-//         it('should set lineWidth on context', () => {
-//             service.setStrokeSize(strokeSize);
-//             expect(mockContext.lineWidth).toBe(strokeSize);
-//         });
+    it('should draw image', (done) => {
+        const imageSrc = 'data:image/png;base64,...';
+        const coord: Coordinate = { x: 1, y: 1 };
+        spyOn(mockContextFront, 'drawImage');
+        spyOn(window as any, 'Image').and.callFake(() => new MockImage());
+        service.drawImage(Layer.FRONT, imageSrc, coord);
 
-//         it('should not throw if context is null', () => {
-//             service.context = null;
-//             expect(() => service.setStrokeSize(strokeSize)).not.toThrow();
-//         });
-//     });
+        setTimeout(() => {
+            expect(mockContextFront.drawImage).toHaveBeenCalled();
+            done();
+        }, 10);
+    });
 
-//     describe('setStrokeColor', () => {
-//         it('should set strokeStyle on context', () => {
-//             service.setStrokeColor('red');
-//             expect(mockContext.strokeStyle).toBe('red');
-//         });
+    it('should call drawImage when context is defined and image is loaded', (done) => {
+        service.contextFront = mockContextFront;
+        spyOn(mockContextFront, 'drawImage');
+        spyOn(window as any, 'Image').and.callFake(() => new MockImage());
+        const imageSrc = 'data:image/png;base64,...';
+        const coord: Coordinate = { x: 1, y: 1 };
 
-//         it('should not throw if context is null', () => {
-//             service.context = null;
-//             expect(() => service.setStrokeColor('red')).not.toThrow();
-//         });
-//     });
+        service.drawImage(Layer.FRONT, imageSrc, coord);
 
-//     describe('clearCanvas', () => {
-//         it('should call clearRect with canvas dimensions', () => {
-//             service.clearCanvas();
-//             expect(mockContext.clearRect).toHaveBeenCalledWith(0, 0, WIDTH, HEIGHT);
-//         });
+        setTimeout(() => {
+            expect(mockContextFront.drawImage).toHaveBeenCalled();
+            done();
+        }, 10);
+    });
 
-//         it('should not throw if context is null', () => {
-//             service.context = null;
-//             expect(() => service.clearCanvas()).not.toThrow();
-//         });
-//     });
+    it('should set image src after onload is defined', (done) => {
+        service.contextFront = mockContextFront;
+        spyOn(mockContextFront, 'drawImage');
+        const mockImage = new MockImage();
+        spyOn(window as any, 'Image').and.returnValue(mockImage);
+        const imageSrc = 'data:image/png;base64,...';
+        const coord: Coordinate = { x: 1, y: 1 };
 
-//     describe('rectangleFromCoordinate', () => {
-//         // it('should call strokeRect with correct parameters', () => {
-//         //     const coord: Coordinate = { x: 2, y: 3 };
-//         //     service.rectangleFromCoordinate(coord);
+        service.drawImage(Layer.FRONT, imageSrc, coord);
 
-//         //     const expectedX = service.tileDimension * coord.y;
-//         //     const expectedY = service.tileDimension * coord.x;
-//         //     const expectedWidth = service.tileDimension;
-//         //     const expectedHeight = service.tileDimension;
+        setTimeout(() => {
+            expect(mockContextFront.drawImage).toHaveBeenCalled();
+            done();
+        }, 10);
+    });
 
-//         //     expect(mockContext.strokeRect).toHaveBeenCalledWith(expectedX, expectedY, expectedWidth, expectedHeight);
-//         //     expect(service['rectangleCoordinates']).toContain(coord);
-//         // });
+    it('should draw path tile to tile', () => {
+        spyOn(mockContextFront, 'moveTo');
+        spyOn(mockContextFront, 'lineTo');
+        service.drawPathTileToTile(Layer.FRONT, { x: 1, y: 1 }, { x: 2, y: 2 });
+        expect(mockContextFront.moveTo).toHaveBeenCalled();
+        expect(mockContextFront.lineTo).toHaveBeenCalled();
+    });
 
-//         it('should not throw if context is null', () => {
-//             service.context = null;
-//             const coord: Coordinate = { x: 2, y: 3 };
-//             expect(() => service.rectangleFromCoordinate(coord)).not.toThrow();
-//         });
-//     });
+    it('should draw hover zone', () => {
+        spyOn(mockContextFront, 'strokeRect');
+        service.drawHoverZone(Layer.FRONT, { x: 1, y: 1 });
+        expect(mockContextFront.strokeRect).toHaveBeenCalled();
+    });
 
-//     describe('drawZoneOfRectangle', () => {
-//         it('should draw and fill rectangles with correct operations', () => {
-//             const coords: Coordinate[] = [
-//                 { x: 1, y: 1 },
-//                 { x: 2, y: 2 },
-//             ];
-//             service['rectangleCoordinates'] = [...coords];
+    it('should draw full path', () => {
+        spyOn(mockContextFront, 'beginPath');
+        spyOn(mockContextFront, 'stroke');
+        service.drawFullPath(Layer.FRONT, [{ x: 1, y: 1 }, { x: 2, y: 2 }]);
+        expect(mockContextFront.beginPath).toHaveBeenCalled();
+        expect(mockContextFront.stroke).toHaveBeenCalled();
+    });
 
-//             service.drawZoneOfRectangle();
+    it('should draw possible move', () => {
+        spyOn(mockContextFront, 'strokeRect');
+        spyOn(mockContextFront, 'fillRect');
+        service.drawPossibleMove(Layer.FRONT, [{ x: 1, y: 1 }, { x: 2, y: 2 }]);
+        expect(mockContextFront.strokeRect).toHaveBeenCalled();
+        expect(mockContextFront.fillRect).toHaveBeenCalled();
+    });
 
-//             expect(mockContext.globalCompositeOperation).toBe('source-over');
-//             expect(mockContext.globalAlpha).toBe(1);
+    it('should get and set contextFront', () => {
+        service.contextFront = mockContextFront;
+        expect(service.contextFront).toBe(mockContextFront);
+    });
 
-//             coords.forEach((coord) => {
-//                 const expectedX = service.tileDimension * coord.y;
-//                 const expectedY = service.tileDimension * coord.x;
+    it('should get and set contextBack', () => {
+        service.contextBack = mockContextBack;
+        expect(service.contextBack).toBe(mockContextBack);
+    });
 
-//                 expect(mockContext.fillRect).toHaveBeenCalledWith(expectedX, expectedY, service.tileDimension, service.tileDimension);
-//             });
+    it('should get and set tileDimension', () => {
+        service.tileDimension = 100;
+        expect(service.tileDimension).toBe(100);
+    });
 
-//             expect(service['rectangleCoordinates'].length).toBe(0);
-//         });
+    it('should return null if the context is not defined', () => {
+        service.contextFront = null;
+        expect(service['getContext'](Layer.FRONT)).toBeNull();
+    });
 
-//         it('should not throw if context is null', () => {
-//             service.context = null;
-//             expect(() => service.drawZoneOfRectangle()).not.toThrow();
-//         });
-//     });
+    it('should handle drawImage with an undefined coordinate', () => {
+        spyOn(mockContextFront, 'drawImage');
+        service.drawImage(Layer.FRONT, 'imageSrc', undefined);
+        expect(mockContextFront.drawImage).not.toHaveBeenCalled();
+    });
 
-//     describe('drawImage', () => {
-//         // it('should draw image at correct position when loaded', () => {
-//         //     const imageSrc = 'test-image.png';
-//         //     const coord: Coordinate = { x: 1, y: 1 };
+    it('should call moveToCenter and lineToCenter in drawPathTileToTile', () => {
+        spyOn(service as any, 'moveToCenter');
+        spyOn(service as any, 'lineToCenter');
+        service.drawPathTileToTile(Layer.FRONT, { x: 1, y: 1 }, { x: 2, y: 2 });
+        expect(service['moveToCenter']).toHaveBeenCalled();
+        expect(service['lineToCenter']).toHaveBeenCalled();
+    });
 
-//         //     const mockImage = new Image();
+    it('should convert coordinates correctly', () => {
+        service.tileDimension = 50;
+        const coordPixels = service['coordinatesToPixels']({ x: 2, y: 3 });
+        expect(coordPixels).toEqual({ x: 150, y: 100 });
+    });
 
-//         //     spyOn(window, 'Image').and.returnValue(mockImage);
+    it('should call moveTo with correct coordinates in moveToCenter', () => {
+        const coordinatePixel: Coordinate = { x: 100, y: 100 };
+        spyOn(mockContextFront, 'moveTo');
+        (service as any)['moveToCenter'](Layer.FRONT, coordinatePixel);
+        expect(mockContextFront.moveTo).toHaveBeenCalledWith(
+            coordinatePixel.x + service.tileDimension / 2,
+            coordinatePixel.y + service.tileDimension / 2
+        );
+    });
 
-//         //     mockImage.onload = () => {
-//         //         expect(mockContext.drawImage).toHaveBeenCalled();
-//         //     };
-
-//         //     service.drawImage(imageSrc, coord);
-//         //     expect(mockImage.src).toBe(imageSrc);
-//         // });
-
-//         it('should not throw if context is null', () => {
-//             service.context = null;
-//             expect(() => service.drawImage('test.png', { x: 0, y: 0 })).not.toThrow();
-//         });
-//     });
-
-//     describe('drawPathTileToTile', () => {
-//         it('should draw a path from one tile to another', () => {
-//             const co1: Coordinate = { x: 1, y: 1 };
-//             const co2: Coordinate = { x: 2, y: 2 };
-
-//             service.drawPathTileToTile(co1, co2);
-
-//             const expectedStartX = service.tileDimension * co1.y + service.tileDimension / 2;
-//             const expectedStartY = service.tileDimension * co1.x + service.tileDimension / 2;
-//             const expectedEndX = service.tileDimension * co2.y + service.tileDimension / 2;
-//             const expectedEndY = service.tileDimension * co2.x + service.tileDimension / 2;
-
-//             expect(mockContext.beginPath).toHaveBeenCalled();
-//             expect(mockContext.moveTo).toHaveBeenCalledWith(expectedStartX, expectedStartY);
-//             expect(mockContext.lineTo).toHaveBeenCalledWith(expectedEndX, expectedEndY);
-//             expect(mockContext.stroke).toHaveBeenCalled();
-//         });
-
-//         it('should not throw if context is null', () => {
-//             service.context = null;
-//             expect(() => service.drawPathTileToTile({ x: 0, y: 0 }, { x: 1, y: 1 })).not.toThrow();
-//         });
-//     });
-// });
+    it('should call lineTo with correct coordinates in lineToCenter', () => {
+        const coordinatePixel: Coordinate = { x: 150, y: 150 };
+        spyOn(mockContextFront, 'lineTo');
+        (service as any)['lineToCenter'](Layer.FRONT, coordinatePixel);
+        expect(mockContextFront.lineTo).toHaveBeenCalledWith(
+            coordinatePixel.x + service.tileDimension / 2,
+            coordinatePixel.y + service.tileDimension / 2
+        );
+    });
+});
