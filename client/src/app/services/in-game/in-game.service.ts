@@ -104,14 +104,19 @@ export class InGameService {
         this.gameDataService.socketClientService.on(SocketEvent.TimerExpired, () => {
             this.endTurn();
         });
-        this.gameDataService.socketClientService.on(SocketEvent.TurnPassed, () => {
+        this.gameDataService.socketClientService.on(SocketEvent.EndTurn, () => {
             this.gameDataService.isActivePlayer = false;
             this.gameDataService.socketClientService.send(SocketEvent.PlayerList, this.gameDataService.accessCode);
         });
-        this.gameDataService.socketClientService.on(SocketEvent.SetActivePlayer, (activePlayerId : String) => {
-            if(activePlayerId === this.gameDataService.playerCharacter.id)
+        this.gameDataService.socketClientService.on(SocketEvent.StartTurn, () => {
+            if(this.gameDataService.activePlayerId === this.gameDataService.playerCharacter.id) {
                 this.gameDataService.isActivePlayer = true;
-            
+                console.log('activePlayerId', this.gameDataService.activePlayerId);
+            }
+        });
+        this.gameDataService.socketClientService.on(SocketEvent.SetActivePlayer, (activePlayerId : string) => {
+            this.gameDataService.activePlayerId = activePlayerId;
+
             this.gameDataService.socketClientService.send(SocketEvent.GetPossibleMoves, {
                 accessCode: this.gameDataService.accessCode,
                 character: this.gameDataService.playerCharacter,

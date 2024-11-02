@@ -13,6 +13,7 @@ export class GameDataService {
     private _playerCharacter: Character;
     private _characterList: Character[];
     private _serverCountDown: number;
+    private _activePlayerId: string;
 
     private _possibleMoves: ReachableTileInfo[];
 
@@ -33,6 +34,10 @@ export class GameDataService {
 
     get isActivePlayer(): boolean {
         return this._isActivePlayer;
+    }
+
+    get activePlayerId(): string {
+        return this._activePlayerId;
     }
 
     get playerCharacter(): Character {
@@ -86,6 +91,10 @@ export class GameDataService {
 
     set gameMap(gameMap: GameMap) {
         this._gameMap = gameMap;
+    }
+
+    set activePlayerId(activePlayerId: string) {
+        this._activePlayerId = activePlayerId;
     }
 
     set possibleMoves(possibleMoves: ReachableTileInfo[]) {

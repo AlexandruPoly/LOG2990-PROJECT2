@@ -14,30 +14,26 @@ export class TurnManagementService {
         private readonly timeService: TimeService,
     ) {}
 
-    // handleStartBreak(client: Socket, server: Server, accessCode: string) {
-    //     this.timerService.startBreakTimer(accessCode, server);
-    //     const activePlayerId = this.gameViewService.getActivePlayerId(accessCode);
-    //     const currentPlayerSocketId = this.gameViewService.getCurrentPlayerSocketId(accessCode);
-
-    //     this.gameViewService.resetPlayerMovementLeft(accessCode);
-
-    //     server.to(accessCode).emit(SocketEvent.StartBreak, activePlayerId);
-    // }
+    handleStartBreak(client: Socket, server: Server, accessCode: string) {
+        const activePlayerId = this.gameViewService.getActivePlayerId(accessCode);
+        
+        server.to(accessCode).emit(SocketEvent.SetActivePlayer, activePlayerId);
+        this.timerService.startBreakTimer(accessCode, server);
+    }
 
     handleEndTurn(client: Socket, server: Server, accessCode: string) {
-        client.emit(SocketEvent.TurnPassed);
+        client.emit(SocketEvent.EndTurn);
         this.gameViewService.changePlayerTurn(accessCode);
-        this.timerService.startBreakTimer(accessCode, server);
+        this.handleStartBreak(client, server, accessCode);
     }
 
     handleStartTurn(client: Socket, server: Server, accessCode: string) {
         this.timerService.startTurnTimer(accessCode, server);
         const currentPlayerSocketId = this.gameViewService.getCurrentPlayerSocketId(accessCode);
-        const activePlayerId = this.gameViewService.getActivePlayerId(accessCode);
-
+        
         this.gameViewService.resetPlayerMovementLeft(accessCode);
 
-        server.to(accessCode).emit(SocketEvent.SetActivePlayer, activePlayerId);
+        server.to(accessCode).emit(SocketEvent.StartTurn);
         server.to(accessCode).emit(SocketEvent.LogMessage, {
             sentTime: this.timeService.getCurrentTime(),
             message: LogMessage.SetActivePlayer,
