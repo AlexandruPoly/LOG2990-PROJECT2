@@ -31,14 +31,14 @@
         <div class="combat-container red">
             <label>Dé adverse :</label>
             <div class="dice-container">
-                @if(!this.myTurn){
+                @if(this.myTurn){
                 <img class="dice-img" src="{{ this.diceImage(this.attackerDice) }}" />
                 }@else {
                 <img class="dice-img" src="{{ this.diceImage(this.defenderDice) }}" />
                 }
             </div>
             <div>
-                <label>Fuites :</label>
+                <label class="flee-margin">Fuites :</label>
                 <div class="dice-container">
                     <label class="flee-text">{{ this.opponentCharacter.fleeAttemptRemaining }}</label>
                 </div>
@@ -46,14 +46,18 @@
         </div>
         <div class="combat-container green">
             <label>Votre dé:</label>
-            @if(this.myTurn){
-            <img class="dice-img" src="{{ this.diceImage(this.attackerDice) }}" />
-            }@else {
-            <img class="dice-img" src="{{ this.diceImage(this.defenderDice) }}" />
-            }
+            <div class="dice-container">
+                @if(!this.myTurn){
+                <img class="dice-img" src="{{ this.diceImage(this.attackerDice) }}" />
+                }@else {
+                <img class="dice-img" src="{{ this.diceImage(this.defenderDice) }}" />
+                }
+            </div>
             <div>
-                <label>Fuites :</label>
-                <label class="flee-text">{{ this.playerCharacter.fleeAttemptRemaining }}</label>
+                <label class="flee-margin">Fuites :</label>
+                <div class="dice-container">
+                    <label class="flee-text">{{ this.playerCharacter.fleeAttemptRemaining }}</label>
+                </div>
             </div>
         </div>
     </div>

@@ -2,8 +2,11 @@
 <body>
     <div class="container">
         <app-sidebar class="sidebar">
-            <div id="map-size-container">
+            <div class="center-container">
                 <span id="map-size">Carte : {{ this.gameMap.mapSize }} x {{ this.gameMap.mapSize }}</span>
+            </div>
+            <div class="center-container">
+                <span>Joueurs : {{ this.characterList.length }}</span>
             </div>
             <app-player-list-game-view [characterList]="this.characterList" [currentCharacter]="this.playerCharacter"></app-player-list-game-view>
 
@@ -46,21 +49,23 @@
                 </div>
 
                 <div class="stat-container">
-                    <p>Dé 4 assigné : {{ this.playerCharacter.d4Attribute }}</p>
-                    <p>Dé 6 assigné : {{ this.playerCharacter.d6Attribute }}</p>
+                    <span class="attribute">Dé 4 assigné : {{ this.playerCharacter.d4Attribute }}</span>
                 </div>
+                <span class="attribute">Dé 6 assigné : {{ this.playerCharacter.d6Attribute }}</span>
             </div>
             <div>
                 <div class="item-container" [style.backgroundImage]="'url(assets/ITEM_FRAME.png)'"></div>
                 <div class="item-container" [style.backgroundImage]="'url(assets/ITEM_FRAME.png)'"></div>
             </div>
-            <span>Déplacement restants: </span>
-            @if(this.playerCharacter.movementLeft){
-            <span>{{ this.playerCharacter.movementLeft }}</span>
-            }@else {
-            <span>0</span>
-            }
-            <span>Actions restantes ce tour : TODO</span>
+            <div class="stat-container">
+                <span class="attribute">Déplacement restants: </span>
+                @if(this.playerCharacter.movementLeft){
+                <span>{{ this.playerCharacter.movementLeft }}</span>
+                }@else {
+                <span>0</span>
+                }
+            </div>
+            <span class="attribute">Actions restantes ce tour : TODO</span>
         </app-sidebar>
 
         <section class="play-area-container">
@@ -79,22 +84,24 @@
         </section>
 
         <app-sidebar class="sidebar" id="right-sidebar">
-            <p id="timer">{{ this.countDown }}</p>
+            <div class="center-container">
+                <p id="timer">{{ this.countDown }}</p>
+            </div>
             <app-combat-view></app-combat-view>
-            <app-eight-bit-button
-                [ngClass]="{ 'button-disabled': !isActivePlayer }"
-                backgroundColor="#0000ff"
-                label="Terminer son tour"
-                (click)="endTurn()"
-            ></app-eight-bit-button>
-            <app-eight-bit-button
-                [ngClass]="{ 'button-disabled': !isActivePlayer }"
-                backgroundColor="#00ff00"
-                label="Exécuter une action"
-                (click)="this.startCombat()"
-            ></app-eight-bit-button>
-            <app-eight-bit-button backgroundColor="#ff0000" label="Abandonner la partie"></app-eight-bit-button>
+            @if(isActivePlayer && !this.inCombat){
+            <app-eight-bit-button backgroundColor="#0000ff" label="Terminer son tour" (click)="endTurn()"></app-eight-bit-button>
+            <app-eight-bit-button backgroundColor="#00ff00" label="Exécuter une action" (click)="this.startCombat()"></app-eight-bit-button>
+            }@else {
+            <app-eight-bit-button [isActive]="false" backgroundColor="#A9A9A9" label="Terminer son tour"></app-eight-bit-button>
+            <app-eight-bit-button [isActive]="false" backgroundColor="#A9A9A9" label="Exécuter une action"></app-eight-bit-button>
+            }
+            <app-eight-bit-button backgroundColor="#ff0000" label="Abandonner la partie" (click)="this.forfeitGame()"></app-eight-bit-button>
         </app-sidebar>
         <app-chat-and-logs [isLog]="true" [userName]="this.playerCharacter.name" [accessCode]="accessCode" [isLog]="true"></app-chat-and-logs>
     </div>
+    @if(this.showForfeitConfirm){
+    <app-confirm-box (confirm)="onConfirm()" (cancel)="onCancel()" confirmText="Abandonner" cancelText="Annuler">
+        Voulez-vous vraiment abandonner la partie ?
+    </app-confirm-box>
+    }
 </body>

@@ -60,3 +60,15 @@
 app-eight-bit-button {
     margin: 5px;
 }
+
+.dice-container {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    margin-top: -12px;
+}
+
+.flee-margin {
+    display: flex;
+    padding-top: 12px;
+}

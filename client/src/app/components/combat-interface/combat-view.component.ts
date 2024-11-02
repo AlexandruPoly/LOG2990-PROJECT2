@@ -35,7 +35,7 @@ export class CombatViewComponent {
             case 6:
                 return DiceLinks.dice6;
             default:
-                return '';
+                return DiceLinks.dice0;
         }
     }
 

@@ -1,6 +1,8 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
 import { ChatAndLogsComponent } from '@app/components/chat-and-logs/chat-and-logs.component';
+import { ConfirmBoxComponent } from '@app/components/confirm-box/confirm-box.component';
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
 import { GameMapComponent } from '@app/components/map/game-map.component';
 import { PlayerListGameViewComponent } from '@app/components/player-list-game-view/player-list-game-view.component';
@@ -12,7 +14,7 @@ import { GamePageService } from '@app/services/game-page/game-page.service';
 import { GameDataService } from '@app/services/in-game/game-data.service';
 import { InGameService } from '@app/services/in-game/in-game.service';
 import { Character } from '@common/character';
-import { CombatViewComponent } from '../../components/combat-view/combat-view.component';
+import { CombatViewComponent } from '../../components/combat-interface/combat-view.component';
 
 @Component({
     selector: 'app-game-view',
@@ -28,6 +30,7 @@ import { CombatViewComponent } from '../../components/combat-view/combat-view.co
         ChatAndLogsComponent,
         PlayerListGameViewComponent,
         CombatViewComponent,
+        ConfirmBoxComponent,
     ],
 })
 export class GamePageComponent implements OnInit, OnDestroy {
@@ -35,6 +38,7 @@ export class GamePageComponent implements OnInit, OnDestroy {
         private gamePageService: GamePageService,
         private inGameService: InGameService,
         private gameDataService: GameDataService,
+        private router: Router,
     ) {}
 
     get gameMap(): GameMap {
@@ -71,6 +75,10 @@ export class GamePageComponent implements OnInit, OnDestroy {
 
     get isActivePlayer(): boolean {
         return this.gameDataService.isActivePlayer;
+    }
+
+    get showForfeitConfirm(): boolean {
+        return this.gameDataService.showForfeitConfirm;
     }
 
     ngOnInit(): void {
@@ -119,5 +127,17 @@ export class GamePageComponent implements OnInit, OnDestroy {
 
     onMouseLeave(): void {
         this.gamePageService.handleMouseLeave();
+    }
+
+    forfeitGame() {
+        this.inGameService.forfeitGame();
+    }
+
+    onCancel() {
+        this.inGameService.cancelForfeit();
+    }
+
+    onConfirm() {
+        this.router.navigate(['/']);
     }
 }
