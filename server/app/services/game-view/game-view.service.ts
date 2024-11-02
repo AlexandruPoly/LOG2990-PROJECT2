@@ -1,32 +1,35 @@
-import { TURN_DURATION } from '@app/const/const-values';
-import { GameData } from '@app/interfaces/game-data';
+import { ServerMessage } from '@app/const/const-message';
+import { ExitedPlayers, GameData } from '@app/interfaces/game-data';
 import { GameMap } from '@app/interfaces/game-map';
-import { TimerManagementService } from '@app/services/timer-management/timer-management.service';
 import { Character } from '@common/character';
 import { ItemType } from '@common/const-items';
 import { Coordinate } from '@common/coordinate';
 import { Tile } from '@common/tile';
 import { Injectable } from '@nestjs/common';
+import { Server } from 'socket.io';
+import { SocketEvent } from '@common/cons-socket-events';
+import { TimerService } from '@app/services/timer/timer.service';
 
 @Injectable()
 export class GameViewService {
     gameData: Map<string, GameData> = new Map();
 
-    constructor(private readonly timeManagementService: TimerManagementService) {}
+    constructor(private readonly timerService: TimerService) {}
 
     initializeGameData(accessCode: string, gameMap: GameMap): void {
         const newGameData: GameData = {
             gameMap,
             playerList: [],
+            exitedPlayers: [],
             playerOne: null,
             playerTwo: null,
             turnCounter: 0,
-            countDown: TURN_DURATION,
-            interval: null,
+            activePlayerIndex: 0,
+            timer: { countDown: 0, interval: null, expirationEvent: '' },
         };
         this.gameData.set(accessCode, newGameData);
 
-        this.timeManagementService.initializeTimer(accessCode);
+        this.timerService.initializeTimer(accessCode, newGameData.timer);
     }
 
     getGameData(accessCode: string): GameData | undefined {
@@ -42,6 +45,11 @@ export class GameViewService {
         return gameData ? gameData.playerList.find((player) => player.id === playerId) : undefined;
     }
 
+    getPlayerBySocketId(accessCode: string, socketId: string): Character | undefined {
+        const gameData = this.gameData.get(accessCode);
+        return gameData ? gameData.playerList.find((player) => player.socketId === socketId) : undefined;
+    }
+
     getPlayerList(accessCode: string): Character[] | undefined {
         const gameData = this.gameData.get(accessCode);
         return gameData ? gameData.playerList : undefined;
@@ -51,6 +59,34 @@ export class GameViewService {
         const gameData = this.gameData.get(accessCode);
         if (gameData) {
             gameData.playerList = playerList;
+            this.gameData.set(accessCode, gameData);
+        }
+    }
+
+    getExitedPlayers(accessCode: string): ExitedPlayers[] | undefined {
+        const gameData = this.gameData.get(accessCode);
+        return gameData ? gameData.exitedPlayers : undefined;
+    }
+
+    getActivePlayerId(accessCode: string): string | undefined {
+        const gameData = this.gameData.get(accessCode);
+        return gameData ? gameData.playerList[gameData.activePlayerIndex].id : undefined;
+    }
+
+    playerExit(accessCode: string, player: Character, server: Server): void {
+        const gameData = this.gameData.get(accessCode);
+        if (gameData) {
+            gameData.playerList = gameData.playerList.filter((p) => p.id !== player.id);
+
+            gameData.exitedPlayers.push({ id: player.id, name: player.name, gamesWon: player.gamesWon });
+
+            server.to(accessCode).emit(SocketEvent.PlayerLeft, {
+                playerId: player.id,
+                message: ServerMessage.PlayerLeftMessage,
+                sentTime: new Date(),
+                userName: player.name,
+            });
+
             this.gameData.set(accessCode, gameData);
         }
     }
@@ -81,6 +117,25 @@ export class GameViewService {
         }
     }
 
+    getActivePlayerIndex(accessCode: string): number | undefined {
+        const gameData = this.gameData.get(accessCode);
+        return gameData ? gameData.activePlayerIndex : undefined;
+    }
+
+    changePlayerTurn(accessCode: string): void {
+        const gameData = this.gameData.get(accessCode);
+        if (gameData) {
+            gameData.activePlayerIndex = (gameData.activePlayerIndex + 1) % gameData.playerList.length;
+            this.gameData.set(accessCode, gameData);
+        }
+    }
+
+    getCurrentPlayerSocketId(accessCode: string): Character {
+        const gameData = this.gameData.get(accessCode);
+
+        return gameData.playerList[gameData.activePlayerIndex];
+    }
+
     getTurnCounter(accessCode: string): number | undefined {
         const gameData = this.gameData.get(accessCode);
         return gameData ? gameData.turnCounter : undefined;
@@ -90,32 +145,6 @@ export class GameViewService {
         const gameData = this.gameData.get(accessCode);
         if (gameData) {
             gameData.turnCounter = turnCounter;
-            this.gameData.set(accessCode, gameData);
-        }
-    }
-
-    getCountDown(accessCode: string): number | undefined {
-        const gameData = this.gameData.get(accessCode);
-        return gameData ? gameData.countDown : undefined;
-    }
-
-    setCountDown(accessCode: string, countDown: number): void {
-        const gameData = this.gameData.get(accessCode);
-        if (gameData) {
-            gameData.countDown = countDown;
-            this.gameData.set(accessCode, gameData);
-        }
-    }
-
-    getInterval(accessCode: string): NodeJS.Timeout | null | undefined {
-        const gameData = this.gameData.get(accessCode);
-        return gameData ? gameData.interval : undefined;
-    }
-
-    setInterval(accessCode: string, interval: NodeJS.Timeout | null): void {
-        const gameData = this.gameData.get(accessCode);
-        if (gameData) {
-            gameData.interval = interval;
             this.gameData.set(accessCode, gameData);
         }
     }
@@ -146,13 +175,6 @@ export class GameViewService {
         const gameData = this.gameData.get(accessCode);
         if (gameData) {
             gameData.turnCounter++;
-            this.gameData.set(accessCode, gameData);
-        }
-    }
-    decrementCountDown(accessCode: string): void {
-        const gameData = this.gameData.get(accessCode);
-        if (gameData) {
-            gameData.countDown--;
             this.gameData.set(accessCode, gameData);
         }
     }
@@ -217,5 +239,15 @@ export class GameViewService {
             return spawnPoint;
         }
         return [];
+    }
+
+    deleteGame(accessCode: string, server: Server): void {
+        const gameData = this.gameData.get(accessCode);
+
+        if (gameData) {
+            server.to(accessCode).emit(SocketEvent.RoomDestroyed, ServerMessage.GameEndedMessage);
+            server.in(accessCode).socketsLeave(accessCode);
+            this.gameData.delete(accessCode);
+        }
     }
 }

@@ -1,13 +1,11 @@
-import { FIRST_PLAYER_INDEX, MAX_SPEED, MIN_SPEED } from '@app/const/const-values';
+import { MAX_SPEED, MIN_SPEED, MIN_ACCESS_CODE, MAX_ACCESS_CODE, SPAWN_DECREMENT } from '@app/const/const-values';
 import { RoomData } from '@app/interfaces/room-data';
 import { Character } from '@common/character';
-import { Injectable } from '@nestjs/common';
 import { Coordinate } from '@common/coordinate';
+import { Injectable } from '@nestjs/common';
 
 @Injectable()
-export class RoomService {
-    private static readonly minAccessCode = 1000;
-    private static readonly maxAccessCode = 9000;
+export class LobbyService {
     private rooms: Map<string, RoomData> = new Map();
     private socketIdToPlayerData: Map<string, { accessCode: string; playerId: string; playerName: string }> = new Map();
 
@@ -25,11 +23,10 @@ export class RoomService {
         const room: RoomData = {
             accessCode,
             organizerId,
-            isLocked: false,
             isStarted: false,
+            isLocked: false,
             players: [],
             maxPlayers,
-            activePlayerIndex: FIRST_PLAYER_INDEX,
         };
         this.rooms.set(accessCode, room);
         return room;
@@ -37,23 +34,6 @@ export class RoomService {
 
     getRoom(accessCode: string): RoomData | undefined {
         return this.rooms.get(accessCode);
-    }
-
-    getRoomActivePlayerIndex(accessCode: string): number {
-        const room = this.getRoom(accessCode);
-        return room ? room.activePlayerIndex : -1;
-    }
-
-    changePlayerTurn(accessCode: string): void {
-        const room = this.getRoom(accessCode);
-        if (room) {
-            room.activePlayerIndex = (room.activePlayerIndex + 1) % room.players.length;
-        }
-    }
-
-    getCurrentPlayerSocketId(accessCode: string): Character {
-        const room = this.getRoom(accessCode);
-        return room.players[room.activePlayerIndex];
     }
 
     isRoomJoinable(accessCode: string): { success: boolean; reason?: string } {
@@ -139,7 +119,8 @@ export class RoomService {
         room.players.sort((a, b) => b.speed - a.speed);
 
         const firstHalfStart = 0;
-        const secondHalfStart = room.players.findIndex((player) => player.speed === MIN_SPEED);
+        let secondHalfStart = room.players.findIndex((player) => player.speed === MIN_SPEED);
+        secondHalfStart = secondHalfStart === -1 ? room.players.length : secondHalfStart;
 
         this.randomizePlayerOrder(room, firstHalfStart, secondHalfStart, MAX_SPEED);
         this.randomizePlayerOrder(room, secondHalfStart, room.players.length, MIN_SPEED);
@@ -148,10 +129,11 @@ export class RoomService {
     assignSpawnPointsToPlayers(accessCode: string, spawnPoints: Coordinate[]): void {
         const room = this.getRoom(accessCode);
         if (room) {
-            for (let i = 0; i < room.players.length; i++) {
-                room.players[i].position = spawnPoints[i];
-                room.players[i].spawnPosition = spawnPoints[i];
-            }
+            const shuffledSpawnPoints = spawnPoints.sort(() => Math.random() - SPAWN_DECREMENT);
+            room.players.forEach((player, index) => {
+                player.position = shuffledSpawnPoints[index];
+                player.spawnPosition = shuffledSpawnPoints[index];
+            });
         }
     }
 
@@ -171,7 +153,7 @@ export class RoomService {
     private generateUniqueAccessCode(): string {
         let code: string;
         do {
-            code = Math.floor(RoomService.minAccessCode + Math.random() * RoomService.maxAccessCode).toString();
+            code = Math.floor(MIN_ACCESS_CODE + Math.random() * MAX_ACCESS_CODE).toString();
         } while (this.rooms.has(code));
         return code;
     }

@@ -2,8 +2,9 @@ import { GameMap } from '@app/interfaces/game-map';
 import { CombatManagementService } from '@app/services/combat-management/combat-management.service';
 import { GameViewManagementService } from '@app/services/game-view-management/game-view-management.service';
 import { LobbyManagementService } from '@app/services/lobby-management/lobby-management.service';
-import { TimerManagementService } from '@app/services/timer-management/timer-management.service';
+import { TimerService } from '@app/services/timer/timer.service';
 import { TurnManagementService } from '@app/services/turn-management/turn-management.service';
+import { DisconnectionManagerService } from '@app/services/disconnection-management/disconnection-management.service';
 import { Character } from '@common/character';
 import { SocketEvent } from '@common/cons-socket-events';
 import { Coordinate } from '@common/coordinate';
@@ -18,11 +19,12 @@ export class RoomGateway {
 
     // eslint-disable-next-line max-params
     constructor(
-        private readonly timerManagementService: TimerManagementService,
+        private readonly timerService: TimerService,
         private readonly lobbyManagementService: LobbyManagementService,
         private readonly gameViewManagementService: GameViewManagementService,
         private readonly combatManagementService: CombatManagementService,
         private readonly turnManagementService: TurnManagementService,
+        private readonly disconnectionManagerService: DisconnectionManagerService,
     ) {}
     // on a besoin de ses services pour l'instant
     @SubscribeMessage(SocketEvent.StartTurn)
@@ -35,20 +37,25 @@ export class RoomGateway {
         this.turnManagementService.handleEndTurn(client, this.server, accessCode);
     }
 
+    @SubscribeMessage(SocketEvent.StartBreak)
+    handleStartBreak(client: Socket, accessCode: string) {
+        this.timerService.startBreakTimer(accessCode, this.server);
+    }
+
     // TODO : supprimer timerManagementService et juste utiliser timerService
     @SubscribeMessage(SocketEvent.StartTurnTimer)
     handleStartTurnTimer(client: Socket, accessCode: string) {
-        this.timerManagementService.startTurnTimer(accessCode, this.server);
+        this.timerService.startTurnTimer(accessCode, this.server);
     }
 
     @SubscribeMessage(SocketEvent.StopTurnTimer)
     handleStopTurnTimer(client: Socket, accessCode: string) {
-        this.timerManagementService.stopTurnTimer(accessCode);
+        this.timerService.stopTimer(accessCode);
     }
 
     @SubscribeMessage(SocketEvent.ResumeTimer)
     handleResumeTimer(client: Socket, accessCode: string) {
-        this.timerManagementService.resumeTimer(accessCode, this.server);
+        this.timerService.resumeTimer(accessCode, this.server);
     }
 
     @SubscribeMessage(SocketEvent.KickPlayer)
@@ -127,6 +134,6 @@ export class RoomGateway {
     }
 
     handleDisconnect(client: Socket) {
-        this.lobbyManagementService.handleDisconnect(client, this.server);
+        this.disconnectionManagerService.handleDisconnect(client, this.server);
     }
 }

@@ -6,4 +6,5 @@ export enum ServerMessage {
     RoomLocked = 'La salle est verrouillée',
     RoomUnlocked = "La salle a été dévérouillée par l'administrateur.",
     RoomCreationFailed = 'Erreur lors de la création de la salle',
+    GameEndedMessage = "La partie est terminée, il ne reste qu'un joueur",
 }
