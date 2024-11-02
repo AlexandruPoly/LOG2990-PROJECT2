@@ -65,6 +65,17 @@ export class GameViewManagementService {
             }
         });
 
+        if (!reachableTileInfo.path) {
+            server.to(accessCode).emit(SocketEvent.LogMessage, {
+                userName: characterName,
+                message: LogMessage.InvalidMove,
+                sentTime: this.timeService.getCurrentTime(),
+                is2PlayersToShow: true,
+            });
+            server.to(accessCode).emit(SocketEvent.PlayerMoved);
+            return;
+        }
+
         for (let i = 1; i < reachableTileInfo.path.length; i++) {
             await new Promise((resolve) => setTimeout(resolve, MOVEMENT_INTERVAL));
             this.gameViewService.getPlayerById(accessCode, characterId).position = reachableTileInfo.path[i];
