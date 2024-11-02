@@ -14,7 +14,6 @@ export interface Character {
     d4Attribute: string;
     isAdmin: boolean;
     gamesWon: number;
-    isConnected: boolean;
     socketId?: string;
     position?: Coordinate;
     spawnPosition?: Coordinate;

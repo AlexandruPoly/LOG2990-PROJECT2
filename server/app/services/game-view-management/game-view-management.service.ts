@@ -111,4 +111,19 @@ export class GameViewManagementService {
                 return 1;
         }
     }
+
+    handleDisconnectGameView(client: Socket, accessCode: string, server: Server): void {
+        const playerData = this.gameViewService.getPlayerBySocketId(accessCode, client.id);
+        if (playerData) {
+            this.gameViewService.playerExit(accessCode, playerData, server);
+            
+            const remainingPlayers = this.gameViewService.getPlayerList(accessCode);
+            if (remainingPlayers && remainingPlayers.length === 1) {
+                this.gameViewService.deleteGame(accessCode, server);
+            } else {
+                server.to(accessCode).emit(SocketEvent.PlayerList, remainingPlayers);
+            }
+        }
+    }
+    
 }

@@ -7,8 +7,8 @@ export const MAX_PLAYERS_NOT_FULL = 4;
 export const MOCK_ROOM: RoomData = {
     accessCode: 'test-room-access-code',
     organizerId: 'organizer-id',
-    isLocked: false,
     isStarted: false,
+    isLocked: false,
     players: [MOCK_CHARACTER_1],
     maxPlayers: 4,
     activePlayerIndex: 0,

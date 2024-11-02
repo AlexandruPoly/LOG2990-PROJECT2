@@ -1,13 +1,12 @@
-import { FIRST_PLAYER_INDEX, MAX_SPEED, MIN_SPEED } from '@app/const/const-values';
+import { FIRST_PLAYER_INDEX, MAX_SPEED, MIN_SPEED, MIN_ACCESS_CODE, MAX_ACCESS_CODE } from '@app/const/const-values';
 import { RoomData } from '@app/interfaces/room-data';
 import { Character } from '@common/character';
 import { Injectable } from '@nestjs/common';
 import { Coordinate } from '@common/coordinate';
 
 @Injectable()
-export class RoomService {
-    private static readonly minAccessCode = 1000;
-    private static readonly maxAccessCode = 9000;
+export class LobbyService {
+
     private rooms: Map<string, RoomData> = new Map();
     private socketIdToPlayerData: Map<string, { accessCode: string; playerId: string; playerName: string }> = new Map();
 
@@ -25,8 +24,8 @@ export class RoomService {
         const room: RoomData = {
             accessCode,
             organizerId,
-            isLocked: false,
             isStarted: false,
+            isLocked: false,
             players: [],
             maxPlayers,
             activePlayerIndex: FIRST_PLAYER_INDEX,
@@ -171,7 +170,7 @@ export class RoomService {
     private generateUniqueAccessCode(): string {
         let code: string;
         do {
-            code = Math.floor(RoomService.minAccessCode + Math.random() * RoomService.maxAccessCode).toString();
+            code = Math.floor(MIN_ACCESS_CODE + Math.random() * MAX_ACCESS_CODE).toString();
         } while (this.rooms.has(code));
         return code;
     }

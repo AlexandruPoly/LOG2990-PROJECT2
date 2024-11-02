@@ -113,7 +113,6 @@ export class CharacterCreationDialogComponent {
             d4Attribute: this.d4Attribute,
             isAdmin: false,
             gamesWon: 0,
-            isConnected: true,
             fleeAttemptRemaining: N_FLEE_ATTEMPT,
         };
 

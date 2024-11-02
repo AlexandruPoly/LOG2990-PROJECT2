@@ -18,7 +18,6 @@ export const MOCK_CHARACTER_1: Character = {
     gamesWon: 1,
     socketId: 'socket1',
     position: { x: 0, y: 0 },
-    isConnected: true,
     fleeAttemptRemaining: 2,
 };
 export const MOCK_CHARACTER_2: Character = {
@@ -36,7 +35,6 @@ export const MOCK_CHARACTER_2: Character = {
     gamesWon: 3,
     socketId: 'socket1',
     position: { x: 1, y: 1 },
-    isConnected: true,
     fleeAttemptRemaining: 2,
 };
 
