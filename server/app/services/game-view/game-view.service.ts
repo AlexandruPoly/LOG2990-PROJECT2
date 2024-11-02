@@ -1,6 +1,7 @@
 import { TURN_DURATION } from '@app/const/const-values';
 import { ServerMessage } from '@app/const/const-message';
 import { ExitedPlayers, GameData } from '@app/interfaces/game-data';
+import { TurnManagementService } from '@app/services/turn-management/turn-management.service';
 import { GameMap } from '@app/interfaces/game-map';
 import { Character } from '@common/character';
 import { ItemType } from '@common/const-items';
@@ -67,6 +68,11 @@ export class GameViewService {
     getExitedPlayers(accessCode: string): ExitedPlayers[] | undefined {
         const gameData = this.gameData.get(accessCode);
         return gameData ? gameData.exitedPlayers : undefined;
+    }
+
+    getActivePlayerId(accessCode: string): string | undefined {
+        const gameData = this.gameData.get(accessCode);
+        return gameData ? gameData.playerList[gameData.activePlayerIndex].id : undefined;
     }
 
     playerExit(accessCode: string, player: Character, server: Server): void {

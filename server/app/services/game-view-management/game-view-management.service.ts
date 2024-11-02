@@ -98,24 +98,13 @@ export class GameViewManagementService {
         return false;
     }
 
-    private getMovementCostForTileType(tile: Tile) {
-        switch (tile.tileType) {
-            case TileType.Ice:
-                return 0;
-            case TileType.Water:
-                return 2;
-            case TileType.Ground:
-                return 1;
-            case TileType.OpenedDoor:
-                return 1;
-            default:
-                return 1;
-        }
-    }
-
     handleDisconnectGameView(client: Socket, accessCode: string, server: Server): void {
         const playerData = this.gameViewService.getPlayerBySocketId(accessCode, client.id);
         if (playerData) {
+            if(this.gameViewService.getActivePlayerId(accessCode) === playerData.id) {
+                this.turnManagementService.handleEndTurn(client, server, accessCode);
+            }
+            
             this.gameViewService.playerExit(accessCode, playerData, server);
             
             const remainingPlayers = this.gameViewService.getPlayerList(accessCode);
