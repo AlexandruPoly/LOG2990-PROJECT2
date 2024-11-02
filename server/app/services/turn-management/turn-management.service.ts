@@ -29,15 +29,15 @@ export class TurnManagementService {
 
     handleStartTurn(client: Socket, server: Server, accessCode: string) {
         this.timerService.startTurnTimer(accessCode, server);
-        const currentPlayerSocketId = this.gameViewService.getCurrentPlayerSocketId(accessCode);
+        const activePlayer = this.gameViewService.getActivePlayer(accessCode);
         
         this.gameViewService.resetPlayerMovementLeft(accessCode);
 
         server.to(accessCode).emit(SocketEvent.StartTurn);
         server.to(accessCode).emit(SocketEvent.LogMessage, {
             sentTime: this.timeService.getCurrentTime(),
-            message: LogMessage.SetActivePlayer,
-            userName: currentPlayerSocketId.name,
+            message: LogMessage.StartTurn,
+            userName: activePlayer.name,
         });
     }
 }

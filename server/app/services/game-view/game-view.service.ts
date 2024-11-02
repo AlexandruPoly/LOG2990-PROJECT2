@@ -104,7 +104,7 @@ export class GameViewService {
         return gameData ? gameData.playerList[gameData.activePlayerIndex].id : undefined;
     }
 
-    getCurrentPlayerSocketId(accessCode: string): Character {
+    getActivePlayer(accessCode: string): Character {
         const gameData = this.gameData.get(accessCode);
 
         return gameData.playerList[gameData.activePlayerIndex];
