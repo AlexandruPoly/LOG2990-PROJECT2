@@ -43,18 +43,27 @@ describe('MovementService', () => {
 
             // Vérifier le nombre de tuiles accessibles
             const expectedNumberOfTiles = 7;
-            expect(result.size).toBe(expectedNumberOfTiles);
+            expect(result.length).toBe(expectedNumberOfTiles);
 
             // Vérifier que les tuiles attendues sont présentes
-            const expectedTiles = [tiles[0][0], tiles[0][1], tiles[0][2], tiles[1][0], tiles[1][1], tiles[1][2], tiles[2][1]];
+            const expectedCoordinates = [
+                { x: 0, y: 0 },
+                { x: 0, y: 1 },
+                { x: 0, y: 2 },
+                { x: 1, y: 0 },
+                { x: 1, y: 1 },
+                { x: 1, y: 2 },
+                { x: 2, y: 1 },
+            ];
 
-            for (const tile of expectedTiles) {
-                expect(result.has(tile)).toBeTruthy();
+            for (const coord of expectedCoordinates) {
+                const tileInfo = result.find((r) => r.coordinate.x === coord.x && r.coordinate.y === coord.y);
+                expect(tileInfo).toBeDefined();
             }
 
             // Vérifier les coûts et les chemins pour une tuile spécifique
-            const targetTile = tiles[2][1];
-            const tileData = result.get(targetTile);
+            const targetCoord = { x: 2, y: 1 };
+            const tileData = result.find((r) => r.coordinate.x === targetCoord.x && r.coordinate.y === targetCoord.y);
             expect(tileData).toBeDefined();
             expect(tileData?.cost).toBeLessThanOrEqual(maxMoves);
 
@@ -87,12 +96,20 @@ describe('MovementService', () => {
             const result = service.calculateReachableTilesWithPaths(tiles, startingCoordinate, characterList as unknown as Character[], maxMoves);
 
             // Vérifier que la tuile avec le personnage est exclue
-            expect(result.has(tiles[0][1])).toBeFalsy();
+            const blockedTile = result.find((r) => r.coordinate.x === 0 && r.coordinate.y === 1);
+            expect(blockedTile).toBeUndefined();
 
             // Vérifier que les autres tuiles sont accessibles
-            expect(result.has(tiles[0][0])).toBeTruthy();
-            expect(result.has(tiles[1][0])).toBeTruthy();
-            expect(result.has(tiles[1][1])).toBeTruthy();
+            const accessibleTiles = [
+                { x: 0, y: 0 },
+                { x: 1, y: 0 },
+                { x: 1, y: 1 },
+            ];
+
+            for (const coord of accessibleTiles) {
+                const tileInfo = result.find((r) => r.coordinate.x === coord.x && r.coordinate.y === coord.y);
+                expect(tileInfo).toBeDefined();
+            }
         });
 
         it('devrait arrêter les chemins lorsque le coût maximal est atteint', () => {
@@ -116,13 +133,21 @@ describe('MovementService', () => {
             const result = service.calculateReachableTilesWithPaths(tiles, startingCoordinate, characterList, maxMoves);
 
             // Vérifier que les tuiles hors du coût maximal ne sont pas accessibles
-            expect(result.has(tiles[1][2])).toBeFalsy();
+            const inaccessibleTile = result.find((r) => r.coordinate.x === 1 && r.coordinate.y === 2);
+            expect(inaccessibleTile).toBeUndefined();
 
             // Vérifier que les tuiles dans les limites du coût sont accessibles
-            expect(result.has(tiles[0][0])).toBeTruthy();
-            expect(result.has(tiles[0][1])).toBeTruthy();
-            expect(result.has(tiles[1][0])).toBeTruthy();
-            expect(result.has(tiles[1][1])).toBeTruthy();
+            const accessibleTiles = [
+                { x: 0, y: 0 },
+                { x: 0, y: 1 },
+                { x: 1, y: 0 },
+                { x: 1, y: 1 },
+            ];
+
+            for (const coord of accessibleTiles) {
+                const tileInfo = result.find((r) => r.coordinate.x === coord.x && r.coordinate.y === coord.y);
+                expect(tileInfo).toBeDefined();
+            }
         });
     });
 });

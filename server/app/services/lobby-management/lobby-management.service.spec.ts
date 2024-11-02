@@ -1,23 +1,25 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { LobbyManagementService } from './lobby-management.service';
-import { RoomService } from '@app/services/room/room.service';
+import { ServerMessage } from '@app/const/const-message';
+import { mockAdminService } from '@app/mocks/mock-admin-service';
+import { MOCK_CHARACTER_1, MOCK_PLAYER_ID } from '@app/mocks/mock-character';
+import { MOCK_ROOM_ACCESS_CODE, mockRoomService } from '@app/mocks/mock-room-service';
+import { mockServer } from '@app/mocks/mock-server';
+import { mockSocket } from '@app/mocks/mock-socket';
 import { AdminService } from '@app/services/admin/admin.service';
 import { GameViewService } from '@app/services/game-view/game-view.service';
 import { PlayerService } from '@app/services/player/player.service';
+import { RoomService } from '@app/services/room/room.service';
 import { TimeService } from '@app/services/time/time.service';
-import { Socket } from 'socket.io';
-import { mockSocket } from '@app/mocks/mock-socket';
-import { MOCK_ROOM_ACCESS_CODE, mockRoomService } from '@app/mocks/mock-room-service';
-import { MOCK_CHARACTER_1, MOCK_PLAYER_ID } from '@app/mocks/mock-character';
-import { mockServer } from '@app/mocks/mock-server';
 import { SocketEvent } from '@common/cons-socket-events';
-import { mockAdminService } from '@app/mocks/mock-admin-service';
-import { ServerMessage } from '@app/const/const-message';
+import { Coordinate } from '@common/coordinate';
+import { Test, TestingModule } from '@nestjs/testing';
+import { Socket } from 'socket.io';
+import { LobbyManagementService } from './lobby-management.service';
 
 describe('LobbyManagementService', () => {
     let service: LobbyManagementService;
     let roomService: RoomService;
     let adminService: AdminService;
+    let gameViewService: GameViewService;
 
     beforeEach(async () => {
         const module: TestingModule = await Test.createTestingModule({
@@ -33,7 +35,7 @@ describe('LobbyManagementService', () => {
                 },
                 {
                     provide: GameViewService,
-                    useValue: { setPlayerList: jest.fn() },
+                    useValue: { setPlayerList: jest.fn(), findSpawnPoint: jest.fn() },
                 },
                 {
                     provide: PlayerService,
@@ -49,6 +51,7 @@ describe('LobbyManagementService', () => {
         service = module.get<LobbyManagementService>(LobbyManagementService);
         roomService = module.get<RoomService>(RoomService);
         adminService = module.get<AdminService>(AdminService);
+        gameViewService = module.get<GameViewService>(GameViewService);
         module.get<TimeService>(TimeService);
     });
 
@@ -165,24 +168,46 @@ describe('LobbyManagementService', () => {
     });
 
     describe('startGame', () => {
-        it('should start the game and emit GameStarted event', () => {
-            const client = { ...mockSocket, id: 'admin-socket-id', emit: jest.fn() } as unknown as Socket;
+        it("devrait démarrer le jeu et émettre l'événement GameStarted", () => {
+            const accessCode = 'TEST123';
+            const adminSocketId = 'admin-socket-id';
+            const adminId = 'admin-id';
+            const client = { id: adminSocketId, emit: jest.fn(), join: jest.fn() } as unknown as Socket;
+            const server = mockServer;
 
-            service.startGame(client, MOCK_ROOM_ACCESS_CODE, mockServer);
+            (roomService.getPlayerIdBySocketId as jest.Mock).mockReturnValue(adminId);
+            (adminService.startGame as jest.Mock).mockReturnValue({ success: true });
+            (roomService.assignSpawnPointsToPlayers as jest.Mock).mockImplementation();
+            (gameViewService.findSpawnPoint as jest.Mock).mockReturnValue([{ x: 0, y: 0 } as Coordinate]);
+            (gameViewService.setPlayerList as jest.Mock).mockImplementation();
+            (roomService.getPlayersInRoom as jest.Mock).mockReturnValue([]);
 
-            expect(roomService.getPlayerIdBySocketId).toHaveBeenCalledWith('admin-socket-id');
-            expect(adminService.startGame).toHaveBeenCalledWith('admin-id', MOCK_ROOM_ACCESS_CODE);
-            expect(mockServer.to).toHaveBeenCalledWith(MOCK_ROOM_ACCESS_CODE);
-            expect(mockServer.emit).toHaveBeenCalledWith(SocketEvent.GameStarted);
+            service.startGame(client, accessCode, server);
+
+            expect(roomService.getPlayerIdBySocketId).toHaveBeenCalledWith(adminSocketId);
+            expect(adminService.startGame).toHaveBeenCalledWith(adminId, accessCode);
+            expect(roomService.assignSpawnPointsToPlayers).toHaveBeenCalledWith(accessCode, [{ x: 0, y: 0 }]);
+            expect(gameViewService.findSpawnPoint).toHaveBeenCalledWith(accessCode);
+            expect(gameViewService.setPlayerList).toHaveBeenCalledWith(accessCode, []);
+            expect(server.to).toHaveBeenCalledWith(accessCode);
+            expect(server.emit).toHaveBeenCalledWith(SocketEvent.GameStarted);
         });
 
-        it('should emit AdminFailed if starting the game fails', () => {
-            jest.spyOn(adminService, 'startGame').mockReturnValue({ success: false, reason: 'Test failure reason' });
-            const client = { ...mockSocket, emit: jest.fn() } as unknown as Socket;
+        it('devrait émettre AdminFailed si le démarrage du jeu échoue', () => {
+            const accessCode = 'TEST123';
+            const adminSocketId = 'admin-socket-id';
+            const adminId = 'admin-id';
+            const failureReason = 'Test failure reason';
+            const client = { id: adminSocketId, emit: jest.fn() } as unknown as Socket;
+            const server = mockServer;
 
-            service.startGame(client, MOCK_ROOM_ACCESS_CODE, mockServer);
+            // Mocker les méthodes utilisées
+            (roomService.getPlayerIdBySocketId as jest.Mock).mockReturnValue(adminId);
+            (adminService.startGame as jest.Mock).mockReturnValue({ success: false, reason: failureReason });
 
-            expect(client.emit).toHaveBeenCalledWith(SocketEvent.AdminFailed, 'Test failure reason');
+            service.startGame(client, accessCode, server);
+
+            expect(client.emit).toHaveBeenCalledWith(SocketEvent.AdminFailed, failureReason);
         });
     });
 });
