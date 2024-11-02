@@ -1,11 +1,11 @@
 import { GameViewService } from '@app/services/game-view/game-view.service';
-import { RoomService } from '@app/services/room/room.service';
+import { LobbyService } from '@app/services/lobby/lobby.service';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class AdminService {
     constructor(
-        private readonly roomService: RoomService,
+        private readonly roomService: LobbyService,
         private readonly gameViewService: GameViewService,
     ) {}
 
@@ -49,7 +49,6 @@ export class AdminService {
         const room = this.roomService.getRoom(accessCode);
         if (room && room.organizerId === adminId) {
             if (room.isLocked && room.players.length > 1) {
-                room.isStarted = true;
                 this.roomService.determinePlayersTurn(room);
                 this.gameViewService.setPlayerList(accessCode, room.players);
                 return { success: true };

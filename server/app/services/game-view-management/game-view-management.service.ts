@@ -6,10 +6,8 @@ import { TimeService } from '@app/services/time/time.service';
 import { TurnManagementService } from '@app/services/turn-management/turn-management.service';
 import { LogMessage } from '@common/cons-log';
 import { SocketEvent } from '@common/cons-socket-events';
-import { TileType } from '@common/const-tile';
 import { Coordinate } from '@common/coordinate';
 import { ReachableTileInfo } from '@common/reachable-tile-info';
-import { Tile } from '@common/tile';
 import { Injectable } from '@nestjs/common';
 import { Server, Socket } from 'socket.io';
 
@@ -35,8 +33,8 @@ export class GameViewManagementService {
         server.to(accessCode).emit(SocketEvent.PlayerList, players);
     }
 
-    getPossibleMoves(client: Socket, accessCode: string, characterId: string) {
-        const possibleMoves = this.movementService.calculateReachableTilesWithPaths(
+    async getPossibleMoves(client: Socket, accessCode: string, characterId: string) {
+        const possibleMoves = await this.movementService.calculateReachableTilesWithPaths(
             this.gameViewService.getGameMap(accessCode).mapGrid,
             this.gameViewService.getPlayerById(accessCode, characterId).position,
             this.gameViewService.getPlayerList(accessCode),
@@ -47,7 +45,7 @@ export class GameViewManagementService {
     }
 
     async setPlayerMove(client: Socket, server: Server, accessCode: string, characterId: string, destination: Coordinate) {
-        const possibleMoves = this.movementService.calculateReachableTilesWithPaths(
+        const possibleMoves = await this.movementService.calculateReachableTilesWithPaths(
             this.gameViewService.getGameMap(accessCode).mapGrid,
             this.gameViewService.getPlayerById(accessCode, characterId).position,
             this.gameViewService.getPlayerList(accessCode),
@@ -63,11 +61,24 @@ export class GameViewManagementService {
             }
         });
 
+        if (!reachableTileInfo.path) {
+            server.to(accessCode).emit(SocketEvent.LogMessage, {
+                userName: characterName,
+                message: LogMessage.InvalidMove,
+                sentTime: this.timeService.getCurrentTime(),
+                is2PlayersToShow: true,
+            });
+            server.to(accessCode).emit(SocketEvent.PlayerMoved);
+            return;
+        }
+
         for (let i = 1; i < reachableTileInfo.path.length; i++) {
             await new Promise((resolve) => setTimeout(resolve, MOVEMENT_INTERVAL));
             this.gameViewService.getPlayerById(accessCode, characterId).position = reachableTileInfo.path[i];
 
-            const tileCost = this.getMovementCostForTileType(gameMap.mapGrid[reachableTileInfo.path[i].x][reachableTileInfo.path[i].y]);
+            const tileCost = this.movementService.getMovementCostForTileType(
+                gameMap.mapGrid[reachableTileInfo.path[i].x][reachableTileInfo.path[i].y],
+            );
 
             if (tileCost === 0) {
                 if (this.fallOnIce(client, accessCode, server, characterName)) {
@@ -79,11 +90,10 @@ export class GameViewManagementService {
                 this.gameViewService.getPlayerById(accessCode, characterId).movementLeft - tileCost;
             this.getPlayerList(accessCode, server);
         }
-
         server.to(accessCode).emit(SocketEvent.PlayerMoved);
     }
 
-    private fallOnIce(client: Socket, accessCode: string, server: Server, characterName: string): boolean {
+    fallOnIce(client: Socket, accessCode: string, server: Server, characterName: string): boolean {
         if (Math.floor(Math.random() * PERCENT) < FALL_ON_ICE_CHANCE) {
             server.to(accessCode).emit(SocketEvent.LogMessage, {
                 userName: characterName,
@@ -97,18 +107,21 @@ export class GameViewManagementService {
         return false;
     }
 
-    private getMovementCostForTileType(tile: Tile) {
-        switch (tile.tileType) {
-            case TileType.Ice:
-                return 0;
-            case TileType.Water:
-                return 2;
-            case TileType.Ground:
-                return 1;
-            case TileType.OpenedDoor:
-                return 1;
-            default:
-                return 1;
+    handleDisconnectGameView(client: Socket, accessCode: string, server: Server): void {
+        const playerData = this.gameViewService.getPlayerBySocketId(accessCode, client.id);
+        if (playerData) {
+            if (this.gameViewService.getActivePlayerId(accessCode) === playerData.id) {
+                this.turnManagementService.handleEndTurn(client, server, accessCode);
+            }
+
+            this.gameViewService.playerExit(accessCode, playerData, server);
+
+            const remainingPlayers = this.gameViewService.getPlayerList(accessCode);
+            if (remainingPlayers && remainingPlayers.length === 1) {
+                this.gameViewService.deleteGame(accessCode, server);
+            } else {
+                server.to(accessCode).emit(SocketEvent.PlayerList, remainingPlayers);
+            }
         }
     }
 }

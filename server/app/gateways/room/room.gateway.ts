@@ -4,6 +4,7 @@ import { GameViewManagementService } from '@app/services/game-view-management/ga
 import { LobbyManagementService } from '@app/services/lobby-management/lobby-management.service';
 import { TimerService } from '@app/services/timer/timer.service';
 import { TurnManagementService } from '@app/services/turn-management/turn-management.service';
+import { DisconnectionManagerService } from '@app/services/disconnection-management/disconnection-management.service';
 import { Character } from '@common/character';
 import { SocketEvent } from '@common/cons-socket-events';
 import { Coordinate } from '@common/coordinate';
@@ -23,6 +24,7 @@ export class RoomGateway {
         private readonly gameViewManagementService: GameViewManagementService,
         private readonly combatManagementService: CombatManagementService,
         private readonly turnManagementService: TurnManagementService,
+        private readonly disconnectionManagerService: DisconnectionManagerService,
     ) {}
     // on a besoin de ses services pour l'instant
     @SubscribeMessage(SocketEvent.StartTurn)
@@ -132,6 +134,6 @@ export class RoomGateway {
     }
 
     handleDisconnect(client: Socket) {
-        this.lobbyManagementService.handleDisconnect(client, this.server);
+        this.disconnectionManagerService.handleDisconnect(client, this.server);
     }
 }
