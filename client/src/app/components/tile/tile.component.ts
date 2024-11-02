@@ -3,7 +3,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { ItemComponent } from '@app/components/item/item.component';
 import { Coordinate } from '@app/interfaces/coordinate';
 import { Item } from '@app/interfaces/item';
-import { Tile } from '@app/interfaces/tile';
+import { Tile } from '@common/tile';
 import { EditionPageItemGroupService } from '@app/services/edition-page-item-group/edition-page-item-group.service';
 
 @Component({

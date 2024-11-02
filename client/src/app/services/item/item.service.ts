@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Item } from '@app/interfaces/item';
 import { MapSize, NbPlayers } from 'src/const/const-game-map';
-import { ItemType } from 'src/const/const-items';
+import { ItemType } from '@common/const-items';
 
 @Injectable({
     providedIn: 'root',

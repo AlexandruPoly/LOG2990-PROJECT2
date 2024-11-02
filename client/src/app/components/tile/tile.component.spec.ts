@@ -1,8 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Coordinate } from '@app/interfaces/coordinate';
-import { Tile } from '@app/interfaces/tile';
+import { Tile } from '@common/tile';
+import { TileType } from '@common/const-tile';
 import { EditionPageItemGroupService } from '@app/services/edition-page-item-group/edition-page-item-group.service';
-import { TileType } from 'src/const/const-tile';
 import { TileComponent } from './tile.component';
 describe('TileComponent', () => {
     let component: TileComponent;

@@ -26,6 +26,8 @@ export enum SocketEvent {
     CombatStart = 'combatStart',
     PlayerFlee = 'playerFlee',
     PlayerAttack = 'playerAttack',
+    PlayerList = 'playerList',
+    GetPossibleMoves = 'getPossibleMoves',
     StartTimer = 'startTimer',
     TimerExpired = 'timerExpired',
     CountDownUpdate = 'countDownUpdate',
@@ -39,5 +41,6 @@ export enum SocketEvent {
     DoorClosed = 'doorClosed',
     StopTurnTimer = 'stopTurnTimer',
     ResumeTimer = 'resumeTimer',
+    PlayerMoved = 'playerMoved',
     UpdatePlayerList = 'updatePlayerList',
 }

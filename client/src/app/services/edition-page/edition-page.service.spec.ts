@@ -8,7 +8,7 @@ import { EditionPageItemGroupService } from '@app/services/edition-page-item-gro
 import { GameValidationService } from '@app/services/game-validation/game-validation.service';
 import { MapCommunicationService } from '@app/services/map-communication/map-communication.service';
 import { TileService } from '@app/services/tile/tile.service';
-import { TileType } from 'src/const/const-tile';
+import { TileType } from '@common/const-tile';
 import { EditionPageService } from './edition-page.service';
 describe('EditionPageService', () => {
     let service: EditionPageService;

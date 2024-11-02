@@ -3,8 +3,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatTooltip } from '@angular/material/tooltip';
 import { By } from '@angular/platform-browser';
 import { Item } from '@app/interfaces/item';
+import { ItemType } from '@common/const-items';
 import { EditionPageItemGroupService } from '@app/services/edition-page-item-group/edition-page-item-group.service';
-import { ItemType } from 'src/const/const-items';
 import { ItemComponent } from './item.component';
 
 describe('ItemComponent', () => {

@@ -1,4 +1,4 @@
-import { TileType } from '@app/const/const-tile';
+import { TileType } from '@common/const-tile';
 import { D4, D6, EVADE_CHANCE, ICE_DEBUFF } from '@app/const/const-values';
 import { AttackData } from '@app/interfaces/game-data';
 import { GameViewService } from '@app/services/game-view/game-view.service';

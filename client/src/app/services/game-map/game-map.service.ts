@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
 import { GameMap } from '@app/interfaces/game-map';
-import { Tile } from '@app/interfaces/tile';
+import { Tile } from '@common/tile';
 import { TileService } from 'src/app/services/tile/tile.service';
 import { GameMode } from 'src/const/const-game-map';
-import { TileType } from 'src/const/const-tile';
+import { TileType } from '@common/const-tile';
 
 @Injectable({
     providedIn: 'root',

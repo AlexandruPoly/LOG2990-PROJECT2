@@ -2,6 +2,7 @@ import { FIRST_PLAYER_INDEX, MAX_SPEED, MIN_SPEED } from '@app/const/const-value
 import { RoomData } from '@app/interfaces/room-data';
 import { Character } from '@common/character';
 import { Injectable } from '@nestjs/common';
+import { Coordinate } from '@common/coordinate';
 
 @Injectable()
 export class RoomService {
@@ -142,6 +143,16 @@ export class RoomService {
 
         this.randomizePlayerOrder(room, firstHalfStart, secondHalfStart, MAX_SPEED);
         this.randomizePlayerOrder(room, secondHalfStart, room.players.length, MIN_SPEED);
+    }
+
+    assignSpawnPointsToPlayers(accessCode: string, spawnPoints: Coordinate[]): void {
+        const room = this.getRoom(accessCode);
+        if (room) {
+            for (let i = 0; i < room.players.length; i++) {
+                room.players[i].position = spawnPoints[i];
+                room.players[i].spawnPosition = spawnPoints[i];
+            }
+        }
     }
 
     private generateUniqueName(room: RoomData, playerName: string): string {

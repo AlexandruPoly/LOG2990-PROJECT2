@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Coordinate } from '@app/interfaces/coordinate';
-import { Tile } from '@app/interfaces/tile';
-import { CLOSED_DOOR_URL, GROUND_URL, ICE_URL, OPENED_DOOR_URL, TileType, WALL_URL, WATER_URL } from 'src/const/const-tile';
+import { Tile } from '@common/tile';
+import { CLOSED_DOOR_URL, GROUND_URL, ICE_URL, OPENED_DOOR_URL, TileType, WALL_URL, WATER_URL } from '@common/const-tile';
 
 @Injectable({
     providedIn: 'root',

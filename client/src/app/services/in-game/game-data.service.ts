@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { GameMap } from '@app/interfaces/game-map';
 import { SocketClientService } from '@app/services/room-socket/socket-client.service';
 import { Character } from '@common/character';
+import { ReachableTileInfo } from '@common/reachable-tile-info';
 
 @Injectable({
     providedIn: 'root',
@@ -12,6 +13,8 @@ export class GameDataService {
     private _playerCharacter: Character;
     private _characterList: Character[];
     private _serverCountDown: number;
+
+    private _possibleMoves: ReachableTileInfo[];
 
     // Combat
     private _fleeAttemptRemaining: number;
@@ -42,6 +45,10 @@ export class GameDataService {
 
     get accessCode(): string {
         return this._accessCode;
+    }
+
+    get possibleMoves(): ReachableTileInfo[] {
+        return this._possibleMoves;
     }
 
     get socketClientService(): SocketClientService {
@@ -79,6 +86,10 @@ export class GameDataService {
 
     set gameMap(gameMap: GameMap) {
         this._gameMap = gameMap;
+    }
+
+    set possibleMoves(possibleMoves: ReachableTileInfo[]) {
+        this._possibleMoves = possibleMoves;
     }
 
     set playerCharacter(playerCharacter: Character) {
@@ -128,8 +139,8 @@ export class GameDataService {
     initialize(gameMap: GameMap, playerCharacter: Character, characterList: Character[], accessCode: string) {
         this.gameMap = gameMap;
         this.playerCharacter = playerCharacter;
-        this.characterList = characterList;
         this.accessCode = accessCode;
+        this.characterList = characterList;
     }
 
     disconnect() {

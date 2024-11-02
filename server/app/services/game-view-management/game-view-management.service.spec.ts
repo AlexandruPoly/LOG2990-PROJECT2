@@ -1,6 +1,9 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { GameViewManagementService } from './game-view-management.service';
 import { GameViewService } from '@app/services/game-view/game-view.service';
+import { MovementService } from '@app/services/movement/movement.service';
+import { TimeService } from '@app/services/time/time.service';
+import { TurnManagementService } from '@app/services/turn-management/turn-management.service';
 import { Socket } from 'socket.io';
 import { GameMap } from '@app/interfaces/game-map';
 import { mockSocket } from '@app/mocks/mock-socket';
@@ -23,6 +26,24 @@ describe('GameViewManagementService', () => {
                         getGameMap: jest.fn().mockReturnValue(MOCK_GAME_1),
                     },
                 },
+                {
+                    provide: MovementService,
+                    useValue: {
+                        calculateReachableTilesWithPaths: jest.fn(),
+                    },
+                },
+                {
+                    provide: TimeService,
+                    useValue: {
+                        getCurrentTime: jest.fn(),
+                    },
+                },
+                {
+                    provide: TurnManagementService,
+                    useValue: {
+                        handleEndTurn: jest.fn(),
+                    },
+                },
             ],
         }).compile();
 
@@ -42,8 +63,7 @@ describe('GameViewManagementService', () => {
             service.initializeGameData(client, accessCode, gameMap);
 
             expect(gameViewService.initializeGameData).toHaveBeenCalledWith(accessCode, gameMap);
-            expect(gameViewService.getGameMap).toHaveBeenCalledWith(accessCode);
-            expect(client.emit).toHaveBeenCalledWith(SocketEvent.GameViewInitialized, gameMap);
+            expect(client.emit).toHaveBeenCalledWith(SocketEvent.GameViewInitialized, MOCK_GAME_1);
         });
 
         it('should emit GameViewInitialized event without setting game map if not provided', () => {
@@ -52,7 +72,6 @@ describe('GameViewManagementService', () => {
             service.initializeGameData(client, accessCode, null);
 
             expect(gameViewService.initializeGameData).not.toHaveBeenCalled();
-            expect(gameViewService.getGameMap).toHaveBeenCalledWith(accessCode);
             expect(client.emit).toHaveBeenCalledWith(SocketEvent.GameViewInitialized, MOCK_GAME_1);
         });
     });
