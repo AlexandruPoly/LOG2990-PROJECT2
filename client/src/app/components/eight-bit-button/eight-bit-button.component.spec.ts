@@ -21,7 +21,7 @@ describe('EightBitButtonComponent', () => {
 
     it('should have default input values', () => {
         expect(component.label).toEqual('Button');
-        expect(component.backgroundColor).toEqual('Color');
+        expect(component.backgroundColor).toEqual('#000000');
         expect(component.fontColor).toEqual('white');
     });
 

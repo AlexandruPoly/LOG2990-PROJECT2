@@ -13,6 +13,8 @@ button {
     box-shadow: var(--box-shadow);
     color: var(--font-color);
     background-color: var(--background-color);
+    width: var(--width);
+    height: var(--height);
 
     &:before,
     &:after {

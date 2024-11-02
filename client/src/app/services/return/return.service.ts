@@ -15,4 +15,8 @@ export class ReturnService {
     goBackToAdmin(): void {
         this.router.navigate(['/admin']);
     }
+
+    goBackToJoin(): void {
+        this.router.navigate(['/join']);
+    }
 }
