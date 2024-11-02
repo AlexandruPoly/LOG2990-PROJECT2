@@ -1,5 +1,6 @@
 import { Character } from '@common/character';
 import { GameMap } from './game-map';
+import { Timer } from './timer';
 
 export interface GameData {
     gameMap: GameMap;
@@ -7,8 +8,8 @@ export interface GameData {
     playerTwo: Character;
     playerList: Character[];
     turnCounter: number;
-    countDown: number;
-    interval;
+    activePlayerIndex: number;
+    timer: Timer;
 }
 
 export interface AttackData {

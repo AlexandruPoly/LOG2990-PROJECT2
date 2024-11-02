@@ -11,5 +11,4 @@ export const MOCK_ROOM: RoomData = {
     isStarted: false,
     players: [MOCK_CHARACTER_1],
     maxPlayers: 4,
-    activePlayerIndex: 0,
 };
