@@ -8,12 +8,12 @@ import { Injectable } from '@nestjs/common';
 @Injectable()
 export class MovementService {
     // Use a djikstra Algorithm
-    calculateReachableTilesWithPaths(
+    async calculateReachableTilesWithPaths(
         tiles: Tile[][],
         startingCoordinate: Coordinate,
         characterList: Character[],
         maxMoves: number,
-    ): ReachableTileInfo[] {
+    ): Promise<ReachableTileInfo[]> {
         const numRows = tiles.length;
         const numCols = tiles[0].length;
 
@@ -101,6 +101,21 @@ export class MovementService {
         return reachableTiles;
     }
 
+    getMovementCostForTileType(tile: Tile) {
+        switch (tile.tileType) {
+            case TileType.Ice:
+                return 0;
+            case TileType.Water:
+                return 2;
+            case TileType.Ground:
+                return 1;
+            case TileType.OpenedDoor:
+                return 1;
+            default:
+                return 1;
+        }
+    }
+
     private movementCost(tileType: number): number {
         if (tileType < 0) {
             return Infinity;
@@ -119,4 +134,6 @@ export class MovementService {
         }
         return false;
     }
+
+    
 }

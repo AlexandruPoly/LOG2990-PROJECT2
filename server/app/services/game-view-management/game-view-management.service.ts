@@ -35,8 +35,8 @@ export class GameViewManagementService {
         server.to(accessCode).emit(SocketEvent.PlayerList, players);
     }
 
-    getPossibleMoves(client: Socket, accessCode: string, characterId: string) {
-        const possibleMoves = this.movementService.calculateReachableTilesWithPaths(
+    async getPossibleMoves(client: Socket, accessCode: string, characterId: string) {
+        const possibleMoves = await this.movementService.calculateReachableTilesWithPaths(
             this.gameViewService.getGameMap(accessCode).mapGrid,
             this.gameViewService.getPlayerById(accessCode, characterId).position,
             this.gameViewService.getPlayerList(accessCode),
@@ -47,7 +47,9 @@ export class GameViewManagementService {
     }
 
     async setPlayerMove(client: Socket, server: Server, accessCode: string, characterId: string, destination: Coordinate) {
-        const possibleMoves = this.movementService.calculateReachableTilesWithPaths(
+        
+
+        const possibleMoves = await this.movementService.calculateReachableTilesWithPaths(
             this.gameViewService.getGameMap(accessCode).mapGrid,
             this.gameViewService.getPlayerById(accessCode, characterId).position,
             this.gameViewService.getPlayerList(accessCode),
@@ -67,7 +69,7 @@ export class GameViewManagementService {
             await new Promise((resolve) => setTimeout(resolve, MOVEMENT_INTERVAL));
             this.gameViewService.getPlayerById(accessCode, characterId).position = reachableTileInfo.path[i];
 
-            const tileCost = this.getMovementCostForTileType(gameMap.mapGrid[reachableTileInfo.path[i].x][reachableTileInfo.path[i].y]);
+            const tileCost = this.movementService.getMovementCostForTileType(gameMap.mapGrid[reachableTileInfo.path[i].x][reachableTileInfo.path[i].y]);
 
             if (tileCost === 0) {
                 if (this.fallOnIce(client, accessCode, server, characterName)) {
@@ -79,11 +81,10 @@ export class GameViewManagementService {
                 this.gameViewService.getPlayerById(accessCode, characterId).movementLeft - tileCost;
             this.getPlayerList(accessCode, server);
         }
-
         server.to(accessCode).emit(SocketEvent.PlayerMoved);
     }
 
-    private fallOnIce(client: Socket, accessCode: string, server: Server, characterName: string): boolean {
+    fallOnIce(client: Socket, accessCode: string, server: Server, characterName: string): boolean {
         if (Math.floor(Math.random() * PERCENT) < FALL_ON_ICE_CHANCE) {
             server.to(accessCode).emit(SocketEvent.LogMessage, {
                 userName: characterName,

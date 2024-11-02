@@ -1,12 +1,12 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { GameViewService } from './game-view.service';
-import { TimerManagementService } from '@app/services/timer-management/timer-management.service';
+import { TimerService } from '@app/services/timer/timer.service';
 import { MOCK_GAME_1 } from '@app/mocks/mock-games';
 import { MOCK_CHARACTER_LIST } from '@app/mocks/mock-character';
 
 describe('GameViewService', () => {
     let service: GameViewService;
-    let timerManagementService: TimerManagementService;
+    let timerService: TimerService;
     const accessCode = 'test-access-code';
 
     beforeEach(async () => {
@@ -14,14 +14,14 @@ describe('GameViewService', () => {
             providers: [
                 GameViewService,
                 {
-                    provide: TimerManagementService,
+                    provide: TimerService,
                     useValue: { initializeTimer: jest.fn() },
                 },
             ],
         }).compile();
 
         service = module.get<GameViewService>(GameViewService);
-        timerManagementService = module.get<TimerManagementService>(TimerManagementService);
+        timerService = module.get<TimerService>(TimerService);
     });
 
     it('should be defined', () => {
@@ -31,10 +31,11 @@ describe('GameViewService', () => {
     describe('initializeGameData', () => {
         it('should initialize game data with the correct characters and map', () => {
             service.initializeGameData(accessCode, MOCK_GAME_1);
+            const MOCK_TIMER = { countDown: 0, interval: null, expirationEvent: '' };
             const gameData = service.getGameData(accessCode);
             expect(gameData?.gameMap).toEqual(MOCK_GAME_1);
             expect(gameData?.playerList).toEqual([]);
-            expect(timerManagementService.initializeTimer).toHaveBeenCalledWith(accessCode);
+            expect(timerService.initializeTimer).toHaveBeenCalledWith(accessCode, MOCK_TIMER);
         });
     });
 
