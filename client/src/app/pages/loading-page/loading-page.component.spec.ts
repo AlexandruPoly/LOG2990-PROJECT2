@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { NavigationStart, Router } from '@angular/router';
 import { MOCK_CHARACTER_1 } from '@app/mocks/mock-character';
 import { LoadingPageService } from '@app/services/loading-page/loading-page.service';
+import { ReturnService } from '@app/services/return/return.service';
 import { Subject } from 'rxjs';
 import { LoadingPageComponent } from './loading-page.component';
 
@@ -10,6 +11,7 @@ describe('LoadingPageComponent', () => {
     let loadingPageServiceSpy: jasmine.SpyObj<LoadingPageService>;
     let routerSpy: jasmine.SpyObj<Router>;
     let routerEventsSubject: Subject<NavigationStart>;
+    let returnServiceSpy: jasmine.SpyObj<ReturnService>;
 
     beforeEach(() => {
         loadingPageServiceSpy = jasmine.createSpyObj('LoadingPageService', ['connect', 'disconnect', 'goBackToJoin'], {
@@ -20,6 +22,7 @@ describe('LoadingPageComponent', () => {
         routerSpy = jasmine.createSpyObj('Router', ['navigate'], {
             events: routerEventsSubject.asObservable(),
         });
+        returnServiceSpy = jasmine.createSpyObj('ReturnService', ['goBackToJoin']);
 
         TestBed.configureTestingModule({
             providers: [
@@ -28,7 +31,7 @@ describe('LoadingPageComponent', () => {
             ],
         });
 
-        component = new LoadingPageComponent(loadingPageServiceSpy, routerSpy);
+        component = new LoadingPageComponent(loadingPageServiceSpy, routerSpy, returnServiceSpy);
     });
 
     it('should return the loadingPageService instance', () => {
@@ -43,7 +46,7 @@ describe('LoadingPageComponent', () => {
             }
         });
 
-        component = new LoadingPageComponent(loadingPageServiceSpy, routerSpy);
+        component = new LoadingPageComponent(loadingPageServiceSpy, routerSpy, returnServiceSpy);
         expect(loadingPageServiceSpy.disconnect).toHaveBeenCalled();
     });
 
@@ -72,7 +75,8 @@ describe('LoadingPageComponent', () => {
 
     it('should go back to join page on goBackToJoin', () => {
         component.goBackToJoin();
-        expect(loadingPageServiceSpy.goBackToJoin).toHaveBeenCalled();
+        expect(returnServiceSpy.goBackToJoin).toHaveBeenCalled();
+        expect(loadingPageServiceSpy.disconnect).toHaveBeenCalled();
     });
 
     it('isFull should return true if the room is full', () => {
