@@ -1,10 +1,10 @@
 import { CommonModule } from '@angular/common';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
 import { PlayerListLoadingComponent } from '@app/components/player-list-loading/player-list-loading.component';
 import { MOCK_ADMIN, MOCK_CHARACTER_1 } from '@app/mocks/mock-character';
 import { LoadingPageService } from '@app/services/loading-page/loading-page.service';
 import { Character } from '@common/character';
-import { EightBitButtonComponent } from '../eight-bit-button/eight-bit-button.component';
 
 class MockLoadingPageService {
     selectedPlayer: Character | null = null;

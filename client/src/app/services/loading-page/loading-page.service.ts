@@ -3,7 +3,6 @@ import { Router } from '@angular/router';
 import { GameMap } from '@app/interfaces/game-map';
 import { ErrorService } from '@app/services/error/error.service';
 import { ItemService } from '@app/services/item/item.service';
-import { ReturnService } from '@app/services/return/return.service';
 import { ChatAndLogsSocketService } from '@app/services/room-socket/chat-and-logs-socket.service';
 import { SocketClientService } from '@app/services/room-socket/socket-client.service';
 import { Character } from '@common/character';
@@ -21,13 +20,13 @@ export class LoadingPageService {
     selectedPlayer: Character | null;
     maxPlayers: number;
     gameMap: GameMap;
+
     constructor(
         public socketClientService: SocketClientService,
         private router: Router,
         private errorMessageService: ErrorService,
         private chatAndLogsService: ChatAndLogsSocketService,
         private itemService: ItemService,
-        private returnService: ReturnService,
     ) {}
 
     connect() {
@@ -63,6 +62,7 @@ export class LoadingPageService {
             this.accessCode = accessCode;
             this.socketClientService.send(SocketEvent.GameViewInit, { gameMap: this.gameMap, accessCode: this.accessCode });
         });
+
         this.socketClientService.on(SocketEvent.PlayerJoined, (players: Character[]) => {
             this.characterList = players;
             this.characterList.sort((a, b) => (b.isAdmin ? 1 : 0) - (a.isAdmin ? 1 : 0));
@@ -142,10 +142,5 @@ export class LoadingPageService {
 
     startGame(): void {
         this.socketClientService.send(SocketEvent.StartGame, this.accessCode);
-    }
-
-    goBackToJoin(): void {
-        this.disconnect();
-        this.returnService.goBackToJoin();
     }
 }

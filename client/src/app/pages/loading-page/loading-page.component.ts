@@ -8,6 +8,7 @@ import { PlayerListLoadingComponent } from '@app/components/player-list-loading/
 import { ReturnButtonComponent } from '@app/components/return-button/return-button.component';
 import { StarsBackgroundComponent } from '@app/components/stars-background/stars-background.component';
 import { LoadingPageService } from '@app/services/loading-page/loading-page.service';
+import { ReturnService } from '@app/services/return/return.service';
 
 @Component({
     selector: 'app-loading-page',
@@ -28,6 +29,7 @@ export class LoadingPageComponent implements OnInit {
     constructor(
         public _loadingPageService: LoadingPageService,
         private router: Router,
+        private returnService: ReturnService,
     ) {
         window.addEventListener('beforeunload', () => {
             this._loadingPageService.disconnect();
@@ -43,19 +45,20 @@ export class LoadingPageComponent implements OnInit {
         });
     }
 
+    get loadingPageService(): LoadingPageService {
+        return this._loadingPageService;
+    }
+
     ngOnInit(): void {
         this._loadingPageService.connect();
     }
 
     goBackToJoin(): void {
-        this._loadingPageService.goBackToJoin();
+        this._loadingPageService.disconnect();
+        this.returnService.goBackToJoin();
     }
 
     isFull(): boolean {
         return this._loadingPageService.maxPlayers === this._loadingPageService.characterList.length;
-    }
-
-    get loadingPageService(): LoadingPageService {
-        return this._loadingPageService;
     }
 }

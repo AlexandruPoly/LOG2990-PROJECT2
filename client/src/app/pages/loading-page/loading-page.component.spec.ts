@@ -9,14 +9,14 @@ describe('LoadingPageComponent', () => {
     let component: LoadingPageComponent;
     let loadingPageServiceSpy: jasmine.SpyObj<LoadingPageService>;
     let routerSpy: jasmine.SpyObj<Router>;
-    let routerEventsSubject: Subject<any>;
+    let routerEventsSubject: Subject<NavigationStart>;
 
     beforeEach(() => {
         loadingPageServiceSpy = jasmine.createSpyObj('LoadingPageService', ['connect', 'disconnect', 'goBackToJoin'], {
             maxPlayers: 4,
             characterList: [],
         });
-        routerEventsSubject = new Subject<any>();
+        routerEventsSubject = new Subject<NavigationStart>();
         routerSpy = jasmine.createSpyObj('Router', ['navigate'], {
             events: routerEventsSubject.asObservable(),
         });
