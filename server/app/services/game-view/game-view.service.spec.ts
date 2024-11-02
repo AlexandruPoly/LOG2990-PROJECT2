@@ -1,50 +1,75 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { GameViewService } from './game-view.service';
+import { TimerService } from '@app/services/timer/timer.service';
 import { MOCK_GAME_1 } from '@app/mocks/mock-games';
 import { MOCK_CHARACTER_LIST } from '@app/mocks/mock-character';
 
 describe('GameViewService', () => {
     let service: GameViewService;
+    let timerService: TimerService;
+    const accessCode = 'test-access-code';
 
     beforeEach(async () => {
         const module: TestingModule = await Test.createTestingModule({
-            providers: [GameViewService],
+            providers: [
+                GameViewService,
+                {
+                    provide: TimerService,
+                    useValue: { initializeTimer: jest.fn() },
+                },
+            ],
         }).compile();
 
         service = module.get<GameViewService>(GameViewService);
+        timerService = module.get<TimerService>(TimerService);
     });
 
     it('should be defined', () => {
         expect(service).toBeDefined();
     });
 
-    describe('setCharacters', () => {
-        it('should set character list correctly', () => {
-            service.setCharacters(MOCK_CHARACTER_LIST);
-            expect(service.getCharacters()).toEqual(MOCK_CHARACTER_LIST);
+    describe('initializeGameData', () => {
+        it('should initialize game data with the correct characters and map', () => {
+            service.initializeGameData(accessCode, MOCK_GAME_1);
+            const MOCK_TIMER = { countDown: 0, interval: null, expirationEvent: '' };
+            const gameData = service.getGameData(accessCode);
+            expect(gameData?.gameMap).toEqual(MOCK_GAME_1);
+            expect(gameData?.playerList).toEqual([]);
+            expect(timerService.initializeTimer).toHaveBeenCalledWith(accessCode, MOCK_TIMER);
         });
     });
 
     describe('setGameMap', () => {
         it('should set game map correctly', () => {
-            service.setGameMap(MOCK_GAME_1);
-            expect(service.getGameMap()).toEqual(MOCK_GAME_1);
+            service.initializeGameData(accessCode, MOCK_GAME_1);
+            service.setGameMap(accessCode, MOCK_GAME_1);
+            expect(service.getGameMap(accessCode)).toEqual(MOCK_GAME_1);
         });
     });
 
-    describe('getCharacters', () => {
-        it('should return the character list', () => {
-            service.setCharacters(MOCK_CHARACTER_LIST);
-            const result = service.getCharacters();
+    describe('getPlayerList', () => {
+        it('should return the player list', () => {
+            service.initializeGameData(accessCode, MOCK_GAME_1);
+            service.setPlayerList(accessCode, MOCK_CHARACTER_LIST);
+            const result = service.getPlayerList(accessCode);
             expect(result).toEqual(MOCK_CHARACTER_LIST);
         });
     });
 
     describe('getGameMap', () => {
         it('should return the game map', () => {
-            service.setGameMap(MOCK_GAME_1);
-            const result = service.getGameMap();
+            service.initializeGameData(accessCode, MOCK_GAME_1);
+            const result = service.getGameMap(accessCode);
             expect(result).toEqual(MOCK_GAME_1);
+        });
+    });
+
+    describe('setPlayerList', () => {
+        it('should set player list correctly', () => {
+            service.initializeGameData(accessCode, MOCK_GAME_1);
+            service.setPlayerList(accessCode, MOCK_CHARACTER_LIST);
+            const result = service.getPlayerList(accessCode);
+            expect(result).toEqual(MOCK_CHARACTER_LIST);
         });
     });
 });

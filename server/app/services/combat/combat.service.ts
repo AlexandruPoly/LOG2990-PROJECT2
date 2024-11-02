@@ -1,143 +1,93 @@
 import { TileType } from '@app/const/const-tile';
-import { Character } from '@common/character';
-import { Coordinate } from '@common/coordinate';
-import { GameMap } from '@app/interfaces/game-map';
+import { D4, D6 } from '@app/const/const-values';
 import { GameViewService } from '@app/services/game-view/game-view.service';
+import { Character } from '@common/character';
+import { N_FLEE_ATTEMPT } from '@common/const';
+import { Coordinate } from '@common/coordinate';
 import { Injectable } from '@nestjs/common';
-
 @Injectable()
 export class CombatService {
     readonly d4: number = 4;
     readonly d6: number = 6;
     readonly evadeChance: number = 10;
 
-    playerOneSocketId: string;
-    playerTwoSocketId: string;
-    playerOneMaxHealth: number;
-    playerTwoMaxHealth: number;
-    playerOneEvadeAttemptRemaining: number;
-    playerTwoEvadeAttemptRemaining: number;
-    playerTurn: Character;
-    playerNotTurn: Character;
-    gameMap: GameMap;
-    turnCounter: number = 0;
-
     constructor(private gameViewService: GameViewService) {}
 
-    startCombatInitialize(player1: Character, player2: Character, gameMap: GameMap, playerOneSocketId: string, playerTwoSocketId: string): Character {
-        this.playerOneSocketId = playerOneSocketId;
-        this.playerTwoSocketId = playerTwoSocketId;
-        this.playerOneMaxHealth = player1.health;
-        this.playerTwoMaxHealth = player2.health;
-        this.playerOneEvadeAttemptRemaining = 2;
-        this.playerTwoEvadeAttemptRemaining = 2;
-        this.gameMap = gameMap;
-        this.decideInitiative(player1, player2);
-        return this.playerTurn;
+    startCombatInitialize(player1: Character, player2: Character, accessCode: string): Character {
+        player1.fleeAttemptRemaining = N_FLEE_ATTEMPT;
+        player2.fleeAttemptRemaining = N_FLEE_ATTEMPT;
+        this.decideInitiative(player1, player2, accessCode);
+        return this.gameViewService.getPlayerOne(accessCode);
     }
 
-    attack(): { attacker: Character; defender: Character; success: boolean; playerOneSocketId: string; playerTwoSocketId: string } {
-        const response = {
-            attacker: this.playerTurn,
-            defender: this.playerNotTurn,
-            success: false,
-            playerOneSocketId: this.playerOneSocketId,
-            playerTwoSocketId: this.playerTwoSocketId,
-        };
+    attack(accessCode: string): boolean {
+        const playerTurn: Character = this.gameViewService.getPlayerOne(accessCode);
+        const playerNotTurn: Character = this.gameViewService.getPlayerTwo(accessCode);
+        let attackerDamage: number = playerTurn.damage;
+        let defenderDefense: number = playerNotTurn.defense;
 
-        let attackerDamage: number = this.playerTurn.damage;
-        let defenderDefense: number = this.playerNotTurn.defense;
+        attackerDamage = this.rollBonusDice(playerTurn, attackerDamage, 'attacker');
+        defenderDefense = this.rollBonusDice(playerNotTurn, defenderDefense, 'defender');
 
-        attackerDamage = this.rollBonusDice(this.playerTurn, attackerDamage, 'attacker');
-        defenderDefense = this.rollBonusDice(this.playerNotTurn, defenderDefense, 'defender');
-
-        attackerDamage = this.verifyIceDebuff(this.playerTurn.position, attackerDamage);
-        defenderDefense = this.verifyIceDebuff(this.playerNotTurn.position, defenderDefense);
-
-        this.endTurn();
-        this.turnCounter++;
+        attackerDamage = this.verifyIceDebuff(playerTurn.position, attackerDamage, accessCode);
+        defenderDefense = this.verifyIceDebuff(playerNotTurn.position, defenderDefense, accessCode);
 
         if (attackerDamage > defenderDefense) {
-            response.success = true;
-            response.defender.health--;
-            return response;
+            this.gameViewService.decrementLifePlayer2(accessCode);
+            return true;
         }
-        return response;
+        return false;
     }
 
-    flee(): { success: boolean; character: Character; fleeAttemptsRemaining: number; playerOneSocketId: string; playerTwoSocketId: string } {
-        const response = {
-            success: false,
-            character: this.playerTurn,
-            fleeAttemptsRemaining: 0,
-            playerOneSocketId: this.playerOneSocketId,
-            playerTwoSocketId: this.playerTwoSocketId,
-        };
-        if (this.turnCounter % 2 === 0) {
-            if (this.playerTwoEvadeAttemptRemaining > 0) {
-                if (Math.floor(Math.random() * this.evadeChance) + 1 > this.d6) {
-                    response.success = true;
-                    return response;
-                }
-                this.playerTwoEvadeAttemptRemaining--;
-                response.fleeAttemptsRemaining = this.playerTwoEvadeAttemptRemaining;
-            }
-        } else {
-            if (this.playerOneEvadeAttemptRemaining > 0) {
-                if (Math.floor(Math.random() * this.evadeChance) + 1 > this.d6) {
-                    response.success = true;
-                    return response;
-                }
-                this.playerOneEvadeAttemptRemaining--;
-                response.fleeAttemptsRemaining = this.playerOneEvadeAttemptRemaining;
+    flee(accessCode: string): boolean {
+        if (this.gameViewService.getPlayerOne(accessCode).fleeAttemptRemaining > 0) {
+            if (Math.floor(Math.random() * this.evadeChance) + 1 > D6) {
+                return true;
+            } else {
+                this.gameViewService.decrementFleeAttemptPlayer1(accessCode);
             }
         }
-        this.turnCounter++;
-        this.endTurn();
-        return response;
+        return false;
     }
 
-    endTurn() {
-        const temp: Character = this.playerTurn;
-        this.playerTurn = this.playerNotTurn;
-        this.playerNotTurn = temp;
+    endTurn(accessCode: string) {
+        const temp: Character = this.gameViewService.getPlayerOne(accessCode);
+        this.gameViewService.setPlayerOne(accessCode, this.gameViewService.getPlayerTwo(accessCode));
+        this.gameViewService.setPlayerTwo(accessCode, temp);
     }
 
-    resetPlayersHealth(): { playerOneMaxHealth: number; playerTwoMaxHealth: number } {
-        return { playerOneMaxHealth: this.playerOneMaxHealth, playerTwoMaxHealth: this.playerTwoMaxHealth };
-    }
-
-    private decideInitiative(player1: Character, player2: Character) {
-        if (player1.speed >= player2.speed) {
-            this.playerTurn = player1;
-            this.playerNotTurn = player2;
-        } else {
-            this.playerTurn = player2;
-            this.playerNotTurn = player1;
-        }
+    private decideInitiative(player1: Character, player2: Character, accessCode: string) {
         // temporaire pour test a enlever
-        this.playerTurn.position = { x: 0, y: 0 };
-        this.playerNotTurn.position = { x: 0, y: 1 };
+        player1.position = { x: 0, y: 0 };
+        player2.position = { x: 0, y: 1 };
+
+        if (player1.speed >= player2.speed) {
+            this.gameViewService.setPlayerOne(accessCode, player1);
+            this.gameViewService.setPlayerTwo(accessCode, player2);
+        } else {
+            this.gameViewService.setPlayerOne(accessCode, player2);
+            this.gameViewService.setPlayerTwo(accessCode, player1);
+        }
     }
 
     private rollBonusDice(player: Character, stat: number, role: string): number {
         if (role === 'attacker') {
             if (player.d4Attribute === 'damage') {
-                return stat + (Math.floor(Math.random() * this.d4) + 1);
+                return stat + (Math.floor(Math.random() * D4) + 1);
             } else {
-                return stat + (Math.floor(Math.random() * this.d6) + 1);
+                return stat + (Math.floor(Math.random() * D6) + 1);
             }
         } else {
             if (player.d4Attribute === 'defense') {
-                return stat + (Math.floor(Math.random() * this.d4) + 1);
+                return stat + (Math.floor(Math.random() * D4) + 1);
             } else {
-                return stat + (Math.floor(Math.random() * this.d6) + 1);
+                return stat + (Math.floor(Math.random() * D6) + 1);
             }
         }
     }
 
-    private verifyIceDebuff(playerPosition: Coordinate, stat: number): number {
-        if (this.gameMap.mapGrid[playerPosition.x][playerPosition.y].tileType === TileType.Ice) {
+    private verifyIceDebuff(playerPosition: Coordinate, stat: number, accessCode: string): number {
+        if (this.gameViewService.getGameMapTile(accessCode, playerPosition).tileType === TileType.Ice) {
             return stat - 2;
         } else return stat;
     }

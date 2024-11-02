@@ -25,7 +25,7 @@ export class CreationPageService {
     }
 
     createCharacter(): void {
-       const dialogRef = this.dialog.open(CharacterCreationDialogComponent);
+        const dialogRef = this.dialog.open(CharacterCreationDialogComponent);
         dialogRef.afterClosed().subscribe(async (result) => {
             if (result) {
                 const selectedGameMapID = this.selectedMap()?._id;

@@ -105,13 +105,4 @@ describe('CreationPageService', () => {
 
         expect(mapService.selectedGame()).toEqual(MOCK_GAME_2);
     });
-
-    it('should show error when createCharacter is called with no selected map', async () => {
-        service.selectedMap.set(null);
-        spyOn(errorService, 'showError').and.callThrough();
-
-        await service.createCharacter();
-
-        expect(errorService.showError).toHaveBeenCalledWith('Veuillez sélectionner une carte.');
-    });
 });

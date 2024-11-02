@@ -2,14 +2,15 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { LobbyManagementService } from './lobby-management.service';
 import { RoomService } from '@app/services/room/room.service';
 import { AdminService } from '@app/services/admin/admin.service';
+import { GameViewService } from '@app/services/game-view/game-view.service';
+import { PlayerService } from '@app/services/player/player.service';
+import { TimeService } from '@app/services/time/time.service';
 import { Socket } from 'socket.io';
 import { mockSocket } from '@app/mocks/mock-socket';
 import { MOCK_ROOM_ACCESS_CODE, mockRoomService } from '@app/mocks/mock-room-service';
 import { MOCK_CHARACTER_1, MOCK_PLAYER_ID } from '@app/mocks/mock-character';
-
 import { mockServer } from '@app/mocks/mock-server';
 import { SocketEvent } from '@common/cons-socket-events';
-
 import { mockAdminService } from '@app/mocks/mock-admin-service';
 import { ServerMessage } from '@app/const/const-message';
 
@@ -30,12 +31,25 @@ describe('LobbyManagementService', () => {
                     provide: AdminService,
                     useValue: mockAdminService,
                 },
+                {
+                    provide: GameViewService,
+                    useValue: { setPlayerList: jest.fn() },
+                },
+                {
+                    provide: PlayerService,
+                    useValue: { handlePlayerDisconnect: jest.fn() },
+                },
+                {
+                    provide: TimeService,
+                    useValue: { getCurrentTime: jest.fn().mockReturnValue(new Date()) },
+                },
             ],
         }).compile();
 
         service = module.get<LobbyManagementService>(LobbyManagementService);
         roomService = module.get<RoomService>(RoomService);
         adminService = module.get<AdminService>(AdminService);
+        module.get<TimeService>(TimeService);
     });
 
     it('should be defined', () => {
@@ -98,6 +112,10 @@ describe('LobbyManagementService', () => {
         it('should add player to room and emit events', () => {
             const client = { ...mockSocket, id: 'player-socket-id', join: jest.fn() } as unknown as Socket;
 
+            // Mock return values for addPlayerToRoom and getPlayersInRoom
+            jest.spyOn(roomService, 'addPlayerToRoom').mockReturnValue(true);
+            jest.spyOn(roomService, 'getPlayersInRoom').mockReturnValue([{ ...MOCK_CHARACTER_1, socketId: 'player-socket-id' }]);
+
             service.joinRoom(client, { accessCode: MOCK_ROOM_ACCESS_CODE, character: MOCK_CHARACTER_1 }, mockServer);
 
             expect(client.join).toHaveBeenCalledWith(MOCK_ROOM_ACCESS_CODE);
@@ -107,7 +125,7 @@ describe('LobbyManagementService', () => {
                 isAdmin: false,
             });
             expect(mockServer.to).toHaveBeenCalledWith(MOCK_ROOM_ACCESS_CODE);
-            expect(mockServer.emit).toHaveBeenCalledWith(SocketEvent.PlayerJoined, ['player1', 'player2']);
+            expect(mockServer.emit).toHaveBeenCalledWith(SocketEvent.PlayerJoined, [{ ...MOCK_CHARACTER_1, socketId: 'player-socket-id' }]);
         });
     });
 

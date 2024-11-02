@@ -1,46 +1,76 @@
-import { LOWER_BOUND, TURN_DURATION } from '@app/const/const-values';
+import { LOWER_BOUND, TURN_DURATION, SECOND_IN_MS, TIME_BETWEEN_TURNS } from '@app/const/const-values';
 import { SocketEvent } from '@common/cons-socket-events';
 import { Injectable } from '@nestjs/common';
 import { Server } from 'socket.io';
+import { Timer } from '@app/interfaces/timer';
 
 @Injectable()
 export class TimerService {
-    private countDown: number;
-    private interval;
-    
-    setCountDown(countDown: number) {
-        this.countDown = countDown;
+    private timers: Map<string, Timer> = new Map();
+
+    initializeTimer(accessCode: string, timer: Timer) {
+        this.timers.set(accessCode, timer);
     }
 
-    getCountDown() {
-        return this.countDown;
+    setCountDown(accessCode: string, countDown: number) {
+        const timer = this.timers.get(accessCode);
+        if (timer) {
+            timer.countDown = countDown;
+        }
     }
 
-    stopTimer() {
-        clearInterval(this.interval);
+    getCountDown(accessCode: string): number | undefined {
+        return this.timers.get(accessCode)?.countDown;
     }
 
-    startTimer(server: Server,  socketEvent: string) {
-        const second = 1000;
+    stopTimer(accessCode: string) {
+        const timer = this.timers.get(accessCode);
+        if (timer && timer.interval) {
+            clearInterval(timer.interval);
+            timer.interval = null;
+        }
+    }
 
-        if (this.interval) clearInterval(this.interval);
-        
-        this.interval = setInterval(() => {
-            server.emit(SocketEvent.CountDownUpdate, this.countDown);
-            
-            if(this.countDown == LOWER_BOUND){
-                this.stopTimer();
-                server.emit(socketEvent);
+    startTimer(accessCode: string, server: Server, countDown: number, socketEvent: string) {
+        const timer = this.timers.get(accessCode);
+        if (!timer) return;
+
+        timer.countDown = countDown;
+
+        // TODO : voir si cette ligne est vraiment nécessaire
+        if (timer.interval) clearInterval(timer.interval);
+
+        // Lignes nécessaires pour compenser le délai d'attente avant le premier appel à setInterval
+        server.to(accessCode).emit(SocketEvent.CountDownUpdate, timer.countDown);
+        timer.countDown--;
+
+        timer.interval = setInterval(() => {
+            server.to(accessCode).emit(SocketEvent.CountDownUpdate, timer.countDown);
+            if (timer.countDown === LOWER_BOUND) {
+                this.stopTimer(accessCode);
+                server.to(accessCode).emit(socketEvent);
             }
-
-            this.countDown--;
-        }, second);
+            timer.countDown--;
+        }, SECOND_IN_MS);
     }
 
-    setAndStartTimer(server: Server, countDown: number, socketEvent: string) {
-        this.countDown = countDown;
-        server.emit(SocketEvent.CountDownUpdate, this.countDown);
-        this.countDown--; // décrémentation du décompte pour compenser le délai d'attente avant le premier appel à setInterval (ne pas effacer ce commentaire svp)
-        this.startTimer(server, socketEvent);
+    startBreakTimer(accessCode: string, server: Server) {
+        this.startTimer(accessCode, server, TIME_BETWEEN_TURNS, SocketEvent.BreakTimerExpired);
+    }
+
+    startTurnTimer(accessCode: string, server: Server) {
+        this.startTimer(accessCode, server, TURN_DURATION, SocketEvent.TimerExpired);
+    }
+
+    resumeTimer(accessCode: string, server: Server) {
+        const timer = this.timers.get(accessCode);
+        if (timer) {
+            this.startTimer(accessCode, server, timer.countDown, SocketEvent.TimerExpired);
+        }
+    }
+
+    clearTimer(accessCode: string) {
+        this.stopTimer(accessCode);
+        this.timers.delete(accessCode);
     }
 }

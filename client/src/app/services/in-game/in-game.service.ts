@@ -31,12 +31,7 @@ export class InGameService {
     }
 
     startCombat(opponentCharacter: Character) {
-        this.combatService.startCombat(
-            this.gameDataService.accessCode,
-            this.gameDataService.playerCharacter,
-            opponentCharacter,
-            this.gameDataService.gameMap,
-        );
+        this.combatService.startCombat(this.gameDataService.accessCode, this.gameDataService.playerCharacter, opponentCharacter);
     }
 
     flee() {
@@ -48,7 +43,7 @@ export class InGameService {
     }
 
     startBreak() {
-        this.gameDataService.socketClientService.send(SocketEvent.StartBreak, {});
+        this.gameDataService.socketClientService.send(SocketEvent.StartBreak, this.gameDataService.accessCode);
     }
 
     startTurn() {
@@ -56,8 +51,7 @@ export class InGameService {
     }
 
     endTurn() {
-        if (this.gameDataService.isActivePlayer)
-            this.gameDataService.socketClientService.send(SocketEvent.EndTurn, this.gameDataService.accessCode);
+        if (this.gameDataService.isActivePlayer) this.gameDataService.socketClientService.send(SocketEvent.EndTurn, this.gameDataService.accessCode);
     }
 
     configureBaseSocketFeatures() {
@@ -70,10 +64,10 @@ export class InGameService {
         this.gameDataService.socketClientService.on(SocketEvent.TimerExpired, () => {
             this.endTurn();
         });
-        this.gameDataService.socketClientService.on(SocketEvent.TurnEnd, () => {
+        this.gameDataService.socketClientService.on(SocketEvent.TurnPassed, () => {
             this.gameDataService.isActivePlayer = false;
         });
-        this.gameDataService.socketClientService.on(SocketEvent.TurnStart, () => {
+        this.gameDataService.socketClientService.on(SocketEvent.SetActivePlayer, () => {
             this.gameDataService.isActivePlayer = true;
         });
     }

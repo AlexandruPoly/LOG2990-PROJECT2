@@ -1,8 +1,7 @@
-import { FIRST_PLAYER_INDEX, MAX_SPEED, MIN_SPEED } from '@app/const/const-values';
+import { MAX_SPEED, MIN_SPEED } from '@app/const/const-values';
 import { RoomData } from '@app/interfaces/room-data';
 import { Character } from '@common/character';
 import { Injectable } from '@nestjs/common';
-import { after } from 'node:test';
 
 @Injectable()
 export class RoomService {
@@ -29,7 +28,6 @@ export class RoomService {
             isStarted: false,
             players: [],
             maxPlayers,
-            activePlayerIndex: FIRST_PLAYER_INDEX,
         };
         this.rooms.set(accessCode, room);
         return room;
@@ -37,24 +35,6 @@ export class RoomService {
 
     getRoom(accessCode: string): RoomData | undefined {
         return this.rooms.get(accessCode);
-    }
-
-    getRoomActivePlayerIndex(accessCode: string): number {
-        const room = this.getRoom(accessCode);
-        return room ? room.activePlayerIndex : -1;
-    }
-
-    changePlayerTurn(accessCode: string): void {
-        const room = this.getRoom(accessCode);
-        if (room) {
-            room.activePlayerIndex = (room.activePlayerIndex + 1) % room.players.length;
-        }
-    }
-
-    getCurrentPlayerSocketId(accessCode: string): string | string[] {
-        const room = this.getRoom(accessCode);
-
-        return room.players[room.activePlayerIndex].socketId;
     }
 
     isRoomJoinable(accessCode: string): { success: boolean; reason?: string } {
@@ -76,6 +56,7 @@ export class RoomService {
     addPlayerToRoom(accessCode: string, player: Character): boolean {
         const room = this.getRoom(accessCode);
         if (room) {
+            player.name = this.generateUniqueName(room, player.name);
             room.players.push(player);
             this.socketIdToPlayerData.set(player.socketId, { accessCode, playerId: player.id, playerName: player.name });
             if (room.players.length >= room.maxPlayers) {
@@ -129,7 +110,6 @@ export class RoomService {
         const sameSpeedPlayers = room.players.filter((p) => p.speed === speed);
         let randomIndex: number;
 
-        
         for (let i = startIndex; i < endIndex; i++) {
             randomIndex = Math.floor(Math.random() * sameSpeedPlayers.length);
             room.players[i] = sameSpeedPlayers[randomIndex];
@@ -144,14 +124,21 @@ export class RoomService {
         let secondHalfStart = room.players.findIndex((player) => player.speed === MIN_SPEED);
         secondHalfStart = secondHalfStart === -1 ? room.players.length : secondHalfStart;
 
-        console.log('first half', firstHalfStart);
-        console.log('second half', secondHalfStart);
-        console.log('before sort', room.players);
-
         this.randomizePlayerOrder(room, firstHalfStart, secondHalfStart, MAX_SPEED);
         this.randomizePlayerOrder(room, secondHalfStart, room.players.length, MIN_SPEED);
-    
-        console.log('after sort', room.players);
+    }
+
+    private generateUniqueName(room: RoomData, playerName: string): string {
+        const existingNames = new Set(room.players.map((player) => player.name));
+        let uniqueName = playerName;
+        let suffix = 2;
+
+        while (existingNames.has(uniqueName)) {
+            uniqueName = `${playerName}-${suffix}`;
+            suffix++;
+        }
+
+        return uniqueName;
     }
 
     private autoUnlockRoomIfNeeded(room: RoomData): void {
