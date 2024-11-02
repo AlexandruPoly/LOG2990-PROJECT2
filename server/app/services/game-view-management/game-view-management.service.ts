@@ -6,10 +6,8 @@ import { TimeService } from '@app/services/time/time.service';
 import { TurnManagementService } from '@app/services/turn-management/turn-management.service';
 import { LogMessage } from '@common/cons-log';
 import { SocketEvent } from '@common/cons-socket-events';
-import { TileType } from '@common/const-tile';
 import { Coordinate } from '@common/coordinate';
 import { ReachableTileInfo } from '@common/reachable-tile-info';
-import { Tile } from '@common/tile';
 import { Injectable } from '@nestjs/common';
 import { Server, Socket } from 'socket.io';
 
@@ -47,8 +45,6 @@ export class GameViewManagementService {
     }
 
     async setPlayerMove(client: Socket, server: Server, accessCode: string, characterId: string, destination: Coordinate) {
-        
-
         const possibleMoves = await this.movementService.calculateReachableTilesWithPaths(
             this.gameViewService.getGameMap(accessCode).mapGrid,
             this.gameViewService.getPlayerById(accessCode, characterId).position,
@@ -80,7 +76,9 @@ export class GameViewManagementService {
             await new Promise((resolve) => setTimeout(resolve, MOVEMENT_INTERVAL));
             this.gameViewService.getPlayerById(accessCode, characterId).position = reachableTileInfo.path[i];
 
-            const tileCost = this.movementService.getMovementCostForTileType(gameMap.mapGrid[reachableTileInfo.path[i].x][reachableTileInfo.path[i].y]);
+            const tileCost = this.movementService.getMovementCostForTileType(
+                gameMap.mapGrid[reachableTileInfo.path[i].x][reachableTileInfo.path[i].y],
+            );
 
             if (tileCost === 0) {
                 if (this.fallOnIce(client, accessCode, server, characterName)) {
@@ -112,12 +110,12 @@ export class GameViewManagementService {
     handleDisconnectGameView(client: Socket, accessCode: string, server: Server): void {
         const playerData = this.gameViewService.getPlayerBySocketId(accessCode, client.id);
         if (playerData) {
-            if(this.gameViewService.getActivePlayerId(accessCode) === playerData.id) {
+            if (this.gameViewService.getActivePlayerId(accessCode) === playerData.id) {
                 this.turnManagementService.handleEndTurn(client, server, accessCode);
             }
-            
+
             this.gameViewService.playerExit(accessCode, playerData, server);
-            
+
             const remainingPlayers = this.gameViewService.getPlayerList(accessCode);
             if (remainingPlayers && remainingPlayers.length === 1) {
                 this.gameViewService.deleteGame(accessCode, server);
@@ -126,5 +124,4 @@ export class GameViewManagementService {
             }
         }
     }
-    
 }

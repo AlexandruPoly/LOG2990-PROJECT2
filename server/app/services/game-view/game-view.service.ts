@@ -1,7 +1,5 @@
-import { TURN_DURATION } from '@app/const/const-values';
 import { ServerMessage } from '@app/const/const-message';
 import { ExitedPlayers, GameData } from '@app/interfaces/game-data';
-import { TurnManagementService } from '@app/services/turn-management/turn-management.service';
 import { GameMap } from '@app/interfaces/game-map';
 import { Character } from '@common/character';
 import { ItemType } from '@common/const-items';
@@ -79,16 +77,16 @@ export class GameViewService {
         const gameData = this.gameData.get(accessCode);
         if (gameData) {
             gameData.playerList = gameData.playerList.filter((p) => p.id !== player.id);
-            
+
             gameData.exitedPlayers.push({ id: player.id, name: player.name, gamesWon: player.gamesWon });
-            
+
             server.to(accessCode).emit(SocketEvent.PlayerLeft, {
                 playerId: player.id,
                 message: ServerMessage.PlayerLeftMessage,
                 sentTime: new Date(),
                 userName: player.name,
             });
-            
+
             this.gameData.set(accessCode, gameData);
         }
     }
@@ -245,7 +243,7 @@ export class GameViewService {
 
     deleteGame(accessCode: string, server: Server): void {
         const gameData = this.gameData.get(accessCode);
-        
+
         if (gameData) {
             server.to(accessCode).emit(SocketEvent.RoomDestroyed, ServerMessage.GameEndedMessage);
             server.in(accessCode).socketsLeave(accessCode);

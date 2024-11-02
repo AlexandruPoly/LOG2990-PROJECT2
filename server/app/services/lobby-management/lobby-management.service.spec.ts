@@ -2,6 +2,7 @@ import { ServerMessage } from '@app/const/const-message';
 import { mockAdminService } from '@app/mocks/mock-admin-service';
 import { MOCK_CHARACTER_1, MOCK_PLAYER_ID } from '@app/mocks/mock-character';
 import { MOCK_ROOM_ACCESS_CODE, mockRoomService } from '@app/mocks/mock-room-service';
+import { MOCK_ROOM } from '@app/mocks/mock-room';
 import { mockServer } from '@app/mocks/mock-server';
 import { mockSocket } from '@app/mocks/mock-socket';
 import { AdminService } from '@app/services/admin/admin.service';
@@ -12,7 +13,8 @@ import { SocketEvent } from '@common/cons-socket-events';
 import { Coordinate } from '@common/coordinate';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Socket } from 'socket.io';
-import { LobbyManagementService } from './lobby-management.service';
+import { LobbyManagementService } from '@app/services/lobby-management/lobby-management.service';
+import { DisconnectionManagerService } from '@app/services/disconnection-management/disconnection-management.service';
 
 describe('LobbyManagementService', () => {
     let service: LobbyManagementService;
@@ -40,6 +42,12 @@ describe('LobbyManagementService', () => {
                     provide: TimeService,
                     useValue: { getCurrentTime: jest.fn().mockReturnValue(new Date()) },
                 },
+                {
+                    provide: DisconnectionManagerService,
+                    useValue: {
+                        handleDisconnect: jest.fn(),
+                    },
+                },
             ],
         }).compile();
 
@@ -47,7 +55,6 @@ describe('LobbyManagementService', () => {
         lobbyService = module.get<LobbyService>(LobbyService);
         adminService = module.get<AdminService>(AdminService);
         gameViewService = module.get<GameViewService>(GameViewService);
-        module.get<TimeService>(TimeService);
     });
 
     it('should be defined', () => {
@@ -110,7 +117,6 @@ describe('LobbyManagementService', () => {
         it('should add player to room and emit events', () => {
             const client = { ...mockSocket, id: 'player-socket-id', join: jest.fn() } as unknown as Socket;
 
-            // Mock return values for addPlayerToRoom and getPlayersInRoom
             jest.spyOn(lobbyService, 'addPlayerToRoom').mockReturnValue(true);
             jest.spyOn(lobbyService, 'getPlayersInRoom').mockReturnValue([{ ...MOCK_CHARACTER_1, socketId: 'player-socket-id' }]);
 
@@ -163,12 +169,19 @@ describe('LobbyManagementService', () => {
     });
 
     describe('startGame', () => {
-        it("devrait démarrer le jeu et émettre l'événement GameStarted", () => {
-            const accessCode = 'TEST123';
+        it('should start the game and emit the GameStarted event', () => {
+            const accessCode = MOCK_ROOM.accessCode;
             const adminSocketId = 'admin-socket-id';
             const adminId = 'admin-id';
             const client = { id: adminSocketId, emit: jest.fn(), join: jest.fn() } as unknown as Socket;
             const server = mockServer;
+
+            (lobbyService.getRoom as jest.Mock).mockImplementation((code: string) => {
+                if (code === accessCode) {
+                    return MOCK_ROOM;
+                }
+                return undefined;
+            });
 
             (lobbyService.getPlayerIdBySocketId as jest.Mock).mockReturnValue(adminId);
             (adminService.startGame as jest.Mock).mockReturnValue({ success: true });
@@ -184,11 +197,12 @@ describe('LobbyManagementService', () => {
             expect(lobbyService.assignSpawnPointsToPlayers).toHaveBeenCalledWith(accessCode, [{ x: 0, y: 0 }]);
             expect(gameViewService.findSpawnPoint).toHaveBeenCalledWith(accessCode);
             expect(gameViewService.setPlayerList).toHaveBeenCalledWith(accessCode, []);
+            expect(MOCK_ROOM.isStarted).toBe(true);
             expect(server.to).toHaveBeenCalledWith(accessCode);
             expect(server.emit).toHaveBeenCalledWith(SocketEvent.GameStarted);
         });
 
-        it('devrait émettre AdminFailed si le démarrage du jeu échoue', () => {
+        it('should emit AdminFailed if the game start fails', () => {
             const accessCode = 'TEST123';
             const adminSocketId = 'admin-socket-id';
             const adminId = 'admin-id';

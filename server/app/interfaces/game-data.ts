@@ -13,10 +13,10 @@ export interface GameData {
     timer: Timer;
 }
 
-export interface ExitedPlayers{
+export interface ExitedPlayers {
     id: string;
-    name : string;
-    gamesWon : number;
+    name: string;
+    gamesWon: number;
 }
 
 export interface AttackData {

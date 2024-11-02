@@ -1,4 +1,4 @@
-import { FIRST_PLAYER_INDEX, MAX_SPEED, MIN_SPEED, MIN_ACCESS_CODE, MAX_ACCESS_CODE } from '@app/const/const-values';
+import { MAX_SPEED, MIN_SPEED, MIN_ACCESS_CODE, MAX_ACCESS_CODE, SPAWN_DECREMENT } from '@app/const/const-values';
 import { RoomData } from '@app/interfaces/room-data';
 import { Character } from '@common/character';
 import { Coordinate } from '@common/coordinate';
@@ -6,7 +6,6 @@ import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class LobbyService {
-
     private rooms: Map<string, RoomData> = new Map();
     private socketIdToPlayerData: Map<string, { accessCode: string; playerId: string; playerName: string }> = new Map();
 
@@ -130,10 +129,7 @@ export class LobbyService {
     assignSpawnPointsToPlayers(accessCode: string, spawnPoints: Coordinate[]): void {
         const room = this.getRoom(accessCode);
         if (room) {
-            console.log(spawnPoints);
-            const shuffledSpawnPoints = spawnPoints.sort(() => Math.random() - 0.5);
-            console.log(shuffledSpawnPoints);
-
+            const shuffledSpawnPoints = spawnPoints.sort(() => Math.random() - SPAWN_DECREMENT);
             room.players.forEach((player, index) => {
                 player.position = shuffledSpawnPoints[index];
                 player.spawnPosition = shuffledSpawnPoints[index];

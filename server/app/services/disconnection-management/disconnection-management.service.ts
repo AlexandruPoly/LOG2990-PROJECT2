@@ -14,16 +14,13 @@ export class DisconnectionManagerService {
 
     handleDisconnect(client: Socket, server: Server): void {
         const playerData = this.lobbyService.getPlayerRoomAndIdBySocketId(client.id);
-        console.log('playerData', playerData);
         if (playerData) {
             const { accessCode } = playerData;
             const room = this.lobbyService.getRoom(accessCode);
 
             if (room && room.isStarted) {
-                console.log('in game');
                 this.gameViewManagementService.handleDisconnectGameView(client, accessCode, server);
             } else {
-                console.log('in lobby');
                 this.lobbyManagementService.handleDisconnectLobby(client, accessCode, server);
             }
         }
