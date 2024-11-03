@@ -6,6 +6,7 @@ import { LogMessage } from '@common/cons-log';
 import { SocketEvent } from '@common/cons-socket-events';
 import { Injectable } from '@nestjs/common';
 import { Server, Socket } from 'socket.io';
+import { TimerService } from '../timer/timer.service';
 
 @Injectable()
 export class CombatManagementService {
@@ -13,9 +14,13 @@ export class CombatManagementService {
         private readonly combatService: CombatService,
         private readonly gameViewService: GameViewService,
         private readonly timeService: TimeService,
+        private readonly timerService: TimerService,
     ) {}
 
     handleCombatStart(client: Socket, data: { accessCode: string; playerOne: Character; playerTwo: Character }, server: Server) {
+        this.timerService.pauseTurnTimer(data.accessCode);
+        console.log(this.timerService.getTurnTimeStamp(data.accessCode));
+        this.timerService.startCombatTimer(data.accessCode, server);
         const playerTurn = this.combatService.startCombatInitialize(data.playerOne, data.playerTwo, data.accessCode);
         server.to([data.playerOne.socketId, data.playerTwo.socketId]).emit(SocketEvent.CombatStarted, playerTurn.name);
         server.to(data.accessCode).emit(SocketEvent.LogMessage, {
@@ -84,5 +89,6 @@ export class CombatManagementService {
         server.to([playerOne.socketId, playerTwo.socketId]).emit(SocketEvent.CombatEnded, { playerOne, playerTwo });
         this.gameViewService.setPlayerOne(accessCode, playerOne);
         server.to(accessCode).emit(SocketEvent.UpdatePlayerList, { playerList: this.gameViewService.getPlayerList(accessCode) });
+        this.timerService.resumeTimer(accessCode, server);
     }
 }

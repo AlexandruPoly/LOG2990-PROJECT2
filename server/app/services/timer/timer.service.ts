@@ -60,11 +60,16 @@ export class TimerService {
         this.startTimer(accessCode, server, timer);
     }
 
-    // startCombatTimer(accessCode: string, server: Server) {
-    //     const timer = this.initializeTimer(accessCode, COMBAT_TURN_DURATION, SocketEvent.CombatTimerExpired);
+    startCombatTimer(accessCode: string, server: Server) {
+        const timer = this.initializeTimer(accessCode, COMBAT_TURN_DURATION, SocketEvent.CombatTimerExpired);
 
-    //     this.startTimer(accessCode, server, timer);
-    // }
+        this.startTimer(accessCode, server, timer);
+    }
+
+    getTurnTimeStamp(accessCode: string) {
+        const timer = this.timers.get(accessCode);
+        return timer ? timer.turnTimeStamp : null;
+    }
 
     pauseTurnTimer(accessCode: string) {
         const timer = this.timers.get(accessCode);
