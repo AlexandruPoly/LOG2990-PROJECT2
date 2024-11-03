@@ -7,9 +7,16 @@ export interface GameData {
     playerOne: Character;
     playerTwo: Character;
     playerList: Character[];
+    exitedPlayers: ExitedPlayers[];
     turnCounter: number;
     activePlayerIndex: number;
     timer: Timer;
+}
+
+export interface ExitedPlayers {
+    id: string;
+    name: string;
+    gamesWon: number;
 }
 
 export interface AttackData {

@@ -8,6 +8,7 @@ import { Server, Socket } from 'socket.io';
 import { GameMap } from '@app/interfaces/game-map';
 import { Character } from '@common/character';
 import { TurnManagementService } from '@app/services/turn-management/turn-management.service';
+import { DisconnectionManagerService } from '@app/services/disconnection-management/disconnection-management.service';
 
 describe('RoomGateway', () => {
     let gateway: RoomGateway;
@@ -40,7 +41,7 @@ describe('RoomGateway', () => {
                         lockRoom: jest.fn(),
                         unlockRoom: jest.fn(),
                         startGame: jest.fn(),
-                        sendRoomMessage: jest.fn(), // Mock sendRoomMessage here
+                        sendRoomMessage: jest.fn(),
                     },
                 },
                 {
@@ -59,6 +60,10 @@ describe('RoomGateway', () => {
                     provide: TurnManagementService,
                     useValue: { handleStartTurn: jest.fn(), handleEndTurn: jest.fn() },
                 },
+                {
+                    provide: DisconnectionManagerService,
+                    useValue: { handleDisconnect: jest.fn() },
+                },
             ],
         }).compile();
 
@@ -67,7 +72,7 @@ describe('RoomGateway', () => {
         lobbyManagementService = module.get<LobbyManagementService>(LobbyManagementService);
         gameViewManagementService = module.get<GameViewManagementService>(GameViewManagementService);
         combatManagementService = module.get<CombatManagementService>(CombatManagementService);
-        mockServer = { emit: jest.fn() } as unknown as Server;
+        mockServer = { emit: jest.fn(), to: jest.fn().mockReturnThis() } as unknown as Server;
         gateway.server = mockServer;
     });
 
@@ -83,7 +88,7 @@ describe('RoomGateway', () => {
     });
 
     describe('handleStopTurnTimer', () => {
-        it('should call stopTurnTimer with access code', () => {
+        it('should call stopTimer with access code', () => {
             gateway.handleStopTurnTimer({} as Socket, testAccessCode);
             expect(timerService.stopTimer).toHaveBeenCalledWith(testAccessCode);
         });
@@ -119,7 +124,6 @@ describe('RoomGateway', () => {
     describe('handleIsRoomJoinable', () => {
         it('should return result from isRoomJoinable', () => {
             const mockResult = { success: true };
-
             jest.spyOn(lobbyManagementService, 'isRoomJoinable').mockReturnValue(mockResult);
 
             const result = gateway.handleIsRoomJoinable({} as Socket, testAccessCode);
@@ -171,7 +175,7 @@ describe('RoomGateway', () => {
             const data = { accessCode: testAccessCode, message: 'test message', userName: 'test-user' };
 
             gateway.roomMessage(client as Socket, data);
-            expect(lobbyManagementService.sendRoomMessage).toHaveBeenCalledWith(client, data, mockServer); // Updated expectation
+            expect(lobbyManagementService.sendRoomMessage).toHaveBeenCalledWith(client, data, mockServer);
         });
     });
 

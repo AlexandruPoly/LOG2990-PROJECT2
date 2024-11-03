@@ -12,7 +12,6 @@ export const MOCK_CHARACTER_1: Character = {
     d4Attribute: 'damage',
     isAdmin: false,
     gamesWon: 1,
-    isConnected: true,
     maxHealth: 6,
     fleeAttemptRemaining: 3,
 };
@@ -28,7 +27,6 @@ export const MOCK_CHARACTER_2: Character = {
     d4Attribute: 'defense',
     isAdmin: false,
     gamesWon: 3,
-    isConnected: true,
     maxHealth: 4,
     fleeAttemptRemaining: 3,
 };
@@ -44,7 +42,6 @@ export const MOCK_CHARACTER_3: Character = {
     d4Attribute: 'damage',
     isAdmin: false,
     gamesWon: 0,
-    isConnected: true,
     maxHealth: 6,
     fleeAttemptRemaining: 3,
 };
@@ -60,7 +57,6 @@ export const MOCK_ADMIN: Character = {
     d4Attribute: 'damage',
     isAdmin: true,
     gamesWon: 0,
-    isConnected: true,
     maxHealth: 6,
     fleeAttemptRemaining: 3,
 };

@@ -1,17 +1,17 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { RoomService } from './room.service';
 import { MOCK_CHARACTER_1 } from '@app/mocks/mock-character';
-import { MOCK_ROOM, MAX_PLAYERS_FULL, MAX_PLAYERS_NOT_FULL } from '@app/mocks/mock-room';
+import { MAX_PLAYERS_FULL, MAX_PLAYERS_NOT_FULL, MOCK_ROOM } from '@app/mocks/mock-room';
+import { Test, TestingModule } from '@nestjs/testing';
+import { LobbyService } from './lobby.service';
 
-describe('RoomService', () => {
-    let service: RoomService;
+describe('LobbyService', () => {
+    let service: LobbyService;
 
     beforeEach(async () => {
         const module: TestingModule = await Test.createTestingModule({
-            providers: [RoomService],
+            providers: [LobbyService],
         }).compile();
 
-        service = module.get<RoomService>(RoomService);
+        service = module.get<LobbyService>(LobbyService);
         service['rooms'].set(MOCK_ROOM.accessCode, MOCK_ROOM);
     });
 

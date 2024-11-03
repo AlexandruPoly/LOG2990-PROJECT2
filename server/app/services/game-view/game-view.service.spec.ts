@@ -1,8 +1,8 @@
+import { MOCK_CHARACTER_LIST } from '@app/mocks/mock-character';
+import { MOCK_GAME_1 } from '@app/mocks/mock-games';
+import { TimerService } from '@app/services/timer/timer.service';
 import { Test, TestingModule } from '@nestjs/testing';
 import { GameViewService } from './game-view.service';
-import { TimerService } from '@app/services/timer/timer.service';
-import { MOCK_GAME_1 } from '@app/mocks/mock-games';
-import { MOCK_CHARACTER_LIST } from '@app/mocks/mock-character';
 
 describe('GameViewService', () => {
     let service: GameViewService;

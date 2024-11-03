@@ -8,7 +8,7 @@
         } @if (character.isAdmin) {
         <img class="img" src="assets/CROWN.png" draggable="false" />
         }
-        <p [ngClass]="{ 'line-through': !character.isConnected }">
+        <p>
             {{ character.name }}
         </p>
         <div id="wins">

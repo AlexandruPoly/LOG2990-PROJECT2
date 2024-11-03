@@ -27,15 +27,19 @@ export class GamePageService {
         this.inGameService.leftClick(coordinate);
     }
 
+    // Va être utile plus tard
     // eslint-disable-next-line
     handleRightClick(coordinate: Coordinate): void {}
 
+    // Va être utile plus tard
     // eslint-disable-next-line
     handleLeftEnter(coordinate: Coordinate): void {}
 
+    // Va être utile plus tard
     // eslint-disable-next-line
     handleRightEnter(coordinate: Coordinate): void {}
 
+    // Va être utile plus tard
     // eslint-disable-next-line
     handleMouseUp(coordinate: Coordinate): void {}
 
