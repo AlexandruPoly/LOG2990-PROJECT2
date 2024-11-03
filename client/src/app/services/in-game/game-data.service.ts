@@ -14,12 +14,11 @@ export class GameDataService {
     private _playerCharacter: Character;
     private _characterList: Character[];
     private _serverCountDown: number;
-    private _activePlayerId: string;
-
     private _possibleMoves: ReachableTileInfo[];
+    private _activePlayerID: string;
+    private _showForfeitConfirm: boolean;
 
     // Combat
-    private _fleeAttemptRemaining: number;
     private _inCombat: boolean;
     private _myTurn: boolean;
     private _isActivePlayer: boolean;
@@ -29,16 +28,20 @@ export class GameDataService {
 
     constructor(private _socketClientService: SocketClientService) {}
 
+    get showForfeitConfirm(): boolean {
+        return this._showForfeitConfirm;
+    }
+
+    get activePlayerID(): string {
+        return this._activePlayerID;
+    }
+
     get gameMap(): GameMap {
         return this._gameMap;
     }
 
     get isActivePlayer(): boolean {
         return this._isActivePlayer;
-    }
-
-    get activePlayerId(): string {
-        return this._activePlayerId;
     }
 
     get playerCharacter(): Character {
@@ -63,10 +66,6 @@ export class GameDataService {
 
     get serverCountDown(): number {
         return this._serverCountDown;
-    }
-
-    get fleeAttemptRemaining(): number {
-        return this._fleeAttemptRemaining;
     }
 
     get inCombat(): boolean {
@@ -94,10 +93,6 @@ export class GameDataService {
         this._gameMap = gameMap;
     }
 
-    set activePlayerId(activePlayerId: string) {
-        this._activePlayerId = activePlayerId;
-    }
-
     set possibleMoves(possibleMoves: ReachableTileInfo[]) {
         this._possibleMoves = possibleMoves;
     }
@@ -112,10 +107,6 @@ export class GameDataService {
 
     set accessCode(accessCode: string) {
         this._accessCode = accessCode;
-    }
-
-    set fleeAttemptRemaining(fleeAttemptRemaining: number) {
-        this._fleeAttemptRemaining = fleeAttemptRemaining;
     }
 
     set inCombat(inCombat: boolean) {
@@ -146,6 +137,14 @@ export class GameDataService {
         this._isActivePlayer = isActivePlayer;
     }
 
+    set activePlayerID(activePlayerID: string) {
+        this._activePlayerID = activePlayerID;
+    }
+
+    set showForfeitConfirm(showForfeitConfirm: boolean) {
+        this._showForfeitConfirm = showForfeitConfirm;
+    }
+
     initialize(gameMap: GameMap, playerCharacter: Character, characterList: Character[], accessCode: string) {
         this.initializeSocket();
         this.gameMap = gameMap;
@@ -169,7 +168,6 @@ export class GameDataService {
         this._playerCharacter = {} as Character;
         this._characterList = [];
         this._accessCode = '';
-        this._fleeAttemptRemaining = 0;
         this._inCombat = false;
         this._myTurn = false;
         this._opponentCharacter = {} as Character;

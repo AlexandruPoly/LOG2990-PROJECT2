@@ -1,6 +1,9 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
 import { ChatAndLogsComponent } from '@app/components/chat-and-logs/chat-and-logs.component';
+import { CombatViewComponent } from '@app/components/combat-interface/combat-view.component';
+import { ConfirmBoxComponent } from '@app/components/confirm-box/confirm-box.component';
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
 import { GameMapComponent } from '@app/components/map/game-map.component';
 import { PlayerListGameViewComponent } from '@app/components/player-list-game-view/player-list-game-view.component';
@@ -26,6 +29,8 @@ import { Character } from '@common/character';
         GameMapComponent,
         ChatAndLogsComponent,
         PlayerListGameViewComponent,
+        CombatViewComponent,
+        ConfirmBoxComponent,
     ],
 })
 export class GamePageComponent implements OnInit, OnDestroy {
@@ -33,6 +38,7 @@ export class GamePageComponent implements OnInit, OnDestroy {
         private gamePageService: GamePageService,
         private inGameService: InGameService,
         private gameDataService: GameDataService,
+        private router: Router,
     ) {}
 
     get gameMap(): GameMap {
@@ -51,10 +57,6 @@ export class GamePageComponent implements OnInit, OnDestroy {
         return this.gameDataService.characterList;
     }
 
-    get opponentCharacter(): Character {
-        return this.gameDataService.opponentCharacter;
-    }
-
     get inCombat(): boolean {
         return this.gameDataService.inCombat;
     }
@@ -63,24 +65,20 @@ export class GamePageComponent implements OnInit, OnDestroy {
         return this.gameDataService.myTurn;
     }
 
-    get fleeAttemptRemaining(): number {
-        return this.gameDataService.fleeAttemptRemaining;
-    }
-
     get countDown(): number {
         return this.gameDataService.serverCountDown;
+    }
+
+    get opponentCharacter(): Character {
+        return this.gameDataService.opponentCharacter;
     }
 
     get isActivePlayer(): boolean {
         return this.gameDataService.isActivePlayer;
     }
 
-    get attackerDice(): number {
-        return this.gameDataService.attackerDice;
-    }
-
-    get defenderDice(): number {
-        return this.gameDataService.defenderDice;
+    get showForfeitConfirm(): boolean {
+        return this.gameDataService.showForfeitConfirm;
     }
 
     ngOnInit(): void {
@@ -93,14 +91,6 @@ export class GamePageComponent implements OnInit, OnDestroy {
 
     startCombat() {
         this.inGameService.startCombat(this.opponentCharacter);
-    }
-
-    attack() {
-        this.inGameService.attack();
-    }
-
-    flee() {
-        this.inGameService.flee();
     }
 
     statToArray(stat: number): number[] {
@@ -137,5 +127,17 @@ export class GamePageComponent implements OnInit, OnDestroy {
 
     onMouseLeave(): void {
         this.gamePageService.handleMouseLeave();
+    }
+
+    forfeitGame() {
+        this.inGameService.forfeitGame();
+    }
+
+    onCancel() {
+        this.inGameService.cancelForfeit();
+    }
+
+    onConfirm() {
+        this.router.navigate(['/']);
     }
 }
