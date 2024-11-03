@@ -8,7 +8,7 @@
             <div class="center-container">
                 <span>Joueurs : {{ this.characterList.length }}</span>
             </div>
-            <app-player-list-game-view [characterList]="this.characterList" [currentCharacter]="this.playerCharacter"></app-player-list-game-view>
+            <app-player-list-game-view [characterList]="this.characterList" [currentCharacter]="this.playerCharacter" [exitedPlayers]="this.exitedPlayers"></app-player-list-game-view>
 
             <div id="character-info">
                 <p>Vos informations :</p>
@@ -84,9 +84,7 @@
         </section>
 
         <app-sidebar class="sidebar" id="right-sidebar">
-            <div class="center-container">
-                <p id="timer">{{ this.countDown }}</p>
-            </div>
+            <p>Compte à rebours : {{ this.countDown }}</p>
             <app-combat-view></app-combat-view>
             @if(isActivePlayer && !this.inCombat){
             <app-eight-bit-button backgroundColor="#0000ff" label="Terminer son tour" (click)="endTurn()"></app-eight-bit-button>

@@ -45,4 +45,5 @@ export enum SocketEvent {
     BreakTimerExpired = 'breakTimerExpired',
     PlayerMoved = 'playerMoved',
     UpdatePlayerList = 'updatePlayerList',
+    ExitedPlayersUpdated = 'exitedPlayersUpdated',
 }

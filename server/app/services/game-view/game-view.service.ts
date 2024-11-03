@@ -1,6 +1,7 @@
 import { ServerMessage } from '@app/const/const-message';
-import { ExitedPlayers, GameData } from '@app/interfaces/game-data';
+import { GameData } from '@app/interfaces/game-data';
 import { GameMap } from '@app/interfaces/game-map';
+import { ExitedPlayers } from '@common/exited-players';
 import { Timer } from '@app/interfaces/timer';
 import { TimerService } from '@app/services/timer/timer.service';
 import { Character } from '@common/character';
@@ -79,7 +80,8 @@ export class GameViewService {
         if (gameData) {
             gameData.playerList = gameData.playerList.filter((p) => p.id !== player.id);
 
-            gameData.exitedPlayers.push({ id: player.id, name: player.name, gamesWon: player.gamesWon });
+            gameData.exitedPlayers.push({ id: player.id, name: player.name, gamesWon: player.gamesWon, isAdmin: player.isAdmin });
+            server.to(accessCode).emit(SocketEvent.ExitedPlayersUpdated, gameData.exitedPlayers);
 
             server.to(accessCode).emit(SocketEvent.PlayerLeft, {
                 playerId: player.id,

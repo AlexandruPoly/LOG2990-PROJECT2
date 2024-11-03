@@ -1,4 +1,5 @@
 import { Character } from '@common/character';
+import { ExitedPlayers } from '@common/exited-players';
 import { GameMap } from './game-map';
 import { Timer } from './timer';
 
@@ -11,12 +12,6 @@ export interface GameData {
     turnCounter: number;
     activePlayerIndex: number;
     timer: Timer;
-}
-
-export interface ExitedPlayers {
-    id: string;
-    name: string;
-    gamesWon: number;
 }
 
 export interface AttackData {
