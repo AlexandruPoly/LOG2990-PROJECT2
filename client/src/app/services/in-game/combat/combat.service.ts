@@ -12,7 +12,6 @@ export class CombatService {
     // A CHANGÉ ICI
     initialize() {
         this.configureBaseSocketFeatures();
-        this.gameDataService.fleeAttemptRemaining = 2;
         this.gameDataService.inCombat = false;
         this.gameDataService.opponentCharacter = {} as Character;
         this.gameDataService.opponentCharacter =

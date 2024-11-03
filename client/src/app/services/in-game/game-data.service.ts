@@ -13,11 +13,11 @@ export class GameDataService {
     private _playerCharacter: Character;
     private _characterList: Character[];
     private _serverCountDown: number;
-
     private _possibleMoves: ReachableTileInfo[];
+    private _activePlayerID: string;
+    private _showForfeitConfirm: boolean;
 
     // Combat
-    private _fleeAttemptRemaining: number;
     private _inCombat: boolean;
     private _myTurn: boolean;
     private _isActivePlayer: boolean;
@@ -26,6 +26,14 @@ export class GameDataService {
     private _defenderDice: number;
 
     constructor(private _socketClientService: SocketClientService) {}
+
+    get showForfeitConfirm(): boolean {
+        return this._showForfeitConfirm;
+    }
+
+    get activePlayerID(): string {
+        return this._activePlayerID;
+    }
 
     get gameMap(): GameMap {
         return this._gameMap;
@@ -57,10 +65,6 @@ export class GameDataService {
 
     get serverCountDown(): number {
         return this._serverCountDown;
-    }
-
-    get fleeAttemptRemaining(): number {
-        return this._fleeAttemptRemaining;
     }
 
     get inCombat(): boolean {
@@ -104,10 +108,6 @@ export class GameDataService {
         this._accessCode = accessCode;
     }
 
-    set fleeAttemptRemaining(fleeAttemptRemaining: number) {
-        this._fleeAttemptRemaining = fleeAttemptRemaining;
-    }
-
     set inCombat(inCombat: boolean) {
         this._inCombat = inCombat;
     }
@@ -136,6 +136,14 @@ export class GameDataService {
         this._isActivePlayer = isActivePlayer;
     }
 
+    set activePlayerID(activePlayerID: string) {
+        this._activePlayerID = activePlayerID;
+    }
+
+    set showForfeitConfirm(showForfeitConfirm: boolean) {
+        this._showForfeitConfirm = showForfeitConfirm;
+    }
+
     initialize(gameMap: GameMap, playerCharacter: Character, characterList: Character[], accessCode: string) {
         this.gameMap = gameMap;
         this.playerCharacter = playerCharacter;
@@ -149,7 +157,6 @@ export class GameDataService {
         this._playerCharacter = {} as Character;
         this._characterList = [];
         this._accessCode = '';
-        this._fleeAttemptRemaining = 0;
         this._inCombat = false;
         this._myTurn = false;
         this._opponentCharacter = {} as Character;

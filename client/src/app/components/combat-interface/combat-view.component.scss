@@ -1,0 +1,74 @@
+#combat-zone {
+    min-height: 50vh;
+    border: solid;
+    border-radius: 2px;
+    border-color: white;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+}
+
+.stat-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.stat {
+    display: inline-block;
+    height: 10%;
+    width: 10%;
+}
+
+.skin-image {
+    height: 60%;
+    width: 60%;
+}
+
+.dice-img {
+    width: 20%;
+}
+
+.flee-text {
+    font-size: 24px;
+    color: white;
+}
+
+.combat-container {
+    display: block;
+    flex-direction: row;
+    border: solid;
+    border-radius: 2px;
+    padding: 2%;
+    margin: 2%;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    justify-content: flex-end;
+}
+
+.green {
+    border-color: green;
+}
+
+.red {
+    border-color: red;
+}
+
+app-eight-bit-button {
+    margin: 5px;
+}
+
+.dice-container {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    margin-top: -12px;
+}
+
+.flee-margin {
+    display: flex;
+    padding-top: 12px;
+}
