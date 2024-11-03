@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import { GameMap } from '@app/interfaces/game-map';
 import { SocketClientService } from '@app/services/room-socket/socket-client.service';
 import { Character } from '@common/character';
-import { SocketEvent } from '@common/cons-socket-events';
 import { ExitedPlayers } from '@common/exited-players';
 import { ReachableTileInfo } from '@common/reachable-tile-info';
 
@@ -29,14 +28,7 @@ export class GameDataService {
     private _attackerDice: number;
     private _defenderDice: number;
 
-    constructor(private _socketClientService: SocketClientService) {this.listenForExitedPlayersUpdates()}
-
-    listenForExitedPlayersUpdates(): void {
-        this._socketClientService.on(SocketEvent.ExitedPlayersUpdated, (exitedPlayers: ExitedPlayers[]) => {
-            this.setExitedPlayers(exitedPlayers);
-            console.log("Received exited players update:", exitedPlayers); // Log to confirm reception
-        });
-    }
+    constructor(private _socketClientService: SocketClientService) {}
 
     get gameMap(): GameMap {
         return this._gameMap;
@@ -84,7 +76,6 @@ export class GameDataService {
     }
 
     get exitedPlayers(): ExitedPlayers[]{
-        console.log("Exited players:", this._exitedPlayers);
         return this._exitedPlayers;
     }
     get opponentCharacter(): Character {
@@ -105,7 +96,6 @@ export class GameDataService {
 
     setExitedPlayers(exitedPlayers: ExitedPlayers[]): void {
         this._exitedPlayers = exitedPlayers;
-        console.log("Exited players updated:", this._exitedPlayers);
     }
 
     set possibleMoves(possibleMoves: ReachableTileInfo[]) {
@@ -173,5 +163,6 @@ export class GameDataService {
         this._inCombat = false;
         this._myTurn = false;
         this._opponentCharacter = {} as Character;
+        this._exitedPlayers = [];
     }
 }
