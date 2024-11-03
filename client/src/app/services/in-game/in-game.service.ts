@@ -135,7 +135,10 @@ export class InGameService {
             this.gameDataService.characterList = characterList;
             this.drawEverythingBack();
         });
-
+        this.gameDataService.socketClientService.on(SocketEvent.EndCombat, () => {
+            if (this.gameDataService.activePlayerID === this.gameDataService.playerCharacter.id) 
+                this.gameDataService.isActivePlayer = true;
+        });
         this.gameDataService.socketClientService.on(SocketEvent.GetPossibleMoves, (possibleMoves: ReachableTileInfo[]) => {
             this.gameDataService.possibleMoves = possibleMoves;
             this.drawEverythingBack();

@@ -43,9 +43,6 @@ export class TimerService {
             if (timer.countDown === LOWER_BOUND) {
                 this.stopTimer(accessCode);
                 server.to(accessCode).emit(timer.expirationEvent);
-                if(timer.expirationEvent == SocketEvent.TimerExpired) {
-                    console.log('end of turn');
-                }
             }
             timer.countDown--;
         }, SECOND_IN_MS);

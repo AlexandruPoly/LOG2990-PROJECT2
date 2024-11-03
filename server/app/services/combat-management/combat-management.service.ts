@@ -91,6 +91,7 @@ export class CombatManagementService {
         server.to([playerOne.socketId, playerTwo.socketId]).emit(SocketEvent.CombatEnded, { playerOne, playerTwo });
         this.gameViewService.setPlayerOne(accessCode, playerOne);
         server.to(accessCode).emit(SocketEvent.UpdatePlayerList, { playerList: this.gameViewService.getPlayerList(accessCode) });
+        server.to(accessCode).emit(SocketEvent.EndCombat);
         this.timerService.resumeTimer(accessCode, server);
     }
 }
