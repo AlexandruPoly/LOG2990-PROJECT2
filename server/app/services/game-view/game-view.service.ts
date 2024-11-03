@@ -168,12 +168,12 @@ export class GameViewService {
     }
     getGameMapTile(accessCode: string, pos: Coordinate): Tile | undefined {
         const gameData = this.gameData.get(accessCode);
-        return gameData ? gameData.gameMap.mapGrid[pos.y][pos.x] : undefined;
+        return gameData ? gameData.gameMap.mapGrid[pos.x][pos.y] : undefined;
     }
     removeGameMapTileItem(accessCode: string, pos: Coordinate): void {
         const gameData = this.gameData.get(accessCode);
         if (gameData) {
-            gameData.gameMap.mapGrid[pos.y][pos.x].itemType = '';
+            gameData.gameMap.mapGrid[pos.x][pos.y].itemType = '';
             this.gameData.set(accessCode, gameData);
         }
     }

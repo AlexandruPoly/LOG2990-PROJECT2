@@ -16,6 +16,7 @@ export class GameDataService {
     private _possibleMoves: ReachableTileInfo[];
     private _activePlayerID: string;
     private _showForfeitConfirm: boolean;
+    private _canPerformAction: boolean;
 
     // Combat
     private _inCombat: boolean;
@@ -26,6 +27,10 @@ export class GameDataService {
     private _defenderDice: number;
 
     constructor(private _socketClientService: SocketClientService) {}
+
+    get canPerformAction(): boolean {
+        return this._canPerformAction;
+    }
 
     get showForfeitConfirm(): boolean {
         return this._showForfeitConfirm;
@@ -142,6 +147,10 @@ export class GameDataService {
 
     set showForfeitConfirm(showForfeitConfirm: boolean) {
         this._showForfeitConfirm = showForfeitConfirm;
+    }
+
+    set canPerformAction(canPerformAction: boolean) {
+        this._canPerformAction = canPerformAction;
     }
 
     initialize(gameMap: GameMap, playerCharacter: Character, characterList: Character[], accessCode: string) {

@@ -10,10 +10,12 @@ import { Coordinate } from '@common/coordinate';
 import { ReachableTileInfo } from '@common/reachable-tile-info';
 import { Injectable } from '@nestjs/common';
 import { Server, Socket } from 'socket.io';
+import { ActionService } from '../action/action.service';
 
 @Injectable()
 export class GameViewManagementService {
     constructor(
+        private readonly actionService: ActionService,
         private readonly gameViewService: GameViewService,
         private readonly movementService: MovementService,
         private readonly timeService: TimeService,
@@ -34,13 +36,14 @@ export class GameViewManagementService {
     }
 
     async getPossibleMoves(client: Socket, accessCode: string, characterId: string) {
+        const actionTab = this.actionService.isActionPossible(accessCode);
         const possibleMoves = await this.movementService.calculateReachableTilesWithPaths(
             this.gameViewService.getGameMap(accessCode).mapGrid,
             this.gameViewService.getPlayerById(accessCode, characterId).position,
             this.gameViewService.getPlayerList(accessCode),
             this.gameViewService.getPlayerById(accessCode, characterId).movementLeft,
         );
-
+        client.emit(SocketEvent.actionsPossible, actionTab);
         client.emit(SocketEvent.GetPossibleMoves, possibleMoves);
     }
 

@@ -81,6 +81,10 @@ export class GamePageComponent implements OnInit, OnDestroy {
         return this.gameDataService.showForfeitConfirm;
     }
 
+    get canPerformAction(): boolean {
+        return this.gameDataService.canPerformAction;
+    }
+
     ngOnInit(): void {
         this.gamePageService.initialize();
     }
