@@ -29,7 +29,7 @@ export class RoomGateway {
 
     @SubscribeMessage(SocketEvent.CombatTimerExpired) 
     handleCombatTimerExpired(client: Socket, accessCode: string) {
-        this.combatManagementService.handleCombatTimerExpired(this.server, accessCode);
+        this.combatManagementService.handlePlayerAttack(this.server, accessCode);
     }
 
     // on a besoin de ses services pour l'instant

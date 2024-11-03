@@ -43,6 +43,9 @@ export class TimerService {
             if (timer.countDown === LOWER_BOUND) {
                 this.stopTimer(accessCode);
                 server.to(accessCode).emit(timer.expirationEvent);
+                if(timer.expirationEvent == SocketEvent.TimerExpired) {
+                    console.log('end of turn');
+                }
             }
             timer.countDown--;
         }, SECOND_IN_MS);
@@ -60,8 +63,8 @@ export class TimerService {
         this.startTimer(accessCode, server, timer);
     }
 
-    startCombatTimer(accessCode: string, server: Server) {
-        const timer = this.initializeTimer(accessCode, COMBAT_TURN_DURATION, SocketEvent.CombatTimerExpired);
+    startCombatTimer(accessCode: string, server: Server, turnDuration: number) {
+        const timer = this.initializeTimer(accessCode, turnDuration, SocketEvent.CombatTimerExpired);
 
         this.startTimer(accessCode, server, timer);
     }

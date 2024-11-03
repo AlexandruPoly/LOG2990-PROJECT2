@@ -1,16 +1,19 @@
 import { TileType } from '@common/const-tile';
-import { D4, D6, EVADE_CHANCE, ICE_DEBUFF } from '@app/const/const-values';
+import { COMBAT_TURN_DURATION, COMBAT_TURN_DURATION_NERF, D4, D6, EVADE_CHANCE, ICE_DEBUFF } from '@app/const/const-values';
 import { AttackData } from '@app/interfaces/game-data';
 import { GameViewService } from '@app/services/game-view/game-view.service';
 import { Character } from '@common/character';
 import { N_FLEE_ATTEMPT } from '@common/const';
 import { Coordinate } from '@common/coordinate';
 import { Injectable } from '@nestjs/common';
-import { TimeService } from '@app/services/time/time.service';
+import { TimerService } from '@app/services/timer/timer.service';
+import { Server } from 'socket.io';
 
 @Injectable()
 export class CombatService {
-    constructor(private gameViewService: GameViewService) {}
+    constructor(private gameViewService: GameViewService,
+            private timerService: TimerService,
+    ) {}
 
     startCombatInitialize(player1: Character, player2: Character, accessCode: string): Character {
         player1.fleeAttemptRemaining = N_FLEE_ATTEMPT;
@@ -59,10 +62,14 @@ export class CombatService {
         return false;
     }
 
-    endTurn(accessCode: string) {
+    endTurn(accessCode: string, server: Server) {
         const temp: Character = this.gameViewService.getPlayerOne(accessCode);
+        const nextPlayer = this.gameViewService.getPlayerTwo(accessCode);
+        const nextTurnDuration: number = nextPlayer.fleeAttemptRemaining === 0 ? COMBAT_TURN_DURATION_NERF : COMBAT_TURN_DURATION; 
+
         this.gameViewService.setPlayerOne(accessCode, this.gameViewService.getPlayerTwo(accessCode));
         this.gameViewService.setPlayerTwo(accessCode, temp);
+        this.timerService.startCombatTimer(accessCode, server, nextTurnDuration);
     }
 
     private decideInitiative(player1: Character, player2: Character, accessCode: string) {
