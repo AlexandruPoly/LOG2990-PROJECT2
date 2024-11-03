@@ -48,4 +48,5 @@ export enum SocketEvent {
     possibleActions = 'possibleActions',
     actionClicked = 'actionClicked',
     UpdateMap = 'updateMap',
+    ExitedPlayersUpdated = 'exitedPlayersUpdated',
 }
