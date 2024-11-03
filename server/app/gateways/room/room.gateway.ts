@@ -1,4 +1,5 @@
 import { GameMap } from '@app/interfaces/game-map';
+import { ActionService } from '@app/services/action/action.service';
 import { CombatManagementService } from '@app/services/combat-management/combat-management.service';
 import { DisconnectionManagerService } from '@app/services/disconnection-management/disconnection-management.service';
 import { GameViewManagementService } from '@app/services/game-view-management/game-view-management.service';
@@ -9,8 +10,6 @@ import { Character } from '@common/character';
 import { SocketEvent } from '@common/cons-socket-events';
 import { Coordinate } from '@common/coordinate';
 import { SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
-
-import { ActionService } from '@app/services/action/action.service';
 import { Server, Socket } from 'socket.io';
 
 @WebSocketGateway()
@@ -20,19 +19,18 @@ export class RoomGateway {
 
     // eslint-disable-next-line max-params
     constructor(
-        private readonly actionService: ActionService,
         private readonly timerService: TimerService,
         private readonly lobbyManagementService: LobbyManagementService,
         private readonly gameViewManagementService: GameViewManagementService,
         private readonly combatManagementService: CombatManagementService,
         private readonly turnManagementService: TurnManagementService,
         private readonly disconnectionManagerService: DisconnectionManagerService,
+        private readonly actionService: ActionService,
     ) {}
     // on a besoin de ses services pour l'instant
     @SubscribeMessage(SocketEvent.StartTurn)
     handleStartTurn(client: Socket, accessCode: string) {
         this.turnManagementService.handleStartTurn(client, this.server, accessCode);
-        this.actionService.isActionPossible(accessCode);
     }
 
     @SubscribeMessage(SocketEvent.EndTurn)
@@ -106,11 +104,6 @@ export class RoomGateway {
         this.gameViewManagementService.initializeGameData(client, data.accessCode, data.gameMap);
     }
 
-    @SubscribeMessage(SocketEvent.CombatStart)
-    combatStart(client: Socket, data: { accessCode: string; playerOne: Character; playerTwo: Character }) {
-        this.combatManagementService.handleCombatStart(client, data, this.server);
-    }
-
     @SubscribeMessage(SocketEvent.PlayerAttack)
     playerAttack(socket: Socket, accessCode: string) {
         this.combatManagementService.handlePlayerAttack(this.server, accessCode);
@@ -129,12 +122,16 @@ export class RoomGateway {
     @SubscribeMessage(SocketEvent.GetPossibleMoves)
     getPossibleMoves(client: Socket, data: { accessCode: string; character: Character; maxMoves?: number }) {
         this.gameViewManagementService.getPossibleMoves(client, data.accessCode, data.character.id);
-        this.actionService.isActionPossible(data.accessCode);
     }
 
     @SubscribeMessage(SocketEvent.PlayerMoved)
     playerMoves(client: Socket, data: { accessCode: string; character: Character; destination: Coordinate }) {
         this.gameViewManagementService.setPlayerMove(client, this.server, data.accessCode, data.character.id, data.destination);
+    }
+
+    @SubscribeMessage(SocketEvent.actionClicked)
+    actionClicked(client: Socket, data: { accessCode: string; destination: Coordinate; character: Character }) {
+        this.actionService.actionPerformedOn(this.server, data.accessCode, data.destination, data.character);
     }
 
     handleDisconnect(client: Socket) {

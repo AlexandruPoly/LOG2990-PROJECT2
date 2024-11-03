@@ -43,7 +43,7 @@ export class GameViewManagementService {
             this.gameViewService.getPlayerList(accessCode),
             this.gameViewService.getPlayerById(accessCode, characterId).movementLeft,
         );
-        client.emit(SocketEvent.actionsPossible, actionTab);
+        client.emit(SocketEvent.possibleActions, actionTab);
         client.emit(SocketEvent.GetPossibleMoves, possibleMoves);
     }
 

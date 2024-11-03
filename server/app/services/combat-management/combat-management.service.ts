@@ -5,7 +5,7 @@ import { Character } from '@common/character';
 import { LogMessage } from '@common/cons-log';
 import { SocketEvent } from '@common/cons-socket-events';
 import { Injectable } from '@nestjs/common';
-import { Server, Socket } from 'socket.io';
+import { Server } from 'socket.io';
 
 @Injectable()
 export class CombatManagementService {
@@ -15,14 +15,14 @@ export class CombatManagementService {
         private readonly timeService: TimeService,
     ) {}
 
-    handleCombatStart(client: Socket, data: { accessCode: string; playerOne: Character; playerTwo: Character }, server: Server) {
-        const playerTurn = this.combatService.startCombatInitialize(data.playerOne, data.playerTwo, data.accessCode);
-        server.to([data.playerOne.socketId, data.playerTwo.socketId]).emit(SocketEvent.CombatStarted, playerTurn.name);
-        server.to(data.accessCode).emit(SocketEvent.LogMessage, {
-            userName: data.playerOne.name,
+    handleCombatStart(accessCode: string, playerOne: Character, playerTwo: Character, server: Server) {
+        const playerTurn = this.combatService.startCombatInitialize(playerOne, playerTwo, accessCode);
+        server.to([playerOne.socketId, playerTwo.socketId]).emit(SocketEvent.CombatStarted, playerTurn.name);
+        server.to(accessCode).emit(SocketEvent.LogMessage, {
+            userName: playerOne.name,
             message: LogMessage.CombatStart,
             sentTime: this.timeService.getCurrentTime(),
-            userName2: data.playerTwo.name,
+            userName2: playerTwo.name,
             is2PlayersToShow: true,
         });
     }

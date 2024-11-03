@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { GameMap } from '@app/interfaces/game-map';
 import { SocketClientService } from '@app/services/room-socket/socket-client.service';
 import { Character } from '@common/character';
+import { Coordinate } from '@common/coordinate';
 import { ReachableTileInfo } from '@common/reachable-tile-info';
 
 @Injectable({
@@ -16,7 +17,8 @@ export class GameDataService {
     private _possibleMoves: ReachableTileInfo[];
     private _activePlayerID: string;
     private _showForfeitConfirm: boolean;
-    private _canPerformAction: boolean;
+    private _possibleActionTab: Coordinate[];
+    private _isPerformingAction: boolean;
 
     // Combat
     private _inCombat: boolean;
@@ -28,8 +30,12 @@ export class GameDataService {
 
     constructor(private _socketClientService: SocketClientService) {}
 
-    get canPerformAction(): boolean {
-        return this._canPerformAction;
+    get isPerformingAction(): boolean {
+        return this._isPerformingAction;
+    }
+
+    get possibleActionTab(): Coordinate[] {
+        return this._possibleActionTab;
     }
 
     get showForfeitConfirm(): boolean {
@@ -149,8 +155,12 @@ export class GameDataService {
         this._showForfeitConfirm = showForfeitConfirm;
     }
 
-    set canPerformAction(canPerformAction: boolean) {
-        this._canPerformAction = canPerformAction;
+    set possibleActionTab(possibleActionTab: Coordinate[]) {
+        this._possibleActionTab = possibleActionTab;
+    }
+
+    set isPerformingAction(isPerformingAction: boolean) {
+        this._isPerformingAction = isPerformingAction;
     }
 
     initialize(gameMap: GameMap, playerCharacter: Character, characterList: Character[], accessCode: string) {

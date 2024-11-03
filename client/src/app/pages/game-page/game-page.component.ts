@@ -81,8 +81,12 @@ export class GamePageComponent implements OnInit, OnDestroy {
         return this.gameDataService.showForfeitConfirm;
     }
 
-    get canPerformAction(): boolean {
-        return this.gameDataService.canPerformAction;
+    get possibleActionTab(): Coordinate[] {
+        return this.gameDataService.possibleActionTab;
+    }
+
+    get isPerformingAction(): boolean {
+        return this.gameDataService.isPerformingAction;
     }
 
     ngOnInit(): void {
@@ -91,10 +95,6 @@ export class GamePageComponent implements OnInit, OnDestroy {
 
     ngOnDestroy(): void {
         this.gamePageService.disconnect();
-    }
-
-    startCombat() {
-        this.inGameService.startCombat(this.opponentCharacter);
     }
 
     statToArray(stat: number): number[] {
@@ -143,5 +143,9 @@ export class GamePageComponent implements OnInit, OnDestroy {
 
     onConfirm() {
         this.router.navigate(['/']);
+    }
+
+    performAction() {
+        this.inGameService.performAction();
     }
 }

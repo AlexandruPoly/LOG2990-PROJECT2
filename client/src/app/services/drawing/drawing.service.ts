@@ -166,6 +166,32 @@ export class DrawingService {
         }
     }
 
+    drawPossibleAction(layer: Layer, coords: Coordinate[]) {
+        const context = this.getContext(layer);
+
+        if (context) {
+            context.lineWidth = 10;
+            context.fillStyle = 'blue';
+            context.strokeStyle = 'blue';
+            for (const coord of coords) {
+                context.strokeRect(this.coordinatesToPixels(coord).x, this.coordinatesToPixels(coord).y, this._tileDimension, this._tileDimension);
+            }
+
+            context.globalCompositeOperation = 'destination-out';
+            for (const coord of coords) {
+                context.fillRect(this.coordinatesToPixels(coord).x, this.coordinatesToPixels(coord).y, this._tileDimension, this._tileDimension);
+            }
+            context.globalCompositeOperation = 'source-over';
+
+            context.globalAlpha = 0.5;
+            context.fillStyle = 'blue';
+            for (const coord of coords) {
+                context.fillRect(this.coordinatesToPixels(coord).x, this.coordinatesToPixels(coord).y, this._tileDimension, this._tileDimension);
+            }
+            context.globalAlpha = 1;
+        }
+    }
+
     private getContext(layer: Layer): CanvasRenderingContext2D | null {
         return layer === Layer.FRONT ? this._contextFront : this._contextBack;
     }

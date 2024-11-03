@@ -14,6 +14,7 @@ export const MOCK_CHARACTER_1: Character = {
     gamesWon: 1,
     maxHealth: 6,
     fleeAttemptRemaining: 3,
+    actionLeft: true,
 };
 export const MOCK_CHARACTER_2: Character = {
     name: 'John',
@@ -29,6 +30,7 @@ export const MOCK_CHARACTER_2: Character = {
     gamesWon: 3,
     maxHealth: 4,
     fleeAttemptRemaining: 3,
+    actionLeft: true,
 };
 export const MOCK_CHARACTER_3: Character = {
     name: 'Richard',
@@ -44,6 +46,7 @@ export const MOCK_CHARACTER_3: Character = {
     gamesWon: 0,
     maxHealth: 6,
     fleeAttemptRemaining: 3,
+    actionLeft: true,
 };
 export const MOCK_ADMIN: Character = {
     name: 'Richard',
@@ -59,4 +62,5 @@ export const MOCK_ADMIN: Character = {
     gamesWon: 0,
     maxHealth: 6,
     fleeAttemptRemaining: 3,
+    actionLeft: true,
 };

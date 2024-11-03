@@ -1,11 +1,19 @@
 import { DIRECTIONS } from '@app/const/const-values';
+import { CLOSED_DOOR, OPEN_DOOR } from '@app/mocks/mock-games';
 import { GameViewService } from '@app/services/game-view/game-view.service';
+import { Character } from '@common/character';
+import { SocketEvent } from '@common/cons-socket-events';
 import { TileType } from '@common/const-tile';
 import { Coordinate } from '@common/coordinate';
 import { Injectable } from '@nestjs/common';
+import { Server } from 'socket.io';
+import { CombatManagementService } from '../combat-management/combat-management.service';
 @Injectable()
 export class ActionService {
-    constructor(private gameViewService: GameViewService) {}
+    constructor(
+        private gameViewService: GameViewService,
+        private combatManagementService: CombatManagementService,
+    ) {}
 
     directions = DIRECTIONS;
 
@@ -22,20 +30,44 @@ export class ActionService {
         return actionPositions;
     }
 
-    private canUseAction(accessCode: string, actionPosition: Coordinate): boolean {
-        if (
-            this.gameViewService.getGameMapTile(accessCode, actionPosition).tileType === TileType.ClosedDoor ||
-            this.gameViewService.getGameMapTile(accessCode, actionPosition).tileType === TileType.OpenedDoor
-        ) {
-            return true;
+    actionPerformedOn(server: Server, accessCode: string, actionPosition: Coordinate, character: Character): void {
+        if (this.isCharacterOnTile(accessCode, actionPosition)) {
+            const playerAttacked = this.gameViewService.getPlayerByPosition(accessCode, actionPosition);
+            this.combatManagementService.handleCombatStart(accessCode, character, playerAttacked, server);
+        } else {
+            const tile = this.gameViewService.getGameMapTile(accessCode, actionPosition);
+            if (tile.tileType === TileType.ClosedDoor) {
+                const newTile = OPEN_DOOR;
+                newTile.tileCoord = actionPosition;
+                this.gameViewService.setGameMapTile(accessCode, actionPosition, newTile);
+            }
+            if (tile.tileType === TileType.OpenedDoor) {
+                const newTile = CLOSED_DOOR;
+                newTile.tileCoord = actionPosition;
+                this.gameViewService.setGameMapTile(accessCode, actionPosition, newTile);
+            }
+            server.to(accessCode).emit(SocketEvent.UpdateMap, this.gameViewService.getGameMap(accessCode));
         }
-        if (
-            this.gameViewService
-                .getPlayerList(accessCode)
-                .find((player) => player.position.x === actionPosition.x && player.position.y === actionPosition.y)
-        ) {
-            return true;
+    }
+
+    private canUseAction(accessCode: string, actionPosition: Coordinate): boolean {
+        if (this.gameViewService.getGameMapTile(accessCode, actionPosition)) {
+            if (
+                this.gameViewService.getGameMapTile(accessCode, actionPosition).tileType === TileType.ClosedDoor ||
+                this.gameViewService.getGameMapTile(accessCode, actionPosition).tileType === TileType.OpenedDoor
+            ) {
+                return true;
+            }
+            if (this.isCharacterOnTile(accessCode, actionPosition)) {
+                return true;
+            }
         }
         return false;
+    }
+
+    private isCharacterOnTile(accessCode: string, coordinate: Coordinate): boolean {
+        return this.gameViewService
+            .getPlayerList(accessCode)
+            .some((player) => player.position.x === coordinate.x && player.position.y === coordinate.y);
     }
 }

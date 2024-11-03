@@ -46,6 +46,11 @@ export class GameViewService {
         return gameData ? gameData.playerList.find((player) => player.id === playerId) : undefined;
     }
 
+    getPlayerByPosition(accessCode: string, position: Coordinate): Character | undefined {
+        const gameData = this.gameData.get(accessCode);
+        return gameData ? gameData.playerList.find((player) => player.position.x === position.x && player.position.y === position.y) : undefined;
+    }
+
     getPlayerBySocketId(accessCode: string, socketId: string): Character | undefined {
         const gameData = this.gameData.get(accessCode);
         return gameData ? gameData.playerList.find((player) => player.socketId === socketId) : undefined;
@@ -158,6 +163,14 @@ export class GameViewService {
         const gameData = this.gameData.get(accessCode);
         if (gameData) {
             gameData.gameMap = gameMap;
+            this.gameData.set(accessCode, gameData);
+        }
+    }
+
+    setGameMapTile(accessCode: string, pos: Coordinate, tile: Tile): void {
+        const gameData = this.gameData.get(accessCode);
+        if (gameData) {
+            gameData.gameMap.mapGrid[pos.x][pos.y] = tile;
             this.gameData.set(accessCode, gameData);
         }
     }

@@ -1,7 +1,7 @@
 import { CoordinateDto } from '@app/controllers/game/dto/coordinate.dto';
 import { TileDto } from '@app/controllers/game/dto/tile.dto';
 import { GameMap } from '@app/interfaces/game-map';
-import { TileType } from '@common/const-tile';
+import { CLOSED_DOOR_URL, OPENED_DOOR_URL, TileType } from '@common/const-tile';
 
 const MOCK_TILE_1: TileDto = {
     tileType: TileType.Ground,
@@ -22,6 +22,20 @@ const MOCK_TILE_3: TileDto = {
     tileUrl: 'another-url',
     itemType: undefined,
     tileCoord: { x: 1, y: 1 } as CoordinateDto,
+};
+
+export const CLOSED_DOOR: TileDto = {
+    tileType: TileType.ClosedDoor,
+    tileUrl: CLOSED_DOOR_URL,
+    itemType: '',
+    tileCoord: { x: 0, y: 0 },
+};
+
+export const OPEN_DOOR: TileDto = {
+    tileType: TileType.OpenedDoor,
+    tileUrl: OPENED_DOOR_URL,
+    itemType: '',
+    tileCoord: { x: 0, y: 0 },
 };
 
 export const MOCK_GAME_1: GameMap = {
