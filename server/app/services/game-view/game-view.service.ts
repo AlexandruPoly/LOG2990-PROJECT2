@@ -9,6 +9,7 @@ import { Injectable } from '@nestjs/common';
 import { Server } from 'socket.io';
 import { SocketEvent } from '@common/cons-socket-events';
 import { TimerService } from '@app/services/timer/timer.service';
+import { Timer } from '@app/interfaces/timer';
 
 @Injectable()
 export class GameViewService {
@@ -130,7 +131,17 @@ export class GameViewService {
         }
     }
 
-    getCurrentPlayerSocketId(accessCode: string): Character {
+    getTimer(accessCode: string): Timer | undefined {
+        const gameData = this.gameData.get(accessCode);
+        return gameData ? gameData.timer : undefined;
+    }
+
+    getActivePlayerId(accessCode: string): string | undefined {
+        const gameData = this.gameData.get(accessCode);
+        return gameData ? gameData.playerList[gameData.activePlayerIndex].id : undefined;
+    }
+
+    getActivePlayer(accessCode: string): Character {
         const gameData = this.gameData.get(accessCode);
 
         return gameData.playerList[gameData.activePlayerIndex];

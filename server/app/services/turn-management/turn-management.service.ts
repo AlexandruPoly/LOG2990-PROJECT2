@@ -14,23 +14,30 @@ export class TurnManagementService {
         private readonly timeService: TimeService,
     ) {}
 
-    handleEndTurn(client: Socket, server: Server, accessCode: string) {
-        client.emit(SocketEvent.TurnPassed);
-        this.gameViewService.changePlayerTurn(accessCode);
+    handleStartBreak(client: Socket, server: Server, accessCode: string) {
+        const activePlayerId = this.gameViewService.getActivePlayerId(accessCode);
+        
+        server.to(accessCode).emit(SocketEvent.SetActivePlayer, activePlayerId);
         this.timerService.startBreakTimer(accessCode, server);
+    }
+
+    handleEndTurn(client: Socket, server: Server, accessCode: string) {
+        client.emit(SocketEvent.EndTurn);
+        this.gameViewService.changePlayerTurn(accessCode);
+        this.handleStartBreak(client, server, accessCode);
     }
 
     handleStartTurn(client: Socket, server: Server, accessCode: string) {
         this.timerService.startTurnTimer(accessCode, server);
-        const currentPlayerSocketId = this.gameViewService.getCurrentPlayerSocketId(accessCode);
-
+        const activePlayer = this.gameViewService.getActivePlayer(accessCode);
+        
         this.gameViewService.resetPlayerMovementLeft(accessCode);
 
-        server.to(currentPlayerSocketId.socketId).emit(SocketEvent.SetActivePlayer);
+        server.to(accessCode).emit(SocketEvent.StartTurn);
         server.to(accessCode).emit(SocketEvent.LogMessage, {
             sentTime: this.timeService.getCurrentTime(),
-            message: LogMessage.SetActivePlayer,
-            userName: currentPlayerSocketId.name,
+            message: LogMessage.StartTurn,
+            userName: activePlayer.name,
         });
     }
 }

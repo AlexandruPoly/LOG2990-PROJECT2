@@ -88,7 +88,8 @@ export class InGameService {
     }
 
     startTurn() {
-        this.gameDataService.socketClientService.send(SocketEvent.StartTurn, this.gameDataService.accessCode);
+        if(this.gameDataService.activePlayerId === this.gameDataService.playerCharacter.id)
+            this.gameDataService.socketClientService.send(SocketEvent.StartTurn, this.gameDataService.accessCode);
     }
 
     endTurn() {
@@ -98,6 +99,7 @@ export class InGameService {
     configureBaseSocketFeatures() {
         this.gameDataService.socketClientService.on(SocketEvent.CountDownUpdate, (countDown: number) => {
             this.gameDataService.serverCountDown = countDown;
+            
         });
         this.gameDataService.socketClientService.on(SocketEvent.BreakTimerExpired, () => {
             this.startTurn();
@@ -105,13 +107,21 @@ export class InGameService {
         this.gameDataService.socketClientService.on(SocketEvent.TimerExpired, () => {
             this.endTurn();
         });
-        this.gameDataService.socketClientService.on(SocketEvent.TurnPassed, () => {
+        this.gameDataService.socketClientService.on(SocketEvent.EndTurn, () => {
             this.gameDataService.isActivePlayer = false;
             this.updatePlayerList();
         });
-        this.gameDataService.socketClientService.on(SocketEvent.SetActivePlayer, () => {
-            this.gameDataService.isActivePlayer = true;
-            this.updatePossibleMoves();
+        this.gameDataService.socketClientService.on(SocketEvent.StartTurn, () => {
+            if(this.gameDataService.activePlayerId === this.gameDataService.playerCharacter.id) 
+                this.gameDataService.isActivePlayer = true;      
+        });
+        this.gameDataService.socketClientService.on(SocketEvent.SetActivePlayer, (activePlayerId : string) => {
+            this.gameDataService.activePlayerId = activePlayerId;
+
+            this.updatePlayerList();
+
+            if(this.gameDataService.activePlayerId === this.gameDataService.playerCharacter.id) 
+                this.updatePossibleMoves();
         });
 
         this.gameDataService.socketClientService.on(SocketEvent.PlayerList, (characterList: Character[]) => {
