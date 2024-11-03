@@ -16,7 +16,7 @@ export class TurnManagementService {
 
     handleStartBreak(client: Socket, server: Server, accessCode: string) {
         const activePlayerId = this.gameViewService.getActivePlayerId(accessCode);
-        
+        this.gameViewService.resetPlayerMovementLeft(accessCode);
         server.to(accessCode).emit(SocketEvent.SetActivePlayer, activePlayerId);
         this.timerService.startBreakTimer(accessCode, server);
     }
@@ -31,8 +31,6 @@ export class TurnManagementService {
         this.timerService.startTurnTimer(accessCode, server);
         const activePlayer = this.gameViewService.getActivePlayer(accessCode);
         
-        this.gameViewService.resetPlayerMovementLeft(accessCode);
-
         server.to(accessCode).emit(SocketEvent.StartTurn);
         server.to(accessCode).emit(SocketEvent.LogMessage, {
             sentTime: this.timeService.getCurrentTime(),

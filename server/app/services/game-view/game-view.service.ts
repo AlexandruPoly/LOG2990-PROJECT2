@@ -136,7 +136,7 @@ export class GameViewService {
         return gameData ? gameData.timer : undefined;
     }
 
-    getCurrentPlayerSocketId(accessCode: string): Character {
+    getActivePlayer(accessCode: string): Character {
         const gameData = this.gameData.get(accessCode);
 
         return gameData.playerList[gameData.activePlayerIndex];
