@@ -83,7 +83,6 @@ export class GameViewService {
             gameData.exitedPlayers.push({ id: player.id, name: player.name, gamesWon: player.gamesWon, isAdmin: player.isAdmin });
             server.to(accessCode).emit(SocketEvent.ExitedPlayersUpdated, gameData.exitedPlayers);
 
-
             server.to(accessCode).emit(SocketEvent.PlayerLeft, {
                 playerId: player.id,
                 message: ServerMessage.PlayerLeftMessage,

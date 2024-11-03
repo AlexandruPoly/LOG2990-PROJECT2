@@ -79,7 +79,7 @@ export class GameDataService {
         return this._myTurn;
     }
 
-    get exitedPlayers(): ExitedPlayers[]{
+    get exitedPlayers(): ExitedPlayers[] {
         return this._exitedPlayers;
     }
     get opponentCharacter(): Character {
@@ -96,10 +96,6 @@ export class GameDataService {
 
     set gameMap(gameMap: GameMap) {
         this._gameMap = gameMap;
-    }
-
-    setExitedPlayers(exitedPlayers: ExitedPlayers[]): void {
-        this._exitedPlayers = exitedPlayers;
     }
 
     set possibleMoves(possibleMoves: ReachableTileInfo[]) {
@@ -152,6 +148,10 @@ export class GameDataService {
 
     set showForfeitConfirm(showForfeitConfirm: boolean) {
         this._showForfeitConfirm = showForfeitConfirm;
+    }
+
+    setExitedPlayers(exitedPlayers: ExitedPlayers[]): void {
+        this._exitedPlayers = exitedPlayers;
     }
 
     initialize(gameMap: GameMap, playerCharacter: Character, characterList: Character[], accessCode: string) {

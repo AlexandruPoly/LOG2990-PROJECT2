@@ -42,6 +42,14 @@ export class GamePageComponent implements OnInit, OnDestroy {
         private router: Router,
     ) {}
 
+    get attackerDice(): number {
+        return this.gameDataService.attackerDice;
+    }
+
+    get defenderDice(): number {
+        return this.gameDataService.defenderDice;
+    }
+
     get gameMap(): GameMap {
         return this.gameDataService.gameMap;
     }
@@ -58,7 +66,7 @@ export class GamePageComponent implements OnInit, OnDestroy {
         return this.gameDataService.characterList;
     }
 
-    get exitedPlayers(): ExitedPlayers[]{
+    get exitedPlayers(): ExitedPlayers[] {
         return this.gameDataService.exitedPlayers;
     }
 

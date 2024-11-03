@@ -8,7 +8,7 @@
             <div class="center-container">
                 <span>Joueurs : {{ this.characterList.length }}</span>
             </div>
-            <app-player-list-game-view [characterList]="this.characterList" [currentCharacter]="this.playerCharacter"></app-player-list-game-view>
+            <app-player-list-game-view [characterList]="this.characterList" [currentCharacter]="this.playerCharacter" [exitedPlayers]="this.exitedPlayers"></app-player-list-game-view>
 
             <div id="character-info">
                 <p>Vos informations :</p>
@@ -84,55 +84,7 @@
         </section>
 
         <app-sidebar class="sidebar" id="right-sidebar">
-            <app-player-list-game-view [characterList]="this.characterList" [currentCharacter]="this.playerCharacter" [exitedPlayers]="this.exitedPlayers"></app-player-list-game-view>
             <p>Compte à rebours : {{ this.countDown }}</p>
-            <div id="combat-zone">
-                @if(this.inCombat){
-                <p>Adversaire :</p>
-                <img class="skin-image" [src]="this.opponentCharacter.skin.skinUrl" alt="Adversaire" draggable="false" />
-                <div class="stat-container">
-                    @for(entry of this.statToArray(this.opponentCharacter.health); track $index){
-                    <img class="stat" src="assets/stats/HEART.png" />
-                    }@for(img of this.statToArray(this.opponentCharacter.maxHealth - this.opponentCharacter.health); track $index){
-                    <img class="stat" src="assets/stats/EMPTY_HEART.png" />
-                    }
-                </div>
-                <p>Rapidité :</p>
-                <div class="stat-container">
-                    @for(entry of this.statToArray(this.opponentCharacter.speed); track $index){
-                    <img class="stat" src="assets/stats/BOOTS_SPEED.png" />
-                    }
-                </div>
-                <p>Attaque :</p>
-                <div class="stat-container">
-                    @for(entry of this.statToArray(this.opponentCharacter.damage); track $index){
-                    <img class="stat" src="assets/stats/SWORD.png" />
-                    }
-                </div>
-                <p>Défense :</p>
-                <div class="stat-container">
-                    @for(entry of this.statToArray(this.opponentCharacter.defense); track $index){
-                    <img class="stat" src="assets/stats/SHIELD.png" />
-                    }
-                </div>
-                <div>
-                    <p>Résultat dé attaquant : {{ this.attackerDice }}</p>
-                    <p>Résultat dé défendant : {{ this.defenderDice }}</p>
-                    <p>Nombre d'évasions restantes : {{ this.playerCharacter.fleeAttemptRemaining }}</p>
-                </div>
-                @if(this.myTurn){
-                <app-eight-bit-button class="button" backgroundColor="#0000ff" label="Attaquer" (click)="this.attack()"></app-eight-bit-button>
-                @if(this.playerCharacter.fleeAttemptRemaining){
-                <app-eight-bit-button class="button" backgroundColor="#00ff00" label="Fuire" (click)="this.flee()"></app-eight-bit-button>
-                }@else {
-                <app-eight-bit-button class="button" backgroundColor="#A9A9A9" label="Fuire" [isActive]="false"></app-eight-bit-button>
-                } }@else {
-                <app-eight-bit-button class="button" backgroundColor="#A9A9A9" label="Attaquer" [isActive]="false"></app-eight-bit-button>
-                <app-eight-bit-button class="button" backgroundColor="#A9A9A9" label="Fuire" [isActive]="false"></app-eight-bit-button>
-                } }@else {
-                <p>Vous n'êtes pas en combat pour le moment</p>
-                }
-            </div>
             <app-combat-view></app-combat-view>
             @if(isActivePlayer && !this.inCombat){
             <app-eight-bit-button backgroundColor="#0000ff" label="Terminer son tour" (click)="endTurn()"></app-eight-bit-button>
