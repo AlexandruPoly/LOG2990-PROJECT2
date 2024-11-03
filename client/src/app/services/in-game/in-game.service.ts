@@ -114,7 +114,7 @@ export class InGameService {
         this.gameDataService.socketClientService.on(SocketEvent.CountDownUpdate, (countDown: number) => {
             this.gameDataService.serverCountDown = countDown;
         });
-        
+
         this.gameDataService.socketClientService.on(SocketEvent.BreakTimerExpired, () => {
             this.startTurn();
         });

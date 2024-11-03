@@ -31,7 +31,7 @@ export class TurnManagementService {
     handleStartTurn(client: Socket, server: Server, accessCode: string) {
         this.timerService.startTurnTimer(accessCode, server);
         const activePlayer = this.gameViewService.getActivePlayer(accessCode);
-        
+
         server.to(accessCode).emit(SocketEvent.StartTurn);
         server.to(accessCode).emit(SocketEvent.LogMessage, {
             sentTime: this.timeService.getCurrentTime(),

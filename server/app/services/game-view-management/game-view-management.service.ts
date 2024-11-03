@@ -50,7 +50,7 @@ export class GameViewManagementService {
     }
 
     async setPlayerMove(client: Socket, server: Server, accessCode: string, characterId: string, destination: Coordinate) {
-        this.gameViewService.getTimer(accessCode)
+        this.gameViewService.getTimer(accessCode);
 
         const possibleMoves = await this.movementService.calculateReachableTilesWithPaths(
             this.gameViewService.getGameMap(accessCode).mapGrid,
@@ -117,7 +117,7 @@ export class GameViewManagementService {
             }
         }
     }
-    
+
     private fallOnIce(client: Socket, accessCode: string, server: Server, characterName: string): boolean {
         if (Math.floor(Math.random() * PERCENT) < FALL_ON_ICE_CHANCE) {
             server.to(accessCode).emit(SocketEvent.LogMessage, {

@@ -27,7 +27,7 @@ export class RoomGateway {
         private readonly disconnectionManagerService: DisconnectionManagerService,
     ) {}
 
-    @SubscribeMessage(SocketEvent.CombatTimerExpired) 
+    @SubscribeMessage(SocketEvent.CombatTimerExpired)
     handleCombatTimerExpired(client: Socket, accessCode: string) {
         this.combatManagementService.handleCombatTimerExpired(this.server, accessCode);
     }

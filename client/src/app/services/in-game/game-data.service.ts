@@ -170,8 +170,6 @@ export class GameDataService {
         });
     }
 
-
-
     disconnect() {
         this._socketClientService.disconnect();
         this._gameMap = {} as GameMap;

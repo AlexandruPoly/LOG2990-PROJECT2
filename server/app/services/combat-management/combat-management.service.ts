@@ -6,7 +6,7 @@ import { LogMessage } from '@common/cons-log';
 import { SocketEvent } from '@common/cons-socket-events';
 import { Injectable } from '@nestjs/common';
 import { Server, Socket } from 'socket.io';
-import { TimerService } from '../timer/timer.service';
+import { TimerService } from '@app/services/timer/timer.service';
 
 @Injectable()
 export class CombatManagementService {
@@ -90,7 +90,7 @@ export class CombatManagementService {
         server.to([playerOne.socketId, playerTwo.socketId]).emit(SocketEvent.CombatEnded, { playerOne, playerTwo });
         this.gameViewService.setPlayerOne(accessCode, playerOne);
         server.to(accessCode).emit(SocketEvent.UpdatePlayerList, { playerList: this.gameViewService.getPlayerList(accessCode) });
-        //this.timerService.stopTimer(accessCode);
+        // this.timerService.stopTimer(accessCode);
         this.timerService.resumeTimer(accessCode, server);
     }
     handleCombatTimerExpired(server: Server, accessCode: string) {

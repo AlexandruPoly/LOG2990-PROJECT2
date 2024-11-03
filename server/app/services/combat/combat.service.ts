@@ -6,7 +6,6 @@ import { Character } from '@common/character';
 import { N_FLEE_ATTEMPT } from '@common/const';
 import { Coordinate } from '@common/coordinate';
 import { Injectable } from '@nestjs/common';
-import { TimeService } from '@app/services/time/time.service';
 
 @Injectable()
 export class CombatService {

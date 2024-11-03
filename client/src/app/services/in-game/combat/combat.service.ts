@@ -34,7 +34,7 @@ export class CombatService {
     }
 
     timeOutAttack() {
-        if(this.gameDataService.myTurn)
+        if (this.gameDataService.myTurn)
             this.gameDataService.socketClientService.send(SocketEvent.CombatTimerExpired, this.gameDataService.accessCode);
     }
 
