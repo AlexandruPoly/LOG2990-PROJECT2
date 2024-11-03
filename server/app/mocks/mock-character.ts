@@ -19,7 +19,6 @@ export const MOCK_CHARACTER_1: Character = {
     socketId: 'socket1',
     position: { x: 0, y: 0 },
     fleeAttemptRemaining: 2,
-    actionLeft: true,
 };
 export const MOCK_CHARACTER_2: Character = {
     name: 'John',
@@ -37,7 +36,6 @@ export const MOCK_CHARACTER_2: Character = {
     socketId: 'socket1',
     position: { x: 1, y: 1 },
     fleeAttemptRemaining: 2,
-    actionLeft: true,
 };
 
 export const MOCK_CHARACTER_LIST = [MOCK_CHARACTER_1, MOCK_CHARACTER_2];

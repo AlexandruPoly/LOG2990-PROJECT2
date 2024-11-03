@@ -32,6 +32,7 @@ describe('GameViewService', () => {
         it('should initialize game data with the correct characters and map', () => {
             service.initializeGameData(accessCode, MOCK_GAME_1);
             const MOCK_TIMER = { countDown: 0, interval: null, expirationEvent: '' };
+            const gameData = service.getGameData(accessCode);
             expect(gameData?.gameMap).toEqual(MOCK_GAME_1);
             expect(gameData?.playerList).toEqual([]);
             expect(timerService.initializeTimer).toHaveBeenCalledWith(accessCode, MOCK_TIMER);

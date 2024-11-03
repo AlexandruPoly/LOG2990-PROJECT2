@@ -89,6 +89,10 @@ export class GamePageComponent implements OnInit, OnDestroy {
         return this.gameDataService.isPerformingAction;
     }
 
+    get isActionLeft(): boolean {
+        return this.gameDataService.isActionLeft;
+    }
+
     ngOnInit(): void {
         this.gamePageService.initialize();
     }

@@ -1,5 +1,6 @@
 import { DIRECTIONS } from '@app/const/const-values';
 import { CLOSED_DOOR, OPEN_DOOR } from '@app/mocks/mock-games';
+import { CombatManagementService } from '@app/services/combat-management/combat-management.service';
 import { GameViewService } from '@app/services/game-view/game-view.service';
 import { Character } from '@common/character';
 import { SocketEvent } from '@common/cons-socket-events';
@@ -7,18 +8,16 @@ import { TileType } from '@common/const-tile';
 import { Coordinate } from '@common/coordinate';
 import { Injectable } from '@nestjs/common';
 import { Server } from 'socket.io';
-import { CombatManagementService } from '../combat-management/combat-management.service';
 @Injectable()
 export class ActionService {
+    directions = DIRECTIONS;
     constructor(
         private gameViewService: GameViewService,
         private combatManagementService: CombatManagementService,
     ) {}
 
-    directions = DIRECTIONS;
-
     isActionPossible(accessCode: string): Coordinate[] {
-        let actionPositions: Coordinate[] = [];
+        const actionPositions: Coordinate[] = [];
         const characterId = this.gameViewService.getActivePlayerId(accessCode);
         const character = this.gameViewService.getPlayerList(accessCode).find((player) => player.id === characterId);
         for (const direction of this.directions) {

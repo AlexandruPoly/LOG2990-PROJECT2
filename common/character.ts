@@ -19,5 +19,4 @@ export interface Character {
     spawnPosition?: Coordinate;
     fleeAttemptRemaining: number;
     movementLeft?: number;
-    actionLeft: boolean;
 }

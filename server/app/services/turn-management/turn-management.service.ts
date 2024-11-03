@@ -1,3 +1,4 @@
+import { ActionService } from '@app/services/action/action.service';
 import { GameViewService } from '@app/services/game-view/game-view.service';
 import { TimeService } from '@app/services/time/time.service';
 import { TimerService } from '@app/services/timer/timer.service';
@@ -5,7 +6,6 @@ import { LogMessage } from '@common/cons-log';
 import { SocketEvent } from '@common/cons-socket-events';
 import { Injectable } from '@nestjs/common';
 import { Server, Socket } from 'socket.io';
-import { ActionService } from '../action/action.service';
 
 @Injectable()
 export class TurnManagementService {

@@ -69,7 +69,7 @@ export class InGameService {
                     destination: coordinate,
                     character: this.gameDataService.playerCharacter,
                 });
-                this.gameDataService.playerCharacter.actionLeft = false;
+                this.gameDataService.isActionLeft = false;
             }
             this.gameDataService.isPerformingAction = false;
             this.drawEverythingBack();
@@ -143,6 +143,7 @@ export class InGameService {
         this.gameDataService.socketClientService.on(SocketEvent.SetActivePlayer, (activePlayerId: string) => {
             if (activePlayerId === this.gameDataService.playerCharacter.id) {
                 this.gameDataService.isActivePlayer = true;
+                this.gameDataService.isActionLeft = true;
             }
             this.gameDataService.activePlayerID = activePlayerId;
 

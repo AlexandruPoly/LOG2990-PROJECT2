@@ -67,7 +67,7 @@
             </div>
             <div class="stat-container">
                 <span class="attribute">Actions restantes ce tour : </span>
-                @if(this.playerCharacter.actionLeft){
+                @if(this.isActionLeft){
                 <span>1</span>
                 }@else {
                 <span>0</span>
@@ -99,7 +99,7 @@
             <app-eight-bit-button backgroundColor="#0000ff" label="Terminer son tour" (click)="endTurn()"></app-eight-bit-button>
             }@else {
             <app-eight-bit-button [isActive]="false" backgroundColor="#A9A9A9" label="Terminer son tour"></app-eight-bit-button>}
-            @if(this.playerCharacter.actionLeft && !this.isPerformingAction && this.possibleActionTab.length > 0 && !this.inCombat){
+            @if(this.isActionLeft && !this.isPerformingAction && this.possibleActionTab.length > 0 && !this.inCombat){
             <app-eight-bit-button backgroundColor="#00ff00" label="Exécuter une action" (click)="performAction()"></app-eight-bit-button>
             }@else{
             <app-eight-bit-button [isActive]="false" backgroundColor="#A9A9A9" label="Exécuter une action"></app-eight-bit-button>

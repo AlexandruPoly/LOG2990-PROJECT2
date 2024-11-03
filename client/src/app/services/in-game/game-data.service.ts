@@ -19,6 +19,7 @@ export class GameDataService {
     private _showForfeitConfirm: boolean;
     private _possibleActionTab: Coordinate[];
     private _isPerformingAction: boolean;
+    private _isActionLeft: boolean;
 
     // Combat
     private _inCombat: boolean;
@@ -29,6 +30,10 @@ export class GameDataService {
     private _defenderDice: number;
 
     constructor(private _socketClientService: SocketClientService) {}
+
+    get isActionLeft(): boolean {
+        return this._isActionLeft;
+    }
 
     get isPerformingAction(): boolean {
         return this._isPerformingAction;
@@ -161,6 +166,10 @@ export class GameDataService {
 
     set isPerformingAction(isPerformingAction: boolean) {
         this._isPerformingAction = isPerformingAction;
+    }
+
+    set isActionLeft(isActionLeft: boolean) {
+        this._isActionLeft = isActionLeft;
     }
 
     initialize(gameMap: GameMap, playerCharacter: Character, characterList: Character[], accessCode: string) {
