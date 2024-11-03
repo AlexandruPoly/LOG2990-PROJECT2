@@ -22,7 +22,7 @@ export class InGameService {
     initialize() {
         this.configureBaseSocketFeatures();
         this.combatService.initialize();
-        this.startBreak();
+        if (this.gameDataService.playerCharacter.isAdmin) this.startBreak();
     }
 
     drawEverythingBack() {
@@ -92,7 +92,8 @@ export class InGameService {
     }
 
     endTurn() {
-        if (this.gameDataService.isActivePlayer) this.gameDataService.socketClientService.send(SocketEvent.EndTurn, this.gameDataService.accessCode);
+        if (this.gameDataService.isActivePlayer) 
+            this.gameDataService.socketClientService.send(SocketEvent.EndTurn, this.gameDataService.accessCode);
     }
 
     configureBaseSocketFeatures() {

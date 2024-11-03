@@ -8,19 +8,19 @@ import { Timer } from '@app/interfaces/timer';
 export class TimerService {
     private timers: Map<string, Timer> = new Map();
 
-    initializeTimer(accessCode: string, timer: Timer) {
+    storeTimer(accessCode: string, timer: Timer) {
         this.timers.set(accessCode, timer);
     }
 
-    setCountDown(accessCode: string, countDown: number) {
+    initializeTimer(accessCode: string, countDown : number, expirationEvent : string): Timer{
         const timer = this.timers.get(accessCode);
-        if (timer) {
-            timer.countDown = countDown;
-        }
-    }
 
-    getCountDown(accessCode: string): number | undefined {
-        return this.timers.get(accessCode)?.countDown;
+        if (!timer) return;
+
+        timer.countDown = countDown;
+        timer.expirationEvent = expirationEvent;
+        
+        return timer;
     }
 
     stopTimer(accessCode: string) {
@@ -31,42 +31,39 @@ export class TimerService {
         }
     }
 
-    startTimer(accessCode: string, server: Server, countDown: number, socketEvent: string) {
-        const timer = this.timers.get(accessCode);
-        if (!timer) return;
-
-        timer.countDown = countDown;
-
-        // TODO : voir si cette ligne est vraiment nécessaire
-        if (timer.interval) clearInterval(timer.interval);
-
-        // Lignes nécessaires pour compenser le délai d'attente avant le premier appel à setInterval
+    startTimer(accessCode: string, server: Server, timer: Timer) {
         server.to(accessCode).emit(SocketEvent.CountDownUpdate, timer.countDown);
+
         timer.countDown--;
+
+        if(timer.interval) clearInterval(timer.interval);
 
         timer.interval = setInterval(() => {
             server.to(accessCode).emit(SocketEvent.CountDownUpdate, timer.countDown);
             if (timer.countDown === LOWER_BOUND) {
                 this.stopTimer(accessCode);
-                server.to(accessCode).emit(socketEvent);
+                server.to(accessCode).emit(timer.expirationEvent);
             }
             timer.countDown--;
         }, SECOND_IN_MS);
     }
 
     startBreakTimer(accessCode: string, server: Server) {
-        this.startTimer(accessCode, server, TIME_BETWEEN_TURNS, SocketEvent.BreakTimerExpired);
+        const timer = this.initializeTimer(accessCode, TIME_BETWEEN_TURNS, SocketEvent.BreakTimerExpired);
+        
+        this.startTimer(accessCode, server, timer);
     }
 
     startTurnTimer(accessCode: string, server: Server) {
-        this.startTimer(accessCode, server, TURN_DURATION, SocketEvent.TimerExpired);
+        const timer = this.initializeTimer(accessCode, TURN_DURATION, SocketEvent.TimerExpired);
+
+        this.startTimer(accessCode, server, timer);
     }
 
     resumeTimer(accessCode: string, server: Server) {
         const timer = this.timers.get(accessCode);
-        if (timer) {
-            this.startTimer(accessCode, server, timer.countDown, SocketEvent.TimerExpired);
-        }
+        if (timer) 
+            this.startTimer(accessCode, server, timer);
     }
 
     clearTimer(accessCode: string) {

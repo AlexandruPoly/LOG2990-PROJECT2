@@ -22,7 +22,7 @@ export class TurnManagementService {
     }
 
     handleEndTurn(client: Socket, server: Server, accessCode: string) {
-        client.emit(SocketEvent.EndTurn);
+        server.to(accessCode).emit(SocketEvent.EndTurn);
         this.gameViewService.changePlayerTurn(accessCode);
         this.handleStartBreak(client, server, accessCode);
     }

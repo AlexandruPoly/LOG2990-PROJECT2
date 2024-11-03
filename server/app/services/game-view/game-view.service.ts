@@ -26,7 +26,7 @@ export class GameViewService {
         };
         this.gameData.set(accessCode, newGameData);
 
-        this.timerService.initializeTimer(accessCode, newGameData.timer);
+        this.timerService.storeTimer(accessCode, newGameData.timer);
     }
 
     getGameData(accessCode: string): GameData | undefined {
