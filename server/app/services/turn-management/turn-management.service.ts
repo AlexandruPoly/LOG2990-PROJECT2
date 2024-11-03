@@ -15,13 +15,14 @@ export class TurnManagementService {
     ) {}
 
     handleStartBreak(client: Socket, server: Server, accessCode: string) {
-        const activePlayerId = this.gameViewService.getActivePlayerId(accessCode);
         this.gameViewService.resetPlayerMovementLeft(accessCode);
+        const activePlayerId = this.gameViewService.getActivePlayerId(accessCode);
         server.to(accessCode).emit(SocketEvent.SetActivePlayer, activePlayerId);
         this.timerService.startBreakTimer(accessCode, server);
     }
 
     handleEndTurn(client: Socket, server: Server, accessCode: string) {
+        this.gameViewService.resetPlayerMovementLeft(accessCode);
         client.emit(SocketEvent.EndTurn);
         this.gameViewService.changePlayerTurn(accessCode);
         this.handleStartBreak(client, server, accessCode);

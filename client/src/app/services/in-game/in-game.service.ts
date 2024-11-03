@@ -23,6 +23,7 @@ export class InGameService {
         this.configureBaseSocketFeatures();
         this.combatService.initialize();
         if (this.gameDataService.playerCharacter.isAdmin) this.startBreak();
+        this.updatePlayerList();
     }
 
     drawEverythingBack() {
@@ -88,15 +89,13 @@ export class InGameService {
         if (this.gameDataService.playerCharacter.id === this.gameDataService.activePlayerID) {
             this.updatePossibleMoves();
         }
-
     }
 
     startTurn() {
         if (this.gameDataService.activePlayerID === this.gameDataService.playerCharacter.id) {
-            this.gameDataService.socketClientService.send(SocketEvent.StartTurn, this.gameDataService.accessCode);
             this.gameDataService.isActivePlayer = true;
+            this.gameDataService.socketClientService.send(SocketEvent.StartTurn, this.gameDataService.accessCode);
         }
-        this.drawEverythingBack();
     }
 
     endTurn() {
@@ -114,7 +113,6 @@ export class InGameService {
     configureBaseSocketFeatures() {
         this.gameDataService.socketClientService.on(SocketEvent.CountDownUpdate, (countDown: number) => {
             this.gameDataService.serverCountDown = countDown;
-
         });
         
         this.gameDataService.socketClientService.on(SocketEvent.BreakTimerExpired, () => {
@@ -127,15 +125,19 @@ export class InGameService {
 
         this.gameDataService.socketClientService.on(SocketEvent.EndTurn, () => {
             this.gameDataService.isActivePlayer = false;
-            this.updatePlayerList();
         });
 
         this.gameDataService.socketClientService.on(SocketEvent.StartTurn, () => {
             if (this.gameDataService.activePlayerID === this.gameDataService.playerCharacter.id) this.gameDataService.isActivePlayer = true;
+            this.drawEverythingBack();
         });
 
         this.gameDataService.socketClientService.on(SocketEvent.SetActivePlayer, (activePlayerID: string) => {
             this.gameDataService.activePlayerID = activePlayerID;
+            if (this.gameDataService.playerCharacter.id === activePlayerID) {
+                this.updatePossibleMoves();
+            }
+            this.updatePlayerList();
         });
 
         this.gameDataService.socketClientService.on(SocketEvent.PlayerList, (characterList: Character[]) => {
@@ -159,6 +161,7 @@ export class InGameService {
 
     private updatePlayerList() {
         this.gameDataService.socketClientService.send(SocketEvent.PlayerList, this.gameDataService.accessCode);
+        this.drawEverythingBack();
     }
 
     private updatePossibleMoves() {
@@ -166,5 +169,6 @@ export class InGameService {
             accessCode: this.gameDataService.accessCode,
             character: this.gameDataService.playerCharacter,
         });
+        this.drawEverythingBack();
     }
 }

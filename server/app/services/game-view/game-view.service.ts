@@ -261,8 +261,6 @@ export class GameViewService {
         const gameData = this.gameData.get(accessCode);
         if (gameData) {
             for (const point of spawnPoint) {
-                console.log(point);
-                console.log(gameData.gameMap.mapGrid[point.x][point.y].itemType);
                 if(gameData.gameMap.mapGrid[point.x][point.y].itemType === ItemType.SpawnPoint) {
                     gameData.gameMap.mapGrid[point.x][point.y].itemType = '';
                 }
