@@ -12,7 +12,6 @@ export class CombatService {
     // A CHANGÉ ICI
     initialize() {
         this.configureBaseSocketFeatures();
-        this.gameDataService.fleeAttemptRemaining = 2;
         this.gameDataService.inCombat = false;
         this.gameDataService.opponentCharacter = {} as Character;
         this.gameDataService.opponentCharacter =
@@ -34,9 +33,14 @@ export class CombatService {
         });
     }
 
+    timeOutAttack() {
+        if(this.gameDataService.myTurn)
+            this.gameDataService.socketClientService.send(SocketEvent.CombatTimerExpired, this.gameDataService.accessCode);
+    }
+
     configureBaseSocketFeatures() {
         this.gameDataService.socketClientService.on(SocketEvent.CombatTimerExpired, () => {
-            this.gameDataService.socketClientService.send(SocketEvent.CombatTimerExpired, this.gameDataService.accessCode);
+            this.timeOutAttack();
         });
         this.gameDataService.socketClientService.on(SocketEvent.CombatStarted, (playerTurnName: string) => {
             this.gameDataService.inCombat = true;

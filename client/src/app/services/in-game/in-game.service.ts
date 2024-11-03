@@ -89,13 +89,20 @@ export class InGameService {
     }
 
     startTurn() {
-        if(this.gameDataService.activePlayerId === this.gameDataService.playerCharacter.id)
+        if (this.gameDataService.activePlayerID === this.gameDataService.playerCharacter.id)
             this.gameDataService.socketClientService.send(SocketEvent.StartTurn, this.gameDataService.accessCode);
     }
 
     endTurn() {
-        if (this.gameDataService.isActivePlayer) 
-            this.gameDataService.socketClientService.send(SocketEvent.EndTurn, this.gameDataService.accessCode);
+        if (this.gameDataService.isActivePlayer) this.gameDataService.socketClientService.send(SocketEvent.EndTurn, this.gameDataService.accessCode);
+    }
+
+    forfeitGame() {
+        this.gameDataService.showForfeitConfirm = true;
+    }
+
+    cancelForfeit() {
+        this.gameDataService.showForfeitConfirm = false;
     }
 
     configureBaseSocketFeatures() {
@@ -113,12 +120,11 @@ export class InGameService {
             this.updatePlayerList();
         });
         this.gameDataService.socketClientService.on(SocketEvent.StartTurn, () => {
-            if(this.gameDataService.activePlayerId === this.gameDataService.playerCharacter.id) 
-                this.gameDataService.isActivePlayer = true;    
-            this.updatePossibleMoves();  
+            if (this.gameDataService.activePlayerID === this.gameDataService.playerCharacter.id) this.gameDataService.isActivePlayer = true;
+            this.updatePossibleMoves();
         });
-        this.gameDataService.socketClientService.on(SocketEvent.SetActivePlayer, (activePlayerId : string) => {
-            this.gameDataService.activePlayerId = activePlayerId;
+        this.gameDataService.socketClientService.on(SocketEvent.SetActivePlayer, (activePlayerID: string) => {
+            this.gameDataService.activePlayerID = activePlayerID;
         });
         this.gameDataService.socketClientService.on(SocketEvent.PlayerList, (characterList: Character[]) => {
             this.gameDataService.playerCharacter = characterList.find(
@@ -137,8 +143,6 @@ export class InGameService {
             this.activeAnimation = false;
             this.updatePossibleMoves();
         });
-
-
     }
 
     private updatePlayerList() {

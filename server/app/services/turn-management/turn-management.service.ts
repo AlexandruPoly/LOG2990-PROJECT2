@@ -1,10 +1,10 @@
+import { GameViewService } from '@app/services/game-view/game-view.service';
 import { TimeService } from '@app/services/time/time.service';
+import { TimerService } from '@app/services/timer/timer.service';
 import { LogMessage } from '@common/cons-log';
 import { SocketEvent } from '@common/cons-socket-events';
 import { Injectable } from '@nestjs/common';
 import { Server, Socket } from 'socket.io';
-import { TimerService } from '@app/services/timer/timer.service';
-import { GameViewService } from '@app/services/game-view/game-view.service';
 
 @Injectable()
 export class TurnManagementService {
@@ -15,9 +15,9 @@ export class TurnManagementService {
     ) {}
 
     handleStartBreak(client: Socket, server: Server, accessCode: string) {
-        const activePlayerId = this.gameViewService.getActivePlayerId(accessCode);
-        
-        server.to(accessCode).emit(SocketEvent.SetActivePlayer, activePlayerId);
+        const activePlayerID = this.gameViewService.getActivePlayerId(accessCode);
+
+        server.to(accessCode).emit(SocketEvent.SetActivePlayer, activePlayerID);
         this.timerService.startBreakTimer(accessCode, server);
     }
 
@@ -30,7 +30,7 @@ export class TurnManagementService {
     handleStartTurn(client: Socket, server: Server, accessCode: string) {
         this.timerService.startTurnTimer(accessCode, server);
         const activePlayer = this.gameViewService.getActivePlayer(accessCode);
-        
+
         this.gameViewService.resetPlayerMovementLeft(accessCode);
 
         server.to(accessCode).emit(SocketEvent.StartTurn);

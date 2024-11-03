@@ -66,11 +66,6 @@ export class TimerService {
         this.startTimer(accessCode, server, timer);
     }
 
-    getTurnTimeStamp(accessCode: string) {
-        const timer = this.timers.get(accessCode);
-        return timer ? timer.timeStamp : null;
-    }
-
     pauseTurnTimer(accessCode: string) {
         const timer = this.timers.get(accessCode);
         
@@ -84,6 +79,7 @@ export class TimerService {
     resumeTimer(accessCode: string, server: Server) {
         const timer = this.timers.get(accessCode);
         timer.countDown = timer.timeStamp;
+        timer.expirationEvent = SocketEvent.TimerExpired;
         if (timer) 
             this.startTimer(accessCode, server, timer);
     }
