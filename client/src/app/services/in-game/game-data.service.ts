@@ -93,6 +93,10 @@ export class GameDataService {
         this._gameMap = gameMap;
     }
 
+    set activePlayerID(activePlayerID: string) {
+        this._activePlayerID = activePlayerID;
+    }
+
     set possibleMoves(possibleMoves: ReachableTileInfo[]) {
         this._possibleMoves = possibleMoves;
     }
@@ -135,10 +139,6 @@ export class GameDataService {
 
     set isActivePlayer(isActivePlayer: boolean) {
         this._isActivePlayer = isActivePlayer;
-    }
-
-    set activePlayerID(activePlayerID: string) {
-        this._activePlayerID = activePlayerID;
     }
 
     set showForfeitConfirm(showForfeitConfirm: boolean) {
