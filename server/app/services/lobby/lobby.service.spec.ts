@@ -1,7 +1,10 @@
-import { MOCK_CHARACTER_1 } from '@app/mocks/mock-character';
+import { MOCK_CHARACTER_1, MOCK_CHARACTER_2 } from '@app/mocks/mock-character';
+import { Coordinate } from '@common/coordinate';
 import { MAX_PLAYERS_FULL, MAX_PLAYERS_NOT_FULL, MOCK_ROOM } from '@app/mocks/mock-room';
 import { Test, TestingModule } from '@nestjs/testing';
 import { LobbyService } from './lobby.service';
+import { RoomData } from '@app/interfaces/room-data';
+import { MAX_SPEED, MIN_SPEED } from '@app/const/const-values';
 
 describe('LobbyService', () => {
     let service: LobbyService;
@@ -226,6 +229,76 @@ describe('LobbyService', () => {
             service['socketIdToPlayerData'].clear();
             const result = service.getPlayerIdBySocketId('non-existent-socket-id');
             expect(result).toBeNull();
+        });
+    });
+
+    // describe('randomizePlayerOrder', () => {
+    //     it('should randomize players with the specified speed within the given range', () => {
+    //         const room: RoomData = { ...MOCK_ROOM, players: [{ ...MOCK_CHARACTER_1, speed: 4 }, { ...MOCK_CHARACTER_2, speed: 4 }] };
+    //         jest.spyOn(Math, 'random').mockReturnValue(0.5);
+
+    //         service.randomizePlayerOrder(room, 0, room.players.length, 4);
+
+    //         expect(room.players).toEqual(
+    //             expect.arrayContaining([
+    //                 expect.objectContaining({ speed: 4 }),
+    //                 expect.objectContaining({ speed: 4 }),
+    //             ])
+    //         );
+    //     });
+
+    //     it('should not alter player order if no players have the specified speed', () => {
+    //         const room: RoomData = { ...MOCK_ROOM, players: [{ ...MOCK_CHARACTER_1, speed: 3 }, { ...MOCK_CHARACTER_2, speed: 5 }] };
+    //         const originalOrder = [...room.players];
+
+    //         service.randomizePlayerOrder(room, 0, room.players.length, 4);
+
+    //         expect(room.players).toEqual(originalOrder);
+    //     });
+    // });
+
+    // describe('determinePlayersTurn', () => {
+    //     it('should sort players by speed and randomize their order within speed groups', () => {
+    //         const room: RoomData = {
+    //             ...MOCK_ROOM,
+    //             players: [
+    //                 { ...MOCK_CHARACTER_1, speed: 5 },
+    //                 { ...MOCK_CHARACTER_2, speed: 3 },
+    //             ],
+    //         };
+    //         jest.spyOn(service, 'randomizePlayerOrder');
+
+    //         service.determinePlayersTurn(room);
+
+    //         expect(room.players[0].speed).toBeGreaterThanOrEqual(room.players[1].speed);
+    //         expect(service.randomizePlayerOrder).toHaveBeenCalledTimes(2);
+    //         expect(service.randomizePlayerOrder).toHaveBeenCalledWith(room, 0, 1, MAX_SPEED);
+    //         expect(service.randomizePlayerOrder).toHaveBeenCalledWith(room, 1, room.players.length, MIN_SPEED);
+    //     });
+    // });
+
+    describe('assignSpawnPointsToPlayers', () => {
+        it('should assign shuffled spawn points to each player', () => {
+            const room: RoomData = {
+                ...MOCK_ROOM,
+                players: [{ ...MOCK_CHARACTER_1 }, { ...MOCK_CHARACTER_2 }],
+            };
+            service['rooms'].set(room.accessCode, room);
+            const spawnPoints: Coordinate[] = [{ x: 1, y: 1 }, { x: 2, y: 2 }];
+            jest.spyOn(Math, 'random').mockReturnValue(0.5);
+
+            service.assignSpawnPointsToPlayers(room.accessCode, spawnPoints);
+
+            expect(room.players[0].position).toEqual(spawnPoints[0]);
+            expect(room.players[0].spawnPosition).toEqual(spawnPoints[0]);
+            expect(room.players[1].position).toEqual(spawnPoints[1]);
+            expect(room.players[1].spawnPosition).toEqual(spawnPoints[1]);
+        });
+
+        it('should do nothing if the room does not exist', () => {
+            const spawnPoints: Coordinate[] = [{ x: 1, y: 1 }, { x: 2, y: 2 }];
+            const result = service.assignSpawnPointsToPlayers('invalid-code', spawnPoints);
+            expect(result).toBeUndefined();
         });
     });
 });
