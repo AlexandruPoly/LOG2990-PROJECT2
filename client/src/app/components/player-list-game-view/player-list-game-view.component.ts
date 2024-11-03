@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, Input } from '@angular/core';
 import { GamePageService } from '@app/services/game-page/game-page.service';
+import { GameDataService } from '@app/services/in-game/game-data.service';
 import { Character } from '@common/character';
 import { ExitedPlayers } from '@common/exited-players';
 import { WIN_CONDITION } from 'src/const/const-game-map';
@@ -17,7 +18,13 @@ export class PlayerListGameViewComponent {
     @Input() currentCharacter: Character;
     @Input() exitedPlayers: ExitedPlayers[] = [];
     readonly combatsToWin = WIN_CONDITION;
-    constructor(public gamePageService: GamePageService) {}
+    constructor(
+        private gamePageService: GamePageService,
+        private gameDataService: GameDataService,
+    ) {}
+    get activePlayerID(): string {
+        return this.gameDataService.activePlayerID;
+    }
 
     statToArray(stat: number): number[] {
         return this.gamePageService.statToArray(stat);

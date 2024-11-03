@@ -18,9 +18,6 @@ body {
     display: flex;
     justify-content: center;
     align-items: center;
-}
-
-#right-sidebar {
     margin-left: auto;
 }
 
@@ -33,11 +30,6 @@ body {
 #game-map-container {
     height: 100vh;
     aspect-ratio: 1/1;
-}
-
-.skin-image {
-    height: 60%;
-    width: 60%;
 }
 
 .stat {
@@ -54,11 +46,42 @@ body {
     margin-right: 10px;
 }
 
-#combat-zone {
-    min-height: 50vh;
-    border: solid;
-    border-radius: 2px;
-    border-color: white;
+.stat-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+#timer {
+    font-size: 18px;
+    color: white;
+}
+
+app-eight-bit-button {
+    margin: 10px;
+}
+
+app-start-background {
+    position: absolute;
+    z-index: -1;
+    width: 100vw;
+    height: 100vh;
+}
+
+#map-size,
+app-player-list-game-view {
+    display: block;
+    margin: 0 auto;
+}
+
+.center-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding-bottom: 10px;
+}
+
+#character-info {
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -66,13 +89,14 @@ body {
     position: relative;
 }
 
-.stat-container {
-    display: flex;
-    justify-content: center;
-    align-items: center;
+.skin-image {
+    height: 60%;
+    width: 60%;
 }
-
-.button-disabled {
-    pointer-events: none;
-    filter: grayscale(100%);
+p {
+    display: block;
+}
+.attribute {
+    display: flex;
+    padding: 10px;
 }
