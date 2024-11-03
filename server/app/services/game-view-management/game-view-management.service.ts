@@ -28,6 +28,11 @@ export class GameViewManagementService {
         client.emit(SocketEvent.GameViewInitialized, gameMapConst);
     }
 
+    getGameDatas(client: Socket, server: Server, accessCode: string) {
+        const gameMap = this.gameViewService.getGameMap(accessCode);
+        server.to(accessCode).emit(SocketEvent.GetGameData, gameMap);
+    }
+
     getPlayerList(accessCode: string, server: Server) {
         const players = this.gameViewService.getPlayerList(accessCode);
         server.to(accessCode).emit(SocketEvent.PlayerList, players);
@@ -45,6 +50,8 @@ export class GameViewManagementService {
     }
 
     async setPlayerMove(client: Socket, server: Server, accessCode: string, characterId: string, destination: Coordinate) {
+        this.gameViewService.getTimer(accessCode)
+
         const possibleMoves = await this.movementService.calculateReachableTilesWithPaths(
             this.gameViewService.getGameMap(accessCode).mapGrid,
             this.gameViewService.getPlayerById(accessCode, characterId).position,
@@ -93,20 +100,6 @@ export class GameViewManagementService {
         server.to(accessCode).emit(SocketEvent.PlayerMoved);
     }
 
-    fallOnIce(client: Socket, accessCode: string, server: Server, characterName: string): boolean {
-        if (Math.floor(Math.random() * PERCENT) < FALL_ON_ICE_CHANCE) {
-            server.to(accessCode).emit(SocketEvent.LogMessage, {
-                userName: characterName,
-                message: LogMessage.FailOnIce,
-                sentTime: this.timeService.getCurrentTime(),
-                is2PlayersToShow: true,
-            });
-            this.turnManagementService.handleEndTurn(client, server, accessCode);
-            return true;
-        }
-        return false;
-    }
-
     handleDisconnectGameView(client: Socket, accessCode: string, server: Server): void {
         const playerData = this.gameViewService.getPlayerBySocketId(accessCode, client.id);
         if (playerData) {
@@ -123,5 +116,19 @@ export class GameViewManagementService {
                 server.to(accessCode).emit(SocketEvent.PlayerList, remainingPlayers);
             }
         }
+    }
+    
+    private fallOnIce(client: Socket, accessCode: string, server: Server, characterName: string): boolean {
+        if (Math.floor(Math.random() * PERCENT) < FALL_ON_ICE_CHANCE) {
+            server.to(accessCode).emit(SocketEvent.LogMessage, {
+                userName: characterName,
+                message: LogMessage.FailOnIce,
+                sentTime: this.timeService.getCurrentTime(),
+                is2PlayersToShow: true,
+            });
+            this.turnManagementService.handleEndTurn(client, server, accessCode);
+            return true;
+        }
+        return false;
     }
 }

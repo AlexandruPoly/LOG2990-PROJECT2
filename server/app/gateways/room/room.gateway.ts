@@ -133,6 +133,11 @@ export class RoomGateway {
         this.gameViewManagementService.setPlayerMove(client, this.server, data.accessCode, data.character.id, data.destination);
     }
 
+    @SubscribeMessage(SocketEvent.GetGameData)
+    getGameData(client: Socket, accessCode: string) {
+        this.gameViewManagementService.getGameDatas(client, this.server, accessCode);
+    }
+
     handleDisconnect(client: Socket) {
         this.disconnectionManagerService.handleDisconnect(client, this.server);
     }

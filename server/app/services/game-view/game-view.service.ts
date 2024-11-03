@@ -136,11 +136,6 @@ export class GameViewService {
         return gameData ? gameData.timer : undefined;
     }
 
-    getActivePlayerId(accessCode: string): string | undefined {
-        const gameData = this.gameData.get(accessCode);
-        return gameData ? gameData.playerList[gameData.activePlayerIndex].id : undefined;
-    }
-
     getActivePlayer(accessCode: string): Character {
         const gameData = this.gameData.get(accessCode);
 
@@ -259,6 +254,20 @@ export class GameViewService {
             server.to(accessCode).emit(SocketEvent.RoomDestroyed, ServerMessage.GameEndedMessage);
             server.in(accessCode).socketsLeave(accessCode);
             this.gameData.delete(accessCode);
+        }
+    }
+
+    removeRemainingSpawnPoint(accessCode: string, spawnPoint: Coordinate[]): void {
+        const gameData = this.gameData.get(accessCode);
+        if (gameData) {
+            for (const point of spawnPoint) {
+                console.log(point);
+                console.log(gameData.gameMap.mapGrid[point.x][point.y].itemType);
+                if(gameData.gameMap.mapGrid[point.x][point.y].itemType === ItemType.SpawnPoint) {
+                    gameData.gameMap.mapGrid[point.x][point.y].itemType = '';
+                }
+            }
+            this.gameData.set(accessCode, gameData);
         }
     }
 }

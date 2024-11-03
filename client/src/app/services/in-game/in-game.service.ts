@@ -84,12 +84,15 @@ export class InGameService {
 
     startBreak() {
         this.updatePlayerList();
+        if(this.gameDataService.activePlayerId === this.gameDataService.playerCharacter.id) 
+            this.updatePossibleMoves();
         this.gameDataService.socketClientService.send(SocketEvent.StartBreak, this.gameDataService.accessCode);
     }
 
     startTurn() {
         if(this.gameDataService.activePlayerId === this.gameDataService.playerCharacter.id)
             this.gameDataService.socketClientService.send(SocketEvent.StartTurn, this.gameDataService.accessCode);
+        this.drawEverythingBack();
     }
 
     endTurn() {
@@ -99,10 +102,9 @@ export class InGameService {
     configureBaseSocketFeatures() {
         this.gameDataService.socketClientService.on(SocketEvent.CountDownUpdate, (countDown: number) => {
             this.gameDataService.serverCountDown = countDown;
-            
+
         });
         this.gameDataService.socketClientService.on(SocketEvent.BreakTimerExpired, () => {
-            this.startTurn();
         });
         this.gameDataService.socketClientService.on(SocketEvent.TimerExpired, () => {
             this.endTurn();
@@ -113,15 +115,13 @@ export class InGameService {
         });
         this.gameDataService.socketClientService.on(SocketEvent.StartTurn, () => {
             if(this.gameDataService.activePlayerId === this.gameDataService.playerCharacter.id) 
-                this.gameDataService.isActivePlayer = true;      
+                this.gameDataService.isActivePlayer = true;
+            this.drawEverythingBack();
         });
         this.gameDataService.socketClientService.on(SocketEvent.SetActivePlayer, (activePlayerId : string) => {
             this.gameDataService.activePlayerId = activePlayerId;
 
             this.updatePlayerList();
-
-            if(this.gameDataService.activePlayerId === this.gameDataService.playerCharacter.id) 
-                this.updatePossibleMoves();
         });
 
         this.gameDataService.socketClientService.on(SocketEvent.PlayerList, (characterList: Character[]) => {
