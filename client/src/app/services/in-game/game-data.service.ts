@@ -3,6 +3,7 @@ import { GameMap } from '@app/interfaces/game-map';
 import { SocketClientService } from '@app/services/room-socket/socket-client.service';
 import { Character } from '@common/character';
 import { SocketEvent } from '@common/cons-socket-events';
+import { ExitedPlayers } from '@common/exited-players';
 import { ReachableTileInfo } from '@common/reachable-tile-info';
 
 @Injectable({
@@ -17,6 +18,8 @@ export class GameDataService {
     private _possibleMoves: ReachableTileInfo[];
     private _activePlayerID: string;
     private _showForfeitConfirm: boolean;
+
+    private _exitedPlayers: ExitedPlayers[];
 
     // Combat
     private _inCombat: boolean;
@@ -77,6 +80,9 @@ export class GameDataService {
         return this._myTurn;
     }
 
+    get exitedPlayers(): ExitedPlayers[] {
+        return this._exitedPlayers;
+    }
     get opponentCharacter(): Character {
         return this._opponentCharacter;
     }
@@ -145,6 +151,10 @@ export class GameDataService {
         this._showForfeitConfirm = showForfeitConfirm;
     }
 
+    setExitedPlayers(exitedPlayers: ExitedPlayers[]): void {
+        this._exitedPlayers = exitedPlayers;
+    }
+
     initialize(gameMap: GameMap, playerCharacter: Character, characterList: Character[], accessCode: string) {
         this.initializeSocket();
         this.gameMap = gameMap;
@@ -171,5 +181,6 @@ export class GameDataService {
         this._inCombat = false;
         this._myTurn = false;
         this._opponentCharacter = {} as Character;
+        this._exitedPlayers = [];
     }
 }

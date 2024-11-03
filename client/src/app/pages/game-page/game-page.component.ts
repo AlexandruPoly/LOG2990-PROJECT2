@@ -15,6 +15,7 @@ import { GamePageService } from '@app/services/game-page/game-page.service';
 import { GameDataService } from '@app/services/in-game/game-data.service';
 import { InGameService } from '@app/services/in-game/in-game.service';
 import { Character } from '@common/character';
+import { ExitedPlayers } from '@common/exited-players';
 
 @Component({
     selector: 'app-game-view',
@@ -41,6 +42,14 @@ export class GamePageComponent implements OnInit, OnDestroy {
         private router: Router,
     ) {}
 
+    get attackerDice(): number {
+        return this.gameDataService.attackerDice;
+    }
+
+    get defenderDice(): number {
+        return this.gameDataService.defenderDice;
+    }
+
     get gameMap(): GameMap {
         return this.gameDataService.gameMap;
     }
@@ -57,6 +66,14 @@ export class GamePageComponent implements OnInit, OnDestroy {
         return this.gameDataService.characterList;
     }
 
+    get exitedPlayers(): ExitedPlayers[] {
+        return this.gameDataService.exitedPlayers;
+    }
+
+    get opponentCharacter(): Character {
+        return this.gameDataService.opponentCharacter;
+    }
+
     get inCombat(): boolean {
         return this.gameDataService.inCombat;
     }
@@ -67,10 +84,6 @@ export class GamePageComponent implements OnInit, OnDestroy {
 
     get countDown(): number {
         return this.gameDataService.serverCountDown;
-    }
-
-    get opponentCharacter(): Character {
-        return this.gameDataService.opponentCharacter;
     }
 
     get isActivePlayer(): boolean {

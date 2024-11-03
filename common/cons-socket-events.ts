@@ -47,4 +47,5 @@ export enum SocketEvent {
     GetGameData = 'getGameData',
     CombatTimerExpired = 'combatTimerExpired',
     ChangeCombatPlayer = 'changeCombatPlayer',
+    ExitedPlayersUpdated = 'exitedPlayersUpdated',
 }

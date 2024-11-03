@@ -157,6 +157,10 @@ export class InGameService {
             this.activeAnimation = false;
             this.updatePossibleMoves();
         });
+
+        this.gameDataService.socketClientService.on(SocketEvent.ExitedPlayersUpdated, (exitedPlayers: Character[]) => {
+            this.gameDataService.setExitedPlayers(exitedPlayers);
+        });
     }
 
     private updatePlayerList() {
