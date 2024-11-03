@@ -26,7 +26,7 @@ export class GameViewService {
             playerTwo: null,
             turnCounter: 0,
             activePlayerIndex: 0,
-            timer: { countDown: 0, turnTimeStamp: 0,interval: null, expirationEvent: '' },
+            timer: { countDown: 0, timeStamp: 0, interval: null, expirationEvent: '' },
         };
         this.gameData.set(accessCode, newGameData);
 

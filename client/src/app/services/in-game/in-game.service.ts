@@ -71,6 +71,7 @@ export class InGameService {
     }
 
     startCombat(opponentCharacter: Character) {
+        this.gameDataService.isActivePlayer = false;
         this.combatService.startCombat(this.gameDataService.accessCode, this.gameDataService.playerCharacter, opponentCharacter);
     }
 
@@ -136,6 +137,8 @@ export class InGameService {
             this.activeAnimation = false;
             this.updatePossibleMoves();
         });
+
+
     }
 
     private updatePlayerList() {

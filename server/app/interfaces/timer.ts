@@ -1,6 +1,6 @@
 export interface Timer {
     countDown: number;
-    turnTimeStamp: number;
+    timeStamp: number;
     interval: NodeJS.Timeout | null;
     expirationEvent: string;
 }

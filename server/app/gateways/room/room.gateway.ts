@@ -26,6 +26,12 @@ export class RoomGateway {
         private readonly turnManagementService: TurnManagementService,
         private readonly disconnectionManagerService: DisconnectionManagerService,
     ) {}
+
+    @SubscribeMessage(SocketEvent.CombatTimerExpired) 
+    handleCombatTimerExpired(client: Socket, accessCode: string) {
+        this.combatManagementService.handleCombatTimerExpired(this.server, accessCode);
+    }
+
     // on a besoin de ses services pour l'instant
     @SubscribeMessage(SocketEvent.StartTurn)
     handleStartTurn(client: Socket, accessCode: string) {

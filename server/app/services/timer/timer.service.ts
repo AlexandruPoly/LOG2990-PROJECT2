@@ -32,8 +32,8 @@ export class TimerService {
     }
 
     startTimer(accessCode: string, server: Server, timer: Timer) {
+        // code nécessaire pour compenser la seconde de délai de setInterval (même si peut sembler répétitif)
         server.to(accessCode).emit(SocketEvent.CountDownUpdate, timer.countDown);
-
         timer.countDown--;
 
         if(timer.interval) clearInterval(timer.interval);
@@ -68,14 +68,14 @@ export class TimerService {
 
     getTurnTimeStamp(accessCode: string) {
         const timer = this.timers.get(accessCode);
-        return timer ? timer.turnTimeStamp : null;
+        return timer ? timer.timeStamp : null;
     }
 
     pauseTurnTimer(accessCode: string) {
         const timer = this.timers.get(accessCode);
         
         if (timer && timer.interval) {
-            timer.turnTimeStamp = timer.countDown;
+            timer.timeStamp = timer.countDown;
             clearInterval(timer.interval);
             timer.interval = null;
         }
@@ -83,7 +83,7 @@ export class TimerService {
 
     resumeTimer(accessCode: string, server: Server) {
         const timer = this.timers.get(accessCode);
-        timer.countDown = timer.turnTimeStamp;
+        timer.countDown = timer.timeStamp;
         if (timer) 
             this.startTimer(accessCode, server, timer);
     }

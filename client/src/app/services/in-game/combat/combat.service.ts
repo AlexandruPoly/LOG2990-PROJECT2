@@ -35,6 +35,9 @@ export class CombatService {
     }
 
     configureBaseSocketFeatures() {
+        this.gameDataService.socketClientService.on(SocketEvent.CombatTimerExpired, () => {
+            this.gameDataService.socketClientService.send(SocketEvent.CombatTimerExpired, this.gameDataService.accessCode);
+        });
         this.gameDataService.socketClientService.on(SocketEvent.CombatStarted, (playerTurnName: string) => {
             this.gameDataService.inCombat = true;
             this.gameDataService.myTurn = playerTurnName === this.gameDataService.playerCharacter.name;

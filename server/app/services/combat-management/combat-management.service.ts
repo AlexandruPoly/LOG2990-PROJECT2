@@ -91,4 +91,8 @@ export class CombatManagementService {
         server.to(accessCode).emit(SocketEvent.UpdatePlayerList, { playerList: this.gameViewService.getPlayerList(accessCode) });
         this.timerService.resumeTimer(accessCode, server);
     }
+    handleCombatTimerExpired(server: Server, accessCode: string) {
+        this.handlePlayerAttack(server, accessCode);
+        this.timerService.startCombatTimer(accessCode, server);
+    }
 }
