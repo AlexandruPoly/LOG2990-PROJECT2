@@ -34,7 +34,6 @@ export enum SocketEvent {
     StartTurnTimer = 'startTurnTimer',
     StartTurn = 'StartTurn',
     EndTurn = 'endTurn',
-    TurnPassed = 'turnPassed',
     GameEnded = 'gameEnded',
     SetActivePlayer = 'setActivePlayer',
     DoorOpened = 'doorOpened',
@@ -48,5 +47,8 @@ export enum SocketEvent {
     possibleActions = 'possibleActions',
     actionClicked = 'actionClicked',
     UpdateMap = 'updateMap',
+    GetGameData = 'getGameData',
+    CombatTimerExpired = 'combatTimerExpired',
+    ChangeCombatPlayer = 'changeCombatPlayer',
     ExitedPlayersUpdated = 'exitedPlayersUpdated',
 }

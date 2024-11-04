@@ -16,36 +16,34 @@ export class TurnManagementService {
         private readonly actionService: ActionService,
     ) {}
 
-    // handleStartBreak(client: Socket, server: Server, accessCode: string) {
-    //     this.timerService.startBreakTimer(accessCode, server);
-    //     const activePlayerId = this.gameViewService.getActivePlayerId(accessCode);
-    //     const currentPlayerSocketId = this.gameViewService.getCurrentPlayerSocketId(accessCode);
-
-    //     this.gameViewService.resetPlayerMovementLeft(accessCode);
-
-    //     server.to(accessCode).emit(SocketEvent.StartBreak, activePlayerId);
-    // }
+    handleStartBreak(client: Socket, server: Server, accessCode: string) {
+        this.gameViewService.resetPlayerMovementLeft(accessCode);
+        const activePlayerId = this.gameViewService.getActivePlayerId(accessCode);
+        server.to(accessCode).emit(SocketEvent.SetActivePlayer, activePlayerId);
+        this.timerService.startBreakTimer(accessCode, server);
+    }
 
     handleEndTurn(client: Socket, server: Server, accessCode: string) {
-        client.emit(SocketEvent.TurnPassed);
+        this.gameViewService.resetPlayerMovementLeft(accessCode);
+        client.emit(SocketEvent.EndTurn);
         this.gameViewService.changePlayerTurn(accessCode);
-        this.timerService.startBreakTimer(accessCode, server);
+        this.handleStartBreak(client, server, accessCode);
     }
 
     handleStartTurn(client: Socket, server: Server, accessCode: string) {
         this.timerService.startTurnTimer(accessCode, server);
-        const currentPlayerSocketId = this.gameViewService.getCurrentPlayerSocketId(accessCode);
-        const activePlayerId = this.gameViewService.getActivePlayerId(accessCode);
+        const activePlayer = this.gameViewService.getActivePlayer(accessCode);
 
         this.gameViewService.resetPlayerMovementLeft(accessCode);
         const actionTab = this.actionService.isActionPossible(accessCode);
 
         client.emit(SocketEvent.possibleActions, actionTab);
         server.to(accessCode).emit(SocketEvent.SetActivePlayer, activePlayerId);
+        server.to(accessCode).emit(SocketEvent.StartTurn);
         server.to(accessCode).emit(SocketEvent.LogMessage, {
             sentTime: this.timeService.getCurrentTime(),
-            message: LogMessage.SetActivePlayer,
-            userName: currentPlayerSocketId.name,
+            message: LogMessage.StartTurn,
+            userName: activePlayer.name,
         });
     }
 }

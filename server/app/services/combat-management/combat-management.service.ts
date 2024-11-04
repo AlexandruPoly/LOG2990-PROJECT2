@@ -1,11 +1,12 @@
 import { CombatService } from '@app/services/combat/combat.service';
 import { GameViewService } from '@app/services/game-view/game-view.service';
 import { TimeService } from '@app/services/time/time.service';
+import { TimerService } from '@app/services/timer/timer.service';
 import { Character } from '@common/character';
 import { LogMessage } from '@common/cons-log';
 import { SocketEvent } from '@common/cons-socket-events';
 import { Injectable } from '@nestjs/common';
-import { Server } from 'socket.io';
+import { Server, Socket } from 'socket.io';
 
 @Injectable()
 export class CombatManagementService {
@@ -13,16 +14,19 @@ export class CombatManagementService {
         private readonly combatService: CombatService,
         private readonly gameViewService: GameViewService,
         private readonly timeService: TimeService,
+        private readonly timerService: TimerService,
     ) {}
 
-    handleCombatStart(accessCode: string, playerOne: Character, playerTwo: Character, server: Server) {
-        const playerTurn = this.combatService.startCombatInitialize(playerOne, playerTwo, accessCode);
-        server.to([playerOne.socketId, playerTwo.socketId]).emit(SocketEvent.CombatStarted, playerTurn.name);
-        server.to(accessCode).emit(SocketEvent.LogMessage, {
-            userName: playerOne.name,
+    handleCombatStart(client: Socket, data: { accessCode: string; playerOne: Character; playerTwo: Character }, server: Server) {
+        this.timerService.pauseTurnTimer(data.accessCode);
+        this.timerService.startCombatTimer(data.accessCode, server);
+        const playerTurn = this.combatService.startCombatInitialize(data.playerOne, data.playerTwo, data.accessCode);
+        server.to([data.playerOne.socketId, data.playerTwo.socketId]).emit(SocketEvent.CombatStarted, playerTurn.name);
+        server.to(data.accessCode).emit(SocketEvent.LogMessage, {
+            userName: data.playerOne.name,
             message: LogMessage.CombatStart,
             sentTime: this.timeService.getCurrentTime(),
-            userName2: playerTwo.name,
+            userName2: data.playerTwo.name,
             is2PlayersToShow: true,
         });
     }
@@ -53,6 +57,7 @@ export class CombatManagementService {
                 userName2: defender.name,
             });
             this.combatService.endTurn(accessCode);
+            this.timerService.startCombatTimer(accessCode, server);
         }
     }
 
@@ -77,6 +82,7 @@ export class CombatManagementService {
                 userName2: playerTwo.name,
             });
             this.combatService.endTurn(accessCode);
+            this.timerService.startCombatTimer(accessCode, server);
         }
     }
     combatEnd(server: Server, accessCode: string, playerOne: Character, playerTwo: Character) {
@@ -84,5 +90,11 @@ export class CombatManagementService {
         server.to([playerOne.socketId, playerTwo.socketId]).emit(SocketEvent.CombatEnded, { playerOne, playerTwo });
         this.gameViewService.setPlayerOne(accessCode, playerOne);
         server.to(accessCode).emit(SocketEvent.UpdatePlayerList, { playerList: this.gameViewService.getPlayerList(accessCode) });
+        // this.timerService.stopTimer(accessCode);
+        this.timerService.resumeTimer(accessCode, server);
+    }
+    handleCombatTimerExpired(server: Server, accessCode: string) {
+        this.handlePlayerAttack(server, accessCode);
+        this.timerService.startCombatTimer(accessCode, server);
     }
 }

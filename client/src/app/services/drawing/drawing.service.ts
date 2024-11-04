@@ -125,18 +125,6 @@ export class DrawingService {
             }
             context.stroke();
             context.setLineDash([]);
-
-            // context.lineWidth = 7;
-            // let middlePixelCoord = this.coordinatesToPixels(path[path.length - 1]);
-            // middlePixelCoord.x += this._tileDimension / 2;
-            // middlePixelCoord.y += this._tileDimension / 2;
-
-            // context.beginPath();
-            // context.moveTo(middlePixelCoord.x - this._tileDimension/4, middlePixelCoord.y - this.tileDimension/4);
-            // context.lineTo(middlePixelCoord.x + this._tileDimension/4, middlePixelCoord.y + this.tileDimension/4);
-            // context.moveTo(middlePixelCoord.x + this._tileDimension/4, middlePixelCoord.y - this.tileDimension/4);
-            // context.lineTo(middlePixelCoord.x - this._tileDimension/4, middlePixelCoord.y + this.tileDimension/4);
-            // context.stroke();
         }
     }
 

@@ -27,6 +27,12 @@ export class RoomGateway {
         private readonly disconnectionManagerService: DisconnectionManagerService,
         private readonly actionService: ActionService,
     ) {}
+
+    @SubscribeMessage(SocketEvent.CombatTimerExpired)
+    handleCombatTimerExpired(client: Socket, accessCode: string) {
+        this.combatManagementService.handleCombatTimerExpired(this.server, accessCode);
+    }
+
     // on a besoin de ses services pour l'instant
     @SubscribeMessage(SocketEvent.StartTurn)
     handleStartTurn(client: Socket, accessCode: string) {
@@ -40,7 +46,7 @@ export class RoomGateway {
 
     @SubscribeMessage(SocketEvent.StartBreak)
     handleStartBreak(client: Socket, accessCode: string) {
-        this.timerService.startBreakTimer(accessCode, this.server);
+        this.turnManagementService.handleStartBreak(client, this.server, accessCode);
     }
 
     // TODO : supprimer timerManagementService et juste utiliser timerService
@@ -132,6 +138,11 @@ export class RoomGateway {
     @SubscribeMessage(SocketEvent.actionClicked)
     actionClicked(client: Socket, data: { accessCode: string; destination: Coordinate; character: Character }) {
         this.actionService.actionPerformedOn(this.server, data.accessCode, data.destination, data.character);
+    }
+
+    @SubscribeMessage(SocketEvent.GetGameData)
+    getGameData(client: Socket, accessCode: string) {
+        this.gameViewManagementService.getGameDatas(client, this.server, accessCode);
     }
 
     handleDisconnect(client: Socket) {

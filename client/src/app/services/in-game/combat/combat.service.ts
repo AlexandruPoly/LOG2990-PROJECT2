@@ -33,7 +33,15 @@ export class CombatService {
         });
     }
 
+    timeOutAttack() {
+        if (this.gameDataService.myTurn)
+            this.gameDataService.socketClientService.send(SocketEvent.CombatTimerExpired, this.gameDataService.accessCode);
+    }
+
     configureBaseSocketFeatures() {
+        this.gameDataService.socketClientService.on(SocketEvent.CombatTimerExpired, () => {
+            this.timeOutAttack();
+        });
         this.gameDataService.socketClientService.on(SocketEvent.CombatStarted, (playerTurnName: string) => {
             this.gameDataService.inCombat = true;
             this.gameDataService.myTurn = playerTurnName === this.gameDataService.playerCharacter.name;

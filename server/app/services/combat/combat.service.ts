@@ -6,6 +6,7 @@ import { N_FLEE_ATTEMPT } from '@common/const';
 import { TileType } from '@common/const-tile';
 import { Coordinate } from '@common/coordinate';
 import { Injectable } from '@nestjs/common';
+
 @Injectable()
 export class CombatService {
     constructor(private gameViewService: GameViewService) {}
