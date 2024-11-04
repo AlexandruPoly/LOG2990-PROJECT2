@@ -96,7 +96,11 @@
 
         <app-sidebar class="sidebar" id="right-sidebar">
             <div class="center-container">
-                <p id="timer">{{ this.countDown }}</p>
+                @if(!this.isBetweenTurns){
+                <p class="timer">{{ this.countDown }}</p>
+                }@else {
+                <p class="timer">--</p>
+                }
             </div>
             <app-combat-view></app-combat-view>
             @if(isActivePlayer && !this.inCombat){
@@ -120,6 +124,10 @@
     <app-game-view-message [playerWon]="this.playerWon">
         <p>Vous allez être redirigé au menu dans {{ this.countDown }} secondes</p>
         <app-eight-bit-button backgroundColor="#0000ff" label="Retourner au menu" (click)="this.onConfirm()"></app-eight-bit-button>
+    </app-game-view-message>
+    } @if(this.isBetweenTurns) {
+    <app-game-view-message [playerTurn]="this.playerTurn()">
+        <p class="timer">{{ this.countDown }}</p>
     </app-game-view-message>
     }
 </body>

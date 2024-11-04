@@ -24,6 +24,7 @@ export class GameDataService {
     private _isActionLeft: boolean;
     private _exitedPlayers: ExitedPlayers[];
     private _playerWon: Character;
+    private _isBetweenTurns: boolean;
 
     // Combat
     private _inCombat: boolean;
@@ -34,6 +35,10 @@ export class GameDataService {
     private _defenderDice: number;
 
     constructor(private _socketClientService: SocketClientService) {}
+
+    get isBetweenTurns(): boolean {
+        return this._isBetweenTurns;
+    }
 
     get playerWon(): Character {
         return this._playerWon;
@@ -185,6 +190,10 @@ export class GameDataService {
 
     set playerWon(playerWon: Character) {
         this._playerWon = playerWon;
+    }
+
+    set isBetweenTurns(isBetweenTurns: boolean) {
+        this._isBetweenTurns = isBetweenTurns;
     }
 
     setExitedPlayers(exitedPlayers: ExitedPlayers[]): void {

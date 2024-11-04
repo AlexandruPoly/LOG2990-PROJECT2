@@ -152,11 +152,17 @@ export class InGameService {
         this.gameDataService.socketClientService.on(SocketEvent.TimerExpired, () => {
             if (this.gameDataService.isActivePlayer) this.endTurn();
         });
-        this.gameDataService.socketClientService.on(SocketEvent.SetActivePlayer, (activePlayerId: string) => {
-            if (activePlayerId === this.gameDataService.playerCharacter.id) {
+
+        this.gameDataService.socketClientService.on(SocketEvent.SetActivePlayer, (data: { activePlayerId: string; isTurn: boolean }) => {
+            console.log(data.activePlayerId);
+            console.log(!data.isTurn);
+            this.gameDataService.activePlayerID = data.activePlayerId;
+            if (this.gameDataService.playerCharacter.id === data.activePlayerId) {
                 this.gameDataService.isActionLeft = true;
+                this.updatePossibleMoves();
             }
-            this.gameDataService.activePlayerID = activePlayerId;
+            this.gameDataService.isBetweenTurns = !data.isTurn;
+            this.updatePlayerList();
         });
 
         this.gameDataService.socketClientService.on(SocketEvent.EndTurn, () => {
@@ -165,14 +171,6 @@ export class InGameService {
 
         this.gameDataService.socketClientService.on(SocketEvent.StartTurn, () => {
             this.drawEverythingBack();
-        });
-
-        this.gameDataService.socketClientService.on(SocketEvent.SetActivePlayer, (activePlayerID: string) => {
-            this.gameDataService.activePlayerID = activePlayerID;
-            if (this.gameDataService.playerCharacter.id === activePlayerID) {
-                this.updatePossibleMoves();
-            }
-            this.updatePlayerList();
         });
 
         this.gameDataService.socketClientService.on(SocketEvent.PlayerList, (characterList: Character[]) => {
