@@ -2,12 +2,18 @@
     <div class="message-box">
         <div class="box">
             <div class="box">
+                @if(this.playerWon) {
                 <p class="top-text">La partie est terminée</p>
                 <p class="top-text">Le vainqueur est {{ this.playerWon.name }}</p>
                 <img class="skin-image" [src]="this.playerWon.skin.skinUrl" draggable="false" />
                 <img id="crown" src="assets/CROWN.png" draggable="false" />
+                <ng-content></ng-content>
+                } @if(this.playerTurn) {
+                <ng-content></ng-content>
+                <p class="top-text">Le prochain tour va commencer</p>
+                <p class="top-text">Ce sera le tour de {{ this.playerTurn.name }}</p>
+                }
             </div>
-            <ng-content></ng-content>
         </div>
     </div>
 </div>

@@ -20,7 +20,7 @@ export class CombatManagementService {
 
     handleCombatStart(accessCode: string, playerOne: Character, playerTwo: Character, server: Server) {
         this.timerService.pauseTurnTimer(accessCode);
-        this.timerService.startCombatTimer(accessCode, server, COMBAT_TURN_DURATION);
+        this.timerService.startCombatTimer(accessCode, server, COMBAT_TURN_DURATION, [playerOne.socketId, playerTwo.socketId]);
         const playerTurn = this.combatService.startCombatInitialize(playerOne, playerTwo, accessCode);
         server.to([playerOne.socketId, playerTwo.socketId]).emit(SocketEvent.CombatStarted, playerTurn.name);
         server.to(accessCode).emit(SocketEvent.LogMessage, {
@@ -91,11 +91,18 @@ export class CombatManagementService {
             server.to(accessCode).emit(SocketEvent.GameEnd, playerOne);
             return;
         } else {
+            let hasActivePlayerBeenDefeated = false;
+            const activePlayer = this.gameViewService.getActivePlayer(accessCode);
+
+            if ((playerOne.health <= 0 && playerOne.id === activePlayer.id) || (playerTwo.health <= 0 && playerTwo.id === activePlayer.id))
+                hasActivePlayerBeenDefeated = true;
+
             this.gameViewService.resetPlayerHealth(accessCode);
             server.to([playerOne.socketId, playerTwo.socketId]).emit(SocketEvent.CombatEnded, { playerOne, playerTwo });
             this.gameViewService.setPlayerOne(accessCode, playerOne);
             server.to(accessCode).emit(SocketEvent.UpdatePlayerList, { playerList: this.gameViewService.getPlayerList(accessCode) });
-            this.timerService.resumeTimer(accessCode, server);
+            if (hasActivePlayerBeenDefeated) server.to(accessCode).emit(SocketEvent.TimerExpired, accessCode);
+            else this.timerService.resumeTimer(accessCode, server);
         }
     }
 }
