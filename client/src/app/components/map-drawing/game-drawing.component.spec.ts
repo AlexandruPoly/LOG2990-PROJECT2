@@ -115,19 +115,6 @@ describe('GameDrawingComponent', () => {
         expect(drawingService.contextFront).toBeDefined();
     });
 
-    // it('should set up canvas dimensions correctly in setupCanvas', () => {
-    //     const canvas = component['elementRef'].nativeElement.querySelector('canvas');
-
-    //     component.ngAfterViewInit();
-
-    //     expect(component.pixelWidth).toBe(WIDTH);
-    //     expect(component.pixelHeight).toBe(HEIGHT);
-    //     expect(canvas.width).toBe(WIDTH);
-    //     expect(canvas.height).toBe(HEIGHT);
-    //     expect(drawingService.tileDimension).toBe(TILE_DIMENSION);
-    //     expect(drawingService.context).toBeDefined();
-    // });
-
     it('should observe resize on ngAfterViewInit', () => {
         const observeSpy = spyOn(ResizeObserver.prototype, 'observe').and.callThrough();
 

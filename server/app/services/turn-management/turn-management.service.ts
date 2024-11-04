@@ -1,3 +1,4 @@
+import { ActionService } from '@app/services/action/action.service';
 import { GameViewService } from '@app/services/game-view/game-view.service';
 import { TimeService } from '@app/services/time/time.service';
 import { TimerService } from '@app/services/timer/timer.service';
@@ -12,16 +13,18 @@ export class TurnManagementService {
         private readonly gameViewService: GameViewService,
         private readonly timerService: TimerService,
         private readonly timeService: TimeService,
+        private readonly actionService: ActionService,
     ) {}
 
     handleStartBreak(client: Socket, server: Server, accessCode: string) {
-        const activePlayerID = this.gameViewService.getActivePlayerId(accessCode);
-
-        server.to(accessCode).emit(SocketEvent.SetActivePlayer, activePlayerID);
+        this.gameViewService.resetPlayerMovementLeft(accessCode);
+        const activePlayerId = this.gameViewService.getActivePlayerId(accessCode);
+        server.to(accessCode).emit(SocketEvent.SetActivePlayer, activePlayerId);
         this.timerService.startBreakTimer(accessCode, server);
     }
 
     handleEndTurn(client: Socket, server: Server, accessCode: string) {
+        this.gameViewService.resetPlayerMovementLeft(accessCode);
         client.emit(SocketEvent.EndTurn);
         this.gameViewService.changePlayerTurn(accessCode);
         this.handleStartBreak(client, server, accessCode);
@@ -32,7 +35,10 @@ export class TurnManagementService {
         const activePlayer = this.gameViewService.getActivePlayer(accessCode);
 
         this.gameViewService.resetPlayerMovementLeft(accessCode);
+        const actionTab = this.actionService.isActionPossible(accessCode);
 
+        client.emit(SocketEvent.possibleActions, actionTab);
+        server.to(accessCode).emit(SocketEvent.SetActivePlayer, activePlayer);
         server.to(accessCode).emit(SocketEvent.StartTurn);
         server.to(accessCode).emit(SocketEvent.LogMessage, {
             sentTime: this.timeService.getCurrentTime(),

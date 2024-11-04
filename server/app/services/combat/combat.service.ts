@@ -74,10 +74,6 @@ export class CombatService {
     }
 
     private decideInitiative(player1: Character, player2: Character, accessCode: string) {
-        // temporaire pour test a enlever
-        player1.position = { x: 0, y: 0 };
-        player2.position = { x: 0, y: 1 };
-
         if (player1.speed >= player2.speed) {
             this.gameViewService.setPlayerOne(accessCode, player1);
             this.gameViewService.setPlayerTwo(accessCode, player2);

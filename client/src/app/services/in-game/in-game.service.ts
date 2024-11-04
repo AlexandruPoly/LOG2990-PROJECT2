@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { GameMap } from '@app/interfaces/game-map';
 import { DrawingService, Layer } from '@app/services/drawing/drawing.service';
 import { CombatService } from '@app/services/in-game/combat/combat.service';
 import { GameDataService } from '@app/services/in-game/game-data.service';
@@ -23,11 +24,17 @@ export class InGameService {
         this.configureBaseSocketFeatures();
         this.combatService.initialize();
         if (this.gameDataService.playerCharacter.isAdmin) this.startBreak();
+        this.updatePlayerList();
     }
 
     drawEverythingBack() {
         this.drawingService.clearCanvas(Layer.BACK);
-        if (this.gameDataService.isActivePlayer && !this.activeAnimation) {
+        if (
+            this.gameDataService.isActivePlayer &&
+            !this.activeAnimation &&
+            !this.gameDataService.isPerformingAction &&
+            !this.gameDataService.inCombat
+        ) {
             const tileCoordinate: Coordinate[] = [];
             for (const possibleMove of this.gameDataService.possibleMoves) {
                 tileCoordinate.push(possibleMove.coordinate);
@@ -40,7 +47,7 @@ export class InGameService {
     }
 
     drawEverythingFront(coordinate: Coordinate): void {
-        if (!this.activeAnimation) {
+        if (!this.activeAnimation && !this.gameDataService.isPerformingAction && !this.gameDataService.inCombat) {
             this.drawingService.clearCanvas(Layer.FRONT);
             this.drawingService.drawHoverZone(Layer.FRONT, coordinate);
             if (this.gameDataService.isActivePlayer) {
@@ -55,16 +62,30 @@ export class InGameService {
     }
 
     leftClick(coordinate: Coordinate) {
-        if (this.gameDataService.isActivePlayer) {
-            for (const possibleMove of this.gameDataService.possibleMoves) {
-                if (possibleMove.coordinate.x === coordinate.x && possibleMove.coordinate.y === coordinate.y) {
-                    this.activeAnimation = true;
-                    this.drawingService.clearCanvas(Layer.FRONT);
-                    this.gameDataService.socketClientService.send(SocketEvent.PlayerMoved, {
-                        accessCode: this.gameDataService.accessCode,
-                        character: this.gameDataService.playerCharacter,
-                        destination: coordinate,
-                    });
+        this.drawingService.clearCanvas(Layer.FRONT);
+        if (this.gameDataService.isPerformingAction) {
+            if (this.gameDataService.possibleActionTab.find((action) => action.x === coordinate.x && action.y === coordinate.y)) {
+                this.gameDataService.socketClientService.send(SocketEvent.actionClicked, {
+                    accessCode: this.gameDataService.accessCode,
+                    destination: coordinate,
+                    character: this.gameDataService.playerCharacter,
+                });
+                this.gameDataService.isActionLeft = false;
+            }
+            this.gameDataService.isPerformingAction = false;
+            this.drawEverythingBack();
+            this.updatePossibleMoves();
+        } else {
+            if (this.gameDataService.isActivePlayer) {
+                for (const possibleMove of this.gameDataService.possibleMoves) {
+                    if (possibleMove.coordinate.x === coordinate.x && possibleMove.coordinate.y === coordinate.y) {
+                        this.activeAnimation = true;
+                        this.gameDataService.socketClientService.send(SocketEvent.PlayerMoved, {
+                            accessCode: this.gameDataService.accessCode,
+                            character: this.gameDataService.playerCharacter,
+                            destination: coordinate,
+                        });
+                    }
                 }
             }
         }
@@ -84,20 +105,21 @@ export class InGameService {
     }
 
     startBreak() {
-        this.updatePlayerList();
         this.gameDataService.socketClientService.send(SocketEvent.StartBreak, this.gameDataService.accessCode);
+        if (this.gameDataService.playerCharacter.id === this.gameDataService.activePlayerID) {
+            this.updatePossibleMoves();
+        }
     }
 
     startTurn() {
         if (this.gameDataService.activePlayerID === this.gameDataService.playerCharacter.id) {
-            this.gameDataService.socketClientService.send(SocketEvent.StartTurn, this.gameDataService.accessCode);
             this.gameDataService.isActivePlayer = true;
+            this.gameDataService.socketClientService.send(SocketEvent.StartTurn, this.gameDataService.accessCode);
         }
     }
 
     endTurn() {
-        if (this.gameDataService.activePlayerID === this.gameDataService.playerCharacter.id)
-            this.gameDataService.socketClientService.send(SocketEvent.EndTurn, this.gameDataService.accessCode);
+        this.gameDataService.socketClientService.send(SocketEvent.EndTurn, this.gameDataService.accessCode);
     }
 
     forfeitGame() {
@@ -108,26 +130,48 @@ export class InGameService {
         this.gameDataService.showForfeitConfirm = false;
     }
 
+    performAction() {
+        this.gameDataService.isPerformingAction = true;
+        this.drawEverythingBack();
+        this.drawingService.clearCanvas(Layer.FRONT);
+        this.drawingService.drawPossibleAction(Layer.FRONT, this.gameDataService.possibleActionTab);
+    }
+
     configureBaseSocketFeatures() {
         this.gameDataService.socketClientService.on(SocketEvent.CountDownUpdate, (countDown: number) => {
             this.gameDataService.serverCountDown = countDown;
         });
+
         this.gameDataService.socketClientService.on(SocketEvent.BreakTimerExpired, () => {
             this.startTurn();
         });
+
         this.gameDataService.socketClientService.on(SocketEvent.TimerExpired, () => {
-            this.endTurn();
+            if (this.gameDataService.isActivePlayer) this.endTurn();
         });
+        this.gameDataService.socketClientService.on(SocketEvent.SetActivePlayer, (activePlayerId: string) => {
+            if (activePlayerId === this.gameDataService.playerCharacter.id) {
+                this.gameDataService.isActionLeft = true;
+            }
+            this.gameDataService.activePlayerID = activePlayerId;
+        });
+
         this.gameDataService.socketClientService.on(SocketEvent.EndTurn, () => {
             this.gameDataService.isActivePlayer = false;
-            this.updatePlayerList();
         });
+
         this.gameDataService.socketClientService.on(SocketEvent.StartTurn, () => {
-            this.updatePossibleMoves();
+            this.drawEverythingBack();
         });
+
         this.gameDataService.socketClientService.on(SocketEvent.SetActivePlayer, (activePlayerID: string) => {
             this.gameDataService.activePlayerID = activePlayerID;
+            if (this.gameDataService.playerCharacter.id === activePlayerID) {
+                this.updatePossibleMoves();
+            }
+            this.updatePlayerList();
         });
+
         this.gameDataService.socketClientService.on(SocketEvent.PlayerList, (characterList: Character[]) => {
             this.gameDataService.playerCharacter = characterList.find(
                 (character) => character.id === this.gameDataService.playerCharacter.id,
@@ -147,10 +191,22 @@ export class InGameService {
             this.activeAnimation = false;
             this.updatePossibleMoves();
         });
+
+        this.gameDataService.socketClientService.on(SocketEvent.possibleActions, (actionTab: Coordinate[]) => {
+            this.gameDataService.possibleActionTab = actionTab;
+        });
+
+        this.gameDataService.socketClientService.on(SocketEvent.UpdateMap, (gameMap: GameMap) => {
+            this.gameDataService.gameMap = gameMap;
+        });
+        this.gameDataService.socketClientService.on(SocketEvent.ExitedPlayersUpdated, (exitedPlayers: Character[]) => {
+            this.gameDataService.setExitedPlayers(exitedPlayers);
+        });
     }
 
     private updatePlayerList() {
         this.gameDataService.socketClientService.send(SocketEvent.PlayerList, this.gameDataService.accessCode);
+        this.drawEverythingBack();
     }
 
     private updatePossibleMoves() {
@@ -158,5 +214,6 @@ export class InGameService {
             accessCode: this.gameDataService.accessCode,
             character: this.gameDataService.playerCharacter,
         });
+        this.drawEverythingBack();
     }
 }

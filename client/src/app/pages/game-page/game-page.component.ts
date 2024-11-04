@@ -15,6 +15,7 @@ import { GamePageService } from '@app/services/game-page/game-page.service';
 import { GameDataService } from '@app/services/in-game/game-data.service';
 import { InGameService } from '@app/services/in-game/in-game.service';
 import { Character } from '@common/character';
+import { ExitedPlayers } from '@common/exited-players';
 
 @Component({
     selector: 'app-game-view',
@@ -41,6 +42,14 @@ export class GamePageComponent implements OnInit, OnDestroy {
         private router: Router,
     ) {}
 
+    get attackerDice(): number {
+        return this.gameDataService.attackerDice;
+    }
+
+    get defenderDice(): number {
+        return this.gameDataService.defenderDice;
+    }
+
     get gameMap(): GameMap {
         return this.gameDataService.gameMap;
     }
@@ -57,6 +66,14 @@ export class GamePageComponent implements OnInit, OnDestroy {
         return this.gameDataService.characterList;
     }
 
+    get exitedPlayers(): ExitedPlayers[] {
+        return this.gameDataService.exitedPlayers;
+    }
+
+    get opponentCharacter(): Character {
+        return this.gameDataService.opponentCharacter;
+    }
+
     get inCombat(): boolean {
         return this.gameDataService.inCombat;
     }
@@ -69,10 +86,6 @@ export class GamePageComponent implements OnInit, OnDestroy {
         return this.gameDataService.serverCountDown;
     }
 
-    get opponentCharacter(): Character {
-        return this.gameDataService.opponentCharacter;
-    }
-
     get isActivePlayer(): boolean {
         return this.gameDataService.isActivePlayer;
     }
@@ -81,16 +94,24 @@ export class GamePageComponent implements OnInit, OnDestroy {
         return this.gameDataService.showForfeitConfirm;
     }
 
+    get possibleActionTab(): Coordinate[] {
+        return this.gameDataService.possibleActionTab;
+    }
+
+    get isPerformingAction(): boolean {
+        return this.gameDataService.isPerformingAction;
+    }
+
+    get isActionLeft(): boolean {
+        return this.gameDataService.isActionLeft;
+    }
+
     ngOnInit(): void {
         this.gamePageService.initialize();
     }
 
     ngOnDestroy(): void {
         this.gamePageService.disconnect();
-    }
-
-    startCombat() {
-        this.inGameService.startCombat(this.opponentCharacter);
     }
 
     statToArray(stat: number): number[] {
@@ -139,5 +160,9 @@ export class GamePageComponent implements OnInit, OnDestroy {
 
     onConfirm() {
         this.router.navigate(['/']);
+    }
+
+    performAction() {
+        this.inGameService.performAction();
     }
 }

@@ -1,14 +1,15 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { RoomGateway } from './room.gateway';
-import { TimerService } from '@app/services/timer/timer.service';
-import { LobbyManagementService } from '@app/services/lobby-management/lobby-management.service';
-import { GameViewManagementService } from '@app/services/game-view-management/game-view-management.service';
-import { CombatManagementService } from '@app/services/combat-management/combat-management.service';
-import { Server, Socket } from 'socket.io';
 import { GameMap } from '@app/interfaces/game-map';
-import { Character } from '@common/character';
-import { TurnManagementService } from '@app/services/turn-management/turn-management.service';
+import { ActionService } from '@app/services/action/action.service';
+import { CombatManagementService } from '@app/services/combat-management/combat-management.service';
 import { DisconnectionManagerService } from '@app/services/disconnection-management/disconnection-management.service';
+import { GameViewManagementService } from '@app/services/game-view-management/game-view-management.service';
+import { LobbyManagementService } from '@app/services/lobby-management/lobby-management.service';
+import { TimerService } from '@app/services/timer/timer.service';
+import { TurnManagementService } from '@app/services/turn-management/turn-management.service';
+import { Character } from '@common/character';
+import { Test, TestingModule } from '@nestjs/testing';
+import { Server, Socket } from 'socket.io';
+import { RoomGateway } from './room.gateway';
 
 describe('RoomGateway', () => {
     let gateway: RoomGateway;
@@ -23,6 +24,12 @@ describe('RoomGateway', () => {
         const module: TestingModule = await Test.createTestingModule({
             providers: [
                 RoomGateway,
+                {
+                    provide: ActionService,
+                    useValue: {
+                        isActionPossible: jest.fn(),
+                    },
+                },
                 {
                     provide: TimerService,
                     useValue: {
@@ -186,20 +193,6 @@ describe('RoomGateway', () => {
 
             gateway.gameViewInit(client as Socket, data);
             expect(gameViewManagementService.initializeGameData).toHaveBeenCalledWith(client, testAccessCode, data.gameMap);
-        });
-    });
-
-    describe('combatStart', () => {
-        it('should call handleCombatStart', () => {
-            const client: Partial<Socket> = {};
-            const data = {
-                accessCode: testAccessCode,
-                playerOne: { id: 'player-one-id' } as Character,
-                playerTwo: { id: 'player-two-id' } as Character,
-            };
-
-            gateway.combatStart(client as Socket, data);
-            expect(combatManagementService.handleCombatStart).toHaveBeenCalledWith(client, data, mockServer);
         });
     });
 
