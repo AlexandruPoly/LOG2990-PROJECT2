@@ -154,8 +154,6 @@ export class InGameService {
         });
 
         this.gameDataService.socketClientService.on(SocketEvent.SetActivePlayer, (data: { activePlayerId: string; isTurn: boolean }) => {
-            console.log(data.activePlayerId);
-            console.log(!data.isTurn);
             this.gameDataService.activePlayerID = data.activePlayerId;
             if (this.gameDataService.playerCharacter.id === data.activePlayerId) {
                 this.gameDataService.isActionLeft = true;
