@@ -18,12 +18,14 @@ export class GameDataService {
     private _serverCountDown: number;
     private _possibleMoves: ReachableTileInfo[];
     private _activePlayerID: string;
-    private _showForfeitConfirm: boolean;
     private _possibleActionTab: Coordinate[];
-    private _isPerformingAction: boolean;
-    private _isActionLeft: boolean;
     private _exitedPlayers: ExitedPlayers[];
     private _playerWon: Character;
+
+    // Flags pour l'affichage
+    private _showForfeitConfirm: boolean;
+    private _isPerformingAction: boolean;
+    private _isActionLeft: boolean;
     private _isBetweenTurns: boolean;
 
     // Combat

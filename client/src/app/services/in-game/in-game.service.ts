@@ -165,6 +165,7 @@ export class InGameService {
 
         this.gameDataService.socketClientService.on(SocketEvent.EndTurn, () => {
             this.gameDataService.isActivePlayer = false;
+            this.gameDataService.isPerformingAction = false;
         });
 
         this.gameDataService.socketClientService.on(SocketEvent.StartTurn, () => {
