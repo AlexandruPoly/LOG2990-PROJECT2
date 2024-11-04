@@ -70,7 +70,7 @@ export class CombatService {
 
         this.gameViewService.setPlayerOne(accessCode, this.gameViewService.getPlayerTwo(accessCode));
         this.gameViewService.setPlayerTwo(accessCode, currentPlayer);
-        this.timerService.startCombatTimer(accessCode, server, nextTurnDuration, [currentPlayer.socketId, nextPlayer.socketId]); ;
+        this.timerService.startCombatTimer(accessCode, server, nextTurnDuration, [currentPlayer.socketId, nextPlayer.socketId]);
     }
 
     private decideInitiative(player1: Character, player2: Character, accessCode: string) {

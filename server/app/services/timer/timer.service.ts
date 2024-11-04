@@ -1,15 +1,13 @@
 import { LOWER_BOUND, SECOND_IN_MS, TIME_BETWEEN_TURNS, TURN_DURATION } from '@app/const/const-values';
 import { Timer } from '@app/interfaces/timer';
-import { GameViewService } from '@app/services/game-view/game-view.service';
 import { SocketEvent } from '@common/cons-socket-events';
 import { Injectable } from '@nestjs/common';
 import { Server } from 'socket.io';
-import { Character } from '@common/character';
 
 @Injectable()
 export class TimerService {
     private timers: Map<string, Timer> = new Map();
-    
+
     storeTimer(accessCode: string, timer: Timer) {
         this.timers.set(accessCode, timer);
     }
@@ -47,7 +45,7 @@ export class TimerService {
 
             if (timer.countDown === LOWER_BOUND) {
                 this.stopTimer(accessCode);
-                 server.to(accessCode).emit(timer.expirationEvent);
+                server.to(accessCode).emit(timer.expirationEvent);
             }
             timer.countDown--;
         }, SECOND_IN_MS);

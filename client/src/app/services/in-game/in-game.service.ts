@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { Router } from '@angular/router';
 import { GameMap } from '@app/interfaces/game-map';
 import { DrawingService, Layer } from '@app/services/drawing/drawing.service';
 import { CombatService } from '@app/services/in-game/combat/combat.service';
@@ -15,6 +16,7 @@ export class InGameService {
     private activeAnimation: boolean = false;
 
     constructor(
+        private router: Router,
         private gameDataService: GameDataService,
         private drawingService: DrawingService,
         private combatService: CombatService,
@@ -140,6 +142,7 @@ export class InGameService {
     configureBaseSocketFeatures() {
         this.gameDataService.socketClientService.on(SocketEvent.CountDownUpdate, (countDown: number) => {
             this.gameDataService.serverCountDown = countDown;
+            if (countDown === 0 && this.gameDataService.playerWon) this.router.navigate(['/']);
         });
 
         this.gameDataService.socketClientService.on(SocketEvent.BreakTimerExpired, () => {
@@ -198,6 +201,9 @@ export class InGameService {
         });
         this.gameDataService.socketClientService.on(SocketEvent.ExitedPlayersUpdated, (exitedPlayers: Character[]) => {
             this.gameDataService.setExitedPlayers(exitedPlayers);
+        });
+        this.gameDataService.socketClientService.on(SocketEvent.GameEnd, (playerWon: Character) => {
+            this.gameDataService.playerWon = playerWon;
         });
     }
 
