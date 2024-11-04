@@ -15,10 +15,7 @@ describe('GameViewService', () => {
                 GameViewService,
                 {
                     provide: TimerService,
-                    useValue: {
-                        initializeTimer: jest.fn(),
-                        storeTimer: jest.fn(),
-                    },
+                    useValue: { storeTimer: jest.fn() },
                 },
             ],
         }).compile();
@@ -34,7 +31,7 @@ describe('GameViewService', () => {
     describe('initializeGameData', () => {
         it('should initialize game data with the correct characters and map', () => {
             service.initializeGameData(accessCode, MOCK_GAME_1);
-            const MOCK_TIMER = { countDown: 0, expirationEvent: '', interval: null, timeStamp: 0 };
+            const MOCK_TIMER = { countDown: 0, interval: null, expirationEvent: '', timeStamp: 0 };
             const gameData = service.getGameData(accessCode);
             expect(gameData?.gameMap).toEqual(MOCK_GAME_1);
             expect(gameData?.playerList).toEqual([]);

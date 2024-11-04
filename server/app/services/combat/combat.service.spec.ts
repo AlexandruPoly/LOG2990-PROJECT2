@@ -3,6 +3,8 @@ import { MOCK_CHARACTER_1, MOCK_CHARACTER_2 } from '@app/mocks/mock-character';
 import { GameViewService } from '@app/services/game-view/game-view.service';
 import { Test, TestingModule } from '@nestjs/testing';
 import { CombatService } from './combat.service';
+import { mockServer } from '@app/mocks/mock-server';
+import { TimerService } from '@app/services/timer/timer.service';
 
 describe('CombatService', () => {
     let service: CombatService;
@@ -26,6 +28,12 @@ describe('CombatService', () => {
                         decrementLifePlayer2: jest.fn(),
                         decrementFleeAttemptPlayer1: jest.fn(),
                         getGameMapTile: jest.fn().mockReturnValue({ tileType: 'Ice' }),
+                    },
+                },
+                {
+                    provide: TimerService,
+                    useValue: {
+                        startCombatTimer: jest.fn(),
                     },
                 },
             ],
@@ -74,7 +82,7 @@ describe('CombatService', () => {
 
     it('should swap turns after each turn', () => {
         service.startCombatInitialize(mockPlayerOne, mockPlayerTwo, accessCode);
-        service.endTurn(accessCode);
+        service.endTurn(accessCode, mockServer);
         expect(gameViewService.setPlayerOne).toHaveBeenCalledWith(accessCode, mockPlayerTwo);
         expect(gameViewService.setPlayerTwo).toHaveBeenCalledWith(accessCode, mockPlayerOne);
     });
