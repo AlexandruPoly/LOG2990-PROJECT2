@@ -168,7 +168,7 @@ export class InGameService {
             this.gameDataService.isPerformingAction = false;
         });
 
-        this.gameDataService.socketClientService.on(SocketEvent.StartTurn, (isBetweenTurns : boolean) => {
+        this.gameDataService.socketClientService.on(SocketEvent.StartTurn, (isBetweenTurns: boolean) => {
             this.drawEverythingBack();
             this.gameDataService.isBetweenTurns = isBetweenTurns;
         });
