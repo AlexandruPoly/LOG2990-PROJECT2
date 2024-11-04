@@ -9,6 +9,7 @@ import { GameMapComponent } from '@app/components/map/game-map.component';
 import { PlayerListGameViewComponent } from '@app/components/player-list-game-view/player-list-game-view.component';
 import { SidebarComponent } from '@app/components/sidebar/sidebar.component';
 import { StarsBackgroundComponent } from '@app/components/stars-background/stars-background.component';
+import { TileInfosViewerComponent } from '@app/components/tile-infos-viewer/tile-infos-viewer.component';
 import { Coordinate } from '@app/interfaces/coordinate';
 import { GameMap } from '@app/interfaces/game-map';
 import { GamePageService } from '@app/services/game-page/game-page.service';
@@ -31,6 +32,7 @@ import { Character } from '@common/character';
         PlayerListGameViewComponent,
         CombatViewComponent,
         ConfirmBoxComponent,
+        TileInfosViewerComponent,
     ],
 })
 export class GamePageComponent implements OnInit, OnDestroy {

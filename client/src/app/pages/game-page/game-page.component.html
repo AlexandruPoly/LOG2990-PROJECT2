@@ -65,7 +65,11 @@
                 <span>0</span>
                 }
             </div>
-            <span class="attribute">Actions restantes ce tour : TODO</span>
+            <span class="attribute">Actions restantes ce tour :</span>
+            <!-- Afficher infos tuiles seulement pendant son tour TODO -->
+            @if(isActivePlayer){
+            <app-tile-infos-viewer></app-tile-infos-viewer>
+            }
         </app-sidebar>
 
         <section class="play-area-container">
