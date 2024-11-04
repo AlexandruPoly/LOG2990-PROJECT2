@@ -1,12 +1,12 @@
 import { NgFor } from '@angular/common';
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { ItemComponent } from '@app/components/item/item.component';
+import { GameDrawingComponent } from '@app/components/map-drawing/game-drawing.component';
 import { TileComponent } from '@app/components/tile/tile.component';
 import { Coordinate } from '@app/interfaces/coordinate';
 import { GameMap } from '@app/interfaces/game-map';
 import { ItemService } from '@app/services/item/item.service';
 import { FULL_MAP_DIMENSION } from 'src/const/const-game-map';
-import { GameDrawingComponent } from '@app/components/map-drawing/game-drawing.component';
 
 @Component({
     selector: 'app-game-map',
@@ -25,6 +25,8 @@ export class GameMapComponent implements OnInit {
     @Output() mouseUpOnTile = new EventEmitter<Coordinate>();
     @Output() mouseHoverOnTile = new EventEmitter<Coordinate>();
     @Output() mouseLeaveOnTile = new EventEmitter<void>();
+    @Output() itemDrop = new EventEmitter<Coordinate>();
+    @Output() itemPickUp = new EventEmitter<Coordinate>();
     tileDimension: string;
     ifIsDown: boolean = false;
     isLeftClick: boolean = true;
@@ -67,7 +69,12 @@ export class GameMapComponent implements OnInit {
             this.mouseHoverOnTile.emit(coord);
         }
     }
-
+    onItemDrop(coord: Coordinate) {
+        this.itemDrop.emit(coord);
+    }
+    onItemPickUp(coord: Coordinate) {
+        this.itemPickUp.emit(coord);
+    }
     tileLeft() {
         this.mouseLeaveOnTile.emit();
     }

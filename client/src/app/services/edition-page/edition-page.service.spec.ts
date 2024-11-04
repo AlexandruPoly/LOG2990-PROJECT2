@@ -44,29 +44,23 @@ describe('EditionPageService', () => {
         expect(service).toBeTruthy();
     });
 
-    it('should set game and gameBase if gameMap is in history.state and call item container service', () => {
-        expect(service.gameMap).toEqual(mockGameMap);
-        expect(service.itemContainerData.gameMap).toEqual(mockGameMap);
-        expect(editionPageItemGroupService.itemContainerData).toEqual(service.itemContainerData);
-    });
-
     describe('tileChanged', () => {
         beforeEach(() => {
             service.selectedTile = TileType.Water;
         });
 
         it('should set selectedTile to Ground and isTileSelected to false if the same tile is selected', () => {
+            const spy = spyOn(editionPageItemGroupService, 'setIsTileSelected');
             service.tileChanged(TileType.Water);
-
             expect(service.selectedTile).toBe(TileType.Ground);
-            expect(editionPageItemGroupService.itemContainerData.isTileSelected).toBe(false);
+            expect(spy).toHaveBeenCalledWith(false);
         });
 
         it('should set selectedTile to the new tile and isTileSelected to true if a different tile is selected', () => {
+            const spy = spyOn(editionPageItemGroupService, 'setIsTileSelected');
             service.tileChanged(TileType.Wall);
-
             expect(service.selectedTile).toBe(TileType.Wall);
-            expect(editionPageItemGroupService.itemContainerData.isTileSelected).toBe(true);
+            expect(spy).toHaveBeenCalledWith(true);
         });
     });
 
@@ -82,7 +76,7 @@ describe('EditionPageService', () => {
 
         it('should remove item from tile if the selected tile is a closed door', () => {
             const coordinate: Coordinate = { x: 0, y: 0 };
-            const increaseNbItemPlacableSpy = spyOn(editionPageItemGroupService, 'increaseNbItemPlacable');
+            const increaseNbItemPlacableSpy = spyOn(editionPageItemGroupService, 'changeNItemPlaceable');
             const removeItemFromTileSpy = spyOn(editionPageItemGroupService, 'removeItemFromTile');
 
             service.selectedTile = TileType.ClosedDoor;
@@ -94,7 +88,7 @@ describe('EditionPageService', () => {
 
         it('should remove item from tile if the selected tile is a Wall', () => {
             const coordinate: Coordinate = { x: 0, y: 0 };
-            const increaseNbItemPlacableSpy = spyOn(editionPageItemGroupService, 'increaseNbItemPlacable');
+            const increaseNbItemPlacableSpy = spyOn(editionPageItemGroupService, 'changeNItemPlaceable');
             const removeItemFromTileSpy = spyOn(editionPageItemGroupService, 'removeItemFromTile');
 
             service.selectedTile = TileType.Wall;
@@ -106,7 +100,7 @@ describe('EditionPageService', () => {
 
         it('should not remove item from the tile if there is no item on the tile', () => {
             const coordinate: Coordinate = { x: 1, y: 0 };
-            const increaseNbItemPlacableSpy = spyOn(editionPageItemGroupService, 'increaseNbItemPlacable');
+            const increaseNbItemPlacableSpy = spyOn(editionPageItemGroupService, 'changeNItemPlaceable');
             const removeItemFromTileSpy = spyOn(editionPageItemGroupService, 'removeItemFromTile');
 
             service.selectedTile = TileType.ClosedDoor;
@@ -168,7 +162,6 @@ describe('EditionPageService', () => {
         service.onConfirmRestart(MOCK_GAME_VALID);
 
         expect(service.gameMap).toEqual(MOCK_GAME_VALID);
-        expect(service.itemContainerData.gameMap).toEqual(MOCK_GAME_VALID);
         expect(service.showRestartBox).toBeFalse();
         expect(resetItemContainerSpy).toHaveBeenCalled();
     });
@@ -282,12 +275,10 @@ describe('EditionPageService', () => {
             });
 
             it('should call dragCoordinates, reset draggedItem, and set cursor to default', () => {
-                const editionPageItemGroupServiceMock = {
-                    itemContainerData: { draggedItem: 'ui' },
-                };
+                const spy = spyOn(editionPageItemGroupService, 'dragCoordinatesOutOfMap');
                 service.mouseUp();
-                expect(editionPageItemGroupServiceMock.itemContainerData.draggedItem).toBe('ui');
-                expect(document.body.style.cursor).toBe('default');
+
+                expect(spy).toHaveBeenCalled();
             });
             describe('mapToImage()', async () => {
                 it('should capture the map container as a PNG and set gameMap.mapImage on success', async () => {
@@ -301,6 +292,23 @@ describe('EditionPageService', () => {
                     document.body.removeChild(node);
                 });
             });
+        });
+    });
+    describe('itemPickUp', () => {
+        it('should call dragItemFromTile with the correct coordinate', () => {
+            const coordinate: Coordinate = { x: 0, y: 0 };
+            const dragItemFromTileSpy = spyOn(editionPageItemGroupService, 'dragItemFromTile');
+            service.itemPickUp(coordinate);
+            expect(dragItemFromTileSpy).toHaveBeenCalledWith(coordinate);
+        });
+    });
+
+    describe('itemDrop', () => {
+        it('should call dragCoordinates with the correct coordinate', () => {
+            const coordinate: Coordinate = { x: 0, y: 0 };
+            const dragCoordinatesSpy = spyOn(editionPageItemGroupService, 'dragCoordinates');
+            service.itemDrop(coordinate);
+            expect(dragCoordinatesSpy).toHaveBeenCalledWith(coordinate);
         });
     });
 });

@@ -9,13 +9,9 @@ import { SocketEvent } from '@common/cons-socket-events';
 export class CombatService {
     constructor(private gameDataService: GameDataService) {}
 
-    // A CHANGÉ ICI
     initialize() {
         this.configureBaseSocketFeatures();
         this.gameDataService.inCombat = false;
-        this.gameDataService.opponentCharacter = {} as Character;
-        this.gameDataService.opponentCharacter =
-            this.gameDataService.characterList.find((character) => character.id !== this.gameDataService.playerCharacter.id) ?? ({} as Character);
     }
 
     attack() {

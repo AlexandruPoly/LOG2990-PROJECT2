@@ -88,7 +88,7 @@ export class CombatManagementService {
     }
     combatEnd(server: Server, accessCode: string, playerOne: Character, playerTwo: Character) {
         if (playerOne.gamesWon === MAX_GAMES_WON) {
-            server.to(accessCode).emit(SocketEvent.GameEnd, playerOne);
+            server.to(accessCode).emit(SocketEvent.GameEnded, { playerOne, playerList: this.gameViewService.getPlayerList(accessCode) });
             return;
         } else {
             this.gameViewService.resetPlayerHealth(accessCode);

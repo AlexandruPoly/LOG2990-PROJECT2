@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import { GameMap } from '@app/interfaces/game-map';
 import { SocketClientService } from '@app/services/room-socket/socket-client.service';
 import { Character } from '@common/character';
-import { SocketEvent } from '@common/cons-socket-events';
 import { Coordinate } from '@common/coordinate';
 import { ExitedPlayers } from '@common/exited-players';
 import { ReachableTileInfo } from '@common/reachable-tile-info';
@@ -192,20 +191,11 @@ export class GameDataService {
     }
 
     initialize(gameMap: GameMap, playerCharacter: Character, characterList: Character[], accessCode: string) {
-        this.initializeSocket();
         this.gameMap = gameMap;
         this.playerCharacter = playerCharacter;
         this.accessCode = accessCode;
         this.characterList = characterList;
-        this._socketClientService.send(SocketEvent.GetGameData, this.accessCode);
     }
-
-    initializeSocket() {
-        this._socketClientService.on(SocketEvent.GetGameData, (gameMap: GameMap) => {
-            this.gameMap = gameMap;
-        });
-    }
-
     disconnect() {
         this._socketClientService.disconnect();
         this._gameMap = {} as GameMap;

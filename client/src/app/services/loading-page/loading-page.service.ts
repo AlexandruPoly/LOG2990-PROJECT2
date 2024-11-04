@@ -79,7 +79,9 @@ export class LoadingPageService {
             this.isLocked = false;
         });
 
-        this.socketClientService.on(SocketEvent.GameStarted, () => {
+        this.socketClientService.on(SocketEvent.GameStarted, (data: { playerList: Character[]; gameMap: GameMap }) => {
+            this.characterList = data.playerList;
+            this.gameMap = data.gameMap;
             this.character = this.characterList.find((p) => p.id === this.character.id) as Character;
             this.router.navigate(['/game'], {
                 state: { character: this.character, gameMap: this.gameMap, characterList: this.characterList, accessCode: this.accessCode },

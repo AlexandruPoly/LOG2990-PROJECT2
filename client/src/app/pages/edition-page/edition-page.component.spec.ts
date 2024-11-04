@@ -2,7 +2,6 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { Coordinate } from '@app/interfaces/coordinate';
 import { MOCK_GAME_VALID } from '@app/mocks/mock-games';
-import { ITEM_CONTAINER_DATA as MOCK_ITEM_CONTAINER_DATA } from '@app/mocks/mock-item-container-data';
 import { EditionPageService } from '@app/services/edition-page/edition-page.service';
 import { TileType } from '@common/const-tile';
 import { EditionPageComponent } from './edition-page.component';
@@ -34,10 +33,11 @@ describe('EditionPageComponent', () => {
             'goBackToAdmin',
             'createGame',
             'mouseUp',
+            'itemPickUp',
+            'itemDrop',
         ]);
 
         mockEditionPageService.gameMap = MOCK_GAME_VALID;
-        mockEditionPageService.itemContainerData = MOCK_ITEM_CONTAINER_DATA;
         mockEditionPageService.selectedTile = TileType.Ground;
         mockEditionPageService.showConfirmBox = false;
         mockEditionPageService.showRestartBox = false;
@@ -143,10 +143,6 @@ describe('EditionPageComponent', () => {
         expect(component.gameMap).toEqual(mockEditionPageService.gameMap);
     });
 
-    it('should get itemContainerData from service', () => {
-        expect(component.itemContainerData).toEqual(mockEditionPageService.itemContainerData);
-    });
-
     it('should get tileType', () => {
         expect(component.tileType).toEqual(TileType);
     });
@@ -161,5 +157,15 @@ describe('EditionPageComponent', () => {
 
     it('should get showRestartBox from service', () => {
         expect(component.showRestartBox).toEqual(mockEditionPageService.showRestartBox);
+    });
+    it('should call itemPickUp', () => {
+        const coord: Coordinate = { x: 1, y: 1 };
+        component.itemPickUp(coord);
+        expect(mockEditionPageService.itemPickUp).toHaveBeenCalledWith(coord);
+    });
+    it('should call itemDrop', () => {
+        const coord: Coordinate = { x: 1, y: 1 };
+        component.itemDrop(coord);
+        expect(mockEditionPageService.itemDrop).toHaveBeenCalledWith(coord);
     });
 });

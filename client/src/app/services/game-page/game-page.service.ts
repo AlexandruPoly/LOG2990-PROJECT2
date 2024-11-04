@@ -22,7 +22,6 @@ export class GamePageService {
         this.chatAndLogsService.clearLogs();
     }
 
-    // Console log temporaire
     handleLeftClick(coordinate: Coordinate): void {
         this.inGameService.leftClick(coordinate);
     }

@@ -27,13 +27,12 @@ export class RoomGateway {
         private readonly disconnectionManagerService: DisconnectionManagerService,
         private readonly actionService: ActionService,
     ) {}
-
+    // on a besoin de ses services pour l'instant
     @SubscribeMessage(SocketEvent.CombatTimerExpired)
     handleCombatTimerExpired(client: Socket, accessCode: string) {
         this.combatManagementService.handlePlayerAttack(this.server, accessCode);
     }
 
-    // on a besoin de ses services pour l'instant
     @SubscribeMessage(SocketEvent.StartTurn)
     handleStartTurn(client: Socket, accessCode: string) {
         this.turnManagementService.handleStartTurn(client, this.server, accessCode);
@@ -138,11 +137,6 @@ export class RoomGateway {
     @SubscribeMessage(SocketEvent.actionClicked)
     actionClicked(client: Socket, data: { accessCode: string; destination: Coordinate; character: Character }) {
         this.actionService.actionPerformedOn(this.server, data.accessCode, data.destination, data.character);
-    }
-
-    @SubscribeMessage(SocketEvent.GetGameData)
-    getGameData(client: Socket, accessCode: string) {
-        this.gameViewManagementService.getGameDatas(client, this.server, accessCode);
     }
 
     handleDisconnect(client: Socket) {

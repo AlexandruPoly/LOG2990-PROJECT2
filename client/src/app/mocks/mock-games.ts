@@ -1,6 +1,7 @@
 import { GameMap } from '@app/interfaces/game-map';
-import { Tile } from '@common/tile';
+import { ItemType } from '@common/const-items';
 import { TileType } from '@common/const-tile';
+import { Tile } from '@common/tile';
 
 export const MOCK_GAME_1: GameMap = {
     _id: '1',
@@ -26,6 +27,18 @@ export const MOCK_GAME_INVISIBLE: GameMap = {
     lastModified: '',
 };
 
+export const MOCK_TILE: Tile = {
+    tileType: TileType.Ground,
+    tileUrl: 's',
+    itemType: '',
+    tileCoord: { x: 0, y: 0 },
+};
+export const MOCK_TILE_WALL: Tile = {
+    tileType: TileType.Wall,
+    tileUrl: 's',
+    itemType: '',
+    tileCoord: { x: 0, y: 0 },
+};
 export const MOCK_GAME_2: GameMap = {
     _id: '2',
     mapSize: 2,
@@ -41,7 +54,13 @@ export const MOCK_GAME_2: GameMap = {
 export const MOCK_TILE_ITEM: Tile = {
     tileType: TileType.Ground,
     tileUrl: 's',
-    itemType: 's',
+    itemType: ItemType.LightSaber,
+    tileCoord: { x: 0, y: 0 },
+};
+export const MOCK_TILE_ITEM_2: Tile = {
+    tileType: TileType.Ground,
+    tileUrl: 's',
+    itemType: ItemType.SpawnPoint,
     tileCoord: { x: 0, y: 0 },
 };
 
@@ -74,9 +93,12 @@ export const MOCK_GAME_VALID: GameMap = {
 };
 
 export const MOCK_GAME_3: GameMap = {
-    _id: '2',
+    _id: 'a',
     mapSize: 10,
-    mapGrid: [[], []],
+    mapGrid: [
+        [MOCK_TILE, MOCK_TILE],
+        [MOCK_TILE, MOCK_TILE],
+    ],
     mapName: 'Game 2',
     gameMode: 'Classic',
     mapImage: '',
@@ -138,17 +160,4 @@ export const MOCK_GAME_VALID_NO_ID: GameMap = {
     isVisible: true,
     mapComment: 'Allo',
     lastModified: '',
-};
-
-export const MOCK_TILE: Tile = {
-    tileType: TileType.Ground,
-    tileUrl: 's',
-    itemType: '',
-    tileCoord: { x: 0, y: 0 },
-};
-export const MOCK_TILE_WALL: Tile = {
-    tileType: TileType.Wall,
-    tileUrl: 's',
-    itemType: '',
-    tileCoord: { x: 0, y: 0 },
 };

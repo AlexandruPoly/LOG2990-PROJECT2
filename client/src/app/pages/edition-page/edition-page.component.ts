@@ -1,8 +1,7 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatTooltip } from '@angular/material/tooltip';
-import { ItemContainerData } from '@app/classes/item-container-data';
 import { ConfirmBoxComponent } from '@app/components/confirm-box/confirm-box.component';
 import { EditionPageItemGroupComponent } from '@app/components/edition-page-item-group/edition-page-item-group.component';
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
@@ -15,7 +14,6 @@ import { StarsBackgroundComponent } from '@app/components/stars-background/stars
 import { Coordinate } from '@app/interfaces/coordinate';
 import { GameMap } from '@app/interfaces/game-map';
 import { EditionPageService } from '@app/services/edition-page/edition-page.service';
-import { ItemService } from '@app/services/item/item.service';
 import { TileType } from '@common/const-tile';
 
 @Component({
@@ -38,15 +36,11 @@ import { TileType } from '@common/const-tile';
         MatTooltip,
     ],
 })
-export class EditionPageComponent implements OnInit, OnDestroy {
+export class EditionPageComponent implements OnInit {
     constructor(public editionPageService: EditionPageService) {}
 
     get gameMap(): GameMap {
         return this.editionPageService.gameMap;
-    }
-
-    get itemContainerData(): ItemContainerData {
-        return this.editionPageService.itemContainerData;
     }
 
     get tileType(): typeof TileType {
@@ -69,10 +63,6 @@ export class EditionPageComponent implements OnInit, OnDestroy {
         this.editionPageService.onInit(history.state.gameMap);
     }
 
-    ngOnDestroy(): void {
-        this.editionPageService.itemContainerData = new ItemContainerData(new ItemService());
-    }
-
     tileChanged(tileType: TileType): void {
         this.editionPageService.tileChanged(tileType);
     }
@@ -88,7 +78,12 @@ export class EditionPageComponent implements OnInit, OnDestroy {
     deleteTileOnEnter(co: Coordinate): void {
         this.editionPageService.deleteTileOnEnter(co);
     }
-
+    itemPickUp(co: Coordinate): void {
+        this.editionPageService.itemPickUp(co);
+    }
+    itemDrop(co: Coordinate): void {
+        this.editionPageService.itemDrop(co);
+    }
     onClickSave(): void {
         this.editionPageService.onClickSave();
     }

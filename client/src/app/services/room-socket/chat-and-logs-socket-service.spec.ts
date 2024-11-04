@@ -101,10 +101,21 @@ describe('ChatAndLogsSocketService', () => {
             socketHelper.peerSideEmit(SocketEvent.PlayerFailFlee, mockData);
             expect(service.logList.length).toEqual(1);
         });
+        it('should push messages to logList when receiving a doorAction event', () => {
+            const mockData = { userName: 'test-user', sentTime: '12:00' };
+            socketHelper.peerSideEmit(SocketEvent.DoorAction, mockData);
+            expect(service.logList.length).toEqual(1);
+        });
     });
     it('should clear logList when clearLogs is called', () => {
         service.logList = [{ message: 'Test Message', userName: 'test-user', sentTime: '12:00', isServerMessage: true }];
         service.clearLogs();
         expect(service.logList).toEqual([]);
+    });
+    it('should clear msgList when disconnect is called', () => {
+        service.msgList = [{ message: 'Test Message', userName: 'test-user', sentTime: '12:00', isServerMessage: true }];
+        service.disconnect();
+        expect(service.msgList).toEqual([]);
+        expect(service.isConfigured).toBeFalse();
     });
 });

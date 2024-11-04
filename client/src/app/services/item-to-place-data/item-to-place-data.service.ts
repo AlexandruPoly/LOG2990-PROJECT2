@@ -1,0 +1,64 @@
+import { Injectable } from '@angular/core';
+import { Coordinate } from '@app/interfaces/coordinate';
+import { GameMap } from '@app/interfaces/game-map';
+import { Item } from '@app/interfaces/item';
+import { ItemService } from '@app/services/item/item.service';
+import { ItemType } from '@common/const-items';
+import { Tile } from '@common/tile';
+@Injectable({
+    providedIn: 'root',
+})
+export class ItemToPlaceDataService {
+    gameMap: GameMap;
+    lightSaber: Item;
+    helmet: Item;
+    portal: Item;
+    rayGun: Item;
+    jetPack: Item;
+    shoes: Item;
+    randomItem: Item;
+    spawnPoint: Item;
+    numberSpawnPointToPlace: number;
+    numberRandItemToPlace: number;
+    itemList: { [key: string]: Item };
+    draggedItem: string;
+    isTileSelected: boolean = false;
+    coord: Coordinate = { x: -1, y: -1 };
+    constructor(private itemService: ItemService) {}
+    initialize(gameMap: GameMap): void {
+        this.gameMap = gameMap;
+        this.lightSaber = this.itemService.createItem(ItemType.LightSaber);
+        this.helmet = this.itemService.createItem(ItemType.Helmet);
+        this.portal = this.itemService.createItem(ItemType.Portal);
+        this.rayGun = this.itemService.createItem(ItemType.RayGun);
+        this.jetPack = this.itemService.createItem(ItemType.JetPack);
+        this.shoes = this.itemService.createItem(ItemType.Shoes);
+        this.randomItem = this.itemService.createItem(ItemType.RandomItem);
+        this.spawnPoint = this.itemService.createItem(ItemType.SpawnPoint);
+        this.numberSpawnPointToPlace = Number(this.itemService.getSpawnPointAndItemNumber(this.gameMap.mapSize));
+        this.numberRandItemToPlace = Number(this.itemService.getSpawnPointAndItemNumber(this.gameMap.mapSize));
+        this.initializeItemList();
+        this.draggedItem = '';
+    }
+    initializeItemList(): void {
+        this.itemList = {
+            [ItemType.LightSaber]: this.lightSaber,
+            [ItemType.Helmet]: this.helmet,
+            [ItemType.Portal]: this.portal,
+            [ItemType.RayGun]: this.rayGun,
+            [ItemType.JetPack]: this.jetPack,
+            [ItemType.Shoes]: this.shoes,
+            [ItemType.RandomItem]: this.randomItem,
+            [ItemType.SpawnPoint]: this.spawnPoint,
+        };
+    }
+    getItem(itemType: string): Item {
+        return this.itemList[itemType];
+    }
+    getTile(coord: Coordinate): Tile {
+        return this.gameMap.mapGrid[coord.x][coord.y];
+    }
+    get mapGrid(): Tile[][] {
+        return this.gameMap.mapGrid;
+    }
+}

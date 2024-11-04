@@ -1,13 +1,13 @@
 import { ServerMessage } from '@app/const/const-message';
 import { GameData } from '@app/interfaces/game-data';
 import { GameMap } from '@app/interfaces/game-map';
-import { ExitedPlayers } from '@common/exited-players';
 import { Timer } from '@app/interfaces/timer';
 import { TimerService } from '@app/services/timer/timer.service';
 import { Character } from '@common/character';
 import { SocketEvent } from '@common/cons-socket-events';
 import { ItemType } from '@common/const-items';
 import { Coordinate } from '@common/coordinate';
+import { ExitedPlayers } from '@common/exited-players';
 import { Tile } from '@common/tile';
 import { Injectable } from '@nestjs/common';
 import { Server } from 'socket.io';
@@ -81,13 +81,13 @@ export class GameViewService {
             gameData.playerList = gameData.playerList.filter((p) => p.id !== player.id);
 
             gameData.exitedPlayers.push({ id: player.id, name: player.name, gamesWon: player.gamesWon, isAdmin: player.isAdmin });
-            server.to(accessCode).emit(SocketEvent.ExitedPlayersUpdated, gameData.exitedPlayers);
 
             server.to(accessCode).emit(SocketEvent.PlayerLeft, {
                 playerId: player.id,
                 message: ServerMessage.PlayerLeftMessage,
                 sentTime: new Date(),
                 userName: player.name,
+                exitedPlayers: gameData.exitedPlayers,
             });
 
             this.gameData.set(accessCode, gameData);

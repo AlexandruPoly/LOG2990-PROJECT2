@@ -48,7 +48,9 @@ export class LoadingPageComponent implements OnInit {
     get loadingPageService(): LoadingPageService {
         return this._loadingPageService;
     }
-
+    get userName(): string {
+        return this._loadingPageService.character.name;
+    }
     ngOnInit(): void {
         this._loadingPageService.connect();
     }
