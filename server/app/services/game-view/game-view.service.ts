@@ -27,11 +27,11 @@ export class GameViewService {
             playerTwo: null,
             turnCounter: 0,
             activePlayerIndex: 0,
-            timer: { countDown: 0, interval: null, expirationEvent: '' },
+            timer: { countDown: 0, timeStamp: 0, interval: null, expirationEvent: '' },
         };
         this.gameData.set(accessCode, newGameData);
 
-        this.timerService.initializeTimer(accessCode, newGameData.timer);
+        this.timerService.storeTimer(accessCode, newGameData.timer);
     }
 
     getGameData(accessCode: string): GameData | undefined {
@@ -68,11 +68,6 @@ export class GameViewService {
     getExitedPlayers(accessCode: string): ExitedPlayers[] | undefined {
         const gameData = this.gameData.get(accessCode);
         return gameData ? gameData.exitedPlayers : undefined;
-    }
-
-    getActivePlayerId(accessCode: string): string | undefined {
-        const gameData = this.gameData.get(accessCode);
-        return gameData ? gameData.playerList[gameData.activePlayerIndex].id : undefined;
     }
 
     playerExit(accessCode: string, player: Character, server: Server): void {
@@ -138,7 +133,12 @@ export class GameViewService {
         return gameData ? gameData.timer : undefined;
     }
 
-    getCurrentPlayerSocketId(accessCode: string): Character {
+    getActivePlayerId(accessCode: string): string | undefined {
+        const gameData = this.gameData.get(accessCode);
+        return gameData ? gameData.playerList[gameData.activePlayerIndex].id : undefined;
+    }
+
+    getActivePlayer(accessCode: string): Character {
         const gameData = this.gameData.get(accessCode);
 
         return gameData.playerList[gameData.activePlayerIndex];
@@ -256,6 +256,18 @@ export class GameViewService {
             server.to(accessCode).emit(SocketEvent.RoomDestroyed, ServerMessage.GameEndedMessage);
             server.in(accessCode).socketsLeave(accessCode);
             this.gameData.delete(accessCode);
+        }
+    }
+
+    removeRemainingSpawnPoint(accessCode: string, spawnPoint: Coordinate[]): void {
+        const gameData = this.gameData.get(accessCode);
+        if (gameData) {
+            for (const point of spawnPoint) {
+                if (gameData.gameMap.mapGrid[point.x][point.y].itemType === ItemType.SpawnPoint) {
+                    gameData.gameMap.mapGrid[point.x][point.y].itemType = '';
+                }
+            }
+            this.gameData.set(accessCode, gameData);
         }
     }
 }

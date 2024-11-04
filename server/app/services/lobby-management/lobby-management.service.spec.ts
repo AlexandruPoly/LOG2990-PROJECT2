@@ -36,7 +36,7 @@ describe('LobbyManagementService', () => {
                 },
                 {
                     provide: GameViewService,
-                    useValue: { setPlayerList: jest.fn(), findSpawnPoint: jest.fn() },
+                    useValue: { setPlayerList: jest.fn(), findSpawnPoint: jest.fn(), removeRemainingSpawnPoint: jest.fn() },
                 },
                 {
                     provide: TimeService,

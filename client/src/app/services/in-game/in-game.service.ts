@@ -22,7 +22,8 @@ export class InGameService {
     initialize() {
         this.configureBaseSocketFeatures();
         this.combatService.initialize();
-        this.startBreak();
+        if (this.gameDataService.playerCharacter.isAdmin) this.startBreak();
+        this.updatePlayerList();
     }
 
     drawEverythingBack() {
@@ -71,6 +72,7 @@ export class InGameService {
     }
 
     startCombat(opponentCharacter: Character) {
+        this.gameDataService.isActivePlayer = false;
         this.combatService.startCombat(this.gameDataService.accessCode, this.gameDataService.playerCharacter, opponentCharacter);
     }
 
@@ -83,12 +85,17 @@ export class InGameService {
     }
 
     startBreak() {
-        this.updatePlayerList();
         this.gameDataService.socketClientService.send(SocketEvent.StartBreak, this.gameDataService.accessCode);
+        if (this.gameDataService.playerCharacter.id === this.gameDataService.activePlayerID) {
+            this.updatePossibleMoves();
+        }
     }
 
     startTurn() {
-        this.gameDataService.socketClientService.send(SocketEvent.StartTurn, this.gameDataService.accessCode);
+        if (this.gameDataService.activePlayerID === this.gameDataService.playerCharacter.id) {
+            this.gameDataService.isActivePlayer = true;
+            this.gameDataService.socketClientService.send(SocketEvent.StartTurn, this.gameDataService.accessCode);
+        }
     }
 
     endTurn() {
@@ -107,26 +114,30 @@ export class InGameService {
         this.gameDataService.socketClientService.on(SocketEvent.CountDownUpdate, (countDown: number) => {
             this.gameDataService.serverCountDown = countDown;
         });
+
         this.gameDataService.socketClientService.on(SocketEvent.BreakTimerExpired, () => {
             this.startTurn();
         });
+
         this.gameDataService.socketClientService.on(SocketEvent.TimerExpired, () => {
             this.endTurn();
         });
-        this.gameDataService.socketClientService.on(SocketEvent.TurnPassed, () => {
-            this.gameDataService.isActivePlayer = false;
-            this.updatePlayerList();
-        });
-        this.gameDataService.socketClientService.on(SocketEvent.SetActivePlayer, (activePlayerId: string) => {
-            if (activePlayerId === this.gameDataService.playerCharacter.id) {
-                this.gameDataService.isActivePlayer = true;
-            }
-            this.gameDataService.activePlayerID = activePlayerId;
 
-            this.gameDataService.socketClientService.send(SocketEvent.GetPossibleMoves, {
-                accessCode: this.gameDataService.accessCode,
-                character: this.gameDataService.playerCharacter,
-            });
+        this.gameDataService.socketClientService.on(SocketEvent.EndTurn, () => {
+            this.gameDataService.isActivePlayer = false;
+        });
+
+        this.gameDataService.socketClientService.on(SocketEvent.StartTurn, () => {
+            if (this.gameDataService.activePlayerID === this.gameDataService.playerCharacter.id) this.gameDataService.isActivePlayer = true;
+            this.drawEverythingBack();
+        });
+
+        this.gameDataService.socketClientService.on(SocketEvent.SetActivePlayer, (activePlayerID: string) => {
+            this.gameDataService.activePlayerID = activePlayerID;
+            if (this.gameDataService.playerCharacter.id === activePlayerID) {
+                this.updatePossibleMoves();
+            }
+            this.updatePlayerList();
         });
 
         this.gameDataService.socketClientService.on(SocketEvent.PlayerList, (characterList: Character[]) => {
@@ -154,6 +165,7 @@ export class InGameService {
 
     private updatePlayerList() {
         this.gameDataService.socketClientService.send(SocketEvent.PlayerList, this.gameDataService.accessCode);
+        this.drawEverythingBack();
     }
 
     private updatePossibleMoves() {
@@ -161,5 +173,6 @@ export class InGameService {
             accessCode: this.gameDataService.accessCode,
             character: this.gameDataService.playerCharacter,
         });
+        this.drawEverythingBack();
     }
 }
