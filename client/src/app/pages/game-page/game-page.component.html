@@ -103,7 +103,7 @@
             <app-eight-bit-button backgroundColor="#0000ff" label="Terminer son tour" (click)="endTurn()"></app-eight-bit-button>
             }@else {
             <app-eight-bit-button [isActive]="false" backgroundColor="#A9A9A9" label="Terminer son tour"></app-eight-bit-button>}
-            @if(this.isActionLeft && !this.isPerformingAction && this.possibleActionTab.length > 0 && !this.inCombat){
+            @if(this.isActionLeft && !this.isPerformingAction && this.possibleActionTab.length > 0 && !this.inCombat && isActivePlayer){
             <app-eight-bit-button backgroundColor="#00ff00" label="Exécuter une action" (click)="performAction()"></app-eight-bit-button>
             }@else{
             <app-eight-bit-button [isActive]="false" backgroundColor="#A9A9A9" label="Exécuter une action"></app-eight-bit-button>
@@ -116,5 +116,10 @@
     <app-confirm-box (confirm)="onConfirm()" (cancel)="onCancel()" confirmText="Abandonner" cancelText="Annuler">
         Voulez-vous vraiment abandonner la partie ?
     </app-confirm-box>
+    } @if(this.playerWon){
+    <app-game-view-message [playerWon]="this.playerWon">
+        <p>Vous allez être redirigé au menu dans {{ this.countDown }} secondes</p>
+        <app-eight-bit-button backgroundColor="#0000ff" label="Retourner au menu" (click)="this.onConfirm()"></app-eight-bit-button>
+    </app-game-view-message>
     }
 </body>

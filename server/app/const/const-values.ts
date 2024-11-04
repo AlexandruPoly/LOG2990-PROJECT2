@@ -4,6 +4,7 @@ export const LOWER_BOUND = 0;
 export const TURN_DURATION = 30;
 export const COMBAT_TURN_DURATION = 5;
 export const TIME_BETWEEN_TURNS = 3;
+export const MAX_GAMES_WON = 3;
 export const MIN_SPEED = 4;
 export const MAX_SPEED = 6;
 export const FIRST_PLAYER_INDEX = 0;
