@@ -1,0 +1,13 @@
+<div class="overlay">
+    <div class="message-box">
+        <div class="box">
+            <div class="box">
+                <p class="top-text">La partie est terminée</p>
+                <p class="top-text">Le vainqueur est {{ this.playerWon.name }}</p>
+                <img class="skin-image" [src]="this.playerWon.skin.skinUrl" draggable="false" />
+                <img id="crown" src="assets/CROWN.png" draggable="false" />
+            </div>
+            <ng-content></ng-content>
+        </div>
+    </div>
+</div>

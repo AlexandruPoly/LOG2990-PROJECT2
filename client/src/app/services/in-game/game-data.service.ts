@@ -23,6 +23,7 @@ export class GameDataService {
     private _isPerformingAction: boolean;
     private _isActionLeft: boolean;
     private _exitedPlayers: ExitedPlayers[];
+    private _playerWon: Character;
 
     // Combat
     private _inCombat: boolean;
@@ -33,6 +34,10 @@ export class GameDataService {
     private _defenderDice: number;
 
     constructor(private _socketClientService: SocketClientService) {}
+
+    get playerWon(): Character {
+        return this._playerWon;
+    }
 
     get isActionLeft(): boolean {
         return this._isActionLeft;
@@ -176,6 +181,10 @@ export class GameDataService {
 
     set isActionLeft(isActionLeft: boolean) {
         this._isActionLeft = isActionLeft;
+    }
+
+    set playerWon(playerWon: Character) {
+        this._playerWon = playerWon;
     }
 
     setExitedPlayers(exitedPlayers: ExitedPlayers[]): void {

@@ -1,3 +1,4 @@
+import { COMBAT_TURN_DURATION, MAX_GAMES_WON } from '@app/const/const-values';
 import { CombatService } from '@app/services/combat/combat.service';
 import { GameViewService } from '@app/services/game-view/game-view.service';
 import { TimeService } from '@app/services/time/time.service';
@@ -7,7 +8,6 @@ import { LogMessage } from '@common/cons-log';
 import { SocketEvent } from '@common/cons-socket-events';
 import { Injectable } from '@nestjs/common';
 import { Server } from 'socket.io';
-import { COMBAT_TURN_DURATION } from '@app/const/const-values';
 
 @Injectable()
 export class CombatManagementService {
@@ -87,10 +87,15 @@ export class CombatManagementService {
         }
     }
     combatEnd(server: Server, accessCode: string, playerOne: Character, playerTwo: Character) {
-        this.gameViewService.resetPlayerHealth(accessCode);
-        server.to([playerOne.socketId, playerTwo.socketId]).emit(SocketEvent.CombatEnded, { playerOne, playerTwo });
-        this.gameViewService.setPlayerOne(accessCode, playerOne);
-        server.to(accessCode).emit(SocketEvent.UpdatePlayerList, { playerList: this.gameViewService.getPlayerList(accessCode) });
-        this.timerService.resumeTimer(accessCode, server);
+        if (playerOne.gamesWon === MAX_GAMES_WON) {
+            server.to(accessCode).emit(SocketEvent.GameEnd, playerOne);
+            return;
+        } else {
+            this.gameViewService.resetPlayerHealth(accessCode);
+            server.to([playerOne.socketId, playerTwo.socketId]).emit(SocketEvent.CombatEnded, { playerOne, playerTwo });
+            this.gameViewService.setPlayerOne(accessCode, playerOne);
+            server.to(accessCode).emit(SocketEvent.UpdatePlayerList, { playerList: this.gameViewService.getPlayerList(accessCode) });
+            this.timerService.resumeTimer(accessCode, server);
+        }
     }
 }
