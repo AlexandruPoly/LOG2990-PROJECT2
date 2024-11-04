@@ -67,6 +67,7 @@ export class CombatService {
             else this.gameDataService.playerCharacter = data.playerTwo;
             this.gameDataService.opponentCharacter =
                 this.gameDataService.characterList.find((character) => character.id !== this.gameDataService.playerCharacter.id) ?? ({} as Character);
+            if (this.gameDataService.activePlayerID === this.gameDataService.playerCharacter.id) this.gameDataService.isActivePlayer = true;
         });
         this.gameDataService.socketClientService.on(SocketEvent.UpdatePlayerList, (data: { playerList: Character[] }) => {
             this.gameDataService.characterList = data.playerList;
