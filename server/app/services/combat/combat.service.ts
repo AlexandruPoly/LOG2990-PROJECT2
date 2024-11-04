@@ -11,8 +11,9 @@ import { Server } from 'socket.io';
 
 @Injectable()
 export class CombatService {
-    constructor(private gameViewService: GameViewService,
-            private timerService: TimerService,
+    constructor(
+        private gameViewService: GameViewService,
+        private timerService: TimerService,
     ) {}
 
     startCombatInitialize(player1: Character, player2: Character, accessCode: string): Character {
@@ -65,7 +66,7 @@ export class CombatService {
     endTurn(accessCode: string, server: Server) {
         const temp: Character = this.gameViewService.getPlayerOne(accessCode);
         const nextPlayer = this.gameViewService.getPlayerTwo(accessCode);
-        const nextTurnDuration: number = nextPlayer.fleeAttemptRemaining === 0 ? COMBAT_TURN_DURATION_NERF : COMBAT_TURN_DURATION; 
+        const nextTurnDuration: number = nextPlayer.fleeAttemptRemaining === 0 ? COMBAT_TURN_DURATION_NERF : COMBAT_TURN_DURATION;
 
         this.gameViewService.setPlayerOne(accessCode, this.gameViewService.getPlayerTwo(accessCode));
         this.gameViewService.setPlayerTwo(accessCode, temp);

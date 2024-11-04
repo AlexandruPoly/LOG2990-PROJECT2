@@ -96,7 +96,7 @@ export class InGameService {
     }
 
     endTurn() {
-        if (this.gameDataService.activePlayerID === this.gameDataService.playerCharacter.id) 
+        if (this.gameDataService.activePlayerID === this.gameDataService.playerCharacter.id)
             this.gameDataService.socketClientService.send(SocketEvent.EndTurn, this.gameDataService.accessCode);
     }
 
@@ -136,8 +136,7 @@ export class InGameService {
             this.drawEverythingBack();
         });
         this.gameDataService.socketClientService.on(SocketEvent.EndCombat, () => {
-            if (this.gameDataService.activePlayerID === this.gameDataService.playerCharacter.id) 
-                this.gameDataService.isActivePlayer = true;
+            if (this.gameDataService.activePlayerID === this.gameDataService.playerCharacter.id) this.gameDataService.isActivePlayer = true;
         });
         this.gameDataService.socketClientService.on(SocketEvent.GetPossibleMoves, (possibleMoves: ReachableTileInfo[]) => {
             this.gameDataService.possibleMoves = possibleMoves;

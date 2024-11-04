@@ -6,7 +6,7 @@ import { LogMessage } from '@common/cons-log';
 import { SocketEvent } from '@common/cons-socket-events';
 import { Injectable } from '@nestjs/common';
 import { Server, Socket } from 'socket.io';
-import { TimerService } from '../timer/timer.service';
+import { TimerService } from '@app/services/timer/timer.service';
 import { COMBAT_TURN_DURATION } from '@app/const/const-values';
 
 @Injectable()
@@ -36,7 +36,7 @@ export class CombatManagementService {
         const response = this.combatService.attack(accessCode);
         const attacker = this.gameViewService.getPlayerOne(accessCode);
         const defender = this.gameViewService.getPlayerTwo(accessCode);
-    
+
         if (defender.health <= 0) {
             attacker.gamesWon++;
             this.combatEnd(server, accessCode, attacker, defender);
@@ -66,7 +66,7 @@ export class CombatManagementService {
         const success = this.combatService.flee(accessCode);
         const playerOne = this.gameViewService.getPlayerOne(accessCode);
         const playerTwo = this.gameViewService.getPlayerTwo(accessCode);
-        
+
         if (success) {
             this.combatEnd(server, accessCode, playerOne, playerTwo);
             server.to(accessCode).emit(SocketEvent.LogMessage, {

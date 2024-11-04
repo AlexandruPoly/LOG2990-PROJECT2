@@ -1,4 +1,4 @@
-import { LOWER_BOUND, TURN_DURATION, SECOND_IN_MS, TIME_BETWEEN_TURNS, COMBAT_TURN_DURATION } from '@app/const/const-values';
+import { LOWER_BOUND, TURN_DURATION, SECOND_IN_MS, TIME_BETWEEN_TURNS } from '@app/const/const-values';
 import { SocketEvent } from '@common/cons-socket-events';
 import { Injectable } from '@nestjs/common';
 import { Server } from 'socket.io';
@@ -12,14 +12,14 @@ export class TimerService {
         this.timers.set(accessCode, timer);
     }
 
-    initializeTimer(accessCode: string, countDown : number, expirationEvent : string): Timer{
+    initializeTimer(accessCode: string, countDown: number, expirationEvent: string): Timer {
         const timer = this.timers.get(accessCode);
 
         if (!timer) return;
 
         timer.countDown = countDown;
         timer.expirationEvent = expirationEvent;
-        
+
         return timer;
     }
 
@@ -36,7 +36,7 @@ export class TimerService {
         server.to(accessCode).emit(SocketEvent.CountDownUpdate, timer.countDown);
         timer.countDown--;
 
-        if(timer.interval) clearInterval(timer.interval);
+        if (timer.interval) clearInterval(timer.interval);
 
         timer.interval = setInterval(() => {
             server.to(accessCode).emit(SocketEvent.CountDownUpdate, timer.countDown);
@@ -50,7 +50,7 @@ export class TimerService {
 
     startBreakTimer(accessCode: string, server: Server) {
         const timer = this.initializeTimer(accessCode, TIME_BETWEEN_TURNS, SocketEvent.BreakTimerExpired);
-        
+
         this.startTimer(accessCode, server, timer);
     }
 
@@ -68,7 +68,7 @@ export class TimerService {
 
     pauseTurnTimer(accessCode: string) {
         const timer = this.timers.get(accessCode);
-        
+
         if (timer && timer.interval) {
             timer.timeStamp = timer.countDown;
             clearInterval(timer.interval);
@@ -80,8 +80,7 @@ export class TimerService {
         const timer = this.timers.get(accessCode);
         timer.countDown = timer.timeStamp;
         timer.expirationEvent = SocketEvent.TimerExpired;
-        if (timer) 
-            this.startTimer(accessCode, server, timer);
+        if (timer) this.startTimer(accessCode, server, timer);
     }
 
     clearTimer(accessCode: string) {
