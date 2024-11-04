@@ -187,7 +187,7 @@ export class GameDataService {
         this._playerWon = playerWon;
     }
 
-    setExitedPlayers(exitedPlayers: ExitedPlayers[]): void {
+    set exitedPlayers(exitedPlayers: ExitedPlayers[]) {
         this._exitedPlayers = exitedPlayers;
     }
 

@@ -200,7 +200,7 @@ export class InGameService {
             this.gameDataService.gameMap = gameMap;
         });
         this.gameDataService.socketClientService.on(SocketEvent.ExitedPlayersUpdated, (exitedPlayers: Character[]) => {
-            this.gameDataService.setExitedPlayers(exitedPlayers);
+            this.gameDataService.exitedPlayers = exitedPlayers;
         });
         this.gameDataService.socketClientService.on(SocketEvent.GameEnd, (playerWon: Character) => {
             this.gameDataService.playerWon = playerWon;

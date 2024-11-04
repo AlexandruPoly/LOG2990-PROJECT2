@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, Signal } from '@angular/core';
+import { Component, Signal } from '@angular/core';
 import { TileInfosService } from '@app/services/tile-infos-service/tile-infos.service';
 import { Character } from '@common/character';
 import { TileType } from '@common/const-tile';
@@ -12,7 +12,6 @@ import { TileEffect } from 'src/const/const-time-effect';
     styleUrls: ['./tile-infos-viewer.component.scss'],
     imports: [CommonModule],
     standalone: true,
-    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TileInfosViewerComponent {
     currentTile: Signal<Tile | null>;

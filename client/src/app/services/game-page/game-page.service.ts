@@ -22,7 +22,6 @@ export class GamePageService {
         this.gameDataService.initialize(history.state.gameMap, history.state.character, history.state.characterList, history.state.accessCode);
         this.inGameService.initialize();
         this.chatAndLogsService.clearLogs();
-        this.initialized = !this.initialized;
     }
 
     // Console log temporaire

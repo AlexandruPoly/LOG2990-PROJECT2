@@ -1,4 +1,4 @@
-import { Injectable, signal, Signal, WritableSignal } from '@angular/core';
+import { Injectable, signal, WritableSignal } from '@angular/core';
 import { Character } from '@common/character';
 import { Tile } from '@common/tile';
 
@@ -9,7 +9,7 @@ export class TileInfosService {
     private _character: WritableSignal<Character | null> = signal(null);
     private _tile: WritableSignal<Tile | null> = signal(null);
 
-    get tile(): Signal<Tile | null> {
+    get tile(): WritableSignal<Tile | null> {
         return this._tile;
     }
 
