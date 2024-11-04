@@ -33,7 +33,15 @@ export class CombatService {
         });
     }
 
+    timeOutAttack() {
+        if (this.gameDataService.myTurn)
+            this.gameDataService.socketClientService.send(SocketEvent.CombatTimerExpired, this.gameDataService.accessCode);
+    }
+
     configureBaseSocketFeatures() {
+        this.gameDataService.socketClientService.on(SocketEvent.CombatTimerExpired, () => {
+            this.timeOutAttack();
+        });
         this.gameDataService.socketClientService.on(SocketEvent.CombatStarted, (playerTurnName: string) => {
             this.gameDataService.inCombat = true;
             this.gameDataService.myTurn = playerTurnName === this.gameDataService.playerCharacter.name;
@@ -59,6 +67,7 @@ export class CombatService {
             else this.gameDataService.playerCharacter = data.playerTwo;
             this.gameDataService.opponentCharacter =
                 this.gameDataService.characterList.find((character) => character.id !== this.gameDataService.playerCharacter.id) ?? ({} as Character);
+            if (this.gameDataService.activePlayerID === this.gameDataService.playerCharacter.id) this.gameDataService.isActivePlayer = true;
         });
         this.gameDataService.socketClientService.on(SocketEvent.UpdatePlayerList, (data: { playerList: Character[] }) => {
             this.gameDataService.characterList = data.playerList;

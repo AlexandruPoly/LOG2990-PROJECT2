@@ -1,6 +1,7 @@
 import { ServerMessage } from '@app/const/const-message';
-import { ExitedPlayers, GameData } from '@app/interfaces/game-data';
+import { GameData } from '@app/interfaces/game-data';
 import { GameMap } from '@app/interfaces/game-map';
+import { ExitedPlayers } from '@common/exited-players';
 import { Timer } from '@app/interfaces/timer';
 import { TimerService } from '@app/services/timer/timer.service';
 import { Character } from '@common/character';
@@ -26,11 +27,11 @@ export class GameViewService {
             playerTwo: null,
             turnCounter: 0,
             activePlayerIndex: 0,
-            timer: { countDown: 0, interval: null, expirationEvent: '' },
+            timer: { countDown: 0, timeStamp: 0, interval: null, expirationEvent: '' },
         };
         this.gameData.set(accessCode, newGameData);
 
-        this.timerService.initializeTimer(accessCode, newGameData.timer);
+        this.timerService.storeTimer(accessCode, newGameData.timer);
     }
 
     getGameData(accessCode: string): GameData | undefined {
@@ -44,6 +45,11 @@ export class GameViewService {
     getPlayerById(accessCode: string, playerId: string): Character | undefined {
         const gameData = this.gameData.get(accessCode);
         return gameData ? gameData.playerList.find((player) => player.id === playerId) : undefined;
+    }
+
+    getPlayerByPosition(accessCode: string, position: Coordinate): Character | undefined {
+        const gameData = this.gameData.get(accessCode);
+        return gameData ? gameData.playerList.find((player) => player.position.x === position.x && player.position.y === position.y) : undefined;
     }
 
     getPlayerBySocketId(accessCode: string, socketId: string): Character | undefined {
@@ -69,17 +75,13 @@ export class GameViewService {
         return gameData ? gameData.exitedPlayers : undefined;
     }
 
-    getActivePlayerId(accessCode: string): string | undefined {
-        const gameData = this.gameData.get(accessCode);
-        return gameData ? gameData.playerList[gameData.activePlayerIndex].id : undefined;
-    }
-
     playerExit(accessCode: string, player: Character, server: Server): void {
         const gameData = this.gameData.get(accessCode);
         if (gameData) {
             gameData.playerList = gameData.playerList.filter((p) => p.id !== player.id);
 
-            gameData.exitedPlayers.push({ id: player.id, name: player.name, gamesWon: player.gamesWon });
+            gameData.exitedPlayers.push({ id: player.id, name: player.name, gamesWon: player.gamesWon, isAdmin: player.isAdmin });
+            server.to(accessCode).emit(SocketEvent.ExitedPlayersUpdated, gameData.exitedPlayers);
 
             server.to(accessCode).emit(SocketEvent.PlayerLeft, {
                 playerId: player.id,
@@ -136,7 +138,12 @@ export class GameViewService {
         return gameData ? gameData.timer : undefined;
     }
 
-    getCurrentPlayerSocketId(accessCode: string): Character {
+    getActivePlayerId(accessCode: string): string | undefined {
+        const gameData = this.gameData.get(accessCode);
+        return gameData ? gameData.playerList[gameData.activePlayerIndex].id : undefined;
+    }
+
+    getActivePlayer(accessCode: string): Character {
         const gameData = this.gameData.get(accessCode);
 
         return gameData.playerList[gameData.activePlayerIndex];
@@ -162,18 +169,26 @@ export class GameViewService {
         }
     }
 
+    setGameMapTile(accessCode: string, pos: Coordinate, tile: Tile): void {
+        const gameData = this.gameData.get(accessCode);
+        if (gameData) {
+            gameData.gameMap.mapGrid[pos.x][pos.y] = tile;
+            this.gameData.set(accessCode, gameData);
+        }
+    }
+
     getGameMap(accessCode: string): GameMap | undefined {
         const gameData = this.gameData.get(accessCode);
         return gameData ? gameData.gameMap : undefined;
     }
     getGameMapTile(accessCode: string, pos: Coordinate): Tile | undefined {
         const gameData = this.gameData.get(accessCode);
-        return gameData ? gameData.gameMap.mapGrid[pos.y][pos.x] : undefined;
+        return gameData ? gameData.gameMap.mapGrid[pos.x][pos.y] : undefined;
     }
     removeGameMapTileItem(accessCode: string, pos: Coordinate): void {
         const gameData = this.gameData.get(accessCode);
         if (gameData) {
-            gameData.gameMap.mapGrid[pos.y][pos.x].itemType = '';
+            gameData.gameMap.mapGrid[pos.x][pos.y].itemType = '';
             this.gameData.set(accessCode, gameData);
         }
     }
@@ -254,6 +269,18 @@ export class GameViewService {
             server.to(accessCode).emit(SocketEvent.RoomDestroyed, ServerMessage.GameEndedMessage);
             server.in(accessCode).socketsLeave(accessCode);
             this.gameData.delete(accessCode);
+        }
+    }
+
+    removeRemainingSpawnPoint(accessCode: string, spawnPoint: Coordinate[]): void {
+        const gameData = this.gameData.get(accessCode);
+        if (gameData) {
+            for (const point of spawnPoint) {
+                if (gameData.gameMap.mapGrid[point.x][point.y].itemType === ItemType.SpawnPoint) {
+                    gameData.gameMap.mapGrid[point.x][point.y].itemType = '';
+                }
+            }
+            this.gameData.set(accessCode, gameData);
         }
     }
 }
