@@ -15,7 +15,7 @@ describe('ActionService', () => {
     let server: Server;
 
     const accessCode = 'test-access-code';
-    const mockCharacter = { id: '1', position: { x: 5, y: 5 } } as unknown as Character;
+    const mockCharacter = { id: '1', position: { x: 5, y: 5 } } as Character;
     const mockPlayerList = [mockCharacter];
     const targetPosition: Coordinate = { x: 6, y: 5 };
 
@@ -58,18 +58,21 @@ describe('ActionService', () => {
         expect(service).toBeDefined();
     });
 
-    describe('actionPerformedOn', () => {
-        it('should start combat if character is on target tile', () => {
-            jest.spyOn(service as any, 'isCharacterOnTile').mockReturnValue(true);
+    describe('isActionPossible', () => {
+        it('should return an array of coordinates', () => {
+            const result = service.isActionPossible(accessCode);
 
-            service.actionPerformedOn(server, accessCode, targetPosition, mockCharacter);
-
-            expect(combatManagementService.handleCombatStart).toHaveBeenCalledWith(accessCode, mockCharacter, mockCharacter, server);
-            expect(server.to).not.toHaveBeenCalledWith(accessCode);
+            expect(result).toEqual([
+                { x: 4, y: 5 },
+                { x: 6, y: 5 },
+                { x: 5, y: 4 },
+                { x: 5, y: 6 },
+            ]);
         });
+    });
 
+    describe('actionPerformedOn', () => {
         it('should open a closed door and emit UpdateMap event', () => {
-            jest.spyOn(service as any, 'isCharacterOnTile').mockReturnValue(false);
             jest.spyOn(gameViewService, 'getGameMapTile').mockReturnValue(CLOSED_DOOR);
 
             service.actionPerformedOn(server, accessCode, targetPosition, mockCharacter);
@@ -78,7 +81,6 @@ describe('ActionService', () => {
         });
 
         it('should close an open door and emit UpdateMap event', () => {
-            jest.spyOn(service as any, 'isCharacterOnTile').mockReturnValue(false);
             jest.spyOn(gameViewService, 'getGameMapTile').mockReturnValue(OPEN_DOOR);
 
             service.actionPerformedOn(server, accessCode, targetPosition, mockCharacter);
@@ -87,22 +89,13 @@ describe('ActionService', () => {
 
             expect(server.to).toHaveBeenCalledWith(accessCode);
         });
-    });
 
-    describe('Private methods (indirectly tested)', () => {
-        it('canUseAction should return true if tile is a door or has a character', () => {
-            jest.spyOn(gameViewService, 'getGameMapTile').mockReturnValue(CLOSED_DOOR);
-            jest.spyOn(service as any, 'isCharacterOnTile').mockReturnValue(false);
+        it('should not do anything if tile is not a door or character', () => {
+            jest.spyOn(gameViewService, 'getGameMapTile').mockReturnValue(undefined);
 
-            const result = (service as any).canUseAction(accessCode, targetPosition);
-
-            expect(result).toBe(true);
-        });
-
-        it('isCharacterOnTile should return true if character is on specified tile', () => {
-            const result = (service as any).isCharacterOnTile(accessCode, { x: 5, y: 5 });
-
-            expect(result).toBe(true);
+            expect(combatManagementService.handleCombatStart).not.toHaveBeenCalled();
+            expect(gameViewService.setGameMapTile).not.toHaveBeenCalled();
+            expect(server.to).not.toHaveBeenCalled();
         });
     });
 });

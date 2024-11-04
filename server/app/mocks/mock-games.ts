@@ -17,7 +17,7 @@ const MOCK_TILE_2: TileDto = {
     tileCoord: { x: 1, y: 1 } as CoordinateDto,
 };
 
-const MOCK_TILE_3: TileDto = {
+export const MOCK_TILE_3: TileDto = {
     tileType: TileType.Ice,
     tileUrl: 'another-url',
     itemType: undefined,
