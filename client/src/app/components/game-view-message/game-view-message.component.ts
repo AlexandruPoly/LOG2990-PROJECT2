@@ -9,4 +9,5 @@ import { Character } from '@common/character';
 })
 export class GameViewMessageComponent {
     @Input() playerWon: Character;
+    @Input() playerTurn: Character;
 }
