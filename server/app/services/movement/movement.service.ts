@@ -1,3 +1,4 @@
+import { DIRECTIONS } from '@app/const/const-values';
 import { Character } from '@common/character';
 import { TileType } from '@common/const-tile';
 import { Coordinate } from '@common/coordinate';
@@ -33,12 +34,7 @@ export class MovementService {
         dist[startRow][startCol] = 0;
         heap.push({ row: startRow, col: startCol, cost: 0 });
 
-        const directions = [
-            { row: -1, col: 0 },
-            { row: 1, col: 0 },
-            { row: 0, col: -1 },
-            { row: 0, col: 1 },
-        ];
+        const directions = DIRECTIONS;
 
         while (heap.length > 0) {
             heap.sort((a, b) => a.cost - b.cost);

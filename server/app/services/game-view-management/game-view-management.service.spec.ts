@@ -1,14 +1,15 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { GameViewManagementService } from './game-view-management.service';
+import { GameMap } from '@app/interfaces/game-map';
+import { MOCK_GAME_1 } from '@app/mocks/mock-games';
+import { mockSocket } from '@app/mocks/mock-socket';
+import { ActionService } from '@app/services/action/action.service';
 import { GameViewService } from '@app/services/game-view/game-view.service';
 import { MovementService } from '@app/services/movement/movement.service';
 import { TimeService } from '@app/services/time/time.service';
 import { TurnManagementService } from '@app/services/turn-management/turn-management.service';
-import { Socket } from 'socket.io';
-import { GameMap } from '@app/interfaces/game-map';
-import { mockSocket } from '@app/mocks/mock-socket';
-import { MOCK_GAME_1 } from '@app/mocks/mock-games';
 import { SocketEvent } from '@common/cons-socket-events';
+import { Test, TestingModule } from '@nestjs/testing';
+import { Socket } from 'socket.io';
+import { GameViewManagementService } from './game-view-management.service';
 
 describe('GameViewManagementService', () => {
     let service: GameViewManagementService;
@@ -19,6 +20,12 @@ describe('GameViewManagementService', () => {
         const module: TestingModule = await Test.createTestingModule({
             providers: [
                 GameViewManagementService,
+                {
+                    provide: ActionService,
+                    useValue: {
+                        isActionPossible: jest.fn(),
+                    },
+                },
                 {
                     provide: GameViewService,
                     useValue: {
