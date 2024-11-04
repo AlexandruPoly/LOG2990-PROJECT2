@@ -64,13 +64,13 @@ export class CombatService {
     }
 
     endTurn(accessCode: string, server: Server) {
-        const temp: Character = this.gameViewService.getPlayerOne(accessCode);
+        const currentPlayer: Character = this.gameViewService.getPlayerOne(accessCode);
         const nextPlayer = this.gameViewService.getPlayerTwo(accessCode);
         const nextTurnDuration: number = nextPlayer.fleeAttemptRemaining === 0 ? COMBAT_TURN_DURATION_NERF : COMBAT_TURN_DURATION;
 
         this.gameViewService.setPlayerOne(accessCode, this.gameViewService.getPlayerTwo(accessCode));
-        this.gameViewService.setPlayerTwo(accessCode, temp);
-        this.timerService.startCombatTimer(accessCode, server, nextTurnDuration);
+        this.gameViewService.setPlayerTwo(accessCode, currentPlayer);
+        this.timerService.startCombatTimer(accessCode, server, nextTurnDuration, [currentPlayer.socketId, nextPlayer.socketId]); ;
     }
 
     private decideInitiative(player1: Character, player2: Character, accessCode: string) {
