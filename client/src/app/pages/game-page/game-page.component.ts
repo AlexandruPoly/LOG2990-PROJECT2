@@ -112,6 +112,14 @@ export class GamePageComponent implements OnInit, OnDestroy {
         return this.gameDataService.isActionLeft;
     }
 
+    get activePlayerId(): string {
+        return this.gameDataService.activePlayerID;
+    }
+
+    get isBetweenTurns(): boolean {
+        return this.gameDataService.isBetweenTurns;
+    }
+
     ngOnInit(): void {
         this.gamePageService.initialize();
     }
@@ -170,5 +178,9 @@ export class GamePageComponent implements OnInit, OnDestroy {
 
     performAction() {
         this.inGameService.performAction();
+    }
+
+    playerTurn(): Character {
+        return this.characterList.find((character) => character.id === this.activePlayerId) ?? ({} as Character);
     }
 }

@@ -39,6 +39,7 @@ export class CombatService {
             this.timeOutAttack();
         });
         this.gameDataService.socketClientService.on(SocketEvent.CombatStarted, (playerTurnName: string) => {
+            this.gameDataService.isActivePlayer = false;
             this.gameDataService.inCombat = true;
             this.gameDataService.myTurn = playerTurnName === this.gameDataService.playerCharacter.name;
         });
