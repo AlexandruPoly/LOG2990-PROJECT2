@@ -38,7 +38,7 @@ export class TurnManagementService {
         const actionTab = this.actionService.isActionPossible(accessCode);
 
         client.emit(SocketEvent.possibleActions, actionTab);
-        server.to(accessCode).emit(SocketEvent.SetActivePlayer, activePlayerId);
+        server.to(accessCode).emit(SocketEvent.SetActivePlayer, activePlayer);
         server.to(accessCode).emit(SocketEvent.StartTurn);
         server.to(accessCode).emit(SocketEvent.LogMessage, {
             sentTime: this.timeService.getCurrentTime(),

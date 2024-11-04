@@ -149,10 +149,6 @@ export class InGameService {
         this.gameDataService.socketClientService.on(SocketEvent.TimerExpired, () => {
             this.endTurn();
         });
-        this.gameDataService.socketClientService.on(SocketEvent.TurnPassed, () => {
-            this.gameDataService.isActivePlayer = false;
-            this.updatePlayerList();
-        });
         this.gameDataService.socketClientService.on(SocketEvent.SetActivePlayer, (activePlayerId: string) => {
             if (activePlayerId === this.gameDataService.playerCharacter.id) {
                 this.gameDataService.isActivePlayer = true;
