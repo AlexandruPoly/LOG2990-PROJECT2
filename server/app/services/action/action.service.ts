@@ -2,6 +2,7 @@ import { DIRECTIONS } from '@app/const/const-values';
 import { CLOSED_DOOR, OPEN_DOOR } from '@app/mocks/mock-games';
 import { CombatManagementService } from '@app/services/combat-management/combat-management.service';
 import { GameViewService } from '@app/services/game-view/game-view.service';
+import { TimeService } from '@app/services/time/time.service';
 import { Character } from '@common/character';
 import { LogMessage } from '@common/cons-log';
 import { SocketEvent } from '@common/cons-socket-events';
@@ -9,7 +10,6 @@ import { TileType } from '@common/const-tile';
 import { Coordinate } from '@common/coordinate';
 import { Injectable } from '@nestjs/common';
 import { Server } from 'socket.io';
-import { TimeService } from '../time/time.service';
 @Injectable()
 export class ActionService {
     directions = DIRECTIONS;
