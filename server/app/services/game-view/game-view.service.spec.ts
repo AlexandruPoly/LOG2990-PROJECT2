@@ -203,6 +203,11 @@ describe('GameViewService', () => {
             const spawnPoints = service.findSpawnPoint(accessCode);
             expect(spawnPoints).toEqual(expect.arrayContaining([{ x: 0, y: 0 }]));
         });
+
+        it('should return an empty array if no game data exists for the given access code', () => {
+            const result = service.findSpawnPoint('non-existent-access-code');
+            expect(result).toEqual([]);
+        });
     });
 
     describe('removeRemainingSpawnPoint', () => {
@@ -414,7 +419,7 @@ describe('GameViewService', () => {
         it('should reset the health of player one and player two to their max health and leave other players unchanged', () => {
             const playerOne = { ...MOCK_CHARACTER_1, health: 3, maxHealth: 10 };
             const playerTwo = { ...MOCK_CHARACTER_1, id: 'player2', health: 2, maxHealth: 8 };
-            const otherPlayer = { ...MOCK_CHARACTER_1, id: 'player3', health: 5, maxHealth: 5 }; // Player that is neither playerOne nor playerTwo
+            const otherPlayer = { ...MOCK_CHARACTER_1, id: 'player3', health: 5, maxHealth: 5 };
             const mockGameData = {
                 gameMap: MOCK_GAME_1,
                 playerList: [playerOne, playerTwo, otherPlayer],

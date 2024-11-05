@@ -1,4 +1,4 @@
-import { LOWER_BOUND, SECOND_IN_MS, TIME_BETWEEN_TURNS, TURN_DURATION } from '@app/const/const-values';
+import { LOWER_BOUND, SECOND_IN_MS, TIME_BETWEEN_TURNS, TURN_DURATION , END_GAME_DURATION, COMBAT_TURN_DURATION} from '@app/const/const-values';
 import { Timer } from '@app/interfaces/timer';
 import { SocketEvent } from '@common/cons-socket-events';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -108,7 +108,7 @@ describe('TimerService', () => {
     });
 
     describe('initializeTimer', () => {
-        const testCountDown = 30;
+        const testCountDown = TURN_DURATION;
         const testExpirationEvent = SocketEvent.TimerExpired;
 
         it('should initialize an existing timer with the given countdown and expiration event', () => {
@@ -117,7 +117,7 @@ describe('TimerService', () => {
 
             const result = service.initializeTimer(testAccessCode, testCountDown, testExpirationEvent);
 
-            expect(result).toBe(existingTimer); // It should return the updated timer object
+            expect(result).toBe(existingTimer);
             expect(result.countDown).toBe(testCountDown);
             expect(result.expirationEvent).toBe(testExpirationEvent);
         });
@@ -155,7 +155,7 @@ describe('TimerService', () => {
 
     describe('startCombatTimer', () => {
         it('should initialize and start a combat timer with custom duration', () => {
-            const customTurnDuration = 20;
+            const customTurnDuration = COMBAT_TURN_DURATION;
             const updatedSockets = ['socket1', 'socket2'];
             jest.spyOn(service, 'initializeTimer').mockReturnValue(mockTimer);
             jest.spyOn(service, 'startTimer');
@@ -166,11 +166,10 @@ describe('TimerService', () => {
             expect(service.startTimer).toHaveBeenCalledWith(testAccessCode, mockServer, mockTimer, updatedSockets);
         });
     });
-
     describe('pauseTurnTimer', () => {
         it('should store the current countdown in timeStamp and stop the interval', () => {
-            mockTimer.countDown = 15;
-            mockTimer.interval = setInterval(() => jest.fn(), SECOND_IN_MS); // Mock interval
+            mockTimer.countDown = TURN_DURATION;
+            mockTimer.interval = setInterval(() => jest.fn(), SECOND_IN_MS);
             service.storeTimer(testAccessCode, mockTimer);
 
             service.pauseTurnTimer(testAccessCode);
@@ -181,9 +180,22 @@ describe('TimerService', () => {
 
         it('should do nothing if no timer or interval is found', () => {
             const invalidAccessCode = 'invalid-code';
-            const result = service.pauseTurnTimer(invalidAccessCode); // Ensure no error is thrown
+            const result = service.pauseTurnTimer(invalidAccessCode); 
 
             expect(result).toBeUndefined();
+        });
+    });
+
+    describe('startEndGameTimer', () => {
+        it('should initialize and start an end game timer with custom duration', () => {
+            const customTurnDuration = TURN_DURATION;
+            jest.spyOn(service, 'initializeTimer').mockReturnValue(mockTimer);
+            jest.spyOn(service, 'startTimer');
+
+            service.startEndGameTimer(testAccessCode, mockServer, customTurnDuration);
+
+            expect(service.initializeTimer).toHaveBeenCalledWith(testAccessCode, customTurnDuration, SocketEvent.EndGameTimerExpired);
+            expect(service.startTimer).toHaveBeenCalledWith(testAccessCode, mockServer, mockTimer, null);
         });
     });
 });

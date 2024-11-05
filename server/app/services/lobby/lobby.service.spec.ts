@@ -184,6 +184,11 @@ describe('LobbyService', () => {
             const isOrganizer = service.isOrganizer(MOCK_ROOM.accessCode, 'random-player-id');
             expect(isOrganizer).toBe(false);
         });
+        
+        it('should return false if the room does not exist', () => {
+            const isOrganizer = service.isOrganizer('non-existent-access-code', MOCK_ROOM.organizerId);
+            expect(isOrganizer).toBe(false);
+        });
     });
 
     describe('getSocketIdByPlayerId', () => {

@@ -1,4 +1,4 @@
-import { FLEE_FAIL, FLEE_SUCCESS, ICE_DEBUFF } from '@app/const/const-values';
+import { FLEE_FAIL, FLEE_SUCCESS, ICE_DEBUFF, COMBAT_TURN_DURATION_NERF, COMBAT_TURN_DURATION } from '@app/const/const-values';
 import { MOCK_CHARACTER_1, MOCK_CHARACTER_2 } from '@app/mocks/mock-character';
 import { MOCK_TILE_1, MOCK_TILE_3 } from '@app/mocks/mock-games';
 import { mockServer } from '@app/mocks/mock-server';
@@ -9,6 +9,7 @@ import { CombatService } from './combat.service';
 
 describe('CombatService', () => {
     let service: CombatService;
+    let timerService: TimerService;
     let gameViewService: GameViewService;
 
     const accessCode = 'test-access-code';
@@ -44,6 +45,7 @@ describe('CombatService', () => {
 
         service = module.get<CombatService>(CombatService);
         gameViewService = module.get<GameViewService>(GameViewService);
+        timerService = module.get<TimerService>(TimerService);
     });
 
     it('should initialize combat with correct player turn based on speed', () => {
@@ -98,6 +100,20 @@ describe('CombatService', () => {
         service.endTurn(accessCode, mockServer);
         expect(gameViewService.setPlayerOne).toHaveBeenCalledWith(accessCode, mockPlayerTwo);
         expect(gameViewService.setPlayerTwo).toHaveBeenCalledWith(accessCode, mockPlayerOne);
+    });
+
+    it('should set the next turn duration to COMBAT_TURN_DURATION_NERF if next player has no flee attempts remaining', () => {
+        mockPlayerTwo.fleeAttemptRemaining = 0;
+        service.endTurn(accessCode, mockServer);
+
+        expect(timerService.startCombatTimer).toHaveBeenCalledWith(accessCode, mockServer, COMBAT_TURN_DURATION_NERF, [mockPlayerOne.socketId, mockPlayerTwo.socketId]);
+    });
+
+    it('should set the next turn duration to COMBAT_TURN_DURATION if next player has flee attempts remaining', () => {
+        mockPlayerTwo.fleeAttemptRemaining = 1;
+        service.endTurn(accessCode, mockServer);
+
+        expect(timerService.startCombatTimer).toHaveBeenCalledWith(accessCode, mockServer, COMBAT_TURN_DURATION, [mockPlayerOne.socketId, mockPlayerTwo.socketId]);
     });
 
     it('should reset players health correctly', () => {
