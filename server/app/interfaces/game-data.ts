@@ -12,4 +12,5 @@ export interface GameData {
     turnCounter: number;
     activePlayerIndex: number;
     timer: Timer;
+    isInCombat?: boolean;
 }

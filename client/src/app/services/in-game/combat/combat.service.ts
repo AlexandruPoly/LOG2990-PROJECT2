@@ -59,10 +59,12 @@ export class CombatService {
         this.gameDataService.socketClientService.on(SocketEvent.CombatEnded, (data: { playerOne: Character; playerTwo: Character }) => {
             this.gameDataService.defenderDice = 1;
             this.gameDataService.attackerDice = 1;
+            if (this.gameDataService.inCombat) {
+                if (this.gameDataService.myTurn) this.gameDataService.playerCharacter = data.playerOne;
+                else this.gameDataService.playerCharacter = data.playerTwo;
+                if (this.gameDataService.activePlayerID === this.gameDataService.playerCharacter.id) this.gameDataService.isActivePlayer = true;
+            }
             this.gameDataService.inCombat = false;
-            if (this.gameDataService.myTurn) this.gameDataService.playerCharacter = data.playerOne;
-            else this.gameDataService.playerCharacter = data.playerTwo;
-            if (this.gameDataService.activePlayerID === this.gameDataService.playerCharacter.id) this.gameDataService.isActivePlayer = true;
         });
         this.gameDataService.socketClientService.on(SocketEvent.UpdatePlayerList, (data: { playerList: Character[] }) => {
             this.gameDataService.characterList = data.playerList;

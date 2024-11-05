@@ -1,9 +1,11 @@
 import { FALL_ON_ICE_CHANCE, MOVEMENT_INTERVAL, PERCENT } from '@app/const/const-values';
 import { GameMap } from '@app/interfaces/game-map';
 import { ActionService } from '@app/services/action/action.service';
+import { CombatManagementService } from '@app/services/combat-management/combat-management.service';
 import { GameViewService } from '@app/services/game-view/game-view.service';
 import { MovementService } from '@app/services/movement/movement.service';
 import { TimeService } from '@app/services/time/time.service';
+import { TimerService } from '@app/services/timer/timer.service';
 import { TurnManagementService } from '@app/services/turn-management/turn-management.service';
 import { LogMessage } from '@common/cons-log';
 import { SocketEvent } from '@common/cons-socket-events';
@@ -11,7 +13,6 @@ import { Coordinate } from '@common/coordinate';
 import { ReachableTileInfo } from '@common/reachable-tile-info';
 import { Injectable } from '@nestjs/common';
 import { Server, Socket } from 'socket.io';
-import { TimerService } from '@app/services/timer/timer.service';
 
 @Injectable()
 export class GameViewManagementService {
@@ -23,6 +24,7 @@ export class GameViewManagementService {
         private readonly timeService: TimeService,
         private readonly timerService: TimerService,
         private readonly turnManagementService: TurnManagementService,
+        private readonly combatManagementService: CombatManagementService,
     ) {}
 
     initializeGameData(client: Socket, accessCode: string, gameMap: GameMap) {
@@ -143,11 +145,12 @@ export class GameViewManagementService {
     handleDisconnectGameView(client: Socket, accessCode: string, server: Server): void {
         const playerData = this.gameViewService.getPlayerBySocketId(accessCode, client.id);
         if (playerData) {
-            if (this.gameViewService.getActivePlayerId(accessCode) === playerData.id) {
+            const isActivePlayer = this.gameViewService.getActivePlayerId(accessCode) === playerData.id;
+            this.gameViewService.playerExit(accessCode, playerData, server);
+            if (isActivePlayer) {
                 this.turnManagementService.handleEndTurn(client, server, accessCode);
             }
-
-            this.gameViewService.playerExit(accessCode, playerData, server);
+            this.combatManagementService.handlePlayerExit(accessCode, playerData, server, isActivePlayer);
 
             const remainingPlayers = this.gameViewService.getPlayerList(accessCode);
             if (remainingPlayers && remainingPlayers.length === 1) {

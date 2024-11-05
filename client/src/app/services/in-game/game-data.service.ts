@@ -214,6 +214,7 @@ export class GameDataService {
         this._playerCharacter = {} as Character;
         this._characterList = [];
         this._accessCode = '';
+        this._showForfeitConfirm = false;
         this._inCombat = false;
         this._myTurn = false;
         this._opponentCharacter = {} as Character;

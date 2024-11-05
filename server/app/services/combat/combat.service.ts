@@ -22,6 +22,7 @@ export class CombatService {
         player1.fleeAttemptRemaining = N_FLEE_ATTEMPT;
         player2.fleeAttemptRemaining = N_FLEE_ATTEMPT;
         this.decideInitiative(player1, player2, accessCode);
+        this.gameViewService.setIsInCombat(accessCode, true);
         return this.gameViewService.getPlayerOne(accessCode);
     }
 
