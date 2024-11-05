@@ -1,12 +1,13 @@
-import { TileType } from '@common/const-tile';
 import { COMBAT_TURN_DURATION, COMBAT_TURN_DURATION_NERF, D4, D6, EVADE_CHANCE, ICE_DEBUFF } from '@app/const/const-values';
 import { AttackData } from '@app/interfaces/game-data';
 import { GameViewService } from '@app/services/game-view/game-view.service';
+import { MovementService } from '@app/services/movement/movement.service';
+import { TimerService } from '@app/services/timer/timer.service';
 import { Character } from '@common/character';
 import { N_FLEE_ATTEMPT } from '@common/const';
+import { TileType } from '@common/const-tile';
 import { Coordinate } from '@common/coordinate';
 import { Injectable } from '@nestjs/common';
-import { TimerService } from '@app/services/timer/timer.service';
 import { Server } from 'socket.io';
 
 @Injectable()
@@ -14,6 +15,7 @@ export class CombatService {
     constructor(
         private gameViewService: GameViewService,
         private timerService: TimerService,
+        private movementService: MovementService,
     ) {}
 
     startCombatInitialize(player1: Character, player2: Character, accessCode: string): Character {
@@ -71,6 +73,14 @@ export class CombatService {
         this.gameViewService.setPlayerOne(accessCode, this.gameViewService.getPlayerTwo(accessCode));
         this.gameViewService.setPlayerTwo(accessCode, currentPlayer);
         this.timerService.startCombatTimer(accessCode, server, nextTurnDuration, [currentPlayer.socketId, nextPlayer.socketId]);
+    }
+    resetPlayerHealth(accessCode: string) {
+        this.gameViewService.resetPlayerHealth(accessCode);
+    }
+    respawnPlayer(accessCode: string, player: Character) {
+        const mapGrid = this.gameViewService.getGameMap(accessCode).mapGrid;
+        const characterList = this.gameViewService.getPlayerList(accessCode);
+        player.position = this.movementService.getFirstPossibleRespawnPosition(mapGrid, player.spawnPosition, player.position, characterList);
     }
 
     private decideInitiative(player1: Character, player2: Character, accessCode: string) {

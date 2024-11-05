@@ -196,7 +196,10 @@ export class InGameService {
         this.gameDataService.socketClientService.on(SocketEvent.PlayerLeft, (data: { exitedPlayers: Character[] }) => {
             this.gameDataService.exitedPlayers = data.exitedPlayers;
         });
-        this.gameDataService.socketClientService.on(SocketEvent.GameEnded, (data: { playerWon: Character }) => {
+        this.gameDataService.socketClientService.on(SocketEvent.GameEnded, (data: { playerWon: Character; playerList: Character[] }) => {
+            this.gameDataService.characterList = data.playerList;
+            this.gameDataService.inCombat = false;
+            this.drawEverythingBack();
             this.gameDataService.playerWon = data.playerWon;
             this.gameDataService.socketClientService.send(SocketEvent.GameEnded, this.gameDataService.accessCode);
         });
