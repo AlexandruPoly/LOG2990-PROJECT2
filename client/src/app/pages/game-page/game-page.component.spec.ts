@@ -57,6 +57,7 @@ describe('GamePageComponent', () => {
             possibleActionTab: [],
             isPerformingAction: false,
             isActionLeft: false,
+            activePlayerID: MOCK_CHARACTER_1.id,
         };
         mockRouter = jasmine.createSpyObj('Router', ['navigate']);
         mockSocketClientService = jasmine.createSpyObj('SocketClientService', ['on', 'emit', 'off']);
@@ -179,6 +180,7 @@ describe('GamePageComponent', () => {
         mockGameDataService.possibleActionTab = [{ x: 1, y: 1 }];
         mockGameDataService.isPerformingAction = true;
         mockGameDataService.isActionLeft = true;
+        mockGameDataService.activePlayerID = mockCharacter.id;
 
         // Test getters
         expect(component.playerWon).toEqual(mockCharacter);
@@ -198,5 +200,19 @@ describe('GamePageComponent', () => {
         expect(component.possibleActionTab).toEqual([{ x: 1, y: 1 }]);
         expect(component.isPerformingAction).toBeTrue();
         expect(component.isActionLeft).toBeTrue();
+        expect(component.activePlayerId).toEqual(mockCharacter.id);
     });
+
+    it('should return the active player character when activePlayerId matches a character in characterList', () => {
+        const result = component.playerTurn();
+    
+        expect(result).toEqual(MOCK_CHARACTER_1);
+      });
+
+    it('should return undefined when activePlayerId does not match a character in characterList', () => {
+        mockGameDataService.activePlayerID = 'invalid-id';
+        const result = component.playerTurn();
+    
+        expect(result).toEqual({} as Character);
+      });
 });
