@@ -18,4 +18,5 @@ export enum LogMessage {
     StartTurn = ' va commencer son tour',
     FailOnIce = 'a glissé sur une plaque de glace',
     InvalidMove = 'a tenté un mouvement invalide',
+    NoActionPossible = 'n\'a pas d\'action ou mouvement possible, son tour est terminé',
 }
