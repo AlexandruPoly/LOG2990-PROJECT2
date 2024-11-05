@@ -135,7 +135,7 @@ describe('CombatService', () => {
     describe('resetPlayerHealth', () => {
         it('should call resetPlayerHealth on GameViewService with the correct accessCode', () => {
             service.resetPlayerHealth(accessCode);
-    
+
             expect(gameViewService.resetPlayerHealth).toHaveBeenCalledWith(accessCode);
         });
     });
@@ -186,9 +186,9 @@ describe('CombatService', () => {
         it('should set player position to the first possible respawn position', () => {
             jest.spyOn(gameViewService, 'getGameMap').mockReturnValue(MOCK_GAME_1);
             jest.spyOn(gameViewService, 'getPlayerList').mockReturnValue(MOCK_CHARACTER_LIST);
-    
+
             service.respawnPlayer(accessCode, mockPlayerOne);
-    
+
             expect(gameViewService.getGameMap).toHaveBeenCalledWith(accessCode);
             expect(gameViewService.getPlayerList).toHaveBeenCalledWith(accessCode);
             expect(mockPlayerOne.position).toEqual({ x: 0, y: 0 });
@@ -196,7 +196,7 @@ describe('CombatService', () => {
                 MOCK_GAME_1.mapGrid,
                 mockPlayerOne.spawnPosition,
                 mockPlayerOne.position,
-                MOCK_CHARACTER_LIST
+                MOCK_CHARACTER_LIST,
             );
         });
     });
@@ -205,28 +205,28 @@ describe('CombatService', () => {
         it('should return true if the tile type is Ice', () => {
             const playerPosition = { x: 1, y: 1 };
             jest.spyOn(gameViewService, 'getGameMapTile').mockReturnValue(MOCK_TILE_3);
-    
+
             const result = service['verifyIceDebuff'](playerPosition, accessCode);
-    
+
             expect(result).toBe(true);
         });
-    
+
         it('should return false if the tile type is not Ice', () => {
             const playerPosition = { x: 1, y: 1 };
             const nonIceTile = { ...MOCK_TILE_1, tileType: TileType.Ground };
             jest.spyOn(gameViewService, 'getGameMapTile').mockReturnValue(nonIceTile);
-    
+
             const result = service['verifyIceDebuff'](playerPosition, accessCode);
-    
+
             expect(result).toBe(false);
         });
-    
+
         it('should return false if there is no tile at the given position', () => {
             const playerPosition = { x: 1, y: 1 };
             jest.spyOn(gameViewService, 'getGameMapTile').mockReturnValue(null);
-    
+
             const result = service['verifyIceDebuff'](playerPosition, accessCode);
-    
+
             expect(result).toBe(false);
         });
     });
