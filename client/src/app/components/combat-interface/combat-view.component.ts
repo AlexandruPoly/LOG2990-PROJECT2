@@ -20,11 +20,11 @@ export class CombatViewComponent {
         private inGameService: InGameService,
     ) {}
 
-    get playerCharacter(): Character | undefined {
+    get playerCharacter(): Character {
         return this.gameDataService.playerCharacter;
     }
 
-    get opponentCharacter(): Character | undefined {
+    get opponentCharacter(): Character {
         return this.gameDataService.opponentCharacter;
     }
 
