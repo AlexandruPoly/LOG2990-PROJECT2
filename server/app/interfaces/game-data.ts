@@ -14,11 +14,3 @@ export interface GameData {
     timer: Timer;
     isInCombat?: boolean;
 }
-
-export interface AttackData {
-    success: boolean;
-    attackerDice: number;
-    defenderDice: number;
-    attackerDebuff?: number;
-    defenderDebuff?: number;
-}

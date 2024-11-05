@@ -4,7 +4,7 @@ import { GamePageService } from '@app/services/game-page/game-page.service';
 import { GameDataService } from '@app/services/in-game/game-data.service';
 import { InGameService } from '@app/services/in-game/in-game.service';
 import { Character } from '@common/character';
-import { DiceLinks, FIVE, FOUR, ONE, SIX, THREE, TWO } from 'src/const/const-dice';
+import { DICE_4_LINKS, DICE_6_LINKS, DICE_ATTACK, DICE_DEFENSE } from 'src/const/const-dice';
 
 @Component({
     selector: 'app-combat-view',
@@ -14,6 +14,8 @@ import { DiceLinks, FIVE, FOUR, ONE, SIX, THREE, TWO } from 'src/const/const-dic
     imports: [EightBitButtonComponent],
 })
 export class CombatViewComponent {
+    diceAttack = DICE_ATTACK;
+    diceDefense = DICE_DEFENSE;
     constructor(
         private gameDataService: GameDataService,
         private gamePageService: GamePageService,
@@ -44,22 +46,11 @@ export class CombatViewComponent {
         return this.gameDataService.inCombat;
     }
 
-    diceImage(dice: number): string {
-        switch (dice) {
-            case ONE:
-                return DiceLinks.Dice1;
-            case TWO:
-                return DiceLinks.Dice2;
-            case THREE:
-                return DiceLinks.Dice3;
-            case FOUR:
-                return DiceLinks.Dice4;
-            case FIVE:
-                return DiceLinks.Dice5;
-            case SIX:
-                return DiceLinks.Dice6;
-            default:
-                return DiceLinks.Dice0;
+    diceImage(dice: number, diceAttribute: string, combatSide: string): string {
+        if (diceAttribute === combatSide) {
+            return DICE_6_LINKS[dice];
+        } else {
+            return DICE_4_LINKS[dice];
         }
     }
 

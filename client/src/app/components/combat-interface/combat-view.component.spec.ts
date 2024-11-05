@@ -4,6 +4,7 @@ import { MOCK_CHARACTER_1, MOCK_CHARACTER_2 } from '@app/mocks/mock-character';
 import { GamePageService } from '@app/services/game-page/game-page.service';
 import { GameDataService } from '@app/services/in-game/game-data.service';
 import { InGameService } from '@app/services/in-game/in-game.service';
+import { DICE_4_LINKS, DICE_6_LINKS } from 'src/const/const-dice';
 import { CombatViewComponent } from './combat-view.component';
 
 describe('CombatViewComponent', () => {
@@ -53,13 +54,13 @@ describe('CombatViewComponent', () => {
         expect(component).toBeTruthy();
     });
 
-    // it('should return player character from game data service', () => {
-    //     expect(component.playerCharacter).toEqual(gameDataServiceMock.playerCharacter);
-    // });
+    it('should return player character from game data service', () => {
+        expect(component.playerCharacter).toEqual(MOCK_CHARACTER_1);
+    });
 
-    // it('should return opponent character from game data service', () => {
-    //     expect(component.opponentCharacter).toEqual(gameDataServiceMock.opponentCharacter);
-    // });
+    it('should return opponent character from game data service', () => {
+        expect(component.opponentCharacter).toEqual(MOCK_CHARACTER_2);
+    });
 
     it('should return myTurn status from game data service', () => {
         expect(component.myTurn).toBeTrue();
@@ -89,20 +90,15 @@ describe('CombatViewComponent', () => {
         expect(inGameServiceMock.flee).toHaveBeenCalled();
     });
 
-    it('should return correct dice image for given dice value', () => {
-        const expectedImages = [
-            'assets/dice/DICE_ONE.png',
-            'assets/dice/DICE_TWO.png',
-            'assets/dice/DICE_THREE.png',
-            'assets/dice/DICE_FOUR.png',
-            'assets/dice/DICE_FIVE.png',
-            'assets/dice/DICE_SIX.png',
-            'assets/dice/DICE_ZERO.png',
-        ];
-
-        expectedImages.forEach((expectedImage, index) => {
-            const diceValue = index + 1;
-            const actualImage = component.diceImage(diceValue);
+    it('should return correct dice image 6 for D6', () => {
+        DICE_6_LINKS.forEach((expectedImage, index) => {
+            const actualImage = component.diceImage(index, 'damage', 'damage');
+            expect(actualImage).toBe(expectedImage);
+        });
+    });
+    it('should return correct dice 4 image for D4', () => {
+        DICE_4_LINKS.forEach((expectedImage, index) => {
+            const actualImage = component.diceImage(index, 'defense', 'damage');
             expect(actualImage).toBe(expectedImage);
         });
     });
