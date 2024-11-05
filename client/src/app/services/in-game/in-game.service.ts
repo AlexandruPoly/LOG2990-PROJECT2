@@ -78,6 +78,7 @@ export class InGameService {
             }
             this.gameDataService.isPerformingAction = false;
             this.drawEverythingBack();
+            this.updatePossibleMoves();
         } else {
             if (this.gameDataService.isActivePlayer) {
                 for (const possibleMove of this.gameDataService.possibleMoves) {
@@ -169,9 +170,6 @@ export class InGameService {
         });
 
         this.gameDataService.socketClientService.on(SocketEvent.PlayerList, (characterList: Character[]) => {
-            this.gameDataService.playerCharacter = characterList.find(
-                (character) => character.id === this.gameDataService.playerCharacter.id,
-            ) as Character;
             this.gameDataService.characterList = characterList;
             this.drawEverythingBack();
         });
@@ -191,17 +189,7 @@ export class InGameService {
 
         this.gameDataService.socketClientService.on(SocketEvent.DoorAction, (data: { gameMap: GameMap }) => {
             this.gameDataService.gameMap = data.gameMap;
-            if (this.gameDataService.playerCharacter.id === this.gameDataService.activePlayerID) {
-                this.updatePossibleMoves();
-            }
         });
-
-        this.gameDataService.socketClientService.on(SocketEvent.CombatEnded, () => {
-            if (this.gameDataService.playerCharacter.id === this.gameDataService.activePlayerID) {
-                this.updatePossibleMoves();
-            }
-        });
-
         this.gameDataService.socketClientService.on(SocketEvent.PlayerLeft, (data: { exitedPlayers: Character[] }) => {
             this.gameDataService.exitedPlayers = data.exitedPlayers;
         });
@@ -223,7 +211,6 @@ export class InGameService {
         this.gameDataService.socketClientService.send(SocketEvent.GetPossibleMoves, {
             accessCode: this.gameDataService.accessCode,
             character: this.gameDataService.playerCharacter,
-            isActionLeft: this.gameDataService.isActionLeft,
         });
         this.drawEverythingBack();
     }

@@ -1,10 +1,10 @@
 import { FLEE_FAIL, FLEE_SUCCESS } from '@app/const/const-values';
 import { MOCK_CHARACTER_1, MOCK_CHARACTER_2 } from '@app/mocks/mock-character';
+import { mockServer } from '@app/mocks/mock-server';
 import { GameViewService } from '@app/services/game-view/game-view.service';
+import { TimerService } from '@app/services/timer/timer.service';
 import { Test, TestingModule } from '@nestjs/testing';
 import { CombatService } from './combat.service';
-import { mockServer } from '@app/mocks/mock-server';
-import { TimerService } from '@app/services/timer/timer.service';
 
 describe('CombatService', () => {
     let service: CombatService;
@@ -23,6 +23,7 @@ describe('CombatService', () => {
                     useValue: {
                         getPlayerOne: jest.fn().mockImplementation(() => mockPlayerOne),
                         getPlayerTwo: jest.fn().mockImplementation(() => mockPlayerTwo),
+                        setIsInCombat: jest.fn(),
                         setPlayerOne: jest.fn(),
                         setPlayerTwo: jest.fn(),
                         decrementLifePlayer2: jest.fn(),

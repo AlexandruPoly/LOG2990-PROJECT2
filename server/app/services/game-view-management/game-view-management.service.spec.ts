@@ -2,15 +2,16 @@ import { GameMap } from '@app/interfaces/game-map';
 import { MOCK_GAME_1 } from '@app/mocks/mock-games';
 import { mockSocket } from '@app/mocks/mock-socket';
 import { ActionService } from '@app/services/action/action.service';
+import { CombatManagementService } from '@app/services/combat-management/combat-management.service';
 import { GameViewService } from '@app/services/game-view/game-view.service';
 import { MovementService } from '@app/services/movement/movement.service';
 import { TimeService } from '@app/services/time/time.service';
+import { TimerService } from '@app/services/timer/timer.service';
 import { TurnManagementService } from '@app/services/turn-management/turn-management.service';
 import { SocketEvent } from '@common/cons-socket-events';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Socket } from 'socket.io';
 import { GameViewManagementService } from './game-view-management.service';
-import { TimerService } from '@app/services/timer/timer.service';
 
 describe('GameViewManagementService', () => {
     let service: GameViewManagementService;
@@ -57,6 +58,12 @@ describe('GameViewManagementService', () => {
                     useValue: {
                         pauseTurnTimer: jest.fn(),
                         resumeTimer: jest.fn(),
+                    },
+                },
+                {
+                    provide: CombatManagementService,
+                    useValue: {
+                        someMethod: jest.fn(),
                     },
                 },
             ],

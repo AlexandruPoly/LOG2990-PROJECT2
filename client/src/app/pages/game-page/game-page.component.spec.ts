@@ -140,9 +140,9 @@ describe('GamePageComponent', () => {
         expect(mockInGameService.cancelForfeit).toHaveBeenCalled();
     });
 
-    it('should navigate to home on confirm', () => {
+    it('should close end game window on confirm', () => {
         mockGameDataService.playerWon = MOCK_CHARACTER_1;
-        component.onConfirm();
+        component.closeEndGameWindow();
         expect(mockGameDataService.playerWon).toBeUndefined();
     });
 
