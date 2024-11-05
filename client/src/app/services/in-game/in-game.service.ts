@@ -25,8 +25,10 @@ export class InGameService {
     initialize() {
         this.configureBaseSocketFeatures();
         this.combatService.initialize();
-        if (this.gameDataService.playerCharacter.isAdmin) this.startBreak();
-        this.updatePlayerList();
+        if (this.gameDataService.playerCharacter.isAdmin) {
+            this.startBreak();
+            this.updatePlayerList();
+        }
     }
 
     drawEverythingBack() {
@@ -93,11 +95,6 @@ export class InGameService {
         }
     }
 
-    startCombat(opponentCharacter: Character) {
-        this.gameDataService.isActivePlayer = false;
-        this.combatService.startCombat(this.gameDataService.accessCode, this.gameDataService.playerCharacter, opponentCharacter);
-    }
-
     flee() {
         this.combatService.flee();
     }
@@ -142,7 +139,6 @@ export class InGameService {
     configureBaseSocketFeatures() {
         this.gameDataService.socketClientService.on(SocketEvent.CountDownUpdate, (countDown: number) => {
             this.gameDataService.serverCountDown = countDown;
-            if (countDown === 0 && this.gameDataService.playerWon) this.router.navigate(['/']);
         });
 
         this.gameDataService.socketClientService.on(SocketEvent.BreakTimerExpired, () => {
@@ -194,14 +190,18 @@ export class InGameService {
             this.gameDataService.possibleActionTab = actionTab;
         });
 
-        this.gameDataService.socketClientService.on(SocketEvent.UpdateMap, (gameMap: GameMap) => {
-            this.gameDataService.gameMap = gameMap;
+        this.gameDataService.socketClientService.on(SocketEvent.DoorAction, (data: { gameMap: GameMap }) => {
+            this.gameDataService.gameMap = data.gameMap;
         });
-        this.gameDataService.socketClientService.on(SocketEvent.ExitedPlayersUpdated, (exitedPlayers: Character[]) => {
-            this.gameDataService.setExitedPlayers(exitedPlayers);
+        this.gameDataService.socketClientService.on(SocketEvent.PlayerLeft, (data: { exitedPlayers: Character[] }) => {
+            this.gameDataService.exitedPlayers = data.exitedPlayers;
         });
-        this.gameDataService.socketClientService.on(SocketEvent.GameEnd, (playerWon: Character) => {
-            this.gameDataService.playerWon = playerWon;
+        this.gameDataService.socketClientService.on(SocketEvent.GameEnded, (data: { playerWon: Character }) => {
+            this.gameDataService.playerWon = data.playerWon;
+            this.gameDataService.socketClientService.send(SocketEvent.GameEnded, this.gameDataService.accessCode);
+        });
+        this.gameDataService.socketClientService.on(SocketEvent.EndGameTimerExpired, () => {
+            this.router.navigate(['/']);
         });
     }
 

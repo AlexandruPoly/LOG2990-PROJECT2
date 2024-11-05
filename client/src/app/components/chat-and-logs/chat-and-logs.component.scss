@@ -4,7 +4,7 @@
     height: calc(100vh - 20px);
     width: 280px;
     overflow: hidden;
-    margin: 10px;
+    margin: 10px 10px 0px 10px;
     border: 4px solid white;
     border-radius: 15px;
 }
@@ -81,7 +81,6 @@
 }
 .user-name {
     color: rgb(255, 60, 112);
-
 }
 .this-user-msg .user-name {
     color: rgb(41, 194, 254);
@@ -114,6 +113,7 @@
     display: inline;
     font-size: 10px;
     word-wrap: break-word;
+    white-space: pre-line;
 }
 .server-message {
     display: inline;

@@ -1,3 +1,4 @@
+import { END_GAME_DURATION } from '@app/const/const-values';
 import { GameMap } from '@app/interfaces/game-map';
 import { ActionService } from '@app/services/action/action.service';
 import { CombatManagementService } from '@app/services/combat-management/combat-management.service';
@@ -27,13 +28,12 @@ export class RoomGateway {
         private readonly disconnectionManagerService: DisconnectionManagerService,
         private readonly actionService: ActionService,
     ) {}
-
+    // on a besoin de ses services pour l'instant
     @SubscribeMessage(SocketEvent.CombatTimerExpired)
     handleCombatTimerExpired(client: Socket, accessCode: string) {
         this.combatManagementService.handlePlayerAttack(this.server, accessCode);
     }
 
-    // on a besoin de ses services pour l'instant
     @SubscribeMessage(SocketEvent.StartTurn)
     handleStartTurn(client: Socket, accessCode: string) {
         this.turnManagementService.handleStartTurn(client, this.server, accessCode);
@@ -49,7 +49,6 @@ export class RoomGateway {
         this.turnManagementService.handleStartBreak(client, this.server, accessCode);
     }
 
-    // TODO : supprimer timerManagementService et juste utiliser timerService
     @SubscribeMessage(SocketEvent.StartTurnTimer)
     handleStartTurnTimer(client: Socket, accessCode: string) {
         this.timerService.startTurnTimer(accessCode, this.server);
@@ -129,6 +128,10 @@ export class RoomGateway {
     getPossibleMoves(client: Socket, data: { accessCode: string; character: Character; maxMoves?: number }) {
         this.gameViewManagementService.getPossibleMoves(client, data.accessCode, data.character.id);
     }
+    @SubscribeMessage(SocketEvent.GameEnded)
+    gameEnded(client: Socket, accessCode: string) {
+        this.timerService.startEndGameTimer(accessCode, this.server, END_GAME_DURATION);
+    }
 
     @SubscribeMessage(SocketEvent.PlayerMoved)
     playerMoves(client: Socket, data: { accessCode: string; character: Character; destination: Coordinate }) {
@@ -138,11 +141,6 @@ export class RoomGateway {
     @SubscribeMessage(SocketEvent.actionClicked)
     actionClicked(client: Socket, data: { accessCode: string; destination: Coordinate; character: Character }) {
         this.actionService.actionPerformedOn(this.server, data.accessCode, data.destination, data.character);
-    }
-
-    @SubscribeMessage(SocketEvent.GetGameData)
-    getGameData(client: Socket, accessCode: string) {
-        this.gameViewManagementService.getGameDatas(client, this.server, accessCode);
     }
 
     handleDisconnect(client: Socket) {

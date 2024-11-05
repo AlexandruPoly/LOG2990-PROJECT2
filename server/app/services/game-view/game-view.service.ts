@@ -83,13 +83,13 @@ export class GameViewService {
             gameData.activePlayerIndex = gameData.activePlayerIndex % gameData.playerList.length;
 
             gameData.exitedPlayers.push({ id: player.id, name: player.name, gamesWon: player.gamesWon, isAdmin: player.isAdmin });
-            server.to(accessCode).emit(SocketEvent.ExitedPlayersUpdated, gameData.exitedPlayers);
 
             server.to(accessCode).emit(SocketEvent.PlayerLeft, {
                 playerId: player.id,
                 message: ServerMessage.PlayerLeftMessage,
                 sentTime: new Date(),
                 userName: player.name,
+                exitedPlayers: gameData.exitedPlayers,
             });
 
             this.gameData.set(accessCode, gameData);

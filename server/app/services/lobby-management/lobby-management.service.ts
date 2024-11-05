@@ -91,8 +91,8 @@ export class LobbyManagementService {
         if (result.success) {
             const room = this.lobbyService.getRoom(accessCode);
             room.isStarted = true;
-            this.gameViewService.setPlayerList(accessCode, this.lobbyService.getPlayersInRoom(accessCode));
-            server.to(accessCode).emit(SocketEvent.GameStarted);
+            this.gameViewService.setPlayerList(accessCode, room.players);
+            server.to(accessCode).emit(SocketEvent.GameStarted, { playerList: room.players, gameMap: this.gameViewService.getGameMap(accessCode) });
         } else {
             client.emit(SocketEvent.AdminFailed, result.reason);
         }

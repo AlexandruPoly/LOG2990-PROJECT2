@@ -59,7 +59,6 @@ export class TimerService {
 
     startTurnTimer(accessCode: string, server: Server) {
         const timer = this.initializeTimer(accessCode, TURN_DURATION, SocketEvent.TimerExpired);
-
         this.startTimer(accessCode, server, timer, null);
     }
 
@@ -67,6 +66,11 @@ export class TimerService {
         const timer = this.initializeTimer(accessCode, turnDuration, SocketEvent.CombatTimerExpired);
 
         this.startTimer(accessCode, server, timer, updatedSocket);
+    }
+    startEndGameTimer(accessCode: string, server: Server, turnDuration: number) {
+        const timer = this.initializeTimer(accessCode, turnDuration, SocketEvent.EndGameTimerExpired);
+
+        this.startTimer(accessCode, server, timer, null);
     }
 
     pauseTurnTimer(accessCode: string) {

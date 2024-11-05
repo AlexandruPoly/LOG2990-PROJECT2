@@ -3,8 +3,8 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { ItemComponent } from '@app/components/item/item.component';
 import { Coordinate } from '@app/interfaces/coordinate';
 import { Item } from '@app/interfaces/item';
-import { Tile } from '@common/tile';
 import { EditionPageItemGroupService } from '@app/services/edition-page-item-group/edition-page-item-group.service';
+import { Tile } from '@common/tile';
 
 @Component({
     selector: 'app-tile',
@@ -22,11 +22,12 @@ export class TileComponent {
     @Output() leaveTile = new EventEmitter<void>();
     @Output() mouseUpTile = new EventEmitter<Coordinate>();
     @Output() itemDragOver = new EventEmitter<Coordinate>();
+    @Output() itemDrop = new EventEmitter<Coordinate>();
+    @Output() itemPickUp = new EventEmitter<Coordinate>();
     drag: boolean = false;
     constructor(private editionPageItemGroupService: EditionPageItemGroupService) {}
 
     onTileClick(event: MouseEvent, coord: Coordinate) {
-        document.body.style.cursor = 'default';
         event.preventDefault();
 
         if (event.button === 2) {
@@ -34,21 +35,19 @@ export class TileComponent {
         } else if (event.button === 0) {
             this.leftClickOnTile.emit(coord);
             if (this.tile.itemType) {
-                document.body.style.cursor = 'grabbing';
-                this.editionPageItemGroupService.dragItemFromTile(this.tile.itemType, coord);
+                this.itemPickUp.emit(coord);
             }
         }
     }
-    onMouseMove() {
+    onDrag() {
         this.drag = true;
     }
     onTileMouseUp(coord: Coordinate) {
         this.mouseUpTile.emit(coord);
         if (this.drag) {
-            this.editionPageItemGroupService.dragCoordinates(coord);
+            this.itemDrop.emit(coord);
             this.drag = false;
         }
-        document.body.style.cursor = 'default';
     }
 
     onTileEnter(coord: Coordinate) {

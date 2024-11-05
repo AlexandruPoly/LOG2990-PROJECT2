@@ -1,6 +1,5 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
 import { ChatAndLogsComponent } from '@app/components/chat-and-logs/chat-and-logs.component';
 import { CombatViewComponent } from '@app/components/combat-interface/combat-view.component';
 import { ConfirmBoxComponent } from '@app/components/confirm-box/confirm-box.component';
@@ -10,6 +9,7 @@ import { GameMapComponent } from '@app/components/map/game-map.component';
 import { PlayerListGameViewComponent } from '@app/components/player-list-game-view/player-list-game-view.component';
 import { SidebarComponent } from '@app/components/sidebar/sidebar.component';
 import { StarsBackgroundComponent } from '@app/components/stars-background/stars-background.component';
+import { TileInfosViewerComponent } from '@app/components/tile-infos-viewer/tile-infos-viewer.component';
 import { Coordinate } from '@app/interfaces/coordinate';
 import { GameMap } from '@app/interfaces/game-map';
 import { GamePageService } from '@app/services/game-page/game-page.service';
@@ -34,6 +34,7 @@ import { ExitedPlayers } from '@common/exited-players';
         CombatViewComponent,
         ConfirmBoxComponent,
         GameViewMessageComponent,
+        TileInfosViewerComponent,
     ],
 })
 export class GamePageComponent implements OnInit, OnDestroy {
@@ -41,10 +42,9 @@ export class GamePageComponent implements OnInit, OnDestroy {
         private gamePageService: GamePageService,
         private inGameService: InGameService,
         private gameDataService: GameDataService,
-        private router: Router,
     ) {}
 
-    get playerWon(): Character {
+    get playerWon(): Character | undefined {
         return this.gameDataService.playerWon;
     }
 
@@ -144,24 +144,8 @@ export class GamePageComponent implements OnInit, OnDestroy {
         this.gamePageService.handleRightClick(coordinate);
     }
 
-    onLeftEnter(coordinate: Coordinate): void {
-        this.gamePageService.handleLeftEnter(coordinate);
-    }
-
-    onRightEnter(coordinate: Coordinate): void {
-        this.gamePageService.handleRightEnter(coordinate);
-    }
-
-    onMouseUp(coordinate: Coordinate): void {
-        this.gamePageService.handleMouseUp(coordinate);
-    }
-
     onMouseHover(coordinate: Coordinate): void {
         this.gamePageService.handleMouseHover(coordinate);
-    }
-
-    onMouseLeave(): void {
-        this.gamePageService.handleMouseLeave();
     }
 
     forfeitGame() {
@@ -173,7 +157,7 @@ export class GamePageComponent implements OnInit, OnDestroy {
     }
 
     onConfirm() {
-        this.router.navigate(['/']);
+        this.gameDataService.playerWon = undefined;
     }
 
     performAction() {

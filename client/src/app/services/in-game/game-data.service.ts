@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import { GameMap } from '@app/interfaces/game-map';
 import { SocketClientService } from '@app/services/room-socket/socket-client.service';
 import { Character } from '@common/character';
-import { SocketEvent } from '@common/cons-socket-events';
 import { Coordinate } from '@common/coordinate';
 import { ExitedPlayers } from '@common/exited-players';
 import { ReachableTileInfo } from '@common/reachable-tile-info';
@@ -20,7 +19,7 @@ export class GameDataService {
     private _activePlayerID: string;
     private _possibleActionTab: Coordinate[];
     private _exitedPlayers: ExitedPlayers[];
-    private _playerWon: Character;
+    private _playerWon?: Character;
 
     // Flags pour l'affichage
     private _showForfeitConfirm: boolean;
@@ -42,7 +41,7 @@ export class GameDataService {
         return this._isBetweenTurns;
     }
 
-    get playerWon(): Character {
+    get playerWon(): Character | undefined {
         return this._playerWon;
     }
 
@@ -102,7 +101,6 @@ export class GameDataService {
         return this._inCombat;
     }
 
-    // TODO : faire une autre var pour tour de jeu
     get myTurn(): boolean {
         return this._myTurn;
     }
@@ -190,7 +188,7 @@ export class GameDataService {
         this._isActionLeft = isActionLeft;
     }
 
-    set playerWon(playerWon: Character) {
+    set playerWon(playerWon: Character | undefined) {
         this._playerWon = playerWon;
     }
 
@@ -198,25 +196,16 @@ export class GameDataService {
         this._isBetweenTurns = isBetweenTurns;
     }
 
-    setExitedPlayers(exitedPlayers: ExitedPlayers[]): void {
+    set exitedPlayers(exitedPlayers: ExitedPlayers[]) {
         this._exitedPlayers = exitedPlayers;
     }
 
     initialize(gameMap: GameMap, playerCharacter: Character, characterList: Character[], accessCode: string) {
-        this.initializeSocket();
         this.gameMap = gameMap;
         this.playerCharacter = playerCharacter;
         this.accessCode = accessCode;
         this.characterList = characterList;
-        this._socketClientService.send(SocketEvent.GetGameData, this.accessCode);
     }
-
-    initializeSocket() {
-        this._socketClientService.on(SocketEvent.GetGameData, (gameMap: GameMap) => {
-            this.gameMap = gameMap;
-        });
-    }
-
     disconnect() {
         this._socketClientService.disconnect();
         this._gameMap = {} as GameMap;
@@ -227,5 +216,6 @@ export class GameDataService {
         this._myTurn = false;
         this._opponentCharacter = {} as Character;
         this._exitedPlayers = [];
+        this._playerWon = undefined;
     }
 }

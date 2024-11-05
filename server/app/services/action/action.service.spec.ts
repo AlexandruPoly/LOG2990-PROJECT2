@@ -1,6 +1,7 @@
 import { CLOSED_DOOR, OPEN_DOOR } from '@app/mocks/mock-games';
 import { CombatManagementService } from '@app/services/combat-management/combat-management.service';
 import { GameViewService } from '@app/services/game-view/game-view.service';
+import { TimeService } from '@app/services/time/time.service';
 import { Character } from '@common/character';
 import { TileType } from '@common/const-tile';
 import { Coordinate } from '@common/coordinate';
@@ -22,6 +23,12 @@ describe('ActionService', () => {
     beforeEach(async () => {
         const module: TestingModule = await Test.createTestingModule({
             providers: [
+                {
+                    provide: TimeService,
+                    useValue: {
+                        getCurrentTime: jest.fn().mockReturnValue(0),
+                    },
+                },
                 ActionService,
                 {
                     provide: GameViewService,
@@ -30,6 +37,7 @@ describe('ActionService', () => {
                         getPlayerList: jest.fn().mockReturnValue(mockPlayerList),
                         getPlayerByPosition: jest.fn().mockReturnValue(mockCharacter),
                         getGameMapTile: jest.fn().mockReturnValue({ tileType: TileType.ClosedDoor }),
+                        getPlayerById: jest.fn().mockReturnValue(mockCharacter),
                         setGameMapTile: jest.fn(),
                         getGameMap: jest.fn(),
                     },

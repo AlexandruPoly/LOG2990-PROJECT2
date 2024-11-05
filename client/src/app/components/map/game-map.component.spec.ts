@@ -87,10 +87,35 @@ describe('GameMapComponent', () => {
         component.tileEntered(coord);
         expect(component.rightEnterOnTile.emit).toHaveBeenCalledWith(coord);
     });
+    it('should emit hoverOntile event on tile enter with no Click', () => {
+        spyOn(component.mouseHoverOnTile, 'emit');
+        component.isLeftClick = false;
+        component.ifIsDown = false;
+        const coord: Coordinate = { x: 1, y: 1 };
+        component.tileEntered(coord);
+        expect(component.mouseHoverOnTile.emit).toHaveBeenCalledWith(coord);
+    });
     it('should emit onMouseUp event on mouse up on a tile', () => {
         spyOn(component.mouseUpOnTile, 'emit');
         const coord: Coordinate = { x: 1, y: 1 };
         component.onMouseUp(coord);
         expect(component.mouseUpOnTile.emit).toHaveBeenCalledWith(coord);
+    });
+    it('should emit mouseLeaveOnTile event on mouse leave', () => {
+        spyOn(component.mouseLeaveOnTile, 'emit');
+        component.tileLeft();
+        expect(component.mouseLeaveOnTile.emit).toHaveBeenCalled();
+    });
+    it('should emit itemDrop event on item drop', () => {
+        spyOn(component.itemDrop, 'emit');
+        const coord: Coordinate = { x: 1, y: 1 };
+        component.onItemDrop(coord);
+        expect(component.itemDrop.emit).toHaveBeenCalledWith(coord);
+    });
+    it('should emit itemPickUp event on item pick up', () => {
+        spyOn(component.itemPickUp, 'emit');
+        const coord: Coordinate = { x: 1, y: 1 };
+        component.onItemPickUp(coord);
+        expect(component.itemPickUp.emit).toHaveBeenCalledWith(coord);
     });
 });

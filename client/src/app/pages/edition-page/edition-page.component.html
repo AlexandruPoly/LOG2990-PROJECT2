@@ -1,4 +1,4 @@
-<body (dragend)="mouseUp()" (mouseup)="mouseUp()">
+<body (mouseup)="mouseUp()" (dragend)="mouseUp()">
     <div class="container" [class.blur-background]="showConfirmBox">
         <app-sidebar id="sidebar-edition">
             <app-return-button (return)="goBackToAdmin()"></app-return-button>
@@ -83,7 +83,7 @@
                             <p class="tool-text">Mur</p>
                         </div>
                     </div>
-                    <app-edition-page-item-group [itemContainerData]="itemContainerData"></app-edition-page-item-group>
+                    <app-edition-page-item-group></app-edition-page-item-group>
                 </div>
                 <div class="button-container">
                     <app-eight-bit-button (click)="onClickSave()" [label]="'Sauvegarder'" [backgroundColor]="'#0000ff'"></app-eight-bit-button>
@@ -98,6 +98,8 @@
                     (leftEnterOnTile)="changeTileType($event)"
                     (rightClickOnTile)="deleteTileOnClick($event)"
                     (rightEnterOnTile)="deleteTileOnEnter($event)"
+                    (itemDrop)="itemDrop($event)"
+                    (itemPickUp)="itemPickUp($event)"
                     [gameMap]="gameMap"
                 ></app-game-map>
             </div>

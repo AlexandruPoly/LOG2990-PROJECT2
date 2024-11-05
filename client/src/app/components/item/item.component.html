@@ -2,11 +2,9 @@
     [matTooltip]="getMsg(this.item.itemType)"
     class="item"
     [style.width]="itemDimension"
-    draggable="true"
     (dragstart)="onDragStart()"
-    (mouseup)="onMouseUp()"
     [style.backgroundImage]="'url(assets/ITEM_FRAME.png)'"
 >
-    <img src="{{ item.itemType }}" alt="item" [ngClass]="{ 'active-class': item.isActive, 'inactive-class': !item.isActive }" />
+    <img src="{{ item.itemType }}" id="item" alt="item" [ngClass]="{ 'active-class': item.isActive, 'inactive-class': !item.isActive }" />
     <label>{{ label }}</label>
 </div>

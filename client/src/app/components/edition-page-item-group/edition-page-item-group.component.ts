@@ -1,6 +1,6 @@
-import { Component, Input } from '@angular/core';
-import { ItemContainerData } from '@app/classes/item-container-data';
+import { Component } from '@angular/core';
 import { ItemComponent } from '@app/components/item/item.component';
+import { ItemToPlaceDataService } from '@app/services/item-to-place-data/item-to-place-data.service';
 
 @Component({
     selector: 'app-edition-page-item-group',
@@ -10,12 +10,15 @@ import { ItemComponent } from '@app/components/item/item.component';
     imports: [ItemComponent],
 })
 export class EditionPageItemGroupComponent {
-    @Input() itemContainerData: ItemContainerData;
+    constructor(private itemToPlaceDataService: ItemToPlaceDataService) {}
     getLabelItem(numberPlaced: number): string {
         if (numberPlaced === 0) {
             return '';
         } else {
             return numberPlaced.toString();
         }
+    }
+    getItemToPlaceDataService(): ItemToPlaceDataService {
+        return this.itemToPlaceDataService;
     }
 }

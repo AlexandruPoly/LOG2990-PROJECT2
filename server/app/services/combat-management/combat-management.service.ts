@@ -22,7 +22,9 @@ export class CombatManagementService {
         this.timerService.pauseTurnTimer(accessCode);
         this.timerService.startCombatTimer(accessCode, server, COMBAT_TURN_DURATION, [playerOne.socketId, playerTwo.socketId]);
         const playerTurn = this.combatService.startCombatInitialize(playerOne, playerTwo, accessCode);
-        server.to([playerOne.socketId, playerTwo.socketId]).emit(SocketEvent.CombatStarted, playerTurn.name);
+        server
+            .to([playerOne.socketId, playerTwo.socketId])
+            .emit(SocketEvent.CombatStarted, { playerOne: playerTurn, playerTwo: this.gameViewService.getPlayerTwo(accessCode) });
         server.to(accessCode).emit(SocketEvent.LogMessage, {
             userName: playerOne.name,
             message: LogMessage.CombatStart,
@@ -88,7 +90,8 @@ export class CombatManagementService {
     }
     combatEnd(server: Server, accessCode: string, playerOne: Character, playerTwo: Character) {
         if (playerOne.gamesWon === MAX_GAMES_WON) {
-            server.to(accessCode).emit(SocketEvent.GameEnd, playerOne);
+            server.to(accessCode).emit(SocketEvent.GameEnded, { playerWon: playerOne, playerList: this.gameViewService.getPlayerList(accessCode) });
+            return;
         } else {
             let hasActivePlayerBeenDefeated = false;
             const activePlayer = this.gameViewService.getActivePlayerId(accessCode);
