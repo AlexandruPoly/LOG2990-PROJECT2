@@ -2,6 +2,7 @@ import { FLEE_FAIL, FLEE_SUCCESS } from '@app/const/const-values';
 import { MOCK_CHARACTER_1, MOCK_CHARACTER_2 } from '@app/mocks/mock-character';
 import { mockServer } from '@app/mocks/mock-server';
 import { GameViewService } from '@app/services/game-view/game-view.service';
+import { MovementService } from '@app/services/movement/movement.service';
 import { TimerService } from '@app/services/timer/timer.service';
 import { Test, TestingModule } from '@nestjs/testing';
 import { CombatService } from './combat.service';
@@ -18,6 +19,12 @@ describe('CombatService', () => {
         const module: TestingModule = await Test.createTestingModule({
             providers: [
                 CombatService,
+                {
+                    provide: MovementService,
+                    useValue: {
+                        getFirstPossibleRespawnPosition: jest.fn().mockReturnValue({ x: 0, y: 0 }),
+                    },
+                },
                 {
                     provide: GameViewService,
                     useValue: {
