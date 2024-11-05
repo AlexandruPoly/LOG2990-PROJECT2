@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { ChatAndLogsComponent } from '@app/components/chat-and-logs/chat-and-logs.component';
 import { CombatViewComponent } from '@app/components/combat-interface/combat-view.component';
 import { ConfirmBoxComponent } from '@app/components/confirm-box/confirm-box.component';
@@ -43,6 +43,18 @@ export class GamePageComponent implements OnInit, OnDestroy {
         private inGameService: InGameService,
         private gameDataService: GameDataService,
     ) {}
+
+    @HostListener('window:resize', ['$event'])
+    onResize(event: Event) {
+        this.gamePageService.onResize();
+    }
+
+    @HostListener('document:visibilitychange', [])
+    onVisibilityChange() {
+        if (document.visibilityState === 'visible') {
+            this.gamePageService.onResize();
+        }
+    }
 
     get playerWon(): Character | undefined {
         return this.gameDataService.playerWon;
