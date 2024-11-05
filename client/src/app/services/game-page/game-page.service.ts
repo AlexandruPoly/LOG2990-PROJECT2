@@ -24,6 +24,10 @@ export class GamePageService {
         this.chatAndLogsService.clearLogs();
     }
 
+    onResize(): void {
+        this.inGameService.drawEverythingBack();
+    }
+
     handleLeftClick(coordinate: Coordinate): void {
         this.inGameService.leftClick(coordinate);
     }

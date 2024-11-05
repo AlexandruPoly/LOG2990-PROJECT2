@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { ChatAndLogsComponent } from '@app/components/chat-and-logs/chat-and-logs.component';
 import { CombatViewComponent } from '@app/components/combat-interface/combat-view.component';
 import { ConfirmBoxComponent } from '@app/components/confirm-box/confirm-box.component';
@@ -118,6 +118,18 @@ export class GamePageComponent implements OnInit, OnDestroy {
 
     get isBetweenTurns(): boolean {
         return this.gameDataService.isBetweenTurns;
+    }
+
+    @HostListener('window:resize', [])
+    onResize() {
+        this.gamePageService.onResize();
+    }
+
+    @HostListener('document:visibilitychange', [])
+    onVisibilityChange() {
+        if (document.visibilityState === 'visible') {
+            this.gamePageService.onResize();
+        }
     }
 
     ngOnInit(): void {

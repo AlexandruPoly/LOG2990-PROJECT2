@@ -151,6 +151,23 @@ describe('DrawingService', () => {
         expect(mockContextFront.fillRect).toHaveBeenCalled();
     });
 
+    it('should draw possible action', () => {
+        spyOn(mockContextFront, 'strokeRect');
+        spyOn(mockContextFront, 'fillRect');
+
+        const coords: Coordinate[] = [
+            { x: 1, y: 1 },
+            { x: 2, y: 2 },
+        ];
+
+        service.drawPossibleAction(Layer.FRONT, coords);
+
+        expect(mockContextFront.strokeRect).toHaveBeenCalledTimes(coords.length);
+        expect(mockContextFront.fillRect).toHaveBeenCalledTimes(coords.length * 2);
+        expect(mockContextFront.globalCompositeOperation).toBe('source-over');
+        expect(mockContextFront.globalAlpha).toBe(1);
+    });
+
     it('should get and set contextFront', () => {
         service.contextFront = mockContextFront;
         expect(service.contextFront).toBe(mockContextFront);

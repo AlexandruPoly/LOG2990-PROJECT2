@@ -13,6 +13,7 @@ import { ReachableTileInfo } from '@common/reachable-tile-info';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Server, Socket } from 'socket.io';
 import { GameViewManagementService } from './game-view-management.service';
+import { TimerService } from '@app/services/timer/timer.service';
 
 describe('GameViewManagementService', () => {
     let service: GameViewManagementService;
@@ -70,6 +71,13 @@ describe('GameViewManagementService', () => {
                     provide: TurnManagementService,
                     useValue: {
                         handleEndTurn: jest.fn(),
+                    },
+                },
+                {
+                    provide: TimerService,
+                    useValue: {
+                        pauseTurnTimer: jest.fn(),
+                        resumeTimer: jest.fn(),
                     },
                 },
             ],
