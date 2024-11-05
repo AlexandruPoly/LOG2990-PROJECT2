@@ -1,4 +1,4 @@
-import { COMBAT_TURN_DURATION, MAX_GAMES_WON } from '@app/const/const-values';
+import { COMBAT_TURN_DURATION, FAKE_HEALTH_IS_ACTIVE, FAKE_HEALTH_NOT_ACTIVE, MAX_GAMES_WON } from '@app/const/const-values';
 import { CombatService } from '@app/services/combat/combat.service';
 import { GameViewService } from '@app/services/game-view/game-view.service';
 import { TimeService } from '@app/services/time/time.service';
@@ -100,7 +100,7 @@ export class CombatManagementService {
             if ((playerOne.health <= 0 && playerOne.id === activePlayer) || (playerTwo.health <= 0 && playerTwo.id === activePlayer))
                 hasActivePlayerBeenDefeated = true;
 
-            if (playerOne.health === -5 || playerTwo.health === -5) hasActivePlayerBeenDefeated = true;
+            if (playerOne.health === FAKE_HEALTH_IS_ACTIVE || playerTwo.health === FAKE_HEALTH_IS_ACTIVE) hasActivePlayerBeenDefeated = true;
 
             this.gameViewService.resetPlayerHealth(accessCode);
             server.to([playerOne.socketId, playerTwo.socketId]).emit(SocketEvent.CombatEnded, { playerOne, playerTwo });
@@ -119,9 +119,9 @@ export class CombatManagementService {
 
         let fakeHealth;
         if (isActivePlayer) {
-            fakeHealth = -5;
+            fakeHealth = FAKE_HEALTH_IS_ACTIVE;
         } else {
-            fakeHealth = -3;
+            fakeHealth = FAKE_HEALTH_NOT_ACTIVE;
         }
 
         if (playerOne.id === playerData.id) {
