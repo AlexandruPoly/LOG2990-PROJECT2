@@ -37,6 +37,7 @@ describe('GamePageComponent', () => {
             'handleMouseUp',
             'handleMouseHover',
             'handleMouseLeave',
+            'onResize',
         ]);
         mockInGameService = jasmine.createSpyObj('InGameService', ['endTurn', 'forfeitGame', 'cancelForfeit', 'performAction']);
         mockGameDataService = {
@@ -214,5 +215,21 @@ describe('GamePageComponent', () => {
         const result = component.playerTurn();
 
         expect(result).toEqual({} as Character);
+    });
+
+    it('should call gamePageService.onResize when window is resized', () => {
+        window.dispatchEvent(new Event('resize'));
+        expect(mockGamePageService.onResize).toHaveBeenCalled();
+    });
+
+    it('should call gamePageService.onResize when document visibility changes to visible', () => {
+        Object.defineProperty(document, 'visibilityState', { value: 'visible', writable: true });
+        document.dispatchEvent(new Event('visibilitychange'));
+        expect(mockGamePageService.onResize).toHaveBeenCalled();
+    });
+
+    it('should call disconnect on quitGame()', () => {
+        component.quitGame();
+        expect(mockGamePageService.disconnect).toHaveBeenCalled();
     });
 });
