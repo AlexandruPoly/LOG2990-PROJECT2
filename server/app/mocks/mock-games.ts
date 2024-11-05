@@ -3,7 +3,7 @@ import { TileDto } from '@app/controllers/game/dto/tile.dto';
 import { GameMap } from '@app/interfaces/game-map';
 import { CLOSED_DOOR_URL, OPENED_DOOR_URL, TileType } from '@common/const-tile';
 
-const MOCK_TILE_1: TileDto = {
+export const MOCK_TILE_1: TileDto = {
     tileType: TileType.Ground,
     tileUrl: 'some-url',
     itemType: 'item-type',

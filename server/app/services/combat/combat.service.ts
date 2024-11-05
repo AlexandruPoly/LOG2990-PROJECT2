@@ -100,7 +100,8 @@ export class CombatService {
     }
 
     private verifyIceDebuff(playerPosition: Coordinate, accessCode: string): boolean {
-        if (this.gameViewService.getGameMapTile(accessCode, playerPosition).tileType === TileType.Ice) {
+        const tile = this.gameViewService.getGameMapTile(accessCode, playerPosition);
+        if (tile && tile.tileType === TileType.Ice) {
             return true;
         }
         return false;

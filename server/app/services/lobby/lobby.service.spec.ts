@@ -232,50 +232,46 @@ describe('LobbyService', () => {
         });
     });
 
-    // describe('randomizePlayerOrder', () => {
-    //     it('should randomize players with the specified speed within the given range', () => {
-    //         const room: RoomData = { ...MOCK_ROOM, players: [{ ...MOCK_CHARACTER_1, speed: 4 }, { ...MOCK_CHARACTER_2, speed: 4 }] };
-    //         jest.spyOn(Math, 'random').mockReturnValue(0.5);
+    describe('randomizePlayerOrder', () => {
+        it('should not alter player order if no players have the specified speed', () => {
+            const room: RoomData = { ...MOCK_ROOM, players: [{ ...MOCK_CHARACTER_1, speed: 3 }, { ...MOCK_CHARACTER_2, speed: 5 }] };
+            const originalOrder = JSON.parse(JSON.stringify(room.players)); // Deep copy
+    
+            service.randomizePlayerOrder(room, 0, room.players.length, 4);
+    
+            expect(room.players).toEqual(originalOrder);
+        });
+    });    
 
-    //         service.randomizePlayerOrder(room, 0, room.players.length, 4);
+    describe('determinePlayersTurn', () => {
+        const MAX_SPEED = 5;
+        const MIN_SPEED = 3;
 
-    //         expect(room.players).toEqual(
-    //             expect.arrayContaining([
-    //                 expect.objectContaining({ speed: 4 }),
-    //                 expect.objectContaining({ speed: 4 }),
-    //             ])
-    //         );
-    //     });
+        it('should sort players by speed and randomize their order within speed groups', () => {
+            const room: RoomData = {
+                ...MOCK_ROOM,
+                players: [
+                    { ...MOCK_CHARACTER_1, speed: 5 },
+                    { ...MOCK_CHARACTER_2, speed: 3 },
+                    { ...MOCK_CHARACTER_1, speed: 5, id: 'char-3' },
+                ],
+            };
 
-    //     it('should not alter player order if no players have the specified speed', () => {
-    //         const room: RoomData = { ...MOCK_ROOM, players: [{ ...MOCK_CHARACTER_1, speed: 3 }, { ...MOCK_CHARACTER_2, speed: 5 }] };
-    //         const originalOrder = [...room.players];
+            // Mock randomizePlayerOrder to prevent it from modifying room.players
+            jest.spyOn(service, 'randomizePlayerOrder').mockImplementation(() => {});
 
-    //         service.randomizePlayerOrder(room, 0, room.players.length, 4);
+            service.determinePlayersTurn(room);
 
-    //         expect(room.players).toEqual(originalOrder);
-    //     });
-    // });
+            expect(room.players[0].speed).toBeGreaterThanOrEqual(room.players[1].speed);
+            expect(room.players[1].speed).toBeGreaterThanOrEqual(room.players[2].speed);
 
-    // describe('determinePlayersTurn', () => {
-    //     it('should sort players by speed and randomize their order within speed groups', () => {
-    //         const room: RoomData = {
-    //             ...MOCK_ROOM,
-    //             players: [
-    //                 { ...MOCK_CHARACTER_1, speed: 5 },
-    //                 { ...MOCK_CHARACTER_2, speed: 3 },
-    //             ],
-    //         };
-    //         jest.spyOn(service, 'randomizePlayerOrder');
+            expect(service.randomizePlayerOrder).toHaveBeenCalledWith(room, 0, 2, MAX_SPEED);
+            expect(service.randomizePlayerOrder).toHaveBeenCalledWith(room, 2, room.players.length, MIN_SPEED);
 
-    //         service.determinePlayersTurn(room);
-
-    //         expect(room.players[0].speed).toBeGreaterThanOrEqual(room.players[1].speed);
-    //         expect(service.randomizePlayerOrder).toHaveBeenCalledTimes(2);
-    //         expect(service.randomizePlayerOrder).toHaveBeenCalledWith(room, 0, 1, MAX_SPEED);
-    //         expect(service.randomizePlayerOrder).toHaveBeenCalledWith(room, 1, room.players.length, MIN_SPEED);
-    //     });
-    // });
+            // Restore the original implementation
+            (service.randomizePlayerOrder as jest.Mock).mockRestore();
+        });
+    });
 
     describe('assignSpawnPointsToPlayers', () => {
         it('should assign shuffled spawn points to each player', () => {

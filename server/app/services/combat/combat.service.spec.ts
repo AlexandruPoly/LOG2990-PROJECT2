@@ -1,5 +1,6 @@
-import { FLEE_FAIL, FLEE_SUCCESS } from '@app/const/const-values';
+import { FLEE_FAIL, FLEE_SUCCESS, ICE_DEBUFF } from '@app/const/const-values';
 import { MOCK_CHARACTER_1, MOCK_CHARACTER_2 } from '@app/mocks/mock-character';
+import { MOCK_TILE_3, MOCK_TILE_1 } from '@app/mocks/mock-games';
 import { GameViewService } from '@app/services/game-view/game-view.service';
 import { Test, TestingModule } from '@nestjs/testing';
 import { CombatService } from './combat.service';
@@ -27,7 +28,7 @@ describe('CombatService', () => {
                         setPlayerTwo: jest.fn(),
                         decrementLifePlayer2: jest.fn(),
                         decrementFleeAttemptPlayer1: jest.fn(),
-                        getGameMapTile: jest.fn().mockReturnValue({ tileType: 'Ice' }),
+                        getGameMapTile: jest.fn().mockReturnValue(MOCK_TILE_3),
                     },
                 },
                 {
@@ -48,22 +49,32 @@ describe('CombatService', () => {
         expect(gameViewService.getPlayerOne(accessCode)).toBe(firstTurnPlayer);
     });
 
-    it('should correctly handle an attack and update health on success', () => {
-        service.startCombatInitialize(mockPlayerOne, mockPlayerTwo, accessCode);
+    it('should correctly handle an attack with an ice debuff on the attacker', () => {
+        jest.spyOn(gameViewService, 'getGameMapTile').mockReturnValueOnce(MOCK_TILE_3);
+
         const result = service.attack(accessCode);
+
+        expect(result.attackerDebuff).toBe(ICE_DEBUFF);
         expect(result.success).toBe(true);
         expect(gameViewService.decrementLifePlayer2).toHaveBeenCalled();
     });
 
-    it('should correctly handle an attack and do nothing on failure', () => {
-        const health = mockPlayerOne.health;
+    it('should correctly handle an attack with an ice debuff on the defender', () => {
         service.startCombatInitialize(mockPlayerOne, mockPlayerTwo, accessCode);
-        jest.spyOn(service, 'attack').mockReturnValue({ success: false, attackerDice: 0, defenderDice: 0 });
+    
+        jest.spyOn(service as unknown as { rollBonusDice: jest.Mock }, 'rollBonusDice')
+        .mockReturnValueOnce(0) 
+        .mockReturnValueOnce(0); 
+    
+        mockPlayerOne.damage = 5;
+        mockPlayerTwo.defense = 10;
+    
         const result = service.attack(accessCode);
+    
+        expect(result.defenderDebuff).toBe(ICE_DEBUFF);
         expect(result.success).toBe(false);
-        expect(gameViewService.getPlayerOne(accessCode).health).toBe(health);
+        expect(gameViewService.decrementLifePlayer2).not.toHaveBeenCalled();
     });
-
     it('should attempt to flee and end fight on success for player 2', () => {
         service.startCombatInitialize(mockPlayerOne, mockPlayerTwo, accessCode);
         jest.spyOn(Math, 'random').mockReturnValue(FLEE_FAIL);
@@ -92,4 +103,35 @@ describe('CombatService', () => {
         expect(gameViewService.getPlayerOne(accessCode).health).toBe(mockPlayerOne.health);
         expect(gameViewService.getPlayerTwo(accessCode).health).toBe(mockPlayerTwo.health);
     });
+
+    describe('rollBonusDice', () => {
+        it('should return a D6 roll for an attacker when d4Attribute is not "damage"', () => {
+            const player = { ...MOCK_CHARACTER_1, d4Attribute: 'defense' };
+            const role = 'attacker';
+            
+            const result = service['rollBonusDice'](player, role);
+            
+            expect(result).toBeGreaterThanOrEqual(1);
+            expect(result).toBeLessThanOrEqual(6);
+        });
+
+        it('should return a D6 roll for a defender when d4Attribute is not "defense"', () => {
+            const player = { ...MOCK_CHARACTER_2, d4Attribute: 'damage' };
+            const role = 'defender';
+
+            const result = service['rollBonusDice'](player, role);
+            
+            expect(result).toBeGreaterThanOrEqual(1);
+            expect(result).toBeLessThanOrEqual(6);
+        });
+    });
+    describe('verifyIceDebuff', () => {
+        it('should return false if the tile is not ice', () => {
+            jest.spyOn(gameViewService, 'getGameMapTile').mockReturnValue(MOCK_TILE_1); 
+
+            const result = service['verifyIceDebuff']({ x: 1, y: 1 }, accessCode);
+            
+            expect(result).toBe(false);
+        });
+    });    
 });
