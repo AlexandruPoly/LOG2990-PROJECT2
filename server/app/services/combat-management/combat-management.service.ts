@@ -96,7 +96,7 @@ export class CombatManagementService {
             if ((playerOne.health <= 0 && playerOne.id === activePlayer) || (playerTwo.health <= 0 && playerTwo.id === activePlayer))
                 hasActivePlayerBeenDefeated = true;
 
-            if (playerOne.health === -5 || playerTwo.health === -5) hasActivePlayerBeenDefeated = true;
+            // if (playerOne.health === -5 || playerTwo.health === -5) hasActivePlayerBeenDefeated = true;
 
             this.gameViewService.resetPlayerHealth(accessCode);
             server.to([playerOne.socketId, playerTwo.socketId]).emit(SocketEvent.CombatEnded, { playerOne, playerTwo });
@@ -112,7 +112,7 @@ export class CombatManagementService {
     handlePlayerExit(accessCode: string, playerData: Character, server: Server) {
         const playerOne = this.gameViewService.getPlayerOne(accessCode);
         const playerTwo = this.gameViewService.getPlayerTwo(accessCode);
-        if (playerOne === null || playerTwo === null) return;
+        // if (playerOne === null || playerTwo === null) return;
 
         if (playerOne.id === playerData.id) {
             playerTwo.gamesWon++;
