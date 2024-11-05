@@ -4,6 +4,7 @@ import { Coordinate } from '@app/interfaces/coordinate';
 import { GameDataService } from '@app/services/in-game/game-data.service';
 import { InGameService } from '@app/services/in-game/in-game.service';
 import { ChatAndLogsSocketService } from '@app/services/room-socket/chat-and-logs-socket.service';
+import { TileInfosService } from '@app/services/tile-infos-service/tile-infos.service';
 
 @Injectable({
     providedIn: 'root',
@@ -14,6 +15,7 @@ export class GamePageService {
         private chatAndLogsService: ChatAndLogsSocketService,
         private gameDataService: GameDataService,
         private router: Router,
+        private tileInfos: TileInfosService,
     ) {}
 
     initialize() {
@@ -29,7 +31,20 @@ export class GamePageService {
 
     // Va être utile plus tard
     // eslint-disable-next-line
-    handleRightClick(coordinate: Coordinate): void {}
+    handleRightClick(coordinate: Coordinate): void {
+        if (this.gameDataService.activePlayerID === this.gameDataService.playerCharacter.id) {
+            this.tileInfos.tile = this.gameDataService.gameMap.mapGrid[coordinate.x][coordinate.y];
+            const foundCharacter = this.gameDataService.characterList.find((character) => {
+                return character.position?.x === coordinate.x && character.position?.y === coordinate.y;
+            });
+
+            if (foundCharacter) {
+                this.tileInfos.character = foundCharacter;
+            } else {
+                this.tileInfos.character.set(null);
+            }
+        }
+    }
 
     // Va être utile plus tard
     // eslint-disable-next-line

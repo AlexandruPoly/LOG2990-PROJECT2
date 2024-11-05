@@ -77,6 +77,10 @@
                 <span>0</span>
                 }
             </div>
+            <!-- Afficher infos tuiles seulement pendant son tour TODO -->
+            @if(isActivePlayer){
+            <app-tile-infos-viewer></app-tile-infos-viewer>
+            }
         </app-sidebar>
 
         <section class="play-area-container">
