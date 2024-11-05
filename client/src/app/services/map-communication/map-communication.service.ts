@@ -56,6 +56,7 @@ export class MapCommunicationService {
                 this.http.get<GameMap>(`${environment.serverUrl}/api/games/${gameId}`).subscribe({
                     next: (game) => {
                         this.fullGame = game;
+
                         resolve(game);
                     },
                     error: (error) => {

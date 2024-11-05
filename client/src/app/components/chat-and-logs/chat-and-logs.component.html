@@ -7,10 +7,7 @@
                 </div>
                 @for (msg of msgList; track $index) {
 
-                <div
-                    class="msg-container"
-                    [ngClass]="{ 'this-user-msg': this.userName === msg.userName }"
-                >
+                <div class="msg-container" [ngClass]="{ 'this-user-msg': this.userName === msg.userName }">
                     <h1 class="title user-name border">{{ msg.userName }}</h1>
                     @if(!msg.isServerMessage) {
                     <h1 class="title border">{{ ':' }}</h1>
@@ -22,7 +19,7 @@
             </div>
             <div class="input-msg">
                 <textarea #messageInput class="input-field" placeholder="Entrez votre message" maxlength="200"></textarea>
-                <a class="send-btn" (keydown.enter)="sendMessage(messageInput)" (click)="sendMessage(messageInput)">
+                <a class="send-btn" (keyup.enter)="sendMessage(messageInput)" (click)="sendMessage(messageInput)">
                     <img src="assets/send_message.png" id="btn" />
                 </a>
             </div>

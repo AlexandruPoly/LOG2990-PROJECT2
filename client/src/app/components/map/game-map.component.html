@@ -7,6 +7,8 @@
                 (rightClickOnTile)="onRightClick($event)"
                 (enterTile)="tileEntered($event)"
                 (leaveTile)="tileLeft()"
+                (itemDrop)="onItemDrop($event)"
+                (itemPickUp)="onItemPickUp($event)"
                 [tile]="tile"
             ></app-tile>
         </div>

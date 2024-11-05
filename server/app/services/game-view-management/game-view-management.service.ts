@@ -30,11 +30,6 @@ export class GameViewManagementService {
         client.emit(SocketEvent.GameViewInitialized, gameMapConst);
     }
 
-    getGameDatas(client: Socket, server: Server, accessCode: string) {
-        const gameMap = this.gameViewService.getGameMap(accessCode);
-        server.to(accessCode).emit(SocketEvent.GetGameData, gameMap);
-    }
-
     getPlayerList(accessCode: string, server: Server) {
         const players = this.gameViewService.getPlayerList(accessCode);
         server.to(accessCode).emit(SocketEvent.PlayerList, players);

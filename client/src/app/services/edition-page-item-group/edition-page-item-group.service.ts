@@ -1,171 +1,148 @@
 import { Injectable } from '@angular/core';
-import { ItemContainerData } from '@app/classes/item-container-data';
 import { Coordinate } from '@app/interfaces/coordinate';
-import { Tile } from '@common/tile';
+import { GameMap } from '@app/interfaces/game-map';
+
+import { ItemToPlaceDataService } from '@app/services/item-to-place-data/item-to-place-data.service';
 import { ItemService } from '@app/services/item/item.service';
 import { ItemType } from '@common/const-items';
 import { TileType } from '@common/const-tile';
+import { Tile } from '@common/tile';
 
 @Injectable({
     providedIn: 'root',
 })
 export class EditionPageItemGroupService {
-    itemContainerData: ItemContainerData;
-    isDraggedCalled: boolean = false;
-    constructor(private itemService: ItemService) {}
-
-    setCoord(coord: Coordinate) {
-        this.itemContainerData.coord = coord;
+    constructor(
+        private itemService: ItemService,
+        private itemToPlaceDataService: ItemToPlaceDataService,
+    ) {}
+    get numberSpawnPointToPlace(): number {
+        return this.itemToPlaceDataService.numberSpawnPointToPlace;
+    }
+    get numberRandItemToPlace(): number {
+        return this.itemToPlaceDataService.numberRandItemToPlace;
+    }
+    initialize(gameMap: GameMap): void {
+        this.itemToPlaceDataService.initialize(gameMap);
+        this.initiateNItemToPlace();
     }
 
+    setCoord(coord: Coordinate) {
+        this.itemToPlaceDataService.coord = coord;
+    }
+    setIsTileSelected(isTileSelected: boolean) {
+        this.itemToPlaceDataService.isTileSelected = isTileSelected;
+    }
+    getTile(coord: Coordinate): Tile {
+        return this.itemToPlaceDataService.gameMap.mapGrid[coord.x][coord.y];
+    }
     addItemToTile(coord: Coordinate) {
-        const tile = this.itemContainerData.gameMap.mapGrid[coord.x][coord.y];
+        const tile = this.itemToPlaceDataService.gameMap.mapGrid[coord.x][coord.y];
         if (tile.tileType === TileType.Wall || tile.tileType === TileType.ClosedDoor || tile.tileType === TileType.OpenedDoor) {
-            this.increaseNbItemPlacable(this.itemContainerData.draggedItem);
-        } else if (this.itemContainerData.draggedItem) {
-            tile.itemType = this.itemContainerData.draggedItem;
+            this.changeNItemPlaceable(this.itemToPlaceDataService.draggedItem, true);
+        } else if (this.itemToPlaceDataService.draggedItem) {
+            tile.itemType = this.itemToPlaceDataService.draggedItem;
         }
     }
 
     removeItemFromTile(coord: Coordinate) {
-        if (coord === null) {
-            return;
-        }
-        const gameMap = this.itemContainerData.gameMap;
+        const gameMap = this.itemToPlaceDataService.gameMap;
         const tile = gameMap.mapGrid[coord.x][coord.y];
         tile.itemType = undefined;
     }
 
     deleteItemFromTile(coord: Coordinate) {
-        const gameMap = this.itemContainerData.gameMap;
+        const gameMap = this.itemToPlaceDataService.gameMap;
         const tile = gameMap.mapGrid[coord.x][coord.y];
         const itemType = tile.itemType;
         if (itemType) {
-            this.increaseNbItemPlacable(itemType);
+            this.changeNItemPlaceable(itemType, true);
             this.removeItemFromTile(coord);
         }
     }
 
-    dragCoordinates(coord: Coordinate | null = null) {
-        if (coord === null) {
-            this.dragOnPastCoordinate();
-            return;
-        }
-        this.isDraggedCalled = true;
-        const gameMap = this.itemContainerData.gameMap;
+    dragCoordinates(coord: Coordinate) {
+        const gameMap = this.itemToPlaceDataService.gameMap;
         const tile = gameMap.mapGrid[coord.x][coord.y];
         const itemType = tile.itemType;
         if (!itemType) {
             this.addItemToTile(coord);
-            this.itemContainerData.draggedItem = '';
+            this.itemToPlaceDataService.draggedItem = '';
         } else {
             this.dragOnPastCoordinate();
         }
     }
     dragCoordinatesOutOfMap() {
-        if (!this.isDraggedCalled) {
+        if (this.itemToPlaceDataService.draggedItem) {
             this.dragOnPastCoordinate();
         }
-        this.isDraggedCalled = false;
+        this.itemToPlaceDataService.draggedItem = '';
     }
     dragOnPastCoordinate() {
-        if (this.itemContainerData.coord.x === -1) {
-            this.increaseNbItemPlacable(this.itemContainerData.draggedItem);
+        if (this.itemToPlaceDataService.coord.x === -1) {
+            this.changeNItemPlaceable(this.itemToPlaceDataService.draggedItem, true);
+            this.itemToPlaceDataService.draggedItem = '';
         } else {
-            this.addItemToTile(this.itemContainerData.coord);
+            this.addItemToTile(this.itemToPlaceDataService.coord);
         }
     }
 
     dragItemFromItem(itemType: string) {
-        this.itemContainerData.draggedItem = itemType;
-        this.itemContainerData.coord = { x: -1, y: -1 };
-        this.decreaseNbItemPlacable(this.itemContainerData.draggedItem);
+        document.body.style.cursor = 'grabbing';
+        this.itemToPlaceDataService.draggedItem = itemType;
+        this.itemToPlaceDataService.coord = { x: -1, y: -1 };
+        this.changeNItemPlaceable(this.itemToPlaceDataService.draggedItem, false);
     }
 
-    dragItemFromTile(itemType: string, coord: Coordinate) {
-        if (!this.itemContainerData.isTileSelected) {
-            this.itemContainerData.draggedItem = itemType;
-            this.itemContainerData.coord = coord;
+    dragItemFromTile(coord: Coordinate) {
+        if (!this.itemToPlaceDataService.isTileSelected) {
+            document.body.style.cursor = 'grabbing';
+            this.itemToPlaceDataService.draggedItem = this.getTile(coord).itemType || '';
+            this.itemToPlaceDataService.coord = coord;
             this.removeItemFromTile(coord);
         }
     }
 
-    initiateContainerValue(mapGrid: Tile[][]) {
-        this.itemContainerData.numberSpawnPointToPlace = Number(this.itemService.getSpawnPointAndItemNumber(this.itemContainerData.gameMap.mapSize));
-        this.itemContainerData.numberRandItemToPlace = Number(this.itemService.getSpawnPointAndItemNumber(this.itemContainerData.gameMap.mapSize));
-        if (this.itemContainerData.gameMap._id) {
-            for (const row of mapGrid) {
+    initiateNItemToPlace() {
+        this.itemToPlaceDataService.numberSpawnPointToPlace = this.itemService.getSpawnPointAndItemNumber(
+            this.itemToPlaceDataService.gameMap.mapSize,
+        );
+        this.itemToPlaceDataService.numberRandItemToPlace = this.itemService.getSpawnPointAndItemNumber(this.itemToPlaceDataService.gameMap.mapSize);
+        if (this.itemToPlaceDataService.gameMap._id) {
+            for (const row of this.itemToPlaceDataService.gameMap.mapGrid) {
                 for (const tile of row) {
-                    if (tile.itemType) this.decreaseNbItemPlacable(tile.itemType);
+                    if (tile.itemType) this.changeNItemPlaceable(tile.itemType, false);
                 }
             }
         }
     }
-    resetItemContainer(mapGrid: Tile[][]) {
-        this.itemContainerData.itemList.forEach((item) => {
-            item.isActive = true;
-        });
-        this.initiateContainerValue(mapGrid);
+    resetItemContainer() {
+        for (const key in this.itemToPlaceDataService.itemList) {
+            if (this.itemToPlaceDataService.itemList[key]) {
+                this.itemToPlaceDataService.itemList[key].isActive = true;
+            }
+        }
+        this.initiateNItemToPlace();
     }
 
-    increaseNbItemPlacable(itemType: string) {
-        switch (itemType) {
-            case ItemType.LightSaber:
-                this.itemContainerData.lightSaber.isActive = true;
-                break;
-            case ItemType.Helmet:
-                this.itemContainerData.helmet.isActive = true;
-                break;
-            case ItemType.Portal:
-                this.itemContainerData.portal.isActive = true;
-                break;
-            case ItemType.RayGun:
-                this.itemContainerData.rayGun.isActive = true;
-                break;
-            case ItemType.JetPack:
-                this.itemContainerData.jetPack.isActive = true;
-                break;
-            case ItemType.Shoes:
-                this.itemContainerData.shoes.isActive = true;
-                break;
-            case ItemType.RandomItem:
-                this.itemContainerData.numberRandItemToPlace++;
-                if (this.itemContainerData.numberRandItemToPlace === 1) this.itemContainerData.randomItem.isActive = true;
-                break;
-            case ItemType.SpawnPoint:
-                this.itemContainerData.numberSpawnPointToPlace++;
-                if (this.itemContainerData.numberSpawnPointToPlace === 1) this.itemContainerData.spawnPoint.isActive = true;
-                break;
+    changeNItemPlaceable(itemType: string, isAdded: boolean) {
+        if (itemType === ItemType.RandomItem) {
+            this.itemToPlaceDataService.numberRandItemToPlace += isAdded ? 1 : -1;
+            if (this.itemToPlaceDataService.numberRandItemToPlace !== 0 && !isAdded) {
+                return;
+            }
+        } else if (itemType === ItemType.SpawnPoint) {
+            this.itemToPlaceDataService.numberSpawnPointToPlace += isAdded ? 1 : -1;
+            if (this.itemToPlaceDataService.numberSpawnPointToPlace !== 0 && !isAdded) {
+                return;
+            }
+        }
+        const item = this.itemToPlaceDataService.getItem(itemType);
+        if (item) {
+            item.isActive = isAdded;
         }
     }
-    decreaseNbItemPlacable(itemType: string) {
-        switch (itemType) {
-            case ItemType.LightSaber:
-                this.itemContainerData.lightSaber.isActive = false;
-                break;
-            case ItemType.Helmet:
-                this.itemContainerData.helmet.isActive = false;
-                break;
-            case ItemType.Portal:
-                this.itemContainerData.portal.isActive = false;
-                break;
-            case ItemType.RayGun:
-                this.itemContainerData.rayGun.isActive = false;
-                break;
-            case ItemType.JetPack:
-                this.itemContainerData.jetPack.isActive = false;
-                break;
-            case ItemType.Shoes:
-                this.itemContainerData.shoes.isActive = false;
-                break;
-            case ItemType.RandomItem:
-                this.itemContainerData.numberRandItemToPlace--;
-                if (this.itemContainerData.numberRandItemToPlace === 0) this.itemContainerData.randomItem.isActive = false;
-                break;
-            case ItemType.SpawnPoint:
-                this.itemContainerData.numberSpawnPointToPlace--;
-                if (this.itemContainerData.numberSpawnPointToPlace === 0) this.itemContainerData.spawnPoint.isActive = false;
-                break;
-        }
+    getDraggedItem(): string {
+        return this.itemToPlaceDataService.draggedItem;
     }
 }

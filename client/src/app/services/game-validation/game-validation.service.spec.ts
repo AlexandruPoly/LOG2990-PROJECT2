@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
-import { Tile } from '@common/tile';
 import { MOCK_GAME_INVALID, MOCK_GAME_VALID } from '@app/mocks/mock-games';
 import { ErrorService } from '@app/services/error/error.service';
 import { TileType } from '@common/const-tile';
+import { Tile } from '@common/tile';
 import { ValidationError } from 'src/const/const-validation';
 import { GameValidationService } from './game-validation.service';
 describe('GameValidationService', () => {

@@ -1,21 +1,18 @@
 import { Injectable } from '@angular/core';
-import { ItemContainerData } from '@app/classes/item-container-data';
 import { Coordinate } from '@app/interfaces/coordinate';
 import { GameMap } from '@app/interfaces/game-map';
 import { EditionPageItemGroupService } from '@app/services/edition-page-item-group/edition-page-item-group.service';
 import { GameValidationService } from '@app/services/game-validation/game-validation.service';
-import { ItemService } from '@app/services/item/item.service';
 import { MapCommunicationService } from '@app/services/map-communication/map-communication.service';
 import { ReturnService } from '@app/services/return/return.service';
 import { TileService } from '@app/services/tile/tile.service';
-import html2canvas from 'html2canvas';
 import { TileType } from '@common/const-tile';
+import html2canvas from 'html2canvas';
 
 @Injectable({
     providedIn: 'root',
 })
 export class EditionPageService {
-    itemContainerData: ItemContainerData = new ItemContainerData(new ItemService());
     showConfirmBox: boolean = false;
     showRestartBox: boolean = false;
     isDescriptionValid: boolean = true;
@@ -35,18 +32,16 @@ export class EditionPageService {
 
     onInit(gameMap: GameMap): void {
         this.gameMap = JSON.parse(JSON.stringify(gameMap));
-        this.itemContainerData.gameMap = this.gameMap;
-        this.editionPageItemGroupService.itemContainerData = this.itemContainerData;
-        this.editionPageItemGroupService.initiateContainerValue(this.itemContainerData.gameMap.mapGrid);
+        this.editionPageItemGroupService.initialize(this.gameMap);
     }
 
     tileChanged(tileType: TileType): void {
         if (this.selectedTile === tileType) {
             this.selectedTile = TileType.Ground;
-            this.editionPageItemGroupService.itemContainerData.isTileSelected = false;
+            this.editionPageItemGroupService.setIsTileSelected(false);
         } else {
             this.selectedTile = tileType;
-            this.editionPageItemGroupService.itemContainerData.isTileSelected = true;
+            this.editionPageItemGroupService.setIsTileSelected(true);
         }
     }
 
@@ -57,7 +52,7 @@ export class EditionPageService {
         ) {
             const itemType = this.gameMap.mapGrid[co.x][co.y].itemType;
             if (itemType) {
-                this.editionPageItemGroupService.increaseNbItemPlacable(itemType);
+                this.editionPageItemGroupService.changeNItemPlaceable(itemType, true);
                 this.editionPageItemGroupService.removeItemFromTile(co);
             }
         }
@@ -82,7 +77,12 @@ export class EditionPageService {
         }
         this.tileService.changeTileType(this.gameMap.mapGrid[co.x][co.y], TileType.Ground);
     }
-
+    itemPickUp(co: Coordinate): void {
+        this.editionPageItemGroupService.dragItemFromTile(co);
+    }
+    itemDrop(co: Coordinate): void {
+        this.editionPageItemGroupService.dragCoordinates(co);
+    }
     onClickSave(): void {
         this.mapToImage();
         this.showConfirmBox = true;
@@ -94,7 +94,7 @@ export class EditionPageService {
 
     async onConfirmSave() {
         this.showConfirmBox = false;
-        const validationResult = this.gameValidationService.validateGameData(this.gameMap, this.itemContainerData.numberSpawnPointToPlace);
+        const validationResult = this.gameValidationService.validateGameData(this.gameMap, this.editionPageItemGroupService.numberSpawnPointToPlace);
         if (!validationResult.isValid) {
             this.isDescriptionValid = validationResult.fields.isDescriptionValid;
             this.isNameValid = validationResult.fields.isNameValid;
@@ -128,8 +128,7 @@ export class EditionPageService {
     onConfirmRestart(gameMap: GameMap): void {
         this.showRestartBox = false;
         this.gameMap = JSON.parse(JSON.stringify(gameMap));
-        this.itemContainerData.gameMap = this.gameMap;
-        this.editionPageItemGroupService.resetItemContainer(this.gameMap.mapGrid);
+        this.editionPageItemGroupService.resetItemContainer();
     }
 
     async mapToImage() {
@@ -151,7 +150,6 @@ export class EditionPageService {
 
     mouseUp(): void {
         this.editionPageItemGroupService.dragCoordinatesOutOfMap();
-        this.editionPageItemGroupService.itemContainerData.draggedItem = '';
         document.body.style.cursor = 'default';
     }
 }
