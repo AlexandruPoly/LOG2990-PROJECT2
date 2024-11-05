@@ -77,7 +77,6 @@ export class InGameService {
                 this.gameDataService.isActionLeft = false;
             }
             this.gameDataService.isPerformingAction = false;
-            this.drawEverythingBack();
         } else {
             if (this.gameDataService.isActivePlayer) {
                 for (const possibleMove of this.gameDataService.possibleMoves) {

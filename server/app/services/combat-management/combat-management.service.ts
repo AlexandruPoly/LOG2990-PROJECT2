@@ -53,14 +53,10 @@ export class CombatManagementService {
             this.combatEnd(server, accessCode, attacker, defender);
         } else {
             server.to([attacker.socketId, defender.socketId]).emit(SocketEvent.PlayerAttacked, {
-                attacker,
-                defender,
-                success: response.success,
-                attackerDice: response.attackerDice,
-                defenderDice: response.defenderDice,
-                userName: attacker.name,
+                attacker: attacker,
+                defender: defender,
+                attackData: response,
                 sentTime: this.timeService.getCurrentTime(),
-                userName2: defender.name,
             });
             this.combatService.endTurn(accessCode, server);
         }

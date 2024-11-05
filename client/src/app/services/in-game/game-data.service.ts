@@ -205,6 +205,8 @@ export class GameDataService {
         this.playerCharacter = playerCharacter;
         this.accessCode = accessCode;
         this.characterList = characterList;
+        this._defenderDice = 1;
+        this._attackerDice = 1;
     }
     disconnect() {
         this._socketClientService.disconnect();

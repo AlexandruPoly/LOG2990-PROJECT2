@@ -28,13 +28,14 @@
         }
     </div>
     <div>
+        X
         <div class="combat-container red">
             <label>Dé adverse :</label>
             <div class="dice-container">
-                @if(this.myTurn){
-                <img class="dice-img" src="{{ this.diceImage(this.attackerDice) }}" />
+                @if(!this.myTurn){
+                <img class="dice-img" src="{{ this.diceImage(this.attackerDice, this.opponentCharacter.d6Attribute, diceAttack) }}" />
                 }@else {
-                <img class="dice-img" src="{{ this.diceImage(this.defenderDice) }}" />
+                <img class="dice-img" src="{{ this.diceImage(this.defenderDice, this.opponentCharacter.d6Attribute, diceDefense) }}" />
                 }
             </div>
             <div>
@@ -47,10 +48,10 @@
         <div class="combat-container green">
             <label>Votre dé:</label>
             <div class="dice-container">
-                @if(!this.myTurn){
-                <img class="dice-img" src="{{ this.diceImage(this.attackerDice) }}" />
+                @if(this.myTurn){
+                <img class="dice-img" src="{{ this.diceImage(this.attackerDice, this.playerCharacter.d6Attribute, diceAttack) }}" />
                 }@else {
-                <img class="dice-img" src="{{ this.diceImage(this.defenderDice) }}" />
+                <img class="dice-img" src="{{ this.diceImage(this.defenderDice, this.playerCharacter.d6Attribute, diceDefense) }}" />
                 }
             </div>
             <div>

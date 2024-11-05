@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Msg } from '@app/interfaces/msg';
 import { SocketClientService } from '@app/services/room-socket/socket-client.service';
+import { AttackData } from '@common/attack-data';
 import { Character } from '@common/character';
 import { LogMessage } from '@common/cons-log';
 import { SocketEvent } from '@common/cons-socket-events';
@@ -36,8 +37,8 @@ export class ChatAndLogsSocketService {
         );
         this.socketClientService.on(
             SocketEvent.PlayerAttacked,
-            (data: { success: boolean; attackerDice: number; defenderDice: number; userName: string; userName2: string; sentTime: string }) => {
-                const message = this.attackResultMessage(data.success, data.attackerDice, data.defenderDice);
+            (data: { attackData: AttackData; userName: string; userName2: string; sentTime: string }) => {
+                const message = this.attackResultMessage(data.attackData);
                 this.logList.unshift({
                     sentTime: data.sentTime,
                     userName: data.userName,
@@ -88,10 +89,10 @@ export class ChatAndLogsSocketService {
         this.msgList = [];
         this.isConfigured = false;
     }
-    attackResultMessage(success: boolean, attackerDice: number, defenderDice: number): string {
-        const result = success ? LogMessage.AttackSucceed : LogMessage.AttackFailed;
+    attackResultMessage(attackData: AttackData): string {
+        const result = attackData.success ? LogMessage.AttackSucceed : LogMessage.AttackFailed;
         let message: string = LogMessage.DiceRollAttack;
-        message += attackerDice + LogMessage.DiceRollDefense + defenderDice + result;
+        message += attackData.attackerDice + LogMessage.DiceRollDefense + attackData.defenderDice + result;
         return message;
     }
 }

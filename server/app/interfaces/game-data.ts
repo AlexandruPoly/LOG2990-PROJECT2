@@ -13,11 +13,3 @@ export interface GameData {
     activePlayerIndex: number;
     timer: Timer;
 }
-
-export interface AttackData {
-    success: boolean;
-    attackerDice: number;
-    defenderDice: number;
-    attackerDebuff?: number;
-    defenderDebuff?: number;
-}
