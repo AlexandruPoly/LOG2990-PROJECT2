@@ -76,9 +76,9 @@ export const MOCK_CHARACTER_4 = {
     gamesWon: 0,
     fleeAttemptRemaining: 3,
     position: { x: 1, y: 1 },
-  };
+};
 
-  export const MOCK_CHARACTER_5: Character = {
+export const MOCK_CHARACTER_5: Character = {
     id: 'player-id-2',
     name: 'Player Two',
     skin: { name: 'Default Skin', skinUrl: 'url-to-skin' },
@@ -93,4 +93,4 @@ export const MOCK_CHARACTER_4 = {
     gamesWon: 0,
     fleeAttemptRemaining: 3,
     position: { x: 1, y: 1 },
-  };
+};

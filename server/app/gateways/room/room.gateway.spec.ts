@@ -1,17 +1,17 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { RoomGateway } from './room.gateway';
 import { END_GAME_DURATION } from '@app/const/const-values';
-import { TimerService } from '@app/services/timer/timer.service';
-import { LobbyManagementService } from '@app/services/lobby-management/lobby-management.service';
-import { GameViewManagementService } from '@app/services/game-view-management/game-view-management.service';
-import { CombatManagementService } from '@app/services/combat-management/combat-management.service';
-import { Server, Socket } from 'socket.io';
-import { Coordinate } from '@common/coordinate';
 import { GameMap } from '@app/interfaces/game-map';
-import { Character } from '@common/character';
-import { TurnManagementService } from '@app/services/turn-management/turn-management.service';
-import { DisconnectionManagerService } from '@app/services/disconnection-management/disconnection-management.service';
 import { ActionService } from '@app/services/action/action.service';
+import { CombatManagementService } from '@app/services/combat-management/combat-management.service';
+import { DisconnectionManagerService } from '@app/services/disconnection-management/disconnection-management.service';
+import { GameViewManagementService } from '@app/services/game-view-management/game-view-management.service';
+import { LobbyManagementService } from '@app/services/lobby-management/lobby-management.service';
+import { TimerService } from '@app/services/timer/timer.service';
+import { TurnManagementService } from '@app/services/turn-management/turn-management.service';
+import { Character } from '@common/character';
+import { Coordinate } from '@common/coordinate';
+import { Test, TestingModule } from '@nestjs/testing';
+import { Server, Socket } from 'socket.io';
+import { RoomGateway } from './room.gateway';
 
 describe('RoomGateway', () => {
     let gateway: RoomGateway;
@@ -274,10 +274,16 @@ describe('RoomGateway', () => {
         it('should call getPossibleMoves on GameViewManagementService', () => {
             const client: Partial<Socket> = {};
             const character: Character = { id: 'char-id' } as Character;
-            const data = { accessCode: testAccessCode, character, maxMoves: 5 };
+            const data = { accessCode: testAccessCode, character, isActionLeft: true };
 
             gateway.getPossibleMoves(client as Socket, data);
-            expect(gameViewManagementService.getPossibleMoves).toHaveBeenCalledWith(client, testAccessCode, character.id);
+            expect(gameViewManagementService.getPossibleMoves).toHaveBeenCalledWith(
+                client,
+                testAccessCode,
+                gateway.server,
+                character.id,
+                data.isActionLeft,
+            );
         });
     });
 

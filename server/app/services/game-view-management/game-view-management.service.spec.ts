@@ -4,6 +4,7 @@ import { ActionService } from '@app/services/action/action.service';
 import { GameViewService } from '@app/services/game-view/game-view.service';
 import { MovementService } from '@app/services/movement/movement.service';
 import { TimeService } from '@app/services/time/time.service';
+import { TimerService } from '@app/services/timer/timer.service';
 import { TurnManagementService } from '@app/services/turn-management/turn-management.service';
 import { Character } from '@common/character';
 import { LogMessage } from '@common/cons-log';
@@ -13,7 +14,6 @@ import { ReachableTileInfo } from '@common/reachable-tile-info';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Server, Socket } from 'socket.io';
 import { GameViewManagementService } from './game-view-management.service';
-import { TimerService } from '@app/services/timer/timer.service';
 
 describe('GameViewManagementService', () => {
     let service: GameViewManagementService;
@@ -118,7 +118,7 @@ describe('GameViewManagementService', () => {
                 movementLeft: 5,
             });
 
-            await service.getPossibleMoves(mockClient as Socket, accessCode, characterIdP1);
+            await service.getPossibleMoves(mockClient as Socket, accessCode, mockServer as Server, characterIdP1, true);
 
             expect(mockClient.emit).toHaveBeenCalledWith(SocketEvent.possibleActions, actionTab);
             expect(mockClient.emit).toHaveBeenCalledWith(SocketEvent.GetPossibleMoves, mockReachableTileInfo);

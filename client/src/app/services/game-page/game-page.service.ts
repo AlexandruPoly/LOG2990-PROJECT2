@@ -38,11 +38,10 @@ export class GamePageService {
             const foundCharacter = this.gameDataService.characterList.find((character) => {
                 return character.position?.x === coordinate.x && character.position?.y === coordinate.y;
             });
-    
+
             this.tileInfos.character.set(foundCharacter || null);
         }
     }
-    
 
     handleMouseHover(coordinate: Coordinate): void {
         this.inGameService.drawEverythingFront(coordinate);

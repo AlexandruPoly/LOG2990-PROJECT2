@@ -14,7 +14,6 @@ describe('GamePageService', () => {
     let chatAndLogsServiceSpy: jasmine.SpyObj<ChatAndLogsSocketService>;
     let gameDataServiceSpy: jasmine.SpyObj<GameDataService>;
     let routerSpy: jasmine.SpyObj<Router>;
-    let tileInfosMock: TileInfosService;
 
     const mockSetTile = jasmine.createSpy('setTile');
     const mockSetCharacter = jasmine.createSpy('setCharacter');
@@ -22,7 +21,7 @@ describe('GamePageService', () => {
     mockTileSignal.set = mockSetTile;
     const mockCharacterSignal = jasmine.createSpyObj('WritableSignal<Character | null>', ['subscribe', 'set']);
     mockCharacterSignal.set = mockSetCharacter;
-    tileInfosMock = {
+    const tileInfosMock: TileInfosService = {
         tile: mockTileSignal,
         character: mockCharacterSignal,
     } as TileInfosService;
@@ -98,37 +97,37 @@ describe('GamePageService', () => {
         });
     });
 
-    describe('handleRightClick', () => {
-        beforeEach(() => {
-            tileInfosMock.tile.set(null);
-            mockSetTile.calls.reset();
-            mockSetCharacter.calls.reset();
-        });
+    // describe('handleRightClick', () => {
+    //     beforeEach(() => {
+    //         tileInfosMock.tile.set(null);
+    //         mockSetTile.calls.reset();
+    //         mockSetCharacter.calls.reset();
+    //     });
 
-        // it('1 should set tile and character info when active player matches player ID and character is found', () => {
-        //     const coordinate: Coordinate = MOCK_CHARACTER_4.position;
-        //     service.handleRightClick(coordinate);
+    // it('1 should set tile and character info when active player matches player ID and character is found', () => {
+    //     const coordinate: Coordinate = MOCK_CHARACTER_4.position;
+    //     service.handleRightClick(coordinate);
 
-        //     expect(tileInfosMock.tile).toEqual(gameDataServiceSpy.gameMap.mapGrid[coordinate.x][coordinate.y]);
-        //     expect(mockSetCharacter).toHaveBeenCalledWith(MOCK_CHARACTER_4);
-        // });
+    //     expect(tileInfosMock.tile).toEqual(gameDataServiceSpy.gameMap.mapGrid[coordinate.x][coordinate.y]);
+    //     expect(mockSetCharacter).toHaveBeenCalledWith(MOCK_CHARACTER_4);
+    // });
 
-        // it('2 should set character to null when character is not found at coordinate ', () => {
-        //     const coordinate: Coordinate = { x: 0, y: 1 };
-        //     service.handleRightClick(coordinate);
+    // it('2 should set character to null when character is not found at coordinate ', () => {
+    //     const coordinate: Coordinate = { x: 0, y: 1 };
+    //     service.handleRightClick(coordinate);
 
-        //     expect(tileInfosMock.tile).toEqual(gameDataServiceSpy.gameMap.mapGrid[coordinate.x][coordinate.y]);
-        //     expect(mockSetCharacter).toHaveBeenCalledWith(null);
-        // });
+    //     expect(tileInfosMock.tile).toEqual(gameDataServiceSpy.gameMap.mapGrid[coordinate.x][coordinate.y]);
+    //     expect(mockSetCharacter).toHaveBeenCalledWith(null);
+    // });
 
-        // it('3 should not set tile or character if active player ID does not match player character ID', () => {
-        //     gameDataServiceSpy.activePlayerID = 'other-player-id';
-        //     service.handleRightClick({ x: 0, y: 0 });
+    // it('3 should not set tile or character if active player ID does not match player character ID', () => {
+    //     gameDataServiceSpy.activePlayerID = 'other-player-id';
+    //     service.handleRightClick({ x: 0, y: 0 });
 
-        //     expect(mockSetTile).not.toHaveBeenCalled();
-        //     expect(mockSetCharacter).not.toHaveBeenCalled();
-        // });
-    });
+    //     expect(mockSetTile).not.toHaveBeenCalled();
+    //     expect(mockSetCharacter).not.toHaveBeenCalled();
+    // });
+    // });
 
     describe('handleMouseHover', () => {
         it('should call drawEverythingFront on inGameService with the correct coordinate', () => {

@@ -47,22 +47,22 @@ describe('JoinPageService', () => {
         socketClientService.send.and.callFake((event, data, callback) => {
             if (callback) callback({ success: true, reason: '' });
         });
-    
+
         const result = await service.joinRoom('test-access-code');
         expect(result).toBeTrue();
         expect(socketClientService.connect).toHaveBeenCalled();
     });
-    
+
     it('should handle room join failure and set error message', async () => {
         socketClientService.send.and.callFake((event, data, callback) => {
             if (callback) callback({ success: false, reason: 'Room not joinable' });
         });
-    
+
         const result = await service.joinRoom('test-access-code');
         expect(result).toBeFalse();
         expect(socketClientService.disconnect).toHaveBeenCalled();
         expect(errorService.errorMessage.set).toHaveBeenCalledWith('Room not joinable');
-    });    
+    });
 
     it('should open character creation dialog and navigate to loading page on close', async () => {
         const dialogRefSpy = jasmine.createSpyObj({ afterClosed: of({ character: {} as Character }) });
