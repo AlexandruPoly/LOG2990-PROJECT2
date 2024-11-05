@@ -1,4 +1,4 @@
-import { LOWER_BOUND, SECOND_IN_MS, TIME_BETWEEN_TURNS, TURN_DURATION , END_GAME_DURATION, COMBAT_TURN_DURATION} from '@app/const/const-values';
+import { LOWER_BOUND, SECOND_IN_MS, TIME_BETWEEN_TURNS, TURN_DURATION, COMBAT_TURN_DURATION } from '@app/const/const-values';
 import { Timer } from '@app/interfaces/timer';
 import { SocketEvent } from '@common/cons-socket-events';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -180,7 +180,7 @@ describe('TimerService', () => {
 
         it('should do nothing if no timer or interval is found', () => {
             const invalidAccessCode = 'invalid-code';
-            const result = service.pauseTurnTimer(invalidAccessCode); 
+            const result = service.pauseTurnTimer(invalidAccessCode);
 
             expect(result).toBeUndefined();
         });

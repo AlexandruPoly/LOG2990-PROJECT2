@@ -106,14 +106,20 @@ describe('CombatService', () => {
         mockPlayerTwo.fleeAttemptRemaining = 0;
         service.endTurn(accessCode, mockServer);
 
-        expect(timerService.startCombatTimer).toHaveBeenCalledWith(accessCode, mockServer, COMBAT_TURN_DURATION_NERF, [mockPlayerOne.socketId, mockPlayerTwo.socketId]);
+        expect(timerService.startCombatTimer).toHaveBeenCalledWith(accessCode, mockServer, COMBAT_TURN_DURATION_NERF, [
+            mockPlayerOne.socketId,
+            mockPlayerTwo.socketId,
+        ]);
     });
 
     it('should set the next turn duration to COMBAT_TURN_DURATION if next player has flee attempts remaining', () => {
         mockPlayerTwo.fleeAttemptRemaining = 1;
         service.endTurn(accessCode, mockServer);
 
-        expect(timerService.startCombatTimer).toHaveBeenCalledWith(accessCode, mockServer, COMBAT_TURN_DURATION, [mockPlayerOne.socketId, mockPlayerTwo.socketId]);
+        expect(timerService.startCombatTimer).toHaveBeenCalledWith(accessCode, mockServer, COMBAT_TURN_DURATION, [
+            mockPlayerOne.socketId,
+            mockPlayerTwo.socketId,
+        ]);
     });
 
     it('should reset players health correctly', () => {
