@@ -123,33 +123,10 @@ describe('GamePageComponent', () => {
         expect(mockGamePageService.handleRightClick).toHaveBeenCalledWith(coordinate);
     });
 
-    it('should handle left enter', () => {
-        const coordinate: Coordinate = { x: 3, y: 3 };
-        component.onLeftEnter(coordinate);
-        expect(mockGamePageService.handleLeftEnter).toHaveBeenCalledWith(coordinate);
-    });
-
-    it('should handle right enter', () => {
-        const coordinate: Coordinate = { x: 4, y: 4 };
-        component.onRightEnter(coordinate);
-        expect(mockGamePageService.handleRightEnter).toHaveBeenCalledWith(coordinate);
-    });
-
-    it('should handle mouse up', () => {
-        const coordinate: Coordinate = { x: 5, y: 5 };
-        component.onMouseUp(coordinate);
-        expect(mockGamePageService.handleMouseUp).toHaveBeenCalledWith(coordinate);
-    });
-
     it('should handle mouse hover', () => {
         const coordinate: Coordinate = { x: 6, y: 6 };
         component.onMouseHover(coordinate);
         expect(mockGamePageService.handleMouseHover).toHaveBeenCalledWith(coordinate);
-    });
-
-    it('should handle mouse leave', () => {
-        component.onMouseLeave();
-        expect(mockGamePageService.handleMouseLeave).toHaveBeenCalled();
     });
 
     it('should call forfeitGame from inGameService', () => {
@@ -163,12 +140,14 @@ describe('GamePageComponent', () => {
     });
 
     it('should navigate to home on confirm', () => {
+        mockGameDataService.playerWon = MOCK_CHARACTER_1;
         component.onConfirm();
-        expect(mockRouter.navigate).toHaveBeenCalledWith(['/']);
+        expect(mockGameDataService.playerWon).toBeUndefined();
     });
 
     it('should call performAction from inGameService', () => {
         component.performAction();
+
         expect(mockInGameService.performAction).toHaveBeenCalled();
     });
 

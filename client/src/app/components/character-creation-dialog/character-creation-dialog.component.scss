@@ -7,17 +7,17 @@
     font-size: 12px;
     font-family: 'Press Start 2P';
     text-align: center;
-    padding : 0px 10px 10px 10px;
+    padding: 0px 10px 10px 10px;
 }
 
-.character-customization{
+.character-customization {
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 20px;
 }
 
-.attribute-customization{
+.attribute-customization {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -26,12 +26,12 @@
 ul {
     width: 40%;
     list-style-type: none;
-    padding : 20px;
+    padding: 20px;
     display: flex;
     flex-direction: column;
     gap: 10px;
     color: #f7901c;
-    background-color: rgba(0, 0, 0, 0.95);;
+    background-color: rgba(0, 0, 0, 0.95);
     border-radius: 10px;
 }
 
@@ -53,14 +53,13 @@ ul {
     justify-content: space-between;
 }
 
-.attribute img:hover{
+.attribute img:hover {
     cursor: pointer;
-    filter: brightness(1.4);     
+    filter: brightness(1.4);
 }
 
 .selected-attribute {
     filter: brightness(1.4);
-    
 }
 
 .not-selected {

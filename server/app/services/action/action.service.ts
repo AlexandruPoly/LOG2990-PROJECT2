@@ -2,7 +2,9 @@ import { DIRECTIONS } from '@app/const/const-values';
 import { CLOSED_DOOR, OPEN_DOOR } from '@app/mocks/mock-games';
 import { CombatManagementService } from '@app/services/combat-management/combat-management.service';
 import { GameViewService } from '@app/services/game-view/game-view.service';
+import { TimeService } from '@app/services/time/time.service';
 import { Character } from '@common/character';
+import { LogMessage } from '@common/cons-log';
 import { SocketEvent } from '@common/cons-socket-events';
 import { TileType } from '@common/const-tile';
 import { Coordinate } from '@common/coordinate';
@@ -14,12 +16,13 @@ export class ActionService {
     constructor(
         private gameViewService: GameViewService,
         private combatManagementService: CombatManagementService,
+        private timeService: TimeService,
     ) {}
 
     isActionPossible(accessCode: string): Coordinate[] {
         const actionPositions: Coordinate[] = [];
         const characterId = this.gameViewService.getActivePlayerId(accessCode);
-        const character = this.gameViewService.getPlayerList(accessCode).find((player) => player.id === characterId);
+        const character = this.gameViewService.getPlayerById(accessCode, characterId);
         for (const direction of this.directions) {
             const actionPosition = { x: character.position.x + direction.row, y: character.position.y + direction.col };
             if (this.canUseAction(accessCode, actionPosition)) {
@@ -34,6 +37,7 @@ export class ActionService {
             const playerAttacked = this.gameViewService.getPlayerByPosition(accessCode, actionPosition);
             this.combatManagementService.handleCombatStart(accessCode, character, playerAttacked, server);
         } else {
+            let logMessage = LogMessage.DoorOpened;
             const tile = this.gameViewService.getGameMapTile(accessCode, actionPosition);
             if (tile.tileType === TileType.ClosedDoor) {
                 const newTile = OPEN_DOOR;
@@ -44,8 +48,14 @@ export class ActionService {
                 const newTile = CLOSED_DOOR;
                 newTile.tileCoord = actionPosition;
                 this.gameViewService.setGameMapTile(accessCode, actionPosition, newTile);
+                logMessage = LogMessage.DoorClosed;
             }
-            server.to(accessCode).emit(SocketEvent.UpdateMap, this.gameViewService.getGameMap(accessCode));
+            server.to(accessCode).emit(SocketEvent.DoorAction, {
+                gameMap: this.gameViewService.getGameMap(accessCode),
+                userName: character.name,
+                message: logMessage,
+                sentTime: this.timeService.getCurrentTime(),
+            });
         }
     }
 

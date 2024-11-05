@@ -1,15 +1,15 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Coordinate } from '@app/interfaces/coordinate';
-import { Tile } from '@common/tile';
-import { TileType } from '@common/const-tile';
 import { EditionPageItemGroupService } from '@app/services/edition-page-item-group/edition-page-item-group.service';
+import { TileType } from '@common/const-tile';
+import { Tile } from '@common/tile';
 import { TileComponent } from './tile.component';
 describe('TileComponent', () => {
     let component: TileComponent;
     let fixture: ComponentFixture<TileComponent>;
     let itemContainerSpy: jasmine.SpyObj<EditionPageItemGroupService>;
     beforeEach(() => {
-        itemContainerSpy = jasmine.createSpyObj('ItemContainerService', ['dragCoordinates', 'dragItemFromTile']);
+        itemContainerSpy = jasmine.createSpyObj('ItemContainerService', ['dragCoordinates']);
         TestBed.configureTestingModule({
             imports: [TileComponent],
             providers: [{ provide: EditionPageItemGroupService, useValue: itemContainerSpy }],
@@ -34,23 +34,25 @@ describe('TileComponent', () => {
         expect(component.rightClickOnTile.emit).toHaveBeenCalledWith(coord);
     });
     it('should set drag to true on mouse move', () => {
-        component.onMouseMove();
+        component.onDrag();
         expect(component.drag).toBeTrue();
     });
     it('should emit leftClickOnTile event on left click', () => {
-        spyOn(component.leftClickOnTile, 'emit');
+        const spy = spyOn(component.leftClickOnTile, 'emit');
         const coord: Coordinate = { x: 1, y: 1 };
         const event = new MouseEvent('click', { button: 0 });
         component.onTileClick(event, coord);
-        expect(component.leftClickOnTile.emit).toHaveBeenCalledWith(coord);
+        expect(spy).toHaveBeenCalledWith(coord);
     });
     it('should call dragItemFromTile on left click', () => {
-        spyOn(component.leftClickOnTile, 'emit');
+        const spy1 = spyOn(component.leftClickOnTile, 'emit');
+        const spy2 = spyOn(component.itemPickUp, 'emit');
         const coord: Coordinate = { x: 1, y: 1 };
         const event = new MouseEvent('click', { button: 0 });
         component.tile.itemType = 'a';
         component.onTileClick(event, coord);
-        expect(itemContainerSpy.dragItemFromTile).toHaveBeenCalledWith('a', coord);
+        expect(spy1).toHaveBeenCalled();
+        expect(spy2).toHaveBeenCalled();
     });
     it('should emit enterTile event on tile enter', () => {
         spyOn(component.enterTile, 'emit');
@@ -67,9 +69,10 @@ describe('TileComponent', () => {
     });
     it('should call dragCoordinates if drag is true', () => {
         const coord: Coordinate = { x: 1, y: 1 };
+        spyOn(component.itemDrop, 'emit');
         component.drag = true;
         component.onTileMouseUp(coord);
-        expect(itemContainerSpy.dragCoordinates).toHaveBeenCalledWith(coord);
+        expect(component.itemDrop.emit).toHaveBeenCalledWith(coord);
     });
 
     it('should call dragCoordinates event on mouse drop', () => {
@@ -89,5 +92,10 @@ describe('TileComponent', () => {
         spyOn(event, 'preventDefault');
         component.onDragOver(event);
         expect(event.preventDefault).toHaveBeenCalled();
+    });
+    it('should emit leaveTile event on tile leave', () => {
+        spyOn(component.leaveTile, 'emit');
+        component.onTileLeave();
+        expect(component.leaveTile.emit).toHaveBeenCalled();
     });
 });

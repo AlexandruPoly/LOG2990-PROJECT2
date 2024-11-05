@@ -2,6 +2,7 @@ export const FLEE_FAIL = 0.1;
 export const FLEE_SUCCESS = 0.9;
 export const LOWER_BOUND = 0;
 export const TURN_DURATION = 30;
+export const END_GAME_DURATION = 10;
 export const COMBAT_TURN_DURATION = 5;
 export const COMBAT_TURN_DURATION_NERF = 3;
 export const TIME_BETWEEN_TURNS = 3;
