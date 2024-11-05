@@ -17,6 +17,7 @@ describe('LoadingPageComponent', () => {
         loadingPageServiceSpy = jasmine.createSpyObj('LoadingPageService', ['connect', 'disconnect', 'goBackToJoin'], {
             maxPlayers: 4,
             characterList: [],
+            character: MOCK_CHARACTER_1,
         });
         routerEventsSubject = new Subject<NavigationStart>();
         routerSpy = jasmine.createSpyObj('Router', ['navigate'], {
@@ -92,5 +93,9 @@ describe('LoadingPageComponent', () => {
             loadingPageServiceSpy.characterList.pop();
         }
         expect(component.isFull()).toBe(false);
+    });
+
+    it('should return the userName', () => {
+        expect(component.userName).toBe(MOCK_CHARACTER_1.name);
     });
 });
