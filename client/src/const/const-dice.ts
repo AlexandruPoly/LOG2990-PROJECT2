@@ -14,3 +14,14 @@ export enum DiceLinks {
     Dice5 = 'assets/dice/DICE_FIVE.png',
     Dice6 = 'assets/dice/DICE_SIX.png',
 }
+export enum Dice4Links {
+    Dice0 = 'assets/dice/DICE_4.png',
+    Dice1 = 'assets/dice/DICE_4_1.png',
+    Dice2 = 'assets/dice/DICE_4_2.png',
+    Dice3 = 'assets/dice/DICE_4_3.png',
+    Dice4 = 'assets/dice/DICE_4_4.png',
+}
+export const DICE_6_LINKS = [DiceLinks.Dice0, DiceLinks.Dice1, DiceLinks.Dice2, DiceLinks.Dice3, DiceLinks.Dice4, DiceLinks.Dice5, DiceLinks.Dice6];
+export const DICE_4_LINKS = [Dice4Links.Dice0, Dice4Links.Dice1, Dice4Links.Dice2, Dice4Links.Dice3, Dice4Links.Dice4];
+export const DICE_ATTACK = 'damage';
+export const DICE_DEFENSE = 'defense';

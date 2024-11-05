@@ -41,7 +41,8 @@ export class CombatManagementService {
 
         if (defender.health <= 0) {
             attacker.gamesWon++;
-            this.combatEnd(server, accessCode, attacker, defender);
+            this.combatService.respawnPlayer(accessCode, defender);
+
             server.to(accessCode).emit(SocketEvent.LogMessage, {
                 userName: attacker.name,
                 message: LogMessage.CombatEnd,
@@ -49,16 +50,13 @@ export class CombatManagementService {
                 userName2: defender.name,
                 is2PlayersToShow: true,
             });
+            this.combatEnd(server, accessCode, attacker, defender);
         } else {
             server.to([attacker.socketId, defender.socketId]).emit(SocketEvent.PlayerAttacked, {
                 attacker,
                 defender,
-                success: response.success,
-                attackerDice: response.attackerDice,
-                defenderDice: response.defenderDice,
-                userName: attacker.name,
+                attackData: response,
                 sentTime: this.timeService.getCurrentTime(),
-                userName2: defender.name,
             });
             this.combatService.endTurn(accessCode, server);
         }
@@ -91,6 +89,7 @@ export class CombatManagementService {
     combatEnd(server: Server, accessCode: string, playerOne: Character, playerTwo: Character) {
         this.gameViewService.setIsInCombat(accessCode, false);
         if (playerOne.gamesWon === MAX_GAMES_WON) {
+            this.gameViewService.resetPlayerHealth(accessCode);
             server.to(accessCode).emit(SocketEvent.GameEnded, { playerWon: playerOne, playerList: this.gameViewService.getPlayerList(accessCode) });
             return;
         } else {

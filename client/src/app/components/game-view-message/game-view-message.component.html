@@ -10,6 +10,7 @@
                 } @if(this.playerTurn) {
                 <p class="top-text">Le prochain tour va commencer</p>
                 <p class="top-text">Ce sera le tour de {{ this.playerTurn.name }}</p>
+                <img class="skin-image" [src]="this.playerTurn.skin.skinUrl" draggable="false" />
                 }
                 <ng-content></ng-content>
             </div>
