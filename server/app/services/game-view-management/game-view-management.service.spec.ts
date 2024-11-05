@@ -6,7 +6,6 @@ import { GameViewService } from '@app/services/game-view/game-view.service';
 import { MovementService } from '@app/services/movement/movement.service';
 import { TimeService } from '@app/services/time/time.service';
 import { TimerService } from '@app/services/timer/timer.service';
-import { TimerService } from '@app/services/timer/timer.service';
 import { TurnManagementService } from '@app/services/turn-management/turn-management.service';
 import { Character } from '@common/character';
 import { LogMessage } from '@common/cons-log';
@@ -85,7 +84,7 @@ describe('GameViewManagementService', () => {
                 {
                     provide: CombatManagementService,
                     useValue: {
-                        someMethod: jest.fn(),
+                        handlePlayerExit: jest.fn(),
                     },
                 },
             ],
