@@ -147,6 +147,7 @@ describe('MovementService', () => {
                 expect(tileInfo).toBeDefined();
             }
         });
+
         describe('getMovementCostForTileType', () => {
             it('should return 0 for Ice tiles', () => {
                 const tile: Tile = { tileType: TileType.Ice, tileUrl: 'ice', tileCoord: { x: 0, y: 0 } };

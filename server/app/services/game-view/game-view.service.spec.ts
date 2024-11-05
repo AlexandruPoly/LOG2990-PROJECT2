@@ -1,3 +1,5 @@
+/* eslint-disable max-lines */
+// we disabled max-lines because we are testing getter and setter methods but we want 100% coverage on the service
 import { MOCK_CHARACTER_1, MOCK_CHARACTER_LIST } from '@app/mocks/mock-character';
 import { MOCK_GAME_1 } from '@app/mocks/mock-games';
 import { TimerService } from '@app/services/timer/timer.service';
@@ -200,6 +202,11 @@ describe('GameViewService', () => {
             service.initializeGameData(accessCode, modifiedMockGameMap);
             const spawnPoints = service.findSpawnPoint(accessCode);
             expect(spawnPoints).toEqual(expect.arrayContaining([{ x: 0, y: 0 }]));
+        });
+
+        it('should return an empty array if no game data exists for the given access code', () => {
+            const result = service.findSpawnPoint('non-existent-access-code');
+            expect(result).toEqual([]);
         });
     });
 
@@ -412,7 +419,7 @@ describe('GameViewService', () => {
         it('should reset the health of player one and player two to their max health and leave other players unchanged', () => {
             const playerOne = { ...MOCK_CHARACTER_1, health: 3, maxHealth: 10 };
             const playerTwo = { ...MOCK_CHARACTER_1, id: 'player2', health: 2, maxHealth: 8 };
-            const otherPlayer = { ...MOCK_CHARACTER_1, id: 'player3', health: 5, maxHealth: 5 }; // Player that is neither playerOne nor playerTwo
+            const otherPlayer = { ...MOCK_CHARACTER_1, id: 'player3', health: 5, maxHealth: 5 };
             const mockGameData = {
                 gameMap: MOCK_GAME_1,
                 playerList: [playerOne, playerTwo, otherPlayer],
