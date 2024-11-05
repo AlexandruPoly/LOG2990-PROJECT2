@@ -11,6 +11,7 @@ import { Coordinate } from '@common/coordinate';
 import { ReachableTileInfo } from '@common/reachable-tile-info';
 import { Injectable } from '@nestjs/common';
 import { Server, Socket } from 'socket.io';
+import { CombatManagementService } from '../combat-management/combat-management.service';
 
 @Injectable()
 export class GameViewManagementService {
@@ -20,6 +21,7 @@ export class GameViewManagementService {
         private readonly movementService: MovementService,
         private readonly timeService: TimeService,
         private readonly turnManagementService: TurnManagementService,
+        private readonly combatManagementService: CombatManagementService,
     ) {}
 
     initializeGameData(client: Socket, accessCode: string, gameMap: GameMap) {
@@ -111,6 +113,7 @@ export class GameViewManagementService {
             }
 
             this.gameViewService.playerExit(accessCode, playerData, server);
+            this.combatManagementService.handlePlayerExit(accessCode, playerData, server);
 
             const remainingPlayers = this.gameViewService.getPlayerList(accessCode);
             if (remainingPlayers && remainingPlayers.length === 1) {

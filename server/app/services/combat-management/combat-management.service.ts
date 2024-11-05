@@ -89,13 +89,14 @@ export class CombatManagementService {
     combatEnd(server: Server, accessCode: string, playerOne: Character, playerTwo: Character) {
         if (playerOne.gamesWon === MAX_GAMES_WON) {
             server.to(accessCode).emit(SocketEvent.GameEnd, playerOne);
-            return;
         } else {
             let hasActivePlayerBeenDefeated = false;
-            const activePlayer = this.gameViewService.getActivePlayer(accessCode);
+            const activePlayer = this.gameViewService.getActivePlayerId(accessCode);
 
-            if ((playerOne.health <= 0 && playerOne.id === activePlayer.id) || (playerTwo.health <= 0 && playerTwo.id === activePlayer.id))
+            if ((playerOne.health <= 0 && playerOne.id === activePlayer) || (playerTwo.health <= 0 && playerTwo.id === activePlayer))
                 hasActivePlayerBeenDefeated = true;
+
+            if (playerOne.health === -5 || playerTwo.health === -5) hasActivePlayerBeenDefeated = true;
 
             this.gameViewService.resetPlayerHealth(accessCode);
             server.to([playerOne.socketId, playerTwo.socketId]).emit(SocketEvent.CombatEnded, { playerOne, playerTwo });
@@ -103,6 +104,24 @@ export class CombatManagementService {
             server.to(accessCode).emit(SocketEvent.UpdatePlayerList, { playerList: this.gameViewService.getPlayerList(accessCode) });
             if (hasActivePlayerBeenDefeated) server.to(accessCode).emit(SocketEvent.TimerExpired, accessCode);
             else this.timerService.resumeTimer(accessCode, server);
+            this.gameViewService.setPlayerOne(accessCode, null);
+            this.gameViewService.setPlayerTwo(accessCode, null);
+        }
+    }
+
+    handlePlayerExit(accessCode: string, playerData: Character, server: Server) {
+        const playerOne = this.gameViewService.getPlayerOne(accessCode);
+        const playerTwo = this.gameViewService.getPlayerTwo(accessCode);
+        if (playerOne === null || playerTwo === null) return;
+
+        if (playerOne.id === playerData.id) {
+            playerTwo.gamesWon++;
+            playerOne.health = -5;
+            this.combatEnd(server, accessCode, playerTwo, playerOne);
+        } else {
+            playerOne.gamesWon++;
+            playerOne.health = -5;
+            this.combatEnd(server, accessCode, playerOne, playerTwo);
         }
     }
 }

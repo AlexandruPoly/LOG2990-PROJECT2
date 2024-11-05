@@ -211,6 +211,7 @@ export class InGameService {
     }
 
     private updatePossibleMoves() {
+        console.log(this.gameDataService.playerCharacter);
         this.gameDataService.socketClientService.send(SocketEvent.GetPossibleMoves, {
             accessCode: this.gameDataService.accessCode,
             character: this.gameDataService.playerCharacter,
