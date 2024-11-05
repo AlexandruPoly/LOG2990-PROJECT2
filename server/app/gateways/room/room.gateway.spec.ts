@@ -1,5 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { RoomGateway } from './room.gateway';
+import { END_GAME_DURATION } from '@app/const/const-values';
 import { TimerService } from '@app/services/timer/timer.service';
 import { LobbyManagementService } from '@app/services/lobby-management/lobby-management.service';
 import { GameViewManagementService } from '@app/services/game-view-management/game-view-management.service';
@@ -42,6 +43,7 @@ describe('RoomGateway', () => {
                         stopTimer: jest.fn(),
                         resumeTimer: jest.fn(),
                         startBreakTimer: jest.fn(),
+                        startEndGameTimer: jest.fn(),
                     },
                 },
                 {
@@ -321,15 +323,13 @@ describe('RoomGateway', () => {
             );
         });
     });
+
+    describe('gameEnded', () => {
+        it('should call startEndGameTimer on TimerService with correct parameters', () => {
+            const client: Partial<Socket> = {};    
+            gateway.gameEnded(client as Socket, testAccessCode);
     
-    describe('getGameData', () => {
-        it('should call getGameDatas on GameViewManagementService with the correct arguments', () => {
-            const client: Partial<Socket> = {};
-            const accessCode = 'test-access-code';
-    
-            gateway.getGameData(client as Socket, accessCode);
-    
-            expect(gameViewManagementService.getGameDatas).toHaveBeenCalledWith(client, mockServer, accessCode);
+            expect(timerService.startEndGameTimer).toHaveBeenCalledWith(testAccessCode, mockServer, END_GAME_DURATION);
         });
     });
 });

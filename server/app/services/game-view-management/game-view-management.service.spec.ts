@@ -78,18 +78,7 @@ describe('GameViewManagementService', () => {
     it('should be defined', () => {
         expect(service).toBeDefined();
     });
-
-    describe('getGameDatas', () => {
-        it('should emit game map data to the specified access code', () => {
-            const server = { to: jest.fn().mockReturnThis(), emit: jest.fn() } as any;
-            service.getGameDatas(mockSocketInstance, server, accessCode);
-
-            expect(gameViewService.getGameMap).toHaveBeenCalledWith(accessCode);
-            expect(server.to).toHaveBeenCalledWith(accessCode);
-            expect(server.emit).toHaveBeenCalledWith(SocketEvent.GetGameData, MOCK_GAME_1);
-        });
-    });
-
+    
     describe('getPlayerList', () => {
         it('should emit the player list to the specified access code', () => {
             const server = { to: jest.fn().mockReturnThis(), emit: jest.fn() } as any;
