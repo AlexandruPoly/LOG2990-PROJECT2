@@ -1,5 +1,5 @@
 import { Character } from '@common/character';
-import { TileType, WATER_MOVE_COST, ICE_MOVE_COST, GROUND_MOVE_COST } from '@common/const-tile';
+import { TileType } from '@common/const-tile';
 import { Coordinate } from '@common/coordinate';
 import { Tile } from '@common/tile';
 import { MovementService } from './movement.service';
@@ -41,7 +41,8 @@ describe('MovementService', () => {
 
             const result = await service.calculateReachableTilesWithPaths(tiles, startingCoordinate, characterList, maxMoves);
 
-            expect(result.length).toBeGreaterThan(0);
+            const expectedNumberOfTiles = 7;
+            expect(result.length).toBe(expectedNumberOfTiles);
 
             const expectedCoordinates = [
                 { x: 0, y: 0 },
@@ -53,10 +54,24 @@ describe('MovementService', () => {
                 { x: 2, y: 1 },
             ];
 
-            expectedCoordinates.forEach(coord => {
+            for (const coord of expectedCoordinates) {
                 const tileInfo = result.find((r) => r.coordinate.x === coord.x && r.coordinate.y === coord.y);
                 expect(tileInfo).toBeDefined();
-            });
+            }
+
+            const targetCoord = { x: 2, y: 1 };
+            const tileData = result.find((r) => r.coordinate.x === targetCoord.x && r.coordinate.y === targetCoord.y);
+            expect(tileData).toBeDefined();
+            expect(tileData?.cost).toBeLessThanOrEqual(maxMoves);
+
+            const expectedPath: Coordinate[] = [
+                { x: 0, y: 0 },
+                { x: 1, y: 0 },
+                { x: 1, y: 1 },
+                { x: 2, y: 1 },
+            ];
+
+            expect(tileData?.path).toEqual(expectedPath);
         });
 
         it('should account for characters on tiles', async () => {
@@ -91,10 +106,10 @@ describe('MovementService', () => {
                 { x: 1, y: 1 },
             ];
 
-            accessibleTiles.forEach(coord => {
+            for (const coord of accessibleTiles) {
                 const tileInfo = result.find((r) => r.coordinate.x === coord.x && r.coordinate.y === coord.y);
                 expect(tileInfo).toBeDefined();
-            });
+            }
         });
 
         it('should stop paths when maximum cost is reached', async () => {
@@ -127,37 +142,37 @@ describe('MovementService', () => {
                 { x: 1, y: 1 },
             ];
 
-            accessibleTiles.forEach(coord => {
+            for (const coord of accessibleTiles) {
                 const tileInfo = result.find((r) => r.coordinate.x === coord.x && r.coordinate.y === coord.y);
                 expect(tileInfo).toBeDefined();
+            }
+        });
+        describe('getMovementCostForTileType', () => {
+            it('should return 0 for Ice tiles', () => {
+                const tile: Tile = { tileType: TileType.Ice, tileUrl: 'ice', tileCoord: { x: 0, y: 0 } };
+                expect(service.getMovementCostForTileType(tile)).toBe(0);
+            });
+        
+            it('should return 2 for Water tiles', () => {
+                const tile: Tile = { tileType: TileType.Water, tileUrl: 'water', tileCoord: { x: 0, y: 0 } };
+                expect(service.getMovementCostForTileType(tile)).toBe(2);
+            });
+        
+            it('should return 1 for Ground tiles', () => {
+                const tile: Tile = { tileType: TileType.Ground, tileUrl: 'grass', tileCoord: { x: 0, y: 0 } };
+                expect(service.getMovementCostForTileType(tile)).toBe(1);
+            });
+        
+            it('should return 1 for OpenedDoor tiles', () => {
+                const tile: Tile = { tileType: TileType.OpenedDoor, tileUrl: 'door', tileCoord: { x: 0, y: 0 } };
+                expect(service.getMovementCostForTileType(tile)).toBe(1);
+            });
+        
+            it('should return 1 for default case', () => {
+                const tile: Tile = { tileType: TileType.default, tileUrl: 'default', tileCoord: { x: 0, y: 0 } };
+                expect(service.getMovementCostForTileType(tile)).toBe(1);
             });
         });
-    });
-
-    describe('getMovementCostForTileType', () => {
-        it('should return 0 for Ice tiles', () => {
-            const tile: Tile = { tileType: TileType.Ice, tileUrl: 'some-url', tileCoord: { x: 0, y: 0 } };
-            expect(service.getMovementCostForTileType(tile)).toBe(ICE_MOVE_COST);
-        });
-
-        it('should return 2 for Water tiles', () => {
-            const tile: Tile = { tileType: TileType.Water, tileUrl: 'some-url', tileCoord: { x: 1, y: 1 } };
-            expect(service.getMovementCostForTileType(tile)).toBe(WATER_MOVE_COST);
-        });
-
-        it('should return 1 for Ground tiles', () => {
-            const tile: Tile = { tileType: TileType.Ground, tileUrl: 'some-url', tileCoord: { x: 2, y: 2 } };
-            expect(service.getMovementCostForTileType(tile)).toBe(GROUND_MOVE_COST);
-        });
-
-        it('should return 1 for OpenedDoor tiles', () => {
-            const tile: Tile = { tileType: TileType.OpenedDoor, tileUrl: 'some-url', tileCoord: { x: 3, y: 3 } };
-            expect(service.getMovementCostForTileType(tile)).toBe(GROUND_MOVE_COST);
-        });
-
-        it('should return 1 for any other tile types', () => {
-            const tile: Tile = { tileType: TileType.ClosedDoor, tileUrl: 'some-url', tileCoord: { x: 4, y: 4 } };
-            expect(service.getMovementCostForTileType(tile)).toBe(GROUND_MOVE_COST);
-        });
+        
     });
 });
