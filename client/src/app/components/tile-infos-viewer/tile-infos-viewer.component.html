@@ -1,0 +1,12 @@
+<fieldset class="tile-infos-container">
+    <legend class="tile-title">Informations tuile</legend>
+    <img class="tile-img tile" [src]="getTile()?.tileUrl" />
+    @if(currentCharacter()){
+    <img class="tile-img character" [src]="getCharacter()?.skin?.skinUrl" />
+    <span>{{ getCharacter()?.name }}</span>
+    }@else if (currentTile()){
+    <span>{{ getEffect(getTile()?.tileType!) }}</span>
+    }@else {
+    <span>{{ getEffect(null) }}</span>
+    }
+</fieldset>
