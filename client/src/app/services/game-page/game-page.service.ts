@@ -30,24 +30,9 @@ export class GamePageService {
     // eslint-disable-next-line
     handleRightClick(coordinate: Coordinate): void {}
 
-    // Va être utile plus tard
-    // eslint-disable-next-line
-    handleLeftEnter(coordinate: Coordinate): void {}
-
-    // Va être utile plus tard
-    // eslint-disable-next-line
-    handleRightEnter(coordinate: Coordinate): void {}
-
-    // Va être utile plus tard
-    // eslint-disable-next-line
-    handleMouseUp(coordinate: Coordinate): void {}
-
     handleMouseHover(coordinate: Coordinate): void {
         this.inGameService.drawEverythingFront(coordinate);
     }
-
-    // eslint-disable-next-line
-    handleMouseLeave(): void {}
 
     disconnect() {
         this.gameDataService.disconnect();

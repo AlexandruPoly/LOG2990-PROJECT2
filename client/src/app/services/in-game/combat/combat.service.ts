@@ -21,14 +21,6 @@ export class CombatService {
         this.gameDataService.socketClientService.send(SocketEvent.PlayerFlee, this.gameDataService.accessCode);
     }
 
-    startCombat(accessCode: string, playerCharacter: Character, opponentCharacter: Character) {
-        this.gameDataService.socketClientService.send(SocketEvent.CombatStart, {
-            accessCode,
-            playerOne: playerCharacter,
-            playerTwo: opponentCharacter,
-        });
-    }
-
     timeOutAttack() {
         if (this.gameDataService.myTurn)
             this.gameDataService.socketClientService.send(SocketEvent.CombatTimerExpired, this.gameDataService.accessCode);
@@ -38,10 +30,20 @@ export class CombatService {
         this.gameDataService.socketClientService.on(SocketEvent.CombatTimerExpired, () => {
             this.timeOutAttack();
         });
-        this.gameDataService.socketClientService.on(SocketEvent.CombatStarted, (playerTurnName: string) => {
+        this.gameDataService.socketClientService.on(SocketEvent.CombatStarted, (data: { playerOne: Character; playerTwo: Character }) => {
             this.gameDataService.isActivePlayer = false;
             this.gameDataService.inCombat = true;
-            this.gameDataService.myTurn = playerTurnName === this.gameDataService.playerCharacter.name;
+            console.log('combat started', data.playerOne.name, data.playerTwo.name);
+
+            if (data.playerOne.name === this.gameDataService.playerCharacter.name) {
+                this.gameDataService.opponentCharacter = data.playerTwo;
+                this.gameDataService.myTurn = true;
+                console.log('my turn');
+            } else {
+                this.gameDataService.opponentCharacter = data.playerOne;
+                this.gameDataService.myTurn = false;
+            }
+            console.log('my name', this.gameDataService.playerCharacter.name);
         });
         this.gameDataService.socketClientService.on(
             SocketEvent.PlayerAttacked,
@@ -62,8 +64,7 @@ export class CombatService {
             this.gameDataService.inCombat = false;
             if (this.gameDataService.myTurn) this.gameDataService.playerCharacter = data.playerOne;
             else this.gameDataService.playerCharacter = data.playerTwo;
-            this.gameDataService.opponentCharacter =
-                this.gameDataService.characterList.find((character) => character.id !== this.gameDataService.playerCharacter.id) ?? ({} as Character);
+            this.gameDataService.opponentCharacter == ({} as Character);
             if (this.gameDataService.activePlayerID === this.gameDataService.playerCharacter.id) this.gameDataService.isActivePlayer = true;
         });
         this.gameDataService.socketClientService.on(SocketEvent.UpdatePlayerList, (data: { playerList: Character[] }) => {

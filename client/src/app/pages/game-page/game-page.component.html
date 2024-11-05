@@ -85,11 +85,7 @@
                     [gameMap]="this.gameMap"
                     (leftClickOnTile)="onLeftClick($event)"
                     (rightClickOnTile)="onRightClick($event)"
-                    (leftEnterOnTile)="onLeftEnter($event)"
-                    (rightEnterOnTile)="onRightEnter($event)"
-                    (mouseUpOnTile)="onMouseUp($event)"
                     (mouseHoverOnTile)="onMouseHover($event)"
-                    (mouseLeaveOnTile)="onMouseLeave()"
                 ></app-game-map>
             </div>
         </section>
@@ -123,7 +119,7 @@
     } @if(this.playerWon){
     <app-game-view-message [playerWon]="this.playerWon">
         <p>Vous allez être redirigé au menu dans {{ this.countDown }} secondes</p>
-        <app-eight-bit-button backgroundColor="#0000ff" label="Retourner au menu" (click)="this.onConfirm()"></app-eight-bit-button>
+        <app-eight-bit-button backgroundColor="#0000ff" label="Ok" (click)="this.onConfirm()"></app-eight-bit-button>
     </app-game-view-message>
     } @if(this.isBetweenTurns) {
     <app-game-view-message [playerTurn]="this.playerTurn()">

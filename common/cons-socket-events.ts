@@ -45,7 +45,7 @@ export enum SocketEvent {
     UpdatePlayerList = 'updatePlayerList',
     possibleActions = 'possibleActions',
     actionClicked = 'actionClicked',
-
+    EndGameTimerExpired = 'endGameTimerExpired',
     CombatTimerExpired = 'combatTimerExpired',
     ChangeCombatPlayer = 'changeCombatPlayer',
 }

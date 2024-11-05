@@ -94,10 +94,6 @@ export class InGameService {
             }
         }
     }
-    startCombat(opponentCharacter: Character) {
-        this.gameDataService.isActivePlayer = false;
-        this.combatService.startCombat(this.gameDataService.accessCode, this.gameDataService.playerCharacter, opponentCharacter);
-    }
 
     flee() {
         this.combatService.flee();
@@ -143,7 +139,6 @@ export class InGameService {
     configureBaseSocketFeatures() {
         this.gameDataService.socketClientService.on(SocketEvent.CountDownUpdate, (countDown: number) => {
             this.gameDataService.serverCountDown = countDown;
-            if (countDown === 0 && this.gameDataService.playerWon) this.router.navigate(['/']);
         });
 
         this.gameDataService.socketClientService.on(SocketEvent.BreakTimerExpired, () => {
@@ -202,6 +197,10 @@ export class InGameService {
         });
         this.gameDataService.socketClientService.on(SocketEvent.GameEnded, (data: { playerWon: Character }) => {
             this.gameDataService.playerWon = data.playerWon;
+            this.gameDataService.socketClientService.send(SocketEvent.GameEnded, this.gameDataService.accessCode);
+        });
+        this.gameDataService.socketClientService.on(SocketEvent.EndGameTimerExpired, () => {
+            this.router.navigate(['/']);
         });
     }
 

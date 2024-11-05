@@ -1,8 +1,8 @@
-import { LOWER_BOUND, TURN_DURATION, SECOND_IN_MS, TIME_BETWEEN_TURNS } from '@app/const/const-values';
+import { LOWER_BOUND, SECOND_IN_MS, TIME_BETWEEN_TURNS, TURN_DURATION } from '@app/const/const-values';
+import { Timer } from '@app/interfaces/timer';
 import { SocketEvent } from '@common/cons-socket-events';
 import { Injectable } from '@nestjs/common';
 import { Server } from 'socket.io';
-import { Timer } from '@app/interfaces/timer';
 
 @Injectable()
 export class TimerService {
@@ -62,6 +62,11 @@ export class TimerService {
 
     startCombatTimer(accessCode: string, server: Server, turnDuration: number) {
         const timer = this.initializeTimer(accessCode, turnDuration, SocketEvent.CombatTimerExpired);
+
+        this.startTimer(accessCode, server, timer);
+    }
+    startEndGameTimer(accessCode: string, server: Server, turnDuration: number) {
+        const timer = this.initializeTimer(accessCode, turnDuration, SocketEvent.EndGameTimerExpired);
 
         this.startTimer(accessCode, server, timer);
     }

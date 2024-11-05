@@ -76,7 +76,7 @@ export class ChatAndLogsSocketService {
         let message: string = LogMessage.GameEnd;
         message += LogMessage.PlayerRemaining;
         for (const character of characterList) {
-            message += character.name + '\n';
+            message += '• ' + character.name + '\n';
         }
         message += LogMessage.GameEndThanks;
         this.logList.unshift({ sentTime, userName: '', message });

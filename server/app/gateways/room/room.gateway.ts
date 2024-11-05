@@ -1,3 +1,4 @@
+import { END_GAME_DURATION } from '@app/const/const-values';
 import { GameMap } from '@app/interfaces/game-map';
 import { ActionService } from '@app/services/action/action.service';
 import { CombatManagementService } from '@app/services/combat-management/combat-management.service';
@@ -48,7 +49,6 @@ export class RoomGateway {
         this.turnManagementService.handleStartBreak(client, this.server, accessCode);
     }
 
-    // TODO : supprimer timerManagementService et juste utiliser timerService
     @SubscribeMessage(SocketEvent.StartTurnTimer)
     handleStartTurnTimer(client: Socket, accessCode: string) {
         this.timerService.startTurnTimer(accessCode, this.server);
@@ -127,6 +127,10 @@ export class RoomGateway {
     @SubscribeMessage(SocketEvent.GetPossibleMoves)
     getPossibleMoves(client: Socket, data: { accessCode: string; character: Character; maxMoves?: number }) {
         this.gameViewManagementService.getPossibleMoves(client, data.accessCode, data.character.id);
+    }
+    @SubscribeMessage(SocketEvent.GameEnded)
+    gameEnded(client: Socket, accessCode: string) {
+        this.timerService.startEndGameTimer(accessCode, this.server, END_GAME_DURATION);
     }
 
     @SubscribeMessage(SocketEvent.PlayerMoved)
