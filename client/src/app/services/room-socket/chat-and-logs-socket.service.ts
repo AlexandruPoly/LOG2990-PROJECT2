@@ -37,7 +37,7 @@ export class ChatAndLogsSocketService {
         this.socketClientService.on(
             SocketEvent.PlayerAttacked,
             (data: { success: boolean; attackerDice: number; defenderDice: number; userName: string; userName2: string; sentTime: string }) => {
-                let message = this.attackResultMessage(data.success, data.attackerDice, data.defenderDice);
+                const message = this.attackResultMessage(data.success, data.attackerDice, data.defenderDice);
                 this.logList.unshift({
                     sentTime: data.sentTime,
                     userName: data.userName,
@@ -89,7 +89,7 @@ export class ChatAndLogsSocketService {
         this.isConfigured = false;
     }
     attackResultMessage(success: boolean, attackerDice: number, defenderDice: number): string {
-        let result = success ? LogMessage.AttackSucceed : LogMessage.AttackFailed;
+        const result = success ? LogMessage.AttackSucceed : LogMessage.AttackFailed;
         let message: string = LogMessage.DiceRollAttack;
         message += attackerDice + LogMessage.DiceRollDefense + defenderDice + result;
         return message;

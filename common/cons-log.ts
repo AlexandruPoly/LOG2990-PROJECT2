@@ -7,7 +7,7 @@ export enum LogMessage {
     DoorClosed = 'a fermé une porte',
     DiceRollDefense = ' contre un dé de défense de ',
     DiceRollAttack = "a lancé son dé d'attaque et a obtenu ",
-    AttackSucceed = 'et a réussi son attaque sur ',
+    AttackSucceed = ' et a réussi son attaque sur ',
     AttackFailed = 'et a raté son attaque sur ',
     Forfeit = 'a abandonné la partie',
     CombatFleeSucceed = 'a fui le combat',

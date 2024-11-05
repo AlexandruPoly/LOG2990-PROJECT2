@@ -196,7 +196,7 @@ export class GameDataService {
         this._isBetweenTurns = isBetweenTurns;
     }
 
-    setExitedPlayers(exitedPlayers: ExitedPlayers[]): void {
+    set exitedPlayers(exitedPlayers: ExitedPlayers[]) {
         this._exitedPlayers = exitedPlayers;
     }
 

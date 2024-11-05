@@ -16,15 +16,15 @@ export class EditionPageItemGroupService {
         private itemService: ItemService,
         private itemToPlaceDataService: ItemToPlaceDataService,
     ) {}
-    initialize(gameMap: GameMap): void {
-        this.itemToPlaceDataService.initialize(gameMap);
-        this.initiateNItemToPlace();
-    }
     get numberSpawnPointToPlace(): number {
         return this.itemToPlaceDataService.numberSpawnPointToPlace;
     }
     get numberRandItemToPlace(): number {
         return this.itemToPlaceDataService.numberRandItemToPlace;
+    }
+    initialize(gameMap: GameMap): void {
+        this.itemToPlaceDataService.initialize(gameMap);
+        this.initiateNItemToPlace();
     }
 
     setCoord(coord: Coordinate) {
@@ -74,13 +74,14 @@ export class EditionPageItemGroupService {
     }
     dragCoordinatesOutOfMap() {
         if (this.itemToPlaceDataService.draggedItem) {
-            this.changeNItemPlaceable(this.itemToPlaceDataService.draggedItem, true);
+            this.dragOnPastCoordinate();
         }
         this.itemToPlaceDataService.draggedItem = '';
     }
     dragOnPastCoordinate() {
         if (this.itemToPlaceDataService.coord.x === -1) {
             this.changeNItemPlaceable(this.itemToPlaceDataService.draggedItem, true);
+            this.itemToPlaceDataService.draggedItem = '';
         } else {
             this.addItemToTile(this.itemToPlaceDataService.coord);
         }
@@ -117,7 +118,9 @@ export class EditionPageItemGroupService {
     }
     resetItemContainer() {
         for (const key in this.itemToPlaceDataService.itemList) {
-            this.itemToPlaceDataService.itemList[key].isActive = true;
+            if (this.itemToPlaceDataService.itemList[key]) {
+                this.itemToPlaceDataService.itemList[key].isActive = true;
+            }
         }
         this.initiateNItemToPlace();
     }

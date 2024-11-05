@@ -46,6 +46,7 @@ export class LoadingPageService {
             this.gameMap.mapImage = '';
             this.character.isAdmin = true;
             this.isAdmin = true;
+            this.isLocked = false;
             if (!this.socketClientService.isSocketAlive()) {
                 this.socketClientService.connect();
             }

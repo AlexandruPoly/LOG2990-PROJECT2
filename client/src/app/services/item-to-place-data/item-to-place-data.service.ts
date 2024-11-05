@@ -25,6 +25,9 @@ export class ItemToPlaceDataService {
     isTileSelected: boolean = false;
     coord: Coordinate = { x: -1, y: -1 };
     constructor(private itemService: ItemService) {}
+    get mapGrid(): Tile[][] {
+        return this.gameMap.mapGrid;
+    }
     initialize(gameMap: GameMap): void {
         this.gameMap = gameMap;
         this.lightSaber = this.itemService.createItem(ItemType.LightSaber);
@@ -57,8 +60,5 @@ export class ItemToPlaceDataService {
     }
     getTile(coord: Coordinate): Tile {
         return this.gameMap.mapGrid[coord.x][coord.y];
-    }
-    get mapGrid(): Tile[][] {
-        return this.gameMap.mapGrid;
     }
 }
