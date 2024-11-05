@@ -286,19 +286,19 @@ describe('LobbyService', () => {
             service['rooms'].set(room.accessCode, room);
             const spawnPoints: Coordinate[] = [{ x: 1, y: 1 }, { x: 2, y: 2 }];
             jest.spyOn(Math, 'random').mockReturnValue(0.5);
-
+    
             service.assignSpawnPointsToPlayers(room.accessCode, spawnPoints);
-
+    
             expect(room.players[0].position).toEqual(spawnPoints[0]);
             expect(room.players[0].spawnPosition).toEqual(spawnPoints[0]);
             expect(room.players[1].position).toEqual(spawnPoints[1]);
             expect(room.players[1].spawnPosition).toEqual(spawnPoints[1]);
         });
-
-        it('should do nothing if the room does not exist', () => {
+    
+        it('should return an empty array if the room does not exist', () => {
             const spawnPoints: Coordinate[] = [{ x: 1, y: 1 }, { x: 2, y: 2 }];
             const result = service.assignSpawnPointsToPlayers('invalid-code', spawnPoints);
-            expect(result).toBeUndefined();
+            expect(result).toEqual([]);
         });
     });
 });

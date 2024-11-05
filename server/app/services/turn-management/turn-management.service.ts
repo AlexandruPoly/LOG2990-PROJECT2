@@ -1,10 +1,11 @@
+import { ActionService } from '@app/services/action/action.service';
+import { GameViewService } from '@app/services/game-view/game-view.service';
 import { TimeService } from '@app/services/time/time.service';
+import { TimerService } from '@app/services/timer/timer.service';
 import { LogMessage } from '@common/cons-log';
 import { SocketEvent } from '@common/cons-socket-events';
 import { Injectable } from '@nestjs/common';
 import { Server, Socket } from 'socket.io';
-import { TimerService } from '@app/services/timer/timer.service';
-import { GameViewService } from '@app/services/game-view/game-view.service';
 
 @Injectable()
 export class TurnManagementService {
@@ -12,36 +13,37 @@ export class TurnManagementService {
         private readonly gameViewService: GameViewService,
         private readonly timerService: TimerService,
         private readonly timeService: TimeService,
+        private readonly actionService: ActionService,
     ) {}
 
-    // handleStartBreak(client: Socket, server: Server, accessCode: string) {
-    //     this.timerService.startBreakTimer(accessCode, server);
-    //     const activePlayerId = this.gameViewService.getActivePlayerId(accessCode);
-    //     const currentPlayerSocketId = this.gameViewService.getCurrentPlayerSocketId(accessCode);
-
-    //     this.gameViewService.resetPlayerMovementLeft(accessCode);
-
-    //     server.to(accessCode).emit(SocketEvent.StartBreak, activePlayerId);
-    // }
+    handleStartBreak(client: Socket, server: Server, accessCode: string) {
+        this.gameViewService.resetPlayerMovementLeft(accessCode);
+        const activePlayerId = this.gameViewService.getActivePlayerId(accessCode);
+        server.to(accessCode).emit(SocketEvent.SetActivePlayer, { activePlayerId, isBetweenTurns: true });
+        this.timerService.startBreakTimer(accessCode, server);
+    }
 
     handleEndTurn(client: Socket, server: Server, accessCode: string) {
-        client.emit(SocketEvent.TurnPassed);
+        this.gameViewService.resetPlayerMovementLeft(accessCode);
+        client.emit(SocketEvent.EndTurn);
         this.gameViewService.changePlayerTurn(accessCode);
-        this.timerService.startBreakTimer(accessCode, server);
+        this.handleStartBreak(client, server, accessCode);
     }
 
     handleStartTurn(client: Socket, server: Server, accessCode: string) {
         this.timerService.startTurnTimer(accessCode, server);
-        const currentPlayerSocketId = this.gameViewService.getCurrentPlayerSocketId(accessCode);
-        const activePlayerId = this.gameViewService.getActivePlayerId(accessCode);
+        const activePlayer = this.gameViewService.getActivePlayer(accessCode);
 
         this.gameViewService.resetPlayerMovementLeft(accessCode);
+        const actionTab = this.actionService.isActionPossible(accessCode);
 
-        server.to(accessCode).emit(SocketEvent.SetActivePlayer, activePlayerId);
+        client.emit(SocketEvent.possibleActions, actionTab);
+
+        server.to(accessCode).emit(SocketEvent.StartTurn, false);
         server.to(accessCode).emit(SocketEvent.LogMessage, {
             sentTime: this.timeService.getCurrentTime(),
-            message: LogMessage.SetActivePlayer,
-            userName: currentPlayerSocketId.name,
+            message: LogMessage.StartTurn,
+            userName: activePlayer.name,
         });
     }
 }

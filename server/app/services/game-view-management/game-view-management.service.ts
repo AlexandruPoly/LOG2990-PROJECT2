@@ -1,5 +1,6 @@
 import { FALL_ON_ICE_CHANCE, MOVEMENT_INTERVAL, PERCENT } from '@app/const/const-values';
 import { GameMap } from '@app/interfaces/game-map';
+import { ActionService } from '@app/services/action/action.service';
 import { GameViewService } from '@app/services/game-view/game-view.service';
 import { MovementService } from '@app/services/movement/movement.service';
 import { TimeService } from '@app/services/time/time.service';
@@ -14,6 +15,7 @@ import { Server, Socket } from 'socket.io';
 @Injectable()
 export class GameViewManagementService {
     constructor(
+        private readonly actionService: ActionService,
         private readonly gameViewService: GameViewService,
         private readonly movementService: MovementService,
         private readonly timeService: TimeService,
@@ -28,23 +30,31 @@ export class GameViewManagementService {
         client.emit(SocketEvent.GameViewInitialized, gameMapConst);
     }
 
+    getGameDatas(client: Socket, server: Server, accessCode: string) {
+        const gameMap = this.gameViewService.getGameMap(accessCode);
+        server.to(accessCode).emit(SocketEvent.GetGameData, gameMap);
+    }
+
     getPlayerList(accessCode: string, server: Server) {
         const players = this.gameViewService.getPlayerList(accessCode);
         server.to(accessCode).emit(SocketEvent.PlayerList, players);
     }
 
     async getPossibleMoves(client: Socket, accessCode: string, characterId: string) {
+        const actionTab = this.actionService.isActionPossible(accessCode);
         const possibleMoves = await this.movementService.calculateReachableTilesWithPaths(
             this.gameViewService.getGameMap(accessCode).mapGrid,
             this.gameViewService.getPlayerById(accessCode, characterId).position,
             this.gameViewService.getPlayerList(accessCode),
             this.gameViewService.getPlayerById(accessCode, characterId).movementLeft,
         );
-
+        client.emit(SocketEvent.possibleActions, actionTab);
         client.emit(SocketEvent.GetPossibleMoves, possibleMoves);
     }
 
     async setPlayerMove(client: Socket, server: Server, accessCode: string, characterId: string, destination: Coordinate) {
+        this.gameViewService.getTimer(accessCode);
+
         const possibleMoves = await this.movementService.calculateReachableTilesWithPaths(
             this.gameViewService.getGameMap(accessCode).mapGrid,
             this.gameViewService.getPlayerById(accessCode, characterId).position,
@@ -93,20 +103,6 @@ export class GameViewManagementService {
         server.to(accessCode).emit(SocketEvent.PlayerMoved);
     }
 
-    fallOnIce(client: Socket, accessCode: string, server: Server, characterName: string): boolean {
-        if (Math.floor(Math.random() * PERCENT) < FALL_ON_ICE_CHANCE) {
-            server.to(accessCode).emit(SocketEvent.LogMessage, {
-                userName: characterName,
-                message: LogMessage.FailOnIce,
-                sentTime: this.timeService.getCurrentTime(),
-                is2PlayersToShow: true,
-            });
-            this.turnManagementService.handleEndTurn(client, server, accessCode);
-            return true;
-        }
-        return false;
-    }
-
     handleDisconnectGameView(client: Socket, accessCode: string, server: Server): void {
         const playerData = this.gameViewService.getPlayerBySocketId(accessCode, client.id);
         if (playerData) {
@@ -123,5 +119,19 @@ export class GameViewManagementService {
                 server.to(accessCode).emit(SocketEvent.PlayerList, remainingPlayers);
             }
         }
+    }
+
+    private fallOnIce(client: Socket, accessCode: string, server: Server, characterName: string): boolean {
+        if (Math.floor(Math.random() * PERCENT) < FALL_ON_ICE_CHANCE) {
+            server.to(accessCode).emit(SocketEvent.LogMessage, {
+                userName: characterName,
+                message: LogMessage.FailOnIce,
+                sentTime: this.timeService.getCurrentTime(),
+                is2PlayersToShow: true,
+            });
+            this.turnManagementService.handleEndTurn(client, server, accessCode);
+            return true;
+        }
+        return false;
     }
 }

@@ -10,6 +10,7 @@ import { GameMap } from '@app/interfaces/game-map';
 import { Character } from '@common/character';
 import { TurnManagementService } from '@app/services/turn-management/turn-management.service';
 import { DisconnectionManagerService } from '@app/services/disconnection-management/disconnection-management.service';
+import { ActionService } from '@app/services/action/action.service';
 
 describe('RoomGateway', () => {
     let gateway: RoomGateway;
@@ -19,6 +20,7 @@ describe('RoomGateway', () => {
     let combatManagementService: CombatManagementService;
     let turnManagementService: TurnManagementService;
     let disconnectionManagerService: DisconnectionManagerService;
+    let actionService: ActionService;
     let mockServer: Server;
     const testAccessCode = 'test-access-code';
 
@@ -26,6 +28,13 @@ describe('RoomGateway', () => {
         const module: TestingModule = await Test.createTestingModule({
             providers: [
                 RoomGateway,
+                {
+                    provide: ActionService,
+                    useValue: {
+                        isActionPossible: jest.fn(),
+                        actionPerformedOn: jest.fn(),
+                    },
+                },
                 {
                     provide: TimerService,
                     useValue: {
@@ -55,6 +64,7 @@ describe('RoomGateway', () => {
                         getPlayerList: jest.fn(),
                         getPossibleMoves: jest.fn(),
                         setPlayerMove: jest.fn(),
+                        getGameDatas: jest.fn(),
                     },
                 },
                 {
@@ -67,7 +77,9 @@ describe('RoomGateway', () => {
                 },
                 {
                     provide: TurnManagementService,
-                    useValue: { handleStartTurn: jest.fn(), handleEndTurn: jest.fn() },
+                    useValue: { handleStartTurn: jest.fn(), 
+                        handleEndTurn: jest.fn(),
+                    handleStartBreak: jest.fn() },
                 },
                 {
                     provide: DisconnectionManagerService,
@@ -83,6 +95,7 @@ describe('RoomGateway', () => {
         combatManagementService = module.get<CombatManagementService>(CombatManagementService);
         turnManagementService = module.get<TurnManagementService>(TurnManagementService);
         disconnectionManagerService = module.get<DisconnectionManagerService>(DisconnectionManagerService);
+        actionService = module.get<ActionService>(ActionService);
         mockServer = { emit: jest.fn(), to: jest.fn().mockReturnThis() } as unknown as Server;
         gateway.server = mockServer;
     });
@@ -200,20 +213,6 @@ describe('RoomGateway', () => {
         });
     });
 
-    describe('combatStart', () => {
-        it('should call handleCombatStart', () => {
-            const client: Partial<Socket> = {};
-            const data = {
-                accessCode: testAccessCode,
-                playerOne: { id: 'player-one-id' } as Character,
-                playerTwo: { id: 'player-two-id' } as Character,
-            };
-
-            gateway.combatStart(client as Socket, data);
-            expect(combatManagementService.handleCombatStart).toHaveBeenCalledWith(client, data, mockServer);
-        });
-    });
-
     describe('playerAttack', () => {
         it('should call handlePlayerAttack', () => {
             gateway.playerAttack({} as Socket, testAccessCode);
@@ -245,12 +244,24 @@ describe('RoomGateway', () => {
     });
 
     describe('handleStartBreak', () => {
-        it('should call startBreakTimer on TimerService', () => {
+        it('should call handleStartBreak on TurnManagementService', () => {
             const client: Partial<Socket> = {};
             gateway.handleStartBreak(client as Socket, testAccessCode);
-            expect(timerService.startBreakTimer).toHaveBeenCalledWith(testAccessCode, mockServer);
+            expect(turnManagementService.handleStartBreak).toHaveBeenCalledWith(client, mockServer, testAccessCode);
         });
     });
+
+    describe('handleCombatTimerExpired', () => {
+        it('should call handlePlayerAttack on CombatManagementService', () => {
+            const client: Partial<Socket> = {};
+            const accessCode = 'test-access-code';
+    
+            gateway.handleCombatTimerExpired(client as Socket, accessCode);
+    
+            expect(combatManagementService.handlePlayerAttack).toHaveBeenCalledWith(mockServer, accessCode);
+        });
+    });
+    
 
     describe('playerList', () => {
         it('should call getPlayerList on GameViewManagementService', () => {
@@ -288,6 +299,37 @@ describe('RoomGateway', () => {
             const client: Partial<Socket> = {};
             gateway.handleDisconnect(client as Socket);
             expect(disconnectionManagerService.handleDisconnect).toHaveBeenCalledWith(client, mockServer);
+        });
+    });
+
+    describe('actionClicked', () => {
+        it('should call actionPerformedOn on ActionService with the correct arguments', () => {
+            const client: Partial<Socket> = {};
+            const data = {
+                accessCode: 'test-access-code',
+                destination: { x: 10, y: 20 } as Coordinate,
+                character: { id: 'char-id', name: 'Test Character' } as Character,
+            };
+    
+            gateway.actionClicked(client as Socket, data);
+    
+            expect(actionService.actionPerformedOn).toHaveBeenCalledWith(
+                mockServer,
+                data.accessCode,
+                data.destination,
+                data.character
+            );
+        });
+    });
+    
+    describe('getGameData', () => {
+        it('should call getGameDatas on GameViewManagementService with the correct arguments', () => {
+            const client: Partial<Socket> = {};
+            const accessCode = 'test-access-code';
+    
+            gateway.getGameData(client as Socket, accessCode);
+    
+            expect(gameViewManagementService.getGameDatas).toHaveBeenCalledWith(client, mockServer, accessCode);
         });
     });
 });

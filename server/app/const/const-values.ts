@@ -2,7 +2,10 @@ export const FLEE_FAIL = 0.1;
 export const FLEE_SUCCESS = 0.9;
 export const LOWER_BOUND = 0;
 export const TURN_DURATION = 30;
+export const COMBAT_TURN_DURATION = 5;
+export const COMBAT_TURN_DURATION_NERF = 3;
 export const TIME_BETWEEN_TURNS = 3;
+export const MAX_GAMES_WON = 3;
 export const MIN_SPEED = 4;
 export const MAX_SPEED = 6;
 export const FIRST_PLAYER_INDEX = 0;
@@ -20,3 +23,10 @@ export const D4 = 4;
 export const D6 = 6;
 export const ICE_DEBUFF = 2;
 export const EVADE_CHANCE = 10;
+
+export const DIRECTIONS = [
+    { row: -1, col: 0 },
+    { row: 1, col: 0 },
+    { row: 0, col: -1 },
+    { row: 0, col: 1 },
+];

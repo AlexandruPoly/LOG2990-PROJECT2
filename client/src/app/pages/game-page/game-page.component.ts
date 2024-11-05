@@ -5,6 +5,7 @@ import { ChatAndLogsComponent } from '@app/components/chat-and-logs/chat-and-log
 import { CombatViewComponent } from '@app/components/combat-interface/combat-view.component';
 import { ConfirmBoxComponent } from '@app/components/confirm-box/confirm-box.component';
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
+import { GameViewMessageComponent } from '@app/components/game-view-message/game-view-message.component';
 import { GameMapComponent } from '@app/components/map/game-map.component';
 import { PlayerListGameViewComponent } from '@app/components/player-list-game-view/player-list-game-view.component';
 import { SidebarComponent } from '@app/components/sidebar/sidebar.component';
@@ -32,6 +33,7 @@ import { ExitedPlayers } from '@common/exited-players';
         PlayerListGameViewComponent,
         CombatViewComponent,
         ConfirmBoxComponent,
+        GameViewMessageComponent,
     ],
 })
 export class GamePageComponent implements OnInit, OnDestroy {
@@ -41,6 +43,10 @@ export class GamePageComponent implements OnInit, OnDestroy {
         private gameDataService: GameDataService,
         private router: Router,
     ) {}
+
+    get playerWon(): Character {
+        return this.gameDataService.playerWon;
+    }
 
     get attackerDice(): number {
         return this.gameDataService.attackerDice;
@@ -94,16 +100,32 @@ export class GamePageComponent implements OnInit, OnDestroy {
         return this.gameDataService.showForfeitConfirm;
     }
 
+    get possibleActionTab(): Coordinate[] {
+        return this.gameDataService.possibleActionTab;
+    }
+
+    get isPerformingAction(): boolean {
+        return this.gameDataService.isPerformingAction;
+    }
+
+    get isActionLeft(): boolean {
+        return this.gameDataService.isActionLeft;
+    }
+
+    get activePlayerId(): string {
+        return this.gameDataService.activePlayerID;
+    }
+
+    get isBetweenTurns(): boolean {
+        return this.gameDataService.isBetweenTurns;
+    }
+
     ngOnInit(): void {
         this.gamePageService.initialize();
     }
 
     ngOnDestroy(): void {
         this.gamePageService.disconnect();
-    }
-
-    startCombat() {
-        this.inGameService.startCombat(this.opponentCharacter);
     }
 
     statToArray(stat: number): number[] {
@@ -152,5 +174,13 @@ export class GamePageComponent implements OnInit, OnDestroy {
 
     onConfirm() {
         this.router.navigate(['/']);
+    }
+
+    performAction() {
+        this.inGameService.performAction();
+    }
+
+    playerTurn(): Character {
+        return this.characterList.find((character) => character.id === this.activePlayerId) ?? ({} as Character);
     }
 }

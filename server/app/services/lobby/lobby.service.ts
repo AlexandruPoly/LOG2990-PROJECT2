@@ -126,7 +126,7 @@ export class LobbyService {
         this.randomizePlayerOrder(room, secondHalfStart, room.players.length, MIN_SPEED);
     }
 
-    assignSpawnPointsToPlayers(accessCode: string, spawnPoints: Coordinate[]): void {
+    assignSpawnPointsToPlayers(accessCode: string, spawnPoints: Coordinate[]): Coordinate[] {
         const room = this.getRoom(accessCode);
         if (room) {
             const shuffledSpawnPoints = spawnPoints.sort(() => Math.random() - SPAWN_DECREMENT);
@@ -134,7 +134,9 @@ export class LobbyService {
                 player.position = shuffledSpawnPoints[index];
                 player.spawnPosition = shuffledSpawnPoints[index];
             });
+            return shuffledSpawnPoints.slice(room.players.length);
         }
+        return [];
     }
 
     private generateUniqueName(room: RoomData, playerName: string): string {

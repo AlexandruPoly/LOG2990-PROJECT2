@@ -85,7 +85,8 @@ export class LobbyManagementService {
         const playerId = this.lobbyService.getPlayerIdBySocketId(client.id);
         const result = this.adminService.startGame(playerId, accessCode);
 
-        this.lobbyService.assignSpawnPointsToPlayers(accessCode, this.gameViewService.findSpawnPoint(accessCode));
+        const remainingSpawnPoint = this.lobbyService.assignSpawnPointsToPlayers(accessCode, this.gameViewService.findSpawnPoint(accessCode));
+        this.gameViewService.removeRemainingSpawnPoint(accessCode, remainingSpawnPoint);
 
         if (result.success) {
             const room = this.lobbyService.getRoom(accessCode);

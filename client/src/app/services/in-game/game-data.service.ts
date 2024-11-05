@@ -2,6 +2,8 @@ import { Injectable } from '@angular/core';
 import { GameMap } from '@app/interfaces/game-map';
 import { SocketClientService } from '@app/services/room-socket/socket-client.service';
 import { Character } from '@common/character';
+import { SocketEvent } from '@common/cons-socket-events';
+import { Coordinate } from '@common/coordinate';
 import { ExitedPlayers } from '@common/exited-players';
 import { ReachableTileInfo } from '@common/reachable-tile-info';
 
@@ -16,9 +18,15 @@ export class GameDataService {
     private _serverCountDown: number;
     private _possibleMoves: ReachableTileInfo[];
     private _activePlayerID: string;
-    private _showForfeitConfirm: boolean;
-
+    private _possibleActionTab: Coordinate[];
     private _exitedPlayers: ExitedPlayers[];
+    private _playerWon: Character;
+
+    // Flags pour l'affichage
+    private _showForfeitConfirm: boolean;
+    private _isPerformingAction: boolean;
+    private _isActionLeft: boolean;
+    private _isBetweenTurns: boolean;
 
     // Combat
     private _inCombat: boolean;
@@ -29,6 +37,26 @@ export class GameDataService {
     private _defenderDice: number;
 
     constructor(private _socketClientService: SocketClientService) {}
+
+    get isBetweenTurns(): boolean {
+        return this._isBetweenTurns;
+    }
+
+    get playerWon(): Character {
+        return this._playerWon;
+    }
+
+    get isActionLeft(): boolean {
+        return this._isActionLeft;
+    }
+
+    get isPerformingAction(): boolean {
+        return this._isPerformingAction;
+    }
+
+    get possibleActionTab(): Coordinate[] {
+        return this._possibleActionTab;
+    }
 
     get showForfeitConfirm(): boolean {
         return this._showForfeitConfirm;
@@ -98,6 +126,10 @@ export class GameDataService {
         this._gameMap = gameMap;
     }
 
+    set activePlayerID(activePlayerID: string) {
+        this._activePlayerID = activePlayerID;
+    }
+
     set possibleMoves(possibleMoves: ReachableTileInfo[]) {
         this._possibleMoves = possibleMoves;
     }
@@ -142,12 +174,28 @@ export class GameDataService {
         this._isActivePlayer = isActivePlayer;
     }
 
-    set activePlayerID(activePlayerID: string) {
-        this._activePlayerID = activePlayerID;
-    }
-
     set showForfeitConfirm(showForfeitConfirm: boolean) {
         this._showForfeitConfirm = showForfeitConfirm;
+    }
+
+    set possibleActionTab(possibleActionTab: Coordinate[]) {
+        this._possibleActionTab = possibleActionTab;
+    }
+
+    set isPerformingAction(isPerformingAction: boolean) {
+        this._isPerformingAction = isPerformingAction;
+    }
+
+    set isActionLeft(isActionLeft: boolean) {
+        this._isActionLeft = isActionLeft;
+    }
+
+    set playerWon(playerWon: Character) {
+        this._playerWon = playerWon;
+    }
+
+    set isBetweenTurns(isBetweenTurns: boolean) {
+        this._isBetweenTurns = isBetweenTurns;
     }
 
     setExitedPlayers(exitedPlayers: ExitedPlayers[]): void {
@@ -155,10 +203,18 @@ export class GameDataService {
     }
 
     initialize(gameMap: GameMap, playerCharacter: Character, characterList: Character[], accessCode: string) {
+        this.initializeSocket();
         this.gameMap = gameMap;
         this.playerCharacter = playerCharacter;
         this.accessCode = accessCode;
         this.characterList = characterList;
+        this._socketClientService.send(SocketEvent.GetGameData, this.accessCode);
+    }
+
+    initializeSocket() {
+        this._socketClientService.on(SocketEvent.GetGameData, (gameMap: GameMap) => {
+            this.gameMap = gameMap;
+        });
     }
 
     disconnect() {
