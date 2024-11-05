@@ -10,7 +10,7 @@ import { SocketEvent } from '@common/cons-socket-events';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Socket } from 'socket.io';
 import { GameViewManagementService } from './game-view-management.service';
-import { TimerService } from '../timer/timer.service';
+import { TimerService } from '@app/services/timer/timer.service';
 
 describe('GameViewManagementService', () => {
     let service: GameViewManagementService;
@@ -58,7 +58,7 @@ describe('GameViewManagementService', () => {
                         pauseTurnTimer: jest.fn(),
                         resumeTimer: jest.fn(),
                     },
-                }
+                },
             ],
         }).compile();
 
