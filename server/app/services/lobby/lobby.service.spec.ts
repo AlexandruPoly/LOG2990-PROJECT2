@@ -241,11 +241,10 @@ describe('LobbyService', () => {
                     { ...MOCK_CHARACTER_2, speed: 5 },
                 ],
             };
-    
-            const originalPlayers = [...room.players];
-    
-            service.randomizePlayerOrder(room, 0, room.players.length, 4);
-    
+            const SPEED = 4;
+
+            service.randomizePlayerOrder(room, 0, room.players.length, SPEED);
+
             expect(room.players).toEqual([undefined, undefined]);
         });
     });
@@ -260,17 +259,18 @@ describe('LobbyService', () => {
                     { ...MOCK_CHARACTER_1, speed: 5, id: 'char-3' },
                 ],
             };
-    
-            jest.spyOn(service, 'randomizePlayerOrder').mockImplementation(() => {});
-    
+            const INDEX_MAX = 3;
+
+            jest.spyOn(service, 'randomizePlayerOrder').mockImplementation(jest.fn());
+
             service.determinePlayersTurn(room);
-    
+
             expect(room.players[0].speed).toBeGreaterThanOrEqual(room.players[1].speed);
             expect(room.players[1].speed).toBeGreaterThanOrEqual(room.players[2].speed);
-    
-            expect(service.randomizePlayerOrder).toHaveBeenCalledWith(room, 0, 2, 5); // Players with speed 5
-            expect(service.randomizePlayerOrder).toHaveBeenCalledWith(room, 2, 3, 3); // Players with speed 3
-    
+
+            expect(service.randomizePlayerOrder).toHaveBeenCalledWith(room, 0, INDEX_MAX - 1, room.players[0].speed); // Players with speed 5
+            expect(service.randomizePlayerOrder).toHaveBeenCalledWith(room, INDEX_MAX - 1, INDEX_MAX, room.players[2].speed); // Players with speed 3
+
             (service.randomizePlayerOrder as jest.Mock).mockRestore();
         });
     });

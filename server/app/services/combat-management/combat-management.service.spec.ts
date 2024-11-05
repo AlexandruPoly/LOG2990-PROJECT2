@@ -77,12 +77,10 @@ describe('CombatManagementService', () => {
             service.handleCombatStart(accessCode, MOCK_CHARACTER_1, MOCK_CHARACTER_2, server);
 
             expect(timerService.pauseTurnTimer).toHaveBeenCalledWith(accessCode);
-            expect(timerService.startCombatTimer).toHaveBeenCalledWith(
-                accessCode,
-                server,
-                COMBAT_TURN_DURATION,
-                [MOCK_CHARACTER_1.socketId, MOCK_CHARACTER_2.socketId]
-            );
+            expect(timerService.startCombatTimer).toHaveBeenCalledWith(accessCode, server, COMBAT_TURN_DURATION, [
+                MOCK_CHARACTER_1.socketId,
+                MOCK_CHARACTER_2.socketId,
+            ]);
             expect(server.to).toHaveBeenCalledWith([MOCK_CHARACTER_1.socketId, MOCK_CHARACTER_2.socketId]);
             expect(server.to(accessCode).emit).toHaveBeenCalledWith(SocketEvent.LogMessage, {
                 userName: MOCK_CHARACTER_1.name,
@@ -141,16 +139,13 @@ describe('CombatManagementService', () => {
 
             service.handlePlayerFlee(server, accessCode);
 
-            expect(server.to([MOCK_CHARACTER_1.socketId, MOCK_CHARACTER_2.socketId]).emit).toHaveBeenCalledWith(
-                SocketEvent.PlayerFailFlee,
-                {
-                    playerOne: MOCK_CHARACTER_1,
-                    userName: MOCK_CHARACTER_1.name,
-                    message: LogMessage.CombatFleeFailed,
-                    sentTime: timeService.getCurrentTime(),
-                    userName2: MOCK_CHARACTER_2.name,
-                }
-            );
+            expect(server.to([MOCK_CHARACTER_1.socketId, MOCK_CHARACTER_2.socketId]).emit).toHaveBeenCalledWith(SocketEvent.PlayerFailFlee, {
+                playerOne: MOCK_CHARACTER_1,
+                userName: MOCK_CHARACTER_1.name,
+                message: LogMessage.CombatFleeFailed,
+                sentTime: timeService.getCurrentTime(),
+                userName2: MOCK_CHARACTER_2.name,
+            });
             expect(combatService.endTurn).toHaveBeenCalledWith(accessCode, server);
         });
     });

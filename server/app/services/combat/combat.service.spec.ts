@@ -1,17 +1,19 @@
 import { FLEE_FAIL, FLEE_SUCCESS, ICE_DEBUFF } from '@app/const/const-values';
 import { MOCK_CHARACTER_1, MOCK_CHARACTER_2 } from '@app/mocks/mock-character';
-import { MOCK_TILE_3, MOCK_TILE_1 } from '@app/mocks/mock-games';
+import { MOCK_TILE_1, MOCK_TILE_3 } from '@app/mocks/mock-games';
+import { mockServer } from '@app/mocks/mock-server';
 import { GameViewService } from '@app/services/game-view/game-view.service';
+import { TimerService } from '@app/services/timer/timer.service';
 import { Test, TestingModule } from '@nestjs/testing';
 import { CombatService } from './combat.service';
-import { mockServer } from '@app/mocks/mock-server';
-import { TimerService } from '@app/services/timer/timer.service';
 
 describe('CombatService', () => {
     let service: CombatService;
     let gameViewService: GameViewService;
-    const accessCode = 'test-access-code';
 
+    const accessCode = 'test-access-code';
+    const MAX_DICE = 6;
+    const MIN_DICE = 6;
     const mockPlayerOne = { ...MOCK_CHARACTER_1 };
     const mockPlayerTwo = { ...MOCK_CHARACTER_2 };
 
@@ -61,16 +63,16 @@ describe('CombatService', () => {
 
     it('should correctly handle an attack with an ice debuff on the defender', () => {
         service.startCombatInitialize(mockPlayerOne, mockPlayerTwo, accessCode);
-    
+
         jest.spyOn(service as unknown as { rollBonusDice: jest.Mock }, 'rollBonusDice')
-        .mockReturnValueOnce(0) 
-        .mockReturnValueOnce(0); 
-    
+            .mockReturnValueOnce(0)
+            .mockReturnValueOnce(0);
+
         mockPlayerOne.damage = 5;
         mockPlayerTwo.defense = 10;
-    
+
         const result = service.attack(accessCode);
-    
+
         expect(result.defenderDebuff).toBe(ICE_DEBUFF);
         expect(result.success).toBe(false);
         expect(gameViewService.decrementLifePlayer2).not.toHaveBeenCalled();
@@ -108,11 +110,11 @@ describe('CombatService', () => {
         it('should return a D6 roll for an attacker when d4Attribute is not "damage"', () => {
             const player = { ...MOCK_CHARACTER_1, d4Attribute: 'defense' };
             const role = 'attacker';
-            
+
             const result = service['rollBonusDice'](player, role);
-            
-            expect(result).toBeGreaterThanOrEqual(1);
-            expect(result).toBeLessThanOrEqual(6);
+
+            expect(result).toBeGreaterThanOrEqual(MIN_DICE);
+            expect(result).toBeLessThanOrEqual(MAX_DICE);
         });
 
         it('should return a D6 roll for a defender when d4Attribute is not "defense"', () => {
@@ -120,18 +122,18 @@ describe('CombatService', () => {
             const role = 'defender';
 
             const result = service['rollBonusDice'](player, role);
-            
-            expect(result).toBeGreaterThanOrEqual(1);
-            expect(result).toBeLessThanOrEqual(6);
+
+            expect(result).toBeGreaterThanOrEqual(MIN_DICE);
+            expect(result).toBeLessThanOrEqual(MAX_DICE);
         });
     });
     describe('verifyIceDebuff', () => {
         it('should return false if the tile is not ice', () => {
-            jest.spyOn(gameViewService, 'getGameMapTile').mockReturnValue(MOCK_TILE_1); 
+            jest.spyOn(gameViewService, 'getGameMapTile').mockReturnValue(MOCK_TILE_1);
 
             const result = service['verifyIceDebuff']({ x: 1, y: 1 }, accessCode);
-            
+
             expect(result).toBe(false);
         });
-    });    
+    });
 });

@@ -45,11 +45,12 @@ describe('TimerService', () => {
 
             jest.advanceTimersByTime(SECOND_IN_MS);
 
-            // expect(mockServer.emit).toHaveBeenCalledWith(SocketEvent.CountDownUpdate, FINAL_COUNTDOWN);
+            expect(mockServer.emit).toHaveBeenCalledWith(SocketEvent.CountDownUpdate, FINAL_COUNTDOWN);
         });
 
         it('should clear existing interval if it exists before starting a new one', () => {
-            const existingInterval = setInterval(() => {}, SECOND_IN_MS);
+            const FINAL_COUNTDOWN = mockTimer.countDown - 1;
+            const existingInterval = setInterval(() => jest.fn(), SECOND_IN_MS);
             mockTimer.interval = existingInterval;
 
             jest.spyOn(global, 'clearInterval');
@@ -59,7 +60,7 @@ describe('TimerService', () => {
             expect(clearInterval).toHaveBeenCalledWith(existingInterval);
 
             jest.advanceTimersByTime(SECOND_IN_MS);
-            expect(mockServer.emit).toHaveBeenCalledWith(SocketEvent.CountDownUpdate, 9);
+            expect(mockServer.emit).toHaveBeenCalledWith(SocketEvent.CountDownUpdate, FINAL_COUNTDOWN);
         });
 
         it('should emit expiration event and stop timer when countdown reaches LOWER_BOUND', () => {
@@ -83,7 +84,7 @@ describe('TimerService', () => {
 
             service.resumeTimer(testAccessCode, mockServer);
 
-            expect(mockTimer.countDown).toBe(4);
+            expect(mockTimer.countDown).toBe(mockTimer.timeStamp - 1);
             expect(service.startTimer).toHaveBeenCalledWith(testAccessCode, mockServer, mockTimer, null);
         });
 
@@ -107,7 +108,6 @@ describe('TimerService', () => {
     });
 
     describe('initializeTimer', () => {
-        const testAccessCode = 'test-access-code';
         const testCountDown = 30;
         const testExpirationEvent = SocketEvent.TimerExpired;
 
@@ -170,12 +170,12 @@ describe('TimerService', () => {
     describe('pauseTurnTimer', () => {
         it('should store the current countdown in timeStamp and stop the interval', () => {
             mockTimer.countDown = 15;
-            mockTimer.interval = setInterval(() => {}, SECOND_IN_MS); // Mock interval
+            mockTimer.interval = setInterval(() => jest.fn(), SECOND_IN_MS); // Mock interval
             service.storeTimer(testAccessCode, mockTimer);
 
             service.pauseTurnTimer(testAccessCode);
 
-            expect(mockTimer.timeStamp).toBe(15);
+            expect(mockTimer.timeStamp).toBe(mockTimer.countDown);
             expect(mockTimer.interval).toBeNull();
         });
 

@@ -18,7 +18,7 @@ describe('GameViewManagementService', () => {
     let service: GameViewManagementService;
     let gameViewService: GameViewService;
     const emit: jest.Mock = jest.fn();
-    const mockServer: Partial<Server> = { to: jest.fn().mockReturnValue(emit), emit: jest.fn() };
+    const mockServer: Partial<Server> = { to: jest.fn().mockReturnValue({ emit }), emit };
     const mockClient: Partial<Socket> = { emit: jest.fn() };
     const accessCode = 'test-access-code';
     const characterId = 'character1';

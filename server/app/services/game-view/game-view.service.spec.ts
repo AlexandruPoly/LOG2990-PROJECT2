@@ -117,24 +117,24 @@ describe('GameViewService', () => {
             service.initializeGameData(accessCode, MOCK_GAME_1);
             service.setPlayerList(accessCode, MOCK_CHARACTER_LIST);
             expect(service.getActivePlayerId(accessCode)).toBe(MOCK_CHARACTER_LIST[0].id);
-    
+
             service.changePlayerTurn(accessCode);
             expect(service.getActivePlayerId(accessCode)).toBe(MOCK_CHARACTER_LIST[1].id);
         });
-    
+
         it('should return undefined if there is no active player', () => {
             service.initializeGameData(accessCode, MOCK_GAME_1);
             service.setPlayerList(accessCode, []);
             expect(service.getActivePlayerId(accessCode)).toBeUndefined();
         });
-    
+
         it('should return undefined if activePlayerIndex is out of bounds', () => {
             service.initializeGameData(accessCode, MOCK_GAME_1);
             service.setPlayerList(accessCode, MOCK_CHARACTER_LIST);
-            service['gameData'].get(accessCode)!.activePlayerIndex = -1;
+            if (service['gameData'].get(accessCode)) service['gameData'].get(accessCode).activePlayerIndex = -1;
             expect(service.getActivePlayerId(accessCode)).toBeUndefined();
-    
-            service['gameData'].get(accessCode)!.activePlayerIndex = MOCK_CHARACTER_LIST.length;
+
+            if (service['gameData'].get(accessCode)) service['gameData'].get(accessCode).activePlayerIndex = MOCK_CHARACTER_LIST.length;
             expect(service.getActivePlayerId(accessCode)).toBeUndefined();
         });
     });

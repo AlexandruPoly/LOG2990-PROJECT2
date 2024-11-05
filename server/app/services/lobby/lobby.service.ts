@@ -1,4 +1,4 @@
-import { MAX_SPEED, MIN_SPEED, MIN_ACCESS_CODE, MAX_ACCESS_CODE, SPAWN_DECREMENT } from '@app/const/const-values';
+import { MAX_ACCESS_CODE, MIN_ACCESS_CODE, SPAWN_DECREMENT } from '@app/const/const-values';
 import { RoomData } from '@app/interfaces/room-data';
 import { Character } from '@common/character';
 import { Coordinate } from '@common/coordinate';
@@ -117,18 +117,18 @@ export class LobbyService {
 
     determinePlayersTurn(room: RoomData): void {
         room.players.sort((a, b) => b.speed - a.speed);
-    
+
         let startIndex = 0;
         while (startIndex < room.players.length) {
             const currentSpeed = room.players[startIndex].speed;
             let endIndex = startIndex + 1;
-    
+
             while (endIndex < room.players.length && room.players[endIndex].speed === currentSpeed) {
                 endIndex++;
             }
-    
+
             this.randomizePlayerOrder(room, startIndex, endIndex, currentSpeed);
-    
+
             startIndex = endIndex;
         }
     }
