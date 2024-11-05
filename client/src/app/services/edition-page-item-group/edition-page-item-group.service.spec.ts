@@ -95,6 +95,15 @@ describe('EditionPageItemGroupService', () => {
         expect(service.removeItemFromTile).toHaveBeenCalledWith(coord);
     });
 
+    it('should set the draggedItem to an empty character if the tile is empty', () => {
+        const coord: Coordinate = { x: 0, y: 0 };
+        itemToPlaceDataServiceSpy.gameMap.mapGrid[0][0] = MOCK_TILE;
+        itemToPlaceDataServiceSpy.gameMap.mapGrid[0][0].itemType = undefined;
+        itemToPlaceDataServiceSpy.isTileSelected = false;
+        service.dragItemFromTile(coord);
+        expect(itemToPlaceDataServiceSpy.draggedItem).toBe('');
+    });
+
     it('should not set draggedItem and coord, or remove item from tile if tile is selected', () => {
         const itemType = ItemType.LightSaber;
         const coord: Coordinate = { x: 3, y: 3 };
