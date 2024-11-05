@@ -24,12 +24,14 @@ export class GamePageService {
         this.chatAndLogsService.clearLogs();
     }
 
+    onResize(): void {
+        this.inGameService.drawEverythingBack();
+    }
+
     handleLeftClick(coordinate: Coordinate): void {
         this.inGameService.leftClick(coordinate);
     }
 
-    // Va être utile plus tard
-    // eslint-disable-next-line
     handleRightClick(coordinate: Coordinate): void {
         if (this.gameDataService.activePlayerID === this.gameDataService.playerCharacter.id) {
             this.tileInfos.tile = this.gameDataService.gameMap.mapGrid[coordinate.x][coordinate.y];
