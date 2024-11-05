@@ -156,7 +156,11 @@ export class GamePageComponent implements OnInit, OnDestroy {
         this.inGameService.cancelForfeit();
     }
 
-    onConfirm() {
+    quitGame() {
+        this.gamePageService.disconnect();
+    }
+
+    closeEndGameWindow() {
         this.gameDataService.playerWon = undefined;
     }
 

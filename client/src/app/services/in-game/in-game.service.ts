@@ -170,9 +170,6 @@ export class InGameService {
         });
 
         this.gameDataService.socketClientService.on(SocketEvent.PlayerList, (characterList: Character[]) => {
-            this.gameDataService.playerCharacter = characterList.find(
-                (character) => character.id === this.gameDataService.playerCharacter.id,
-            ) as Character;
             this.gameDataService.characterList = characterList;
             this.drawEverythingBack();
         });
@@ -188,6 +185,7 @@ export class InGameService {
 
         this.gameDataService.socketClientService.on(SocketEvent.possibleActions, (actionTab: Coordinate[]) => {
             this.gameDataService.possibleActionTab = actionTab;
+            console.log('playerCharacter', this.gameDataService.playerCharacter);
         });
 
         this.gameDataService.socketClientService.on(SocketEvent.DoorAction, (data: { gameMap: GameMap }) => {
@@ -211,7 +209,6 @@ export class InGameService {
     }
 
     private updatePossibleMoves() {
-        console.log(this.gameDataService.playerCharacter);
         this.gameDataService.socketClientService.send(SocketEvent.GetPossibleMoves, {
             accessCode: this.gameDataService.accessCode,
             character: this.gameDataService.playerCharacter,

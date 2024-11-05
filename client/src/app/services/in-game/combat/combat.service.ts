@@ -44,6 +44,7 @@ export class CombatService {
         this.gameDataService.socketClientService.on(
             SocketEvent.PlayerAttacked,
             (data: { defender: Character; attackerDice: number; defenderDice: number }) => {
+                console.log('PlayerAttacked', data.defender);
                 if (!this.gameDataService.myTurn) this.gameDataService.playerCharacter = data.defender;
                 else this.gameDataService.opponentCharacter = data.defender;
                 this.gameDataService.attackerDice = data.attackerDice;
@@ -52,15 +53,19 @@ export class CombatService {
             },
         );
         this.gameDataService.socketClientService.on(SocketEvent.PlayerFailFlee, (data: { playerOne: Character }) => {
+            console.log('PlayerFailFlee', data.playerOne);
             if (this.gameDataService.myTurn) this.gameDataService.playerCharacter = data.playerOne;
             else this.gameDataService.opponentCharacter = data.playerOne;
             this.gameDataService.myTurn = !this.gameDataService.myTurn;
         });
         this.gameDataService.socketClientService.on(SocketEvent.CombatEnded, (data: { playerOne: Character; playerTwo: Character }) => {
+            console.log('CombatEnded', data);
+            if (this.gameDataService.inCombat) {
+                if (this.gameDataService.myTurn) this.gameDataService.playerCharacter = data.playerOne;
+                else this.gameDataService.playerCharacter = data.playerTwo;
+                if (this.gameDataService.activePlayerID === this.gameDataService.playerCharacter.id) this.gameDataService.isActivePlayer = true;
+            }
             this.gameDataService.inCombat = false;
-            if (this.gameDataService.myTurn) this.gameDataService.playerCharacter = data.playerOne;
-            else this.gameDataService.playerCharacter = data.playerTwo;
-            if (this.gameDataService.activePlayerID === this.gameDataService.playerCharacter.id) this.gameDataService.isActivePlayer = true;
         });
         this.gameDataService.socketClientService.on(SocketEvent.UpdatePlayerList, (data: { playerList: Character[] }) => {
             this.gameDataService.characterList = data.playerList;

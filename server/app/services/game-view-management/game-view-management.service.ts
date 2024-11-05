@@ -45,9 +45,7 @@ export class GameViewManagementService {
             this.gameViewService.getPlayerList(accessCode),
             this.gameViewService.getPlayerById(accessCode, characterId).movementLeft,
         );
-        // test
-        const data = this.gameViewService.getGameData(accessCode);
-        console.log(data.activePlayerIndex);
+
         client.emit(SocketEvent.possibleActions, actionTab);
         client.emit(SocketEvent.GetPossibleMoves, possibleMoves);
     }
@@ -106,13 +104,12 @@ export class GameViewManagementService {
     handleDisconnectGameView(client: Socket, accessCode: string, server: Server): void {
         const playerData = this.gameViewService.getPlayerBySocketId(accessCode, client.id);
         if (playerData) {
-            if (this.gameViewService.getActivePlayerId(accessCode) === playerData.id) {
+            const isActivePlayer = this.gameViewService.getActivePlayerId(accessCode) === playerData.id;
+            this.gameViewService.playerExit(accessCode, playerData, server);
+            if (isActivePlayer) {
                 this.turnManagementService.handleEndTurn(client, server, accessCode);
             }
-
-            this.combatManagementService.handlePlayerExit(accessCode, playerData, server);
-
-            this.gameViewService.playerExit(accessCode, playerData, server);
+            this.combatManagementService.handlePlayerExit(accessCode, playerData, server, isActivePlayer);
 
             const remainingPlayers = this.gameViewService.getPlayerList(accessCode);
             if (remainingPlayers && remainingPlayers.length === 1) {
