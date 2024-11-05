@@ -28,14 +28,14 @@ export const CLOSED_DOOR: TileDto = {
     tileType: TileType.ClosedDoor,
     tileUrl: CLOSED_DOOR_URL,
     itemType: '',
-    tileCoord: { x: 0, y: 0 },
+    tileCoord: { x: 0, y: 0 } as CoordinateDto,
 };
 
 export const OPEN_DOOR: TileDto = {
     tileType: TileType.OpenedDoor,
     tileUrl: OPENED_DOOR_URL,
     itemType: '',
-    tileCoord: { x: 0, y: 0 },
+    tileCoord: { x: 0, y: 0 } as CoordinateDto,
 };
 
 export const MOCK_GAME_1: GameMap = {
