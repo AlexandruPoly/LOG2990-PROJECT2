@@ -132,8 +132,4 @@ describe('GameDrawingComponent', () => {
 
         expect(disconnectSpy).toHaveBeenCalled();
     });
-
-    it('', () => {
-
-    });
 });

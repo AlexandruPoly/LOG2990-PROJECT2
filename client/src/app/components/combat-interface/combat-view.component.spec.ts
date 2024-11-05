@@ -21,19 +21,20 @@ describe('CombatViewComponent', () => {
             defenderDice: 4,
             inCombat: true,
         };
-      
+
         gamePageServiceMock = {
-        statToArray: jasmine.createSpy('statToArray').and.returnValue([]),
+            statToArray: jasmine.createSpy('statToArray').and.returnValue([]),
         };
-      
+
         inGameServiceMock = {
-        attack: jasmine.createSpy('attack'),
-        flee: jasmine.createSpy('flee'),
+            attack: jasmine.createSpy('attack'),
+            flee: jasmine.createSpy('flee'),
         };
 
         await TestBed.configureTestingModule({
             imports: [EightBitButtonComponent],
-            providers: [{ provide: GameDataService, useValue: gameDataServiceMock },
+            providers: [
+                { provide: GameDataService, useValue: gameDataServiceMock },
                 { provide: GamePageService, useValue: gamePageServiceMock },
                 { provide: InGameService, useValue: inGameServiceMock },
             ],
@@ -51,41 +52,43 @@ describe('CombatViewComponent', () => {
     it('should create the combat view component', () => {
         expect(component).toBeTruthy();
     });
-    
+
     it('should return player character from game data service', () => {
         expect(component.playerCharacter).toEqual(gameDataServiceMock.playerCharacter);
     });
-    
+
     it('should return opponent character from game data service', () => {
         expect(component.opponentCharacter).toEqual(gameDataServiceMock.opponentCharacter);
     });
-    
+
     it('should return myTurn status from game data service', () => {
         expect(component.myTurn).toBeTrue();
     });
 
     it('should return attacker dice value from game data service', () => {
-        expect(component.attackerDice).toBe(3);
-      });
-    
-      it('should return defender dice value from game data service', () => {
-        expect(component.defenderDice).toBe(4);
-      });
+        const attackerDice = 3;
+        expect(component.attackerDice).toBe(attackerDice);
+    });
+
+    it('should return defender dice value from game data service', () => {
+        const defenderDice = 4;
+        expect(component.defenderDice).toBe(defenderDice);
+    });
 
     it('should return inCombat status from game data service', () => {
         expect(component.inCombat).toBeTrue();
-      });
-    
+    });
+
     it('should call inGameService.attack when attack is called', () => {
         component.attack();
         expect(inGameServiceMock.attack).toHaveBeenCalled();
     });
-    
+
     it('should call inGameService.flee when flee is called', () => {
         component.flee();
         expect(inGameServiceMock.flee).toHaveBeenCalled();
-      });
-    
+    });
+
     it('should return correct dice image for given dice value', () => {
         const expectedImages = [
             'assets/dice/DICE_ONE.png',
@@ -96,16 +99,17 @@ describe('CombatViewComponent', () => {
             'assets/dice/DICE_SIX.png',
             'assets/dice/DICE_ZERO.png',
         ];
-    
+
         expectedImages.forEach((expectedImage, index) => {
-        const diceValue = index + 1;
-        const actualImage = component.diceImage(diceValue);
-        expect(actualImage).toBe(expectedImage);
+            const diceValue = index + 1;
+            const actualImage = component.diceImage(diceValue);
+            expect(actualImage).toBe(expectedImage);
         });
     });
 
     it('should use gamePageService.statToArray to convert stat to array', () => {
-            component.statToArray(5);
-            expect(gamePageServiceMock.statToArray).toHaveBeenCalledWith(5);
+        const stat = 5;
+        component.statToArray(stat);
+        expect(gamePageServiceMock.statToArray).toHaveBeenCalledWith(stat);
     });
 });

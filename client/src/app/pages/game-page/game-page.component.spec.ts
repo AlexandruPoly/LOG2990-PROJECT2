@@ -205,14 +205,14 @@ describe('GamePageComponent', () => {
 
     it('should return the active player character when activePlayerId matches a character in characterList', () => {
         const result = component.playerTurn();
-    
+
         expect(result).toEqual(MOCK_CHARACTER_1);
-      });
+    });
 
     it('should return undefined when activePlayerId does not match a character in characterList', () => {
         mockGameDataService.activePlayerID = 'invalid-id';
         const result = component.playerTurn();
-    
+
         expect(result).toEqual({} as Character);
-      });
+    });
 });
