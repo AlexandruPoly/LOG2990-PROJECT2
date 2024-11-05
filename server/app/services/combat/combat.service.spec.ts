@@ -1,4 +1,4 @@
-import { FLEE_FAIL, FLEE_SUCCESS, ICE_DEBUFF, COMBAT_TURN_DURATION_NERF, COMBAT_TURN_DURATION } from '@app/const/const-values';
+import { COMBAT_TURN_DURATION, COMBAT_TURN_DURATION_NERF, FLEE_FAIL, FLEE_SUCCESS, ICE_DEBUFF } from '@app/const/const-values';
 import { MOCK_CHARACTER_1, MOCK_CHARACTER_2 } from '@app/mocks/mock-character';
 import { MOCK_TILE_1, MOCK_TILE_3 } from '@app/mocks/mock-games';
 import { mockServer } from '@app/mocks/mock-server';
@@ -27,6 +27,7 @@ describe('CombatService', () => {
                     useValue: {
                         getPlayerOne: jest.fn().mockImplementation(() => mockPlayerOne),
                         getPlayerTwo: jest.fn().mockImplementation(() => mockPlayerTwo),
+                        setIsInCombat: jest.fn(),
                         setPlayerOne: jest.fn(),
                         setPlayerTwo: jest.fn(),
                         decrementLifePlayer2: jest.fn(),

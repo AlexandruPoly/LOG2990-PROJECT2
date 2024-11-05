@@ -1,9 +1,11 @@
 import { MOCK_CHARACTER_1 } from '@app/mocks/mock-character';
 import { MOCK_GAME_1 } from '@app/mocks/mock-games';
 import { ActionService } from '@app/services/action/action.service';
+import { CombatManagementService } from '@app/services/combat-management/combat-management.service';
 import { GameViewService } from '@app/services/game-view/game-view.service';
 import { MovementService } from '@app/services/movement/movement.service';
 import { TimeService } from '@app/services/time/time.service';
+import { TimerService } from '@app/services/timer/timer.service';
 import { TimerService } from '@app/services/timer/timer.service';
 import { TurnManagementService } from '@app/services/turn-management/turn-management.service';
 import { Character } from '@common/character';
@@ -78,6 +80,12 @@ describe('GameViewManagementService', () => {
                     useValue: {
                         pauseTurnTimer: jest.fn(),
                         resumeTimer: jest.fn(),
+                    },
+                },
+                {
+                    provide: CombatManagementService,
+                    useValue: {
+                        someMethod: jest.fn(),
                     },
                 },
             ],

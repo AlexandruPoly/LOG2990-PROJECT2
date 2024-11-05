@@ -75,6 +75,19 @@ export class GameViewService {
         return gameData ? gameData.exitedPlayers : undefined;
     }
 
+    getIsInCombat(accessCode: string): boolean | undefined {
+        const gameData = this.gameData.get(accessCode);
+        return gameData ? gameData.isInCombat : undefined;
+    }
+
+    setIsInCombat(accessCode: string, isInCombat: boolean) {
+        const gameData = this.gameData.get(accessCode);
+        if (gameData) {
+            gameData.isInCombat = isInCombat;
+            this.gameData.set(accessCode, gameData);
+        }
+    }
+
     playerExit(accessCode: string, player: Character, server: Server): void {
         const gameData = this.gameData.get(accessCode);
         if (gameData) {
@@ -89,7 +102,6 @@ export class GameViewService {
                 userName: player.name,
                 exitedPlayers: gameData.exitedPlayers,
             });
-
             this.gameData.set(accessCode, gameData);
         }
     }

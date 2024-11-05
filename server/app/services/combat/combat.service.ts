@@ -1,12 +1,12 @@
-import { TileType } from '@common/const-tile';
 import { COMBAT_TURN_DURATION, COMBAT_TURN_DURATION_NERF, D4, D6, EVADE_CHANCE, ICE_DEBUFF } from '@app/const/const-values';
 import { AttackData } from '@app/interfaces/game-data';
 import { GameViewService } from '@app/services/game-view/game-view.service';
+import { TimerService } from '@app/services/timer/timer.service';
 import { Character } from '@common/character';
 import { N_FLEE_ATTEMPT } from '@common/const';
+import { TileType } from '@common/const-tile';
 import { Coordinate } from '@common/coordinate';
 import { Injectable } from '@nestjs/common';
-import { TimerService } from '@app/services/timer/timer.service';
 import { Server } from 'socket.io';
 
 @Injectable()
@@ -20,6 +20,7 @@ export class CombatService {
         player1.fleeAttemptRemaining = N_FLEE_ATTEMPT;
         player2.fleeAttemptRemaining = N_FLEE_ATTEMPT;
         this.decideInitiative(player1, player2, accessCode);
+        this.gameViewService.setIsInCombat(accessCode, true);
         return this.gameViewService.getPlayerOne(accessCode);
     }
 
