@@ -32,7 +32,6 @@ export class GamePageService {
         this.inGameService.leftClick(coordinate);
     }
 
-
     handleRightClick(coordinate: Coordinate): void {
         if (this.gameDataService.activePlayerID === this.gameDataService.playerCharacter.id) {
             this.tileInfos.tile = this.gameDataService.gameMap.mapGrid[coordinate.x][coordinate.y];

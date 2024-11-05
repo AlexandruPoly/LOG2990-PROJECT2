@@ -191,7 +191,7 @@ export class InGameService {
 
         this.gameDataService.socketClientService.on(SocketEvent.DoorAction, (data: { gameMap: GameMap }) => {
             this.gameDataService.gameMap = data.gameMap;
-            if(this.gameDataService.playerCharacter.id === this.gameDataService.activePlayerID) {
+            if (this.gameDataService.playerCharacter.id === this.gameDataService.activePlayerID) {
                 this.updatePossibleMoves();
             }
         });
@@ -200,7 +200,6 @@ export class InGameService {
             if (this.gameDataService.playerCharacter.id === this.gameDataService.activePlayerID) {
                 this.updatePossibleMoves();
             }
-            
         });
 
         this.gameDataService.socketClientService.on(SocketEvent.PlayerLeft, (data: { exitedPlayers: Character[] }) => {

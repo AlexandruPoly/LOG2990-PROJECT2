@@ -283,5 +283,4 @@ export class GameViewService {
             this.gameData.set(accessCode, gameData);
         }
     }
-
 }

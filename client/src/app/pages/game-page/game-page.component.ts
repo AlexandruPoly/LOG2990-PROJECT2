@@ -44,18 +44,6 @@ export class GamePageComponent implements OnInit, OnDestroy {
         private gameDataService: GameDataService,
     ) {}
 
-    @HostListener('window:resize', ['$event'])
-    onResize(event: Event) {
-        this.gamePageService.onResize();
-    }
-
-    @HostListener('document:visibilitychange', [])
-    onVisibilityChange() {
-        if (document.visibilityState === 'visible') {
-            this.gamePageService.onResize();
-        }
-    }
-
     get playerWon(): Character | undefined {
         return this.gameDataService.playerWon;
     }
@@ -130,6 +118,18 @@ export class GamePageComponent implements OnInit, OnDestroy {
 
     get isBetweenTurns(): boolean {
         return this.gameDataService.isBetweenTurns;
+    }
+
+    @HostListener('window:resize', [])
+    onResize() {
+        this.gamePageService.onResize();
+    }
+
+    @HostListener('document:visibilitychange', [])
+    onVisibilityChange() {
+        if (document.visibilityState === 'visible') {
+            this.gamePageService.onResize();
+        }
     }
 
     ngOnInit(): void {

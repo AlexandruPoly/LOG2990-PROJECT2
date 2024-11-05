@@ -11,11 +11,11 @@ import { Coordinate } from '@common/coordinate';
 import { ReachableTileInfo } from '@common/reachable-tile-info';
 import { Injectable } from '@nestjs/common';
 import { Server, Socket } from 'socket.io';
-import { TimerService } from '../timer/timer.service';
-import { timer } from 'rxjs';
+import { TimerService } from '@app/services/timer/timer.service';
 
 @Injectable()
 export class GameViewManagementService {
+    // eslint-disable-next-line max-params
     constructor(
         private readonly actionService: ActionService,
         private readonly gameViewService: GameViewService,
@@ -43,7 +43,7 @@ export class GameViewManagementService {
         const movementLeft = this.gameViewService.getPlayerById(accessCode, characterId).movementLeft;
 
         let possibleMoves = [];
-        
+
         if (movementLeft > 0) {
             possibleMoves = await this.movementService.calculateReachableTilesWithPaths(
                 this.gameViewService.getGameMap(accessCode).mapGrid,
@@ -53,8 +53,14 @@ export class GameViewManagementService {
             );
         }
 
-        if (this.verifyPlayerCanContinueTurn(client, accessCode, server,
-                {actionTab, possibleMoves, characterName: this.gameViewService.getPlayerById(accessCode, characterId).name, isAction})) {
+        if (
+            this.verifyPlayerCanContinueTurn(client, accessCode, server, {
+                actionTab,
+                possibleMoves,
+                characterName: this.gameViewService.getPlayerById(accessCode, characterId).name,
+                isAction,
+            })
+        ) {
             return;
         }
 
@@ -115,11 +121,12 @@ export class GameViewManagementService {
         server.to(accessCode).emit(SocketEvent.PlayerMoved);
     }
 
-    verifyPlayerCanContinueTurn(client: Socket, accessCode: string, server: Server,
-        data: {actionTab: Coordinate[],
-                possibleMoves: ReachableTileInfo[],
-                characterName: string
-                isAction: boolean}): boolean {
+    verifyPlayerCanContinueTurn(
+        client: Socket,
+        accessCode: string,
+        server: Server,
+        data: { actionTab: Coordinate[]; possibleMoves: ReachableTileInfo[]; characterName: string; isAction: boolean },
+    ): boolean {
         if ((data.actionTab.length === 0 || !data.isAction) && data.possibleMoves.length <= 1) {
             server.to(accessCode).emit(SocketEvent.LogMessage, {
                 userName: data.characterName,
