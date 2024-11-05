@@ -61,11 +61,7 @@ describe('DisconnectionManagerService', () => {
 
             expect(lobbyService.getPlayerRoomAndIdBySocketId).toHaveBeenCalledWith(mockSocket.id);
             expect(lobbyService.getRoom).toHaveBeenCalledWith(playerData.accessCode);
-            expect(gameViewManagementService.handleDisconnectGameView).toHaveBeenCalledWith(
-                mockSocket,
-                playerData.accessCode,
-                mockServer,
-            );
+            expect(gameViewManagementService.handleDisconnectGameView).toHaveBeenCalledWith(mockSocket, playerData.accessCode, mockServer);
             expect(lobbyManagementService.handleDisconnectLobby).not.toHaveBeenCalled();
         });
 
@@ -79,11 +75,7 @@ describe('DisconnectionManagerService', () => {
 
             expect(lobbyService.getPlayerRoomAndIdBySocketId).toHaveBeenCalledWith(mockSocket.id);
             expect(lobbyService.getRoom).toHaveBeenCalledWith(playerData.accessCode);
-            expect(lobbyManagementService.handleDisconnectLobby).toHaveBeenCalledWith(
-                mockSocket,
-                playerData.accessCode,
-                mockServer,
-            );
+            expect(lobbyManagementService.handleDisconnectLobby).toHaveBeenCalledWith(mockSocket, playerData.accessCode, mockServer);
             expect(gameViewManagementService.handleDisconnectGameView).not.toHaveBeenCalled();
         });
 

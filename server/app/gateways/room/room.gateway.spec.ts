@@ -79,9 +79,7 @@ describe('RoomGateway', () => {
                 },
                 {
                     provide: TurnManagementService,
-                    useValue: { handleStartTurn: jest.fn(), 
-                        handleEndTurn: jest.fn(),
-                    handleStartBreak: jest.fn() },
+                    useValue: { handleStartTurn: jest.fn(), handleEndTurn: jest.fn(), handleStartBreak: jest.fn() },
                 },
                 {
                     provide: DisconnectionManagerService,
@@ -257,13 +255,12 @@ describe('RoomGateway', () => {
         it('should call handlePlayerAttack on CombatManagementService', () => {
             const client: Partial<Socket> = {};
             const accessCode = 'test-access-code';
-    
+
             gateway.handleCombatTimerExpired(client as Socket, accessCode);
-    
+
             expect(combatManagementService.handlePlayerAttack).toHaveBeenCalledWith(mockServer, accessCode);
         });
     });
-    
 
     describe('playerList', () => {
         it('should call getPlayerList on GameViewManagementService', () => {
@@ -312,23 +309,18 @@ describe('RoomGateway', () => {
                 destination: { x: 10, y: 20 } as Coordinate,
                 character: { id: 'char-id', name: 'Test Character' } as Character,
             };
-    
+
             gateway.actionClicked(client as Socket, data);
-    
-            expect(actionService.actionPerformedOn).toHaveBeenCalledWith(
-                mockServer,
-                data.accessCode,
-                data.destination,
-                data.character
-            );
+
+            expect(actionService.actionPerformedOn).toHaveBeenCalledWith(mockServer, data.accessCode, data.destination, data.character);
         });
     });
 
     describe('gameEnded', () => {
         it('should call startEndGameTimer on TimerService with correct parameters', () => {
-            const client: Partial<Socket> = {};    
+            const client: Partial<Socket> = {};
             gateway.gameEnded(client as Socket, testAccessCode);
-    
+
             expect(timerService.startEndGameTimer).toHaveBeenCalledWith(testAccessCode, mockServer, END_GAME_DURATION);
         });
     });

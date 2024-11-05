@@ -1,10 +1,10 @@
+import { SPAWN_DECREMENT } from '@app/const/const-values';
+import { RoomData } from '@app/interfaces/room-data';
 import { MOCK_CHARACTER_1, MOCK_CHARACTER_2 } from '@app/mocks/mock-character';
-import { Coordinate } from '@common/coordinate';
 import { MAX_PLAYERS_FULL, MAX_PLAYERS_NOT_FULL, MOCK_ROOM } from '@app/mocks/mock-room';
+import { Coordinate } from '@common/coordinate';
 import { Test, TestingModule } from '@nestjs/testing';
 import { LobbyService } from './lobby.service';
-import { RoomData } from '@app/interfaces/room-data';
-import { MAX_SPEED, MIN_SPEED } from '@app/const/const-values';
 
 describe('LobbyService', () => {
     let service: LobbyService;
@@ -284,19 +284,25 @@ describe('LobbyService', () => {
                 players: [{ ...MOCK_CHARACTER_1 }, { ...MOCK_CHARACTER_2 }],
             };
             service['rooms'].set(room.accessCode, room);
-            const spawnPoints: Coordinate[] = [{ x: 1, y: 1 }, { x: 2, y: 2 }];
-            jest.spyOn(Math, 'random').mockReturnValue(0.5);
-    
+            const spawnPoints: Coordinate[] = [
+                { x: 1, y: 1 },
+                { x: 2, y: 2 },
+            ];
+            jest.spyOn(Math, 'random').mockReturnValue(SPAWN_DECREMENT);
+
             service.assignSpawnPointsToPlayers(room.accessCode, spawnPoints);
-    
+
             expect(room.players[0].position).toEqual(spawnPoints[0]);
             expect(room.players[0].spawnPosition).toEqual(spawnPoints[0]);
             expect(room.players[1].position).toEqual(spawnPoints[1]);
             expect(room.players[1].spawnPosition).toEqual(spawnPoints[1]);
         });
-    
+
         it('should return an empty array if the room does not exist', () => {
-            const spawnPoints: Coordinate[] = [{ x: 1, y: 1 }, { x: 2, y: 2 }];
+            const spawnPoints: Coordinate[] = [
+                { x: 1, y: 1 },
+                { x: 2, y: 2 },
+            ];
             const result = service.assignSpawnPointsToPlayers('invalid-code', spawnPoints);
             expect(result).toEqual([]);
         });

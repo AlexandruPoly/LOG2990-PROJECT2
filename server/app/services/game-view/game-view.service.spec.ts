@@ -1,19 +1,23 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { GameViewService } from './game-view.service';
-import { TimerService } from '@app/services/timer/timer.service';
-import { MOCK_CHARACTER_LIST, MOCK_CHARACTER_1 } from '@app/mocks/mock-character';
+import { MOCK_CHARACTER_1, MOCK_CHARACTER_LIST } from '@app/mocks/mock-character';
 import { MOCK_GAME_1 } from '@app/mocks/mock-games';
-import { Coordinate } from '@common/coordinate';
+import { TimerService } from '@app/services/timer/timer.service';
 import { ItemType } from '@common/const-items';
-import { Server } from 'socket.io';
+import { Coordinate } from '@common/coordinate';
 import { Tile } from '@common/tile';
+import { Test, TestingModule } from '@nestjs/testing';
+import { Server } from 'socket.io';
+import { GameViewService } from './game-view.service';
 
 describe('GameViewService', () => {
     let service: GameViewService;
     let timerService: TimerService;
     const accessCode = 'test-access-code';
-    const mockServer = { to: jest.fn().mockReturnThis(), emit: jest.fn(), in: jest.fn().mockReturnThis(),
-        socketsLeave: jest.fn() } as unknown as Server;
+    const mockServer = {
+        to: jest.fn().mockReturnThis(),
+        emit: jest.fn(),
+        in: jest.fn().mockReturnThis(),
+        socketsLeave: jest.fn(),
+    } as unknown as Server;
 
     beforeEach(async () => {
         const module: TestingModule = await Test.createTestingModule({
@@ -206,12 +210,12 @@ describe('GameViewService', () => {
                 activePlayerIndex: 1,
                 timer: { countDown: 0, timeStamp: 0, interval: null, expirationEvent: '' },
             };
-            
+
             service.setGameData(accessCode, mockGameData);
             const result = service.getActivePlayerIndex(accessCode);
             expect(result).toBe(1);
         });
-    
+
         it('should return undefined if no game data exists for the given access code', () => {
             const result = service.getActivePlayerIndex('non-existent-access-code');
             expect(result).toBeUndefined();
@@ -231,12 +235,12 @@ describe('GameViewService', () => {
                 activePlayerIndex: 0,
                 timer: mockTimer,
             };
-            
+
             service.setGameData(accessCode, mockGameData);
             const result = service.getTimer(accessCode);
             expect(result).toEqual(mockTimer);
         });
-    
+
         it('should return undefined if no game data exists for the given access code', () => {
             const result = service.getTimer('non-existent-access-code');
             expect(result).toBeUndefined();
@@ -255,7 +259,7 @@ describe('GameViewService', () => {
                 activePlayerIndex: 1,
                 timer: { countDown: 0, timeStamp: 0, interval: null, expirationEvent: '' },
             };
-    
+
             service.setGameData(accessCode, mockGameData);
             const result = service.getActivePlayer(accessCode);
             expect(result).toEqual(MOCK_CHARACTER_LIST[1]);
@@ -264,6 +268,7 @@ describe('GameViewService', () => {
 
     describe('setTurnCounter', () => {
         it('should set the turn counter for the given access code', () => {
+            const TURN_COUNTER = 5;
             const mockGameData = {
                 gameMap: MOCK_GAME_1,
                 playerList: MOCK_CHARACTER_LIST,
@@ -274,11 +279,11 @@ describe('GameViewService', () => {
                 activePlayerIndex: 0,
                 timer: { countDown: 0, timeStamp: 0, interval: null, expirationEvent: '' },
             };
-    
+
             service.setGameData(accessCode, mockGameData);
-            service.setTurnCounter(accessCode, 5);
+            service.setTurnCounter(accessCode, TURN_COUNTER);
             const updatedGameData = service.getGameData(accessCode);
-            expect(updatedGameData?.turnCounter).toBe(5);
+            expect(updatedGameData?.turnCounter).toBe(TURN_COUNTER);
         });
     });
 
@@ -294,9 +299,9 @@ describe('GameViewService', () => {
                 activePlayerIndex: 0,
                 timer: { countDown: 0, timeStamp: 0, interval: null, expirationEvent: '' },
             };
-    
+
             const newGameMap = { ...MOCK_GAME_1, mapName: 'New Game Map' };
-    
+
             service.setGameData(accessCode, mockGameData);
             service.setGameMap(accessCode, newGameMap);
             const updatedGameData = service.getGameData(accessCode);
@@ -315,12 +320,12 @@ describe('GameViewService', () => {
                 activePlayerIndex: 0,
                 timer: { countDown: 0, timeStamp: 0, interval: null, expirationEvent: '' },
             };
-            
+
             service.setGameData(accessCode, mockGameData);
             const result = service.getGameMap(accessCode);
             expect(result).toEqual(MOCK_GAME_1);
         });
-    
+
         it('should return undefined if no game data exists for the given access code', () => {
             const result = service.getGameMap('non-existent-access-code');
             expect(result).toBeUndefined();
@@ -339,7 +344,7 @@ describe('GameViewService', () => {
                 activePlayerIndex: 0,
                 timer: { countDown: 0, timeStamp: 0, interval: null, expirationEvent: '' },
             };
-    
+
             service.setGameData(accessCode, mockGameData);
             service.decrementFleeAttemptPlayer1(accessCode);
             const updatedGameData = service.getGameData(accessCode);
@@ -359,7 +364,7 @@ describe('GameViewService', () => {
                 activePlayerIndex: 0,
                 timer: { countDown: 0, timeStamp: 0, interval: null, expirationEvent: '' },
             };
-    
+
             service.setGameData(accessCode, mockGameData);
             service.decrementFleeAttemptPlayer2(accessCode);
             const updatedGameData = service.getGameData(accessCode);
@@ -379,11 +384,12 @@ describe('GameViewService', () => {
                 activePlayerIndex: 0,
                 timer: { countDown: 0, timeStamp: 0, interval: null, expirationEvent: '' },
             };
-    
+            const FINAL_HEALTH = playerTwo.health - 1;
+
             service.setGameData(accessCode, mockGameData);
             service.decrementLifePlayer2(accessCode);
             const updatedGameData = service.getGameData(accessCode);
-            expect(updatedGameData?.playerTwo?.health).toBe(4);
+            expect(updatedGameData?.playerTwo?.health).toBe(FINAL_HEALTH);
         });
     });
     describe('resetPlayerHealth', () => {
@@ -401,19 +407,19 @@ describe('GameViewService', () => {
                 activePlayerIndex: 0,
                 timer: { countDown: 0, timeStamp: 0, interval: null, expirationEvent: '' },
             };
-    
+
             service.setGameData(accessCode, mockGameData);
             service.resetPlayerHealth(accessCode);
-    
+
             const updatedGameData = service.getGameData(accessCode);
             expect(updatedGameData?.playerOne?.health).toBe(playerOne.maxHealth);
             expect(updatedGameData?.playerTwo?.health).toBe(playerTwo.maxHealth);
-            expect(updatedGameData?.playerList.find(p => p.id === 'player3')?.health).toBe(5);
+            expect(updatedGameData?.playerList.find((p) => p.id === 'player3')?.health).toBe(otherPlayer.maxHealth);
         });
     });
-    
+
     describe('resetPlayerMovementLeft', () => {
-        it('should reset each player\'s movement left to their speed', () => {
+        it("should reset each player's movement left to their speed", () => {
             const playerOne = { ...MOCK_CHARACTER_1, movementLeft: 0, speed: 4 };
             const playerTwo = { ...MOCK_CHARACTER_1, id: 'player2', movementLeft: 1, speed: 6 };
             const mockGameData = {
@@ -426,10 +432,10 @@ describe('GameViewService', () => {
                 activePlayerIndex: 0,
                 timer: { countDown: 0, timeStamp: 0, interval: null, expirationEvent: '' },
             };
-    
+
             service.setGameData(accessCode, mockGameData);
             service.resetPlayerMovementLeft(accessCode);
-    
+
             const updatedGameData = service.getGameData(accessCode);
             expect(updatedGameData?.playerList[0].movementLeft).toBe(playerOne.speed);
             expect(updatedGameData?.playerList[1].movementLeft).toBe(playerTwo.speed);

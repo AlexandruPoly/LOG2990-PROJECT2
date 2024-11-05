@@ -28,8 +28,8 @@ describe('TimeService', () => {
 
         it('should return a time in 24-hour "HH:mm:ss" format', () => {
             const result = service.getCurrentTime();
-            
-            const timeFormat = /^\d{2}:\d{2}:\d{2}$/;  
+
+            const timeFormat = /^\d{2}:\d{2}:\d{2}$/;
             expect(result).toMatch(timeFormat);
         });
     });

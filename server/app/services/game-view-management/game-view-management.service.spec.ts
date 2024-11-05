@@ -1,30 +1,33 @@
-import { GameMap } from '@app/interfaces/game-map';
-import { MOCK_GAME_1 } from '@app/mocks/mock-games';
 import { MOCK_CHARACTER_1 } from '@app/mocks/mock-character';
-import { mockSocket } from '@app/mocks/mock-socket';
+import { MOCK_GAME_1 } from '@app/mocks/mock-games';
 import { ActionService } from '@app/services/action/action.service';
 import { GameViewService } from '@app/services/game-view/game-view.service';
 import { MovementService } from '@app/services/movement/movement.service';
 import { TimeService } from '@app/services/time/time.service';
 import { TurnManagementService } from '@app/services/turn-management/turn-management.service';
-import { SocketEvent } from '@common/cons-socket-events';
-import { Coordinate } from '@common/coordinate';
 import { Character } from '@common/character';
 import { LogMessage } from '@common/cons-log';
-import { Test, TestingModule } from '@nestjs/testing';
-import { Socket } from 'socket.io';
-import { GameViewManagementService } from './game-view-management.service';
+import { SocketEvent } from '@common/cons-socket-events';
+import { Coordinate } from '@common/coordinate';
 import { ReachableTileInfo } from '@common/reachable-tile-info';
+import { Test, TestingModule } from '@nestjs/testing';
+import { Server, Socket } from 'socket.io';
+import { GameViewManagementService } from './game-view-management.service';
 
 describe('GameViewManagementService', () => {
     let service: GameViewManagementService;
     let gameViewService: GameViewService;
+    const emit: jest.Mock = jest.fn();
+    const mockServer: Partial<Server> = { to: jest.fn().mockReturnValue(emit), emit: jest.fn() };
+    const mockClient: Partial<Socket> = { emit: jest.fn() };
     const accessCode = 'test-access-code';
     const characterId = 'character1';
     const mockCharacter: Character = { ...MOCK_CHARACTER_1 };
-    const mockPlayerList: Character[] = [{ ...MOCK_CHARACTER_1, id: 'player1' }, { ...MOCK_CHARACTER_1, id: 'player2' }];
+    const mockPlayerList: Character[] = [
+        { ...MOCK_CHARACTER_1, id: 'player1' },
+        { ...MOCK_CHARACTER_1, id: 'player2' },
+    ];
     const mockReachableTileInfo: ReachableTileInfo[] = [{ coordinate: { x: 1, y: 1 }, path: [{ x: 1, y: 1 }], cost: 1 }];
-    const mockSocketInstance = mockSocket as Socket;
 
     beforeEach(async () => {
         const module: TestingModule = await Test.createTestingModule({
@@ -47,6 +50,7 @@ describe('GameViewManagementService', () => {
                         getPlayerBySocketId: jest.fn().mockReturnValue(mockCharacter),
                         getActivePlayerId: jest.fn().mockReturnValue(characterId), // Added getActivePlayerId mock
                         deleteGame: jest.fn(),
+                        playerExit: jest.fn(),
                     },
                 },
                 {
@@ -78,25 +82,26 @@ describe('GameViewManagementService', () => {
     it('should be defined', () => {
         expect(service).toBeDefined();
     });
-    
+
     describe('getPlayerList', () => {
         it('should emit the player list to the specified access code', () => {
-            const server = { to: jest.fn().mockReturnThis(), emit: jest.fn() } as any;
-            service.getPlayerList(accessCode, server);
+            service.getPlayerList(accessCode, mockServer as Server);
 
             expect(gameViewService.getPlayerList).toHaveBeenCalledWith(accessCode);
-            expect(server.to).toHaveBeenCalledWith(accessCode);
-            expect(server.emit).toHaveBeenCalledWith(SocketEvent.PlayerList, mockPlayerList);
+            expect(mockServer.to).toHaveBeenCalledWith(accessCode);
+            expect(mockServer.emit).toHaveBeenCalledWith(SocketEvent.PlayerList, mockPlayerList);
         });
     });
 
     describe('getPossibleMoves', () => {
         it('should emit possible actions and moves for a character', async () => {
-            const client = { emit: jest.fn() } as any;
-            const characterId = 'player1';
-            
-            const actionTab = [{ x: 0, y: 1 }, { x: 1, y: 2 }];
-    
+            const characterIdP1 = 'player1';
+
+            const actionTab = [
+                { x: 0, y: 1 },
+                { x: 1, y: 2 },
+            ];
+
             jest.spyOn(service['actionService'], 'isActionPossible').mockReturnValue(actionTab);
             jest.spyOn(service['movementService'], 'calculateReachableTilesWithPaths').mockResolvedValue(mockReachableTileInfo);
             jest.spyOn(gameViewService, 'getPlayerById').mockReturnValue({
@@ -104,65 +109,61 @@ describe('GameViewManagementService', () => {
                 position: { x: 0, y: 0 },
                 movementLeft: 5,
             });
-    
-            await service.getPossibleMoves(client, accessCode, characterId);
-    
-            expect(client.emit).toHaveBeenCalledWith(SocketEvent.possibleActions, actionTab);
-            expect(client.emit).toHaveBeenCalledWith(SocketEvent.GetPossibleMoves, mockReachableTileInfo);
+
+            await service.getPossibleMoves(mockClient as Socket, accessCode, characterIdP1);
+
+            expect(mockClient.emit).toHaveBeenCalledWith(SocketEvent.possibleActions, actionTab);
+            expect(mockClient.emit).toHaveBeenCalledWith(SocketEvent.GetPossibleMoves, mockReachableTileInfo);
         });
     });
 
     describe('setPlayerMove', () => {
         it('should emit invalid move if destination is unreachable', async () => {
-            const client = { id: 'socket1', emit: jest.fn() } as any;
-            const server = { to: jest.fn().mockReturnThis(), emit: jest.fn() } as any;
             const destination: Coordinate = { x: 5, y: 5 };
 
             jest.spyOn(service['movementService'], 'calculateReachableTilesWithPaths').mockResolvedValue([]); // No reachable moves
             jest.spyOn(gameViewService, 'getPlayerById').mockReturnValue({ ...mockCharacter, name: 'PlayerOne', position: { x: 0, y: 0 }, speed: 3 });
 
-            await service.setPlayerMove(client, server, accessCode, characterId, destination);
+            await service.setPlayerMove(mockClient as Socket, mockServer as Server, accessCode, characterId, destination);
 
-            expect(server.to).toHaveBeenCalledWith(accessCode);
-            expect(server.emit).toHaveBeenCalledWith(SocketEvent.LogMessage, {
+            expect(mockServer.to).toHaveBeenCalledWith(accessCode);
+            expect(mockServer.emit).toHaveBeenCalledWith(SocketEvent.LogMessage, {
                 userName: 'PlayerOne',
                 message: LogMessage.InvalidMove,
-                sentTime: expect.anything(),
+                sentTime: undefined,
                 is2PlayersToShow: true,
             });
-            expect(server.emit).toHaveBeenCalledWith(SocketEvent.PlayerMoved);
+            expect(mockServer.emit).toHaveBeenCalledWith(SocketEvent.PlayerMoved);
         });
     });
 
     describe('handleDisconnectGameView', () => {
         it('should handle player exit and delete game if only one player remains', () => {
-            const client = { id: 'socket1' } as any;
-            const server = { to: jest.fn().mockReturnThis(), emit: jest.fn() } as any;
             const playerData = { ...mockCharacter, id: 'player1' };
 
             jest.spyOn(gameViewService, 'getPlayerBySocketId').mockReturnValue(playerData);
             jest.spyOn(gameViewService, 'getPlayerList').mockReturnValue([playerData]);
-            jest.spyOn(gameViewService, 'deleteGame').mockImplementation();
+            jest.spyOn(gameViewService, 'deleteGame');
+            jest.spyOn(gameViewService, 'playerExit').mockImplementation();
 
-            service.handleDisconnectGameView(client, accessCode, server);
+            service.handleDisconnectGameView(mockClient as Socket, accessCode, mockServer as Server);
 
-            expect(gameViewService.getPlayerBySocketId).toHaveBeenCalledWith(accessCode, client.id);
-            expect(gameViewService.deleteGame).toHaveBeenCalledWith(accessCode, server);
+            expect(gameViewService.getPlayerBySocketId).toHaveBeenCalledWith(accessCode, mockClient.id);
+            expect(gameViewService.deleteGame).toHaveBeenCalledWith(accessCode, mockServer as Server);
         });
 
         it('should handle player exit and emit remaining players if more than one player remains', () => {
-            const client = { id: 'socket2' } as any;
-            const server = { to: jest.fn().mockReturnThis(), emit: jest.fn() } as any;
             const playerData = { ...mockCharacter, id: 'player2' };
             const remainingPlayers = [mockCharacter, playerData];
 
             jest.spyOn(gameViewService, 'getPlayerBySocketId').mockReturnValue(playerData);
             jest.spyOn(gameViewService, 'getPlayerList').mockReturnValue(remainingPlayers);
+            jest.spyOn(gameViewService, 'playerExit');
 
-            service.handleDisconnectGameView(client, accessCode, server);
+            service.handleDisconnectGameView(mockClient as Socket, accessCode, mockServer as Server);
 
-            expect(server.to).toHaveBeenCalledWith(accessCode);
-            expect(server.emit).toHaveBeenCalledWith(SocketEvent.PlayerList, remainingPlayers);
+            expect(mockServer.to).toHaveBeenCalledWith(accessCode);
+            expect(mockServer.emit).toHaveBeenCalledWith(SocketEvent.PlayerList, remainingPlayers);
         });
     });
 });

@@ -66,7 +66,7 @@ export class GameViewManagementService {
             }
         });
 
-        if (!reachableTileInfo.path) {
+        if (!reachableTileInfo) {
             server.to(accessCode).emit(SocketEvent.LogMessage, {
                 userName: characterName,
                 message: LogMessage.InvalidMove,
