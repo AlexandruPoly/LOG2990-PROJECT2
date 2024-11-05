@@ -117,13 +117,20 @@ export class LobbyService {
 
     determinePlayersTurn(room: RoomData): void {
         room.players.sort((a, b) => b.speed - a.speed);
-
-        const firstHalfStart = 0;
-        let secondHalfStart = room.players.findIndex((player) => player.speed === MIN_SPEED);
-        secondHalfStart = secondHalfStart === -1 ? room.players.length : secondHalfStart;
-
-        this.randomizePlayerOrder(room, firstHalfStart, secondHalfStart, MAX_SPEED);
-        this.randomizePlayerOrder(room, secondHalfStart, room.players.length, MIN_SPEED);
+    
+        let startIndex = 0;
+        while (startIndex < room.players.length) {
+            const currentSpeed = room.players[startIndex].speed;
+            let endIndex = startIndex + 1;
+    
+            while (endIndex < room.players.length && room.players[endIndex].speed === currentSpeed) {
+                endIndex++;
+            }
+    
+            this.randomizePlayerOrder(room, startIndex, endIndex, currentSpeed);
+    
+            startIndex = endIndex;
+        }
     }
 
     assignSpawnPointsToPlayers(accessCode: string, spawnPoints: Coordinate[]): Coordinate[] {

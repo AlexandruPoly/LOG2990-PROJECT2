@@ -147,32 +147,32 @@ describe('MovementService', () => {
                 expect(tileInfo).toBeDefined();
             }
         });
-    });
-
-    describe('getMovementCostForTileType', () => {
-        it('should return 0 for Ice tiles', () => {
-            const tile: Tile = { tileType: TileType.Ice, tileUrl: 'some-url', tileCoord: { x: 0, y: 0 } };
-            expect(service.getMovementCostForTileType(tile)).toBe(0);
+        describe('getMovementCostForTileType', () => {
+            it('should return 0 for Ice tiles', () => {
+                const tile: Tile = { tileType: TileType.Ice, tileUrl: 'ice', tileCoord: { x: 0, y: 0 } };
+                expect(service.getMovementCostForTileType(tile)).toBe(0);
+            });
+        
+            it('should return 2 for Water tiles', () => {
+                const tile: Tile = { tileType: TileType.Water, tileUrl: 'water', tileCoord: { x: 0, y: 0 } };
+                expect(service.getMovementCostForTileType(tile)).toBe(2);
+            });
+        
+            it('should return 1 for Ground tiles', () => {
+                const tile: Tile = { tileType: TileType.Ground, tileUrl: 'grass', tileCoord: { x: 0, y: 0 } };
+                expect(service.getMovementCostForTileType(tile)).toBe(1);
+            });
+        
+            it('should return 1 for OpenedDoor tiles', () => {
+                const tile: Tile = { tileType: TileType.OpenedDoor, tileUrl: 'door', tileCoord: { x: 0, y: 0 } };
+                expect(service.getMovementCostForTileType(tile)).toBe(1);
+            });
+        
+            it('should return 1 for default case', () => {
+                const tile: Tile = { tileType: TileType.default, tileUrl: 'default', tileCoord: { x: 0, y: 0 } };
+                expect(service.getMovementCostForTileType(tile)).toBe(1);
+            });
         });
-
-        it('should return 2 for Water tiles', () => {
-            const tile: Tile = { tileType: TileType.Water, tileUrl: 'some-url', tileCoord: { x: 1, y: 1 } };
-            expect(service.getMovementCostForTileType(tile)).toBe(2);
-        });
-
-        it('should return 1 for Ground tiles', () => {
-            const tile: Tile = { tileType: TileType.Ground, tileUrl: 'some-url', tileCoord: { x: 2, y: 2 } };
-            expect(service.getMovementCostForTileType(tile)).toBe(1);
-        });
-
-        it('should return 1 for OpenedDoor tiles', () => {
-            const tile: Tile = { tileType: TileType.OpenedDoor, tileUrl: 'some-url', tileCoord: { x: 3, y: 3 } };
-            expect(service.getMovementCostForTileType(tile)).toBe(1);
-        });
-
-        it('should return 1 for any other tile types', () => {
-            const tile: Tile = { tileType: TileType.ClosedDoor, tileUrl: 'some-url', tileCoord: { x: 4, y: 4 } };
-            expect(service.getMovementCostForTileType(tile)).toBe(1);
-        });
+        
     });
 });

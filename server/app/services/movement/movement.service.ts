@@ -81,8 +81,6 @@ export class MovementService {
                 return 1;
             case TileType.OpenedDoor:
                 return 1;
-            default:
-                return 1;
         }
     }
 
