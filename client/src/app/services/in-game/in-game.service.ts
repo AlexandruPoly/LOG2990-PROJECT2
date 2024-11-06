@@ -39,6 +39,7 @@ export class InGameService {
             !this.gameDataService.isPerformingAction &&
             !this.gameDataService.inCombat
         ) {
+            console.log('drawing possible moves');
             const tileCoordinate: Coordinate[] = [];
             for (const possibleMove of this.gameDataService.possibleMoves) {
                 tileCoordinate.push(possibleMove.coordinate);
@@ -202,7 +203,6 @@ export class InGameService {
             this.router.navigate(['/']);
         });
     }
-
     private updatePlayerList() {
         this.gameDataService.socketClientService.send(SocketEvent.PlayerList, this.gameDataService.accessCode);
         this.drawEverythingBack();
