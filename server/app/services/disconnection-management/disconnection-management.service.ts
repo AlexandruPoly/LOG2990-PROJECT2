@@ -15,7 +15,7 @@ export class DisconnectionManagerService {
     handleDisconnect(client: Socket, server: Server): void {
         const playerData = this.lobbyService.getPlayerRoomAndIdBySocketId(client.id);
         if (playerData) {
-            const { accessCode } = playerData;
+            const accessCode = playerData.accessCode;
             const room = this.lobbyService.getRoom(accessCode);
 
             if (room && room.isStarted) {

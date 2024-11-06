@@ -24,12 +24,10 @@ export class GamePageService {
         this.chatAndLogsService.clearLogs();
     }
 
-    // Console log temporaire
     handleLeftClick(coordinate: Coordinate): void {
         this.inGameService.leftClick(coordinate);
     }
 
-    // Va être utile plus tard
     // eslint-disable-next-line
     handleRightClick(coordinate: Coordinate): void {
         if (this.gameDataService.activePlayerID === this.gameDataService.playerCharacter.id) {
