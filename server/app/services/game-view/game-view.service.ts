@@ -152,7 +152,16 @@ export class GameViewService {
 
     getActivePlayerId(accessCode: string): string | undefined {
         const gameData = this.gameData.get(accessCode);
-        return gameData ? gameData.playerList[gameData.activePlayerIndex].id : undefined;
+        if (
+            gameData &&
+            gameData.playerList &&
+            gameData.playerList.length > 0 &&
+            gameData.activePlayerIndex >= 0 &&
+            gameData.activePlayerIndex < gameData.playerList.length
+        ) {
+            return gameData.playerList[gameData.activePlayerIndex].id;
+        }
+        return undefined;
     }
 
     getActivePlayer(accessCode: string): Character {

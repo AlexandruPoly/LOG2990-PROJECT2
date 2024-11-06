@@ -3,7 +3,12 @@ import { TileDto } from '@app/controllers/game/dto/tile.dto';
 import { GameMap } from '@app/interfaces/game-map';
 import { CLOSED_DOOR_URL, OPENED_DOOR_URL, TileType } from '@common/const-tile';
 
-const MOCK_TILE_1: TileDto = {
+export const MIN_DICE_D4 = 1;
+export const MAX_DICE_D4 = 4;
+export const MIN_DICE_D6 = 1;
+export const MAX_DICE_D6 = 6;
+
+export const MOCK_TILE_1: TileDto = {
     tileType: TileType.Ground,
     tileUrl: 'some-url',
     itemType: 'item-type',
@@ -28,14 +33,14 @@ export const CLOSED_DOOR: TileDto = {
     tileType: TileType.ClosedDoor,
     tileUrl: CLOSED_DOOR_URL,
     itemType: '',
-    tileCoord: { x: 0, y: 0 },
+    tileCoord: { x: 0, y: 0 } as CoordinateDto,
 };
 
 export const OPEN_DOOR: TileDto = {
     tileType: TileType.OpenedDoor,
     tileUrl: OPENED_DOOR_URL,
     itemType: '',
-    tileCoord: { x: 0, y: 0 },
+    tileCoord: { x: 0, y: 0 } as CoordinateDto,
 };
 
 export const MOCK_GAME_1: GameMap = {

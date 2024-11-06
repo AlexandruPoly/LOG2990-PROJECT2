@@ -147,5 +147,32 @@ describe('MovementService', () => {
                 expect(tileInfo).toBeDefined();
             }
         });
+
+        describe('getMovementCostForTileType', () => {
+            it('should return 0 for Ice tiles', () => {
+                const tile: Tile = { tileType: TileType.Ice, tileUrl: 'ice', tileCoord: { x: 0, y: 0 } };
+                expect(service.getMovementCostForTileType(tile)).toBe(0);
+            });
+
+            it('should return 2 for Water tiles', () => {
+                const tile: Tile = { tileType: TileType.Water, tileUrl: 'water', tileCoord: { x: 0, y: 0 } };
+                expect(service.getMovementCostForTileType(tile)).toBe(2);
+            });
+
+            it('should return 1 for Ground tiles', () => {
+                const tile: Tile = { tileType: TileType.Ground, tileUrl: 'grass', tileCoord: { x: 0, y: 0 } };
+                expect(service.getMovementCostForTileType(tile)).toBe(1);
+            });
+
+            it('should return 1 for OpenedDoor tiles', () => {
+                const tile: Tile = { tileType: TileType.OpenedDoor, tileUrl: 'door', tileCoord: { x: 0, y: 0 } };
+                expect(service.getMovementCostForTileType(tile)).toBe(1);
+            });
+
+            it('should return 1 for default case', () => {
+                const tile: Tile = { tileType: TileType.default, tileUrl: 'default', tileCoord: { x: 0, y: 0 } };
+                expect(service.getMovementCostForTileType(tile)).toBe(1);
+            });
+        });
     });
 });

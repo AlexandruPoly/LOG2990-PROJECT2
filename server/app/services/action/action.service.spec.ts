@@ -1,4 +1,5 @@
-import { CLOSED_DOOR, OPEN_DOOR } from '@app/mocks/mock-games';
+import { MOCK_CHARACTER_1, MOCK_CHARACTER_2 } from '@app/mocks/mock-character';
+import { CLOSED_DOOR, MOCK_TILE_1, OPEN_DOOR } from '@app/mocks/mock-games';
 import { CombatManagementService } from '@app/services/combat-management/combat-management.service';
 import { GameViewService } from '@app/services/game-view/game-view.service';
 import { TimeService } from '@app/services/time/time.service';
@@ -99,11 +100,111 @@ describe('ActionService', () => {
         });
 
         it('should not do anything if tile is not a door or character', () => {
-            jest.spyOn(gameViewService, 'getGameMapTile').mockReturnValue(undefined);
+            jest.spyOn(gameViewService, 'getGameMapTile').mockReturnValue({ tileType: undefined, tileUrl: '', tileCoord: { x: 0, y: 0 } });
+
+            service.actionPerformedOn(server, accessCode, targetPosition, mockCharacter);
 
             expect(combatManagementService.handleCombatStart).not.toHaveBeenCalled();
             expect(gameViewService.setGameMapTile).not.toHaveBeenCalled();
             expect(server.to).not.toHaveBeenCalled();
+        });
+
+        it('should initiate combat if a character is on the target tile', () => {
+            jest.spyOn(gameViewService, 'getPlayerByPosition').mockReturnValue(MOCK_CHARACTER_2);
+            jest.spyOn(
+                service as unknown as { isCharacterOnTile: (accessCode: string, position: Coordinate) => boolean },
+                'isCharacterOnTile',
+            ).mockReturnValue(true);
+
+            service.actionPerformedOn(server, accessCode, targetPosition, MOCK_CHARACTER_1);
+
+            expect(gameViewService.getPlayerByPosition).toHaveBeenCalledWith(accessCode, targetPosition);
+            expect(combatManagementService.handleCombatStart).toHaveBeenCalledWith(accessCode, MOCK_CHARACTER_1, MOCK_CHARACTER_2, server);
+        });
+
+        it('should return early if no tile exists at the action position', () => {
+            jest.spyOn(gameViewService, 'getGameMapTile').mockReturnValue(undefined);
+
+            service.actionPerformedOn(server, accessCode, targetPosition, mockCharacter);
+
+            expect(combatManagementService.handleCombatStart).not.toHaveBeenCalled();
+            expect(gameViewService.setGameMapTile).not.toHaveBeenCalled();
+            expect(server.to).not.toHaveBeenCalled();
+        });
+    });
+
+    describe('canUseAction', () => {
+        it('should return false if no tile exists at the action position', () => {
+            jest.spyOn(gameViewService, 'getGameMapTile').mockReturnValue(undefined);
+
+            const result = (service as unknown as { canUseAction: (accessCode: string, targetPosition: Coordinate) => boolean }).canUseAction(
+                accessCode,
+                targetPosition,
+            );
+
+            expect(result).toBe(false);
+        });
+
+        it('should return false if tile is not a door and no character is on it', () => {
+            jest.spyOn(gameViewService, 'getGameMapTile').mockReturnValue(MOCK_TILE_1);
+            jest.spyOn(gameViewService, 'getPlayerList').mockReturnValue([MOCK_CHARACTER_2]);
+
+            const result = (service as unknown as { canUseAction: (accessCode: string, targetPosition: Coordinate) => boolean }).canUseAction(
+                accessCode,
+                targetPosition,
+            );
+
+            expect(result).toBe(false);
+        });
+
+        it('should return true if tile is a closed door', () => {
+            jest.spyOn(gameViewService, 'getGameMapTile').mockReturnValue(CLOSED_DOOR);
+
+            const result = (service as unknown as { canUseAction: (accessCode: string, targetPosition: Coordinate) => boolean }).canUseAction(
+                accessCode,
+                targetPosition,
+            );
+
+            expect(result).toBe(true);
+        });
+
+        it('should return true if a character is on the tile', () => {
+            jest.spyOn(gameViewService, 'getGameMapTile').mockReturnValue(MOCK_TILE_1);
+            jest.spyOn(
+                service as unknown as { isCharacterOnTile: (accessCode: string, position: Coordinate) => boolean },
+                'isCharacterOnTile',
+            ).mockReturnValue(true);
+
+            const result = (service as unknown as { canUseAction: (accessCode: string, targetPosition: Coordinate) => boolean }).canUseAction(
+                accessCode,
+                targetPosition,
+            );
+
+            expect(result).toBe(true);
+        });
+    });
+
+    describe('isCharacterOnTile', () => {
+        it('should return true if a character is on the specified tile', () => {
+            jest.spyOn(gameViewService, 'getPlayerList').mockReturnValue([MOCK_CHARACTER_2]);
+
+            const result = (service as unknown as { isCharacterOnTile: (accessCode: string, position: Coordinate) => boolean }).isCharacterOnTile(
+                accessCode,
+                MOCK_CHARACTER_2.position,
+            );
+
+            expect(result).toBe(true);
+        });
+
+        it('should return false if no character is on the specified tile', () => {
+            jest.spyOn(gameViewService, 'getPlayerList').mockReturnValue([MOCK_CHARACTER_1]);
+
+            const result = (service as unknown as { isCharacterOnTile: (accessCode: string, position: Coordinate) => boolean }).isCharacterOnTile(
+                accessCode,
+                MOCK_CHARACTER_2.position,
+            );
+
+            expect(result).toBe(false);
         });
     });
 });

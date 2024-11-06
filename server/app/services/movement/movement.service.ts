@@ -8,7 +8,6 @@ import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class MovementService {
-    // Use a djikstra Algorithm
     async calculateReachableTilesWithPaths(
         tiles: Tile[][],
         startingCoordinate: Coordinate,
@@ -80,8 +79,6 @@ export class MovementService {
             case TileType.Ground:
                 return 1;
             case TileType.OpenedDoor:
-                return 1;
-            default:
                 return 1;
         }
     }
