@@ -35,8 +35,8 @@ export class TurnManagementService {
         const activePlayer = this.gameViewService.getActivePlayer(accessCode);
 
         this.gameViewService.resetPlayerMovementLeft(accessCode);
-        
-        if(activePlayer){
+
+        if (activePlayer) {
             const actionTab = this.actionService.isActionPossible(accessCode);
             client.emit(SocketEvent.possibleActions, actionTab);
             server.to(accessCode).emit(SocketEvent.StartTurn, false);
@@ -45,6 +45,6 @@ export class TurnManagementService {
                 message: LogMessage.StartTurn,
                 userName: activePlayer.name,
             });
-        };
+        }
     }
 }

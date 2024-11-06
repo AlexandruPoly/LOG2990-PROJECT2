@@ -24,7 +24,7 @@ export class ActionService {
         const characterId = this.gameViewService.getActivePlayerId(accessCode);
         const character = this.gameViewService.getPlayerById(accessCode, characterId);
         for (const direction of this.directions) {
-            if(character){
+            if (character) {
                 const actionPosition = { x: character.position.x + direction.row, y: character.position.y + direction.col };
                 if (this.canUseAction(accessCode, actionPosition)) {
                     actionPositions.push(actionPosition);
