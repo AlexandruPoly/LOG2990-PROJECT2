@@ -146,7 +146,6 @@ describe('CombatService', () => {
             expect(gameDataService.isActivePlayer).toBeTrue();
         });
         it("should handle CombatEnded event and set player's character as player two if it's not player's turn", () => {
-            console.log(gameDataService.playerCharacter);
             gameDataService.inCombat = true;
             gameDataService.myTurn = false;
             gameDataService.isActivePlayer = false;
