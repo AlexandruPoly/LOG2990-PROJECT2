@@ -74,6 +74,58 @@ describe('MovementService', () => {
             expect(tileData?.path).toEqual(expectedPath);
         });
 
+        it('should calculate reachable tiles with corresponding paths and dosent go over the max moves', async () => {
+            const tiles: Tile[][] = [
+                [
+                    { tileType: TileType.Ground, tileUrl: 'grass', tileCoord: { x: 0, y: 0 } },
+                    { tileType: TileType.Ground, tileUrl: 'grass', tileCoord: { x: 0, y: 1 } },
+                    { tileType: TileType.Ground, tileUrl: 'grass', tileCoord: { x: 0, y: 2 } },
+                ],
+                [
+                    { tileType: TileType.Ice, tileUrl: 'ice', tileCoord: { x: 1, y: 0 } },
+                    { tileType: TileType.Water, tileUrl: 'water', tileCoord: { x: 1, y: 1 } },
+                    { tileType: TileType.Ice, tileUrl: 'ice', tileCoord: { x: 1, y: 2 } },
+                ],
+                [
+                    { tileType: TileType.Wall, tileUrl: 'wall', tileCoord: { x: 2, y: 0 } },
+                    { tileType: TileType.OpenedDoor, tileUrl: 'door', tileCoord: { x: 2, y: 1 } },
+                    { tileType: TileType.ClosedDoor, tileUrl: 'door', tileCoord: { x: 2, y: 2 } },
+                ],
+            ];
+
+            const startingCoordinate: Coordinate = { x: 0, y: 0 };
+            const characterList: Character[] = [];
+            const maxMoves = 1;
+
+            const result = await service.calculateReachableTilesWithPaths(tiles, startingCoordinate, characterList, maxMoves);
+
+            const expectedNumberOfTiles = 3;
+            expect(result.length).toBe(expectedNumberOfTiles);
+
+            const expectedCoordinates = [
+                { x: 0, y: 0 },
+                { x: 0, y: 1 },
+                { x: 1, y: 0 },
+            ];
+
+            for (const coord of expectedCoordinates) {
+                const tileInfo = result.find((r) => r.coordinate.x === coord.x && r.coordinate.y === coord.y);
+                expect(tileInfo).toBeDefined();
+            }
+
+            const targetCoord = { x: 0, y: 1 };
+            const tileData = result.find((r) => r.coordinate.x === targetCoord.x && r.coordinate.y === targetCoord.y);
+            expect(tileData).toBeDefined();
+            expect(tileData?.cost).toBeLessThanOrEqual(maxMoves);
+
+            const expectedPath: Coordinate[] = [
+                { x: 0, y: 0 },
+                { x: 0, y: 1 },
+            ];
+
+            expect(tileData?.path).toEqual(expectedPath);
+        });
+
         it('should account for characters on tiles', async () => {
             const tiles: Tile[][] = [
                 [
@@ -173,6 +225,61 @@ describe('MovementService', () => {
                 const tile: Tile = { tileType: TileType.default, tileUrl: 'default', tileCoord: { x: 0, y: 0 } };
                 expect(service.getMovementCostForTileType(tile)).toBe(1);
             });
+        });
+    });
+
+    describe('getFirstPossibleRespawnPosition', () => {
+        it('devrait retourner le spawnPoint si le joueur est déjà dessus', () => {
+            const mapGrid: Tile[][] = [];
+            const spawnPoint: Coordinate = { x: 0, y: 0 };
+            const playerPosition: Coordinate = { x: 0, y: 0 };
+            const characterList: Character[] = [];
+
+            const result = service.getFirstPossibleRespawnPosition(mapGrid, spawnPoint, playerPosition, characterList);
+
+            expect(result).toEqual(spawnPoint);
+        });
+
+        it("devrait retourner le spawnPoint s'il n'y a pas de personnage dessus", () => {
+            const mapGrid: Tile[][] = [];
+            const spawnPoint: Coordinate = { x: 1, y: 1 };
+            const playerPosition: Coordinate = { x: 0, y: 0 };
+            const characterList: Character[] = [];
+
+            const result = service.getFirstPossibleRespawnPosition(mapGrid, spawnPoint, playerPosition, characterList);
+
+            expect(result).toEqual(spawnPoint);
+        });
+
+        it('devrait trouver une position adjacente si le spawnPoint est occupé', () => {
+            const mapGrid: Tile[][] = [
+                [
+                    { tileType: TileType.Ground, tileUrl: '', tileCoord: { x: 0, y: 0 } },
+                    { tileType: TileType.Ground, tileUrl: '', tileCoord: { x: 0, y: 1 } },
+                ],
+                [
+                    { tileType: TileType.Ground, tileUrl: '', tileCoord: { x: 1, y: 0 } },
+                    { tileType: TileType.Ground, tileUrl: '', tileCoord: { x: 1, y: 1 } },
+                ],
+            ];
+            const spawnPoint: Coordinate = { x: 0, y: 0 };
+            const playerPosition: Coordinate = { x: 2, y: 2 };
+            const characterList: Character[] = [{ position: { x: 0, y: 0 } } as Character];
+
+            const result = service.getFirstPossibleRespawnPosition(mapGrid, spawnPoint, playerPosition, characterList);
+
+            expect(result).toEqual({ x: 1, y: 0 });
+        });
+
+        it("devrait retourner le spawnPoint si aucune position adjacente n'est disponible", () => {
+            const mapGrid: Tile[][] = [[{ tileType: TileType.Ground, tileUrl: '', tileCoord: { x: 0, y: 0 } }]];
+            const spawnPoint: Coordinate = { x: 0, y: 0 };
+            const playerPosition: Coordinate = { x: 1, y: 1 };
+            const characterList: Character[] = [{ position: { x: 0, y: 0 } } as Character];
+
+            const result = service.getFirstPossibleRespawnPosition(mapGrid, spawnPoint, playerPosition, characterList);
+
+            expect(result).toEqual(spawnPoint);
         });
     });
 });

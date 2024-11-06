@@ -6,8 +6,8 @@ import { GameDataService } from '@app/services/in-game/game-data.service';
 import { InGameService } from '@app/services/in-game/in-game.service';
 import { ChatAndLogsSocketService } from '@app/services/room-socket/chat-and-logs-socket.service';
 import { TileInfosService } from '@app/services/tile-infos-service/tile-infos.service';
-import { GamePageService } from './game-page.service';
 import { TileType } from '@common/const-tile';
+import { GamePageService } from './game-page.service';
 
 describe('GamePageService', () => {
     let service: GamePageService;
@@ -98,8 +98,6 @@ describe('GamePageService', () => {
         });
     });
 
-    
-
     it('should draw everything back on inGameService when window is resized', () => {
         service.onResize();
         expect(inGameServiceSpy.drawEverythingBack).toHaveBeenCalled();
@@ -137,7 +135,7 @@ describe('GamePageService', () => {
         it('should set tile and character when activePlayerID matches playerCharacter.id and character is found', () => {
             const coordinate: Coordinate = { x: 0, y: 0 };
             const mockTile = { tileType: TileType.Ground, tileCoord: { x: 1, y: 1 }, tileUrl: '' };
-            const mockCharacter = {...MOCK_CHARACTER_4, position: { x: 0, y: 0 }};
+            const mockCharacter = { ...MOCK_CHARACTER_4, position: { x: 0, y: 0 } };
 
             gameDataServiceSpy.gameMap.mapGrid[0][0] = mockTile;
             gameDataServiceSpy.characterList = [mockCharacter];
