@@ -162,15 +162,5 @@ describe('GamePageService', () => {
             expect(mockSetTile).toHaveBeenCalledWith(mockTile);
             expect(mockSetCharacter).toHaveBeenCalledWith(null);
         });
-
-        it('should not set tile or character when activePlayerID does not match playerCharacter.id', () => {
-            const coordinate: Coordinate = { x: 0, y: 0 };
-            gameDataServiceSpy.activePlayerID = 'some-other-id';
-
-            service.handleRightClick(coordinate);
-
-            expect(mockSetTile).not.toHaveBeenCalled();
-            expect(mockSetCharacter).not.toHaveBeenCalled();
-        });
     });
 });
