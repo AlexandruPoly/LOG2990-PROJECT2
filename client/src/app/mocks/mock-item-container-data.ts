@@ -1,9 +1,9 @@
-import { ItemContainerData } from '@app/classes/item-container-data';
+import { ItemToPlaceDataService } from '@app/services/item-to-place-data/item-to-place-data.service';
 import { ItemService } from '@app/services/item/item.service';
 import { ItemType } from '@common/const-items';
 import { MOCK_GAME_3 } from './mock-games';
 
-export const ITEM_CONTAINER_DATA: ItemContainerData = new ItemContainerData(new ItemService());
+export const ITEM_CONTAINER_DATA: ItemToPlaceDataService = new ItemToPlaceDataService(new ItemService());
 const itemService = new ItemService();
 
 export const MOCK_ITEM_CONTAINER_DATA = {
@@ -18,16 +18,16 @@ export const MOCK_ITEM_CONTAINER_DATA = {
     spawnItem: itemService.createItem(ItemType.SpawnPoint),
     numberSpawnPointToPlace: 0,
     numberRandItemToPlace: 0,
-    itemList: [
-        itemService.createItem(ItemType.LightSaber),
-        itemService.createItem(ItemType.Helmet),
-        itemService.createItem(ItemType.Portal),
-        itemService.createItem(ItemType.RayGun),
-        itemService.createItem(ItemType.JetPack),
-        itemService.createItem(ItemType.Shoes),
-        itemService.createItem(ItemType.RandomItem),
-        itemService.createItem(ItemType.SpawnPoint),
-    ],
+    itemList: {
+        [ItemType.LightSaber]: itemService.createItem(ItemType.LightSaber),
+        [ItemType.Helmet]: itemService.createItem(ItemType.Helmet),
+        [ItemType.Portal]: itemService.createItem(ItemType.Portal),
+        [ItemType.RayGun]: itemService.createItem(ItemType.RayGun),
+        [ItemType.JetPack]: itemService.createItem(ItemType.JetPack),
+        [ItemType.Shoes]: itemService.createItem(ItemType.Shoes),
+        [ItemType.RandomItem]: itemService.createItem(ItemType.RandomItem),
+        [ItemType.SpawnPoint]: itemService.createItem(ItemType.SpawnPoint),
+    },
     draggedItem: '',
     isTileSelected: false,
     coord: { x: -1, y: -1 },

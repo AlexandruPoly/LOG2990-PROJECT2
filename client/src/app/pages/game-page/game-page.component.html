@@ -63,11 +63,7 @@
             </div>
             <div class="stat-container">
                 <span class="attribute">Déplacement restants : </span>
-                @if(this.playerCharacter.movementLeft){
                 <span>{{ this.playerCharacter.movementLeft }}</span>
-                }@else {
-                <span>0</span>
-                }
             </div>
             <div class="stat-container">
                 <span class="attribute">Actions restantes ce tour : </span>
@@ -77,7 +73,6 @@
                 <span>0</span>
                 }
             </div>
-            <!-- Afficher infos tuiles seulement pendant son tour TODO -->
             @if(isActivePlayer){
             <app-tile-infos-viewer></app-tile-infos-viewer>
             }
@@ -89,11 +84,7 @@
                     [gameMap]="this.gameMap"
                     (leftClickOnTile)="onLeftClick($event)"
                     (rightClickOnTile)="onRightClick($event)"
-                    (leftEnterOnTile)="onLeftEnter($event)"
-                    (rightEnterOnTile)="onRightEnter($event)"
-                    (mouseUpOnTile)="onMouseUp($event)"
                     (mouseHoverOnTile)="onMouseHover($event)"
-                    (mouseLeaveOnTile)="onMouseLeave()"
                 ></app-game-map>
             </div>
         </section>
@@ -121,13 +112,13 @@
         <app-chat-and-logs [isLog]="true" [userName]="this.playerCharacter.name" [accessCode]="accessCode" [isLog]="true"></app-chat-and-logs>
     </div>
     @if(this.showForfeitConfirm){
-    <app-confirm-box (confirm)="onConfirm()" (cancel)="onCancel()" confirmText="Abandonner" cancelText="Annuler">
+    <app-confirm-box (confirm)="this.quitGame()" (cancel)="onCancel()" confirmText="Abandonner" cancelText="Annuler">
         Voulez-vous vraiment abandonner la partie ?
     </app-confirm-box>
     } @if(this.playerWon){
     <app-game-view-message [playerWon]="this.playerWon">
         <p>Vous allez être redirigé au menu dans {{ this.countDown }} secondes</p>
-        <app-eight-bit-button backgroundColor="#0000ff" label="Retourner au menu" (click)="this.onConfirm()"></app-eight-bit-button>
+        <app-eight-bit-button backgroundColor="#0000ff" label="Ok" (click)="this.closeEndGameWindow()"></app-eight-bit-button>
     </app-game-view-message>
     } @if(this.isBetweenTurns) {
     <app-game-view-message [playerTurn]="this.playerTurn()">

@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { SocketTestHelper } from '@app/classes/socket-test-helper';
+import { MOCK_CHARACTER_1, MOCK_CHARACTER_2 } from '@app/mocks/mock-character';
 import { SocketClientService } from '@app/services/room-socket/socket-client.service';
 import { LogMessage } from '@common/cons-log';
 import { SocketEvent } from '@common/cons-socket-events';
@@ -85,15 +86,19 @@ describe('ChatAndLogsSocketService', () => {
             expect(service.logList.length).toEqual(1);
         });
         it('should push messages to logList when receiving a playerAttacked unsuccessful', () => {
-            const mockData = { success: false, userName: 'test-user', sentTime: '12:00', username2: 'test-user2' };
+            const attackData = { success: false, attackerDice: 1, defenderDice: 2 };
+            const mockData = { attackData, userName: 'test-user', sentTime: '12:00', username2: 'test-user2' };
+            spyOn(service, 'attackResultMessage').and.returnValue(LogMessage.AttackFailed);
             socketHelper.peerSideEmit(SocketEvent.PlayerAttacked, mockData);
-            expect(service.logList.length).toEqual(1);
+            expect(service.logList.length).toEqual(2);
             expect(service.logList[0].message).toEqual(LogMessage.AttackFailed);
         });
         it('should push messages to logList when receiving a playerAttacked successful', () => {
-            const mockData = { success: true, userName: 'test-user', sentTime: '12:00', username2: 'test-user2' };
+            const attackData = { success: true, attackerDice: 1, defenderDice: 2 };
+            const mockData = { attackData, userName: 'test-user', sentTime: '12:00', username2: 'test-user2' };
+            spyOn(service, 'attackResultMessage').and.returnValue(LogMessage.AttackSucceed);
             socketHelper.peerSideEmit(SocketEvent.PlayerAttacked, mockData);
-            expect(service.logList.length).toEqual(1);
+            expect(service.logList.length).toEqual(2);
             expect(service.logList[0].message).toEqual(LogMessage.AttackSucceed);
         });
         it('should push messages to logList when receiving a playerFailFlee', () => {
@@ -101,10 +106,66 @@ describe('ChatAndLogsSocketService', () => {
             socketHelper.peerSideEmit(SocketEvent.PlayerFailFlee, mockData);
             expect(service.logList.length).toEqual(1);
         });
+        it('should push messages to logList when receiving a doorAction event', () => {
+            const mockData = { userName: 'test-user', sentTime: '12:00' };
+            socketHelper.peerSideEmit(SocketEvent.DoorAction, mockData);
+            expect(service.logList.length).toEqual(1);
+        });
+        it('should call endGameMessage when receiving a gameEnd event', () => {
+            const mockData = { characterList: [MOCK_CHARACTER_1, MOCK_CHARACTER_2], sentTime: '12:00' };
+            spyOn(service, 'sendEndGameMessage');
+            socketHelper.peerSideEmit(SocketEvent.GameEnded, mockData);
+            expect(service.sendEndGameMessage).toHaveBeenCalled();
+        });
     });
     it('should clear logList when clearLogs is called', () => {
         service.logList = [{ message: 'Test Message', userName: 'test-user', sentTime: '12:00', isServerMessage: true }];
         service.clearLogs();
         expect(service.logList).toEqual([]);
+    });
+    it('should clear msgList when disconnect is called', () => {
+        service.msgList = [{ message: 'Test Message', userName: 'test-user', sentTime: '12:00', isServerMessage: true }];
+        service.disconnect();
+        expect(service.msgList).toEqual([]);
+        expect(service.isConfigured).toBeFalse();
+    });
+    it('should return a message based on attackData', () => {
+        const attackData = { success: true, attackerDice: 1, defenderDice: 2 };
+        const result = service.attackResultMessage(attackData);
+        expect(result).toEqual(
+            LogMessage.DiceRollAttack +
+                attackData.attackerDice +
+                LogMessage.DiceRollDefense +
+                attackData.defenderDice +
+                ' = ' +
+                (attackData.attackerDice - attackData.defenderDice),
+        );
+    });
+    it('should return a message based on attackData with debuff', () => {
+        const attackData = { success: true, attackerDice: 1, defenderDice: 2, attackerDebuff: 2, defenderDebuff: 2 };
+        const result = service.attackResultMessage(attackData);
+        expect(result).toEqual(
+            LogMessage.DiceRollAttack +
+                attackData.attackerDice +
+                '' +
+                LogMessage.IceDebuffAttacker +
+                LogMessage.DiceRollDefense +
+                +attackData.defenderDice +
+                '' +
+                LogMessage.IceDebuffDefender +
+                ' = ' +
+                (attackData.attackerDice - attackData.defenderDice - attackData.attackerDebuff + attackData.defenderDebuff),
+        );
+    });
+    it('should return end game message based on characterList', () => {
+        const characterList = [MOCK_CHARACTER_1, MOCK_CHARACTER_2];
+        const sentTime = '12:00';
+        service.sendEndGameMessage(characterList, sentTime);
+        let message = LogMessage.GameEnd + LogMessage.PlayerRemaining;
+        for (const character of characterList) {
+            message += '• ' + character.name + '\n';
+        }
+        message += LogMessage.GameEndThanks;
+        expect(service.logList[0].message).toEqual(message);
     });
 });

@@ -1,5 +1,5 @@
 <app-stars-background></app-stars-background>
-<app-chat-and-logs [userName]="loadingPageService.character.name" [accessCode]="loadingPageService.accessCode"></app-chat-and-logs>
+<app-chat-and-logs [userName]="userName" [accessCode]="loadingPageService.accessCode"></app-chat-and-logs>
 <div class="container justified">
     @if(loadingPageService.isLocked){
     <h1 class="header-item loading">Salle verouillée : En attente de début de partie</h1>

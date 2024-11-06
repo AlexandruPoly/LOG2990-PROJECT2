@@ -13,6 +13,7 @@ import { SocketEvent } from '@common/cons-socket-events';
 import { Socket } from 'socket.io-client';
 
 class SocketClientServiceMock extends SocketClientService {
+    // Pour le coverage des tests
     override connect() {} // eslint-disable-line
     override disconnect() {} // eslint-disable-line
 }
@@ -155,7 +156,10 @@ describe('LoadingPageService', () => {
             history.replaceState({ ...history.state, gameMap: MOCK_GAME_1 }, '');
 
             service.connect();
-            socketHelper.peerSideEmit(SocketEvent.GameStarted);
+            socketHelper.peerSideEmit(SocketEvent.GameStarted, {
+                playerList: [MOCK_CHARACTER_1, MOCK_CHARACTER_2, MOCK_CHARACTER_3],
+                gameMap: MOCK_GAME_1,
+            });
             service.isAdmin = true;
             MOCK_CHARACTER_1.isAdmin = true;
             expect(routerSpy.navigate).toHaveBeenCalledWith(['/game'], {
@@ -282,7 +286,6 @@ describe('LoadingPageService', () => {
             spyOn(service.socketClientService, 'disconnect');
             service.disconnect();
             expect(service.socketClientService.disconnect).toHaveBeenCalled();
-            // expect((service as any).chatAndLogsService.disconnect).toHaveBeenCalled();
         });
     });
 });

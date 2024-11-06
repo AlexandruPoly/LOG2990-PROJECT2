@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Msg } from '@app/interfaces/msg';
 import { SocketClientService } from '@app/services/room-socket/socket-client.service';
+import { AttackData } from '@common/attack-data';
 import { Character } from '@common/character';
 import { LogMessage } from '@common/cons-log';
 import { SocketEvent } from '@common/cons-socket-events';
@@ -36,15 +37,19 @@ export class ChatAndLogsSocketService {
         );
         this.socketClientService.on(
             SocketEvent.PlayerAttacked,
-            (data: { success: boolean; userName: string; userName2: string; sentTime: string }) => {
-                let message = LogMessage.AttackFailed;
-                if (data.success) {
-                    message = LogMessage.AttackSucceed;
-                }
+            (data: { attackData: AttackData; userName: string; userName2: string; sentTime: string }) => {
+                const result = data.attackData.success ? LogMessage.AttackSucceed : LogMessage.AttackFailed;
+                const message = this.attackResultMessage(data.attackData);
+                this.logList.unshift({
+                    sentTime: data.sentTime,
+                    userName: '',
+                    message,
+                    userName2: '',
+                });
                 this.logList.unshift({
                     sentTime: data.sentTime,
                     userName: data.userName,
-                    message,
+                    message: result,
                     userName2: data.userName2,
                     is2PlayersToShow: true,
                 });
@@ -61,16 +66,15 @@ export class ChatAndLogsSocketService {
                 });
             },
         );
-        this.socketClientService.on(SocketEvent.DoorClosed, (data: { userName: string; sentTime: string }) => {
-            this.logList.unshift({ sentTime: data.sentTime, userName: data.userName, message: data.userName + LogMessage.DoorClosed });
+
+        this.socketClientService.on(SocketEvent.DoorAction, (data: { userName: string; message: string; sentTime: string }) => {
+            this.logList.unshift({ sentTime: data.sentTime, userName: data.userName, message: data.message });
         });
-        this.socketClientService.on(SocketEvent.DoorOpened, (data: { userName: string; sentTime: string }) => {
-            this.logList.unshift({ sentTime: data.sentTime, userName: data.userName, message: data.userName + LogMessage.DoorOpened });
-        });
-        this.socketClientService.on(SocketEvent.GameEnded, (data: { characterList: Character[]; sentTime: string }) => {
-            this.sendEndGameMessage(data.characterList, data.sentTime);
+        this.socketClientService.on(SocketEvent.GameEnded, (data: { playerList: Character[]; sentTime: string }) => {
+            this.sendEndGameMessage(data.playerList, data.sentTime);
         });
     }
+
     sendMessage(messageInput: HTMLTextAreaElement, userName: string, accessCode: string) {
         if (messageInput.value === '') return;
         this.socketClientService.send(SocketEvent.RoomMessage, { accessCode, message: messageInput.value, userName });
@@ -80,7 +84,7 @@ export class ChatAndLogsSocketService {
         let message: string = LogMessage.GameEnd;
         message += LogMessage.PlayerRemaining;
         for (const character of characterList) {
-            message += character.name + '\n';
+            message += '• ' + character.name + '\n';
         }
         message += LogMessage.GameEndThanks;
         this.logList.unshift({ sentTime, userName: '', message });
@@ -91,5 +95,22 @@ export class ChatAndLogsSocketService {
     disconnect() {
         this.msgList = [];
         this.isConfigured = false;
+    }
+    attackResultMessage(attackData: AttackData): string {
+        let attackResult = 0;
+        let message: string = LogMessage.DiceRollAttack;
+        message += attackData.attackerDice;
+        if (attackData.attackerDebuff) {
+            message += LogMessage.IceDebuffAttacker;
+            attackResult += -attackData.attackerDebuff;
+        }
+        message += LogMessage.DiceRollDefense + attackData.defenderDice;
+        if (attackData.defenderDebuff) {
+            message += LogMessage.IceDebuffDefender;
+            attackResult += attackData.defenderDebuff;
+        }
+        attackResult += attackData.attackerDice - attackData.defenderDice;
+        message += ' = ' + attackResult;
+        return message;
     }
 }

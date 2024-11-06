@@ -22,7 +22,8 @@ describe('DrawingService', () => {
         service.contextBack = mockContextBack;
         service.tileDimension = TILE_DIMENSION;
 
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        // lint disable pour le coverage des tests
+        // eslint-disable-next-line
         (window as any).Image = MockImage;
     });
 
@@ -49,7 +50,7 @@ describe('DrawingService', () => {
 
     it('should set stroke color', () => {
         service.setStrokeColor(Layer.BACK, 'red');
-        expect(mockContextBack.strokeStyle).toBe('#ff0000'); // Updated expected value
+        expect(mockContextBack.strokeStyle).toBe('#ff0000');
     });
 
     it('should clear canvas', () => {
@@ -149,6 +150,23 @@ describe('DrawingService', () => {
         ]);
         expect(mockContextFront.strokeRect).toHaveBeenCalled();
         expect(mockContextFront.fillRect).toHaveBeenCalled();
+    });
+
+    it('should draw possible action', () => {
+        spyOn(mockContextFront, 'strokeRect');
+        spyOn(mockContextFront, 'fillRect');
+
+        const coords: Coordinate[] = [
+            { x: 1, y: 1 },
+            { x: 2, y: 2 },
+        ];
+
+        service.drawPossibleAction(Layer.FRONT, coords);
+
+        expect(mockContextFront.strokeRect).toHaveBeenCalledTimes(coords.length);
+        expect(mockContextFront.fillRect).toHaveBeenCalledTimes(coords.length * 2);
+        expect(mockContextFront.globalCompositeOperation).toBe('source-over');
+        expect(mockContextFront.globalAlpha).toBe(1);
     });
 
     it('should get and set contextFront', () => {

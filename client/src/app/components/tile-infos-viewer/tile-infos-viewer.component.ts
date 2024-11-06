@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, Signal } from '@angular/core';
+import { TILE_FRAME } from '@app/mocks/mock-tiles';
 import { TileInfosService } from '@app/services/tile-infos-service/tile-infos.service';
 import { Character } from '@common/character';
 import { TileType } from '@common/const-tile';
@@ -36,7 +37,7 @@ export class TileInfosViewerComponent {
     }
 
     getTile(): Tile | null {
-        return this.tileInfosService.tile() || ({ tileUrl: 'assets/ITEM_FRAME.png' } as Tile);
+        return this.tileInfosService.tile() || TILE_FRAME;
     }
 
     getCharacter(): Character | null {

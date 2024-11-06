@@ -24,44 +24,28 @@ export class GamePageService {
         this.chatAndLogsService.clearLogs();
     }
 
+    onResize(): void {
+        this.inGameService.drawEverythingBack();
+    }
+
     handleLeftClick(coordinate: Coordinate): void {
         this.inGameService.leftClick(coordinate);
     }
 
-    // eslint-disable-next-line
     handleRightClick(coordinate: Coordinate): void {
         if (this.gameDataService.activePlayerID === this.gameDataService.playerCharacter.id) {
-            this.tileInfos.tile = this.gameDataService.gameMap.mapGrid[coordinate.x][coordinate.y];
+            this.tileInfos.tile.set(this.gameDataService.gameMap.mapGrid[coordinate.x][coordinate.y]);
             const foundCharacter = this.gameDataService.characterList.find((character) => {
                 return character.position?.x === coordinate.x && character.position?.y === coordinate.y;
             });
 
-            if (foundCharacter) {
-                this.tileInfos.character = foundCharacter;
-            } else {
-                this.tileInfos.character.set(null);
-            }
+            this.tileInfos.character.set(foundCharacter || null);
         }
     }
-
-    // Va être utile plus tard
-    // eslint-disable-next-line
-    handleLeftEnter(coordinate: Coordinate): void {}
-
-    // Va être utile plus tard
-    // eslint-disable-next-line
-    handleRightEnter(coordinate: Coordinate): void {}
-
-    // Va être utile plus tard
-    // eslint-disable-next-line
-    handleMouseUp(coordinate: Coordinate): void {}
 
     handleMouseHover(coordinate: Coordinate): void {
         this.inGameService.drawEverythingFront(coordinate);
     }
-
-    // eslint-disable-next-line
-    handleMouseLeave(): void {}
 
     disconnect() {
         this.gameDataService.disconnect();

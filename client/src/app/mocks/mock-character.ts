@@ -60,3 +60,39 @@ export const MOCK_ADMIN: Character = {
     maxHealth: 6,
     fleeAttemptRemaining: 3,
 };
+export const MOCK_CHARACTER_LIST = [MOCK_CHARACTER_1, MOCK_CHARACTER_2, MOCK_CHARACTER_3];
+export const MOCK_CHARACTER_LIST_2 = [MOCK_CHARACTER_1, MOCK_CHARACTER_2, MOCK_CHARACTER_3, MOCK_ADMIN];
+
+export const MOCK_CHARACTER_4 = {
+    id: 'player-id-2',
+    name: 'Player Two',
+    skin: { name: 'Default Skin', skinUrl: 'url-to-skin' },
+    maxHealth: 100,
+    health: 100,
+    speed: 10,
+    damage: 10,
+    defense: 10,
+    d6Attribute: 'damage',
+    d4Attribute: 'defense',
+    isAdmin: false,
+    gamesWon: 0,
+    fleeAttemptRemaining: 3,
+    position: { x: 1, y: 1 },
+};
+
+export const MOCK_CHARACTER_5: Character = {
+    id: 'player-id-2',
+    name: 'Player Two',
+    skin: { name: 'Default Skin', skinUrl: 'url-to-skin' },
+    maxHealth: 100,
+    health: 100,
+    speed: 10,
+    damage: 10,
+    defense: 10,
+    d6Attribute: 'damage',
+    d4Attribute: 'defense',
+    isAdmin: false,
+    gamesWon: 0,
+    fleeAttemptRemaining: 3,
+    position: { x: 1, y: 1 },
+};

@@ -1,3 +1,4 @@
+import { END_GAME_DURATION } from '@app/const/const-values';
 import { GameMap } from '@app/interfaces/game-map';
 import { ActionService } from '@app/services/action/action.service';
 import { CombatManagementService } from '@app/services/combat-management/combat-management.service';
@@ -16,6 +17,7 @@ import { Server, Socket } from 'socket.io';
 export class RoomGateway {
     @WebSocketServer()
     server: Server;
+    // Le Gateway a tous les socketEvent et les redirige vers les autres classes
 
     // eslint-disable-next-line max-params
     constructor(
@@ -33,7 +35,6 @@ export class RoomGateway {
         this.combatManagementService.handlePlayerAttack(this.server, accessCode);
     }
 
-    // on a besoin de ses services pour l'instant
     @SubscribeMessage(SocketEvent.StartTurn)
     handleStartTurn(client: Socket, accessCode: string) {
         this.turnManagementService.handleStartTurn(client, this.server, accessCode);
@@ -49,7 +50,6 @@ export class RoomGateway {
         this.turnManagementService.handleStartBreak(client, this.server, accessCode);
     }
 
-    // TODO : supprimer timerManagementService et juste utiliser timerService
     @SubscribeMessage(SocketEvent.StartTurnTimer)
     handleStartTurnTimer(client: Socket, accessCode: string) {
         this.timerService.startTurnTimer(accessCode, this.server);
@@ -126,8 +126,12 @@ export class RoomGateway {
     }
 
     @SubscribeMessage(SocketEvent.GetPossibleMoves)
-    getPossibleMoves(client: Socket, data: { accessCode: string; character: Character; maxMoves?: number }) {
-        this.gameViewManagementService.getPossibleMoves(client, data.accessCode, data.character.id);
+    getPossibleMoves(client: Socket, data: { accessCode: string; character: Character; isActionLeft: boolean }) {
+        this.gameViewManagementService.getPossibleMoves(client, data.accessCode, this.server, data.character.id, data.isActionLeft);
+    }
+    @SubscribeMessage(SocketEvent.GameEnded)
+    gameEnded(client: Socket, accessCode: string) {
+        this.timerService.startEndGameTimer(accessCode, this.server, END_GAME_DURATION);
     }
 
     @SubscribeMessage(SocketEvent.PlayerMoved)
@@ -138,11 +142,6 @@ export class RoomGateway {
     @SubscribeMessage(SocketEvent.actionClicked)
     actionClicked(client: Socket, data: { accessCode: string; destination: Coordinate; character: Character }) {
         this.actionService.actionPerformedOn(this.server, data.accessCode, data.destination, data.character);
-    }
-
-    @SubscribeMessage(SocketEvent.GetGameData)
-    getGameData(client: Socket, accessCode: string) {
-        this.gameViewManagementService.getGameDatas(client, this.server, accessCode);
     }
 
     handleDisconnect(client: Socket) {

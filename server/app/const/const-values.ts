@@ -2,6 +2,7 @@ export const FLEE_FAIL = 0.1;
 export const FLEE_SUCCESS = 0.9;
 export const LOWER_BOUND = 0;
 export const TURN_DURATION = 30;
+export const END_GAME_DURATION = 10;
 export const COMBAT_TURN_DURATION = 5;
 export const COMBAT_TURN_DURATION_NERF = 3;
 export const TIME_BETWEEN_TURNS = 3;
@@ -11,6 +12,8 @@ export const MAX_SPEED = 6;
 export const FIRST_PLAYER_INDEX = 0;
 export const SECOND_IN_MS = 1000;
 export const SPAWN_DECREMENT = 0.5;
+export const FAKE_HEALTH_IS_ACTIVE = -5;
+export const FAKE_HEALTH_NOT_ACTIVE = -3;
 
 export const MOVEMENT_INTERVAL = 150;
 export const FALL_ON_ICE_CHANCE = 10;

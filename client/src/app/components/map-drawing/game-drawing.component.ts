@@ -1,6 +1,6 @@
-import { Component, ElementRef, Input, OnInit, AfterViewInit, OnDestroy } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, Input, OnDestroy, OnInit } from '@angular/core';
 import { DrawingService } from '@app/services/drawing/drawing.service';
-
+import { MapDrawing } from 'src/const/const-map-drawing';
 @Component({
     selector: 'app-drawing-map',
     standalone: true,
@@ -21,14 +21,14 @@ export class GameDrawingComponent implements OnInit, AfterViewInit, OnDestroy {
     ) {}
 
     ngOnInit(): void {
-        const canvasFront = document.getElementById('canvasFront');
+        const canvasFront = document.getElementById(MapDrawing.Front);
         if (canvasFront) {
-            this.drawingService.contextFront = (canvasFront as HTMLCanvasElement).getContext('2d');
+            this.drawingService.contextFront = (canvasFront as HTMLCanvasElement).getContext(MapDrawing.TwoDimensions);
         }
 
-        const canvasBack = document.getElementById('canvasBack');
+        const canvasBack = document.getElementById(MapDrawing.Back);
         if (canvasBack) {
-            this.drawingService.contextBack = (canvasBack as HTMLCanvasElement).getContext('2d');
+            this.drawingService.contextBack = (canvasBack as HTMLCanvasElement).getContext(MapDrawing.TwoDimensions);
         }
     }
 
@@ -44,8 +44,8 @@ export class GameDrawingComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     private setupCanvas() {
-        const canvasFront = this.elementRef.nativeElement.querySelector('#canvasFront');
-        const canvasBack = this.elementRef.nativeElement.querySelector('#canvasBack');
+        const canvasFront = this.elementRef.nativeElement.querySelector(MapDrawing.HFront);
+        const canvasBack = this.elementRef.nativeElement.querySelector(MapDrawing.HBack);
         const parentElement = this.elementRef.nativeElement.parentElement;
 
         if (parentElement) {
@@ -59,13 +59,13 @@ export class GameDrawingComponent implements OnInit, AfterViewInit, OnDestroy {
             if (canvasFront) {
                 canvasFront.width = rect.width;
                 canvasFront.height = rect.height;
-                this.drawingService.contextFront = canvasFront.getContext('2d');
+                this.drawingService.contextFront = canvasFront.getContext(MapDrawing.TwoDimensions);
             }
 
             if (canvasBack) {
                 canvasBack.width = rect.width;
                 canvasBack.height = rect.height;
-                this.drawingService.contextBack = canvasBack.getContext('2d');
+                this.drawingService.contextBack = canvasBack.getContext(MapDrawing.TwoDimensions);
             }
         }
     }

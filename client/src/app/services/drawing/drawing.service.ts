@@ -199,7 +199,6 @@ export class DrawingService {
     }
 
     private coordinatesToPixels(coordinate: Coordinate): Coordinate {
-        // Invert x and y because of the way the canvas is drawn
         return {
             x: coordinate.y * this._tileDimension,
             y: coordinate.x * this._tileDimension,

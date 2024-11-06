@@ -5,7 +5,6 @@ import { Router } from '@angular/router';
     providedIn: 'root',
 })
 export class ReturnService {
-    // TODO
     constructor(private router: Router) {}
 
     goBackToMenu(): void {

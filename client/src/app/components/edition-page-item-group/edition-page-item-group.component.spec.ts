@@ -32,4 +32,8 @@ describe('ItemContainerComponent', () => {
         const result = component.getLabelItem(NbPlayers.BigSizeMap);
         expect(result).toBe(NbPlayers.BigSizeMap.toString());
     });
+    it('should return itemToPlaceDataService', () => {
+        const result = component.getItemToPlaceDataService();
+        expect(result).not.toBeUndefined();
+    });
 });

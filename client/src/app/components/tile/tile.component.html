@@ -6,8 +6,8 @@
     (dragover)="onDragOver($event)"
     (mouseup)="onTileMouseUp(tile.tileCoord)"
     (mousedown)="onTileClick($event, tile.tileCoord)"
-    (mousemove)="onMouseMove()"
-    (dragstart)="onMouseMove()"
+    (mousemove)="onDrag()"
+    (dragstart)="onDrag()"
     (mouseleave)="onTileLeave()"
 >
     @if (tile.itemType && tile.itemType !== '') {
