@@ -169,6 +169,11 @@ export class InGameService {
 
         this.gameDataService.socketClientService.on(SocketEvent.PlayerList, (characterList: Character[]) => {
             this.gameDataService.characterList = characterList;
+            for (const character of characterList) {
+                if (character.id === this.gameDataService.playerCharacter.id) {
+                    this.gameDataService.playerCharacter = character;
+                }
+            }
             this.drawEverythingBack();
         });
         this.gameDataService.socketClientService.on(SocketEvent.GetPossibleMoves, (possibleMoves: ReachableTileInfo[]) => {
