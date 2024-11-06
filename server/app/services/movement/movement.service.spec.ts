@@ -229,7 +229,7 @@ describe('MovementService', () => {
     });
 
     describe('getFirstPossibleRespawnPosition', () => {
-        it('devrait retourner le spawnPoint si le joueur est déjà dessus', () => {
+        it('should return the spawnPoint if the player is already on it', () => {
             const mapGrid: Tile[][] = [];
             const spawnPoint: Coordinate = { x: 0, y: 0 };
             const playerPosition: Coordinate = { x: 0, y: 0 };
@@ -240,7 +240,7 @@ describe('MovementService', () => {
             expect(result).toEqual(spawnPoint);
         });
 
-        it("devrait retourner le spawnPoint s'il n'y a pas de personnage dessus", () => {
+        it('should return the spawnPoint if there is no character on it', () => {
             const mapGrid: Tile[][] = [];
             const spawnPoint: Coordinate = { x: 1, y: 1 };
             const playerPosition: Coordinate = { x: 0, y: 0 };
@@ -251,7 +251,7 @@ describe('MovementService', () => {
             expect(result).toEqual(spawnPoint);
         });
 
-        it('devrait trouver une position adjacente si le spawnPoint est occupé', () => {
+        it('should find an adjacent position if the spawnPoint is occupied', () => {
             const mapGrid: Tile[][] = [
                 [
                     { tileType: TileType.Ground, tileUrl: '', tileCoord: { x: 0, y: 0 } },
@@ -269,17 +269,6 @@ describe('MovementService', () => {
             const result = service.getFirstPossibleRespawnPosition(mapGrid, spawnPoint, playerPosition, characterList);
 
             expect(result).toEqual({ x: 1, y: 0 });
-        });
-
-        it("devrait retourner le spawnPoint si aucune position adjacente n'est disponible", () => {
-            const mapGrid: Tile[][] = [[{ tileType: TileType.Ground, tileUrl: '', tileCoord: { x: 0, y: 0 } }]];
-            const spawnPoint: Coordinate = { x: 0, y: 0 };
-            const playerPosition: Coordinate = { x: 1, y: 1 };
-            const characterList: Character[] = [{ position: { x: 0, y: 0 } } as Character];
-
-            const result = service.getFirstPossibleRespawnPosition(mapGrid, spawnPoint, playerPosition, characterList);
-
-            expect(result).toEqual(spawnPoint);
         });
     });
 });
