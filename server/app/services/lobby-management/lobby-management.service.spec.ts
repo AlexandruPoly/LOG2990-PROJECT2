@@ -266,18 +266,6 @@ describe('LobbyManagementService', () => {
     });
 
     describe('handleDisconnectLobby', () => {
-        let mockServer: Server;
-
-        beforeEach(() => {
-            jest.clearAllMocks();
-            mockServer = {
-                to: jest.fn().mockReturnThis(),
-                emit: jest.fn(),
-                in: jest.fn().mockReturnThis(),
-                socketsLeave: jest.fn(),
-            } as unknown as Server;
-        });
-
         it('should handle disconnect for organizer and delete room', () => {
             const client = { id: 'organizer-socket-id' } as unknown as Socket;
             const accessCode = MOCK_ROOM_ACCESS_CODE;
