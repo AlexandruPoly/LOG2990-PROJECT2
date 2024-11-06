@@ -3,6 +3,9 @@ import { Character } from '@common/character';
 export const MOCK_PLAYER_ID = 'player-456';
 export const MOCK_ORGANIZER_ID = 'organizer-id';
 
+export const FAKE_HEALTH_IS_ACTIVE = -5;
+export const FAKE_HEALTH_NOT_ACTIVE = -3;
+
 export const MOCK_CHARACTER_1: Character = {
     name: 'Max',
     id: '123',

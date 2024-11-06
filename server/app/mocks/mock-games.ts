@@ -3,6 +3,11 @@ import { TileDto } from '@app/controllers/game/dto/tile.dto';
 import { GameMap } from '@app/interfaces/game-map';
 import { CLOSED_DOOR_URL, OPENED_DOOR_URL, TileType } from '@common/const-tile';
 
+export const MIN_DICE_D4 = 1;
+export const MAX_DICE_D4 = 4;
+export const MIN_DICE_D6 = 1;
+export const MAX_DICE_D6 = 6;
+
 export const MOCK_TILE_1: TileDto = {
     tileType: TileType.Ground,
     tileUrl: 'some-url',

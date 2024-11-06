@@ -95,7 +95,7 @@ export class CombatService {
     }
 
     private rollBonusDice(player: Character, combatSide: string): number {
-        if (combatSide === player.d6Attribute) {
+        if ((combatSide === 'attacker' && player.d6Attribute === 'damage') || (combatSide === 'defender' && player.d6Attribute === 'defense')) {
             return Math.floor(Math.random() * D6) + 1;
         } else {
             return Math.floor(Math.random() * D4) + 1;

@@ -54,13 +54,13 @@ describe('CombatViewComponent', () => {
         expect(component).toBeTruthy();
     });
 
-    // it('should return player character from game data service', () => {
-    //     expect(component.playerCharacter).toEqual(gameDataServiceMock.playerCharacter);
-    // });
+    it('should return player character from game data service', () => {
+        expect(component.playerCharacter).toEqual(MOCK_CHARACTER_1);
+    });
 
-    // it('should return opponent character from game data service', () => {
-    //     expect(component.opponentCharacter).toEqual(gameDataServiceMock.opponentCharacter);
-    // });
+    it('should return opponent character from game data service', () => {
+        expect(component.opponentCharacter).toEqual(MOCK_CHARACTER_2);
+    });
 
     it('should return myTurn status from game data service', () => {
         expect(component.myTurn).toBeTrue();
