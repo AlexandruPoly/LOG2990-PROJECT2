@@ -112,12 +112,12 @@ export class CombatManagementService {
 
     handlePlayerExit(accessCode: string, playerData: Character, server: Server, isActivePlayer: boolean) {
         if (!this.gameViewService.getIsInCombat(accessCode)) return;
-    
+
         const playerOne = this.gameViewService.getPlayerOne(accessCode);
         const playerTwo = this.gameViewService.getPlayerTwo(accessCode);
-    
+
         const fakeHealth = isActivePlayer ? FAKE_HEALTH_IS_ACTIVE : FAKE_HEALTH_NOT_ACTIVE;
-    
+
         if (playerOne.id === playerData.id) {
             playerTwo.gamesWon++;
             playerOne.health = fakeHealth;
@@ -128,5 +128,4 @@ export class CombatManagementService {
             this.combatEnd(server, accessCode, playerOne, playerTwo);
         }
     }
-    
 }
