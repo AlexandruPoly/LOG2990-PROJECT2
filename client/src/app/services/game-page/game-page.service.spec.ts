@@ -7,6 +7,7 @@ import { InGameService } from '@app/services/in-game/in-game.service';
 import { ChatAndLogsSocketService } from '@app/services/room-socket/chat-and-logs-socket.service';
 import { TileInfosService } from '@app/services/tile-infos-service/tile-infos.service';
 import { GamePageService } from './game-page.service';
+import { TileType } from '@common/const-tile';
 
 describe('GamePageService', () => {
     let service: GamePageService;
@@ -39,7 +40,7 @@ describe('GamePageService', () => {
             accessCode: 'test-access-code',
         });
 
-        inGameServiceSpy = jasmine.createSpyObj('InGameService', ['initialize', 'leftClick', 'drawEverythingFront']);
+        inGameServiceSpy = jasmine.createSpyObj('InGameService', ['initialize', 'leftClick', 'drawEverythingFront', 'drawEverythingBack']);
         chatAndLogsServiceSpy = jasmine.createSpyObj('ChatAndLogsSocketService', ['clearLogs', 'disconnect']);
         gameDataServiceSpy = jasmine.createSpyObj('GameDataService', ['initialize', 'disconnect']);
         routerSpy = jasmine.createSpyObj('Router', ['navigate']);
@@ -97,37 +98,12 @@ describe('GamePageService', () => {
         });
     });
 
-    // describe('handleRightClick', () => {
-    //     beforeEach(() => {
-    //         tileInfosMock.tile.set(null);
-    //         mockSetTile.calls.reset();
-    //         mockSetCharacter.calls.reset();
-    //     });
+    
 
-    // it('1 should set tile and character info when active player matches player ID and character is found', () => {
-    //     const coordinate: Coordinate = MOCK_CHARACTER_4.position;
-    //     service.handleRightClick(coordinate);
-
-    //     expect(tileInfosMock.tile).toEqual(gameDataServiceSpy.gameMap.mapGrid[coordinate.x][coordinate.y]);
-    //     expect(mockSetCharacter).toHaveBeenCalledWith(MOCK_CHARACTER_4);
-    // });
-
-    // it('2 should set character to null when character is not found at coordinate ', () => {
-    //     const coordinate: Coordinate = { x: 0, y: 1 };
-    //     service.handleRightClick(coordinate);
-
-    //     expect(tileInfosMock.tile).toEqual(gameDataServiceSpy.gameMap.mapGrid[coordinate.x][coordinate.y]);
-    //     expect(mockSetCharacter).toHaveBeenCalledWith(null);
-    // });
-
-    // it('3 should not set tile or character if active player ID does not match player character ID', () => {
-    //     gameDataServiceSpy.activePlayerID = 'other-player-id';
-    //     service.handleRightClick({ x: 0, y: 0 });
-
-    //     expect(mockSetTile).not.toHaveBeenCalled();
-    //     expect(mockSetCharacter).not.toHaveBeenCalled();
-    // });
-    // });
+    it('should draw everything back on inGameService when window is resized', () => {
+        service.onResize();
+        expect(inGameServiceSpy.drawEverythingBack).toHaveBeenCalled();
+    });
 
     describe('handleMouseHover', () => {
         it('should call drawEverythingFront on inGameService with the correct coordinate', () => {
@@ -154,6 +130,37 @@ describe('GamePageService', () => {
             const result = service.statToArray(length);
 
             expect(result.length).toBe(length);
+        });
+    });
+
+    describe('handleRightClick', () => {
+        it('should set tile and character when activePlayerID matches playerCharacter.id and character is found', () => {
+            const coordinate: Coordinate = { x: 0, y: 0 };
+            const mockTile = { tileType: TileType.Ground, tileCoord: { x: 1, y: 1 }, tileUrl: '' };
+            const mockCharacter = {...MOCK_CHARACTER_4, position: { x: 0, y: 0 }};
+
+            gameDataServiceSpy.gameMap.mapGrid[0][0] = mockTile;
+            gameDataServiceSpy.characterList = [mockCharacter];
+            gameDataServiceSpy.activePlayerID = MOCK_CHARACTER_4.id;
+
+            service.handleRightClick(coordinate);
+
+            expect(mockSetTile).toHaveBeenCalledWith(mockTile);
+            expect(mockSetCharacter).toHaveBeenCalledWith(mockCharacter);
+        });
+
+        it('should set tile and character to null when activePlayerID matches playerCharacter.id and no character is found', () => {
+            const coordinate: Coordinate = { x: 1, y: 1 };
+            const mockTile = { tileType: TileType.Ground, tileCoord: { x: 1, y: 1 }, tileUrl: '' };
+
+            gameDataServiceSpy.gameMap.mapGrid[1][1] = mockTile;
+            gameDataServiceSpy.characterList = [];
+            gameDataServiceSpy.activePlayerID = MOCK_CHARACTER_4.id;
+
+            service.handleRightClick(coordinate);
+
+            expect(mockSetTile).toHaveBeenCalledWith(mockTile);
+            expect(mockSetCharacter).toHaveBeenCalledWith(null);
         });
     });
 });
