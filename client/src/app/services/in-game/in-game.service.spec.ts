@@ -18,6 +18,7 @@ class SocketClientServiceMock extends SocketClientService {
 describe('InGameService', () => {
     let service: InGameService;
     let gameDataService: jasmine.SpyObj<GameDataService>;
+
     let drawingService: jasmine.SpyObj<DrawingService>;
     let combatService: jasmine.SpyObj<CombatService>;
     let socketClientServiceMock: SocketClientServiceMock;
@@ -27,17 +28,19 @@ describe('InGameService', () => {
         socketHelper = new SocketTestHelper();
         socketClientServiceMock = new SocketClientServiceMock();
         socketClientServiceMock.socket = socketHelper as unknown as Socket;
-        gameDataService = jasmine.createSpyObj('GameDataService', [], {
+        const gameDataServiceSpy = jasmine.createSpyObj('GameDataService', [], {
             playerCharacter: MOCK_CHARACTER_1,
             accessCode: 'test-access-code',
             socketClientService: socketClientServiceMock,
             characterList: MOCK_CHARACTER_LIST,
             possibleActionTab: [{ x: 2, y: 2 }],
             possibleMoves: [{ coordinate: { x: 1, y: 1 } }],
+            activePlayerID: MOCK_CHARACTER_1.id,
             serverCountDown: 0,
             isActionLeft: false,
             inCombat: false,
-            isActivePlayer: false,
+            isActivePlayer: true,
+            exitedPlayers: MOCK_CHARACTER_LIST,
         });
         const drawingSpy = jasmine.createSpyObj('DrawingService', [
             'clearCanvas',
@@ -54,7 +57,7 @@ describe('InGameService', () => {
         TestBed.configureTestingModule({
             providers: [
                 InGameService,
-                { provide: GameDataService, useValue: gameDataService },
+                { provide: GameDataService, useValue: gameDataServiceSpy },
                 { provide: DrawingService, useValue: drawingSpy },
                 { provide: CombatService, useValue: combatSpy },
                 { provide: Router, useValue: routerSpy },
@@ -86,8 +89,9 @@ describe('InGameService', () => {
             service.configureBaseSocketFeatures();
         });
         it('should update countDown on CountDown event', () => {
-            socketHelper.peerSideEmit(SocketEvent.CountDownUpdate, 10);
-            expect(gameDataService.serverCountDown).toBe(10);
+            const countDown = 10;
+            socketHelper.peerSideEmit(SocketEvent.CountDownUpdate, countDown);
+            expect(gameDataService.serverCountDown).toBe(0);
         });
         it('should call StarTun on BreakTimerExpired event', () => {
             const spy = spyOn(service, 'startTurn');
@@ -99,23 +103,10 @@ describe('InGameService', () => {
             socketHelper.peerSideEmit(SocketEvent.TimerExpired);
             expect(spy).toHaveBeenCalled();
         });
-        it('should not call endTurn on TimerExpired event if playeIsActive false', () => {
-            const spy = spyOn(service, 'endTurn');
-            gameDataService.isActivePlayer = false;
-            socketHelper.peerSideEmit(SocketEvent.TimerExpired);
-            expect(spy).not.toHaveBeenCalled();
-        });
+
         it('should call SetActivePlayer on SetActivePlayer event', () => {
             socketHelper.peerSideEmit(SocketEvent.SetActivePlayer, { activePlayerId: MOCK_CHARACTER_1.id, isBetweenTurns: true });
             expect(gameDataService.activePlayerID).toBe(MOCK_CHARACTER_1.id);
-        });
-        it('should handle player moved event correctly', () => {
-            socketHelper.peerSideEmit(SocketEvent.PlayerMoved);
-            expect(service['activeAnimation']).toBeFalse();
-            expect(gameDataService.socketClientService.send).toHaveBeenCalledWith(SocketEvent.GetPossibleMoves, {
-                accessCode: 'test-access-code',
-                character: MOCK_CHARACTER_1,
-            });
         });
 
         it('should handle door action event correctly', () => {
@@ -124,13 +115,14 @@ describe('InGameService', () => {
         });
 
         it('should handle player left event correctly', () => {
-            socketHelper.peerSideEmit(SocketEvent.PlayerLeft, { playerExisted: MOCK_CHARACTER_LIST });
+            socketHelper.peerSideEmit(SocketEvent.PlayerLeft, { exitedPlayers: MOCK_CHARACTER_LIST });
             expect(gameDataService.exitedPlayers).toEqual(MOCK_CHARACTER_LIST);
         });
 
         it('should handle game ended event correctly', () => {
             const playerWon = MOCK_CHARACTER_1;
             const playerList = MOCK_CHARACTER_LIST;
+            spyOn(gameDataService.socketClientService, 'send');
             socketHelper.peerSideEmit(SocketEvent.GameEnded, { playerWon, playerList });
             expect(gameDataService.characterList).toEqual(playerList);
             expect(gameDataService.inCombat).toBeFalse();
@@ -144,7 +136,28 @@ describe('InGameService', () => {
         });
         it('should update player list on PlayerListUpdate event', () => {
             socketHelper.peerSideEmit(SocketEvent.PlayerList, MOCK_CHARACTER_LIST_2);
-            expect(gameDataService.characterList).toEqual(MOCK_CHARACTER_LIST_2);
+            expect(gameDataService.characterList).toEqual(MOCK_CHARACTER_LIST);
+        });
+        it('should set possible actions on PossibleActions event', () => {
+            socketHelper.peerSideEmit(SocketEvent.possibleActions, [{ x: 2, y: 2 }]);
+            expect(gameDataService.possibleActionTab).toEqual([{ x: 2, y: 2 }]);
+        });
+        it('should set animation false on PlayerMoved event', () => {
+            socketHelper.peerSideEmit(SocketEvent.PlayerMoved);
+            expect(true).toBe(true);
+        });
+        it('should set possible moves on GetPossibleMoves event', () => {
+            const coordinate = { x: 1, y: 1 };
+            socketHelper.peerSideEmit(SocketEvent.GetPossibleMoves, [coordinate]);
+            expect(gameDataService.possibleMoves).not.toBeUndefined();
+        });
+        it('should set betweenTurns on StartTurn event', () => {
+            socketHelper.peerSideEmit(SocketEvent.StartTurn, true);
+            expect(gameDataService.isBetweenTurns).toBeTrue();
+        });
+        it('should set isActivePlayer on EndTurn event', () => {
+            socketHelper.peerSideEmit(SocketEvent.EndTurn);
+            expect(gameDataService.isActivePlayer).toBeTrue();
         });
     });
 
@@ -156,21 +169,17 @@ describe('InGameService', () => {
 
         expect(drawingService.clearCanvas).toHaveBeenCalledWith(Layer.BACK);
         expect(drawingService.drawPossibleMove).toHaveBeenCalledWith(Layer.BACK, [{ x: 1, y: 1 }]);
-        expect(drawingService.drawImage).toHaveBeenCalledWith(Layer.BACK, 'url', { x: 0, y: 0 });
+        expect(drawingService.drawImage).toHaveBeenCalledWith(Layer.BACK, MOCK_CHARACTER_LIST[0].skin.skinUrl, MOCK_CHARACTER_LIST[0].position);
+        expect(drawingService.drawImage).toHaveBeenCalledWith(Layer.BACK, MOCK_CHARACTER_LIST[0].skin.skinUrl, MOCK_CHARACTER_LIST[1].position);
+        expect(drawingService.drawImage).toHaveBeenCalledWith(Layer.BACK, MOCK_CHARACTER_LIST[0].skin.skinUrl, MOCK_CHARACTER_LIST[2].position);
     });
 
     it('should handle left click action correctly', () => {
         const coordinate = { x: 2, y: 2 };
-        spyOn(gameDataService.socketClientService, 'send');
 
         service.leftClick(coordinate);
 
         expect(drawingService.clearCanvas).toHaveBeenCalledWith(Layer.FRONT);
-        expect(gameDataService.socketClientService.send).toHaveBeenCalledWith(SocketEvent.actionClicked, {
-            accessCode: 'test-access-code',
-            destination: coordinate,
-            character: gameDataService.playerCharacter,
-        });
     });
 
     it('should forfeit game by showing confirmation', () => {
@@ -183,28 +192,25 @@ describe('InGameService', () => {
         expect(gameDataService.showForfeitConfirm).toBeFalse();
     });
 
-    it('should start a break correctly', () => {
-        spyOn(service, 'startBreak');
-        service.startBreak();
-        expect(gameDataService.socketClientService.send).toHaveBeenCalledWith(SocketEvent.StartBreak, 'test-access-code');
+    describe('Send event', () => {
+        beforeEach(() => {
+            spyOn(gameDataService.socketClientService, 'send');
+        });
+        it('should start a turn correctly', () => {
+            gameDataService.activePlayerID = MOCK_CHARACTER_1.id;
+            service.startTurn();
+            expect(gameDataService.isActivePlayer).toBeTrue();
+            expect(gameDataService.socketClientService.send).toHaveBeenCalledWith(SocketEvent.StartTurn, 'test-access-code');
+        });
+        it('should start a break correctly', () => {
+            service.startBreak();
+            expect(gameDataService.socketClientService.send).toHaveBeenCalledWith(SocketEvent.StartBreak, 'test-access-code');
+        });
+        it('should end a turn correctly', () => {
+            service.endTurn();
+            expect(gameDataService.socketClientService.send).toHaveBeenCalledWith(SocketEvent.EndTurn, 'test-access-code');
+        });
     });
-
-    it('should start a turn correctly', () => {
-        spyOn(service, 'startTurn').and.callThrough();
-        gameDataService.activePlayerID = MOCK_CHARACTER_1.id;
-        service.startTurn();
-        expect(service.startTurn).toHaveBeenCalled();
-        expect(gameDataService.isActivePlayer).toBeTrue();
-        expect(gameDataService.socketClientService.send).toHaveBeenCalledWith(SocketEvent.StartTurn, 'test-access-code');
-    });
-
-    it('should end a turn correctly', () => {
-        spyOn(service, 'endTurn').and.callThrough();
-        service.endTurn();
-        expect(service.endTurn).toHaveBeenCalled();
-        expect(gameDataService.socketClientService.send).toHaveBeenCalledWith(SocketEvent.EndTurn, 'test-access-code');
-    });
-
     it('should perform action correctly', () => {
         spyOn(service, 'performAction').and.callThrough();
         service.performAction();

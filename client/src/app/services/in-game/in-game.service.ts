@@ -39,7 +39,6 @@ export class InGameService {
             !this.gameDataService.isPerformingAction &&
             !this.gameDataService.inCombat
         ) {
-            console.log('drawing possible moves');
             const tileCoordinate: Coordinate[] = [];
             for (const possibleMove of this.gameDataService.possibleMoves) {
                 tileCoordinate.push(possibleMove.coordinate);
