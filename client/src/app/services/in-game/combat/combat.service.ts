@@ -35,9 +35,11 @@ export class CombatService {
             this.gameDataService.inCombat = true;
             if (data.playerOne.name === this.gameDataService.playerCharacter.name) {
                 this.gameDataService.opponentCharacter = data.playerTwo;
+                this.gameDataService.playerCharacter = data.playerOne;
                 this.gameDataService.myTurn = true;
             } else {
                 this.gameDataService.opponentCharacter = data.playerOne;
+                this.gameDataService.playerCharacter = data.playerTwo;
                 this.gameDataService.myTurn = false;
             }
         });
