@@ -33,11 +33,11 @@ export class GameService {
         const existingGame = await this.gameModel.findById(id).exec();
         if (!existingGame) {
             return this.gameModel.create(updateGameDto);
-        } else if (await this.gameModel.findOne({ mapName: updateGameDto.mapName, _id: { $ne: id } }).exec()) {
-            throw new ConflictException(`Game with name ${updateGameDto.mapName} already exists`);
-        } else {
-            return await this.gameModel.findByIdAndUpdate(id, updateGameDto, { new: true }).exec();
         }
+        if (await this.gameModel.findOne({ mapName: updateGameDto.mapName, _id: { $ne: id } }).exec()) {
+            throw new ConflictException(`Game with name ${updateGameDto.mapName} already exists`);
+        }
+        return await this.gameModel.findByIdAndUpdate(id, updateGameDto, { new: true }).exec();
     }
 
     async updateVisibility(id: string, isVisible: boolean): Promise<void> {
