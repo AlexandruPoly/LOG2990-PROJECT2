@@ -1,5 +1,6 @@
 /* eslint-disable max-lines */
-// we disabled max-lines because we are testing getter and setter methods but we want 100% coverage on the service
+// On a désactivé la règle max-lines pour ce fichier car il contient des tests sur des methodes getter/setter sans logique. On a implémenté pour avoir
+// une couverture de code à 100%.
 import { MOCK_CHARACTER_1, MOCK_CHARACTER_LIST } from '@app/mocks/mock-character';
 import { MOCK_GAME_1 } from '@app/mocks/mock-games';
 import { TimerService } from '@app/services/timer/timer.service';
@@ -33,7 +34,7 @@ describe('GameViewService', () => {
         }).compile();
 
         service = module.get<GameViewService>(GameViewService);
-        timerService = module.get<TimerService>(TimerService);
+        timerService = module.get<TimerService>(TimerService);  
     });
 
     describe('initializeGameData', () => {
@@ -65,30 +66,86 @@ describe('GameViewService', () => {
     });
 
     describe('getPlayerById', () => {
-        it('should return the player with the specified ID', () => {
+        beforeEach(() => {
+            service['gameData'].clear();
+        });
+
+        it('should return the player with the specified ID when game data exists', () => {
             service.initializeGameData(accessCode, MOCK_GAME_1);
             service.setPlayerList(accessCode, MOCK_CHARACTER_LIST);
+
             const result = service.getPlayerById(accessCode, MOCK_CHARACTER_1.id);
             expect(result).toEqual(MOCK_CHARACTER_1);
+        });
+
+        it('should return undefined when game data does not exist', () => {
+            const result = service.getPlayerById('non-existent-access-code', MOCK_CHARACTER_1.id);
+            expect(result).toBeUndefined();
+        });
+
+        it('should return undefined when player is not found in playerList', () => {
+            service.initializeGameData(accessCode, MOCK_GAME_1);
+            service.setPlayerList(accessCode, MOCK_CHARACTER_LIST);
+
+            const result = service.getPlayerById(accessCode, 'non-existent-player-id');
+            expect(result).toBeUndefined();
         });
     });
 
     describe('getPlayerByPosition', () => {
-        it('should return the player at the specified position', () => {
+        beforeEach(() => {
+            service['gameData'].clear();
+        });
+
+        it('should return the player at the specified position when game data exists', () => {
             service.initializeGameData(accessCode, MOCK_GAME_1);
             service.setPlayerList(accessCode, MOCK_CHARACTER_LIST);
+
             const position: Coordinate = { x: 0, y: 0 };
             const result = service.getPlayerByPosition(accessCode, position);
             expect(result).toEqual(MOCK_CHARACTER_1);
         });
+
+        it('should return undefined when game data does not exist', () => {
+            const position: Coordinate = { x: 0, y: 0 };
+            const result = service.getPlayerByPosition('non-existent-access-code', position);
+            expect(result).toBeUndefined();
+        });
+
+        it('should return undefined when no player is at the specified position', () => {
+            service.initializeGameData(accessCode, MOCK_GAME_1);
+            service.setPlayerList(accessCode, MOCK_CHARACTER_LIST);
+
+            const position: Coordinate = { x: 99, y: 99 }; // Assuming this position is unoccupied
+            const result = service.getPlayerByPosition(accessCode, position);
+            expect(result).toBeUndefined();
+        });
     });
 
     describe('getPlayerBySocketId', () => {
-        it('should return the player with the specified socket ID', () => {
+        beforeEach(() => {
+            service['gameData'].clear();
+        });
+
+        it('should return the player with the specified socket ID when game data exists', () => {
             service.initializeGameData(accessCode, MOCK_GAME_1);
             service.setPlayerList(accessCode, MOCK_CHARACTER_LIST);
+
             const result = service.getPlayerBySocketId(accessCode, MOCK_CHARACTER_1.socketId);
             expect(result).toEqual(MOCK_CHARACTER_1);
+        });
+
+        it('should return undefined when game data does not exist', () => {
+            const result = service.getPlayerBySocketId('non-existent-access-code', MOCK_CHARACTER_1.socketId);
+            expect(result).toBeUndefined();
+        });
+
+        it('should return undefined when player is not found by socket ID', () => {
+            service.initializeGameData(accessCode, MOCK_GAME_1);
+            service.setPlayerList(accessCode, MOCK_CHARACTER_LIST);
+
+            const result = service.getPlayerBySocketId(accessCode, 'non-existent-socket-id');
+            expect(result).toBeUndefined();
         });
     });
 
@@ -98,6 +155,25 @@ describe('GameViewService', () => {
             service.setPlayerList(accessCode, MOCK_CHARACTER_LIST);
             const result = service.getPlayerList(accessCode);
             expect(result).toEqual(MOCK_CHARACTER_LIST);
+        });
+    });
+
+    describe('getPlayerList', () => {
+        beforeEach(() => {
+            service['gameData'].clear();
+        });
+
+        it('should return the player list when game data exists', () => {
+            service.initializeGameData(accessCode, MOCK_GAME_1);
+            service.setPlayerList(accessCode, MOCK_CHARACTER_LIST);
+
+            const result = service.getPlayerList(accessCode);
+            expect(result).toEqual(MOCK_CHARACTER_LIST);
+        });
+
+        it('should return undefined when game data does not exist', () => {
+            const result = service.getPlayerList('non-existent-access-code');
+            expect(result).toBeUndefined();
         });
     });
 
@@ -111,6 +187,39 @@ describe('GameViewService', () => {
             expect(exitedPlayers?.find((p) => p.id === MOCK_CHARACTER_1.id)).toBeDefined();
             expect(mockServer.to).toHaveBeenCalledWith(accessCode);
             expect(mockServer.emit).toHaveBeenCalledWith(expect.any(String), expect.anything());
+        });
+    });
+
+    describe('getExitedPlayers', () => {
+        beforeEach(() => {
+            service['gameData'].clear();
+        });
+    
+        it('should return exitedPlayers when game data exists', () => {
+            service.initializeGameData(accessCode, MOCK_GAME_1);
+            const exitedPlayers = [
+                { id: 'player1', name: 'Player One', gamesWon: 2, isAdmin: false },
+                { id: 'player2', name: 'Player Two', gamesWon: 5, isAdmin: false },
+            ];
+            if (service['gameData'].get(accessCode)) {
+                service['gameData'].get(accessCode)!.exitedPlayers = exitedPlayers;
+            }
+            const result = service.getExitedPlayers(accessCode);
+            expect(result).toEqual(exitedPlayers);
+        });
+    
+        it('should return undefined when game data does not exist', () => {
+            const result = service.getExitedPlayers('non-existent-access-code');
+            expect(result).toBeUndefined();
+        });
+    
+        it('should return an empty array when exitedPlayers is empty', () => {
+            service.initializeGameData(accessCode, MOCK_GAME_1);
+            if (service['gameData'].get(accessCode)) {
+                service['gameData'].get(accessCode)!.exitedPlayers = [];
+            }
+            const result = service.getExitedPlayers(accessCode);
+            expect(result).toEqual([]);
         });
     });
 
@@ -193,6 +302,114 @@ describe('GameViewService', () => {
             expect(service.getPlayerTwo(accessCode)?.health).toBe(playerTwo.maxHealth);
         });
     });
+
+    describe('getPlayerOne', () => {
+        beforeEach(() => {
+            service['gameData'].clear();
+        });
+    
+        it('should return playerOne when game data exists', () => {
+            service.initializeGameData(accessCode, MOCK_GAME_1);
+            const playerOne = { ...MOCK_CHARACTER_1, id: 'playerOne' };
+            service.setPlayerOne(accessCode, playerOne);
+    
+            const result = service.getPlayerOne(accessCode);
+            expect(result).toEqual(playerOne);
+        });
+    
+        it('should return null when playerOne is null', () => {
+            service.initializeGameData(accessCode, MOCK_GAME_1);
+            service.setPlayerOne(accessCode, null);
+    
+            const result = service.getPlayerOne(accessCode);
+            expect(result).toBeNull();
+        });
+    
+        it('should return undefined when game data does not exist', () => {
+            const result = service.getPlayerOne('non-existent-access-code');
+            expect(result).toBeUndefined();
+        });
+    });
+
+    describe('getPlayerTwo', () => {
+        beforeEach(() => {
+            service['gameData'].clear();
+        });
+    
+        it('should return playerTwo when game data exists', () => {
+            service.initializeGameData(accessCode, MOCK_GAME_1);
+            const playerTwo = { ...MOCK_CHARACTER_1, id: 'playerTwo' };
+            service.setPlayerTwo(accessCode, playerTwo);
+    
+            const result = service.getPlayerTwo(accessCode);
+            expect(result).toEqual(playerTwo);
+        });
+    
+        it('should return null when playerTwo is null', () => {
+            service.initializeGameData(accessCode, MOCK_GAME_1);
+            service.setPlayerTwo(accessCode, null);
+    
+            const result = service.getPlayerTwo(accessCode);
+            expect(result).toBeNull();
+        });
+    
+        it('should return undefined when game data does not exist', () => {
+            const result = service.getPlayerTwo('non-existent-access-code');
+            expect(result).toBeUndefined();
+        });
+    });
+    
+    describe('getTurnCounter', () => {
+        beforeEach(() => {
+            service['gameData'].clear();
+        });
+    
+        it('should return the turn counter when game data exists', () => {
+            service.initializeGameData(accessCode, MOCK_GAME_1);
+            if (service['gameData'].get(accessCode)) {
+                service['gameData'].get(accessCode)!.turnCounter = 3;
+            }
+    
+            const result = service.getTurnCounter(accessCode);
+            expect(result).toBe(3);
+        });
+    
+        it('should return undefined when game data does not exist', () => {
+            const result = service.getTurnCounter('non-existent-access-code');
+            expect(result).toBeUndefined();
+        });
+    });
+    
+    describe('getGameMapTile', () => {
+        beforeEach(() => {
+            service['gameData'].clear();
+        });
+    
+        it('should return the game map tile at the specified position when game data exists', () => {
+            service.initializeGameData(accessCode, MOCK_GAME_1);
+            const position: Coordinate = { x: 0, y: 0 };
+            const expectedTile = MOCK_GAME_1.mapGrid[position.x][position.y];
+    
+            const result = service.getGameMapTile(accessCode, position);
+            expect(result).toEqual(expectedTile);
+        });
+    
+        it('should return undefined when game data does not exist', () => {
+            const position: Coordinate = { x: 0, y: 0 };
+            const result = service.getGameMapTile('non-existent-access-code', position);
+            expect(result).toBeUndefined();
+        });
+    
+        it('should handle out-of-bounds positions gracefully', () => {
+            service.initializeGameData(accessCode, MOCK_GAME_1);
+            const position: Coordinate = { x: 999, y: 999 };
+    
+            expect(() => {
+                service.getGameMapTile(accessCode, position);
+            }).toThrow();
+        });
+    });
+    
 
     describe('findSpawnPoint', () => {
         it('should return coordinates of all spawn points', () => {
@@ -462,6 +679,24 @@ describe('GameViewService', () => {
             const updatedGameData = service.getGameData(accessCode);
             expect(updatedGameData?.playerList[0].movementLeft).toBe(playerOne.speed);
             expect(updatedGameData?.playerList[1].movementLeft).toBe(playerTwo.speed);
+        });
+    });
+
+    describe('getIsInCombat and setIsInCombat', () => {
+        it('should set and get isInCombat correctly', () => {
+            service.initializeGameData(accessCode, MOCK_GAME_1);
+            expect(service.getIsInCombat(accessCode)).toBeUndefined();
+            service.setIsInCombat(accessCode, true);
+            expect(service.getIsInCombat(accessCode)).toBe(true);
+            service.setIsInCombat(accessCode, false);
+            expect(service.getIsInCombat(accessCode)).toBe(false);
+        });
+
+        it('should return undefined if game data does not exist', () => {
+            const nonExistentAccessCode = 'non-existent-access-code';
+            expect(service.getIsInCombat(nonExistentAccessCode)).toBeUndefined();
+            service.setIsInCombat(nonExistentAccessCode, true);
+            expect(service.getIsInCombat(nonExistentAccessCode)).toBeUndefined();
         });
     });
 });
