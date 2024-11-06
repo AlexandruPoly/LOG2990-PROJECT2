@@ -97,20 +97,20 @@ export class ChatAndLogsSocketService {
         this.isConfigured = false;
     }
     attackResultMessage(attackData: AttackData): string {
-        let AttackResult = 0;
+        let attackResult = 0;
         let message: string = LogMessage.DiceRollAttack;
         message += attackData.attackerDice;
         if (attackData.attackerDebuff) {
             message += LogMessage.IceDebuffAttacker;
-            AttackResult += -attackData.attackerDebuff;
+            attackResult += -attackData.attackerDebuff;
         }
         message += LogMessage.DiceRollDefense + attackData.defenderDice;
         if (attackData.defenderDebuff) {
             message += LogMessage.IceDebuffDefender;
-            AttackResult += attackData.defenderDebuff;
+            attackResult += attackData.defenderDebuff;
         }
-        AttackResult += attackData.attackerDice - attackData.defenderDice;
-        message += ' = ' + AttackResult;
+        attackResult += attackData.attackerDice - attackData.defenderDice;
+        message += ' = ' + attackResult;
         return message;
     }
 }

@@ -6,9 +6,9 @@ import { MOCK_GAME_1 } from '@app/mocks/mock-games';
 import { DrawingService, Layer } from '@app/services/drawing/drawing.service';
 import { CombatService } from '@app/services/in-game/combat/combat.service';
 import { GameDataService } from '@app/services/in-game/game-data.service';
+import { SocketClientService } from '@app/services/room-socket/socket-client.service';
 import { SocketEvent } from '@common/cons-socket-events';
 import { Socket } from 'socket.io-client';
-import { SocketClientService } from '../room-socket/socket-client.service';
 import { InGameService } from './in-game.service';
 
 class SocketClientServiceMock extends SocketClientService {
