@@ -42,4 +42,3 @@ export const MOCK_CHARACTER_2: Character = {
 };
 
 export const MOCK_CHARACTER_LIST = [MOCK_CHARACTER_1, MOCK_CHARACTER_2];
-
