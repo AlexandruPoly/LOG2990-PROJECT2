@@ -273,8 +273,8 @@ describe('LobbyService', () => {
             expect(room.players[0].speed).toBeGreaterThanOrEqual(room.players[1].speed);
             expect(room.players[1].speed).toBeGreaterThanOrEqual(room.players[2].speed);
 
-            expect(service.randomizePlayerOrder).toHaveBeenCalledWith(room, 0, INDEX_MAX - 1, room.players[0].speed); // Players with speed 5
-            expect(service.randomizePlayerOrder).toHaveBeenCalledWith(room, INDEX_MAX - 1, INDEX_MAX, room.players[2].speed); // Players with speed 3
+            expect(service.randomizePlayerOrder).toHaveBeenCalledWith(room, 0, INDEX_MAX - 1, room.players[0].speed);
+            expect(service.randomizePlayerOrder).toHaveBeenCalledWith(room, INDEX_MAX - 1, INDEX_MAX, room.players[2].speed);
 
             (service.randomizePlayerOrder as jest.Mock).mockRestore();
         });

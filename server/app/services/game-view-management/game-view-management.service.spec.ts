@@ -50,7 +50,7 @@ describe('GameViewManagementService', () => {
                         getPlayerById: jest.fn().mockReturnValue(mockCharacter),
                         getTimer: jest.fn().mockReturnValue({ countDown: 0, timeStamp: 0, interval: null, expirationEvent: '' }),
                         getPlayerBySocketId: jest.fn().mockReturnValue(mockCharacter),
-                        getActivePlayerId: jest.fn().mockReturnValue(characterId), // Added getActivePlayerId mock
+                        getActivePlayerId: jest.fn().mockReturnValue(characterId),
                         deleteGame: jest.fn(),
                         playerExit: jest.fn(),
                     },
@@ -136,7 +136,7 @@ describe('GameViewManagementService', () => {
         it('should emit invalid move if destination is unreachable', async () => {
             const destination: Coordinate = { x: 5, y: 5 };
 
-            jest.spyOn(service['movementService'], 'calculateReachableTilesWithPaths').mockResolvedValue([]); // No reachable moves
+            jest.spyOn(service['movementService'], 'calculateReachableTilesWithPaths').mockResolvedValue([]);
             jest.spyOn(gameViewService, 'getPlayerById').mockReturnValue({ ...mockCharacter, name: 'PlayerOne', position: { x: 0, y: 0 }, speed: 3 });
 
             await service.setPlayerMove(mockClient as Socket, mockServer as Server, accessCode, characterId, destination);

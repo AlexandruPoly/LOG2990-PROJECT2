@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, HostBinding, Input, OnInit } from '@angular/core';
 import { DomSanitizer, SafeStyle } from '@angular/platform-browser';
-import { HOVER_BACKGROUND_VALUE, SHADOW_VALUE } from 'src/const/colors-buttons';
+import { HOVER_BACKGROUND_VALUE, SHADOW_VALUE } from 'src/const/const-colors-buttons';
 
 @Component({
     selector: 'app-eight-bit-button',

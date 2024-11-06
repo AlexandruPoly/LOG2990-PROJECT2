@@ -1,5 +1,5 @@
 /* eslint-disable max-lines */
-// we disabled max-lines because we are testing getter and setter methods but we want 100% coverage on the service
+// Nous avons désactivé la règle max-lines car nous testons les méthodes getter et setter, mais nous souhaitons atteindre une couverture de 100 % sur le service.
 import { MOCK_CHARACTER_1, MOCK_CHARACTER_LIST } from '@app/mocks/mock-character';
 import { MOCK_GAME_1 } from '@app/mocks/mock-games';
 import { TimerService } from '@app/services/timer/timer.service';

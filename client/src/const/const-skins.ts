@@ -14,3 +14,5 @@ export const SKIN_LIST: Skin[] = [
     { name: 'Skin 11', skinUrl: 'assets/characters/PERSO11.png' },
     { name: 'Skin 12', skinUrl: 'assets/characters/PERSO12.png' },
 ];
+
+export const ITEM_FRAME_URL = 'assets/items/ITEM_FRAME.png';

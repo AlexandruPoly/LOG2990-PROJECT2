@@ -26,7 +26,7 @@ describe('EditionPageService', () => {
                 TileService,
                 GameValidationService,
                 provideHttpClient(),
-                provideHttpClientTesting(), // Provide HttpClientTesting
+                provideHttpClientTesting(),
                 provideRouter([]),
             ],
         });

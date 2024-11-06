@@ -1,3 +1,5 @@
+export const KEY_ENTER = 'Enter';
+
 export enum ValidationError {
     Error = 'Vous devez corriger la/les erreur(s) suivante(s):<br><br>',
     Name = '• Un nom de jeu valide est requis.<br>',
