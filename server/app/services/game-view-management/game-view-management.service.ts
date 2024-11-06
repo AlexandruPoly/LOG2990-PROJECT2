@@ -162,7 +162,7 @@ export class GameViewManagementService {
     }
 
     private fallOnIce(client: Socket, accessCode: string, server: Server, characterName: string): boolean {
-        if (Math.floor(Math.random() * PERCENT) < FALL_ON_ICE_CHANCE) {
+        if (Math.floor(PERCENT * Math.random()) < FALL_ON_ICE_CHANCE) {
             server.to(accessCode).emit(SocketEvent.LogMessage, {
                 userName: characterName,
                 message: LogMessage.FailOnIce,
