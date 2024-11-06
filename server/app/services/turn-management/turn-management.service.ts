@@ -35,15 +35,16 @@ export class TurnManagementService {
         const activePlayer = this.gameViewService.getActivePlayer(accessCode);
 
         this.gameViewService.resetPlayerMovementLeft(accessCode);
-        const actionTab = this.actionService.isActionPossible(accessCode);
-
-        client.emit(SocketEvent.possibleActions, actionTab);
-
-        server.to(accessCode).emit(SocketEvent.StartTurn, false);
-        server.to(accessCode).emit(SocketEvent.LogMessage, {
-            sentTime: this.timeService.getCurrentTime(),
-            message: LogMessage.StartTurn,
-            userName: activePlayer.name,
-        });
+        
+        if(activePlayer){
+            const actionTab = this.actionService.isActionPossible(accessCode);
+            client.emit(SocketEvent.possibleActions, actionTab);
+            server.to(accessCode).emit(SocketEvent.StartTurn, false);
+            server.to(accessCode).emit(SocketEvent.LogMessage, {
+                sentTime: this.timeService.getCurrentTime(),
+                message: LogMessage.StartTurn,
+                userName: activePlayer.name,
+            });
+        };
     }
 }
