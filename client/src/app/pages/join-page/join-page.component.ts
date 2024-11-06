@@ -7,6 +7,7 @@ import { ReturnButtonComponent } from '@app/components/return-button/return-butt
 import { StarsBackgroundComponent } from '@app/components/stars-background/stars-background.component';
 import { JoinPageService } from '@app/services/join-page/join-page.service';
 import { ReturnService } from '@app/services/return/return.service';
+import { KEY_ENTER } from 'src/const/const-validation';
 
 @Component({
     selector: 'app-join-page',
@@ -33,7 +34,7 @@ export class JoinPageComponent {
     }
 
     onEnter(event: KeyboardEvent, accessCode: string): void {
-        if (event.key === 'Enter') {
+        if (event.key === KEY_ENTER) {
             this.joinRoom(accessCode);
         }
     }

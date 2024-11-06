@@ -17,6 +17,7 @@ import { Server, Socket } from 'socket.io';
 export class RoomGateway {
     @WebSocketServer()
     server: Server;
+    // Le Gateway a tous les socketEvent et les redirige vers les autres classes
 
     // eslint-disable-next-line max-params
     constructor(
@@ -28,7 +29,7 @@ export class RoomGateway {
         private readonly disconnectionManagerService: DisconnectionManagerService,
         private readonly actionService: ActionService,
     ) {}
-    // on a besoin de ses services pour l'instant
+
     @SubscribeMessage(SocketEvent.CombatTimerExpired)
     handleCombatTimerExpired(client: Socket, accessCode: string) {
         this.combatManagementService.handlePlayerAttack(this.server, accessCode);

@@ -8,6 +8,7 @@ import { GameMapSummary } from '@app/interfaces/game-map-summary';
 import { MapCommunicationService } from '@app/services/map-communication/map-communication.service';
 import { Subscription } from 'rxjs';
 import { filter } from 'rxjs/operators';
+import { ConstRoutes } from 'src/const/const-router';
 
 @Component({
     selector: 'app-map-item',
@@ -27,14 +28,14 @@ export class MapItemComponent implements OnInit, OnDestroy {
 
     constructor(
         private router: Router,
-        private mapCommunicationService: MapCommunicationService, // private creationPageService: CreationPageService,
+        private mapCommunicationService: MapCommunicationService,
     ) {}
 
     ngOnInit(): void {
-        this.isAdminRoute = this.router.url === '/admin';
+        this.isAdminRoute = this.router.url === ConstRoutes.Admin;
         this.router.events.pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd)).subscribe((event: NavigationEnd) => {
             if (event instanceof NavigationEnd) {
-                this.isAdminRoute = event.url === '/admin';
+                this.isAdminRoute = event.url === ConstRoutes.Admin;
             }
         });
 
@@ -67,7 +68,7 @@ export class MapItemComponent implements OnInit, OnDestroy {
             const fullGame = await this.mapCommunicationService.fetchFullGame(map._id);
 
             if (fullGame) {
-                this.router.navigate(['/edition'], { state: { gameMap: fullGame } });
+                this.router.navigate([ConstRoutes.Edition], { state: { gameMap: fullGame } });
             }
         }
     }

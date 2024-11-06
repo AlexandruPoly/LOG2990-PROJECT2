@@ -47,8 +47,8 @@ export const MOCK_GAME_1: GameMap = {
     _id: '1',
     mapSize: 2,
     mapGrid: [
-        [MOCK_TILE_1, MOCK_TILE_2],
-        [MOCK_TILE_2, MOCK_TILE_1],
+        [MOCK_TILE_1, MOCK_TILE_3],
+        [MOCK_TILE_3, MOCK_TILE_2],
     ],
     mapName: 'Game 1',
     gameMode: 'Classic',

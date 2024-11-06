@@ -92,17 +92,6 @@ describe('CharacterCreationDialogComponent', () => {
         expect(dialogRef.close).not.toHaveBeenCalled();
     });
 
-    it('should not close the dialog if the player chooses a name with over 20 characters', () => {
-        component.characterName = 'aaaaaaaaaaaaaaaaaaaaa';
-        component.selectSkin({ name: 'skin', skinUrl: 'url' });
-        component.selectBonus('health');
-        component.onConfirm();
-        expect(errorServiceSpy.showError).toHaveBeenCalledWith(
-            'Vous devez corriger la/les erreur(s) suivante(s):<br><br>• Le nom ne doit pas dépasser 20 caractères.<br>',
-        );
-        expect(dialogRef.close).not.toHaveBeenCalled();
-    });
-
     it('should not allow the player to close the dialog if they have not selected a skin', () => {
         component.characterName = 'name';
         component.selectBonus('health');

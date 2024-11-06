@@ -31,8 +31,8 @@ describe('GamePageService', () => {
         spyOnProperty(history, 'state').and.returnValue({
             gameMap: {
                 mapGrid: [
-                    [{ tileType: 'Ground' }, { tileType: 'Water' }], // x = 0
-                    [{ tileType: 'Grass' }, { tileType: 'Sand' }], // x = 1
+                    [{ tileType: 'Ground' }, { tileType: 'Water' }],
+                    [{ tileType: 'Grass' }, { tileType: 'Sand' }],
                 ],
             },
             character: MOCK_CHARACTER_4,

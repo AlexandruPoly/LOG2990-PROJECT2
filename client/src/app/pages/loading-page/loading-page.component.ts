@@ -9,6 +9,7 @@ import { ReturnButtonComponent } from '@app/components/return-button/return-butt
 import { StarsBackgroundComponent } from '@app/components/stars-background/stars-background.component';
 import { LoadingPageService } from '@app/services/loading-page/loading-page.service';
 import { ReturnService } from '@app/services/return/return.service';
+import { ConstRoutes } from 'src/const/const-router';
 
 @Component({
     selector: 'app-loading-page',
@@ -38,19 +39,21 @@ export class LoadingPageComponent implements OnInit {
             if (event instanceof NavigationStart) {
                 const targetUrl = event.url;
 
-                if (!targetUrl.includes('/game')) {
+                if (!targetUrl.includes(ConstRoutes.Game)) {
                     this._loadingPageService.disconnect();
                 }
             }
         });
     }
 
-    get loadingPageService(): LoadingPageService {
-        return this._loadingPageService;
-    }
     get userName(): string {
         return this._loadingPageService.character.name;
     }
+
+    get loadingPageService(): LoadingPageService {
+        return this._loadingPageService;
+    }
+
     ngOnInit(): void {
         this._loadingPageService.connect();
     }
