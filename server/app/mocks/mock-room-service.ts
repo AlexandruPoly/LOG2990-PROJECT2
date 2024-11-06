@@ -1,3 +1,4 @@
+import { MOCK_PLAYER_ID } from '@app/mocks/mock-character';
 export const MOCK_ROOM_ACCESS_CODE = 'room-123';
 
 export const mockRoomService = {
@@ -10,4 +11,10 @@ export const mockRoomService = {
     removePlayerFromRoom: jest.fn(),
     deleteRoom: jest.fn(),
     assignSpawnPointsToPlayers: jest.fn(),
+    getPlayerRoomAndIdBySocketId: jest.fn().mockImplementation((socketId: string) => {
+        if (socketId === 'player-socket-id') {
+            return { accessCode: MOCK_ROOM_ACCESS_CODE, playerId: MOCK_PLAYER_ID, playerName: 'TestPlayer' };
+        }
+        return undefined;
+    }),
 };

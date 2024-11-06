@@ -22,7 +22,8 @@ describe('DrawingService', () => {
         service.contextBack = mockContextBack;
         service.tileDimension = TILE_DIMENSION;
 
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        // lint disable pour le coverage des tests
+        // eslint-disable-next-line
         (window as any).Image = MockImage;
     });
 
@@ -49,7 +50,7 @@ describe('DrawingService', () => {
 
     it('should set stroke color', () => {
         service.setStrokeColor(Layer.BACK, 'red');
-        expect(mockContextBack.strokeStyle).toBe('#ff0000'); // Updated expected value
+        expect(mockContextBack.strokeStyle).toBe('#ff0000');
     });
 
     it('should clear canvas', () => {

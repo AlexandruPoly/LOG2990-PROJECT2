@@ -186,7 +186,7 @@ describe('GameViewManagementService', () => {
         it('should emit invalid move if destination is unreachable', async () => {
             const destination: Coordinate = { x: 5, y: 5 };
 
-            jest.spyOn(service['movementService'], 'calculateReachableTilesWithPaths').mockResolvedValue([]); // No reachable moves
+            jest.spyOn(service['movementService'], 'calculateReachableTilesWithPaths').mockResolvedValue([]);
             jest.spyOn(gameViewService, 'getPlayerById').mockReturnValue({ ...mockCharacter, name: 'PlayerOne', position: { x: 0, y: 0 }, speed: 3 });
 
             await service.setPlayerMove(mockClient as Socket, mockServer as Server, accessCode, characterId, destination);

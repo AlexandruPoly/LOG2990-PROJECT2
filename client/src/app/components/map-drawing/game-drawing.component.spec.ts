@@ -1,7 +1,7 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ElementRef } from '@angular/core';
-import { GameDrawingComponent } from './game-drawing.component';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DrawingService } from '@app/services/drawing/drawing.service';
+import { GameDrawingComponent } from './game-drawing.component';
 
 describe('GameDrawingComponent', () => {
     let component: GameDrawingComponent;
@@ -10,7 +10,6 @@ describe('GameDrawingComponent', () => {
 
     const WIDTH = 1170;
     const HEIGHT = 857;
-    // const TILE_DIMENSION = 117;
 
     const mockElementRef = {
         nativeElement: {
@@ -26,7 +25,6 @@ describe('GameDrawingComponent', () => {
         },
     };
 
-    // Mocking ResizeObserver
     class MockResizeObserver {
         private targets: Element[] = [];
 

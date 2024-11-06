@@ -34,7 +34,7 @@ describe('MaterialPageComponent', () => {
     });
 
     it('onLikeLoremTheme() should open a dialog', () => {
-        // eslint-disable-next-line -- matDialog is private and we need access for the test
+        // eslint-disable-next-line -- matDialog est privée et on en a besoin pour les tests
         const spy = spyOn(component['matDialog'], 'open');
         component.onLikeTheme();
         expect(spy).toHaveBeenCalled();

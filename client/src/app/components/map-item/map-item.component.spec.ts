@@ -67,7 +67,6 @@ describe('MapItemComponent', () => {
 
         fixture.detectChanges();
         const itemElement: HTMLElement = fixture.nativeElement.querySelector('.game-item');
-        // fixture.detectChanges();
         itemElement.click();
 
         expect(component.clickItem).toHaveBeenCalled();
@@ -107,7 +106,7 @@ describe('MapItemComponent', () => {
     });
 
     it('should set showConfirmDelete to false when onCancelDelete is called', () => {
-        component.showConfirmDelete = true; // simulate the state before canceling
+        component.showConfirmDelete = true;
 
         component.onCancelDelete();
 

@@ -12,11 +12,7 @@ import { ItemToPlaceDataService } from '@app/services/item-to-place-data/item-to
 export class EditionPageItemGroupComponent {
     constructor(private itemToPlaceDataService: ItemToPlaceDataService) {}
     getLabelItem(numberPlaced: number): string {
-        if (numberPlaced === 0) {
-            return '';
-        } else {
-            return numberPlaced.toString();
-        }
+        return numberPlaced === 0 ? '' : numberPlaced.toString();
     }
     getItemToPlaceDataService(): ItemToPlaceDataService {
         return this.itemToPlaceDataService;
