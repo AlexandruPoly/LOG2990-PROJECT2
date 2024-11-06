@@ -8,7 +8,6 @@ import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class MovementService {
-    // Use a djikstra Algorithm
     async calculateReachableTilesWithPaths(
         tiles: Tile[][],
         startingCoordinate: Coordinate,
@@ -81,36 +80,40 @@ export class MovementService {
                 return 1;
             case TileType.OpenedDoor:
                 return 1;
-            default:
-                return 1;
         }
     }
-    getFirstPossibleRespawnPosition(mapGrid: Tile[][], spawnPoint: Coordinate, playerPosition: Coordinate, characterList: Character[]) {
-        if (playerPosition === spawnPoint || !this.isCharacterOnTile(characterList, spawnPoint)) return spawnPoint;
-        const directions = DIRECTIONS;
-        const queue = [{ x: spawnPoint.x, y: spawnPoint.y }];
-        const visited = new Set<string>([`${spawnPoint.x},${spawnPoint.y}`]);
 
+    getFirstPossibleRespawnPosition(mapGrid: Tile[][], spawnPoint: Coordinate, playerPosition: Coordinate, characterList: Character[]): Coordinate {
+        if (!this.isCharacterOnTile(characterList, spawnPoint)) {
+            return spawnPoint;
+        }
+        const directions = DIRECTIONS;
+        const queue: Coordinate[] = [{ ...spawnPoint }];
+        const visited = new Set<string>([`${spawnPoint.x},${spawnPoint.y}`]);
         while (queue.length > 0) {
-            const { x, y } = queue.shift();
+            const current = queue.shift() as Coordinate;
             for (const dir of directions) {
-                const newRow = x + dir.row;
-                const newCol = y + dir.col;
-                if (newRow >= 0 && newRow < mapGrid.length && newCol >= 0 && newCol < mapGrid[0].length) {
-                    const neighborTile = mapGrid[newRow][newCol];
-                    const moveCost = this.movementCost(neighborTile.tileType);
-                    if (neighborTile.tileType === TileType.Ground) {
-                        if (moveCost >= 0 && !this.isCharacterOnTile(characterList, { x: newRow, y: newCol })) {
-                            return { x: newRow, y: newCol };
-                        }
-                        visited.add(`${newRow},${newCol}`);
-                        queue.push({ x: newRow, y: newCol });
-                    }
+                const newX = current.x + dir.row;
+                const newY = current.y + dir.col;
+                if (newX < 0 || newX >= mapGrid.length || newY < 0 || newY >= mapGrid[0].length) {
+                    continue;
                 }
+                const key = `${newX},${newY}`;
+                if (visited.has(key)) {
+                    continue;
+                }
+                visited.add(key);
+                const neighborTile = mapGrid[newX][newY];
+                const moveCost = this.movementCost(neighborTile.tileType);
+                if (moveCost >= 0 && !this.isCharacterOnTile(characterList, { x: newX, y: newY })) {
+                    return { x: newX, y: newY };
+                }
+                queue.push({ x: newX, y: newY });
             }
         }
         return spawnPoint;
     }
+
     private findReachableTiles(dist: number[][], maxMoves: number, prev: Coordinate[][], tiles: Tile[][]): ReachableTileInfo[] {
         const reachableTiles: ReachableTileInfo[] = [];
         const numCols = tiles[0].length;

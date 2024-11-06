@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
 import { GameMap } from '@app/interfaces/game-map';
-import { Tile } from '@common/tile';
 import { ValidationFields } from '@app/interfaces/validation-fields';
 import { ErrorService } from '@app/services/error/error.service';
 import { TileType } from '@common/const-tile';
+import { Tile } from '@common/tile';
 import { ValidationError } from 'src/const/const-validation';
 
 @Injectable({
@@ -59,7 +59,6 @@ export class GameValidationService {
         const cols = mapGrid[0].length;
         const visited = Array.from({ length: rows }, () => Array(cols).fill(false));
 
-        // Trouver la case de départ
         let startRow = -1;
         let startCol = -1;
         for (let r = 0; r < rows; r++) {
@@ -73,10 +72,8 @@ export class GameValidationService {
             if (startRow !== -1) break;
         }
 
-        // Vérifie si que des murs
         if (startRow === -1) return false;
 
-        // DFS
         this.dfs(mapGrid, startRow, startCol, visited);
 
         for (let r = 0; r < rows; r++) {

@@ -116,12 +116,7 @@ export class CombatManagementService {
         const playerOne = this.gameViewService.getPlayerOne(accessCode);
         const playerTwo = this.gameViewService.getPlayerTwo(accessCode);
 
-        let fakeHealth;
-        if (isActivePlayer) {
-            fakeHealth = FAKE_HEALTH_IS_ACTIVE;
-        } else {
-            fakeHealth = FAKE_HEALTH_NOT_ACTIVE;
-        }
+        const fakeHealth = isActivePlayer ? FAKE_HEALTH_IS_ACTIVE : FAKE_HEALTH_NOT_ACTIVE;
 
         if (playerOne.id === playerData.id) {
             playerTwo.gamesWon++;
@@ -129,7 +124,7 @@ export class CombatManagementService {
             this.combatEnd(server, accessCode, playerTwo, playerOne);
         } else {
             playerOne.gamesWon++;
-            playerOne.health = fakeHealth;
+            playerTwo.health = fakeHealth;
             this.combatEnd(server, accessCode, playerOne, playerTwo);
         }
     }

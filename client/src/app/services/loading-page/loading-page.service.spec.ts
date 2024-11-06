@@ -13,6 +13,7 @@ import { SocketEvent } from '@common/cons-socket-events';
 import { Socket } from 'socket.io-client';
 
 class SocketClientServiceMock extends SocketClientService {
+    // Pour le coverage des tests
     override connect() {} // eslint-disable-line
     override disconnect() {} // eslint-disable-line
 }
@@ -285,7 +286,6 @@ describe('LoadingPageService', () => {
             spyOn(service.socketClientService, 'disconnect');
             service.disconnect();
             expect(service.socketClientService.disconnect).toHaveBeenCalled();
-            // expect((service as any).chatAndLogsService.disconnect).toHaveBeenCalled();
         });
     });
 });

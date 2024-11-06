@@ -227,6 +227,18 @@ describe('MapCommunicationService', () => {
             expect(service.createGame).toHaveBeenCalledWith(MOCK_GAME_1);
         });
 
+        it('should set an error message if a game with the same name already exists (409 Conflict)', async () => {
+            const updatePromise = service.updateGame(MOCK_GAME_1);
+
+            const req = httpMock.expectOne(`${environment.serverUrl}/api/games/${MOCK_GAME_1._id}`);
+            expect(req.request.method).toBe('PUT');
+            req.flush({}, { status: 409, statusText: 'Conflict' });
+
+            await updatePromise;
+
+            expect(errorServiceSpy.showError).toHaveBeenCalledWith('Un jeu avec ce nom existe déjà, changez le nom.');
+        });
+
         it('should set an error message for other errors', async () => {
             const updatePromise = service.updateGame(MOCK_GAME_1);
 

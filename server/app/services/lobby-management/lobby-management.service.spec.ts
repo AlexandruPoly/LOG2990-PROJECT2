@@ -22,6 +22,7 @@ describe('LobbyManagementService', () => {
     let lobbyService: LobbyService;
     let adminService: AdminService;
     let gameViewService: GameViewService;
+    let timeService: TimeService;
 
     beforeEach(async () => {
         const module: TestingModule = await Test.createTestingModule({
@@ -56,6 +57,7 @@ describe('LobbyManagementService', () => {
         lobbyService = module.get<LobbyService>(LobbyService);
         adminService = module.get<AdminService>(AdminService);
         gameViewService = module.get<GameViewService>(GameViewService);
+        timeService = module.get<TimeService>(TimeService);
     });
 
     it('should be defined', () => {
@@ -223,6 +225,90 @@ describe('LobbyManagementService', () => {
             service.startGame(client, accessCode, server);
 
             expect(client.emit).toHaveBeenCalledWith(SocketEvent.AdminFailed, 'Some error');
+        });
+    });
+
+    describe('sendRoomMessage', () => {
+        it('should send a room message with the player name', () => {
+            const client = { id: 'player-socket-id' } as unknown as Socket;
+            const data = { accessCode: MOCK_ROOM_ACCESS_CODE, message: 'Hello World!' };
+            const playerData = { accessCode: MOCK_ROOM_ACCESS_CODE, playerId: MOCK_PLAYER_ID, playerName: 'TestPlayer' };
+
+            jest.spyOn(lobbyService, 'getPlayerRoomAndIdBySocketId').mockReturnValue(playerData);
+            jest.spyOn(timeService, 'getCurrentTime').mockReturnValue('0');
+
+            service.sendRoomMessage(client, data, mockServer);
+
+            expect(mockServer.to).toHaveBeenCalledWith(MOCK_ROOM_ACCESS_CODE);
+            expect(mockServer.to(MOCK_ROOM_ACCESS_CODE).emit).toHaveBeenCalledWith(SocketEvent.RoomMessage, {
+                message: data.message,
+                sentTime: '0',
+                userName: 'TestPlayer',
+            });
+        });
+
+        it('should send a room message with username "Unknown" if player data is not found', () => {
+            const client = { id: 'unknown-socket-id' } as unknown as Socket;
+            const data = { accessCode: MOCK_ROOM_ACCESS_CODE, message: 'Hello!' };
+
+            jest.spyOn(lobbyService, 'getPlayerRoomAndIdBySocketId').mockReturnValue(null);
+            jest.spyOn(timeService, 'getCurrentTime').mockReturnValue('0');
+
+            service.sendRoomMessage(client, data, mockServer);
+
+            expect(mockServer.to).toHaveBeenCalledWith(MOCK_ROOM_ACCESS_CODE);
+            expect(mockServer.to(MOCK_ROOM_ACCESS_CODE).emit).toHaveBeenCalledWith(SocketEvent.RoomMessage, {
+                message: data.message,
+                sentTime: '0',
+                userName: 'Unknown',
+            });
+        });
+    });
+
+    describe('handleDisconnectLobby', () => {
+        it('should handle disconnect for organizer and delete room', () => {
+            const client = { id: 'organizer-socket-id' } as unknown as Socket;
+            const accessCode = MOCK_ROOM_ACCESS_CODE;
+            const playerData = { accessCode, playerId: MOCK_PLAYER_ID, playerName: 'Organizer' };
+            const room = { ...MOCK_ROOM, organizerId: MOCK_PLAYER_ID };
+
+            jest.spyOn(lobbyService, 'getPlayerRoomAndIdBySocketId').mockReturnValue(playerData);
+            jest.spyOn(lobbyService, 'getRoom').mockReturnValue(room);
+            jest.spyOn(lobbyService, 'deleteRoom').mockImplementation();
+            jest.spyOn(timeService, 'getCurrentTime').mockReturnValue('0');
+
+            service.handleDisconnectLobby(client, accessCode, mockServer);
+
+            expect(lobbyService.deleteRoom).toHaveBeenCalledWith(accessCode);
+            expect(mockServer.to).toHaveBeenCalledWith(accessCode);
+            expect(mockServer.to(accessCode).emit).toHaveBeenCalledWith(SocketEvent.RoomDestroyed, ServerMessage.AdminLeftMessage);
+            expect(mockServer.in).toHaveBeenCalledWith(accessCode);
+            expect(mockServer.in(accessCode).socketsLeave).toHaveBeenCalledWith(accessCode);
+        });
+
+        it('should handle disconnect for non-organizer and remove player from room', () => {
+            const client = { id: 'player-socket-id' } as unknown as Socket;
+            const accessCode = MOCK_ROOM_ACCESS_CODE;
+            const playerData = { accessCode, playerId: MOCK_PLAYER_ID, playerName: 'Player' };
+            const room = { ...MOCK_ROOM, organizerId: 'other-organizer-id' };
+
+            jest.spyOn(lobbyService, 'getPlayerRoomAndIdBySocketId').mockReturnValue(playerData);
+            jest.spyOn(lobbyService, 'getRoom').mockReturnValue(room);
+            jest.spyOn(lobbyService, 'removePlayerFromRoom').mockImplementation();
+            jest.spyOn(lobbyService, 'getPlayersInRoom').mockReturnValue([MOCK_CHARACTER_1]);
+            jest.spyOn(timeService, 'getCurrentTime').mockReturnValue('0');
+
+            service.handleDisconnectLobby(client, accessCode, mockServer);
+
+            expect(lobbyService.removePlayerFromRoom).toHaveBeenCalledWith(accessCode, MOCK_PLAYER_ID);
+            expect(mockServer.to).toHaveBeenCalledWith(accessCode);
+            expect(mockServer.to(accessCode).emit).toHaveBeenCalledWith(SocketEvent.PlayerLeft, {
+                playerId: MOCK_PLAYER_ID,
+                message: ServerMessage.PlayerLeftMessage,
+                sentTime: '0',
+                userName: 'Player',
+            });
+            expect(mockServer.to(accessCode).emit).toHaveBeenCalledWith(SocketEvent.PlayerList, [MOCK_CHARACTER_1]);
         });
     });
 });

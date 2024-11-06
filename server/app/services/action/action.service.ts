@@ -33,22 +33,27 @@ export class ActionService {
     }
 
     actionPerformedOn(server: Server, accessCode: string, actionPosition: Coordinate, character: Character): void {
+        const tile = this.gameViewService.getGameMapTile(accessCode, actionPosition);
+        if (!tile) {
+            return;
+        }
+
         if (this.isCharacterOnTile(accessCode, actionPosition)) {
             const playerAttacked = this.gameViewService.getPlayerByPosition(accessCode, actionPosition);
             this.combatManagementService.handleCombatStart(accessCode, character, playerAttacked, server);
         } else {
             let logMessage = LogMessage.DoorOpened;
-            const tile = this.gameViewService.getGameMapTile(accessCode, actionPosition);
             if (tile.tileType === TileType.ClosedDoor) {
                 const newTile = OPEN_DOOR;
                 newTile.tileCoord = actionPosition;
                 this.gameViewService.setGameMapTile(accessCode, actionPosition, newTile);
-            }
-            if (tile.tileType === TileType.OpenedDoor) {
+            } else if (tile.tileType === TileType.OpenedDoor) {
                 const newTile = CLOSED_DOOR;
                 newTile.tileCoord = actionPosition;
                 this.gameViewService.setGameMapTile(accessCode, actionPosition, newTile);
                 logMessage = LogMessage.DoorClosed;
+            } else {
+                return;
             }
             server.to(accessCode).emit(SocketEvent.DoorAction, {
                 gameMap: this.gameViewService.getGameMap(accessCode),

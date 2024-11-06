@@ -32,7 +32,6 @@ export class TimerService {
     }
 
     startTimer(accessCode: string, server: Server, timer: Timer, updatedSockets: string[]) {
-        // code nécessaire pour compenser la seconde de délai de setInterval (même si peut sembler répétitif)
         const destination = updatedSockets ? updatedSockets : accessCode;
 
         server.to(destination).emit(SocketEvent.CountDownUpdate, timer.countDown);
@@ -85,6 +84,7 @@ export class TimerService {
 
     resumeTimer(accessCode: string, server: Server) {
         const timer = this.timers.get(accessCode);
+        if (!timer) return;
         timer.countDown = timer.timeStamp;
         timer.expirationEvent = SocketEvent.TimerExpired;
         if (timer) this.startTimer(accessCode, server, timer, null);

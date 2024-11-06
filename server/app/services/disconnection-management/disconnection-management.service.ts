@@ -18,10 +18,12 @@ export class DisconnectionManagerService {
             const { accessCode } = playerData;
             const room = this.lobbyService.getRoom(accessCode);
 
-            if (room && room.isStarted) {
-                this.gameViewManagementService.handleDisconnectGameView(client, accessCode, server);
-            } else {
-                this.lobbyManagementService.handleDisconnectLobby(client, accessCode, server);
+            if (room) {
+                if (room.isStarted) {
+                    this.gameViewManagementService.handleDisconnectGameView(client, accessCode, server);
+                } else {
+                    this.lobbyManagementService.handleDisconnectLobby(client, accessCode, server);
+                }
             }
         }
     }

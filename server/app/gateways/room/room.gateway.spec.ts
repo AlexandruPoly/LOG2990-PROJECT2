@@ -1,3 +1,4 @@
+import { END_GAME_DURATION } from '@app/const/const-values';
 import { GameMap } from '@app/interfaces/game-map';
 import { ActionService } from '@app/services/action/action.service';
 import { CombatManagementService } from '@app/services/combat-management/combat-management.service';
@@ -7,6 +8,7 @@ import { LobbyManagementService } from '@app/services/lobby-management/lobby-man
 import { TimerService } from '@app/services/timer/timer.service';
 import { TurnManagementService } from '@app/services/turn-management/turn-management.service';
 import { Character } from '@common/character';
+import { Coordinate } from '@common/coordinate';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Server, Socket } from 'socket.io';
 import { RoomGateway } from './room.gateway';
@@ -17,6 +19,9 @@ describe('RoomGateway', () => {
     let lobbyManagementService: LobbyManagementService;
     let gameViewManagementService: GameViewManagementService;
     let combatManagementService: CombatManagementService;
+    let turnManagementService: TurnManagementService;
+    let disconnectionManagerService: DisconnectionManagerService;
+    let actionService: ActionService;
     let mockServer: Server;
     const testAccessCode = 'test-access-code';
 
@@ -28,6 +33,7 @@ describe('RoomGateway', () => {
                     provide: ActionService,
                     useValue: {
                         isActionPossible: jest.fn(),
+                        actionPerformedOn: jest.fn(),
                     },
                 },
                 {
@@ -36,6 +42,8 @@ describe('RoomGateway', () => {
                         startTurnTimer: jest.fn(),
                         stopTimer: jest.fn(),
                         resumeTimer: jest.fn(),
+                        startBreakTimer: jest.fn(),
+                        startEndGameTimer: jest.fn(),
                     },
                 },
                 {
@@ -53,7 +61,13 @@ describe('RoomGateway', () => {
                 },
                 {
                     provide: GameViewManagementService,
-                    useValue: { initializeGameData: jest.fn() },
+                    useValue: {
+                        initializeGameData: jest.fn(),
+                        getPlayerList: jest.fn(),
+                        getPossibleMoves: jest.fn(),
+                        setPlayerMove: jest.fn(),
+                        getGameDatas: jest.fn(),
+                    },
                 },
                 {
                     provide: CombatManagementService,
@@ -65,7 +79,7 @@ describe('RoomGateway', () => {
                 },
                 {
                     provide: TurnManagementService,
-                    useValue: { handleStartTurn: jest.fn(), handleEndTurn: jest.fn() },
+                    useValue: { handleStartTurn: jest.fn(), handleEndTurn: jest.fn(), handleStartBreak: jest.fn() },
                 },
                 {
                     provide: DisconnectionManagerService,
@@ -79,6 +93,9 @@ describe('RoomGateway', () => {
         lobbyManagementService = module.get<LobbyManagementService>(LobbyManagementService);
         gameViewManagementService = module.get<GameViewManagementService>(GameViewManagementService);
         combatManagementService = module.get<CombatManagementService>(CombatManagementService);
+        turnManagementService = module.get<TurnManagementService>(TurnManagementService);
+        disconnectionManagerService = module.get<DisconnectionManagerService>(DisconnectionManagerService);
+        actionService = module.get<ActionService>(ActionService);
         mockServer = { emit: jest.fn(), to: jest.fn().mockReturnThis() } as unknown as Server;
         gateway.server = mockServer;
     });
@@ -207,6 +224,110 @@ describe('RoomGateway', () => {
         it('should call handlePlayerFlee', () => {
             gateway.playerFlee({} as Socket, testAccessCode);
             expect(combatManagementService.handlePlayerFlee).toHaveBeenCalledWith(mockServer, testAccessCode);
+        });
+    });
+
+    describe('handleStartTurn', () => {
+        it('should call handleStartTurn on TurnManagementService', () => {
+            const client: Partial<Socket> = {};
+            gateway.handleStartTurn(client as Socket, testAccessCode);
+            expect(turnManagementService.handleStartTurn).toHaveBeenCalledWith(client, mockServer, testAccessCode);
+        });
+    });
+
+    describe('handleEndTurn', () => {
+        it('should call handleEndTurn on TurnManagementService', () => {
+            const client: Partial<Socket> = {};
+            gateway.handleEndTurn(client as Socket, testAccessCode);
+            expect(turnManagementService.handleEndTurn).toHaveBeenCalledWith(client, mockServer, testAccessCode);
+        });
+    });
+
+    describe('handleStartBreak', () => {
+        it('should call handleStartBreak on TurnManagementService', () => {
+            const client: Partial<Socket> = {};
+            gateway.handleStartBreak(client as Socket, testAccessCode);
+            expect(turnManagementService.handleStartBreak).toHaveBeenCalledWith(client, mockServer, testAccessCode);
+        });
+    });
+
+    describe('handleCombatTimerExpired', () => {
+        it('should call handlePlayerAttack on CombatManagementService', () => {
+            const client: Partial<Socket> = {};
+            const accessCode = 'test-access-code';
+
+            gateway.handleCombatTimerExpired(client as Socket, accessCode);
+
+            expect(combatManagementService.handlePlayerAttack).toHaveBeenCalledWith(mockServer, accessCode);
+        });
+    });
+
+    describe('playerList', () => {
+        it('should call getPlayerList on GameViewManagementService', () => {
+            const client: Partial<Socket> = {};
+            gateway.playerList(client as Socket, testAccessCode);
+            expect(gameViewManagementService.getPlayerList).toHaveBeenCalledWith(testAccessCode, mockServer);
+        });
+    });
+
+    describe('getPossibleMoves', () => {
+        it('should call getPossibleMoves on GameViewManagementService', () => {
+            const client: Partial<Socket> = {};
+            const character: Character = { id: 'char-id' } as Character;
+            const data = { accessCode: testAccessCode, character, isActionLeft: true };
+
+            gateway.getPossibleMoves(client as Socket, data);
+            expect(gameViewManagementService.getPossibleMoves).toHaveBeenCalledWith(
+                client,
+                testAccessCode,
+                gateway.server,
+                character.id,
+                data.isActionLeft,
+            );
+        });
+    });
+
+    describe('playerMoves', () => {
+        it('should call setPlayerMove on GameViewManagementService', () => {
+            const client: Partial<Socket> = {};
+            const character: Character = { id: 'char-id' } as Character;
+            const destination: Coordinate = { x: 5, y: 10 };
+            const data = { accessCode: testAccessCode, character, destination };
+
+            gateway.playerMoves(client as Socket, data);
+            expect(gameViewManagementService.setPlayerMove).toHaveBeenCalledWith(client, mockServer, testAccessCode, character.id, destination);
+        });
+    });
+
+    describe('handleDisconnect', () => {
+        it('should call handleDisconnect on DisconnectionManagerService', () => {
+            const client: Partial<Socket> = {};
+            gateway.handleDisconnect(client as Socket);
+            expect(disconnectionManagerService.handleDisconnect).toHaveBeenCalledWith(client, mockServer);
+        });
+    });
+
+    describe('actionClicked', () => {
+        it('should call actionPerformedOn on ActionService with the correct arguments', () => {
+            const client: Partial<Socket> = {};
+            const data = {
+                accessCode: 'test-access-code',
+                destination: { x: 10, y: 20 } as Coordinate,
+                character: { id: 'char-id', name: 'Test Character' } as Character,
+            };
+
+            gateway.actionClicked(client as Socket, data);
+
+            expect(actionService.actionPerformedOn).toHaveBeenCalledWith(mockServer, data.accessCode, data.destination, data.character);
+        });
+    });
+
+    describe('gameEnded', () => {
+        it('should call startEndGameTimer on TimerService with correct parameters', () => {
+            const client: Partial<Socket> = {};
+            gateway.gameEnded(client as Socket, testAccessCode);
+
+            expect(timerService.startEndGameTimer).toHaveBeenCalledWith(testAccessCode, mockServer, END_GAME_DURATION);
         });
     });
 });

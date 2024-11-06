@@ -1,99 +1,84 @@
-// import { TestBed } from '@angular/core/testing';
-// import { MatDialog, MatDialogRef } from '@angular/material/dialog';
-// import { Router } from '@angular/router';
-// import { SocketTestHelper } from '@app/classes/socket-test-helper';
-// import { mockCharacter } from '@app/mocks/mock-character';
-// import { SocketClientService } from '@app/services/room-socket/socket-client.service';
-// import { of } from 'rxjs';
-// import { Socket } from 'socket.io-client';
-// import { JoinPageService } from './join-page.service';
+import { TestBed } from '@angular/core/testing';
+import { MatDialog } from '@angular/material/dialog';
+import { Router } from '@angular/router';
+import { of } from 'rxjs';
+import { JoinPageService } from './join-page.service';
+import { SocketClientService } from '@app/services/room-socket/socket-client.service';
+import { ErrorService } from '@app/services/error/error.service';
+import { CharacterCreationDialogComponent } from '@app/components/character-creation-dialog/character-creation-dialog.component';
+import { Character } from '@common/character';
 
-// class SocketClientServiceMock extends SocketClientService {
-//     override connect() {} // eslint-disable-line
-// }
+describe('JoinPageService', () => {
+    let service: JoinPageService;
+    let socketClientService: jasmine.SpyObj<SocketClientService>;
+    let errorService: jasmine.SpyObj<ErrorService>;
+    let router: jasmine.SpyObj<Router>;
+    let dialog: jasmine.SpyObj<MatDialog>;
 
-// describe('JoinPageComponent', () => {
-//     let component: JoinPageComponent;
-//     let routerSpy: jasmine.SpyObj<Router>;
-//     let dialogSpy: jasmine.SpyObj<MatDialog>;
-//     let socketClientServiceMock: SocketClientServiceMock;
-//     let socketHelper: SocketTestHelper;
+    beforeEach(() => {
+        const socketClientServiceSpy = jasmine.createSpyObj('SocketClientService', ['connect', 'disconnect', 'send']);
+        const errorServiceSpy = jasmine.createSpyObj('ErrorService', ['errorMessage']);
+        errorServiceSpy.errorMessage = { set: jasmine.createSpy('set') };
+        const routerSpy = jasmine.createSpyObj('Router', ['navigate']);
+        const dialogSpy = jasmine.createSpyObj('MatDialog', ['open']);
 
-//     beforeEach(() => {
-//         const routerMock = jasmine.createSpyObj('Router', ['navigate']);
-//         const dialogMock = jasmine.createSpyObj('MatDialog', ['open']);
-//         socketHelper = new SocketTestHelper();
-//         socketClientServiceMock = new SocketClientServiceMock();
-//         socketClientServiceMock.socket = socketHelper as unknown as Socket;
+        TestBed.configureTestingModule({
+            providers: [
+                JoinPageService,
+                { provide: SocketClientService, useValue: socketClientServiceSpy },
+                { provide: ErrorService, useValue: errorServiceSpy },
+                { provide: Router, useValue: routerSpy },
+                { provide: MatDialog, useValue: dialogSpy },
+            ],
+        });
 
-//         TestBed.configureTestingModule({
-//             providers: [
-//                 JoinPageService,
-//                 { provide: Router, useValue: routerMock },
-//                 { provide: MatDialog, useValue: dialogMock },
-//                 { provide: SocketClientService, useValue: socketClientServiceMock },
-//             ],
-//         });
+        service = TestBed.inject(JoinPageService);
+        socketClientService = TestBed.inject(SocketClientService) as jasmine.SpyObj<SocketClientService>;
+        errorService = TestBed.inject(ErrorService) as jasmine.SpyObj<ErrorService>;
+        router = TestBed.inject(Router) as jasmine.SpyObj<Router>;
+        dialog = TestBed.inject(MatDialog) as jasmine.SpyObj<MatDialog>;
+    });
 
-//         routerSpy = TestBed.inject(Router) as jasmine.SpyObj<Router>;
-//         dialogSpy = TestBed.inject(MatDialog) as jasmine.SpyObj<MatDialog>;
+    it('should be created', () => {
+        expect(service).toBeTruthy();
+    });
 
-//         component.accessCode = 'test-code';
-//     });
+    it('should connect to socket and join room successfully', async () => {
+        socketClientService.send.and.callFake((event, data, callback) => {
+            if (callback) callback({ success: true, reason: '' });
+        });
 
-//     it('should be created', () => {
-//         expect(component).toBeTruthy();
-//     });
+        const result = await service.joinRoom('test-access-code');
+        expect(result).toBeTrue();
+        expect(socketClientService.connect).toHaveBeenCalled();
+    });
 
-//     it('should open dialog and navigate on successful room join', async () => {
-//         spyOn(component.socketClientService, 'isSocketAlive').and.returnValue(true);
-//         type CallbackFunction = (response: { success: boolean; reason: string }) => void;
-//         const sendSpy = spyOn(component.socketClientService, 'send').and.callFake((event, data, cb: CallbackFunction) => {
-//             cb({ success: true, reason: '' });
-//         });
-//         const dialogRefSpy = { afterClosed: () => of({ character: mockCharacter }) };
-//         dialogSpy.open.and.returnValue(dialogRefSpy as unknown as MatDialogRef<unknown>);
-//         await component.joinRoom();
+    it('should handle room join failure and set error message', async () => {
+        socketClientService.send.and.callFake((event, data, callback) => {
+            if (callback) callback({ success: false, reason: 'Room not joinable' });
+        });
 
-//         expect(sendSpy).toHaveBeenCalledWith('isRoomJoinable', 'test-code', jasmine.any(Function));
-//         expect(dialogSpy.open).toHaveBeenCalled();
-//         expect(routerSpy.navigate).toHaveBeenCalledWith(['/loading'], {
-//             state: {
-//                 character: mockCharacter,
-//                 player: {
-//                     id: mockCharacter.id,
-//                     name: mockCharacter.name,
-//                     character: mockCharacter,
-//                     isAdmin: false,
-//                 },
-//                 accessCode: 'test-code',
-//             },
-//         });
-//     });
+        const result = await service.joinRoom('test-access-code');
+        expect(result).toBeFalse();
+        expect(socketClientService.disconnect).toHaveBeenCalled();
+        expect(errorService.errorMessage.set).toHaveBeenCalledWith('Room not joinable');
+    });
 
-//     it('should not open dialog and set error message on unsuccessful room join', async () => {
-//         spyOn(component.socketClientService, 'isSocketAlive').and.returnValue(false);
-//         type CallbackFunction = (response: { success: boolean; reason: string }) => void;
-//         const sendSpy = spyOn(component.socketClientService, 'send').and.callFake((event, data, cb: CallbackFunction) => {
-//             cb({ success: false, reason: 'Room full' });
-//         });
-//         const disconnectSpy = spyOn(component.socketClientService, 'disconnect');
+    it('should open character creation dialog and navigate to loading page on close', async () => {
+        const dialogRefSpy = jasmine.createSpyObj({ afterClosed: of({ character: {} as Character }) });
+        dialog.open.and.returnValue(dialogRefSpy);
 
-//         await component.joinRoom();
+        await service.createCharacter();
+        expect(dialog.open).toHaveBeenCalledWith(CharacterCreationDialogComponent);
+        expect(router.navigate).toHaveBeenCalledWith(['/loading'], { state: { character: {}, accessCode: undefined } });
+        expect(socketClientService.disconnect).toHaveBeenCalled();
+    });
 
-//         expect(sendSpy).toHaveBeenCalledWith('isRoomJoinable', 'test-code', jasmine.any(Function));
-//         expect(dialogSpy.open).not.toHaveBeenCalled();
-//         expect(component.errorMessage).toBe('Room full');
-//         expect(disconnectSpy).toHaveBeenCalled();
-//     });
-
-//     it('should navigate back to menu on goBackToMenu', () => {
-//         component.goBackToMenu();
-//         expect(routerSpy.navigate).toHaveBeenCalledWith(['/']);
-//     });
-//     it('should clear error message on clearErrorMessage', () => {
-//         component.errorMessage = 'error';
-//         component.clearErrorMessage();
-//         expect(component.errorMessage).toBe('');
-//     });
-// });
+    it('should navigate to loading page with character and access code', () => {
+        const character = { id: 'test-character' } as Character;
+        service['accessCode'] = 'test-access-code';
+        service.goToLoadingPage({ character });
+        expect(router.navigate).toHaveBeenCalledWith(['/loading'], { state: { character, accessCode: 'test-access-code' } });
+        expect(socketClientService.disconnect).toHaveBeenCalled();
+    });
+});
