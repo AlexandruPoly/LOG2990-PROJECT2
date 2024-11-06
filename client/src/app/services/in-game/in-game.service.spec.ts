@@ -231,21 +231,20 @@ describe('InGameService', () => {
         service.configureBaseSocketFeatures();
         expect(service.configureBaseSocketFeatures).toHaveBeenCalled();
     });
-
-    // it('should update possible moves correctly', () => {
-    //     spyOn(service, 'updatePossibleMoves').and.callThrough();
-    //     service.updatePossibleMoves();
-    //     expect(service.updatePossibleMoves).toHaveBeenCalled();
-    //     expect(gameDataService.socketClientService.send).toHaveBeenCalledWith(SocketEvent.GetPossibleMoves, {
-    //         accessCode: 'test-access-code',
-    //         character: MOCK_CHARACTER_1,
-    //     });
-    // });
-
-    // it('should update player list correctly', () => {
-    //     spyOn(service, 'updatePlayerList').and.callThrough();
-    //     service.updatePlayerList();
-    //     expect(service.updatePlayerList).toHaveBeenCalled();
-    //     expect(gameDataService.socketClientService.send).toHaveBeenCalledWith(SocketEvent.PlayerList, 'test-access-code');
-    // });
+    it('should call playerFlee on flee', () => {
+        service.flee();
+        expect(combatService.flee).toHaveBeenCalled();
+    });
+    it('should call playerAttack on attack', () => {
+        service.attack();
+        expect(combatService.attack).toHaveBeenCalled();
+    });
+    it('should draw everything in front', () => {
+        const coordinate = { x: 1, y: 1 };
+        gameDataService.isPerformingAction = false;
+        gameDataService.isActivePlayer = true;
+        gameDataService.inCombat = false;
+        service.drawEverythingFront(coordinate);
+        expect(drawingService.drawFullPath).toHaveBeenCalled();
+    });
 });
