@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { ReturnService } from './return.service';
 import { Router } from '@angular/router';
+import { ReturnService } from './return.service';
 
 describe('ReturnService', () => {
     let service: ReturnService;
@@ -26,5 +26,9 @@ describe('ReturnService', () => {
     it('should go back to the admin page', () => {
         service.goBackToAdmin();
         expect(mockRouter.navigate).toHaveBeenCalledWith(['/admin']);
+    });
+    it('should go back to the join page', () => {
+        service.goBackToJoin();
+        expect(mockRouter.navigate).toHaveBeenCalledWith(['/join']);
     });
 });

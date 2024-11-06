@@ -207,7 +207,6 @@ export class InGameService {
             this.router.navigate(['/']);
         });
     }
-
     private updatePlayerList() {
         this.gameDataService.socketClientService.send(SocketEvent.PlayerList, this.gameDataService.accessCode);
         this.drawEverythingBack();

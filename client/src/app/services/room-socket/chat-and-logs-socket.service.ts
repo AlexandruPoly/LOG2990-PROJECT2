@@ -38,11 +38,18 @@ export class ChatAndLogsSocketService {
         this.socketClientService.on(
             SocketEvent.PlayerAttacked,
             (data: { attackData: AttackData; userName: string; userName2: string; sentTime: string }) => {
+                const result = data.attackData.success ? LogMessage.AttackSucceed : LogMessage.AttackFailed;
                 const message = this.attackResultMessage(data.attackData);
                 this.logList.unshift({
                     sentTime: data.sentTime,
-                    userName: data.userName,
+                    userName: '',
                     message,
+                    userName2: '',
+                });
+                this.logList.unshift({
+                    sentTime: data.sentTime,
+                    userName: data.userName,
+                    message: result,
                     userName2: data.userName2,
                     is2PlayersToShow: true,
                 });
@@ -90,9 +97,20 @@ export class ChatAndLogsSocketService {
         this.isConfigured = false;
     }
     attackResultMessage(attackData: AttackData): string {
-        const result = attackData.success ? LogMessage.AttackSucceed : LogMessage.AttackFailed;
+        let attackResult = 0;
         let message: string = LogMessage.DiceRollAttack;
-        message += attackData.attackerDice + LogMessage.DiceRollDefense + attackData.defenderDice + result;
+        message += attackData.attackerDice;
+        if (attackData.attackerDebuff) {
+            message += LogMessage.IceDebuffAttacker;
+            attackResult += -attackData.attackerDebuff;
+        }
+        message += LogMessage.DiceRollDefense + attackData.defenderDice;
+        if (attackData.defenderDebuff) {
+            message += LogMessage.IceDebuffDefender;
+            attackResult += attackData.defenderDebuff;
+        }
+        attackResult += attackData.attackerDice - attackData.defenderDice;
+        message += ' = ' + attackResult;
         return message;
     }
 }
