@@ -1,12 +1,13 @@
-import { TileType } from '@common/const-tile';
 import { COMBAT_TURN_DURATION, COMBAT_TURN_DURATION_NERF, D4, D6, EVADE_CHANCE, ICE_DEBUFF } from '@app/const/const-values';
-import { AttackData } from '@app/interfaces/game-data';
 import { GameViewService } from '@app/services/game-view/game-view.service';
+import { MovementService } from '@app/services/movement/movement.service';
+import { TimerService } from '@app/services/timer/timer.service';
+import { AttackData, DICE_ATTACK, DICE_DEFENSE } from '@common/attack-data';
 import { Character } from '@common/character';
 import { N_FLEE_ATTEMPT } from '@common/const';
+import { TileType } from '@common/const-tile';
 import { Coordinate } from '@common/coordinate';
 import { Injectable } from '@nestjs/common';
-import { TimerService } from '@app/services/timer/timer.service';
 import { Server } from 'socket.io';
 
 @Injectable()
@@ -14,12 +15,14 @@ export class CombatService {
     constructor(
         private gameViewService: GameViewService,
         private timerService: TimerService,
+        private movementService: MovementService,
     ) {}
 
     startCombatInitialize(player1: Character, player2: Character, accessCode: string): Character {
         player1.fleeAttemptRemaining = N_FLEE_ATTEMPT;
         player2.fleeAttemptRemaining = N_FLEE_ATTEMPT;
         this.decideInitiative(player1, player2, accessCode);
+        this.gameViewService.setIsInCombat(accessCode, true);
         return this.gameViewService.getPlayerOne(accessCode);
     }
 
@@ -30,8 +33,8 @@ export class CombatService {
         let attackerDamage: number = playerTurn.damage;
         let defenderDefense: number = playerNotTurn.defense;
 
-        response.attackerDice = this.rollBonusDice(playerTurn, 'attacker');
-        response.defenderDice = this.rollBonusDice(playerNotTurn, 'defender');
+        response.attackerDice = this.rollBonusDice(playerTurn, DICE_ATTACK);
+        response.defenderDice = this.rollBonusDice(playerNotTurn, DICE_DEFENSE);
         attackerDamage += response.attackerDice;
         defenderDefense += response.defenderDice;
 
@@ -72,6 +75,14 @@ export class CombatService {
         this.gameViewService.setPlayerTwo(accessCode, currentPlayer);
         this.timerService.startCombatTimer(accessCode, server, nextTurnDuration, [currentPlayer.socketId, nextPlayer.socketId]);
     }
+    resetPlayerHealth(accessCode: string) {
+        this.gameViewService.resetPlayerHealth(accessCode);
+    }
+    respawnPlayer(accessCode: string, player: Character) {
+        const mapGrid = this.gameViewService.getGameMap(accessCode).mapGrid;
+        const characterList = this.gameViewService.getPlayerList(accessCode);
+        player.position = this.movementService.getFirstPossibleRespawnPosition(mapGrid, player.spawnPosition, player.position, characterList);
+    }
 
     private decideInitiative(player1: Character, player2: Character, accessCode: string) {
         if (player1.speed >= player2.speed) {
@@ -83,19 +94,11 @@ export class CombatService {
         }
     }
 
-    private rollBonusDice(player: Character, role: string): number {
-        if (role === 'attacker') {
-            if (player.d4Attribute === 'damage') {
-                return Math.floor(Math.random() * D4) + 1;
-            } else {
-                return Math.floor(Math.random() * D6) + 1;
-            }
+    private rollBonusDice(player: Character, combatSide: string): number {
+        if (combatSide === player.d6Attribute) {
+            return Math.floor(Math.random() * D6) + 1;
         } else {
-            if (player.d4Attribute === 'defense') {
-                return Math.floor(Math.random() * D4) + 1;
-            } else {
-                return Math.floor(Math.random() * D6) + 1;
-            }
+            return Math.floor(Math.random() * D4) + 1;
         }
     }
 
