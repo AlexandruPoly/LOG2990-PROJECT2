@@ -13,6 +13,7 @@ import { Character } from '@common/character';
 import { N_FLEE_ATTEMPT } from '@common/const';
 import { Skin } from '@common/skin';
 import { SKIN_LIST } from 'src/const/const-skins';
+import { CharacterCreationError } from 'src/const/const-validation';
 import { v4 as uuidv4 } from 'uuid';
 @Component({
     selector: 'app-game-dialog',
@@ -76,27 +77,22 @@ export class CharacterCreationDialogComponent {
     }
 
     onConfirm(): void {
-        const maxLength = 20;
         let errorList = '';
 
         if (!this.characterName.trim() || /\s/.test(this.characterName)) {
-            errorList += '• Veuillez choisir un nom sans caractère vide.<br>';
-        }
-
-        if (this.characterName.length > maxLength) {
-            errorList += `• Le nom ne doit pas dépasser ${maxLength} caractères.<br>`;
+            errorList += CharacterCreationError.Name;
         }
 
         if (!this.selectedSkin) {
-            errorList += '• Veuillez choisir un avatar.<br>';
+            errorList += CharacterCreationError.Skin;
         }
 
         if (!this.bonus) {
-            errorList += '• Veuillez choisir un bonus.<br>';
+            errorList += CharacterCreationError.Bonus;
         }
 
         if (errorList) {
-            this.errorService.showError('Vous devez corriger la/les erreur(s) suivante(s):<br><br>' + errorList);
+            this.errorService.showError(CharacterCreationError.Error + errorList);
             return;
         }
 

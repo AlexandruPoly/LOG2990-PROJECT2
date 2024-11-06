@@ -7,3 +7,10 @@ export enum ValidationError {
     Ground = '• Il doit y avoir 50% de sol.',
     Accessible = '• Toutes les cases ne sont pas accessibles.<br>',
 }
+
+export enum CharacterCreationError {
+    Error = 'Vous devez corriger la/les erreur(s) suivante(s):<br><br>',
+    Name = '• Veuillez choisir un nom sans caractère vide.<br>',
+    Skin = '• Veuillez choisir un avatar.<br>',
+    Bonus = '• Veuillez choisir un bonus.<br>',
+}
