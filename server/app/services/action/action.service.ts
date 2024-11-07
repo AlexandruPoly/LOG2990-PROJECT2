@@ -19,7 +19,7 @@ export class ActionService {
 
     isActionPossible(accessCode: string): Coordinate[] {
         const actionPositions: Coordinate[] = [];
-        const characterId = this.gameDataService.getActivePlayerId(accessCode);
+        const characterId = this.gameDataService.getActivePlayer(accessCode).id;
         const character = this.gameDataService.getPlayerById(accessCode, characterId);
         for (const direction of this.directions) {
             if (character) {

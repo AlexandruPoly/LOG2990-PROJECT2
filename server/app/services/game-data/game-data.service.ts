@@ -33,10 +33,6 @@ export class GameDataService {
         this.timerService.storeTimer(accessCode, newGameData.timer);
     }
 
-    getGameData(accessCode: string): GameData | undefined {
-        return this.gameData.get(accessCode);
-    }
-
     getPlayerById(accessCode: string, playerId: string): Character | undefined {
         const gameData = this.gameData.get(accessCode);
         return gameData ? gameData.playerList.find((player) => player.id === playerId) : undefined;
@@ -76,6 +72,7 @@ export class GameDataService {
         const gameData = this.gameData.get(accessCode);
         return gameData ? gameData.playerDefender : undefined;
     }
+
     getActivePlayerIndex(accessCode: string): number | undefined {
         const gameData = this.gameData.get(accessCode);
         return gameData ? gameData.activePlayerIndex : undefined;
@@ -86,23 +83,8 @@ export class GameDataService {
         return gameData ? gameData.timer : undefined;
     }
 
-    getActivePlayerId(accessCode: string): string | undefined {
-        const gameData = this.gameData.get(accessCode);
-        if (
-            gameData &&
-            gameData.playerList &&
-            gameData.playerList.length > 0 &&
-            gameData.activePlayerIndex >= 0 &&
-            gameData.activePlayerIndex < gameData.playerList.length
-        ) {
-            return gameData.playerList[gameData.activePlayerIndex].id;
-        }
-        return undefined;
-    }
-
     getActivePlayer(accessCode: string): Character {
         const gameData = this.gameData.get(accessCode);
-
         return gameData.playerList[gameData.activePlayerIndex];
     }
 
@@ -110,6 +92,7 @@ export class GameDataService {
         const gameData = this.gameData.get(accessCode);
         return gameData ? gameData.gameMap : undefined;
     }
+
     getGameMapTile(accessCode: string, pos: Coordinate): Tile | undefined {
         const gameData = this.gameData.get(accessCode);
         return gameData ? gameData.gameMap.mapGrid[pos.x][pos.y] : undefined;

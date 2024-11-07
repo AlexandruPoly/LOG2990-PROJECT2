@@ -15,8 +15,7 @@ export class TurnManagementService {
     ) {}
 
     handleStartBreak(client: Socket, server: Server, accessCode: string) {
-        this.gameDataService.resetPlayerMovementLeft(accessCode);
-        const activePlayerId = this.gameDataService.getActivePlayerId(accessCode);
+        let activePlayerId = this.gameDataService.getActivePlayer(accessCode).id;
         server.to(accessCode).emit(SocketEvent.SetActivePlayer, { activePlayerId, isBetweenTurns: true });
         this.timerService.startBreakTimer(accessCode, server);
     }
@@ -42,6 +41,4 @@ export class TurnManagementService {
             });
         }
     }
-
-    private resetPlayerTurn(accessCode: string) {}
 }

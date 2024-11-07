@@ -40,16 +40,16 @@ export class GameViewManagementService {
 
     async emitPossibleMoves(client: Socket, accessCode: string, server: Server, characterId: string, isAction: boolean) {
         const actionTab = this.actionService.isActionPossible(accessCode);
-        const movementLeft = this.gameDataService.getPlayerById(accessCode, characterId).movementLeft;
+        const player = this.gameDataService.getPlayerById(accessCode, characterId);
 
         let possibleMoves = [];
 
-        if (movementLeft > 0) {
+        if (player.movementLeft > 0) {
             possibleMoves = await this.movementService.calculateReachableTilesWithPaths(
                 this.gameDataService.getGameMap(accessCode).mapGrid,
-                this.gameDataService.getPlayerById(accessCode, characterId).position,
+                player.position,
                 this.gameDataService.getPlayerList(accessCode),
-                movementLeft,
+                player.movementLeft,
             );
         }
 
@@ -57,7 +57,7 @@ export class GameViewManagementService {
             this.verifyPlayerCanContinueTurn(client, accessCode, server, {
                 actionTab,
                 possibleMoves,
-                characterName: this.gameDataService.getPlayerById(accessCode, characterId).name,
+                characterName: player.name,
                 isAction,
             })
         ) {
@@ -70,16 +70,17 @@ export class GameViewManagementService {
 
     async handlePlayerMoved(client: Socket, server: Server, accessCode: string, characterId: string, destination: Coordinate) {
         this.gameDataService.getTimer(accessCode);
+        const player = this.gameDataService.getPlayerById(accessCode, characterId);
 
         const possibleMoves = await this.movementService.calculateReachableTilesWithPaths(
             this.gameDataService.getGameMap(accessCode).mapGrid,
-            this.gameDataService.getPlayerById(accessCode, characterId).position,
+            player.position,
             this.gameDataService.getPlayerList(accessCode),
-            this.gameDataService.getPlayerById(accessCode, characterId).speed,
+            player.speed,
         );
 
         let reachableTileInfo: ReachableTileInfo;
-        const characterName = this.gameDataService.getPlayerById(accessCode, characterId).name;
+        const characterName = player.name;
         const gameMap = this.gameDataService.getGameMap(accessCode);
         possibleMoves.forEach((element) => {
             if (element.coordinate.x === destination.x && element.coordinate.y === destination.y) {
@@ -101,7 +102,7 @@ export class GameViewManagementService {
         this.timerService.pauseTurnTimer(accessCode);
         for (let i = 1; i < reachableTileInfo.path.length; i++) {
             await new Promise((resolve) => setTimeout(resolve, MOVEMENT_INTERVAL));
-            this.gameDataService.getPlayerById(accessCode, characterId).position = reachableTileInfo.path[i];
+            player.position = reachableTileInfo.path[i];
 
             const tileCost = this.movementService.getMovementCostForTileType(
                 gameMap.mapGrid[reachableTileInfo.path[i].x][reachableTileInfo.path[i].y],
@@ -113,8 +114,7 @@ export class GameViewManagementService {
                 }
             }
 
-            this.gameDataService.getPlayerById(accessCode, characterId).movementLeft =
-                this.gameDataService.getPlayerById(accessCode, characterId).movementLeft - tileCost;
+            player.movementLeft = player.movementLeft - tileCost;
             this.getPlayerList(accessCode, server);
         }
         this.timerService.resumeTimer(accessCode, server);
@@ -143,7 +143,7 @@ export class GameViewManagementService {
     handleDisconnectGameView(client: Socket, accessCode: string, server: Server): void {
         const playerData = this.gameDataService.getPlayerBySocketId(accessCode, client.id);
         if (playerData) {
-            const isActivePlayer = this.gameDataService.getActivePlayerId(accessCode) === playerData.id;
+            const isActivePlayer = this.gameDataService.getActivePlayer(accessCode).id === playerData.id;
             this.gameDataService.playerExit(accessCode, playerData, server);
             if (isActivePlayer) {
                 this.turnManagementService.handleEndTurn(client, server, accessCode);

@@ -92,7 +92,7 @@ export class CombatManagementService {
             return;
         } else {
             let hasActivePlayerBeenDefeated = false;
-            const activePlayer = this.gameDataService.getActivePlayerId(accessCode);
+            const activePlayer = this.gameDataService.getActivePlayer(accessCode).id;
 
             if ((playerOne.health <= 0 && playerOne.id === activePlayer) || (playerTwo.health <= 0 && playerTwo.id === activePlayer))
                 hasActivePlayerBeenDefeated = true;
