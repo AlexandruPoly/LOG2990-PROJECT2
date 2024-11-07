@@ -30,6 +30,11 @@ export class RoomGateway {
         private readonly actionService: ActionService,
     ) {}
 
+    @SubscribeMessage(SocketEvent.StartFirstTurn) 
+    handleStartFirstTurn(client: Socket, accessCode: string) {
+        this.turnManagementService.startBreak(this.server, accessCode);
+    }
+
     @SubscribeMessage(SocketEvent.CombatTimerExpired)
     handleCombatTimerExpired(client: Socket, accessCode: string) {
         this.combatManagementService.handlePlayerAttack(this.server, accessCode);
@@ -42,7 +47,7 @@ export class RoomGateway {
 
     @SubscribeMessage(SocketEvent.EndTurn)
     handleEndTurn(client: Socket, accessCode: string) {
-        this.turnManagementService.handleEndTurn(client, this.server, accessCode);
+        this.turnManagementService.endTurn(this.server, accessCode);
     }
 
     @SubscribeMessage(SocketEvent.StartBreak)
@@ -50,20 +55,22 @@ export class RoomGateway {
         this.turnManagementService.handleStartBreak(client, this.server, accessCode);
     }
 
-    @SubscribeMessage(SocketEvent.StartTurnTimer)
-    handleStartTurnTimer(client: Socket, accessCode: string) {
-        this.timerService.startTurnTimer(accessCode, this.server);
-    }
+    // @SubscribeMessage(SocketEvent.StartTurnTimer)
+    // handleStartTurnTimer(client: Socket, accessCode: string) {
+    //     this.timerService.startTurnTimer(accessCode, this.server);
+    // }
 
     @SubscribeMessage(SocketEvent.StopTurnTimer)
     handleStopTurnTimer(client: Socket, accessCode: string) {
-        this.timerService.stopTimer(accessCode);
+        const timer = this.timerService.getTimer(accessCode);
+        
+        this.timerService.stopTimer(timer);
     }
 
-    @SubscribeMessage(SocketEvent.ResumeTimer)
-    handleResumeTimer(client: Socket, accessCode: string) {
-        this.timerService.resumeTimer(accessCode, this.server);
-    }
+    // @SubscribeMessage(SocketEvent.ResumeTimer)
+    // handleResumeTimer(client: Socket, accessCode: string) {
+    //     this.timerService.resumeTimer(accessCode, this.server);
+    // }
 
     @SubscribeMessage(SocketEvent.KickPlayer)
     handleKickPlayer(client: Socket, data: { accessCode: string; playerId: string }) {
@@ -129,10 +136,10 @@ export class RoomGateway {
     getPossibleMoves(client: Socket, data: { accessCode: string; character: Character; isActionLeft: boolean }) {
         this.gameViewManagementService.getPossibleMoves(client, data.accessCode, this.server, data.character.id, data.isActionLeft);
     }
-    @SubscribeMessage(SocketEvent.GameEnded)
-    gameEnded(client: Socket, accessCode: string) {
-        this.timerService.startEndGameTimer(accessCode, this.server, END_GAME_DURATION);
-    }
+    // @SubscribeMessage(SocketEvent.GameEnded)
+    // gameEnded(client: Socket, accessCode: string) {
+    //     this.timerService.startEndGameTimer(accessCode, this.server, END_GAME_DURATION);
+    // }
 
     @SubscribeMessage(SocketEvent.PlayerMoved)
     playerMoves(client: Socket, data: { accessCode: string; character: Character; destination: Coordinate }) {

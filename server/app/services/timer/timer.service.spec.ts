@@ -95,18 +95,6 @@ describe('TimerService', () => {
         });
     });
 
-    describe('clearTimer', () => {
-        it('should stop and delete the timer for the given access code', () => {
-            service.storeTimer(testAccessCode, mockTimer);
-            jest.spyOn(service, 'stopTimer');
-
-            service.clearTimer(testAccessCode);
-
-            expect(service.stopTimer).toHaveBeenCalledWith(testAccessCode);
-            expect(service['timers'].has(testAccessCode)).toBe(false);
-        });
-    });
-
     describe('initializeTimer', () => {
         const testCountDown = TURN_DURATION;
         const testExpirationEvent = SocketEvent.TimerExpired;

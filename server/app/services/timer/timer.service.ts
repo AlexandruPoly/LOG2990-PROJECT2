@@ -12,69 +12,52 @@ export class TimerService {
         this.timers.set(accessCode, timer);
     }
 
-    initializeTimer(accessCode: string, countDown: number, expirationEvent: string): Timer {
+    initializeTimer(accessCode: string, countDown: number): Timer {
         const timer = this.timers.get(accessCode);
 
         if (!timer) return;
 
         timer.countDown = countDown;
-        timer.expirationEvent = expirationEvent;
-
+    
         return timer;
     }
 
-    stopTimer(accessCode: string) {
-        const timer = this.timers.get(accessCode);
+    getTimer(accessCode: string): Timer {
+        return this.timers.get(accessCode);
+    }
+
+    setCountDown(timer: Timer, countDown: number) {
+        timer.countDown = countDown;
+    }
+
+    stopTimer(timer: Timer) {
         if (timer && timer.interval) {
             clearInterval(timer.interval);
             timer.interval = null;
         }
     }
 
-    startTimer(accessCode: string, server: Server, timer: Timer, updatedSockets: string[]) {
-        const destination = updatedSockets ? updatedSockets : accessCode;
-
-        server.to(destination).emit(SocketEvent.CountDownUpdate, timer.countDown);
-        timer.countDown--;
-
-        if (timer.interval) clearInterval(timer.interval);
-
-        timer.interval = setInterval(() => {
+    startTimer(destination: string | string[], server: Server, timer: Timer): Promise<void> {
+        return new Promise((resolve) => {
+            console.log('startTimer');
             server.to(destination).emit(SocketEvent.CountDownUpdate, timer.countDown);
-
-            if (timer.countDown === LOWER_BOUND) {
-                this.stopTimer(accessCode);
-                server.to(accessCode).emit(timer.expirationEvent);
-            }
             timer.countDown--;
-        }, SECOND_IN_MS);
+            
+            // if (timer.interval) clearInterval(timer.interval);
+    
+            timer.interval = setInterval(() => {
+                server.to(destination).emit(SocketEvent.CountDownUpdate, timer.countDown);
+    
+                if (timer.countDown === LOWER_BOUND) {
+                    this.stopTimer(timer);
+                    resolve(); 
+                }
+                timer.countDown--;
+            }, SECOND_IN_MS);
+        });
     }
 
-    startBreakTimer(accessCode: string, server: Server) {
-        const timer = this.initializeTimer(accessCode, TIME_BETWEEN_TURNS, SocketEvent.BreakTimerExpired);
-
-        this.startTimer(accessCode, server, timer, null);
-    }
-
-    startTurnTimer(accessCode: string, server: Server) {
-        const timer = this.initializeTimer(accessCode, TURN_DURATION, SocketEvent.TimerExpired);
-        this.startTimer(accessCode, server, timer, null);
-    }
-
-    startCombatTimer(accessCode: string, server: Server, turnDuration: number, updatedSocket: string[]) {
-        const timer = this.initializeTimer(accessCode, turnDuration, SocketEvent.CombatTimerExpired);
-
-        this.startTimer(accessCode, server, timer, updatedSocket);
-    }
-    startEndGameTimer(accessCode: string, server: Server, turnDuration: number) {
-        const timer = this.initializeTimer(accessCode, turnDuration, SocketEvent.EndGameTimerExpired);
-
-        this.startTimer(accessCode, server, timer, null);
-    }
-
-    pauseTurnTimer(accessCode: string) {
-        const timer = this.timers.get(accessCode);
-
+    pauseTimer(timer: Timer) {
         if (timer && timer.interval) {
             timer.timeStamp = timer.countDown;
             clearInterval(timer.interval);
@@ -82,16 +65,9 @@ export class TimerService {
         }
     }
 
-    resumeTimer(accessCode: string, server: Server) {
-        const timer = this.timers.get(accessCode);
+    resumeTimer(destination: string | string[], server: Server, timer: Timer) {
         if (!timer) return;
         timer.countDown = timer.timeStamp;
-        timer.expirationEvent = SocketEvent.TimerExpired;
-        if (timer) this.startTimer(accessCode, server, timer, null);
-    }
-
-    clearTimer(accessCode: string) {
-        this.stopTimer(accessCode);
-        this.timers.delete(accessCode);
+        this.startTimer(destination, server, timer);
     }
 }

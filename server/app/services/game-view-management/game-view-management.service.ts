@@ -100,7 +100,7 @@ export class GameViewManagementService {
             return;
         }
 
-        this.timerService.pauseTurnTimer(accessCode);
+        // this.timerService.pauseTurnTimer(accessCode);
         for (let i = 1; i < reachableTileInfo.path.length; i++) {
             await new Promise((resolve) => setTimeout(resolve, MOVEMENT_INTERVAL));
             this.gameViewService.getPlayerById(accessCode, characterId).position = reachableTileInfo.path[i];
@@ -119,7 +119,7 @@ export class GameViewManagementService {
                 this.gameViewService.getPlayerById(accessCode, characterId).movementLeft - tileCost;
             this.getPlayerList(accessCode, server);
         }
-        this.timerService.resumeTimer(accessCode, server);
+        // this.timerService.resumeTimer(accessCode, server);
         server.to(accessCode).emit(SocketEvent.PlayerMoved);
     }
 
