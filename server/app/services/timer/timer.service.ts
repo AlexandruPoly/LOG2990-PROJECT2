@@ -39,7 +39,6 @@ export class TimerService {
     }
 
     startTimer(destination: string | string[], server: Server, timer: Timer, callback: () => void) {
-        console.log('startTimer');
         server.to(destination).emit(SocketEvent.CountDownUpdate, timer.countDown);
         timer.countDown--;
 

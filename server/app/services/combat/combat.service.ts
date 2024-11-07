@@ -38,7 +38,7 @@ export class CombatService {
         attackerDamage += response.attackerDice;
         defenderDefense += response.defenderDice;
 
-        if (this.verifyIceDebuff(playerTurn.position, accessCode)) {
+       if (this.verifyIceDebuff(playerTurn.position, accessCode)) {
             response.attackerDebuff = ICE_DEBUFF;
             attackerDamage -= ICE_DEBUFF;
         }
@@ -66,14 +66,17 @@ export class CombatService {
         return false;
     }
 
+
     endTurn(accessCode: string, server: Server) {
         const currentPlayer: Character = this.gameViewService.getPlayerOne(accessCode);
         const nextPlayer = this.gameViewService.getPlayerTwo(accessCode);
+        const timer = this.timerService.getTimer(accessCode);
         const nextTurnDuration: number = nextPlayer.fleeAttemptRemaining === 0 ? COMBAT_TURN_DURATION_NERF : COMBAT_TURN_DURATION;
 
         this.gameViewService.setPlayerOne(accessCode, this.gameViewService.getPlayerTwo(accessCode));
         this.gameViewService.setPlayerTwo(accessCode, currentPlayer);
-        // this.timerService.startCombatTimer(accessCode, server, nextTurnDuration, [currentPlayer.socketId, nextPlayer.socketId]);
+
+        this.timerService.setCountDown(timer, nextTurnDuration);
     }
     resetPlayerHealth(accessCode: string) {
         this.gameViewService.resetPlayerHealth(accessCode);

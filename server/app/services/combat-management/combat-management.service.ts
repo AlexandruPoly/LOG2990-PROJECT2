@@ -18,10 +18,19 @@ export class CombatManagementService {
         private readonly timerService: TimerService,
     ) {}
 
+    startCombatTimer(accessCode: string, playerSockets : string[], server: Server) {
+        const timer = this.timerService.getTimer(accessCode);
+        this.timerService.startTimer(playerSockets, server, timer, () => this.handlePlayerAttack(server, accessCode));
+    }
+
     handleCombatStart(accessCode: string, playerOne: Character, playerTwo: Character, server: Server) {
-        // this.timerService.pauseTurnTimer(accessCode);
-        // this.timerService.startCombatTimer(accessCode, server, COMBAT_TURN_DURATION, [playerOne.socketId, playerTwo.socketId]);
         const playerTurn = this.combatService.startCombatInitialize(playerOne, playerTwo, accessCode);
+        const timer = this.timerService.getTimer(accessCode);
+        
+        this.timerService.pauseTimer(timer);
+        this.timerService.setCountDown(timer, COMBAT_TURN_DURATION);
+        this.startCombatTimer(accessCode, [playerOne.socketId, playerTwo.socketId], server);
+       
         server
             .to([playerOne.socketId, playerTwo.socketId])
             .emit(SocketEvent.CombatStarted, { playerOne: playerTurn, playerTwo: this.gameViewService.getPlayerTwo(accessCode) });
@@ -59,6 +68,7 @@ export class CombatManagementService {
                 sentTime: this.timeService.getCurrentTime(),
             });
             this.combatService.endTurn(accessCode, server);
+            this.startCombatTimer(accessCode, [attacker.socketId, defender.socketId], server);
         }
     }
 
@@ -84,6 +94,7 @@ export class CombatManagementService {
                 userName2: playerTwo.name,
             });
             this.combatService.endTurn(accessCode, server);
+            this.startCombatTimer(accessCode, [playerOne.socketId, playerTwo.socketId], server);
         }
     }
     combatEnd(server: Server, accessCode: string, playerOne: Character, playerTwo: Character) {
@@ -105,8 +116,9 @@ export class CombatManagementService {
             server.to([playerOne.socketId, playerTwo.socketId]).emit(SocketEvent.CombatEnded, { playerOne, playerTwo });
             this.gameViewService.setPlayerOne(accessCode, playerOne);
             server.to(accessCode).emit(SocketEvent.UpdatePlayerList, { playerList: this.gameViewService.getPlayerList(accessCode) });
-            if (hasActivePlayerBeenDefeated) server.to(accessCode).emit(SocketEvent.TimerExpired, accessCode);
-            // else this.timerService.resumeTimer(accessCode, server);
+            // TODO
+            //if (hasActivePlayerBeenDefeated) server.to(accessCode).emit(SocketEvent.TimerExpired, accessCode);
+            //else this.timerService.resumeTimer(accessCode, server);
         }
     }
 
