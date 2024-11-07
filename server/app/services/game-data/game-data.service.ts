@@ -13,7 +13,7 @@ import { Injectable } from '@nestjs/common';
 import { Server } from 'socket.io';
 
 @Injectable()
-export class GameViewService {
+export class GameDataService {
     gameData: Map<string, GameData> = new Map();
 
     constructor(private readonly timerService: TimerService) {}
@@ -23,9 +23,8 @@ export class GameViewService {
             gameMap,
             playerList: [],
             exitedPlayers: [],
-            playerOne: null,
-            playerTwo: null,
-            turnCounter: 0,
+            playerAttacker: null,
+            playerDefender: null,
             activePlayerIndex: 0,
             timer: { countDown: 0, timeStamp: 0, interval: null, expirationEvent: '' },
         };
@@ -36,10 +35,6 @@ export class GameViewService {
 
     getGameData(accessCode: string): GameData | undefined {
         return this.gameData.get(accessCode);
-    }
-
-    setGameData(accessCode: string, gameData: GameData): void {
-        this.gameData.set(accessCode, gameData);
     }
 
     getPlayerById(accessCode: string, playerId: string): Character | undefined {
@@ -62,14 +57,6 @@ export class GameViewService {
         return gameData ? gameData.playerList : undefined;
     }
 
-    setPlayerList(accessCode: string, playerList: Character[]): void {
-        const gameData = this.gameData.get(accessCode);
-        if (gameData) {
-            gameData.playerList = playerList;
-            this.gameData.set(accessCode, gameData);
-        }
-    }
-
     getExitedPlayers(accessCode: string): ExitedPlayers[] | undefined {
         const gameData = this.gameData.get(accessCode);
         return gameData ? gameData.exitedPlayers : undefined;
@@ -80,69 +67,18 @@ export class GameViewService {
         return gameData ? gameData.isInCombat : undefined;
     }
 
-    setIsInCombat(accessCode: string, isInCombat: boolean) {
+    getPlayerAttacker(accessCode: string): Character | null | undefined {
         const gameData = this.gameData.get(accessCode);
-        if (gameData) {
-            gameData.isInCombat = isInCombat;
-            this.gameData.set(accessCode, gameData);
-        }
+        return gameData ? gameData.playerAttacker : undefined;
     }
 
-    playerExit(accessCode: string, player: Character, server: Server): void {
+    getPlayerDefender(accessCode: string): Character | null | undefined {
         const gameData = this.gameData.get(accessCode);
-        if (gameData) {
-            gameData.playerList = gameData.playerList.filter((p) => p.id !== player.id);
-
-            gameData.exitedPlayers.push({ id: player.id, name: player.name, gamesWon: player.gamesWon, isAdmin: player.isAdmin });
-
-            server.to(accessCode).emit(SocketEvent.PlayerLeft, {
-                playerId: player.id,
-                message: ServerMessage.PlayerLeftMessage,
-                sentTime: new Date(),
-                userName: player.name,
-                exitedPlayers: gameData.exitedPlayers,
-            });
-            this.gameData.set(accessCode, gameData);
-        }
+        return gameData ? gameData.playerDefender : undefined;
     }
-
-    getPlayerOne(accessCode: string): Character | null | undefined {
-        const gameData = this.gameData.get(accessCode);
-        return gameData ? gameData.playerOne : undefined;
-    }
-
-    setPlayerOne(accessCode: string, playerOne: Character | null): void {
-        const gameData = this.gameData.get(accessCode);
-        if (gameData) {
-            gameData.playerOne = playerOne;
-            this.gameData.set(accessCode, gameData);
-        }
-    }
-
-    getPlayerTwo(accessCode: string): Character | null | undefined {
-        const gameData = this.gameData.get(accessCode);
-        return gameData ? gameData.playerTwo : undefined;
-    }
-
-    setPlayerTwo(accessCode: string, playerTwo: Character | null): void {
-        const gameData = this.gameData.get(accessCode);
-        if (gameData) {
-            gameData.playerTwo = playerTwo;
-            this.gameData.set(accessCode, gameData);
-        }
-    }
-
     getActivePlayerIndex(accessCode: string): number | undefined {
         const gameData = this.gameData.get(accessCode);
         return gameData ? gameData.activePlayerIndex : undefined;
-    }
-
-    changePlayerTurn(accessCode: string): void {
-        const gameData = this.gameData.get(accessCode);
-        if (gameData) {
-            gameData.activePlayerIndex = (gameData.activePlayerIndex + 1) % gameData.playerList.length;
-            this.gameData.set(accessCode, gameData);
-        }
     }
 
     getTimer(accessCode: string): Timer | undefined {
@@ -170,18 +106,49 @@ export class GameViewService {
         return gameData.playerList[gameData.activePlayerIndex];
     }
 
-    getTurnCounter(accessCode: string): number | undefined {
+    getGameMap(accessCode: string): GameMap | undefined {
         const gameData = this.gameData.get(accessCode);
-        return gameData ? gameData.turnCounter : undefined;
+        return gameData ? gameData.gameMap : undefined;
+    }
+    getGameMapTile(accessCode: string, pos: Coordinate): Tile | undefined {
+        const gameData = this.gameData.get(accessCode);
+        return gameData ? gameData.gameMap.mapGrid[pos.x][pos.y] : undefined;
     }
 
-    setTurnCounter(accessCode: string, turnCounter: number): void {
+    setGameData(accessCode: string, gameData: GameData): void {
+        this.gameData.set(accessCode, gameData);
+    }
+
+    setPlayerList(accessCode: string, playerList: Character[]): void {
         const gameData = this.gameData.get(accessCode);
         if (gameData) {
-            gameData.turnCounter = turnCounter;
+            gameData.playerList = playerList;
             this.gameData.set(accessCode, gameData);
         }
     }
+    setIsInCombat(accessCode: string, isInCombat: boolean) {
+        const gameData = this.gameData.get(accessCode);
+        if (gameData) {
+            gameData.isInCombat = isInCombat;
+            this.gameData.set(accessCode, gameData);
+        }
+    }
+    setPlayerAttacker(accessCode: string, playerAttacker: Character | null): void {
+        const gameData = this.gameData.get(accessCode);
+        if (gameData) {
+            gameData.playerAttacker = playerAttacker;
+            this.gameData.set(accessCode, gameData);
+        }
+    }
+
+    setPlayerDefender(accessCode: string, playerDefender: Character | null): void {
+        const gameData = this.gameData.get(accessCode);
+        if (gameData) {
+            gameData.playerDefender = playerDefender;
+            this.gameData.set(accessCode, gameData);
+        }
+    }
+
     setGameMap(accessCode: string, gameMap: GameMap): void {
         const gameData = this.gameData.get(accessCode);
         if (gameData) {
@@ -198,14 +165,6 @@ export class GameViewService {
         }
     }
 
-    getGameMap(accessCode: string): GameMap | undefined {
-        const gameData = this.gameData.get(accessCode);
-        return gameData ? gameData.gameMap : undefined;
-    }
-    getGameMapTile(accessCode: string, pos: Coordinate): Tile | undefined {
-        const gameData = this.gameData.get(accessCode);
-        return gameData ? gameData.gameMap.mapGrid[pos.x][pos.y] : undefined;
-    }
     removeGameMapTileItem(accessCode: string, pos: Coordinate): void {
         const gameData = this.gameData.get(accessCode);
         if (gameData) {
@@ -213,57 +172,30 @@ export class GameViewService {
             this.gameData.set(accessCode, gameData);
         }
     }
-    incrementTurnCounter(accessCode: string): void {
+
+    playerExit(accessCode: string, player: Character, server: Server): void {
         const gameData = this.gameData.get(accessCode);
         if (gameData) {
-            gameData.turnCounter++;
-            this.gameData.set(accessCode, gameData);
-        }
-    }
-    decrementFleeAttemptPlayer1(accessCode: string): void {
-        const gameData = this.gameData.get(accessCode);
-        if (gameData) {
-            gameData.playerOne.fleeAttemptRemaining--;
-            this.gameData.set(accessCode, gameData);
-        }
-    }
-    decrementFleeAttemptPlayer2(accessCode: string): void {
-        const gameData = this.gameData.get(accessCode);
-        if (gameData) {
-            gameData.playerTwo.fleeAttemptRemaining--;
-            this.gameData.set(accessCode, gameData);
-        }
-    }
-    decrementLifePlayer2(accessCode: string): void {
-        const gameData = this.gameData.get(accessCode);
-        if (gameData) {
-            gameData.playerTwo.health--;
-            this.gameData.set(accessCode, gameData);
-        }
-    }
-    resetPlayerHealth(accessCode: string): void {
-        const gameData = this.gameData.get(accessCode);
-        if (gameData) {
-            gameData.playerOne.health = gameData.playerOne.maxHealth;
-            gameData.playerTwo.health = gameData.playerTwo.maxHealth;
-            gameData.playerList = gameData.playerList.map((player) => {
-                if (player.id === gameData.playerOne.id) {
-                    return gameData.playerOne;
-                } else if (player.id === gameData.playerTwo.id) {
-                    return gameData.playerTwo;
-                }
-                return player;
+            gameData.playerList = gameData.playerList.filter((p) => p.id !== player.id);
+
+            gameData.exitedPlayers.push({ id: player.id, name: player.name, gamesWon: player.gamesWon, isAdmin: player.isAdmin });
+
+            server.to(accessCode).emit(SocketEvent.PlayerLeft, {
+                playerId: player.id,
+                message: ServerMessage.PlayerLeftMessage,
+                sentTime: new Date(),
+                userName: player.name,
+                exitedPlayers: gameData.exitedPlayers,
             });
             this.gameData.set(accessCode, gameData);
         }
     }
 
-    resetPlayerMovementLeft(accessCode: string): void {
+    changePlayerTurn(accessCode: string): void {
         const gameData = this.gameData.get(accessCode);
         if (gameData) {
-            for (const player of gameData.playerList) {
-                player.movementLeft = player.speed;
-            }
+            gameData.activePlayerIndex = (gameData.activePlayerIndex + 1) % gameData.playerList.length;
+            this.gameData.set(accessCode, gameData);
         }
     }
 
@@ -303,5 +235,15 @@ export class GameViewService {
             }
             this.gameData.set(accessCode, gameData);
         }
+    }
+
+    getCurrentTime(): string {
+        const sentTime = new Date().toLocaleTimeString('fr-FR', {
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: false,
+        });
+        return sentTime;
     }
 }

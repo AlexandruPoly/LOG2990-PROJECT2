@@ -1,10 +1,10 @@
 import { END_GAME_DURATION } from '@app/const/const-values';
 import { GameMap } from '@app/interfaces/game-map';
 import { ActionService } from '@app/services/action/action.service';
-import { CombatManagementService } from '@app/services/combat-management/combat-management.service';
+import { CombatManagementService } from '@app/services/combat/combat-management.service';
 import { DisconnectionManagerService } from '@app/services/disconnection-management/disconnection-management.service';
 import { GameViewManagementService } from '@app/services/game-view-management/game-view-management.service';
-import { LobbyManagementService } from '@app/services/lobby-management/lobby-management.service';
+import { LobbyManagementService } from '@app/services/lobby/lobby-management.service';
 import { TimerService } from '@app/services/timer/timer.service';
 import { TurnManagementService } from '@app/services/turn-management/turn-management.service';
 import { Character } from '@common/character';
@@ -127,7 +127,7 @@ export class RoomGateway {
 
     @SubscribeMessage(SocketEvent.GetPossibleMoves)
     getPossibleMoves(client: Socket, data: { accessCode: string; character: Character; isActionLeft: boolean }) {
-        this.gameViewManagementService.getPossibleMoves(client, data.accessCode, this.server, data.character.id, data.isActionLeft);
+        this.gameViewManagementService.emitPossibleMoves(client, data.accessCode, this.server, data.character.id, data.isActionLeft);
     }
     @SubscribeMessage(SocketEvent.GameEnded)
     gameEnded(client: Socket, accessCode: string) {
@@ -136,7 +136,7 @@ export class RoomGateway {
 
     @SubscribeMessage(SocketEvent.PlayerMoved)
     playerMoves(client: Socket, data: { accessCode: string; character: Character; destination: Coordinate }) {
-        this.gameViewManagementService.setPlayerMove(client, this.server, data.accessCode, data.character.id, data.destination);
+        this.gameViewManagementService.handlePlayerMoved(client, this.server, data.accessCode, data.character.id, data.destination);
     }
 
     @SubscribeMessage(SocketEvent.actionClicked)

@@ -1,5 +1,4 @@
 import { COMBAT_TURN_DURATION, COMBAT_TURN_DURATION_NERF, D4, D6, EVADE_CHANCE, ICE_DEBUFF } from '@app/const/const-values';
-import { GameViewService } from '@app/services/game-view/game-view.service';
 import { MovementService } from '@app/services/movement/movement.service';
 import { TimerService } from '@app/services/timer/timer.service';
 import { AttackData, DICE_ATTACK, DICE_DEFENSE } from '@common/attack-data';
@@ -9,11 +8,12 @@ import { TileType } from '@common/const-tile';
 import { Coordinate } from '@common/coordinate';
 import { Injectable } from '@nestjs/common';
 import { Server } from 'socket.io';
+import { GameDataService } from '../game-data/game-data.service';
 
 @Injectable()
 export class CombatService {
     constructor(
-        private gameViewService: GameViewService,
+        private gameDataService: GameDataService,
         private timerService: TimerService,
         private movementService: MovementService,
     ) {}
@@ -22,14 +22,14 @@ export class CombatService {
         player1.fleeAttemptRemaining = N_FLEE_ATTEMPT;
         player2.fleeAttemptRemaining = N_FLEE_ATTEMPT;
         this.decideInitiative(player1, player2, accessCode);
-        this.gameViewService.setIsInCombat(accessCode, true);
-        return this.gameViewService.getPlayerOne(accessCode);
+        this.gameDataService.setIsInCombat(accessCode, true);
+        return this.gameDataService.getPlayerAttacker(accessCode);
     }
 
     attack(accessCode: string): AttackData {
         const response: AttackData = { success: false, attackerDice: 0, defenderDice: 0 };
-        const playerTurn: Character = this.gameViewService.getPlayerOne(accessCode);
-        const playerNotTurn: Character = this.gameViewService.getPlayerTwo(accessCode);
+        const playerTurn: Character = this.gameDataService.getPlayerAttacker(accessCode);
+        const playerNotTurn: Character = this.gameDataService.getPlayerDefender(accessCode);
         let attackerDamage: number = playerTurn.damage;
         let defenderDefense: number = playerNotTurn.defense;
 
@@ -48,7 +48,8 @@ export class CombatService {
         }
 
         if (attackerDamage > defenderDefense) {
-            this.gameViewService.decrementLifePlayer2(accessCode);
+            playerNotTurn.health--;
+            this.gameDataService.setPlayerDefender(accessCode, playerNotTurn);
             response.success = true;
             return response;
         }
@@ -56,41 +57,48 @@ export class CombatService {
     }
 
     flee(accessCode: string): boolean {
-        if (this.gameViewService.getPlayerOne(accessCode).fleeAttemptRemaining > 0) {
+        if (this.gameDataService.getPlayerAttacker(accessCode).fleeAttemptRemaining > 0) {
             if (Math.floor(Math.random() * EVADE_CHANCE) + 1 > D6) {
                 return true;
             } else {
-                this.gameViewService.decrementFleeAttemptPlayer1(accessCode);
+                let playerAttacker = this.gameDataService.getPlayerAttacker(accessCode);
+                playerAttacker.fleeAttemptRemaining--;
+                this.gameDataService.setPlayerAttacker(accessCode, playerAttacker);
             }
         }
         return false;
     }
 
     endTurn(accessCode: string, server: Server) {
-        const currentPlayer: Character = this.gameViewService.getPlayerOne(accessCode);
-        const nextPlayer = this.gameViewService.getPlayerTwo(accessCode);
+        const currentPlayer: Character = this.gameDataService.getPlayerAttacker(accessCode);
+        const nextPlayer = this.gameDataService.getPlayerDefender(accessCode);
         const nextTurnDuration: number = nextPlayer.fleeAttemptRemaining === 0 ? COMBAT_TURN_DURATION_NERF : COMBAT_TURN_DURATION;
 
-        this.gameViewService.setPlayerOne(accessCode, this.gameViewService.getPlayerTwo(accessCode));
-        this.gameViewService.setPlayerTwo(accessCode, currentPlayer);
+        this.gameDataService.setPlayerAttacker(accessCode, this.gameDataService.getPlayerDefender(accessCode));
+        this.gameDataService.setPlayerDefender(accessCode, currentPlayer);
         this.timerService.startCombatTimer(accessCode, server, nextTurnDuration, [currentPlayer.socketId, nextPlayer.socketId]);
     }
     resetPlayerHealth(accessCode: string) {
-        this.gameViewService.resetPlayerHealth(accessCode);
+        let attacker = this.gameDataService.getPlayerAttacker(accessCode);
+        let defender = this.gameDataService.getPlayerDefender(accessCode);
+        attacker.health = attacker.maxHealth;
+        defender.health = defender.maxHealth;
+        this.gameDataService.setPlayerAttacker(accessCode, attacker);
+        this.gameDataService.setPlayerDefender(accessCode, defender);
     }
     respawnPlayer(accessCode: string, player: Character) {
-        const mapGrid = this.gameViewService.getGameMap(accessCode).mapGrid;
-        const characterList = this.gameViewService.getPlayerList(accessCode);
+        const mapGrid = this.gameDataService.getGameMap(accessCode).mapGrid;
+        const characterList = this.gameDataService.getPlayerList(accessCode);
         player.position = this.movementService.getFirstPossibleRespawnPosition(mapGrid, player.spawnPosition, player.position, characterList);
     }
 
     private decideInitiative(player1: Character, player2: Character, accessCode: string) {
         if (player1.speed >= player2.speed) {
-            this.gameViewService.setPlayerOne(accessCode, player1);
-            this.gameViewService.setPlayerTwo(accessCode, player2);
+            this.gameDataService.setPlayerAttacker(accessCode, player1);
+            this.gameDataService.setPlayerDefender(accessCode, player2);
         } else {
-            this.gameViewService.setPlayerOne(accessCode, player2);
-            this.gameViewService.setPlayerTwo(accessCode, player1);
+            this.gameDataService.setPlayerAttacker(accessCode, player2);
+            this.gameDataService.setPlayerDefender(accessCode, player1);
         }
     }
 
@@ -103,7 +111,7 @@ export class CombatService {
     }
 
     private verifyIceDebuff(playerPosition: Coordinate, accessCode: string): boolean {
-        const tile = this.gameViewService.getGameMapTile(accessCode, playerPosition);
+        const tile = this.gameDataService.getGameMapTile(accessCode, playerPosition);
         if (tile && tile.tileType === TileType.Ice) {
             return true;
         }

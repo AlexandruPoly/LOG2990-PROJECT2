@@ -1,10 +1,8 @@
 import { FALL_ON_ICE_CHANCE, MOVEMENT_INTERVAL, PERCENT } from '@app/const/const-values';
 import { GameMap } from '@app/interfaces/game-map';
 import { ActionService } from '@app/services/action/action.service';
-import { CombatManagementService } from '@app/services/combat-management/combat-management.service';
-import { GameViewService } from '@app/services/game-view/game-view.service';
+import { CombatManagementService } from '@app/services/combat/combat-management.service';
 import { MovementService } from '@app/services/movement/movement.service';
-import { TimeService } from '@app/services/time/time.service';
 import { TimerService } from '@app/services/timer/timer.service';
 import { TurnManagementService } from '@app/services/turn-management/turn-management.service';
 import { LogMessage } from '@common/cons-log';
@@ -13,15 +11,15 @@ import { Coordinate } from '@common/coordinate';
 import { ReachableTileInfo } from '@common/reachable-tile-info';
 import { Injectable } from '@nestjs/common';
 import { Server, Socket } from 'socket.io';
+import { GameDataService } from '../game-data/game-data.service';
 
 @Injectable()
 export class GameViewManagementService {
     // eslint-disable-next-line max-params
     constructor(
         private readonly actionService: ActionService,
-        private readonly gameViewService: GameViewService,
+        private readonly gameDataService: GameDataService,
         private readonly movementService: MovementService,
-        private readonly timeService: TimeService,
         private readonly timerService: TimerService,
         private readonly turnManagementService: TurnManagementService,
         private readonly combatManagementService: CombatManagementService,
@@ -29,28 +27,28 @@ export class GameViewManagementService {
 
     initializeGameData(client: Socket, accessCode: string, gameMap: GameMap) {
         if (gameMap) {
-            this.gameViewService.initializeGameData(accessCode, gameMap);
+            this.gameDataService.initializeGameData(accessCode, gameMap);
         }
-        const gameMapConst = this.gameViewService.getGameMap(accessCode);
+        const gameMapConst = this.gameDataService.getGameMap(accessCode);
         client.emit(SocketEvent.GameViewInitialized, gameMapConst);
     }
 
     getPlayerList(accessCode: string, server: Server) {
-        const players = this.gameViewService.getPlayerList(accessCode);
+        const players = this.gameDataService.getPlayerList(accessCode);
         server.to(accessCode).emit(SocketEvent.PlayerList, players);
     }
 
-    async getPossibleMoves(client: Socket, accessCode: string, server: Server, characterId: string, isAction: boolean) {
+    async emitPossibleMoves(client: Socket, accessCode: string, server: Server, characterId: string, isAction: boolean) {
         const actionTab = this.actionService.isActionPossible(accessCode);
-        const movementLeft = this.gameViewService.getPlayerById(accessCode, characterId).movementLeft;
+        const movementLeft = this.gameDataService.getPlayerById(accessCode, characterId).movementLeft;
 
         let possibleMoves = [];
 
         if (movementLeft > 0) {
             possibleMoves = await this.movementService.calculateReachableTilesWithPaths(
-                this.gameViewService.getGameMap(accessCode).mapGrid,
-                this.gameViewService.getPlayerById(accessCode, characterId).position,
-                this.gameViewService.getPlayerList(accessCode),
+                this.gameDataService.getGameMap(accessCode).mapGrid,
+                this.gameDataService.getPlayerById(accessCode, characterId).position,
+                this.gameDataService.getPlayerList(accessCode),
                 movementLeft,
             );
         }
@@ -59,7 +57,7 @@ export class GameViewManagementService {
             this.verifyPlayerCanContinueTurn(client, accessCode, server, {
                 actionTab,
                 possibleMoves,
-                characterName: this.gameViewService.getPlayerById(accessCode, characterId).name,
+                characterName: this.gameDataService.getPlayerById(accessCode, characterId).name,
                 isAction,
             })
         ) {
@@ -70,19 +68,19 @@ export class GameViewManagementService {
         client.emit(SocketEvent.GetPossibleMoves, possibleMoves);
     }
 
-    async setPlayerMove(client: Socket, server: Server, accessCode: string, characterId: string, destination: Coordinate) {
-        this.gameViewService.getTimer(accessCode);
+    async handlePlayerMoved(client: Socket, server: Server, accessCode: string, characterId: string, destination: Coordinate) {
+        this.gameDataService.getTimer(accessCode);
 
         const possibleMoves = await this.movementService.calculateReachableTilesWithPaths(
-            this.gameViewService.getGameMap(accessCode).mapGrid,
-            this.gameViewService.getPlayerById(accessCode, characterId).position,
-            this.gameViewService.getPlayerList(accessCode),
-            this.gameViewService.getPlayerById(accessCode, characterId).speed,
+            this.gameDataService.getGameMap(accessCode).mapGrid,
+            this.gameDataService.getPlayerById(accessCode, characterId).position,
+            this.gameDataService.getPlayerList(accessCode),
+            this.gameDataService.getPlayerById(accessCode, characterId).speed,
         );
 
         let reachableTileInfo: ReachableTileInfo;
-        const characterName = this.gameViewService.getPlayerById(accessCode, characterId).name;
-        const gameMap = this.gameViewService.getGameMap(accessCode);
+        const characterName = this.gameDataService.getPlayerById(accessCode, characterId).name;
+        const gameMap = this.gameDataService.getGameMap(accessCode);
         possibleMoves.forEach((element) => {
             if (element.coordinate.x === destination.x && element.coordinate.y === destination.y) {
                 reachableTileInfo = element;
@@ -93,7 +91,7 @@ export class GameViewManagementService {
             server.to(accessCode).emit(SocketEvent.LogMessage, {
                 userName: characterName,
                 message: LogMessage.InvalidMove,
-                sentTime: this.timeService.getCurrentTime(),
+                sentTime: this.gameDataService.getCurrentTime(),
                 is2PlayersToShow: true,
             });
             server.to(accessCode).emit(SocketEvent.PlayerMoved);
@@ -103,7 +101,7 @@ export class GameViewManagementService {
         this.timerService.pauseTurnTimer(accessCode);
         for (let i = 1; i < reachableTileInfo.path.length; i++) {
             await new Promise((resolve) => setTimeout(resolve, MOVEMENT_INTERVAL));
-            this.gameViewService.getPlayerById(accessCode, characterId).position = reachableTileInfo.path[i];
+            this.gameDataService.getPlayerById(accessCode, characterId).position = reachableTileInfo.path[i];
 
             const tileCost = this.movementService.getMovementCostForTileType(
                 gameMap.mapGrid[reachableTileInfo.path[i].x][reachableTileInfo.path[i].y],
@@ -115,8 +113,8 @@ export class GameViewManagementService {
                 }
             }
 
-            this.gameViewService.getPlayerById(accessCode, characterId).movementLeft =
-                this.gameViewService.getPlayerById(accessCode, characterId).movementLeft - tileCost;
+            this.gameDataService.getPlayerById(accessCode, characterId).movementLeft =
+                this.gameDataService.getPlayerById(accessCode, characterId).movementLeft - tileCost;
             this.getPlayerList(accessCode, server);
         }
         this.timerService.resumeTimer(accessCode, server);
@@ -133,7 +131,7 @@ export class GameViewManagementService {
             server.to(accessCode).emit(SocketEvent.LogMessage, {
                 userName: data.characterName,
                 message: LogMessage.NoActionPossible,
-                sentTime: this.timeService.getCurrentTime(),
+                sentTime: this.gameDataService.getCurrentTime(),
                 is2PlayersToShow: true,
             });
             this.turnManagementService.handleEndTurn(client, server, accessCode);
@@ -143,18 +141,18 @@ export class GameViewManagementService {
     }
 
     handleDisconnectGameView(client: Socket, accessCode: string, server: Server): void {
-        const playerData = this.gameViewService.getPlayerBySocketId(accessCode, client.id);
+        const playerData = this.gameDataService.getPlayerBySocketId(accessCode, client.id);
         if (playerData) {
-            const isActivePlayer = this.gameViewService.getActivePlayerId(accessCode) === playerData.id;
-            this.gameViewService.playerExit(accessCode, playerData, server);
+            const isActivePlayer = this.gameDataService.getActivePlayerId(accessCode) === playerData.id;
+            this.gameDataService.playerExit(accessCode, playerData, server);
             if (isActivePlayer) {
                 this.turnManagementService.handleEndTurn(client, server, accessCode);
             }
             this.combatManagementService.handlePlayerExit(accessCode, playerData, server, isActivePlayer);
 
-            const remainingPlayers = this.gameViewService.getPlayerList(accessCode);
+            const remainingPlayers = this.gameDataService.getPlayerList(accessCode);
             if (remainingPlayers && remainingPlayers.length === 1) {
-                this.gameViewService.deleteGame(accessCode, server);
+                this.gameDataService.deleteGame(accessCode, server);
             } else {
                 server.to(accessCode).emit(SocketEvent.PlayerList, remainingPlayers);
             }
@@ -166,7 +164,7 @@ export class GameViewManagementService {
             server.to(accessCode).emit(SocketEvent.LogMessage, {
                 userName: characterName,
                 message: LogMessage.FailOnIce,
-                sentTime: this.timeService.getCurrentTime(),
+                sentTime: this.gameDataService.getCurrentTime(),
                 is2PlayersToShow: true,
             });
             this.turnManagementService.handleEndTurn(client, server, accessCode);

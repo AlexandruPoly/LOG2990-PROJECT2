@@ -1,9 +1,9 @@
+import { MOCK_CHARACTER_1, MOCK_CHARACTER_LIST } from '@app/mocks/mock-character';
+import { MAX_PLAYERS_FULL, MAX_PLAYERS_NOT_FULL, MOCK_ROOM } from '@app/mocks/mock-room';
+import { GameViewService } from '@app/services/game-data/game-data.service';
+import { LobbyService } from '@app/services/lobby/lobby.service';
 import { Test, TestingModule } from '@nestjs/testing';
 import { AdminService } from './admin.service';
-import { GameViewService } from '@app/services/game-view/game-view.service';
-import { LobbyService } from '@app/services/lobby/lobby.service';
-import { MOCK_ROOM, MAX_PLAYERS_FULL, MAX_PLAYERS_NOT_FULL } from '@app/mocks/mock-room';
-import { MOCK_CHARACTER_1, MOCK_CHARACTER_LIST } from '@app/mocks/mock-character';
 
 describe('AdminService', () => {
     let adminService: AdminService;

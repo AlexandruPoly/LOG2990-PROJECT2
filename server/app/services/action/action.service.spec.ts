@@ -1,7 +1,7 @@
 import { MOCK_CHARACTER_1, MOCK_CHARACTER_2 } from '@app/mocks/mock-character';
 import { CLOSED_DOOR, MOCK_TILE_1, OPEN_DOOR } from '@app/mocks/mock-games';
-import { CombatManagementService } from '@app/services/combat-management/combat-management.service';
-import { GameViewService } from '@app/services/game-view/game-view.service';
+import { CombatManagementService } from '@app/services/combat/combat-management.service';
+import { GameViewService } from '@app/services/game-data/game-data.service';
 import { TimeService } from '@app/services/time/time.service';
 import { Character } from '@common/character';
 import { TileType } from '@common/const-tile';

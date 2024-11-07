@@ -1,14 +1,14 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { CombatManagementService } from './combat-management.service';
+import { COMBAT_TURN_DURATION, FAKE_HEALTH_IS_ACTIVE, FAKE_HEALTH_NOT_ACTIVE, MAX_GAMES_WON } from '@app/const/const-values';
+import { MOCK_CHARACTER_1, MOCK_CHARACTER_2 } from '@app/mocks/mock-character';
 import { CombatService } from '@app/services/combat/combat.service';
-import { GameViewService } from '@app/services/game-view/game-view.service';
+import { GameViewService } from '@app/services/game-data/game-data.service';
 import { TimeService } from '@app/services/time/time.service';
 import { TimerService } from '@app/services/timer/timer.service';
-import { Server } from 'socket.io';
-import { MOCK_CHARACTER_1, MOCK_CHARACTER_2 } from '@app/mocks/mock-character';
-import { COMBAT_TURN_DURATION, MAX_GAMES_WON, FAKE_HEALTH_IS_ACTIVE, FAKE_HEALTH_NOT_ACTIVE } from '@app/const/const-values';
-import { SocketEvent } from '@common/cons-socket-events';
 import { LogMessage } from '@common/cons-log';
+import { SocketEvent } from '@common/cons-socket-events';
+import { Test, TestingModule } from '@nestjs/testing';
+import { Server } from 'socket.io';
+import { CombatManagementService } from './combat-management.service';
 
 describe('CombatManagementService', () => {
     let service: CombatManagementService;

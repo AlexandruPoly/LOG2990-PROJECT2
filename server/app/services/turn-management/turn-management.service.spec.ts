@@ -1,7 +1,7 @@
 import { CoordinateDto } from '@app/controllers/game/dto/coordinate.dto';
 import { MOCK_CHARACTER_1 } from '@app/mocks/mock-character';
 import { ActionService } from '@app/services/action/action.service';
-import { GameViewService } from '@app/services/game-view/game-view.service';
+import { GameViewService } from '@app/services/game-data/game-data.service';
 import { TimeService } from '@app/services/time/time.service';
 import { TimerService } from '@app/services/timer/timer.service';
 import { LogMessage } from '@common/cons-log';

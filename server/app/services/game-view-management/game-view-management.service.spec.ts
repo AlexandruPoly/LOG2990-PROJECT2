@@ -1,8 +1,8 @@
 import { MOCK_CHARACTER_1 } from '@app/mocks/mock-character';
 import { MOCK_GAME_1 } from '@app/mocks/mock-games';
 import { ActionService } from '@app/services/action/action.service';
-import { CombatManagementService } from '@app/services/combat-management/combat-management.service';
-import { GameViewService } from '@app/services/game-view/game-view.service';
+import { CombatManagementService } from '@app/services/combat/combat-management.service';
+import { GameViewService } from '@app/services/game-data/game-data.service';
 import { MovementService } from '@app/services/movement/movement.service';
 import { TimeService } from '@app/services/time/time.service';
 import { TimerService } from '@app/services/timer/timer.service';

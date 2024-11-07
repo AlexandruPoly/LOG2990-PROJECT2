@@ -10,7 +10,7 @@ import { Coordinate } from '@common/coordinate';
 import { Tile } from '@common/tile';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Server } from 'socket.io';
-import { GameViewService } from './game-view.service';
+import { GameViewService } from './game-data.service';
 
 describe('GameViewService', () => {
     let service: GameViewService;
