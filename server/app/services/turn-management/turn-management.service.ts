@@ -18,34 +18,26 @@ export class TurnManagementService {
         private readonly actionService: ActionService,
     ) {}
 
-    async startBreak(server: Server, accessCode: string) {
-        const timer : Timer = this.timerService.initializeTimer(accessCode, TIME_BETWEEN_TURNS);
+    startBreak(server: Server, accessCode: string) {
+        const timer: Timer = this.timerService.initializeTimer(accessCode, TIME_BETWEEN_TURNS);
         const activePlayer = this.gameViewService.getActivePlayer(accessCode);
-        let hasBreakEnded = false;
 
         server.to(accessCode).emit(SocketEvent.StartBreak, activePlayer.id);
 
-        await this.timerService.startTimer(accessCode, server, timer); 
-
-        this.startTurn(server, accessCode, timer);
+        this.timerService.startTimer(accessCode, server, timer, () => this.startTurn(server, accessCode));
     }
 
-    async startTurn(server: Server, accessCode: string, timer: Timer) {
-        this.timerService.setCountDown(timer, TURN_DURATION);
+    startTurn(server: Server, accessCode: string) {
+        const timer: Timer = this.timerService.initializeTimer(accessCode, TURN_DURATION);
 
         server.to(accessCode).emit(SocketEvent.StartTurn);
-            
-        await this.timerService.startTimer(accessCode, server, timer);
-        
-        console.log('Turn ended');
-        this.endTurn(server, accessCode);
+
+        this.timerService.startTimer(accessCode, server, timer, () => this.endTurn(server, accessCode));
     }
 
     endTurn(server: Server, accessCode: string) {
-        this.timerService.stopTimer(this.timerService.getTimer(accessCode));
-
         const activePlayer = this.gameViewService.getActivePlayer(accessCode);
-        
+
         this.gameViewService.resetPlayerMovementLeft(accessCode);
         server.to(activePlayer.socketId).emit(SocketEvent.EndTurn);
         this.gameViewService.changePlayerTurn(accessCode);

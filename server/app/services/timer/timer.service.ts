@@ -1,7 +1,8 @@
-import { LOWER_BOUND, SECOND_IN_MS, TIME_BETWEEN_TURNS, TURN_DURATION } from '@app/const/const-values';
+import { LOWER_BOUND, SECOND_IN_MS } from '@app/const/const-values';
 import { Timer } from '@app/interfaces/timer';
 import { SocketEvent } from '@common/cons-socket-events';
 import { Injectable } from '@nestjs/common';
+import { access } from 'fs';
 import { Server } from 'socket.io';
 
 @Injectable()
@@ -18,7 +19,7 @@ export class TimerService {
         if (!timer) return;
 
         timer.countDown = countDown;
-    
+
         return timer;
     }
 
@@ -37,24 +38,21 @@ export class TimerService {
         }
     }
 
-    startTimer(destination: string | string[], server: Server, timer: Timer): Promise<void> {
-        return new Promise((resolve) => {
-            console.log('startTimer');
+    startTimer(destination: string | string[], server: Server, timer: Timer, callback: () => void) {
+        console.log('startTimer');
+        server.to(destination).emit(SocketEvent.CountDownUpdate, timer.countDown);
+        timer.countDown--;
+
+        if (timer.interval) clearInterval(timer.interval);
+
+        timer.interval = setInterval(() => {
             server.to(destination).emit(SocketEvent.CountDownUpdate, timer.countDown);
             timer.countDown--;
-            
-            // if (timer.interval) clearInterval(timer.interval);
-    
-            timer.interval = setInterval(() => {
-                server.to(destination).emit(SocketEvent.CountDownUpdate, timer.countDown);
-    
-                if (timer.countDown === LOWER_BOUND) {
-                    this.stopTimer(timer);
-                    resolve(); 
-                }
-                timer.countDown--;
-            }, SECOND_IN_MS);
-        });
+            if (timer.countDown < LOWER_BOUND) {
+                this.stopTimer(timer);
+                callback();
+            }
+        }, SECOND_IN_MS);
     }
 
     pauseTimer(timer: Timer) {
@@ -65,9 +63,8 @@ export class TimerService {
         }
     }
 
-    resumeTimer(destination: string | string[], server: Server, timer: Timer) {
-        if (!timer) return;
+    resumeTimer(destination: string | string[], server: Server, timer: Timer, callback: () => void) {
         timer.countDown = timer.timeStamp;
-        this.startTimer(destination, server, timer);
+        this.startTimer(destination, server, timer, callback);
     }
 }

@@ -40,11 +40,6 @@ export class RoomGateway {
         this.combatManagementService.handlePlayerAttack(this.server, accessCode);
     }
 
-    @SubscribeMessage(SocketEvent.StartTurn)
-    handleStartTurn(client: Socket, accessCode: string) {
-        this.turnManagementService.handleStartTurn(client, this.server, accessCode);
-    }
-
     @SubscribeMessage(SocketEvent.EndTurn)
     handleEndTurn(client: Socket, accessCode: string) {
         this.turnManagementService.endTurn(this.server, accessCode);
