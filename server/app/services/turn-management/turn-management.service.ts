@@ -15,7 +15,7 @@ export class TurnManagementService {
     ) {}
 
     handleStartBreak(client: Socket, server: Server, accessCode: string) {
-        let activePlayerId = this.gameDataService.getActivePlayer(accessCode).id;
+        const activePlayerId = this.gameDataService.getActivePlayer(accessCode).id;
         server.to(accessCode).emit(SocketEvent.SetActivePlayer, { activePlayerId, isBetweenTurns: true });
         this.timerService.startBreakTimer(accessCode, server);
     }

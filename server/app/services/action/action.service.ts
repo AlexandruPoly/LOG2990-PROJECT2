@@ -35,12 +35,10 @@ export class ActionService {
 
     actionPerformedOn(server: Server, accessCode: string, actionPosition: Coordinate, character: Character): void {
         const tile = this.gameDataService.getGameMapTile(accessCode, actionPosition);
-        if (!tile) {
-            return;
-        }
+        if (!tile) return;
 
-        if (this.isCharacterOnTile(accessCode, actionPosition)) {
-            const playerAttacked = this.gameDataService.getPlayerByPosition(accessCode, actionPosition);
+        const playerAttacked = this.findCharacterOnTile(accessCode, actionPosition);
+        if (playerAttacked) {
             this.combatManagementService.handleCombatStart(accessCode, character, playerAttacked, server);
         } else {
             let logMessage = LogMessage.DoorOpened;
@@ -66,23 +64,21 @@ export class ActionService {
     }
 
     private canUseAction(accessCode: string, actionPosition: Coordinate): boolean {
-        if (this.gameDataService.getGameMapTile(accessCode, actionPosition)) {
-            if (
-                this.gameDataService.getGameMapTile(accessCode, actionPosition).tileType === TileType.ClosedDoor ||
-                this.gameDataService.getGameMapTile(accessCode, actionPosition).tileType === TileType.OpenedDoor
-            ) {
+        const tile = this.gameDataService.getGameMapTile(accessCode, actionPosition);
+        if (tile) {
+            if (tile.tileType === TileType.ClosedDoor || tile.tileType === TileType.OpenedDoor) {
                 return true;
             }
-            if (this.isCharacterOnTile(accessCode, actionPosition)) {
+            if (this.findCharacterOnTile(accessCode, actionPosition)) {
                 return true;
             }
         }
         return false;
     }
 
-    private isCharacterOnTile(accessCode: string, coordinate: Coordinate): boolean {
+    private findCharacterOnTile(accessCode: string, coordinate: Coordinate): Character | undefined {
         return this.gameDataService
             .getPlayerList(accessCode)
-            .some((player) => player.position.x === coordinate.x && player.position.y === coordinate.y);
+            .find((player) => player.position.x === coordinate.x && player.position.y === coordinate.y);
     }
 }

@@ -62,24 +62,24 @@ export class CombatManagementService {
 
     handlePlayerFlee(server: Server, accessCode: string) {
         const success = this.combatService.flee(accessCode);
-        const playerOne = this.gameDataService.getPlayerAttacker(accessCode);
-        const playerTwo = this.gameDataService.getPlayerDefender(accessCode);
+        const attacker = this.gameDataService.getPlayerAttacker(accessCode);
+        const defender = this.gameDataService.getPlayerDefender(accessCode);
 
         if (success) {
-            this.combatEnd(server, accessCode, playerOne, playerTwo);
+            this.combatEnd(server, accessCode, attacker, defender);
             server.to(accessCode).emit(SocketEvent.LogMessage, {
-                userName: playerOne.name,
+                userName: attacker.name,
                 message: LogMessage.CombatFleeSucceed,
                 sentTime: this.gameDataService.getCurrentTime(),
-                userName2: playerTwo.name,
+                userName2: defender.name,
             });
         } else {
-            server.to([playerOne.socketId, playerTwo.socketId]).emit(SocketEvent.PlayerFailFlee, {
-                playerOne,
-                userName: playerOne.name,
+            server.to([attacker.socketId, defender.socketId]).emit(SocketEvent.PlayerFailFlee, {
+                attacker,
+                userName: attacker.name,
                 message: LogMessage.CombatFleeFailed,
                 sentTime: this.gameDataService.getCurrentTime(),
-                userName2: playerTwo.name,
+                userName2: defender.name,
             });
             this.combatService.endTurn(accessCode, server);
         }
@@ -111,19 +111,19 @@ export class CombatManagementService {
     handlePlayerExit(accessCode: string, playerData: Character, server: Server, isActivePlayer: boolean) {
         if (!this.gameDataService.getIsInCombat(accessCode)) return;
 
-        const playerOne = this.gameDataService.getPlayerAttacker(accessCode);
-        const playerTwo = this.gameDataService.getPlayerDefender(accessCode);
+        const attacker = this.gameDataService.getPlayerAttacker(accessCode);
+        const defender = this.gameDataService.getPlayerDefender(accessCode);
 
         const fakeHealth = isActivePlayer ? FAKE_HEALTH_IS_ACTIVE : FAKE_HEALTH_NOT_ACTIVE;
 
-        if (playerOne.id === playerData.id) {
-            playerTwo.gamesWon++;
-            playerOne.health = fakeHealth;
-            this.combatEnd(server, accessCode, playerTwo, playerOne);
+        if (attacker.id === playerData.id) {
+            defender.gamesWon++;
+            attacker.health = fakeHealth;
+            this.combatEnd(server, accessCode, defender, attacker);
         } else {
-            playerOne.gamesWon++;
-            playerTwo.health = fakeHealth;
-            this.combatEnd(server, accessCode, playerOne, playerTwo);
+            attacker.gamesWon++;
+            defender.health = fakeHealth;
+            this.combatEnd(server, accessCode, attacker, defender);
         }
     }
 }

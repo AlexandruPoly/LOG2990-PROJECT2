@@ -1,13 +1,11 @@
 import { ServerMessage } from '@app/const/const-message';
 import { GameData } from '@app/interfaces/game-data';
 import { GameMap } from '@app/interfaces/game-map';
-import { Timer } from '@app/interfaces/timer';
 import { TimerService } from '@app/services/timer/timer.service';
 import { Character } from '@common/character';
 import { SocketEvent } from '@common/cons-socket-events';
 import { ItemType } from '@common/const-items';
 import { Coordinate } from '@common/coordinate';
-import { ExitedPlayers } from '@common/exited-players';
 import { Tile } from '@common/tile';
 import { Injectable } from '@nestjs/common';
 import { Server } from 'socket.io';
@@ -38,11 +36,6 @@ export class GameDataService {
         return gameData ? gameData.playerList.find((player) => player.id === playerId) : undefined;
     }
 
-    getPlayerByPosition(accessCode: string, position: Coordinate): Character | undefined {
-        const gameData = this.gameData.get(accessCode);
-        return gameData ? gameData.playerList.find((player) => player.position.x === position.x && player.position.y === position.y) : undefined;
-    }
-
     getPlayerBySocketId(accessCode: string, socketId: string): Character | undefined {
         const gameData = this.gameData.get(accessCode);
         return gameData ? gameData.playerList.find((player) => player.socketId === socketId) : undefined;
@@ -51,11 +44,6 @@ export class GameDataService {
     getPlayerList(accessCode: string): Character[] | undefined {
         const gameData = this.gameData.get(accessCode);
         return gameData ? gameData.playerList : undefined;
-    }
-
-    getExitedPlayers(accessCode: string): ExitedPlayers[] | undefined {
-        const gameData = this.gameData.get(accessCode);
-        return gameData ? gameData.exitedPlayers : undefined;
     }
 
     getIsInCombat(accessCode: string): boolean | undefined {
@@ -71,16 +59,6 @@ export class GameDataService {
     getPlayerDefender(accessCode: string): Character | null | undefined {
         const gameData = this.gameData.get(accessCode);
         return gameData ? gameData.playerDefender : undefined;
-    }
-
-    getActivePlayerIndex(accessCode: string): number | undefined {
-        const gameData = this.gameData.get(accessCode);
-        return gameData ? gameData.activePlayerIndex : undefined;
-    }
-
-    getTimer(accessCode: string): Timer | undefined {
-        const gameData = this.gameData.get(accessCode);
-        return gameData ? gameData.timer : undefined;
     }
 
     getActivePlayer(accessCode: string): Character {

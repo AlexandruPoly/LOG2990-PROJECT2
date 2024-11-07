@@ -135,7 +135,7 @@ export class LobbyManagementService {
                         sentTime: this.gameDataService.getCurrentTime(),
                         userName: playerName,
                     });
-                    server.to(accessCode).emit(SocketEvent.PlayerList, this.lobbyService.getPlayersInRoom(accessCode));
+                    server.to(accessCode).emit(SocketEvent.UpdatePlayerList, this.lobbyService.getPlayersInRoom(accessCode));
                 }
             }
         }

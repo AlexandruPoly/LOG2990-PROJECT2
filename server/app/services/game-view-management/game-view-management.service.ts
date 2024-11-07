@@ -33,9 +33,9 @@ export class GameViewManagementService {
         client.emit(SocketEvent.GameViewInitialized, gameMapConst);
     }
 
-    getPlayerList(accessCode: string, server: Server) {
+    emitPlayerList(accessCode: string, server: Server) {
         const players = this.gameDataService.getPlayerList(accessCode);
-        server.to(accessCode).emit(SocketEvent.PlayerList, players);
+        server.to(accessCode).emit(SocketEvent.UpdatePlayerList, players);
     }
 
     async emitPossibleMoves(client: Socket, accessCode: string, server: Server, characterId: string, isAction: boolean) {
@@ -69,7 +69,6 @@ export class GameViewManagementService {
     }
 
     async handlePlayerMoved(client: Socket, server: Server, accessCode: string, characterId: string, destination: Coordinate) {
-        this.gameDataService.getTimer(accessCode);
         const player = this.gameDataService.getPlayerById(accessCode, characterId);
 
         const possibleMoves = await this.movementService.calculateReachableTilesWithPaths(
@@ -115,7 +114,7 @@ export class GameViewManagementService {
             }
 
             player.movementLeft = player.movementLeft - tileCost;
-            this.getPlayerList(accessCode, server);
+            this.emitPlayerList(accessCode, server);
         }
         this.timerService.resumeTimer(accessCode, server);
         server.to(accessCode).emit(SocketEvent.PlayerMoved);
@@ -154,7 +153,7 @@ export class GameViewManagementService {
             if (remainingPlayers && remainingPlayers.length === 1) {
                 this.gameDataService.deleteGame(accessCode, server);
             } else {
-                server.to(accessCode).emit(SocketEvent.PlayerList, remainingPlayers);
+                server.to(accessCode).emit(SocketEvent.UpdatePlayerList, remainingPlayers);
             }
         }
     }

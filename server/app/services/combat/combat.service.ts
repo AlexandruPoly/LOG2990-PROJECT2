@@ -28,28 +28,28 @@ export class CombatService {
 
     attack(accessCode: string): AttackData {
         const response: AttackData = { success: false, attackerDice: 0, defenderDice: 0 };
-        const playerTurn: Character = this.gameDataService.getPlayerAttacker(accessCode);
-        const playerNotTurn: Character = this.gameDataService.getPlayerDefender(accessCode);
-        let attackerDamage: number = playerTurn.damage;
-        let defenderDefense: number = playerNotTurn.defense;
+        const attacker: Character = this.gameDataService.getPlayerAttacker(accessCode);
+        const defender: Character = this.gameDataService.getPlayerDefender(accessCode);
+        let attackerDamage: number = attacker.damage;
+        let defenderDefense: number = defender.defense;
 
-        response.attackerDice = this.rollBonusDice(playerTurn, DICE_ATTACK);
-        response.defenderDice = this.rollBonusDice(playerNotTurn, DICE_DEFENSE);
+        response.attackerDice = this.rollBonusDice(attacker, DICE_ATTACK);
+        response.defenderDice = this.rollBonusDice(defender, DICE_DEFENSE);
         attackerDamage += response.attackerDice;
         defenderDefense += response.defenderDice;
 
-        if (this.verifyIceDebuff(playerTurn.position, accessCode)) {
+        if (this.verifyIceDebuff(attacker.position, accessCode)) {
             response.attackerDebuff = ICE_DEBUFF;
             attackerDamage -= ICE_DEBUFF;
         }
-        if (this.verifyIceDebuff(playerNotTurn.position, accessCode)) {
+        if (this.verifyIceDebuff(defender.position, accessCode)) {
             response.defenderDebuff = ICE_DEBUFF;
             defenderDefense -= ICE_DEBUFF;
         }
 
         if (attackerDamage > defenderDefense) {
-            playerNotTurn.health--;
-            this.gameDataService.setPlayerDefender(accessCode, playerNotTurn);
+            defender.health--;
+            this.gameDataService.setPlayerDefender(accessCode, defender);
             response.success = true;
             return response;
         }
@@ -57,11 +57,11 @@ export class CombatService {
     }
 
     flee(accessCode: string): boolean {
-        if (this.gameDataService.getPlayerAttacker(accessCode).fleeAttemptRemaining > 0) {
+        let playerAttacker = this.gameDataService.getPlayerAttacker(accessCode);
+        if (playerAttacker.fleeAttemptRemaining > 0) {
             if (Math.floor(Math.random() * EVADE_CHANCE) + 1 > D6) {
                 return true;
             } else {
-                let playerAttacker = this.gameDataService.getPlayerAttacker(accessCode);
                 playerAttacker.fleeAttemptRemaining--;
                 this.gameDataService.setPlayerAttacker(accessCode, playerAttacker);
             }
@@ -78,6 +78,7 @@ export class CombatService {
         this.gameDataService.setPlayerDefender(accessCode, currentPlayer);
         this.timerService.startCombatTimer(accessCode, server, nextTurnDuration, [currentPlayer.socketId, nextPlayer.socketId]);
     }
+
     resetPlayerHealth(accessCode: string) {
         let attacker = this.gameDataService.getPlayerAttacker(accessCode);
         let defender = this.gameDataService.getPlayerDefender(accessCode);
@@ -86,6 +87,7 @@ export class CombatService {
         this.gameDataService.setPlayerAttacker(accessCode, attacker);
         this.gameDataService.setPlayerDefender(accessCode, defender);
     }
+
     respawnPlayer(accessCode: string, player: Character) {
         const mapGrid = this.gameDataService.getGameMap(accessCode).mapGrid;
         const characterList = this.gameDataService.getPlayerList(accessCode);

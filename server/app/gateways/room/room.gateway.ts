@@ -120,9 +120,9 @@ export class RoomGateway {
         this.combatManagementService.handlePlayerFlee(this.server, accessCode);
     }
 
-    @SubscribeMessage(SocketEvent.PlayerList)
+    @SubscribeMessage(SocketEvent.UpdatePlayerList)
     playerList(client: Socket, accessCode: string) {
-        this.gameViewManagementService.getPlayerList(accessCode, this.server);
+        this.gameViewManagementService.emitPlayerList(accessCode, this.server);
     }
 
     @SubscribeMessage(SocketEvent.GetPossibleMoves)
