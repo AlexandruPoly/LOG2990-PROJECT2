@@ -167,7 +167,7 @@ export class InGameService {
             this.gameDataService.isBetweenTurns = isBetweenTurns;
         });
 
-        this.gameDataService.socketClientService.on(SocketEvent.PlayerList, (characterList: Character[]) => {
+        this.gameDataService.socketClientService.on(SocketEvent.UpdatePlayerList, (characterList: Character[]) => {
             this.gameDataService.characterList = characterList;
             for (const character of characterList) {
                 if (character.id === this.gameDataService.playerCharacter.id) {
@@ -208,7 +208,7 @@ export class InGameService {
         });
     }
     private updatePlayerList() {
-        this.gameDataService.socketClientService.send(SocketEvent.PlayerList, this.gameDataService.accessCode);
+        this.gameDataService.socketClientService.send(SocketEvent.UpdatePlayerList, this.gameDataService.accessCode);
         this.drawEverythingBack();
     }
 
