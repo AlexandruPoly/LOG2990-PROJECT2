@@ -72,11 +72,13 @@ export class CombatService {
     endTurn(accessCode: string, server: Server) {
         const currentPlayer: Character = this.gameDataService.getPlayerAttacker(accessCode);
         const nextPlayer = this.gameDataService.getPlayerDefender(accessCode);
+        const timer = this.timerService.getTimer(accessCode);
         const nextTurnDuration: number = nextPlayer.fleeAttemptRemaining === 0 ? COMBAT_TURN_DURATION_NERF : COMBAT_TURN_DURATION;
 
         this.gameDataService.setPlayerAttacker(accessCode, this.gameDataService.getPlayerDefender(accessCode));
         this.gameDataService.setPlayerDefender(accessCode, currentPlayer);
-        this.timerService.startCombatTimer(accessCode, server, nextTurnDuration, [currentPlayer.socketId, nextPlayer.socketId]);
+
+        this.timerService.setCountDown(timer, nextTurnDuration);
     }
 
     resetPlayerHealth(accessCode: string) {

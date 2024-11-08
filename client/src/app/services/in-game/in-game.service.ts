@@ -26,7 +26,8 @@ export class InGameService {
         this.configureBaseSocketFeatures();
         this.combatService.initialize();
         if (this.gameDataService.playerCharacter.isAdmin) {
-            this.startBreak();
+            this.startGame();
+            // this.startBreak();
             this.updatePlayerList();
         }
     }
@@ -108,6 +109,10 @@ export class InGameService {
         }
     }
 
+    startGame() {
+        this.gameDataService.socketClientService.send(SocketEvent.StartFirstTurn, this.gameDataService.accessCode);
+    }
+
     startTurn() {
         if (this.gameDataService.activePlayerID === this.gameDataService.playerCharacter.id) {
             this.gameDataService.isActivePlayer = true;
@@ -139,32 +144,30 @@ export class InGameService {
             this.gameDataService.serverCountDown = countDown;
         });
 
-        this.gameDataService.socketClientService.on(SocketEvent.BreakTimerExpired, () => {
-            this.startTurn();
-        });
-
-        this.gameDataService.socketClientService.on(SocketEvent.TimerExpired, () => {
-            if (this.gameDataService.isActivePlayer) this.endTurn();
-        });
-
-        this.gameDataService.socketClientService.on(SocketEvent.SetActivePlayer, (data: { activePlayerId: string; isBetweenTurns: boolean }) => {
-            this.gameDataService.activePlayerID = data.activePlayerId;
-            if (this.gameDataService.playerCharacter.id === data.activePlayerId) {
+        this.gameDataService.socketClientService.on(SocketEvent.StartBreak, (activePlayerId: string) => {   
+            this.gameDataService.activePlayerID = activePlayerId;
+            if (this.gameDataService.playerCharacter.id === activePlayerId) {
                 this.gameDataService.isActionLeft = true;
                 this.updatePossibleMoves();
             }
-            this.gameDataService.isBetweenTurns = data.isBetweenTurns;
+            this.gameDataService.isBetweenTurns = true;
             this.updatePlayerList();
         });
 
-        this.gameDataService.socketClientService.on(SocketEvent.EndTurn, () => {
-            this.gameDataService.isActivePlayer = false;
-            this.gameDataService.isPerformingAction = false;
+        this.gameDataService.socketClientService.on(SocketEvent.StartTurn, () => {
+            this.gameDataService.isBetweenTurns = false;
+            const isActivePlayer: boolean = (this.gameDataService.playerCharacter.id === this.gameDataService.activePlayerID);
+
+            if (isActivePlayer)
+                this.gameDataService.isActivePlayer = true;
+                // this.gameDataService.canPlay = true;
+            this.drawEverythingBack();
         });
 
-        this.gameDataService.socketClientService.on(SocketEvent.StartTurn, (isBetweenTurns: boolean) => {
-            this.drawEverythingBack();
-            this.gameDataService.isBetweenTurns = isBetweenTurns;
+        this.gameDataService.socketClientService.on(SocketEvent.EndTurn, () => {
+           // this.gameDataService.canPlay = false;
+            this.gameDataService.isActivePlayer = false;
+            this.gameDataService.isPerformingAction = false;
         });
 
         this.gameDataService.socketClientService.on(SocketEvent.UpdatePlayerList, (characterList: Character[]) => {

@@ -47,4 +47,5 @@ export enum SocketEvent {
     EndGameTimerExpired = 'endGameTimerExpired',
     CombatTimerExpired = 'combatTimerExpired',
     ChangeCombatPlayer = 'changeCombatPlayer',
+    StartFirstTurn = 'startFirstTurn',
 }
