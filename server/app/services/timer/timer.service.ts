@@ -2,7 +2,6 @@ import { LOWER_BOUND, SECOND_IN_MS } from '@app/const/const-values';
 import { Timer } from '@app/interfaces/timer';
 import { SocketEvent } from '@common/cons-socket-events';
 import { Injectable } from '@nestjs/common';
-import { access } from 'fs';
 import { Server } from 'socket.io';
 
 @Injectable()
@@ -39,15 +38,16 @@ export class TimerService {
     }
 
     startTimer(destination: string | string[], server: Server, timer: Timer, callback: () => void) {
-        server.to(destination).emit(SocketEvent.CountDownUpdate, timer.countDown);
-        timer.countDown--;
+        let timerCountDown = timer.countDown;
+        server.to(destination).emit(SocketEvent.CountDownUpdate, timerCountDown);
+        timerCountDown--;
 
         if (timer.interval) clearInterval(timer.interval);
 
         timer.interval = setInterval(() => {
-            server.to(destination).emit(SocketEvent.CountDownUpdate, timer.countDown);
-            timer.countDown--;
-            if (timer.countDown < LOWER_BOUND) {
+            server.to(destination).emit(SocketEvent.CountDownUpdate, timerCountDown);
+            timerCountDown--;
+            if (timerCountDown < LOWER_BOUND) {
                 this.stopTimer(timer);
                 callback();
             }

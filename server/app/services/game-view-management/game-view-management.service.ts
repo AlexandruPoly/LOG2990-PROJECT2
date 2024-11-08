@@ -37,8 +37,8 @@ export class GameViewManagementService {
     }
 
     emitPlayerList(accessCode: string, server: Server) {
-        const players = this.gameDataService.getPlayerList(accessCode);
-        server.to(accessCode).emit(SocketEvent.UpdatePlayerList, players);
+        const characterList = this.gameDataService.getPlayerList(accessCode);
+        server.to(accessCode).emit(SocketEvent.UpdatePlayerList, characterList);
     }
 
     async emitPossibleMoves(client: Socket, accessCode: string, server: Server, characterId: string, isAction: boolean) {

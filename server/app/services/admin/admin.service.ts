@@ -1,9 +1,13 @@
 import { LobbyService } from '@app/services/lobby/lobby.service';
 import { Injectable } from '@nestjs/common';
+import { GameDataService } from '../game-data/game-data.service';
 
 @Injectable()
 export class AdminService {
-    constructor(private readonly lobbyService: LobbyService) {}
+    constructor(
+        private readonly lobbyService: LobbyService,
+        private readonly gameDataService: GameDataService,
+    ) {}
 
     lockRoom(adminId: string, accessCode: string): { success: boolean } {
         const room = this.lobbyService.getRoom(accessCode);

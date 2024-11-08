@@ -60,7 +60,9 @@ export class GameDataService {
 
     getActivePlayer(accessCode: string): Character {
         const gameData = this.gameData.get(accessCode);
-        return gameData.playerList[gameData.activePlayerIndex];
+        if (gameData) {
+            return gameData.playerList[gameData.activePlayerIndex];
+        }
     }
 
     getGameMap(accessCode: string): GameMap | undefined {

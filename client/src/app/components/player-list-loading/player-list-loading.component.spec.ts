@@ -40,8 +40,8 @@ describe('PlayerListLoadingComponent', () => {
     });
 
     it('should deselect a player if they are already selected', () => {
-        component.select(MOCK_CHARACTER_1); // Select the player first
-        component.select(MOCK_CHARACTER_1); // Deselect the player
+        component.select(MOCK_CHARACTER_1);
+        component.select(MOCK_CHARACTER_1);
 
         expect(mockLoadingPageService.selectedPlayer).toBeNull();
     });
