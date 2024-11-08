@@ -145,11 +145,11 @@ export class InGameService {
 
         this.gameDataService.socketClientService.on(SocketEvent.StartBreak, (activePlayerId: string) => {
             this.gameDataService.activePlayerID = activePlayerId;
+            this.gameDataService.isBetweenTurns = true;
             if (this.gameDataService.playerCharacter.id === activePlayerId) {
                 this.gameDataService.isActionLeft = true;
                 this.updatePossibleMoves();
-            }
-            this.gameDataService.isBetweenTurns = true;
+            } 
         });
 
         this.gameDataService.socketClientService.on(SocketEvent.StartTurn, () => {

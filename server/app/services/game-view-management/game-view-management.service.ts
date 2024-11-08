@@ -78,7 +78,7 @@ export class GameViewManagementService {
             this.gameDataService.getGameMap(accessCode).mapGrid,
             player.position,
             this.gameDataService.getPlayerList(accessCode),
-            player.speed,
+            player.movementLeft,
         );
 
         let reachableTileInfo: ReachableTileInfo;
@@ -109,7 +109,7 @@ export class GameViewManagementService {
             const tileCost = this.movementService.getMovementCostForTileType(
                 gameMap.mapGrid[reachableTileInfo.path[i].x][reachableTileInfo.path[i].y],
             );
-
+            
             if (tileCost === 0) {
                 if (this.fallOnIce(client, accessCode, server, characterName)) {
                     return;
@@ -136,7 +136,7 @@ export class GameViewManagementService {
                 sentTime: this.gameDataService.getCurrentTime(),
                 is2PlayersToShow: true,
             });
-            this.turnManagementService.handleEndTurn(client, server, accessCode);
+            this.turnManagementService.endTurn(server, accessCode);
             return true;
         }
         return false;
@@ -148,7 +148,7 @@ export class GameViewManagementService {
             const isActivePlayer = this.gameDataService.getActivePlayer(accessCode).id === playerData.id;
             this.playerExit(accessCode, playerData, server);
             if (isActivePlayer) {
-                this.turnManagementService.handleEndTurn(client, server, accessCode);
+                this.turnManagementService.endTurn(server, accessCode);
             }
             this.combatManagementService.handlePlayerExit(accessCode, playerData, server, isActivePlayer);
 
@@ -218,7 +218,7 @@ export class GameViewManagementService {
                 sentTime: this.gameDataService.getCurrentTime(),
                 is2PlayersToShow: true,
             });
-            this.turnManagementService.handleEndTurn(client, server, accessCode);
+            this.turnManagementService.endTurn(server, accessCode);
             return true;
         }
         return false;

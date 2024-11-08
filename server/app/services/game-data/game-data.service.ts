@@ -90,6 +90,14 @@ export class GameDataService {
         return gameData ? gameData.exitedPlayers : [];
     }
 
+    setActivePlayer(accessCode: string, activePlayer: Character): void {
+        const gameData = this.gameData.get(accessCode);
+        if (gameData) {
+            gameData.playerList[gameData.activePlayerIndex] = activePlayer;
+            this.gameData.set(accessCode, gameData);
+        }
+    }
+
     setPlayerList(accessCode: string, playerList: Character[]): void {
         const gameData = this.gameData.get(accessCode);
         if (gameData) {

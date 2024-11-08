@@ -20,6 +20,9 @@ export class TurnManagementService {
         const timer: Timer = this.timerService.initializeTimer(accessCode, TIME_BETWEEN_TURNS);
         const activePlayer = this.gameDataService.getActivePlayer(accessCode);
 
+        activePlayer.movementLeft = activePlayer.speed;
+        this.gameDataService.setActivePlayer(accessCode, activePlayer);
+
         server.to(accessCode).emit(SocketEvent.StartBreak, activePlayer.id);
 
         this.timerService.startTimer(accessCode, server, timer, () => this.startTurn(server, accessCode));
@@ -38,21 +41,18 @@ export class TurnManagementService {
 
         // jai laissé lors du merge mais devrait pas etre la
         // this.gameViewService.resetPlayerMovementLeft(accessCode);
-        server.to(activePlayer.socketId).emit(SocketEvent.EndTurn);
         this.gameDataService.incrementActivePlayerIndex(accessCode);
+        if (activePlayer) {
+            const actionTab = this.actionService.isActionPossible(accessCode);
+            server.to(activePlayer.socketId).emit(SocketEvent.EndTurn);
+            server.to(activePlayer.socketId).emit(SocketEvent.possibleActions, actionTab);
+            server.to(accessCode).emit(SocketEvent.LogMessage, {
+                sentTime: this.gameDataService.getCurrentTime(),
+                message: LogMessage.StartTurn,
+                userName: activePlayer.name,
+            });
+        }
         this.startBreak(server, accessCode);
-    }
-
-    handleStartBreak(client: Socket, server: Server, accessCode: string) {
-        const activePlayerId = this.gameDataService.getActivePlayer(accessCode).id;
-        server.to(accessCode).emit(SocketEvent.SetActivePlayer, { activePlayerId, isBetweenTurns: true });
-        //this.timerService.startBreakTimer(accessCode, server);
-    }
-
-    handleEndTurn(client: Socket, server: Server, accessCode: string) {
-        client.emit(SocketEvent.EndTurn);
-        this.gameDataService.incrementActivePlayerIndex(accessCode);
-        this.handleStartBreak(client, server, accessCode);
     }
 
     handleStartTurn(client: Socket, server: Server, accessCode: string) {
@@ -67,7 +67,7 @@ export class TurnManagementService {
                 sentTime: this.gameDataService.getCurrentTime(),
                 message: LogMessage.StartTurn,
                 userName: activePlayer.name,
-            });
+               });
         }
     }
 }

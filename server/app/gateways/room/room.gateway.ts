@@ -45,11 +45,6 @@ export class RoomGateway {
         this.turnManagementService.endTurn(this.server, accessCode);
     }
 
-    @SubscribeMessage(SocketEvent.StartBreak)
-    handleStartBreak(client: Socket, accessCode: string) {
-        this.turnManagementService.handleStartBreak(client, this.server, accessCode);
-    }
-
     // @SubscribeMessage(SocketEvent.StartTurnTimer)
     // handleStartTurnTimer(client: Socket, accessCode: string) {
     //     this.timerService.startTurnTimer(accessCode, this.server);
@@ -61,11 +56,6 @@ export class RoomGateway {
         
         this.timerService.stopTimer(timer);
     }
-
-    // @SubscribeMessage(SocketEvent.ResumeTimer)
-    // handleResumeTimer(client: Socket, accessCode: string) {
-    //     this.timerService.resumeTimer(accessCode, this.server);
-    // }
 
     @SubscribeMessage(SocketEvent.KickPlayer)
     handleKickPlayer(client: Socket, data: { accessCode: string; playerId: string }) {
