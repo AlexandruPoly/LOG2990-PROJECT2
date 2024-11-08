@@ -247,4 +247,46 @@ describe('InGameService', () => {
         service.drawEverythingFront(coordinate);
         expect(drawingService.drawFullPath).toHaveBeenCalled();
     });
+
+    describe('leftClick', () => {
+        beforeEach(() => {
+            drawingService.clearCanvas.calls.reset();
+        });
+
+        it('should handle left click when performing action and coordinate is in possibleActionTab', () => {
+            const coordinate = { x: 2, y: 2 };
+            gameDataService.isPerformingAction = true;
+            gameDataService.possibleActionTab = [{ x: 2, y: 2 }];
+            gameDataService.accessCode = 'test-access-code';
+            gameDataService.playerCharacter = MOCK_CHARACTER_1;
+
+            spyOn(gameDataService.socketClientService, 'send');
+
+            service.leftClick(coordinate);
+
+            expect(drawingService.clearCanvas).toHaveBeenCalledWith(Layer.FRONT);
+            expect(gameDataService.socketClientService.send).toHaveBeenCalledWith(SocketEvent.actionClicked, {
+                accessCode: 'test-access-code',
+                destination: coordinate,
+                character: MOCK_CHARACTER_1,
+            });
+            expect(gameDataService.isActionLeft).toBeFalse();
+            expect(gameDataService.isPerformingAction).toBeFalse();
+        });
+
+        it('should handle left click when performing action but coordinate is not in possibleActionTab', () => {
+            const coordinate = { x: 5, y: 5 };
+            gameDataService.isPerformingAction = true;
+            gameDataService.possibleActionTab = [{ x: 2, y: 2 }];
+
+            spyOn(gameDataService.socketClientService, 'send');
+
+            service.leftClick(coordinate);
+
+            expect(drawingService.clearCanvas).toHaveBeenCalledWith(Layer.FRONT);
+            expect(gameDataService.socketClientService.send).not.toHaveBeenCalled();
+            expect(gameDataService.isActionLeft).toBeFalse();
+            expect(gameDataService.isPerformingAction).toBeFalse();
+        });
+    });
 });
