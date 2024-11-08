@@ -110,9 +110,7 @@ export class CombatManagementService {
 
             if (playerOne.health === FAKE_HEALTH_IS_ACTIVE || playerTwo.health === FAKE_HEALTH_IS_ACTIVE) hasActivePlayerBeenDefeated = true;
 
-            this.combatService.resetPlayerHealth(accessCode);
             server.to([playerOne.socketId, playerTwo.socketId]).emit(SocketEvent.CombatEnded, { playerOne, playerTwo });
-            this.gameDataService.setPlayerAttacker(accessCode, playerOne);
             server.to(accessCode).emit(SocketEvent.UpdatePlayerList, { playerList: this.gameDataService.getPlayerList(accessCode) });
             // TODO
             //if (hasActivePlayerBeenDefeated) server.to(accessCode).emit(SocketEvent.TimerExpired, accessCode);

@@ -39,7 +39,7 @@ export class TurnManagementService {
         // jai laissé lors du merge mais devrait pas etre la
         // this.gameViewService.resetPlayerMovementLeft(accessCode);
         server.to(activePlayer.socketId).emit(SocketEvent.EndTurn);
-        this.gameDataService.changePlayerTurn(accessCode);
+        this.gameDataService.incrementActivePlayerIndex(accessCode);
         this.startBreak(server, accessCode);
     }
 
@@ -51,7 +51,7 @@ export class TurnManagementService {
 
     handleEndTurn(client: Socket, server: Server, accessCode: string) {
         client.emit(SocketEvent.EndTurn);
-        this.gameDataService.changePlayerTurn(accessCode);
+        this.gameDataService.incrementActivePlayerIndex(accessCode);
         this.handleStartBreak(client, server, accessCode);
     }
 

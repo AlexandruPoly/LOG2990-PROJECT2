@@ -6,6 +6,7 @@ import { Character } from '@common/character';
 import { SocketEvent } from '@common/cons-socket-events';
 import { Injectable } from '@nestjs/common';
 import { Server, Socket } from 'socket.io';
+import { GameViewManagementService } from '../game-view-management/game-view-management.service';
 
 @Injectable()
 export class LobbyManagementService {
@@ -13,6 +14,7 @@ export class LobbyManagementService {
         private readonly lobbyService: LobbyService,
         private readonly adminService: AdminService,
         private readonly gameDataService: GameDataService,
+        private readonly gameViewManager: GameViewManagementService,
     ) {}
 
     kickPlayer(client: Socket, data: { accessCode: string; playerId: string }, server: Server) {
@@ -83,8 +85,8 @@ export class LobbyManagementService {
         const playerId = this.lobbyService.getPlayerIdBySocketId(client.id);
         const result = this.adminService.startGameAdmin(playerId, accessCode);
 
-        const remainingSpawnPoint = this.lobbyService.assignSpawnPointsToPlayers(accessCode, this.gameDataService.findSpawnPoint(accessCode));
-        this.gameDataService.removeRemainingSpawnPoint(accessCode, remainingSpawnPoint);
+        const remainingSpawnPoint = this.lobbyService.assignSpawnPointsToPlayers(accessCode, this.gameViewManager.findSpawnPoint(accessCode));
+        this.gameViewManager.removeRemainingSpawnPoint(accessCode, remainingSpawnPoint);
 
         if (result.success) {
             const room = this.lobbyService.getRoom(accessCode);

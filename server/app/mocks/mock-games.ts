@@ -2,6 +2,7 @@ import { CoordinateDto } from '@app/controllers/game/dto/coordinate.dto';
 import { TileDto } from '@app/controllers/game/dto/tile.dto';
 import { GameMap } from '@app/interfaces/game-map';
 import { CLOSED_DOOR_URL, OPENED_DOOR_URL, TileType } from '@common/const-tile';
+import { MOCK_CHARACTER_LIST } from './mock-character';
 
 export const MIN_DICE_D4 = 1;
 export const MAX_DICE_D4 = 4;
@@ -43,7 +44,7 @@ export const OPEN_DOOR: TileDto = {
     tileCoord: { x: 0, y: 0 } as CoordinateDto,
 };
 
-export const MOCK_GAME_1: GameMap = {
+export const MOCK_GAME_MAP_1: GameMap = {
     _id: '1',
     mapSize: 2,
     mapGrid: [
@@ -57,7 +58,7 @@ export const MOCK_GAME_1: GameMap = {
     mapComment: 'Allo',
     lastModified: '2023-09-23',
 };
-export const MOCK_GAME_2: GameMap = {
+export const MOCK_GAME_MAP_2: GameMap = {
     _id: '1',
     mapSize: 2,
     mapGrid: [
@@ -70,4 +71,15 @@ export const MOCK_GAME_2: GameMap = {
     isVisible: true,
     mapComment: 'Allo',
     lastModified: '2023-09-23',
+};
+
+export const MOCK_GAME_DATA_1 = {
+    gameMap: MOCK_GAME_MAP_1,
+    playerList: MOCK_CHARACTER_LIST,
+    playerAttacker: null,
+    playerDefender: null,
+    exitedPlayers: [],
+    turnCounter: 0,
+    activePlayerIndex: 1,
+    timer: { countDown: 0, timeStamp: 0, interval: null, expirationEvent: '' },
 };
