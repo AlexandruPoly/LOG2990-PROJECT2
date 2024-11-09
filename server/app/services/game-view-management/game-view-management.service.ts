@@ -1,17 +1,14 @@
 import { ServerMessage } from '@app/const/const-message';
-import { FALL_ON_ICE_CHANCE, MOVEMENT_INTERVAL, PERCENT } from '@app/const/const-values';
+import { SPAWN_DECREMENT } from '@app/const/const-values';
 import { GameMap } from '@app/interfaces/game-map';
 import { ActionService } from '@app/services/action/action.service';
 import { CombatManagementService } from '@app/services/combat/combat-management.service';
 import { MovementService } from '@app/services/movement/movement.service';
-import { TimerService } from '@app/services/timer/timer.service';
 import { TurnManagementService } from '@app/services/turn-management/turn-management.service';
 import { Character } from '@common/character';
-import { LogMessage } from '@common/cons-log';
 import { SocketEvent } from '@common/cons-socket-events';
 import { ItemType } from '@common/const-items';
 import { Coordinate } from '@common/coordinate';
-import { ReachableTileInfo } from '@common/reachable-tile-info';
 import { Injectable } from '@nestjs/common';
 import { Server, Socket } from 'socket.io';
 import { GameDataService } from '../game-data/game-data.service';
@@ -23,123 +20,16 @@ export class GameViewManagementService {
         private readonly actionService: ActionService,
         private readonly gameDataService: GameDataService,
         private readonly movementService: MovementService,
-        private readonly timerService: TimerService,
         private readonly turnManagementService: TurnManagementService,
         private readonly combatManagementService: CombatManagementService,
     ) {}
-
-    initializeGameData(client: Socket, accessCode: string, gameMap: GameMap) {
-        if (gameMap) {
-            this.gameDataService.initializeGameData(accessCode, gameMap);
-        }
-        const gameMapConst = this.gameDataService.getGameMap(accessCode);
-        client.emit(SocketEvent.GameViewInitialized, gameMapConst);
+    initializeGameData(client: Socket, accessCode: string, gameMap?: GameMap): void {
+        if (gameMap) this.gameDataService.initializeGameData(accessCode, gameMap);
+        else client.emit(SocketEvent.GameMapInitialized, this.gameDataService.getGameMap(accessCode));
     }
-
-    emitPlayerList(accessCode: string, server: Server) {
-        const characterList = this.gameDataService.getPlayerList(accessCode);
-        server.to(accessCode).emit(SocketEvent.UpdatePlayerList, characterList);
-    }
-
-    async emitPossibleMoves(client: Socket, accessCode: string, server: Server, characterId: string, isAction: boolean) {
-        const actionTab = this.actionService.isActionPossible(accessCode);
-        const player = this.gameDataService.getPlayerById(accessCode, characterId);
-
-        let possibleMoves = [];
-
-        if (player.movementLeft > 0) {
-            possibleMoves = await this.movementService.calculateReachableTilesWithPaths(
-                this.gameDataService.getGameMap(accessCode).mapGrid,
-                player.position,
-                this.gameDataService.getPlayerList(accessCode),
-                player.movementLeft,
-            );
-        }
-
-        if (
-            this.verifyPlayerCanContinueTurn(client, accessCode, server, {
-                actionTab,
-                possibleMoves,
-                characterName: player.name,
-                isAction,
-            })
-        ) {
-            return;
-        }
-
-        client.emit(SocketEvent.possibleActions, actionTab);
-        client.emit(SocketEvent.GetPossibleMoves, possibleMoves);
-    }
-
-    async handlePlayerMoved(client: Socket, server: Server, accessCode: string, characterId: string, destination: Coordinate) {
-        const player = this.gameDataService.getPlayerById(accessCode, characterId);
-
-        const possibleMoves = await this.movementService.calculateReachableTilesWithPaths(
-            this.gameDataService.getGameMap(accessCode).mapGrid,
-            player.position,
-            this.gameDataService.getPlayerList(accessCode),
-            player.movementLeft,
-        );
-
-        let reachableTileInfo: ReachableTileInfo;
-        const characterName = player.name;
-        const gameMap = this.gameDataService.getGameMap(accessCode);
-        possibleMoves.forEach((element) => {
-            if (element.coordinate.x === destination.x && element.coordinate.y === destination.y) {
-                reachableTileInfo = element;
-            }
-        });
-
-        if (!reachableTileInfo) {
-            server.to(accessCode).emit(SocketEvent.LogMessage, {
-                userName: characterName,
-                message: LogMessage.InvalidMove,
-                sentTime: this.gameDataService.getCurrentTime(),
-                is2PlayersToShow: true,
-            });
-            server.to(accessCode).emit(SocketEvent.PlayerMoved);
-            return;
-        }
-
-        // this.timerService.pauseTurnTimer(accessCode);
-        for (let i = 1; i < reachableTileInfo.path.length; i++) {
-            await new Promise((resolve) => setTimeout(resolve, MOVEMENT_INTERVAL));
-            player.position = reachableTileInfo.path[i];
-
-            const tileCost = this.movementService.getMovementCostForTileType(
-                gameMap.mapGrid[reachableTileInfo.path[i].x][reachableTileInfo.path[i].y],
-            );
-            
-            if (tileCost === 0) {
-                if (this.fallOnIce(client, accessCode, server, characterName)) {
-                    return;
-                }
-            }
-
-            player.movementLeft = player.movementLeft - tileCost;
-            this.emitPlayerList(accessCode, server);
-        }
-        // this.timerService.resumeTimer(accessCode, server);
-        server.to(accessCode).emit(SocketEvent.PlayerMoved);
-    }
-
-    verifyPlayerCanContinueTurn(
-        client: Socket,
-        accessCode: string,
-        server: Server,
-        data: { actionTab: Coordinate[]; possibleMoves: ReachableTileInfo[]; characterName: string; isAction: boolean },
-    ): boolean {
-        if ((data.actionTab.length === 0 || !data.isAction) && data.possibleMoves.length <= 1) {
-            server.to(accessCode).emit(SocketEvent.LogMessage, {
-                userName: data.characterName,
-                message: LogMessage.NoActionPossible,
-                sentTime: this.gameDataService.getCurrentTime(),
-                is2PlayersToShow: true,
-            });
-            this.turnManagementService.endTurn(server, accessCode);
-            return true;
-        }
-        return false;
+    initializeGameView(accessCode: string, playerList: Character[]) {
+        this.gameDataService.setPlayerList(accessCode, playerList);
+        this.assignSpawnPointsToPlayers(accessCode);
     }
 
     handleDisconnectGameView(client: Socket, accessCode: string, server: Server): void {
@@ -198,6 +88,17 @@ export class GameViewManagementService {
         }
         return spawnPoint;
     }
+    assignSpawnPointsToPlayers(accessCode: string) {
+        const spawnPoints = this.findSpawnPoint(accessCode);
+        const playerList = this.gameDataService.getPlayerList(accessCode);
+        const shuffledSpawnPoints = spawnPoints.sort(() => Math.random() - SPAWN_DECREMENT);
+        playerList.forEach((player, index) => {
+            player.position = shuffledSpawnPoints[index];
+            player.spawnPosition = shuffledSpawnPoints[index];
+        });
+
+        this.removeRemainingSpawnPoint(accessCode, shuffledSpawnPoints.slice(playerList.length));
+    }
 
     removeRemainingSpawnPoint(accessCode: string, spawnPoint: Coordinate[]): void {
         const gameMap = this.gameDataService.getGameMap(accessCode);
@@ -208,19 +109,5 @@ export class GameViewManagementService {
             }
         }
         this.gameDataService.setGameMap(accessCode, gameMap);
-    }
-
-    private fallOnIce(client: Socket, accessCode: string, server: Server, characterName: string): boolean {
-        if (Math.floor(PERCENT * Math.random()) < FALL_ON_ICE_CHANCE) {
-            server.to(accessCode).emit(SocketEvent.LogMessage, {
-                userName: characterName,
-                message: LogMessage.FailOnIce,
-                sentTime: this.gameDataService.getCurrentTime(),
-                is2PlayersToShow: true,
-            });
-            this.turnManagementService.endTurn(server, accessCode);
-            return true;
-        }
-        return false;
     }
 }

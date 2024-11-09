@@ -1,34 +1,36 @@
-import { COMBAT_TURN_DURATION, FAKE_HEALTH_IS_ACTIVE, FAKE_HEALTH_NOT_ACTIVE, MAX_GAMES_WON } from '@app/const/const-values';
+import {
+    COMBAT_TURN_DURATION,
+    COMBAT_TURN_DURATION_NO_FLEE,
+    FAKE_HEALTH_IS_ACTIVE,
+    FAKE_HEALTH_NOT_ACTIVE,
+    MAX_GAMES_WON,
+} from '@app/const/const-values';
 import { CombatService } from '@app/services/combat/combat.service';
-import { TimerService } from '@app/services/timer/timer.service';
 import { Character } from '@common/character';
 import { LogMessage } from '@common/cons-log';
 import { SocketEvent } from '@common/cons-socket-events';
 import { Injectable } from '@nestjs/common';
 import { Server } from 'socket.io';
 import { GameDataService } from '../game-data/game-data.service';
+import { TurnManagementService } from '../turn-management/turn-management.service';
 
 @Injectable()
 export class CombatManagementService {
     constructor(
         private readonly combatService: CombatService,
         private readonly gameDataService: GameDataService,
-        private readonly timerService: TimerService,
+        private readonly turnManagementService: TurnManagementService,
     ) {}
 
     startCombatTimer(accessCode: string, playerSockets: string[], server: Server) {
-        const timer = this.timerService.getTimer(accessCode);
-        this.timerService.startTimer(playerSockets, server, timer, () => this.handlePlayerAttack(server, accessCode));
+        const countDown =
+            this.gameDataService.getPlayerAttacker(accessCode).fleeAttemptRemaining === 0 ? COMBAT_TURN_DURATION_NO_FLEE : COMBAT_TURN_DURATION;
+        this.turnManagementService.startCombatTurn(playerSockets, server, accessCode, countDown, () => this.handlePlayerAttack(server, accessCode));
     }
 
     handleCombatStart(accessCode: string, playerOne: Character, playerTwo: Character, server: Server) {
         const playerTurn = this.combatService.startCombatInitialize(playerOne, playerTwo, accessCode);
-        const timer = this.timerService.getTimer(accessCode);
-
-        this.timerService.pauseTimer(timer);
-        this.timerService.setCountDown(timer, COMBAT_TURN_DURATION);
         this.startCombatTimer(accessCode, [playerOne.socketId, playerTwo.socketId], server);
-
         server
             .to([playerOne.socketId, playerTwo.socketId])
             .emit(SocketEvent.CombatStarted, { playerOne: playerTurn, playerTwo: this.gameDataService.getPlayerDefender(accessCode) });
@@ -111,7 +113,11 @@ export class CombatManagementService {
             if (playerOne.health === FAKE_HEALTH_IS_ACTIVE || playerTwo.health === FAKE_HEALTH_IS_ACTIVE) hasActivePlayerBeenDefeated = true;
 
             server.to([playerOne.socketId, playerTwo.socketId]).emit(SocketEvent.CombatEnded, { playerOne, playerTwo });
-            server.to(accessCode).emit(SocketEvent.UpdatePlayerList, { playerList: this.gameDataService.getPlayerList(accessCode) });
+            if (hasActivePlayerBeenDefeated) this.turnManagementService.endTurn(server, accessCode);
+            else {
+                this.turnManagementService.resumeTurnTimer(accessCode, server);
+                server.to(accessCode).emit(SocketEvent.UpdatePlayerList, { playerList: this.gameDataService.getPlayerList(accessCode) });
+            }
             // TODO
             //if (hasActivePlayerBeenDefeated) server.to(accessCode).emit(SocketEvent.TimerExpired, accessCode);
             //else this.timerService.resumeTimer(accessCode, server);

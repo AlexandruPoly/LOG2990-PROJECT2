@@ -38,7 +38,7 @@ export class LoadingPageService {
                 this.socketClientService.connect();
             }
             this.configureBaseSocketFeatures();
-            this.socketClientService.send(SocketEvent.GameViewInit, { accessCode: this.accessCode });
+            this.socketClientService.send(SocketEvent.GameMapInit, { accessCode: this.accessCode });
             this.socketClientService.send(SocketEvent.JoinRoom, { accessCode: this.accessCode, character: this.character });
         } else {
             this.gameMap = history.state.gameMap;
@@ -61,7 +61,7 @@ export class LoadingPageService {
     configureBaseSocketFeatures() {
         this.socketClientService.on(SocketEvent.RoomCreated, (accessCode: string) => {
             this.accessCode = accessCode;
-            this.socketClientService.send(SocketEvent.GameViewInit, { gameMap: this.gameMap, accessCode: this.accessCode });
+            this.socketClientService.send(SocketEvent.GameMapInit, { gameMap: this.gameMap, accessCode: this.accessCode });
         });
 
         this.socketClientService.on(SocketEvent.PlayerJoined, (players: Character[]) => {
@@ -110,7 +110,7 @@ export class LoadingPageService {
         this.socketClientService.on(SocketEvent.AdminFailed, (message: string) => {
             this.errorMessageService.showError(message);
         });
-        this.socketClientService.on(SocketEvent.GameViewInitialized, (gameMap: GameMap) => {
+        this.socketClientService.on(SocketEvent.GameMapInitialized, (gameMap: GameMap) => {
             this.gameMap = gameMap;
             if (!this.isAdmin) {
                 this.maxPlayers = this.itemService.getSpawnPointAndItemNumber(this.gameMap.mapSize);

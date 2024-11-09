@@ -56,6 +56,7 @@ export class TimerService {
 
     pauseTimer(timer: Timer) {
         if (timer && timer.interval) {
+            console.log('timer rimeStamp', timer.countDown);
             timer.timeStamp = timer.countDown;
             clearInterval(timer.interval);
             timer.interval = null;

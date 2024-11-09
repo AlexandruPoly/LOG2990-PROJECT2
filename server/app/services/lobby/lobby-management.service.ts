@@ -85,15 +85,18 @@ export class LobbyManagementService {
         const playerId = this.lobbyService.getPlayerIdBySocketId(client.id);
         const result = this.adminService.startGameAdmin(playerId, accessCode);
 
-        const remainingSpawnPoint = this.lobbyService.assignSpawnPointsToPlayers(accessCode, this.gameViewManager.findSpawnPoint(accessCode));
-        this.gameViewManager.removeRemainingSpawnPoint(accessCode, remainingSpawnPoint);
-
         if (result.success) {
             const room = this.lobbyService.getRoom(accessCode);
             room.isStarted = true;
+
             this.lobbyService.determinePlayersTurn(room);
-            this.gameDataService.setPlayerList(accessCode, room.players);
-            server.to(accessCode).emit(SocketEvent.GameStarted, { playerList: room.players, gameMap: this.gameDataService.getGameMap(accessCode) });
+            this.gameViewManager.initializeGameView(accessCode, room.players);
+            const players = this.lobbyService.getPlayersInRoom(accessCode);
+            console.log('players', players.length);
+            server.to(accessCode).emit(SocketEvent.GameStarted, {
+                playerList: players,
+                gameMap: this.gameDataService.getGameMap(accessCode),
+            });
         } else {
             client.emit(SocketEvent.AdminFailed, result.reason);
         }

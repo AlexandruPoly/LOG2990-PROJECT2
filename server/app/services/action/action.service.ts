@@ -33,14 +33,24 @@ export class ActionService {
         return actionPositions;
     }
 
-    actionPerformedOn(server: Server, accessCode: string, actionPosition: Coordinate, character: Character): void {
+    actionPerformedOn(server: Server, accessCode: string, actionPosition: Coordinate, character: Character): boolean {
         const tile = this.gameDataService.getGameMapTile(accessCode, actionPosition);
-        if (!tile) return;
-
+        if (!tile) return true;
+        character.isActionLeft = false;
         const playerAttacked = this.findCharacterOnTile(accessCode, actionPosition);
         if (playerAttacked) {
             this.combatManagementService.handleCombatStart(accessCode, character, playerAttacked, server);
+            return false;
         } else {
+            this.gameDataService.setPlayerList(
+                accessCode,
+                this.gameDataService.getPlayerList(accessCode).map((player) => {
+                    if (player.id === character.id) {
+                        return character;
+                    }
+                    return player;
+                }),
+            );
             let logMessage = LogMessage.DoorOpened;
             if (tile.tileType === TileType.ClosedDoor) {
                 const newTile = OPEN_DOOR;
@@ -51,15 +61,15 @@ export class ActionService {
                 newTile.tileCoord = actionPosition;
                 this.gameDataService.setGameMapTile(accessCode, actionPosition, newTile);
                 logMessage = LogMessage.DoorClosed;
-            } else {
-                return;
             }
             server.to(accessCode).emit(SocketEvent.DoorAction, {
+                playerList: this.gameDataService.getPlayerList(accessCode),
                 gameMap: this.gameDataService.getGameMap(accessCode),
                 userName: character.name,
                 message: logMessage,
                 sentTime: this.gameDataService.getCurrentTime(),
             });
+            return true;
         }
     }
 

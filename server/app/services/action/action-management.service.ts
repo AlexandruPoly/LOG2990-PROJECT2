@@ -1,0 +1,96 @@
+import { Injectable } from '@nestjs/common';
+import { ActionService } from './action.service';
+
+import { MOVEMENT_INTERVAL } from '@app/const/const-values';
+import { Character } from '@common/character';
+import { LogMessage } from '@common/cons-log';
+import { SocketEvent } from '@common/cons-socket-events';
+import { Coordinate } from '@common/coordinate';
+import { Server } from 'socket.io';
+import { GameDataService } from '../game-data/game-data.service';
+import { MovementService } from '../movement/movement.service';
+import { TurnManagementService } from '../turn-management/turn-management.service';
+
+@Injectable()
+export class ActionManagementService {
+    constructor(
+        private readonly actionService: ActionService,
+        private gameDataService: GameDataService,
+        private movementService: MovementService,
+        private turnManagementService: TurnManagementService,
+    ) {}
+
+    handleAction(server: Server, accessCode: string, characterId: string, actionPosition: Coordinate) {
+        if (this.actionService.actionPerformedOn(server, accessCode, actionPosition, this.gameDataService.getPlayerById(accessCode, characterId)))
+            this.getActionsAvailable(server, accessCode);
+    }
+    async handlePlayerMoved(server: Server, accessCode: string, characterId: string, destination: Coordinate) {
+        const player = this.gameDataService.getPlayerById(accessCode, characterId);
+        const gameMap = this.gameDataService.getGameMap(accessCode);
+        const possibleMoves = await this.movementService.calculateReachableTilesWithPaths(
+            gameMap.mapGrid,
+            player.position,
+            this.gameDataService.getPlayerList(accessCode),
+            player.movementLeft,
+        );
+
+        let reachableTileInfo = this.movementService.getReachableTilePath(possibleMoves, destination);
+        if (!reachableTileInfo) {
+            server.to(accessCode).emit(SocketEvent.LogMessage, {
+                userName: player.name,
+                message: LogMessage.InvalidMove,
+                sentTime: this.gameDataService.getCurrentTime(),
+            });
+            server.to(accessCode).emit(SocketEvent.PlayerMoved);
+            return;
+        }
+        this.turnManagementService.pauseTurnTimer(accessCode);
+        console.log('pause');
+        for (let i = 1; i < reachableTileInfo.path.length; i++) {
+            await new Promise((resolve) => setTimeout(resolve, MOVEMENT_INTERVAL));
+            player.position = reachableTileInfo.path[i];
+
+            const tileCost = this.movementService.getMovementCostForTileType(
+                gameMap.mapGrid[reachableTileInfo.path[i].x][reachableTileInfo.path[i].y],
+            );
+
+            if (this.movementService.fallOnIce(gameMap.mapGrid[reachableTileInfo.path[i].x][reachableTileInfo.path[i].y].tileType)) {
+                server.to(accessCode).emit(SocketEvent.LogMessage, {
+                    userName: player.name,
+                    message: LogMessage.FailOnIce,
+                    sentTime: this.gameDataService.getCurrentTime(),
+                });
+                this.turnManagementService.endTurn(server, accessCode);
+                return;
+            }
+
+            player.movementLeft = player.movementLeft - tileCost;
+            this.emitPlayerList(accessCode, server);
+        }
+        console.log('resume');
+        this.turnManagementService.resumeTurnTimer(accessCode, server);
+    }
+    async getActionsAvailable(server: Server, accessCode: string) {
+        const activePlayer = this.gameDataService.getActivePlayer(accessCode);
+        const actionPossible = this.actionService.isActionPossible(accessCode);
+        const gameMap = this.gameDataService.getGameMap(accessCode);
+        let reachableTileInfo = await this.movementService.calculateReachableTilesWithPaths(
+            gameMap.mapGrid,
+            activePlayer.position,
+            this.gameDataService.getPlayerList(accessCode),
+            activePlayer.movementLeft,
+        );
+        if (this.verifyPlayerCanContinueTurn(actionPossible, activePlayer)) {
+            server.to(activePlayer.socketId).emit(SocketEvent.PossibleActions, { actionTab: actionPossible, possibleMoves: reachableTileInfo });
+        } else this.turnManagementService.endTurn(server, accessCode);
+    }
+
+    verifyPlayerCanContinueTurn(actionTab: Coordinate[], playerTurn: Character): boolean {
+        return (playerTurn.isActionLeft && actionTab.length > 0) || playerTurn.movementLeft > 0;
+    }
+    emitPlayerList(accessCode: string, server: Server) {
+        const characterList = this.gameDataService.getPlayerList(accessCode);
+        console.log('player', this.gameDataService.getActivePlayer(accessCode).movementLeft);
+        server.to(accessCode).emit(SocketEvent.UpdatePlayerList, characterList);
+    }
+}

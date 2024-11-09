@@ -121,7 +121,7 @@ describe('GameViewManagementService', () => {
         });
 
         it('should emit GameViewInitialized', () => {
-            expect(mockClient.emit).toHaveBeenCalledWith(SocketEvent.GameViewInitialized, MOCK_GAME_1);
+            expect(mockClient.emit).toHaveBeenCalledWith(SocketEvent.GameMapInitialized, MOCK_GAME_1);
         });
     });
 

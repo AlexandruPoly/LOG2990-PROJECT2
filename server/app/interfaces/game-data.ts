@@ -1,7 +1,6 @@
 import { Character } from '@common/character';
 import { ExitedPlayers } from '@common/exited-players';
 import { GameMap } from './game-map';
-import { Timer } from './timer';
 
 export interface GameData {
     gameMap: GameMap;
@@ -10,6 +9,5 @@ export interface GameData {
     playerList: Character[];
     exitedPlayers: ExitedPlayers[];
     activePlayerIndex: number;
-    timer: Timer;
     isInCombat?: boolean;
 }

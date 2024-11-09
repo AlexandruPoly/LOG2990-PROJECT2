@@ -1,4 +1,4 @@
-import { DIRECTIONS } from '@app/const/const-values';
+import { DIRECTIONS, FALL_ON_ICE_CHANCE, PERCENT } from '@app/const/const-values';
 import { Character } from '@common/character';
 import { TileType } from '@common/const-tile';
 import { Coordinate } from '@common/coordinate';
@@ -157,5 +157,15 @@ export class MovementService {
             }
         }
         return false;
+    }
+    fallOnIce(tileType: TileType): boolean {
+        if (tileType === TileType.Ice) {
+            return Math.floor(PERCENT * Math.random()) < FALL_ON_ICE_CHANCE;
+        }
+        return false;
+    }
+
+    getReachableTilePath(possibleMoves: ReachableTileInfo[], destination: Coordinate): ReachableTileInfo | undefined {
+        return possibleMoves.find((path) => path.coordinate.x === destination.x && path.coordinate.y === destination.y);
     }
 }
