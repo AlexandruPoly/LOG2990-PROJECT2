@@ -68,8 +68,5 @@ export class CombatService {
             }
             this.gameDataService.inCombat = false;
         });
-        this.gameDataService.socketClientService.on(SocketEvent.UpdatePlayerList, (data: { playerList: Character[] }) => {
-            this.gameDataService.characterList = data.playerList;
-        });
     }
 }

@@ -1,4 +1,4 @@
-import { COMBAT_TURN_DURATION, COMBAT_TURN_DURATION_NERF, D4, D6, EVADE_CHANCE, ICE_DEBUFF } from '@app/const/const-values';
+import { COMBAT_TURN_DURATION, COMBAT_TURN_DURATION_NO_FLEE, D4, D6, EVADE_CHANCE, ICE_DEBUFF } from '@app/const/const-values';
 import { MovementService } from '@app/services/movement/movement.service';
 import { TimerService } from '@app/services/timer/timer.service';
 import { AttackData, DICE_ATTACK, DICE_DEFENSE } from '@common/attack-data';
@@ -73,7 +73,7 @@ export class CombatService {
         const currentPlayer: Character = this.gameDataService.getPlayerAttacker(accessCode);
         const nextPlayer = this.gameDataService.getPlayerDefender(accessCode);
         const timer = this.timerService.getTimer(accessCode);
-        const nextTurnDuration: number = nextPlayer.fleeAttemptRemaining === 0 ? COMBAT_TURN_DURATION_NERF : COMBAT_TURN_DURATION;
+        const nextTurnDuration: number = nextPlayer.fleeAttemptRemaining === 0 ? COMBAT_TURN_DURATION_NO_FLEE : COMBAT_TURN_DURATION;
 
         this.gameDataService.setPlayerAttacker(accessCode, this.gameDataService.getPlayerDefender(accessCode));
         this.gameDataService.setPlayerDefender(accessCode, currentPlayer);

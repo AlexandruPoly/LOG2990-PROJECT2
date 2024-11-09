@@ -208,14 +208,14 @@ describe('LoadingPageService', () => {
         });
 
         it('should set gameMap on gameViewInitialized event', () => {
-            socketHelper.peerSideEmit(SocketEvent.GameViewInitialized, MOCK_GAME_1);
+            socketHelper.peerSideEmit(SocketEvent.GameMapInitialized, MOCK_GAME_1);
             expect(service.gameMap).toBe(MOCK_GAME_1);
         });
 
         it('should calculate max players for non admins on gameViewInitialized event', () => {
             service.isAdmin = false;
 
-            socketHelper.peerSideEmit(SocketEvent.GameViewInitialized, MOCK_GAME_1);
+            socketHelper.peerSideEmit(SocketEvent.GameMapInitialized, MOCK_GAME_1);
 
             expect(itemService.getSpawnPointAndItemNumber).toHaveBeenCalledWith(MOCK_GAME_1.mapSize);
         });

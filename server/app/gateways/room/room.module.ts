@@ -1,4 +1,5 @@
 import { RoomGateway } from '@app/gateways/room/room.gateway';
+import { ActionManagementService } from '@app/services/action/action-management.service';
 import { ActionService } from '@app/services/action/action.service';
 import { AdminService } from '@app/services/admin/admin.service';
 import { CombatManagementService } from '@app/services/combat/combat-management.service';
@@ -28,6 +29,7 @@ import { Module } from '@nestjs/common';
         TurnManagementService,
         MovementService,
         ActionService,
+        ActionManagementService,
     ],
 })
 export class RoomModule {}

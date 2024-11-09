@@ -108,10 +108,6 @@ export class GamePageComponent implements OnInit, OnDestroy {
         return this.gameDataService.isPerformingAction;
     }
 
-    get isActionLeft(): boolean {
-        return this.gameDataService.isActionLeft;
-    }
-
     get activePlayerId(): string {
         return this.gameDataService.activePlayerID;
     }

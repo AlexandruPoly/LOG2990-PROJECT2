@@ -1,6 +1,5 @@
-import { END_GAME_DURATION } from '@app/const/const-values';
 import { GameMap } from '@app/interfaces/game-map';
-import { ActionService } from '@app/services/action/action.service';
+import { ActionManagementService } from '@app/services/action/action-management.service';
 import { CombatManagementService } from '@app/services/combat/combat-management.service';
 import { DisconnectionManagerService } from '@app/services/disconnection-management/disconnection-management.service';
 import { GameViewManagementService } from '@app/services/game-view-management/game-view-management.service';
@@ -27,10 +26,10 @@ export class RoomGateway {
         private readonly combatManagementService: CombatManagementService,
         private readonly turnManagementService: TurnManagementService,
         private readonly disconnectionManagerService: DisconnectionManagerService,
-        private readonly actionService: ActionService,
+        private readonly actionManagementService: ActionManagementService,
     ) {}
 
-    @SubscribeMessage(SocketEvent.StartFirstTurn) 
+    @SubscribeMessage(SocketEvent.StartFirstTurn)
     handleStartFirstTurn(client: Socket, accessCode: string) {
         this.turnManagementService.startBreak(this.server, accessCode);
     }
@@ -43,18 +42,6 @@ export class RoomGateway {
     @SubscribeMessage(SocketEvent.EndTurn)
     handleEndTurn(client: Socket, accessCode: string) {
         this.turnManagementService.endTurn(this.server, accessCode);
-    }
-
-    // @SubscribeMessage(SocketEvent.StartTurnTimer)
-    // handleStartTurnTimer(client: Socket, accessCode: string) {
-    //     this.timerService.startTurnTimer(accessCode, this.server);
-    // }
-
-    @SubscribeMessage(SocketEvent.StopTurnTimer)
-    handleStopTurnTimer(client: Socket, accessCode: string) {
-        const timer = this.timerService.getTimer(accessCode);
-        
-        this.timerService.stopTimer(timer);
     }
 
     @SubscribeMessage(SocketEvent.KickPlayer)
@@ -97,8 +84,8 @@ export class RoomGateway {
         this.lobbyManagementService.sendRoomMessage(client, data, this.server);
     }
 
-    @SubscribeMessage(SocketEvent.GameViewInit)
-    gameViewInit(client: Socket, data: { gameMap: GameMap; accessCode: string }) {
+    @SubscribeMessage(SocketEvent.GameMapInit)
+    handleGameMapInit(client: Socket, data: { gameMap: GameMap; accessCode: string }) {
         this.gameViewManagementService.initializeGameData(client, data.accessCode, data.gameMap);
     }
 
@@ -111,31 +98,20 @@ export class RoomGateway {
     playerFlee(socket: Socket, accessCode: string) {
         this.combatManagementService.handlePlayerFlee(this.server, accessCode);
     }
-
-    @SubscribeMessage(SocketEvent.UpdatePlayerList)
-    playerList(client: Socket, accessCode: string) {
-        this.gameViewManagementService.emitPlayerList(accessCode, this.server);
+    @SubscribeMessage(SocketEvent.PossibleActions)
+    getActionsAvailable(client: Socket, accessCode: string) {
+        console.log('getPossibleMoves');
+        this.actionManagementService.getActionsAvailable(this.server, accessCode);
     }
 
-    @SubscribeMessage(SocketEvent.GetPossibleMoves)
-    getPossibleMoves(client: Socket, data: { accessCode: string; character: Character; isActionLeft: boolean }) {
-        this.gameViewManagementService.emitPossibleMoves(client, data.accessCode, this.server, data.character.id, data.isActionLeft);
-    }
-    // @SubscribeMessage(SocketEvent.GameEnded)
-    // gameEnded(client: Socket, accessCode: string) {
-    //     this.timerService.startEndGameTimer(accessCode, this.server, END_GAME_DURATION);
-    // }
-
-    @SubscribeMessage(SocketEvent.PlayerMoved)
-    playerMoves(client: Socket, data: { accessCode: string; character: Character; destination: Coordinate }) {
-        this.gameViewManagementService.handlePlayerMoved(client, this.server, data.accessCode, data.character.id, data.destination);
-    }
-
-    @SubscribeMessage(SocketEvent.actionClicked)
+    @SubscribeMessage(SocketEvent.ActionPerformed)
     actionClicked(client: Socket, data: { accessCode: string; destination: Coordinate; character: Character }) {
-        this.actionService.actionPerformedOn(this.server, data.accessCode, data.destination, data.character);
+        this.actionManagementService.handleAction(this.server, data.accessCode, data.character.id, data.destination);
     }
-
+    @SubscribeMessage(SocketEvent.PlayerMoved)
+    playerMoved(client: Socket, data: { accessCode: string; destination: Coordinate; character: Character }) {
+        this.actionManagementService.handlePlayerMoved(this.server, data.accessCode, data.character.id, data.destination);
+    }
     handleDisconnect(client: Socket) {
         this.disconnectionManagerService.handleDisconnect(client, this.server);
     }

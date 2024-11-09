@@ -21,11 +21,10 @@ export class GameDataService {
             playerAttacker: null,
             playerDefender: null,
             activePlayerIndex: 0,
-            timer: { countDown: 0, timeStamp: 0, interval: null, expirationEvent: '' },
         };
         this.gameData.set(accessCode, newGameData);
 
-        this.timerService.storeTimer(accessCode, newGameData.timer);
+        this.timerService.storeTimer(accessCode, { countDown: 0, timeStamp: 0, interval: null, expirationEvent: '' });
     }
 
     getPlayerById(accessCode: string, playerId: string): Character | undefined {

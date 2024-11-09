@@ -1,7 +1,6 @@
-import { MAX_ACCESS_CODE, MIN_ACCESS_CODE, SPAWN_DECREMENT } from '@app/const/const-values';
+import { MAX_ACCESS_CODE, MIN_ACCESS_CODE } from '@app/const/const-values';
 import { RoomData } from '@app/interfaces/room-data';
 import { Character } from '@common/character';
-import { Coordinate } from '@common/coordinate';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
@@ -131,19 +130,6 @@ export class LobbyService {
 
             startIndex = endIndex;
         }
-    }
-
-    assignSpawnPointsToPlayers(accessCode: string, spawnPoints: Coordinate[]): Coordinate[] {
-        const room = this.getRoom(accessCode);
-        if (room) {
-            const shuffledSpawnPoints = spawnPoints.sort(() => Math.random() - SPAWN_DECREMENT);
-            room.players.forEach((player, index) => {
-                player.position = shuffledSpawnPoints[index];
-                player.spawnPosition = shuffledSpawnPoints[index];
-            });
-            return shuffledSpawnPoints.slice(room.players.length);
-        }
-        return [];
     }
 
     private generateUniqueName(room: RoomData, playerName: string): string {
