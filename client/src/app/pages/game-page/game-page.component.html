@@ -21,65 +21,6 @@
                 [exitedPlayers]="this.exitedPlayers"
             ></app-player-list-game-view>
 
-            <div id="character-info">
-                <p>Vos informations :</p>
-                <p>Nom : {{ this.playerCharacter.name }}</p>
-                <p>Avatar :</p>
-
-                <img class="skin-image" [src]="this.playerCharacter.skin.skinUrl" draggable="false" />
-                <div class="stat-container">
-                    @for(img of this.statToArray(this.playerCharacter.health); track $index){
-                    <img class="stat" src="assets/stats/HEART.png" />
-                    } @for(img of this.statToArray(this.playerCharacter.maxHealth - this.playerCharacter.health); track $index){
-                    <img class="stat" src="assets/stats/EMPTY_HEART.png" />
-                    }
-                </div>
-
-                <p>Rapidité :</p>
-
-                <div class="stat-container">
-                    @for(entry of this.statToArray(this.playerCharacter.speed); track $index){
-                    <img class="stat" src="assets/stats/BOOTS_SPEED.png" />
-                    }
-                </div>
-
-                <p>Attaque :</p>
-
-                <div class="stat-container">
-                    @for(entry of this.statToArray(this.playerCharacter.damage); track $index){
-                    <img class="stat" src="assets/stats/SWORD.png" />
-                    }
-                </div>
-
-                <p>Défense :</p>
-
-                <div class="stat-container">
-                    @for(entry of this.statToArray(this.playerCharacter.defense); track $index){
-                    <img class="stat" src="assets/stats/SHIELD.png" />
-                    }
-                </div>
-
-                <div class="stat-container">
-                    <span class="attribute">Dé 4 assigné : {{ this.playerCharacter.d4Attribute }}</span>
-                </div>
-                <span class="attribute">Dé 6 assigné : {{ this.playerCharacter.d6Attribute }}</span>
-            </div>
-            <div>
-                <div class="item-container" [style.backgroundImage]="'url(assets/ITEM_FRAME.png)'"></div>
-                <div class="item-container" [style.backgroundImage]="'url(assets/ITEM_FRAME.png)'"></div>
-            </div>
-            <div class="stat-container">
-                <span class="attribute">Déplacement restants : </span>
-                <span>{{ this.playerCharacter.movementLeft }}</span>
-            </div>
-            <div class="stat-container">
-                <span class="attribute">Actions restantes ce tour : </span>
-                @if(this.isActionLeft){
-                <span>1</span>
-                }@else {
-                <span>0</span>
-                }
-            </div>
             @if(isActivePlayer){
             <app-tile-infos-viewer></app-tile-infos-viewer>
             } @if(this.inCombat){
