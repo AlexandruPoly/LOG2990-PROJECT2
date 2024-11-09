@@ -59,6 +59,7 @@ export class ActionManagementService {
                     message: LogMessage.FailOnIce,
                     sentTime: this.gameDataService.getCurrentTime(),
                 });
+                this.emitPlayerList(accessCode, server);
                 this.turnManagementService.endTurn(server, accessCode);
                 return;
             }

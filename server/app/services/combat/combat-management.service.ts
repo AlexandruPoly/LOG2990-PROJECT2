@@ -1,10 +1,4 @@
-import {
-    COMBAT_TURN_DURATION,
-    COMBAT_TURN_DURATION_NO_FLEE,
-    FAKE_HEALTH_IS_ACTIVE,
-    FAKE_HEALTH_NOT_ACTIVE,
-    MAX_GAMES_WON,
-} from '@app/const/const-values';
+import { COMBAT_TURN_DURATION, COMBAT_TURN_DURATION_NO_FLEE, MAX_GAMES_WON } from '@app/const/const-values';
 import { CombatService } from '@app/services/combat/combat.service';
 import { Character } from '@common/character';
 import { LogMessage } from '@common/cons-log';
@@ -30,6 +24,7 @@ export class CombatManagementService {
 
     handleCombatStart(accessCode: string, playerOne: Character, playerTwo: Character, server: Server) {
         const playerTurn = this.combatService.startCombatInitialize(playerOne, playerTwo, accessCode);
+        this.turnManagementService.pauseTurnTimer(accessCode);
         this.startCombatTimer(accessCode, [playerOne.socketId, playerTwo.socketId], server);
         server
             .to([playerOne.socketId, playerTwo.socketId])
@@ -110,19 +105,12 @@ export class CombatManagementService {
             if ((playerOne.health <= 0 && playerOne.id === activePlayerId) || (playerTwo.health <= 0 && playerTwo.id === activePlayerId))
                 hasActivePlayerBeenDefeated = true;
 
-            if (playerOne.health === FAKE_HEALTH_IS_ACTIVE || playerTwo.health === FAKE_HEALTH_IS_ACTIVE) {
-                hasActivePlayerBeenDefeated = true;
-            }
-
             server.to([playerOne.socketId, playerTwo.socketId]).emit(SocketEvent.CombatEnded, { playerOne, playerTwo });
             if (hasActivePlayerBeenDefeated) this.turnManagementService.endTurn(server, accessCode);
             else {
                 this.turnManagementService.resumeTurnTimer(accessCode, server);
             }
             server.to(accessCode).emit(SocketEvent.UpdatePlayerList, this.gameDataService.getPlayerList(accessCode));
-            // TODO
-            //if (hasActivePlayerBeenDefeated) server.to(accessCode).emit(SocketEvent.TimerExpired, accessCode);
-            //else this.timerService.resumeTimer(accessCode, server);
         }
     }
 
@@ -130,16 +118,13 @@ export class CombatManagementService {
         if (!this.gameDataService.getIsInCombat(accessCode)) return;
         const attacker = this.gameDataService.getPlayerAttacker(accessCode);
         const defender = this.gameDataService.getPlayerDefender(accessCode);
-
-        const fakeHealth = isActivePlayer ? FAKE_HEALTH_IS_ACTIVE : FAKE_HEALTH_NOT_ACTIVE;
-
         if (attacker.id === playerData.id) {
             defender.gamesWon++;
-            attacker.health = fakeHealth;
+            attacker.health = 0;
             this.combatEnd(server, accessCode, defender, attacker);
         } else {
             attacker.gamesWon++;
-            defender.health = fakeHealth;
+            defender.health = 0;
             this.combatEnd(server, accessCode, attacker, defender);
         }
     }
