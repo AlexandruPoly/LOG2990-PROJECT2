@@ -2,38 +2,36 @@
 <body>
     <div class="container">
         <app-sidebar class="sidebar">
-            <div class="center-container">
+            <div class="timer-container">
                 @if(!this.isBetweenTurns){
-                <p class="timer">{{ this.countDown }}</p>
+                <span class="timer">{{ this.countDown }}</span>
                 }@else {
-                <p class="timer">--</p>
+                <span class="timer">--</span>
                 }
-            </div>
-            <div class="center-container">
                 <span id="map-size">Carte : {{ this.gameMap.mapSize }} x {{ this.gameMap.mapSize }}</span>
-            </div>
-            <div class="center-container">
-                <span>Joueurs : {{ this.characterList.length }}</span>
+                <span>Joueurs : {{ this.characterList.length }} </span>
             </div>
             <app-player-list-game-view
                 [characterList]="this.characterList"
                 [currentCharacter]="this.playerCharacter"
                 [exitedPlayers]="this.exitedPlayers"
             ></app-player-list-game-view>
+            <app-game-view-character-info [character]="this.playerCharacter"></app-game-view-character-info>
 
-            @if(isActivePlayer){
-            <app-tile-infos-viewer></app-tile-infos-viewer>
-            } @if(this.inCombat){
+            @if(this.inCombat){
             <app-combat-view></app-combat-view>} @if(isActivePlayer && !this.inCombat){
-            <app-eight-bit-button backgroundColor="#0000ff" label="Terminer son tour" (click)="endTurn()"></app-eight-bit-button>
+            <app-eight-bit-button backgroundColor="#0000ff" label="  Terminer son tour  " (click)="endTurn()"></app-eight-bit-button>
             }@else {
-            <app-eight-bit-button [isActive]="false" backgroundColor="#A9A9A9" label="Terminer son tour"></app-eight-bit-button>}
-            @if(this.isActionLeft && !this.isPerformingAction && this.possibleActionTab.length > 0 && !this.inCombat && isActivePlayer){
+            <app-eight-bit-button [isActive]="false" backgroundColor="#A9A9A9" label="  Terminer son tour  "></app-eight-bit-button>}
+            @if(!this.isPerformingAction && this.possibleActionTab.length > 0 && !this.inCombat && isActivePlayer){
             <app-eight-bit-button backgroundColor="#00ff00" label="Exécuter une action" (click)="performAction()"></app-eight-bit-button>
             }@else{
             <app-eight-bit-button [isActive]="false" backgroundColor="#A9A9A9" label="Exécuter une action"></app-eight-bit-button>
             }
             <app-eight-bit-button backgroundColor="#ff0000" label="Abandonner la partie" (click)="this.forfeitGame()"></app-eight-bit-button>
+            @if(isActivePlayer){
+            <app-tile-infos-viewer></app-tile-infos-viewer>
+            }
         </app-sidebar>
 
         <section class="play-area-container">
@@ -47,27 +45,6 @@
             </div>
         </section>
 
-        <app-sidebar class="sidebar" id="right-sidebar">
-            <div class="center-container">
-                @if(!this.isBetweenTurns){
-                <p class="timer">{{ this.countDown }}</p>
-                }@else {
-                <p class="timer">--</p>
-                }
-            </div>
-            <app-combat-view></app-combat-view>
-            @if(isActivePlayer && !this.inCombat){
-            <app-eight-bit-button backgroundColor="#0000ff" label="Terminer son tour" (click)="endTurn()"></app-eight-bit-button>
-            }@else {
-            <app-eight-bit-button [isActive]="false" backgroundColor="#A9A9A9" label="Terminer son tour"></app-eight-bit-button>}
-            @if(this.playerCharacter.isActionLeft && !this.isPerformingAction && this.possibleActionTab.length > 0 && !this.inCombat &&
-            isActivePlayer){
-            <app-eight-bit-button backgroundColor="#00ff00" label="Exécuter une action" (click)="performAction()"></app-eight-bit-button>
-            }@else{
-            <app-eight-bit-button [isActive]="false" backgroundColor="#A9A9A9" label="Exécuter une action"></app-eight-bit-button>
-            }
-            <app-eight-bit-button backgroundColor="#ff0000" label="Abandonner la partie" (click)="this.forfeitGame()"></app-eight-bit-button>
-        </app-sidebar>
         <app-chat-and-logs [isLog]="true" [userName]="this.playerCharacter.name" [accessCode]="accessCode" [isLog]="true"></app-chat-and-logs>
     </div>
     @if(this.showForfeitConfirm){

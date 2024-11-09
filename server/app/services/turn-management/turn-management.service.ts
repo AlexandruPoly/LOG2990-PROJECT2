@@ -57,12 +57,11 @@ export class TurnManagementService {
     }
     resumeTurnTimer(accessCode: string, server: Server) {
         this.timerService.resumeTimer(accessCode, server, this.timerService.getTimer(accessCode), () => this.endTurn(server, accessCode));
-        console.log(this.gameDataService.getActivePlayer(accessCode).socketId);
         server.to(accessCode).emit(SocketEvent.UpdatePlayerList, this.gameDataService.getPlayerList(accessCode));
         server.to(this.gameDataService.getActivePlayer(accessCode).socketId).emit(SocketEvent.ResumeTurn);
     }
     resetPlayerInfo(player: Character) {
         player.movementLeft = player.speed;
-        player.isActionLeft = true;
+        player.actionsLeft = 1;
     }
 }

@@ -1,40 +1,80 @@
 <div class="overlay">
     <div class="combat-box">
-        <div class="box">
-            <div id="combat-zone">
-                @if(this.inCombat){
-                <p>Adversaire :</p>
+        <div class="horizontal-container">
+            <div id="player-character-container">
+                <span>{{ this.playerCharacter.name }}</span>
+                <img class="skin-image" [src]="this.playerCharacter.skin.skinUrl" draggable="false" />
+                <div class="stat-container">
+                    <span>PV :</span>
+                    @for(entry of this.statToArray(this.playerCharacter.health); track $index){
+                    <img class="stat" src="assets/stats/HEART.png" />
+                    }@for(img of this.statToArray(this.playerCharacter.maxHealth - this.opponentCharacter.health); track $index){
+                    <img class="stat" src="assets/stats/EMPTY_HEART.png" />
+                    }
+                </div>
+                <div class="stat-container">
+                    <span>Rapidité :</span>
+                    @for(entry of this.statToArray(this.playerCharacter.speed); track $index){
+                    <img class="stat" src="assets/stats/BOOTS_SPEED.png" />
+                    }
+                </div>
+                <div class="stat-container">
+                    <span>Attaque :</span>
+                    @for(entry of this.statToArray(this.playerCharacter.damage); track $index){
+                    <img class="stat" src="assets/stats/SWORD.png" />
+                    }
+                </div>
+                <div class="stat-container">
+                    <span>Défense :</span>
+                    @for(entry of this.statToArray(this.playerCharacter.defense); track $index){
+                    <img class="stat" src="assets/stats/SHIELD.png" />
+                    }
+                </div>
+                <div class="combat-container green">
+                    <span>Dé : </span>
+                    <div class="horizontal-container">
+                        @if(this.myTurn){
+                        <img class="dice-img" src="{{ this.diceImage(this.attackerDice, this.playerCharacter.d6Attribute, diceAttack) }}" />
+                        }@else {
+                        <img class="dice-img" src="{{ this.diceImage(this.defenderDice, this.playerCharacter.d6Attribute, diceDefense) }}" />
+                        }
+                    </div>
+                    <div>
+                        <span class="flee-text">Fuites : {{ this.playerCharacter.fleeAttemptRemaining }}</span>
+                    </div>
+                </div>
+            </div>
+            <div id="opponent-character-container">
+                <span>{{ this.opponentCharacter.name }}</span>
                 <img class="skin-image" [src]="this.opponentCharacter.skin.skinUrl" alt="Adversaire" draggable="false" />
                 <div class="stat-container">
+                    <span>PV :</span>
                     @for(entry of this.statToArray(this.opponentCharacter.health); track $index){
                     <img class="stat" src="assets/stats/HEART.png" />
                     }@for(img of this.statToArray(this.opponentCharacter.maxHealth - this.opponentCharacter.health); track $index){
                     <img class="stat" src="assets/stats/EMPTY_HEART.png" />
                     }
                 </div>
-                <p>Rapidité :</p>
                 <div class="stat-container">
+                    <span>Rapidité :</span>
                     @for(entry of this.statToArray(this.opponentCharacter.speed); track $index){
                     <img class="stat" src="assets/stats/BOOTS_SPEED.png" />
                     }
                 </div>
-                <p>Attaque :</p>
                 <div class="stat-container">
+                    <span>Attaque :</span>
                     @for(entry of this.statToArray(this.opponentCharacter.damage); track $index){
                     <img class="stat" src="assets/stats/SWORD.png" />
                     }
                 </div>
-                <p>Défense :</p>
                 <div class="stat-container">
+                    <span>Défense :</span>
                     @for(entry of this.statToArray(this.opponentCharacter.defense); track $index){
                     <img class="stat" src="assets/stats/SHIELD.png" />
                     }
-                </div>
-                <div>
-                    X
                     <div class="combat-container red">
-                        <label>Dé adverse :</label>
-                        <div class="dice-container">
+                        <span>Dé : </span>
+                        <div class="horizontal-container">
                             @if(!this.myTurn){
                             <img class="dice-img" src="{{ this.diceImage(this.attackerDice, this.opponentCharacter.d6Attribute, diceAttack) }}" />
                             }@else {
@@ -42,57 +82,36 @@
                             }
                         </div>
                         <div>
-                            <label class="flee-margin">Fuites :</label>
-                            <div class="dice-container">
-                                <label class="flee-text">{{ this.opponentCharacter.fleeAttemptRemaining }}</label>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="combat-container green">
-                        <label>Votre dé:</label>
-                        <div class="dice-container">
-                            @if(this.myTurn){
-                            <img class="dice-img" src="{{ this.diceImage(this.attackerDice, this.playerCharacter.d6Attribute, diceAttack) }}" />
-                            }@else {
-                            <img class="dice-img" src="{{ this.diceImage(this.defenderDice, this.playerCharacter.d6Attribute, diceDefense) }}" />
-                            }
-                        </div>
-                        <div>
-                            <label class="flee-margin">Fuites :</label>
-                            <div class="dice-container">
-                                <label class="flee-text">{{ this.playerCharacter.fleeAttemptRemaining }}</label>
-                            </div>
+                            <span class="flee-text">Fuites : {{ this.opponentCharacter.fleeAttemptRemaining }}</span>
                         </div>
                     </div>
                 </div>
-                @if(this.myTurn){
-                <app-eight-bit-button class="button" backgroundColor="#0000ff" label="Attaquer" (click)="this.attack()"></app-eight-bit-button>
-                @if(this.playerCharacter.fleeAttemptRemaining){
-                <app-eight-bit-button
-                    class="button"
-                    backgroundColor="#00ff00"
-                    label="Fuire ({{ this.playerCharacter.fleeAttemptRemaining }})"
-                    (click)="this.flee()"
-                ></app-eight-bit-button>
-                }@else {
-                <app-eight-bit-button
-                    class="button"
-                    backgroundColor="#A9A9A9"
-                    label="Fuire ({{ this.playerCharacter.fleeAttemptRemaining }})"
-                    [isActive]="false"
-                ></app-eight-bit-button>
-                } }@else {
-                <app-eight-bit-button class="button" backgroundColor="#A9A9A9" label="Attaquer" [isActive]="false"></app-eight-bit-button>
-                <app-eight-bit-button
-                    class="button"
-                    backgroundColor="#A9A9A9"
-                    label="Fuire ({{ this.playerCharacter.fleeAttemptRemaining }})"
-                    [isActive]="false"
-                ></app-eight-bit-button>
-                } }@else {
-                <p id="no-combat-text">Vous n'êtes pas en combat pour le moment</p>
-                }
             </div>
         </div>
+        <div class="horizontal-container">
+            <app-eight-bit-button class="button" backgroundColor="#0000ff" label="Attaquer" (click)="this.attack()"></app-eight-bit-button>
+            <app-eight-bit-button
+                class="button"
+                backgroundColor="#00ff00"
+                label="Fuire ({{ this.playerCharacter.fleeAttemptRemaining }})"
+                (click)="this.flee()"
+            ></app-eight-bit-button>
+        </div>
+        <!-- <app-eight-bit-button
+                class="button"
+                backgroundColor="#A9A9A9"
+                label="Fuire ({{ this.playerCharacter.fleeAttemptRemaining }})"
+                [isActive]="false"
+            ></app-eight-bit-button>
+
+            <app-eight-bit-button class="button" backgroundColor="#A9A9A9" label="Attaquer" [isActive]="false"></app-eight-bit-button>
+            <app-eight-bit-button
+                class="button"
+                backgroundColor="#A9A9A9"
+                label="Fuire ({{ this.playerCharacter.fleeAttemptRemaining }})"
+                [isActive]="false"
+            ></app-eight-bit-button> -->
+
+        <p id="no-combat-text">Vous n'êtes pas en combat pour le moment</p>
     </div>
 </div>

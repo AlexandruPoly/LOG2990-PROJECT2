@@ -32,26 +32,6 @@ body {
     aspect-ratio: 1/1;
 }
 
-.stat {
-    display: inline-block;
-    height: 10%;
-    width: 10%;
-}
-
-.item-container {
-    display: inline-block;
-    background-size: 100%;
-    width: 70px;
-    height: 70px;
-    margin-right: 10px;
-}
-
-.stat-container {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
-
 .timer {
     font-size: 32px;
     color: white;
@@ -61,7 +41,7 @@ app-eight-bit-button {
     margin: 10px;
 }
 
-app-start-background {
+app-stars-background {
     position: absolute;
     z-index: -1;
     width: 100vw;
@@ -81,22 +61,10 @@ app-player-list-game-view {
     padding-bottom: 10px;
 }
 
-#character-info {
+.timer-container {
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    position: relative;
-}
-
-.skin-image {
-    height: 50%;
-    width: 50%;
-}
-p {
-    display: block;
-}
-.attribute {
-    display: flex;
-    padding: 10px;
+    padding-bottom: 10px;
 }
