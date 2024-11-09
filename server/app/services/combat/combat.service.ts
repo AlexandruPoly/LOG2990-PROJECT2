@@ -1,4 +1,4 @@
-import { COMBAT_TURN_DURATION, COMBAT_TURN_DURATION_NO_FLEE, D4, D6, EVADE_CHANCE, ICE_DEBUFF } from '@app/const/const-values';
+import { D4, D6, EVADE_CHANCE, ICE_DEBUFF } from '@app/const/const-values';
 import { MovementService } from '@app/services/movement/movement.service';
 import { TimerService } from '@app/services/timer/timer.service';
 import { AttackData, DICE_ATTACK, DICE_DEFENSE } from '@common/attack-data';
@@ -22,7 +22,6 @@ export class CombatService {
         player1.fleeAttemptRemaining = N_FLEE_ATTEMPT;
         player2.fleeAttemptRemaining = N_FLEE_ATTEMPT;
         this.decideInitiative(player1, player2, accessCode);
-        this.gameDataService.setIsInCombat(accessCode, true);
         return this.gameDataService.getPlayerAttacker(accessCode);
     }
 
@@ -71,14 +70,8 @@ export class CombatService {
 
     endTurn(accessCode: string, server: Server) {
         const currentPlayer: Character = this.gameDataService.getPlayerAttacker(accessCode);
-        const nextPlayer = this.gameDataService.getPlayerDefender(accessCode);
-        const timer = this.timerService.getTimer(accessCode);
-        const nextTurnDuration: number = nextPlayer.fleeAttemptRemaining === 0 ? COMBAT_TURN_DURATION_NO_FLEE : COMBAT_TURN_DURATION;
-
         this.gameDataService.setPlayerAttacker(accessCode, this.gameDataService.getPlayerDefender(accessCode));
         this.gameDataService.setPlayerDefender(accessCode, currentPlayer);
-
-        this.timerService.setCountDown(timer, nextTurnDuration);
     }
 
     resetPlayerHealth(accessCode: string) {

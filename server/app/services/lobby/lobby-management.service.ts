@@ -92,7 +92,6 @@ export class LobbyManagementService {
             this.lobbyService.determinePlayersTurn(room);
             this.gameViewManager.initializeGameView(accessCode, room.players);
             const players = this.lobbyService.getPlayersInRoom(accessCode);
-            console.log('players', players.length);
             server.to(accessCode).emit(SocketEvent.GameStarted, {
                 playerList: players,
                 gameMap: this.gameDataService.getGameMap(accessCode),

@@ -20,9 +20,7 @@ export class TurnManagementService {
         const activePlayer = this.gameDataService.getActivePlayer(accessCode);
         this.resetPlayerInfo(activePlayer);
         this.gameDataService.setActivePlayer(accessCode, activePlayer);
-        server.to(accessCode).emit(SocketEvent.UpdatePlayerList, this.gameDataService.getPlayerList(accessCode));
         server.to(accessCode).emit(SocketEvent.StartBreak, activePlayer.id);
-
         this.timerService.startTimer(accessCode, server, timer, () => this.startTurn(server, accessCode));
     }
 
@@ -46,7 +44,6 @@ export class TurnManagementService {
     }
     endTurn(server: Server, accessCode: string) {
         const activePlayer = this.gameDataService.getActivePlayer(accessCode);
-
         this.gameDataService.incrementActivePlayerIndex(accessCode);
         server.to(activePlayer.socketId).emit(SocketEvent.EndTurn);
         this.startBreak(server, accessCode);
@@ -57,7 +54,6 @@ export class TurnManagementService {
     }
     resumeTurnTimer(accessCode: string, server: Server) {
         this.timerService.resumeTimer(accessCode, server, this.timerService.getTimer(accessCode), () => this.endTurn(server, accessCode));
-        server.to(accessCode).emit(SocketEvent.UpdatePlayerList, this.gameDataService.getPlayerList(accessCode));
         server.to(this.gameDataService.getActivePlayer(accessCode).socketId).emit(SocketEvent.ResumeTurn);
     }
     resetPlayerInfo(player: Character) {
