@@ -45,7 +45,6 @@ export class ActionManagementService {
             return;
         }
         this.turnManagementService.pauseTurnTimer(accessCode);
-        console.log('pause');
         for (let i = 1; i < reachableTileInfo.path.length; i++) {
             await new Promise((resolve) => setTimeout(resolve, MOVEMENT_INTERVAL));
             player.position = reachableTileInfo.path[i];
@@ -67,7 +66,6 @@ export class ActionManagementService {
             player.movementLeft = player.movementLeft - tileCost;
             this.emitPlayerList(accessCode, server);
         }
-        console.log('resume');
         this.turnManagementService.resumeTurnTimer(accessCode, server);
     }
     async getActionsAvailable(server: Server, accessCode: string) {
@@ -90,7 +88,6 @@ export class ActionManagementService {
     }
     emitPlayerList(accessCode: string, server: Server) {
         const characterList = this.gameDataService.getPlayerList(accessCode);
-        console.log('player', this.gameDataService.getActivePlayer(accessCode).movementLeft);
         server.to(accessCode).emit(SocketEvent.UpdatePlayerList, characterList);
     }
 }

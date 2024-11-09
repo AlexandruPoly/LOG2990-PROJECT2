@@ -100,7 +100,6 @@ export class RoomGateway {
     }
     @SubscribeMessage(SocketEvent.PossibleActions)
     getActionsAvailable(client: Socket, accessCode: string) {
-        console.log('getPossibleMoves');
         this.actionManagementService.getActionsAvailable(this.server, accessCode);
     }
 

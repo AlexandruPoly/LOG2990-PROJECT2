@@ -14,6 +14,8 @@ export const MOCK_CHARACTER_1: Character = {
     gamesWon: 1,
     maxHealth: 6,
     fleeAttemptRemaining: 3,
+    isActionLeft: true,
+    movementLeft: 4,
 };
 export const MOCK_CHARACTER_2: Character = {
     name: 'John',
@@ -29,6 +31,8 @@ export const MOCK_CHARACTER_2: Character = {
     gamesWon: 3,
     maxHealth: 4,
     fleeAttemptRemaining: 3,
+    isActionLeft: true,
+    movementLeft: 6,
 };
 export const MOCK_CHARACTER_3: Character = {
     name: 'Richard',
@@ -44,11 +48,14 @@ export const MOCK_CHARACTER_3: Character = {
     gamesWon: 0,
     maxHealth: 6,
     fleeAttemptRemaining: 3,
+    isActionLeft: true,
+    movementLeft: 4,
 };
 export const MOCK_ADMIN: Character = {
     name: 'Richard',
     id: '345',
     skin: { name: 'skinRichard', skinUrl: 'urlRichard' },
+
     health: 6,
     speed: 4,
     damage: 4,
@@ -59,6 +66,8 @@ export const MOCK_ADMIN: Character = {
     gamesWon: 0,
     maxHealth: 6,
     fleeAttemptRemaining: 3,
+    isActionLeft: true,
+    movementLeft: 4,
 };
 export const MOCK_CHARACTER_LIST = [MOCK_CHARACTER_1, MOCK_CHARACTER_2, MOCK_CHARACTER_3];
 export const MOCK_CHARACTER_LIST_2 = [MOCK_CHARACTER_1, MOCK_CHARACTER_2, MOCK_CHARACTER_3, MOCK_ADMIN];
@@ -95,4 +104,6 @@ export const MOCK_CHARACTER_5: Character = {
     gamesWon: 0,
     fleeAttemptRemaining: 3,
     position: { x: 1, y: 1 },
+    isActionLeft: true,
+    movementLeft: 10,
 };
