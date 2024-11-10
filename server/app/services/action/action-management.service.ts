@@ -27,6 +27,7 @@ export class ActionManagementService {
     async handlePlayerMoved(server: Server, accessCode: string, characterId: string, destination: Coordinate) {
         const player = this.gameDataService.getPlayerById(accessCode, characterId);
         const gameMap = this.gameDataService.getGameMap(accessCode);
+        if (!gameMap) return;
         const possibleMoves = await this.movementService.calculateReachableTilesWithPaths(
             gameMap.mapGrid,
             player.position,

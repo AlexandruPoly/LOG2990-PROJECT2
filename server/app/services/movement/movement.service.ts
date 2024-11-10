@@ -49,7 +49,7 @@ export class MovementService {
                 const newRow = currentRow + dir.row;
                 const newCol = currentCol + dir.col;
 
-                if (newRow >= 0 && newRow < numRows && newCol >= 0 && newCol < numCols) {
+                if (this.testValidCoordinate({ x: newRow, y: newCol }, numRows, numCols)) {
                     const neighborTile = tiles[newRow][newCol];
                     const moveCost = this.movementCost(neighborTile.tileType);
 
@@ -83,19 +83,19 @@ export class MovementService {
         }
     }
 
-    getFirstPossibleRespawnPosition(mapGrid: Tile[][], spawnPoint: Coordinate, playerPosition: Coordinate, characterList: Character[]): Coordinate {
-        if (!this.isCharacterOnTile(characterList, spawnPoint)) {
+    getFirstPossibleRespawnPosition(mapGrid: Tile[][], spawnPoint: Coordinate, player: Character, characterList: Character[]): Coordinate {
+        if (player.position === spawnPoint) {
             return spawnPoint;
         }
         const directions = DIRECTIONS;
         const queue: Coordinate[] = [{ ...spawnPoint }];
-        const visited = new Set<string>([`${spawnPoint.x},${spawnPoint.y}`]);
+        const visited = new Set<string>([]);
         while (queue.length > 0) {
             const current = queue.shift() as Coordinate;
             for (const dir of directions) {
                 const newX = current.x + dir.row;
                 const newY = current.y + dir.col;
-                if (newX < 0 || newX >= mapGrid.length || newY < 0 || newY >= mapGrid[0].length) {
+                if (!this.testValidCoordinate({ x: newX, y: newY }, mapGrid.length, mapGrid[0].length)) {
                     continue;
                 }
                 const key = `${newX},${newY}`;
@@ -103,9 +103,10 @@ export class MovementService {
                     continue;
                 }
                 visited.add(key);
-                const neighborTile = mapGrid[newX][newY];
-                const moveCost = this.movementCost(neighborTile.tileType);
-                if (moveCost >= 0 && !this.isCharacterOnTile(characterList, { x: newX, y: newY })) {
+                const moveCost = this.movementCost(mapGrid[newX][newY].tileType);
+                console.log('Move cost:', moveCost);
+                if (moveCost !== Infinity && !this.isCharacterOnTile(characterList, { x: newX, y: newY }, player.id)) {
+                    console.log('Found respawn point');
                     return { x: newX, y: newY };
                 }
                 queue.push({ x: newX, y: newY });
@@ -150,9 +151,9 @@ export class MovementService {
         return tileType;
     }
 
-    private isCharacterOnTile(characters: Character[], coordinate: Coordinate): boolean {
+    private isCharacterOnTile(characters: Character[], coordinate: Coordinate, playerId?: string): boolean {
         for (const character of characters) {
-            if (character.position.x === coordinate.x && character.position.y === coordinate.y) {
+            if (character.position.x === coordinate.x && character.position.y === coordinate.y && character.id !== playerId) {
                 return true;
             }
         }
@@ -167,5 +168,8 @@ export class MovementService {
 
     getReachableTilePath(possibleMoves: ReachableTileInfo[], destination: Coordinate): ReachableTileInfo | undefined {
         return possibleMoves.find((path) => path.coordinate.x === destination.x && path.coordinate.y === destination.y);
+    }
+    testValidCoordinate(coordinate: Coordinate, numRows: number, numCols: number): boolean {
+        return coordinate.x >= 0 && coordinate.x < numRows && coordinate.y >= 0 && coordinate.y < numCols;
     }
 }
