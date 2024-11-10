@@ -15,6 +15,7 @@ button {
     background-color: var(--background-color);
     width: var(--width);
     height: var(--height);
+    font-size: var(--font-size);
 
     &:before,
     &:after {

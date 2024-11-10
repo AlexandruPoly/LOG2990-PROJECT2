@@ -1,0 +1,82 @@
+#combat-container {
+    display: flexbox;
+    font-size: 8px;
+}
+.stat {
+    display: inline-block;
+    height: 15px;
+    width: auto;
+}
+
+.item-container {
+    display: inline-block;
+    background-size: 100%;
+    width: 35px;
+    height: 35px;
+    margin-right: 10px;
+}
+
+.stat-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding-top: 10px;
+}
+
+.skin-image {
+    height: 100%;
+    width: 100%;
+}
+
+.attribute {
+    display: flex;
+    padding: 10px;
+}
+
+#character {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.horizontal-container {
+    display: flex;
+    align-items: flex-start;
+    padding-bottom: 10px;
+    justify-content: center;
+    align-items: center;
+}
+
+.all-stats-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.dice {
+    height: 25px;
+    width: auto;
+}
+
+.dice-container {
+    display: flex;
+}
+
+.all-dice-container {
+    display: flex;
+    justify-content: center;
+    padding-bottom: 10px;
+}
+
+#inventory-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.skin-image {
+    height: 80px;
+    width: auto;
+}

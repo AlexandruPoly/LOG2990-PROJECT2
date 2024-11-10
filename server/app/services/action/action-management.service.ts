@@ -59,6 +59,7 @@ export class ActionManagementService {
                     message: LogMessage.FailOnIce,
                     sentTime: this.gameDataService.getCurrentTime(),
                 });
+                this.emitPlayerList(accessCode, server);
                 this.turnManagementService.endTurn(server, accessCode);
                 return;
             }
@@ -84,7 +85,7 @@ export class ActionManagementService {
     }
 
     verifyPlayerCanContinueTurn(actionTab: Coordinate[], playerTurn: Character): boolean {
-        return (playerTurn.isActionLeft && actionTab.length > 0) || playerTurn.movementLeft > 0;
+        return (playerTurn.actionsLeft > 0 && actionTab.length > 0) || playerTurn.movementLeft > 0;
     }
     emitPlayerList(accessCode: string, server: Server) {
         const characterList = this.gameDataService.getPlayerList(accessCode);

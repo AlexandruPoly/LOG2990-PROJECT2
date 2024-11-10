@@ -4,6 +4,7 @@ import { ChatAndLogsComponent } from '@app/components/chat-and-logs/chat-and-log
 import { CombatViewComponent } from '@app/components/combat-interface/combat-view.component';
 import { ConfirmBoxComponent } from '@app/components/confirm-box/confirm-box.component';
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
+import { GameViewCharacterInfoComponent } from '@app/components/game-view-character-info/game-view-character-info.component';
 import { GameViewMessageComponent } from '@app/components/game-view-message/game-view-message.component';
 import { GameMapComponent } from '@app/components/map/game-map.component';
 import { PlayerListGameViewComponent } from '@app/components/player-list-game-view/player-list-game-view.component';
@@ -34,6 +35,7 @@ import { ExitedPlayers } from '@common/exited-players';
         CombatViewComponent,
         ConfirmBoxComponent,
         GameViewMessageComponent,
+        GameViewCharacterInfoComponent,
         TileInfosViewerComponent,
     ],
 })

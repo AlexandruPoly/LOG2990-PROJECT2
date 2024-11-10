@@ -44,9 +44,9 @@ export class TimerService {
         if (timer.interval) clearInterval(timer.interval);
 
         timer.interval = setInterval(() => {
-            server.to(destination).emit(SocketEvent.CountDownUpdate,  timer.countDown);
+            server.to(destination).emit(SocketEvent.CountDownUpdate, timer.countDown);
             timer.countDown--;
-            if ( timer.countDown < LOWER_BOUND) {
+            if (timer.countDown < LOWER_BOUND) {
                 this.stopTimer(timer);
                 callback();
             }

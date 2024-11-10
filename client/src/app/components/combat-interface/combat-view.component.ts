@@ -46,6 +46,10 @@ export class CombatViewComponent {
         return this.gameDataService.inCombat;
     }
 
+    get serverCountDown(): number {
+        return this.gameDataService.serverCountDown;
+    }
+
     diceImage(dice: number, diceAttribute: string, combatSide: string): string {
         if (diceAttribute === combatSide) {
             return DICE_6_LINKS[dice];

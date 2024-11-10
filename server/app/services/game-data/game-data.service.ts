@@ -71,6 +71,9 @@ export class GameDataService {
 
     getGameMapTile(accessCode: string, pos: Coordinate): Tile | undefined {
         const gameData = this.gameData.get(accessCode);
+        if (!gameData || pos.x < 0 || pos.y < 0 || pos.x >= gameData.gameMap.mapGrid.length || pos.y >= gameData.gameMap.mapGrid[0].length) {
+            return undefined;
+        }
         return gameData ? gameData.gameMap.mapGrid[pos.x][pos.y] : undefined;
     }
 
@@ -137,14 +140,18 @@ export class GameDataService {
         }
     }
 
-    incrementActivePlayerIndex(accessCode: string): void {
+    changeActivePlayerIndex(accessCode: string, add: number): void {
         const gameData = this.gameData.get(accessCode);
         if (gameData) {
-            gameData.activePlayerIndex = (gameData.activePlayerIndex + 1) % gameData.playerList.length;
+            gameData.activePlayerIndex = (gameData.activePlayerIndex + add) % gameData.playerList.length;
             this.gameData.set(accessCode, gameData);
         }
     }
 
+    getActivePlayerIndex(accessCode: string): number {
+        const gameData = this.gameData.get(accessCode);
+        return gameData ? gameData.activePlayerIndex : -1;
+    }
     setGameMap(accessCode: string, gameMap: GameMap): void {
         const gameData = this.gameData.get(accessCode);
         if (gameData) {

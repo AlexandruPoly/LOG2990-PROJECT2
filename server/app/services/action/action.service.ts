@@ -36,7 +36,7 @@ export class ActionService {
     actionPerformedOn(server: Server, accessCode: string, actionPosition: Coordinate, character: Character): boolean {
         const tile = this.gameDataService.getGameMapTile(accessCode, actionPosition);
         if (!tile) return true;
-        character.isActionLeft = false;
+        character.actionsLeft = 0;
         const playerAttacked = this.findCharacterOnTile(accessCode, actionPosition);
         if (playerAttacked) {
             this.combatManagementService.handleCombatStart(accessCode, character, playerAttacked, server);
