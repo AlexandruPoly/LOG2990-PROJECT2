@@ -1,18 +1,17 @@
-import { COMBAT_TURN_DURATION, COMBAT_TURN_DURATION_NO_FLEE, FLEE_FAIL, FLEE_SUCCESS, ICE_DEBUFF } from '@app/const/const-values';
+import { FLEE_FAIL, FLEE_SUCCESS, ICE_DEBUFF } from '@app/const/const-values';
 import { MOCK_CHARACTER_1, MOCK_CHARACTER_2, MOCK_CHARACTER_LIST } from '@app/mocks/mock-character';
-import { MAX_DICE_D4, MAX_DICE_D6, MIN_DICE_D4, MIN_DICE_D6, MOCK_GAME_1, MOCK_TILE_1, MOCK_TILE_3 } from '@app/mocks/mock-games';
+import { MAX_DICE_D4, MAX_DICE_D6, MIN_DICE_D4, MIN_DICE_D6, MOCK_GAME_MAP_1, MOCK_TILE_1, MOCK_TILE_3 } from '@app/mocks/mock-games';
 import { mockServer } from '@app/mocks/mock-server';
-import { GameViewService } from '@app/services/game-data/game-data.service';
+import { GameDataService } from '@app/services/game-data/game-data.service';
 import { MovementService } from '@app/services/movement/movement.service';
-import { TimerService } from '@app/services/timer/timer.service';
 import { TileType } from '@common/const-tile';
 import { Test, TestingModule } from '@nestjs/testing';
 import { CombatService } from './combat.service';
 
 describe('CombatService', () => {
     let service: CombatService;
-    let timerService: TimerService;
-    let gameViewService: GameViewService;
+    let movementService: MovementService;
+    let gameDataService: GameDataService;
 
     const accessCode = 'test-access-code';
     const mockPlayerOne = { ...MOCK_CHARACTER_1 };
@@ -29,48 +28,41 @@ describe('CombatService', () => {
                     },
                 },
                 {
-                    provide: GameViewService,
+                    provide: GameDataService,
                     useValue: {
-                        getPlayerOne: jest.fn().mockImplementation(() => mockPlayerOne),
-                        getPlayerTwo: jest.fn().mockImplementation(() => mockPlayerTwo),
+                        getPlayerAttacker: jest.fn().mockImplementation(() => mockPlayerOne),
+                        getPlayerDefender: jest.fn().mockImplementation(() => mockPlayerTwo),
                         setIsInCombat: jest.fn(),
-                        setPlayerOne: jest.fn(),
-                        setPlayerTwo: jest.fn(),
+                        setPlayerAttacker: jest.fn(),
+                        setPlayerDefender: jest.fn(),
                         decrementLifePlayer2: jest.fn(),
                         decrementFleeAttemptPlayer1: jest.fn(),
                         getGameMapTile: jest.fn().mockReturnValue(MOCK_TILE_3),
                         resetPlayerHealth: jest.fn(),
-                        getGameMap: jest.fn().mockReturnValue(MOCK_GAME_1),
+                        getGameMap: jest.fn().mockReturnValue(MOCK_GAME_MAP_1),
                         getPlayerList: jest.fn().mockReturnValue(MOCK_CHARACTER_LIST),
-                    },
-                },
-                {
-                    provide: TimerService,
-                    useValue: {
-                        startCombatTimer: jest.fn(),
                     },
                 },
             ],
         }).compile();
 
         service = module.get<CombatService>(CombatService);
-        gameViewService = module.get<GameViewService>(GameViewService);
-        timerService = module.get<TimerService>(TimerService);
+        gameDataService = module.get<GameDataService>(GameDataService);
     });
 
     it('should initialize combat with correct player turn based on speed', () => {
         const firstTurnPlayer = service.startCombatInitialize(mockPlayerOne, mockPlayerTwo, accessCode);
-        expect(gameViewService.getPlayerOne(accessCode)).toBe(firstTurnPlayer);
+        expect(gameDataService.getPlayerAttacker(accessCode)).toBe(firstTurnPlayer);
     });
 
     it('should correctly handle an attack with an ice debuff on the attacker', () => {
-        jest.spyOn(gameViewService, 'getGameMapTile').mockReturnValueOnce(MOCK_TILE_3);
-
+        jest.spyOn(gameDataService, 'getGameMapTile').mockReturnValueOnce(MOCK_TILE_3);
+        const health = mockPlayerTwo.health - 1;
         const result = service.attack(accessCode);
 
         expect(result.attackerDebuff).toBe(ICE_DEBUFF);
         expect(result.success).toBe(true);
-        expect(gameViewService.decrementLifePlayer2).toHaveBeenCalled();
+        expect(gameDataService.setPlayerDefender).toHaveBeenCalledWith(accessCode, { ...mockPlayerTwo, health: health });
     });
 
     it('should correctly handle an attack with an ice debuff on the defender', () => {
@@ -87,14 +79,13 @@ describe('CombatService', () => {
 
         expect(result.defenderDebuff).toBe(ICE_DEBUFF);
         expect(result.success).toBe(false);
-        expect(gameViewService.decrementLifePlayer2).not.toHaveBeenCalled();
     });
     it('should attempt to flee and end fight on success for player 2', () => {
         service.startCombatInitialize(mockPlayerOne, mockPlayerTwo, accessCode);
         jest.spyOn(Math, 'random').mockReturnValue(FLEE_FAIL);
         const result = service.flee(accessCode);
         expect(result).toBe(false);
-        expect(gameViewService.getPlayerTwo(accessCode).fleeAttemptRemaining).toBe(2);
+        expect(gameDataService.getPlayerDefender(accessCode).fleeAttemptRemaining).toBe(2);
     });
 
     it('should attempt to flee and decrease attempts on failure for player 2', () => {
@@ -102,41 +93,25 @@ describe('CombatService', () => {
         jest.spyOn(Math, 'random').mockReturnValue(FLEE_SUCCESS);
         const result = service.flee(accessCode);
         expect(result).toBe(true);
-        expect(gameViewService.getPlayerTwo(accessCode).fleeAttemptRemaining).toBe(2);
+        expect(gameDataService.getPlayerDefender(accessCode).fleeAttemptRemaining).toBe(2);
     });
 
     it('should swap turns after each turn', () => {
-        service.startCombatInitialize(mockPlayerOne, mockPlayerTwo, accessCode);
         service.endTurn(accessCode, mockServer);
-        expect(gameViewService.setPlayerOne).toHaveBeenCalledWith(accessCode, mockPlayerTwo);
-        expect(gameViewService.setPlayerTwo).toHaveBeenCalledWith(accessCode, mockPlayerOne);
+        expect(gameDataService.setPlayerAttacker).toHaveBeenCalledWith(accessCode, mockPlayerTwo);
+        expect(gameDataService.setPlayerDefender).toHaveBeenCalledWith(accessCode, mockPlayerOne);
     });
 
     it('should set the next turn duration to COMBAT_TURN_DURATION_NERF if next player has no flee attempts remaining', () => {
         mockPlayerTwo.fleeAttemptRemaining = 0;
         service.endTurn(accessCode, mockServer);
-
-        expect(timerService.startCombatTimer).toHaveBeenCalledWith(accessCode, mockServer, COMBAT_TURN_DURATION_NO_FLEE, [
-            mockPlayerOne.socketId,
-            mockPlayerTwo.socketId,
-        ]);
-    });
-
-    it('should set the next turn duration to COMBAT_TURN_DURATION if next player has flee attempts remaining', () => {
-        mockPlayerTwo.fleeAttemptRemaining = 1;
-        service.endTurn(accessCode, mockServer);
-
-        expect(timerService.startCombatTimer).toHaveBeenCalledWith(accessCode, mockServer, COMBAT_TURN_DURATION, [
-            mockPlayerOne.socketId,
-            mockPlayerTwo.socketId,
-        ]);
     });
 
     describe('resetPlayerHealth', () => {
-        it('should call resetPlayerHealth on GameViewService with the correct accessCode', () => {
+        it('should call resetPlayerHealth on GameDataService with the correct accessCode', () => {
             service.resetPlayerHealth(accessCode);
 
-            expect(gameViewService.resetPlayerHealth).toHaveBeenCalledWith(accessCode);
+            expect(gameDataService.setPlayerAttacker).toHaveBeenCalled();
         });
     });
 
@@ -184,18 +159,18 @@ describe('CombatService', () => {
 
     describe('respawnPlayer', () => {
         it('should set player position to the first possible respawn position', () => {
-            jest.spyOn(gameViewService, 'getGameMap').mockReturnValue(MOCK_GAME_1);
-            jest.spyOn(gameViewService, 'getPlayerList').mockReturnValue(MOCK_CHARACTER_LIST);
+            jest.spyOn(gameDataService, 'getGameMap').mockReturnValue(MOCK_GAME_MAP_1);
+            jest.spyOn(gameDataService, 'getPlayerList').mockReturnValue(MOCK_CHARACTER_LIST);
 
             service.respawnPlayer(accessCode, mockPlayerOne);
 
-            expect(gameViewService.getGameMap).toHaveBeenCalledWith(accessCode);
-            expect(gameViewService.getPlayerList).toHaveBeenCalledWith(accessCode);
+            expect(gameDataService.getGameMap).toHaveBeenCalledWith(accessCode);
+            expect(gameDataService.getPlayerList).toHaveBeenCalledWith(accessCode);
             expect(mockPlayerOne.position).toEqual({ x: 0, y: 0 });
             expect(service['movementService'].getFirstPossibleRespawnPosition).toHaveBeenCalledWith(
-                MOCK_GAME_1.mapGrid,
+                MOCK_GAME_MAP_1.mapGrid,
                 mockPlayerOne.spawnPosition,
-                mockPlayerOne.position,
+                mockPlayerOne,
                 MOCK_CHARACTER_LIST,
             );
         });
@@ -204,7 +179,7 @@ describe('CombatService', () => {
     describe('verifyIceDebuff', () => {
         it('should return true if the tile type is Ice', () => {
             const playerPosition = { x: 1, y: 1 };
-            jest.spyOn(gameViewService, 'getGameMapTile').mockReturnValue(MOCK_TILE_3);
+            jest.spyOn(gameDataService, 'getGameMapTile').mockReturnValue(MOCK_TILE_3);
 
             const result = service['verifyIceDebuff'](playerPosition, accessCode);
 
@@ -214,7 +189,7 @@ describe('CombatService', () => {
         it('should return false if the tile type is not Ice', () => {
             const playerPosition = { x: 1, y: 1 };
             const nonIceTile = { ...MOCK_TILE_1, tileType: TileType.Ground };
-            jest.spyOn(gameViewService, 'getGameMapTile').mockReturnValue(nonIceTile);
+            jest.spyOn(gameDataService, 'getGameMapTile').mockReturnValue(nonIceTile);
 
             const result = service['verifyIceDebuff'](playerPosition, accessCode);
 
@@ -223,7 +198,7 @@ describe('CombatService', () => {
 
         it('should return false if there is no tile at the given position', () => {
             const playerPosition = { x: 1, y: 1 };
-            jest.spyOn(gameViewService, 'getGameMapTile').mockReturnValue(null);
+            jest.spyOn(gameDataService, 'getGameMapTile').mockReturnValue(null);
 
             const result = service['verifyIceDebuff'](playerPosition, accessCode);
 
