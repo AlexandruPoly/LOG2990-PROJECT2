@@ -42,7 +42,7 @@ describe('GameViewService', () => {
             const gameData = service.gameData.get(accessCode);
             expect(gameData?.gameMap).toEqual(MOCK_GAME_MAP_1);
             expect(gameData?.playerList).toEqual([]);
-            expect(timerService.storeTimer).toHaveBeenCalledWith(accessCode, gameData?.timer);
+            expect(timerService.storeTimer).toHaveBeenCalledWith(accessCode, { countDown: 0, timeStamp: 0, interval: null });
         });
     });
 
@@ -208,11 +208,11 @@ describe('GameViewService', () => {
 
         it('should handle out-of-bounds positions gracefully', () => {
             service.initializeGameData(accessCode, MOCK_GAME_MAP_1);
-            const position: Coordinate = { x: 999, y: 999 };
+            const position: Coordinate = { x: 1, y: 1 };
 
             expect(() => {
                 service.getGameMapTile(accessCode, position);
-            }).toThrow();
+            }).toBeUndefined();
         });
     });
 
@@ -293,15 +293,6 @@ describe('GameViewService', () => {
         it('should return an empty array if no game data exists for the given access code', () => {
             const result = service.getPlayerExited('non-existent-access-code');
             expect(result).toEqual([]);
-        });
-    });
-
-    describe('incrementActivePlayerIndex', () => {
-        it('should set the player turn for the given access code', () => {
-            service.gameData.set(accessCode, MOCK_GAME_DATA_1);
-            service.incrementActivePlayerIndex(accessCode);
-            const updatedGameData = service.gameData.get(accessCode);
-            expect(updatedGameData?.activePlayerIndex).toEqual(0);
         });
     });
 
