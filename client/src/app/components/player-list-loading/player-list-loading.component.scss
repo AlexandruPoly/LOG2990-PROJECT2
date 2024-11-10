@@ -87,3 +87,14 @@ ul {
     top: 50%;
     transform: translate(150%, -50%);
 }
+
+.character-list-container {
+    position: absolute;
+    left: 13%;
+    width: 75%;
+    max-height: 330px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: #888 transparent;
+}

@@ -94,24 +94,22 @@ export class CombatManagementService {
         }
     }
     combatEnd(server: Server, accessCode: string, playerOne: Character, playerTwo: Character) {
+        const activePlayerId = this.gameDataService.getActivePlayer(accessCode).id;
+        const hasActivePlayerBeenDefeated = ((playerOne.health <= 0 && playerOne.id === activePlayerId) || (playerTwo.health <= 0 && playerTwo.id === activePlayerId));
+       
         this.gameDataService.setIsInCombat(accessCode, false);
         this.combatService.resetPlayerHealth(accessCode);
+
         if (playerOne.gamesWon === MAX_GAMES_WON) {
             server.to(accessCode).emit(SocketEvent.GameEnded, { playerWon: playerOne, playerList: this.gameDataService.getPlayerList(accessCode) });
             this.turnManagementService.startEndGameTimer(server, accessCode);
             return;
         } else {
-            let hasActivePlayerBeenDefeated = false;
-            const activePlayerId = this.gameDataService.getActivePlayer(accessCode).id;
-
-            if ((playerOne.health <= 0 && playerOne.id === activePlayerId) || (playerTwo.health <= 0 && playerTwo.id === activePlayerId))
-                hasActivePlayerBeenDefeated = true;
-
             server.to([playerOne.socketId, playerTwo.socketId]).emit(SocketEvent.CombatEnded, { playerOne, playerTwo });
             if (hasActivePlayerBeenDefeated) this.turnManagementService.endTurn(server, accessCode);
-            else {
+            else 
                 this.turnManagementService.resumeTurnTimer(accessCode, server);
-            }
+               
             server.to(accessCode).emit(SocketEvent.UpdatePlayerList, this.gameDataService.getPlayerList(accessCode));
         }
     }
