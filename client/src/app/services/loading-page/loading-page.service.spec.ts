@@ -76,7 +76,7 @@ describe('LoadingPageService', () => {
             service.connect();
 
             expect(socketClientServiceMock.connect).toHaveBeenCalled();
-            expect(socketClientServiceMock.send).toHaveBeenCalledWith(SocketEvent.GameViewInit, { accessCode });
+            expect(socketClientServiceMock.send).toHaveBeenCalledWith(SocketEvent.GameMapInit, { accessCode });
             expect(socketClientServiceMock.send).toHaveBeenCalledWith(SocketEvent.JoinRoom, {
                 accessCode,
                 character: MOCK_CHARACTER_2,

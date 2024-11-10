@@ -87,6 +87,8 @@ export const MOCK_CHARACTER_4 = {
     gamesWon: 0,
     fleeAttemptRemaining: 3,
     position: { x: 1, y: 1 },
+    movementLeft: 10,
+    actionsLeft: 1,
 };
 
 export const MOCK_CHARACTER_5: Character = {

@@ -1,11 +1,11 @@
 import { TestBed } from '@angular/core/testing';
-import { GameDataService } from './game-data.service';
-import { SocketClientService } from '@app/services/room-socket/socket-client.service';
 import { GameMap } from '@app/interfaces/game-map';
+import { SocketClientService } from '@app/services/room-socket/socket-client.service';
 import { Character } from '@common/character';
-import { ReachableTileInfo } from '@common/reachable-tile-info';
 import { Coordinate } from '@common/coordinate';
 import { ExitedPlayers } from '@common/exited-players';
+import { ReachableTileInfo } from '@common/reachable-tile-info';
+import { GameDataService } from './game-data.service';
 
 describe('GameDataService', () => {
     let service: GameDataService;
@@ -151,12 +151,6 @@ describe('GameDataService', () => {
         const isPerformingAction = true;
         service.isPerformingAction = isPerformingAction;
         expect(service.isPerformingAction).toBe(isPerformingAction);
-    });
-
-    it('should set and get isActionLeft correctly', () => {
-        const isActionLeft = true;
-        service.isActionLeft = isActionLeft;
-        expect(service.isActionLeft).toBe(isActionLeft);
     });
 
     it('should set and get playerWon correctly', () => {
