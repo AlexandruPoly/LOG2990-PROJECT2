@@ -7,7 +7,7 @@
 
         <div class="all-stats-container">
             <div class="stat-container">
-                <span>PV : </span>
+                <span>PV:</span>
                 @for(img of this.statToArray(this.character.health); track $index){
                 <img class="stat" src="assets/stats/HEART.png" />
                 } @for(img of this.statToArray(this.character.maxHealth - this.character.health); track $index){
@@ -15,20 +15,20 @@
                 }
             </div>
             <div class="stat-container">
-                <span>Rapidité : </span>
+                <span>Rapidité:</span>
                 @for(entry of this.statToArray(this.character.speed); track $index){
                 <img class="stat" src="assets/stats/BOOTS_SPEED.png" />
                 }
             </div>
             <div class="stat-container">
-                <span>Attaque : </span>
+                <span>Attaque:</span>
                 @for(entry of this.statToArray(this.character.damage); track $index){
                 <img class="stat" src="assets/stats/SWORD.png" />
                 }
             </div>
 
             <div class="stat-container">
-                <span>Défense : </span>
+                <span>Défense:</span>
                 @for(entry of this.statToArray(this.character.defense); track $index){
                 <img class="stat" src="assets/stats/SHIELD.png" />
                 }
@@ -39,11 +39,11 @@
     <div class="all-dice-container">
         <div class="dice-container">
             <img class="dice" src="assets/dice/DICE_4_4.png" />
-            <span class="attribute">: {{ this.character.d4Attribute }}</span>
+            <span class="attribute">: {{ this.translate(this.character.d4Attribute) }}</span>
         </div>
         <div class="dice-container">
             <img class="dice" src="assets/dice/DICE_SIX.png" />
-            <span class="attribute">: {{ this.character.d6Attribute }}</span>
+            <span class="attribute">: {{ this.translate(this.character.d6Attribute) }}</span>
         </div>
     </div>
 

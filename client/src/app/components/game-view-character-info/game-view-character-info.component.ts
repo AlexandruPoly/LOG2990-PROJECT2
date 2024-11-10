@@ -16,4 +16,12 @@ export class GameViewCharacterInfoComponent {
     statToArray(stat: number): number[] {
         return this.gamePageService.statToArray(stat);
     }
+
+    translate(stat: string): string {
+        if (stat === 'damage') {
+            return 'Attaque';
+        } else {
+            return 'Défense';
+        }
+    }
 }

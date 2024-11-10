@@ -10,8 +10,8 @@
     font-family: 'Press Start 2P';
     justify-content: center;
     text-align: center;
+    font-size: 20px;
     margin-top: 30px;
-    margin-bottom: 30px;
 }
 
 .justified {
@@ -59,11 +59,6 @@
     flex-direction: row;
     justify-content: center;
     gap: 15px;
-    margin-bottom: 50px;
-}
-
-.loading {
-    font-size: 28px;
 }
 
 .lock-icon {

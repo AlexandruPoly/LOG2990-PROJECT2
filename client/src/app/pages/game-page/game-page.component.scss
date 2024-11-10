@@ -65,7 +65,7 @@ app-player-list-game-view {
     display: flex;
     justify-content: center;
     align-items: center;
-    padding-bottom: 10px;
+    padding-bottom: 8px;
 }
 
 .timer-container {
@@ -74,4 +74,10 @@ app-player-list-game-view {
     justify-content: center;
     align-items: center;
     padding-bottom: 10px;
+}
+
+app-tile-infos-viewer {
+    position: absolute;
+    bottom: 0;
+    margin-bottom: 5px;
 }
