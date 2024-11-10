@@ -105,24 +105,21 @@ export class CombatManagementService {
             return;
         } else {
             let hasActivePlayerBeenDefeated = false;
+            
             const activePlayerId = this.gameDataService.getActivePlayer(accessCode).id;
+            const hasPlayerHealthDepleted = (playerOne.health <= 0 && playerOne.id === activePlayerId) || (playerTwo.health <= 0 && playerTwo.id === activePlayerId)
+            const isPlayerFakeHealthActive = (playerOne.health === FAKE_HEALTH_IS_ACTIVE || playerTwo.health === FAKE_HEALTH_IS_ACTIVE) 
 
-            if ((playerOne.health <= 0 && playerOne.id === activePlayerId) || (playerTwo.health <= 0 && playerTwo.id === activePlayerId))
+            if (hasPlayerHealthDepleted || isPlayerFakeHealthActive)
                 hasActivePlayerBeenDefeated = true;
-
-            if (playerOne.health === FAKE_HEALTH_IS_ACTIVE || playerTwo.health === FAKE_HEALTH_IS_ACTIVE) {
-                hasActivePlayerBeenDefeated = true;
-            }
-
+            
             server.to([playerOne.socketId, playerTwo.socketId]).emit(SocketEvent.CombatEnded, { playerOne, playerTwo });
-            if (hasActivePlayerBeenDefeated) this.turnManagementService.endTurn(server, accessCode);
-            else {
+            if (hasActivePlayerBeenDefeated) 
+                this.turnManagementService.endTurn(server, accessCode);
+            else 
                 this.turnManagementService.resumeTurnTimer(accessCode, server);
-            }
+            
             server.to(accessCode).emit(SocketEvent.UpdatePlayerList, this.gameDataService.getPlayerList(accessCode));
-            // TODO
-            //if (hasActivePlayerBeenDefeated) server.to(accessCode).emit(SocketEvent.TimerExpired, accessCode);
-            //else this.timerService.resumeTimer(accessCode, server);
         }
     }
 
