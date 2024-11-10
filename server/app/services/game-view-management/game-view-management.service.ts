@@ -1,9 +1,7 @@
 import { ServerMessage } from '@app/const/const-message';
 import { SPAWN_DECREMENT } from '@app/const/const-values';
 import { GameMap } from '@app/interfaces/game-map';
-import { ActionService } from '@app/services/action/action.service';
 import { CombatManagementService } from '@app/services/combat/combat-management.service';
-import { MovementService } from '@app/services/movement/movement.service';
 import { TurnManagementService } from '@app/services/turn-management/turn-management.service';
 import { Character } from '@common/character';
 import { SocketEvent } from '@common/cons-socket-events';
@@ -17,9 +15,7 @@ import { GameDataService } from '../game-data/game-data.service';
 export class GameViewManagementService {
     // eslint-disable-next-line max-params
     constructor(
-        private readonly actionService: ActionService,
         private readonly gameDataService: GameDataService,
-        private readonly movementService: MovementService,
         private readonly turnManagementService: TurnManagementService,
         private readonly combatManagementService: CombatManagementService,
     ) {}
@@ -35,18 +31,15 @@ export class GameViewManagementService {
     handleDisconnectGameView(client: Socket, accessCode: string, server: Server): void {
         const playerData = this.gameDataService.getPlayerBySocketId(accessCode, client.id);
         if (playerData) {
-            const isActivePlayer = this.gameDataService.getActivePlayer(accessCode).id === playerData.id;
+            this.combatManagementService.handlePlayerExit(accessCode, playerData, server);
+            const didActivePlayerLeft = playerData.id === this.gameDataService.getActivePlayer(accessCode).id;
+            this.turnManagementService.endTurn(server, accessCode, didActivePlayerLeft);
             this.playerExit(accessCode, playerData, server);
-            if (isActivePlayer) {
-                this.turnManagementService.endTurn(server, accessCode);
-            }
-            this.combatManagementService.handlePlayerExit(accessCode, playerData, server, isActivePlayer);
 
             const remainingPlayers = this.gameDataService.getPlayerList(accessCode);
+            server.to(accessCode).emit(SocketEvent.UpdatePlayerList, remainingPlayers);
             if (remainingPlayers && remainingPlayers.length === 1) {
                 this.deleteGame(accessCode, server);
-            } else {
-                server.to(accessCode).emit(SocketEvent.UpdatePlayerList, remainingPlayers);
             }
         }
     }

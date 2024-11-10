@@ -1,4 +1,4 @@
-import { TIME_BETWEEN_TURNS, TURN_DURATION } from '@app/const/const-values';
+import { END_GAME_DURATION, TIME_BETWEEN_TURNS, TURN_DURATION } from '@app/const/const-values';
 import { Timer } from '@app/interfaces/timer';
 import { TimerService } from '@app/services/timer/timer.service';
 import { Character } from '@common/character';
@@ -42,10 +42,12 @@ export class TurnManagementService {
         this.timerService.setCountDown(timer, countDown);
         this.timerService.startTimer(destination, server, timer, callback);
     }
-    endTurn(server: Server, accessCode: string) {
-        const activePlayer = this.gameDataService.getActivePlayer(accessCode);
-        this.gameDataService.incrementActivePlayerIndex(accessCode);
-        server.to(activePlayer.socketId).emit(SocketEvent.EndTurn);
+    endTurn(server: Server, accessCode: string, didActivePlayerLeft?: boolean) {
+        if (!didActivePlayerLeft) {
+            const activePlayer = this.gameDataService.getActivePlayer(accessCode);
+            server.to(activePlayer.socketId).emit(SocketEvent.EndTurn);
+        }
+        this.gameDataService.changeActivePlayerIndex(accessCode, 1);
         this.startBreak(server, accessCode);
     }
 
@@ -59,5 +61,12 @@ export class TurnManagementService {
     resetPlayerInfo(player: Character) {
         player.movementLeft = player.speed;
         player.actionsLeft = 1;
+    }
+    startEndGameTimer(server: Server, accessCode: string) {
+        const timer: Timer = this.timerService.initializeTimer(accessCode, END_GAME_DURATION);
+        this.timerService.startTimer(accessCode, server, timer, () => this.endGame(server, accessCode));
+    }
+    endGame(server: Server, accessCode: string) {
+        server.to(accessCode).emit(SocketEvent.EndGameTimerExpired);
     }
 }
