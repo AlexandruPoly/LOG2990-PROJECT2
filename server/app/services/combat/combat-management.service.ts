@@ -83,7 +83,7 @@ export class CombatManagementService {
             });
         } else {
             server.to([attacker.socketId, defender.socketId]).emit(SocketEvent.PlayerFailFlee, {
-                attacker,
+                playerOne: attacker,
                 userName: attacker.name,
                 message: LogMessage.CombatFleeFailed,
                 sentTime: this.gameDataService.getCurrentTime(),

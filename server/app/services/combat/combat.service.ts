@@ -17,7 +17,6 @@ export class CombatService {
     ) {}
 
     startCombatInitialize(player1: Character, player2: Character, accessCode: string): Character {
-        player1.actionsLeft = 0;
         player1.fleeAttemptRemaining = N_FLEE_ATTEMPT;
         player2.fleeAttemptRemaining = N_FLEE_ATTEMPT;
         this.decideInitiative(player1, player2, accessCode);
@@ -89,6 +88,7 @@ export class CombatService {
     }
 
     private decideInitiative(player1: Character, player2: Character, accessCode: string) {
+        player1.actionsLeft--;
         if (player1.speed >= player2.speed) {
             this.gameDataService.setPlayerAttacker(accessCode, player1);
             this.gameDataService.setPlayerDefender(accessCode, player2);
