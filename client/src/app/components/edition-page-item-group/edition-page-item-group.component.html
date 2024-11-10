@@ -1,20 +1,20 @@
 <div id="global-item-container">
     <label class="item-label">Items</label>
     <div class="item-container">
-        <app-item [item]="getItemToPlaceDataService().lightSaber" itemDimension="100px"></app-item>
-        <app-item [item]="getItemToPlaceDataService().helmet" itemDimension="100px"></app-item>
-        <app-item [item]="getItemToPlaceDataService().portal" itemDimension="100px"></app-item>
-        <app-item [item]="getItemToPlaceDataService().rayGun" itemDimension="100px"></app-item>
-        <app-item [item]="getItemToPlaceDataService().jetPack" itemDimension="100px"></app-item>
-        <app-item [item]="getItemToPlaceDataService().shoes" itemDimension="100px"></app-item>
+        <app-item [item]="getItemToPlaceDataService().lightSaber" itemDimension="75px"></app-item>
+        <app-item [item]="getItemToPlaceDataService().helmet" itemDimension="75px"></app-item>
+        <app-item [item]="getItemToPlaceDataService().portal" itemDimension="75px"></app-item>
+        <app-item [item]="getItemToPlaceDataService().rayGun" itemDimension="75px"></app-item>
+        <app-item [item]="getItemToPlaceDataService().jetPack" itemDimension="75px"></app-item>
+        <app-item [item]="getItemToPlaceDataService().shoes" itemDimension="75px"></app-item>
         <app-item
             [item]="getItemToPlaceDataService().randomItem"
-            itemDimension="100px"
+            itemDimension="75px"
             label="{{ getLabelItem(this.getItemToPlaceDataService().numberRandItemToPlace) }}"
         ></app-item>
         <app-item
             [item]="getItemToPlaceDataService().spawnPoint"
-            itemDimension="100px"
+            itemDimension="75px"
             label="{{ getLabelItem(getItemToPlaceDataService().numberSpawnPointToPlace) }}"
         ></app-item>
     </div>

@@ -1,7 +1,6 @@
 #combat-container {
     display: flexbox;
     font-size: 8px;
-    border: 1px solid white;
 }
 .stat {
     display: inline-block;
@@ -45,6 +44,8 @@
     display: flex;
     align-items: flex-start;
     padding-bottom: 10px;
+    justify-content: center;
+    align-items: center;
 }
 
 .all-stats-container {
