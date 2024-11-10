@@ -66,6 +66,7 @@ export class LoadingPageService {
 
         this.socketClientService.on(SocketEvent.PlayerJoined, (players: Character[]) => {
             this.characterList = players;
+            this.character = this.characterList.find((p) => p.id === this.character.id) as Character;
             this.characterList.sort((a, b) => (b.isAdmin ? 1 : 0) - (a.isAdmin ? 1 : 0));
             if (this.characterList.length === this.maxPlayers && !this.isLocked) {
                 this.lockRoom();
@@ -83,7 +84,6 @@ export class LoadingPageService {
         this.socketClientService.on(SocketEvent.GameStarted, (data: { playerList: Character[]; gameMap: GameMap }) => {
             this.characterList = data.playerList;
             this.gameMap = data.gameMap;
-            this.character = this.characterList.find((p) => p.id === this.character.id) as Character;
             this.router.navigate(['/game'], {
                 state: { character: this.character, gameMap: this.gameMap, characterList: this.characterList, accessCode: this.accessCode },
             });
@@ -133,6 +133,7 @@ export class LoadingPageService {
     disconnect(): void {
         this.socketClientService.disconnect();
         this.chatAndLogsService.disconnect();
+        this.isLocked = false;
     }
 
     lockRoom(): void {
