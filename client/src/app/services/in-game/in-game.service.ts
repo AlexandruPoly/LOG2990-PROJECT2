@@ -138,7 +138,7 @@ export class InGameService {
         this.gameDataService.socketClientService.on(SocketEvent.StartTurn, () => {
             this.gameDataService.socketClientService.send(SocketEvent.PossibleActions, this.gameDataService.accessCode);
             this.gameDataService.isActivePlayer = true;
-            // this.gameDataService.canPlay = true;
+            this.drawEverythingBack();
         });
         this.gameDataService.socketClientService.on(SocketEvent.ResumeTurn, () => {
             this.gameDataService.socketClientService.send(SocketEvent.PossibleActions, this.gameDataService.accessCode);
@@ -146,9 +146,11 @@ export class InGameService {
         });
 
         this.gameDataService.socketClientService.on(SocketEvent.EndTurn, () => {
-            // this.gameDataService.canPlay = false;
             this.gameDataService.isActivePlayer = false;
             this.gameDataService.isPerformingAction = false;
+            this.gameDataService.possibleActionTab = [];
+            this.gameDataService.possibleMoves = [];
+            this.drawEverythingBack();
         });
 
         this.gameDataService.socketClientService.on(SocketEvent.UpdatePlayerList, (characterList: Character[]) => {
