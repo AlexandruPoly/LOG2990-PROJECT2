@@ -1,4 +1,5 @@
 import { Character } from '@common/character';
+import { Coordinate } from '@common/coordinate';
 
 export const MOCK_PLAYER_ID = 'player-456';
 export const MOCK_ORGANIZER_ID = 'organizer-id';
@@ -44,5 +45,6 @@ export const MOCK_CHARACTER_2: Character = {
     actionsLeft: 1,
     movementLeft: 2,
 };
+export const MOCK_CHARACTER_NO_POSITION: Character = { ...MOCK_CHARACTER_1, position: {} as Coordinate };
 
 export const MOCK_CHARACTER_LIST = [MOCK_CHARACTER_1, MOCK_CHARACTER_2];

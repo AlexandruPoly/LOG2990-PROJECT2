@@ -1,6 +1,7 @@
 import { CoordinateDto } from '@app/controllers/game/dto/coordinate.dto';
 import { TileDto } from '@app/controllers/game/dto/tile.dto';
 import { GameMap } from '@app/interfaces/game-map';
+import { ItemType } from '@common/const-items';
 import { CLOSED_DOOR_URL, OPENED_DOOR_URL, TileType } from '@common/const-tile';
 import { MOCK_CHARACTER_LIST } from './mock-character';
 
@@ -29,7 +30,12 @@ export const MOCK_TILE_3: TileDto = {
     itemType: undefined,
     tileCoord: { x: 1, y: 1 } as CoordinateDto,
 };
-
+export const MOCK_TILE_SPAWN_POINT: TileDto = {
+    tileType: TileType.Ice,
+    tileUrl: 'another-url',
+    itemType: ItemType.SpawnPoint,
+    tileCoord: { x: 1, y: 1 } as CoordinateDto,
+};
 export const CLOSED_DOOR: TileDto = {
     tileType: TileType.ClosedDoor,
     tileUrl: CLOSED_DOOR_URL,
@@ -64,6 +70,20 @@ export const MOCK_GAME_MAP_2: GameMap = {
     mapGrid: [
         [MOCK_TILE_3, MOCK_TILE_3],
         [MOCK_TILE_3, MOCK_TILE_3],
+    ],
+    mapName: 'Game 1',
+    gameMode: 'Classic',
+    mapImage: null,
+    isVisible: true,
+    mapComment: 'Allo',
+    lastModified: '2023-09-23',
+};
+export const MOCK_GAME_MAP_3: GameMap = {
+    _id: '1',
+    mapSize: 2,
+    mapGrid: [
+        [MOCK_TILE_3, MOCK_TILE_SPAWN_POINT],
+        [MOCK_TILE_SPAWN_POINT, MOCK_TILE_3],
     ],
     mapName: 'Game 1',
     gameMode: 'Classic',
