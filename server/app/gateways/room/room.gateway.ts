@@ -4,7 +4,6 @@ import { CombatManagementService } from '@app/services/combat/combat-management.
 import { DisconnectionManagerService } from '@app/services/disconnection-management/disconnection-management.service';
 import { GameViewManagementService } from '@app/services/game-view-management/game-view-management.service';
 import { LobbyManagementService } from '@app/services/lobby/lobby-management.service';
-import { TimerService } from '@app/services/timer/timer.service';
 import { TurnManagementService } from '@app/services/turn-management/turn-management.service';
 import { Character } from '@common/character';
 import { SocketEvent } from '@common/cons-socket-events';
@@ -20,7 +19,6 @@ export class RoomGateway {
 
     // eslint-disable-next-line max-params
     constructor(
-        private readonly timerService: TimerService,
         private readonly lobbyManagementService: LobbyManagementService,
         private readonly gameViewManagementService: GameViewManagementService,
         private readonly combatManagementService: CombatManagementService,
@@ -104,7 +102,7 @@ export class RoomGateway {
     }
 
     @SubscribeMessage(SocketEvent.ActionPerformed)
-    actionClicked(client: Socket, data: { accessCode: string; destination: Coordinate; character: Character }) {
+    handleAction(client: Socket, data: { accessCode: string; destination: Coordinate; character: Character }) {
         this.actionManagementService.handleAction(this.server, data.accessCode, data.character.id, data.destination);
     }
     @SubscribeMessage(SocketEvent.PlayerMoved)
