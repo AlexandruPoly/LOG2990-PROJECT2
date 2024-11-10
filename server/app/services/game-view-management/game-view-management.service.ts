@@ -64,10 +64,10 @@ export class GameViewManagementService {
     }
 
     deleteGame(accessCode: string, server: Server): void {
-        server.in(accessCode).socketsLeave(accessCode);
+        server.to(accessCode).emit(SocketEvent.RoomDestroyed, ServerMessage.GameEndedMessage);
         this.gameDataService.deleteGameData(accessCode);
         this.turnManagementService.deleteTimer(accessCode);
-        server.to(accessCode).emit(SocketEvent.RoomDestroyed, ServerMessage.GameEndedMessage);
+        server.in(accessCode).socketsLeave(accessCode);
     }
 
     findSpawnPoint(accessCode: string): Coordinate[] {
