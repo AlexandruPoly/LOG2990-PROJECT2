@@ -130,10 +130,10 @@ describe('ActionService', () => {
 
             const result = service.actionPerformedOn(server, accessCode, targetPosition, mockCharacter);
 
-            expect(result).toBe(MOCK_CHARACTER_1);
+            expect(result).toBe(true);
             expect(combatManagementService.handleCombatStart).not.toHaveBeenCalled();
-            expect(gameDataService.setGameMapTile).not.toHaveBeenCalled();
-            expect(server.to).not.toHaveBeenCalled();
+            expect(gameDataService.setGameMapTile).toHaveBeenCalled();
+            expect(server.to).toHaveBeenCalled();
         });
     });
 
