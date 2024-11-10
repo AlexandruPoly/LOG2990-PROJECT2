@@ -19,8 +19,7 @@ export class ActionService {
 
     isActionPossible(accessCode: string): Coordinate[] {
         const actionPositions: Coordinate[] = [];
-        const characterId = this.gameDataService.getActivePlayer(accessCode).id;
-        const character = this.gameDataService.getPlayerById(accessCode, characterId);
+        const character = this.gameDataService.getActivePlayer(accessCode);
         for (const direction of this.directions) {
             if (character) {
                 const actionPosition = { x: character.position.x + direction.row, y: character.position.y + direction.col };
@@ -36,12 +35,13 @@ export class ActionService {
     actionPerformedOn(server: Server, accessCode: string, actionPosition: Coordinate, character: Character): boolean {
         const tile = this.gameDataService.getGameMapTile(accessCode, actionPosition);
         if (!tile) return true;
-        character.actionsLeft = 0;
+
         const playerAttacked = this.findCharacterOnTile(accessCode, actionPosition);
         if (playerAttacked) {
             this.combatManagementService.handleCombatStart(accessCode, character, playerAttacked, server);
             return false;
         } else {
+            character.actionsLeft = 0;
             this.gameDataService.setPlayerList(
                 accessCode,
                 this.gameDataService.getPlayerList(accessCode).map((player) => {

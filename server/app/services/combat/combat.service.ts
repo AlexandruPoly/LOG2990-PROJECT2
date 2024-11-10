@@ -1,6 +1,5 @@
 import { D4, D6, EVADE_CHANCE, ICE_DEBUFF } from '@app/const/const-values';
 import { MovementService } from '@app/services/movement/movement.service';
-import { TimerService } from '@app/services/timer/timer.service';
 import { AttackData, DICE_ATTACK, DICE_DEFENSE } from '@common/attack-data';
 import { Character } from '@common/character';
 import { N_FLEE_ATTEMPT } from '@common/const';
@@ -14,11 +13,11 @@ import { GameDataService } from '../game-data/game-data.service';
 export class CombatService {
     constructor(
         private gameDataService: GameDataService,
-        private timerService: TimerService,
         private movementService: MovementService,
     ) {}
 
     startCombatInitialize(player1: Character, player2: Character, accessCode: string): Character {
+        player1.actionsLeft = 0;
         player1.fleeAttemptRemaining = N_FLEE_ATTEMPT;
         player2.fleeAttemptRemaining = N_FLEE_ATTEMPT;
         this.decideInitiative(player1, player2, accessCode);
@@ -86,7 +85,7 @@ export class CombatService {
     respawnPlayer(accessCode: string, player: Character) {
         const mapGrid = this.gameDataService.getGameMap(accessCode).mapGrid;
         const characterList = this.gameDataService.getPlayerList(accessCode);
-        player.position = this.movementService.getFirstPossibleRespawnPosition(mapGrid, player.spawnPosition, player.position, characterList);
+        player.position = this.movementService.getFirstPossibleRespawnPosition(mapGrid, player.spawnPosition, player, characterList);
     }
 
     private decideInitiative(player1: Character, player2: Character, accessCode: string) {

@@ -66,6 +66,7 @@ export class GameViewManagementService {
     deleteGame(accessCode: string, server: Server): void {
         server.in(accessCode).socketsLeave(accessCode);
         this.gameDataService.deleteGameData(accessCode);
+        this.turnManagementService.deleteTimer(accessCode);
         server.to(accessCode).emit(SocketEvent.RoomDestroyed, ServerMessage.GameEndedMessage);
     }
 

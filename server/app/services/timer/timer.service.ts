@@ -39,17 +39,12 @@ export class TimerService {
 
     startTimer(destination: string | string[], server: Server, timer: Timer, callback: () => void) {
         server.to(destination).emit(SocketEvent.CountDownUpdate, timer.countDown);
-        timer.countDown--;
-
+        this.checkTimerEndAndCallBack(timer, callback);
         if (timer.interval) clearInterval(timer.interval);
-
         timer.interval = setInterval(() => {
-            server.to(destination).emit(SocketEvent.CountDownUpdate, timer.countDown);
             timer.countDown--;
-            if (timer.countDown < LOWER_BOUND) {
-                this.stopTimer(timer);
-                callback();
-            }
+            server.to(destination).emit(SocketEvent.CountDownUpdate, timer.countDown);
+            this.checkTimerEndAndCallBack(timer, callback);
         }, SECOND_IN_MS);
     }
 
@@ -64,5 +59,18 @@ export class TimerService {
     resumeTimer(destination: string | string[], server: Server, timer: Timer, callback: () => void) {
         timer.countDown = timer.timeStamp;
         this.startTimer(destination, server, timer, callback);
+    }
+    deleteTimer(accessCode: string) {
+        const timer = this.timers.get(accessCode);
+        if (timer) {
+            clearInterval(timer.interval);
+            this.timers.delete(accessCode);
+        }
+    }
+    checkTimerEndAndCallBack(timer: Timer, callback: () => void) {
+        if (timer.countDown <= LOWER_BOUND) {
+            this.stopTimer(timer);
+            callback();
+        }
     }
 }

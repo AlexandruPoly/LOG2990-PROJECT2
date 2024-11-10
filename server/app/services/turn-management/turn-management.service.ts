@@ -69,4 +69,7 @@ export class TurnManagementService {
     endGame(server: Server, accessCode: string) {
         server.to(accessCode).emit(SocketEvent.EndGameTimerExpired);
     }
+    deleteTimer(accessCode: string) {
+        this.timerService.deleteTimer(accessCode);
+    }
 }
