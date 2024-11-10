@@ -23,6 +23,7 @@ export class GameViewManagementService {
         if (gameMap) this.gameDataService.initializeGameData(accessCode, gameMap);
         else client.emit(SocketEvent.GameMapInitialized, this.gameDataService.getGameMap(accessCode));
     }
+
     initializeGameView(accessCode: string, playerList: Character[]) {
         this.gameDataService.setPlayerList(accessCode, playerList);
         this.assignSpawnPointsToPlayers(accessCode);

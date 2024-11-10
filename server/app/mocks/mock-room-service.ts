@@ -10,7 +10,7 @@ export const mockRoomService = {
     getRoom: jest.fn(),
     removePlayerFromRoom: jest.fn(),
     deleteRoom: jest.fn(),
-    assignSpawnPointsToPlayers: jest.fn(),
+    determinePlayersTurn: jest.fn(),
     getPlayerRoomAndIdBySocketId: jest.fn().mockImplementation((socketId: string) => {
         if (socketId === 'player-socket-id') {
             return { accessCode: MOCK_ROOM_ACCESS_CODE, playerId: MOCK_PLAYER_ID, playerName: 'TestPlayer' };

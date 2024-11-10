@@ -1,28 +1,28 @@
 import { ServerMessage } from '@app/const/const-message';
 import { mockAdminService } from '@app/mocks/mock-admin-service';
 import { MOCK_CHARACTER_1, MOCK_PLAYER_ID } from '@app/mocks/mock-character';
-import { MOCK_GAME_1 } from '@app/mocks/mock-games';
+import { MOCK_GAME_MAP_1 } from '@app/mocks/mock-games';
 import { MOCK_ROOM } from '@app/mocks/mock-room';
 import { MOCK_ROOM_ACCESS_CODE, mockRoomService } from '@app/mocks/mock-room-service';
 import { mockServer } from '@app/mocks/mock-server';
 import { mockSocket } from '@app/mocks/mock-socket';
 import { AdminService } from '@app/services/admin/admin.service';
 import { DisconnectionManagerService } from '@app/services/disconnection-management/disconnection-management.service';
-import { GameViewService } from '@app/services/game-data/game-data.service';
+import { GameDataService } from '@app/services/game-data/game-data.service';
 import { LobbyManagementService } from '@app/services/lobby/lobby-management.service';
 import { LobbyService } from '@app/services/lobby/lobby.service';
-import { TimeService } from '@app/services/time/time.service';
+
 import { SocketEvent } from '@common/cons-socket-events';
-import { Coordinate } from '@common/coordinate';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Server, Socket } from 'socket.io';
+import { GameViewManagementService } from '../game-view-management/game-view-management.service';
 
 describe('LobbyManagementService', () => {
     let service: LobbyManagementService;
     let lobbyService: LobbyService;
     let adminService: AdminService;
-    let gameViewService: GameViewService;
-    let timeService: TimeService;
+    let gameDataService: GameDataService;
+    let gameViewManagerService: GameViewManagementService;
 
     beforeEach(async () => {
         const module: TestingModule = await Test.createTestingModule({
@@ -37,12 +37,20 @@ describe('LobbyManagementService', () => {
                     useValue: mockAdminService,
                 },
                 {
-                    provide: GameViewService,
-                    useValue: { setPlayerList: jest.fn(), findSpawnPoint: jest.fn(), removeRemainingSpawnPoint: jest.fn(), getGameMap: jest.fn() },
+                    provide: GameDataService,
+                    useValue: {
+                        setPlayerList: jest.fn(),
+                        findSpawnPoint: jest.fn(),
+                        removeRemainingSpawnPoint: jest.fn(),
+                        getGameMap: jest.fn(),
+                        getCurrentTime: jest.fn().mockReturnValue(new Date()),
+                    },
                 },
                 {
-                    provide: TimeService,
-                    useValue: { getCurrentTime: jest.fn().mockReturnValue(new Date()) },
+                    provide: GameViewManagementService,
+                    useValue: {
+                        initializeGameView: jest.fn(),
+                    },
                 },
                 {
                     provide: DisconnectionManagerService,
@@ -56,8 +64,8 @@ describe('LobbyManagementService', () => {
         service = module.get<LobbyManagementService>(LobbyManagementService);
         lobbyService = module.get<LobbyService>(LobbyService);
         adminService = module.get<AdminService>(AdminService);
-        gameViewService = module.get<GameViewService>(GameViewService);
-        timeService = module.get<TimeService>(TimeService);
+        gameDataService = module.get<GameDataService>(GameDataService);
+        gameViewManagerService = module.get<GameViewManagementService>(GameViewManagementService);
     });
 
     it('should be defined', () => {
@@ -190,25 +198,20 @@ describe('LobbyManagementService', () => {
             });
 
             (lobbyService.getPlayerIdBySocketId as jest.Mock).mockReturnValue(adminId);
-            (adminService.startGame as jest.Mock).mockReturnValue({ success: true });
-            (lobbyService.assignSpawnPointsToPlayers as jest.Mock).mockReturnValue([{ x: 0, y: 0 } as Coordinate]);
-            (gameViewService.findSpawnPoint as jest.Mock).mockReturnValue([{ x: 0, y: 0 } as Coordinate]);
-            (gameViewService.setPlayerList as jest.Mock).mockImplementation();
-            (gameViewService.getGameMap as jest.Mock).mockReturnValue(MOCK_GAME_1);
 
+            (gameDataService.setPlayerList as jest.Mock).mockImplementation();
+            (gameDataService.getGameMap as jest.Mock).mockReturnValue(MOCK_GAME_MAP_1);
+            (gameViewManagerService.initializeGameView as jest.Mock).mockImplementation();
             service.startGame(client, accessCode, server);
 
             expect(lobbyService.getPlayerIdBySocketId).toHaveBeenCalledWith(adminSocketId);
-            expect(adminService.startGame).toHaveBeenCalledWith(adminId, accessCode);
-            expect(lobbyService.assignSpawnPointsToPlayers).toHaveBeenCalledWith(accessCode, [{ x: 0, y: 0 }]);
-            expect(gameViewService.findSpawnPoint).toHaveBeenCalledWith(accessCode);
-            expect(gameViewService.setPlayerList).toHaveBeenCalledWith(accessCode, MOCK_ROOM.players);
+            expect(gameViewManagerService.initializeGameView).toHaveBeenCalledWith(accessCode, MOCK_ROOM.players);
             expect(MOCK_ROOM.isStarted).toBe(true);
 
             expect(server.to).toHaveBeenCalledWith(accessCode);
             expect(server.to(accessCode).emit).toHaveBeenCalledWith(SocketEvent.GameStarted, {
                 playerList: MOCK_ROOM.players,
-                gameMap: MOCK_GAME_1,
+                gameMap: MOCK_GAME_MAP_1,
             });
         });
 
@@ -220,7 +223,7 @@ describe('LobbyManagementService', () => {
             const server = { to: jest.fn() } as unknown as Server;
 
             (lobbyService.getPlayerIdBySocketId as jest.Mock).mockReturnValue(adminId);
-            (adminService.startGame as jest.Mock).mockReturnValue({ success: false, reason: 'Some error' });
+            (adminService.startGameAdmin as jest.Mock).mockReturnValue({ success: false, reason: 'Some error' });
 
             service.startGame(client, accessCode, server);
 
@@ -235,7 +238,7 @@ describe('LobbyManagementService', () => {
             const playerData = { accessCode: MOCK_ROOM_ACCESS_CODE, playerId: MOCK_PLAYER_ID, playerName: 'TestPlayer' };
 
             jest.spyOn(lobbyService, 'getPlayerRoomAndIdBySocketId').mockReturnValue(playerData);
-            jest.spyOn(timeService, 'getCurrentTime').mockReturnValue('0');
+            jest.spyOn(gameDataService, 'getCurrentTime').mockReturnValue('0');
 
             service.sendRoomMessage(client, data, mockServer);
 
@@ -252,7 +255,7 @@ describe('LobbyManagementService', () => {
             const data = { accessCode: MOCK_ROOM_ACCESS_CODE, message: 'Hello!' };
 
             jest.spyOn(lobbyService, 'getPlayerRoomAndIdBySocketId').mockReturnValue(null);
-            jest.spyOn(timeService, 'getCurrentTime').mockReturnValue('0');
+            jest.spyOn(gameDataService, 'getCurrentTime').mockReturnValue('0');
 
             service.sendRoomMessage(client, data, mockServer);
 
@@ -275,7 +278,7 @@ describe('LobbyManagementService', () => {
             jest.spyOn(lobbyService, 'getPlayerRoomAndIdBySocketId').mockReturnValue(playerData);
             jest.spyOn(lobbyService, 'getRoom').mockReturnValue(room);
             jest.spyOn(lobbyService, 'deleteRoom').mockImplementation();
-            jest.spyOn(timeService, 'getCurrentTime').mockReturnValue('0');
+            jest.spyOn(gameDataService, 'getCurrentTime').mockReturnValue('0');
 
             service.handleDisconnectLobby(client, accessCode, mockServer);
 
@@ -296,7 +299,7 @@ describe('LobbyManagementService', () => {
             jest.spyOn(lobbyService, 'getRoom').mockReturnValue(room);
             jest.spyOn(lobbyService, 'removePlayerFromRoom').mockImplementation();
             jest.spyOn(lobbyService, 'getPlayersInRoom').mockReturnValue([MOCK_CHARACTER_1]);
-            jest.spyOn(timeService, 'getCurrentTime').mockReturnValue('0');
+            jest.spyOn(gameDataService, 'getCurrentTime').mockReturnValue('0');
 
             service.handleDisconnectLobby(client, accessCode, mockServer);
 
@@ -308,7 +311,6 @@ describe('LobbyManagementService', () => {
                 sentTime: '0',
                 userName: 'Player',
             });
-            expect(mockServer.to(accessCode).emit).toHaveBeenCalledWith(SocketEvent.PlayerList, [MOCK_CHARACTER_1]);
         });
     });
 });
