@@ -1,5 +1,5 @@
 <div id="combat-container">
-    <div id="character-container">
+    <div class="horizontal-container">
         <div id="character">
             <p>{{ this.character.name }}</p>
             <img class="skin-image" [src]="this.character.skin.skinUrl" draggable="false" />
@@ -46,13 +46,15 @@
             <span class="attribute">: {{ this.character.d6Attribute }}</span>
         </div>
     </div>
-    <div id="inventory-container">
-        <span>Inventaire : </span>
-        <div class="item-container" [style.backgroundImage]="'url(assets/ITEM_FRAME.png)'"></div>
-        <div class="item-container" [style.backgroundImage]="'url(assets/ITEM_FRAME.png)'"></div>
-    </div>
-    <div class="actions-container">
-        <span class="attribute">Déplacement restants : {{ this.character.movementLeft }}</span>
-        <span class="attribute">Actions restantes ce tour : {{ this.character.actionsLeft }}</span>
+
+    <div class="horizontal-container">
+        <div id="inventory-container">
+            <div class="item-container" [style.backgroundImage]="'url(assets/ITEM_FRAME.png)'"></div>
+            <div class="item-container" [style.backgroundImage]="'url(assets/ITEM_FRAME.png)'"></div>
+        </div>
+        <div class="actions-container">
+            <span class="attribute">Mouvements : {{ this.character.movementLeft }}</span>
+            <span class="attribute">Actions : {{ this.character.actionsLeft }}</span>
+        </div>
     </div>
 </div>

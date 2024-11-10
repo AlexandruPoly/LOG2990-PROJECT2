@@ -13,7 +13,9 @@
 }
 
 .combat-box {
-    background: #333;
+    background-color: #333;
+    height: 500px;
+    width: 800px;
     padding: 20px;
     border-radius: 5px;
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
@@ -27,21 +29,22 @@
     justify-content: space-between;
     align-items: center;
     width: 100%;
+    padding-bottom: 20px;
 }
 
 .stat {
     display: inline-block;
-    height: 15px;
-    width: auto;
-}
-
-.dice-img {
     height: 25px;
     width: auto;
 }
 
+.dice-img {
+    height: 50px;
+    width: auto;
+}
+
 .skin-image {
-    height: 15px;
+    height: 200px;
     width: auto;
 }
 
@@ -61,4 +64,53 @@
     flex-direction: column;
     justify-content: center;
     align-items: center;
+}
+
+.stat-container {
+    padding-top: 10px;
+}
+
+.dice-container {
+    display: flex;
+    flex-direction: row;
+    padding-top: 10px;
+}
+
+.flee-text {
+    padding-top: 10px;
+    padding-bottom: 10px;
+}
+
+.button-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+app-eight-bit-button {
+    margin-left: 5px;
+    margin-right: 5px;
+}
+
+.attribute {
+    display: flex;
+    padding: 10px;
+}
+
+#vs {
+    font-size: 50px;
+    padding: 0 20px;
+    padding-top: 100px;
+}
+
+.name {
+    padding-bottom: 10px;
+}
+
+#vs-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    transform: translateY(-100px);
 }

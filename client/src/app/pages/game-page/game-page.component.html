@@ -3,7 +3,7 @@
     <div class="container">
         <app-sidebar class="sidebar">
             <div class="timer-container">
-                @if(!this.isBetweenTurns){
+                @if(!this.isBetweenTurns && !this.inCombat){
                 <span class="timer">{{ this.countDown }}</span>
                 }@else {
                 <span class="timer">--</span>
