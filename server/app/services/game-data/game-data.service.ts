@@ -24,7 +24,7 @@ export class GameDataService {
         };
         this.gameData.set(accessCode, newGameData);
 
-        this.timerService.storeTimer(accessCode, { countDown: 0, timeStamp: 0, interval: null, expirationEvent: '' });
+        this.timerService.storeTimer(accessCode, { countDown: 0, timeStamp: 0, interval: null });
     }
 
     getPlayerById(accessCode: string, playerId: string): Character | undefined {
