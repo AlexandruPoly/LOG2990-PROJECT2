@@ -2,77 +2,33 @@
 <body>
     <div class="container">
         <app-sidebar class="sidebar">
-            <div class="center-container">
+            <div class="timer-container">
+                @if(!this.isBetweenTurns && !this.inCombat){
+                <span class="timer">{{ this.countDown }}</span>
+                }@else {
+                <span class="timer">--</span>
+                }
                 <span id="map-size">Carte : {{ this.gameMap.mapSize }} x {{ this.gameMap.mapSize }}</span>
-            </div>
-            <div class="center-container">
-                <span>Joueurs : {{ this.characterList.length }}</span>
+                <span>Joueurs : {{ this.characterList.length }} </span>
             </div>
             <app-player-list-game-view
                 [characterList]="this.characterList"
                 [currentCharacter]="this.playerCharacter"
                 [exitedPlayers]="this.exitedPlayers"
             ></app-player-list-game-view>
+            <app-game-view-character-info [character]="this.playerCharacter"></app-game-view-character-info>
 
-            <div id="character-info">
-                <p>Vos informations :</p>
-                <p>Nom : {{ this.playerCharacter.name }}</p>
-                <p>Avatar :</p>
-
-                <img class="skin-image" [src]="this.playerCharacter.skin.skinUrl" draggable="false" />
-                <div class="stat-container">
-                    @for(img of this.statToArray(this.playerCharacter.health); track $index){
-                    <img class="stat" src="assets/stats/HEART.png" />
-                    } @for(img of this.statToArray(this.playerCharacter.maxHealth - this.playerCharacter.health); track $index){
-                    <img class="stat" src="assets/stats/EMPTY_HEART.png" />
-                    }
-                </div>
-
-                <p>Rapidité :</p>
-
-                <div class="stat-container">
-                    @for(entry of this.statToArray(this.playerCharacter.speed); track $index){
-                    <img class="stat" src="assets/stats/BOOTS_SPEED.png" />
-                    }
-                </div>
-
-                <p>Attaque :</p>
-
-                <div class="stat-container">
-                    @for(entry of this.statToArray(this.playerCharacter.damage); track $index){
-                    <img class="stat" src="assets/stats/SWORD.png" />
-                    }
-                </div>
-
-                <p>Défense :</p>
-
-                <div class="stat-container">
-                    @for(entry of this.statToArray(this.playerCharacter.defense); track $index){
-                    <img class="stat" src="assets/stats/SHIELD.png" />
-                    }
-                </div>
-
-                <div class="stat-container">
-                    <span class="attribute">Dé 4 assigné : {{ this.playerCharacter.d4Attribute }}</span>
-                </div>
-                <span class="attribute">Dé 6 assigné : {{ this.playerCharacter.d6Attribute }}</span>
-            </div>
-            <div>
-                <div class="item-container" [style.backgroundImage]="'url(assets/ITEM_FRAME.png)'"></div>
-                <div class="item-container" [style.backgroundImage]="'url(assets/ITEM_FRAME.png)'"></div>
-            </div>
-            <div class="stat-container">
-                <span class="attribute">Déplacement restants : </span>
-                <span>{{ this.playerCharacter.movementLeft }}</span>
-            </div>
-            <div class="stat-container">
-                <span class="attribute">Actions restantes ce tour : </span>
-                @if(this.playerCharacter.isActionLeft){
-                <span>1</span>
-                }@else {
-                <span>0</span>
-                }
-            </div>
+            @if(this.inCombat){
+            <app-combat-view></app-combat-view>} @if(isActivePlayer && !this.inCombat){
+            <app-eight-bit-button backgroundColor="#0000ff" label="  Terminer son tour  " (click)="endTurn()"></app-eight-bit-button>
+            }@else {
+            <app-eight-bit-button [isActive]="false" backgroundColor="#A9A9A9" label="  Terminer son tour  "></app-eight-bit-button>}
+            @if(!this.isPerformingAction && this.possibleActionTab.length > 0 && !this.inCombat && isActivePlayer){
+            <app-eight-bit-button backgroundColor="#00ff00" label="Exécuter une action" (click)="performAction()"></app-eight-bit-button>
+            }@else{
+            <app-eight-bit-button [isActive]="false" backgroundColor="#A9A9A9" label="Exécuter une action"></app-eight-bit-button>
+            }
+            <app-eight-bit-button backgroundColor="#ff0000" label="Abandonner la partie" (click)="this.forfeitGame()"></app-eight-bit-button>
             @if(isActivePlayer){
             <app-tile-infos-viewer></app-tile-infos-viewer>
             }
@@ -89,27 +45,6 @@
             </div>
         </section>
 
-        <app-sidebar class="sidebar" id="right-sidebar">
-            <div class="center-container">
-                @if(!this.isBetweenTurns){
-                <p class="timer">{{ this.countDown }}</p>
-                }@else {
-                <p class="timer">--</p>
-                }
-            </div>
-            <app-combat-view></app-combat-view>
-            @if(isActivePlayer && !this.inCombat){
-            <app-eight-bit-button backgroundColor="#0000ff" label="Terminer son tour" (click)="endTurn()"></app-eight-bit-button>
-            }@else {
-            <app-eight-bit-button [isActive]="false" backgroundColor="#A9A9A9" label="Terminer son tour"></app-eight-bit-button>}
-            @if(this.playerCharacter.isActionLeft && !this.isPerformingAction && this.possibleActionTab&&this.possibleActionTab.length > 0 &&
-            !this.inCombat && isActivePlayer){
-            <app-eight-bit-button backgroundColor="#00ff00" label="Exécuter une action" (click)="performAction()"></app-eight-bit-button>
-            }@else{
-            <app-eight-bit-button [isActive]="false" backgroundColor="#A9A9A9" label="Exécuter une action"></app-eight-bit-button>
-            }
-            <app-eight-bit-button backgroundColor="#ff0000" label="Abandonner la partie" (click)="this.forfeitGame()"></app-eight-bit-button>
-        </app-sidebar>
         <app-chat-and-logs [isLog]="true" [userName]="this.playerCharacter.name" [accessCode]="accessCode" [isLog]="true"></app-chat-and-logs>
     </div>
     @if(this.showForfeitConfirm){

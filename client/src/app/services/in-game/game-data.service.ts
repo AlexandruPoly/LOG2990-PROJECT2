@@ -198,6 +198,7 @@ export class GameDataService {
         this.accessCode = accessCode;
         this.characterList = characterList;
         this._possibleActionTab = [];
+        this._inCombat = false;
         this._defenderDice = 1;
         this._attackerDice = 1;
     }

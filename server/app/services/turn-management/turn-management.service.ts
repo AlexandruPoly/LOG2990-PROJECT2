@@ -60,7 +60,7 @@ export class TurnManagementService {
     }
     resetPlayerInfo(player: Character) {
         player.movementLeft = player.speed;
-        player.isActionLeft = true;
+        player.actionsLeft = 1;
     }
     startEndGameTimer(server: Server, accessCode: string) {
         const timer: Timer = this.timerService.initializeTimer(accessCode, END_GAME_DURATION);

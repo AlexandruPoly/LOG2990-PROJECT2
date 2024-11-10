@@ -16,6 +16,8 @@
 .message-box {
     background: #333;
     padding: 20px;
+    height: 500px;
+    width: 800px;
     border-radius: 5px;
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
     text-align: center;
@@ -28,15 +30,16 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 20px;
+    gap: 10px;
 }
 
 .top-text {
-    font-size: 32px;
+    font-size: 16px;
 }
 
 .skin-image {
-    padding-top: 10%;
+    height: 300px;
+    width: auto;
 }
 
 #crown {
