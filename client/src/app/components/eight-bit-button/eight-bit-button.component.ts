@@ -17,6 +17,7 @@ export class EightBitButtonComponent implements OnInit {
     @Input() isActive: boolean = true;
     @Input() width: string;
     @Input() height: string;
+    @Input() fontSize: string;
 
     boxShadow: string;
     boxShadowColor: string;
@@ -33,6 +34,7 @@ export class EightBitButtonComponent implements OnInit {
       --box-shadow: ${this.boxShadow};
       --width: ${this.width};
       --height: ${this.height};
+      --font-size: ${this.fontSize};
     `);
     }
     ngOnInit() {

@@ -11,30 +11,28 @@
         <p>
             {{ character.name }}
         </p>
-        <div id="wins">
-            @for(img of this.statToArray(this.character.gamesWon); track $index){
+
+        <div class="wins-container">
+            @for(img of this.statToArray(character.gamesWon); track $index){
             <img class="wins" src="assets/VICTORY_POINT_FILLED.png" draggable="false" />
-            } @for(img of this.statToArray((this.combatsToWin-this.character.gamesWon)); track $index) {
+            } @for(img of this.statToArray((this.combatsToWin-character.gamesWon)); track $index) {
             <img class="wins" src="assets/VICTORY_POINT_EMPTY.png" draggable="false" />
             }
         </div>
     </div>
-    }
-   
-    @for (player of exitedPlayers; track $index) {
-        <div class="container exited-player">
-            @if (player.isAdmin) {
-                <img class="img" src="assets/CROWN.png" draggable="false" />
+    } @for (player of exitedPlayers; track $index) {
+    <div class="container exited-player">
+        @if (player.isAdmin) {
+        <img class="img" src="assets/CROWN.png" draggable="false" />
+        }
+        <p class="exited-player-name">{{ player.name }}</p>
+        <div class="wins-container">
+            @for (img of this.statToArray(player.gamesWon); track $index) {
+            <img class="wins" src="assets/VICTORY_POINT_FILLED.png" draggable="false" />
+            } @for (img of this.statToArray(this.combatsToWin - player.gamesWon); track $index) {
+            <img class="wins" src="assets/VICTORY_POINT_EMPTY.png" draggable="false" />
             }
-            <p class="exited-player-name">{{ player.name }}</p>
-            <div id="wins">
-                @for (img of this.statToArray(player.gamesWon); track $index) {
-                    <img class="wins" src="assets/VICTORY_POINT_FILLED.png" draggable="false" />
-                }
-                @for (img of this.statToArray(this.combatsToWin - player.gamesWon); track $index) {
-                    <img class="wins" src="assets/VICTORY_POINT_EMPTY.png" draggable="false" />
-                }
-            </div>
         </div>
+    </div>
     }
 </div>
