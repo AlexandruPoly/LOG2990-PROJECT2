@@ -38,16 +38,15 @@ export class TimerService {
     }
 
     startTimer(destination: string | string[], server: Server, timer: Timer, callback: () => void) {
-        let timerCountDown = timer.countDown;
-        server.to(destination).emit(SocketEvent.CountDownUpdate, timerCountDown);
-        timerCountDown--;
+        server.to(destination).emit(SocketEvent.CountDownUpdate, timer.countDown);
+        timer.countDown--;
 
         if (timer.interval) clearInterval(timer.interval);
 
         timer.interval = setInterval(() => {
-            server.to(destination).emit(SocketEvent.CountDownUpdate, timerCountDown);
-            timerCountDown--;
-            if (timerCountDown < LOWER_BOUND) {
+            server.to(destination).emit(SocketEvent.CountDownUpdate, timer.countDown);
+            timer.countDown--;
+            if (timer.countDown < LOWER_BOUND) {
                 this.stopTimer(timer);
                 callback();
             }

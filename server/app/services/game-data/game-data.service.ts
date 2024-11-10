@@ -71,6 +71,9 @@ export class GameDataService {
 
     getGameMapTile(accessCode: string, pos: Coordinate): Tile | undefined {
         const gameData = this.gameData.get(accessCode);
+        if (!gameData || pos.x < 0 || pos.y < 0 || pos.x >= gameData.gameMap.mapGrid.length || pos.y >= gameData.gameMap.mapGrid[0].length) {
+            return undefined;
+        }
         return gameData ? gameData.gameMap.mapGrid[pos.x][pos.y] : undefined;
     }
 
