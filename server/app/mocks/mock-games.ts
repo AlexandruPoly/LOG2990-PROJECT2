@@ -83,3 +83,9 @@ export const MOCK_GAME_DATA_1 = {
     activePlayerIndex: 1,
     timer: { countDown: 0, timeStamp: 0, interval: null, expirationEvent: '' },
 };
+export const MOCK_MAP_GRID_FULL_INVALID_TILE = [
+    [CLOSED_DOOR, CLOSED_DOOR, CLOSED_DOOR],
+    [CLOSED_DOOR, MOCK_TILE_2, CLOSED_DOOR],
+    [CLOSED_DOOR, CLOSED_DOOR, MOCK_TILE_2],
+];
+export const MOCK_MAP_GRID_FULL_VALID_TILE = Array.from({ length: 10 }, (_) => Array.from({ length: 10 }, (_) => MOCK_TILE_1));

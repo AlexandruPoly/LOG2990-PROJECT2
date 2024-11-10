@@ -84,7 +84,7 @@ export class MovementService {
     }
 
     getFirstPossibleRespawnPosition(mapGrid: Tile[][], spawnPoint: Coordinate, player: Character, characterList: Character[]): Coordinate {
-        if (player.position === spawnPoint) {
+        if (player.position.x === spawnPoint.x && player.position.y === spawnPoint.y) {
             return spawnPoint;
         }
         const directions = DIRECTIONS;
@@ -104,9 +104,7 @@ export class MovementService {
                 }
                 visited.add(key);
                 const moveCost = this.movementCost(mapGrid[newX][newY].tileType);
-                console.log('Move cost:', moveCost);
                 if (moveCost !== Infinity && !this.isCharacterOnTile(characterList, { x: newX, y: newY }, player.id)) {
-                    console.log('Found respawn point');
                     return { x: newX, y: newY };
                 }
                 queue.push({ x: newX, y: newY });
