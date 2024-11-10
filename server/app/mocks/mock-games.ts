@@ -89,3 +89,12 @@ export const MOCK_MAP_GRID_FULL_INVALID_TILE = [
     [CLOSED_DOOR, CLOSED_DOOR, MOCK_TILE_2],
 ];
 export const MOCK_MAP_GRID_FULL_VALID_TILE = Array.from({ length: 10 }, (_) => Array.from({ length: 10 }, (_) => MOCK_TILE_1));
+
+export const MOCK_REACHABLE_TILE_INFO = {
+    coordinate: { x: 1, y: 0 },
+    cost: 1,
+    path: [
+        { x: 0, y: 0 },
+        { x: 1, y: 0 },
+    ],
+};
