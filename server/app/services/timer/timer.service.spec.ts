@@ -11,7 +11,9 @@ describe('TimerService', () => {
     let service: TimerService;
     let mockServer: Server;
     let mockTimer: Timer;
+    let mockCallback;
     const testAccessCode = 'test-access-code';
+    
 
     beforeEach(async () => {
         const module: TestingModule = await Test.createTestingModule({
@@ -20,6 +22,7 @@ describe('TimerService', () => {
 
         service = module.get<TimerService>(TimerService);
         mockServer = { to: jest.fn().mockReturnThis(), emit: jest.fn() } as unknown as Server;
+        mockCallback = jest.fn();
 
         mockTimer = {
             countDown: 10,
@@ -30,6 +33,27 @@ describe('TimerService', () => {
 
     afterEach(() => {
         jest.clearAllTimers();
+    });
+
+    it('should not call stopTimer or callback when countDown is greater than LOWER_BOUND', () => {
+        mockTimer.countDown = LOWER_BOUND + 1;
+        jest.spyOn(service, 'stopTimer');
+        // const callback = jest.fn();
+        service.checkTimerEndAndCallBack(mockTimer, mockCallback);
+
+        expect(service.stopTimer).not.toHaveBeenCalled();
+        expect(mockCallback).not.toHaveBeenCalled();
+    });
+
+    it('should call stopTimer and callback when countDown is equal to LOWER_BOUND', () => {
+        mockTimer.countDown = LOWER_BOUND;
+        jest.spyOn(service, 'stopTimer');
+        // const callback = jest.fn();
+
+        service.checkTimerEndAndCallBack(mockTimer, mockCallback);
+
+        expect(service.stopTimer).toHaveBeenCalledWith(mockTimer);
+        expect(mockCallback).toHaveBeenCalledTimes(1);
     });
 
     describe('getTimer', () => {
@@ -90,30 +114,28 @@ describe('TimerService', () => {
         it('should call callback function and stop timer when countdown reaches LOWER_BOUND', () => {
             mockTimer.countDown = LOWER_BOUND + 1;
             service.storeTimer(testAccessCode, mockTimer);
-            const callback = jest.fn();
-
-
-            service.startTimer(testAccessCode, mockServer, mockTimer, callback);
+            
+            service.startTimer(testAccessCode, mockServer, mockTimer, mockCallback);
             jest.advanceTimersByTime(SECOND_IN_MS * 2);
 
             expect(mockServer.emit).toHaveBeenCalledWith(SocketEvent.CountDownUpdate, LOWER_BOUND);
-            expect(callback).toHaveBeenCalledTimes(1);
+            expect(mockCallback).toHaveBeenCalledTimes(1);
             expect(mockTimer.interval).toBeNull();
         });
     });
 
     describe('resumeTimer', () => {
         it('should resume the timer from the stored time stamp', () => {
-            const callback = jest.fn();
+            // const callback = jest.fn();
             mockTimer.timeStamp = 5;
             service.storeTimer(testAccessCode, mockTimer);
             jest.spyOn(service, 'startTimer');
             
+            service.resumeTimer(testAccessCode, mockServer, mockTimer, mockCallback);
 
-            service.resumeTimer(testAccessCode, mockServer, mockTimer, callback);
-
+            jest.advanceTimersByTime(SECOND_IN_MS);
             expect(mockTimer.countDown).toBe(mockTimer.timeStamp - 1);
-            expect(service.startTimer).toHaveBeenCalledWith(testAccessCode, mockServer, mockTimer, callback);
+            expect(service.startTimer).toHaveBeenCalledWith(testAccessCode, mockServer, mockTimer, mockCallback);
         });
     });
 
@@ -157,5 +179,11 @@ describe('TimerService', () => {
 
             expect(nonExistentTimer.timeStamp).toBeNull();
         });
+    });
+    it('should delete the timer', () => {  
+        service.storeTimer(testAccessCode, mockTimer);
+        service.deleteTimer(testAccessCode);
+
+        expect(service.getTimer(testAccessCode)).toBeUndefined();
     });
 });
