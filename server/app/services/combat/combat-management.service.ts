@@ -109,7 +109,6 @@ export class CombatManagementService {
             if (hasActivePlayerBeenDefeated) this.turnManagementService.endTurn(server, accessCode);
             else 
                 this.turnManagementService.resumeTurnTimer(accessCode, server);
-               
             server.to(accessCode).emit(SocketEvent.UpdatePlayerList, this.gameDataService.getPlayerList(accessCode));
         }
     }
