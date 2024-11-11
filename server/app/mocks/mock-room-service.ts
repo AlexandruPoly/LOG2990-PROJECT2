@@ -17,4 +17,5 @@ export const mockRoomService = {
         }
         return undefined;
     }),
+    selectSkin: jest.fn(),
 };

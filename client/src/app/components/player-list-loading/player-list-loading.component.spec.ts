@@ -25,7 +25,7 @@ describe('PlayerListLoadingComponent', () => {
     beforeEach(() => {
         fixture = TestBed.createComponent(PlayerListLoadingComponent);
         component = fixture.componentInstance;
-        mockLoadingPageService = TestBed.inject(LoadingPageService) as MockLoadingPageService;
+        mockLoadingPageService = TestBed.inject(LoadingPageService);
         fixture.detectChanges();
     });
 
@@ -34,14 +34,17 @@ describe('PlayerListLoadingComponent', () => {
     });
 
     it('should select a player if they are not admin and not already selected', () => {
+        mockLoadingPageService.selectedPlayer = null;
+        MOCK_CHARACTER_1.isAdmin = false;
+
         component.select(MOCK_CHARACTER_1);
 
-        expect(mockLoadingPageService.selectedPlayer).toEqual(MOCK_CHARACTER_1);
+        expect(mockLoadingPageService.selectedPlayer as Character | null).toEqual(MOCK_CHARACTER_1);
     });
 
     it('should deselect a player if they are already selected', () => {
-        component.select(MOCK_CHARACTER_1); // Select the player first
-        component.select(MOCK_CHARACTER_1); // Deselect the player
+        component.select(MOCK_CHARACTER_1);
+        component.select(MOCK_CHARACTER_1);
 
         expect(mockLoadingPageService.selectedPlayer).toBeNull();
     });

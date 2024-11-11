@@ -4,6 +4,7 @@ export enum SocketEvent {
     PlayerKicked = 'playerKicked',
     AdminFailed = 'adminFailed',
     RoomCreated = 'roomCreated',
+    SkinSelected = 'skinSelected',
     PlayerJoined = 'playerJoined',
     RoomLocked = 'roomLocked',
     RoomUnlocked = 'roomUnlocked',
