@@ -47,7 +47,7 @@ export class ActionManagementService {
         }
         this.turnManagementService.pauseTurnTimer(accessCode);
         for (let i = 1; i < reachableTileInfo.path.length; i++) {
-            await new Promise((resolve) => setTimeout(resolve, MOVEMENT_INTERVAL));
+            await this.emitDelay(MOVEMENT_INTERVAL);
             player.position = reachableTileInfo.path[i];
 
             const tileCost = this.movementService.getMovementCostForTileType(
@@ -69,6 +69,9 @@ export class ActionManagementService {
             this.emitPlayerList(accessCode, server);
         }
         this.turnManagementService.resumeTurnTimer(accessCode, server);
+    }
+    async emitDelay(ms: number) {
+        return new Promise((resolve) => setTimeout(resolve, ms));
     }
     async getActionsAvailable(server: Server, accessCode: string) {
         const activePlayer = this.gameDataService.getActivePlayer(accessCode);

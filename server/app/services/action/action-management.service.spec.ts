@@ -1,5 +1,5 @@
 import { MOCK_CHARACTER_1 } from '@app/mocks/mock-character';
-import { MOCK_GAME_MAP_1 } from '@app/mocks/mock-games';
+import { MOCK_GAME_MAP_1, MOCK_REACHABLE_TILE_INFO } from '@app/mocks/mock-games';
 import { Character } from '@common/character';
 import { LogMessage } from '@common/cons-log';
 import { SocketEvent } from '@common/cons-socket-events';
@@ -89,7 +89,6 @@ describe('ActionManagementService', () => {
             jest.spyOn(movementService, 'getReachableTilePath').mockReturnValue(null);
 
             await service.handlePlayerMoved(mockServer as Server, accessCode, characterId, destination);
-
             expect(mockServer.to).toHaveBeenCalledWith(accessCode);
             expect(mockServer.emit).toHaveBeenCalledWith(SocketEvent.LogMessage, {
                 userName: MOCK_CHARACTER_1.name,
@@ -97,6 +96,43 @@ describe('ActionManagementService', () => {
                 sentTime: expect.any(Number),
             });
             expect(mockServer.emit).toHaveBeenCalledWith(SocketEvent.PlayerMoved);
+        });
+        it('should end turn if player falls on ice', async () => {
+            const destination: Coordinate = { x: 1, y: 0 };
+            jest.spyOn(gameDataService, 'getPlayerById');
+            jest.spyOn(gameDataService, 'getGameMap').mockReturnValue(MOCK_GAME_MAP_1);
+            jest.spyOn(movementService, 'calculateReachableTilesWithPaths').mockResolvedValueOnce;
+            jest.spyOn(movementService, 'getReachableTilePath').mockReturnValue(MOCK_REACHABLE_TILE_INFO);
+            jest.spyOn(movementService, 'fallOnIce').mockReturnValue(true);
+            jest.spyOn(service, 'emitDelay').mockImplementation(() => Promise.resolve());
+            await service.handlePlayerMoved(mockServer as Server, accessCode, characterId, destination);
+
+            expect(turnManagementService.endTurn).toHaveBeenCalledWith(mockServer, accessCode);
+        });
+        it('should emit playerList if player moves', async () => {
+            const destination: Coordinate = { x: 1, y: 1 };
+            jest.spyOn(gameDataService, 'getPlayerById');
+            jest.spyOn(gameDataService, 'getGameMap').mockReturnValue(MOCK_GAME_MAP_1);
+            jest.spyOn(movementService, 'calculateReachableTilesWithPaths').mockResolvedValueOnce;
+            jest.spyOn(movementService, 'getReachableTilePath').mockReturnValue(MOCK_REACHABLE_TILE_INFO);
+            jest.spyOn(movementService, 'getMovementCostForTileType').mockReturnValue(1);
+            jest.spyOn(movementService, 'fallOnIce').mockReturnValue(false);
+            jest.spyOn(service, 'emitDelay').mockImplementation(() => Promise.resolve());
+            jest.spyOn(service, 'emitPlayerList');
+            await service.handlePlayerMoved(mockServer as Server, accessCode, characterId, destination);
+
+            expect(service.emitPlayerList).toHaveBeenCalled();
+            expect(turnManagementService.resumeTurnTimer).toHaveBeenCalled();
+        });
+
+        it('should return if gameMap is not found', async () => {
+            const destination: Coordinate = { x: 1, y: 1 };
+            jest.spyOn(gameDataService, 'getPlayerById');
+            jest.spyOn(gameDataService, 'getGameMap').mockReturnValue(null);
+
+            await service.handlePlayerMoved(mockServer as Server, accessCode, characterId, destination);
+
+            expect(mockServer.to).not.toHaveBeenCalled();
         });
     });
 
@@ -130,7 +166,19 @@ describe('ActionManagementService', () => {
             expect(turnManagementService.endTurn).toHaveBeenCalledWith(mockServer, accessCode);
         });
     });
+    describe('emitDelay', () => {
+        it('should resolve after the specified delay', async () => {
+            const delay = 1000;
+            const start = Date.now();
 
+            const promise = service.emitDelay(delay);
+            jest.advanceTimersByTime(delay);
+            await promise;
+
+            const end = Date.now();
+            expect(end - start).toBeGreaterThanOrEqual(delay);
+        });
+    });
     describe('verifyPlayerCanContinueTurn', () => {
         it('should return true if player has actions left or movement left', () => {
             const actionTab = [{ x: 1, y: 1 }];
@@ -149,5 +197,9 @@ describe('ActionManagementService', () => {
 
             expect(result).toBe(false);
         });
+    });
+    it('should Emit PlayerList', () => {
+        service.emitPlayerList(accessCode, mockServer as Server);
+        expect(mockServer.emit).toHaveBeenCalledWith(SocketEvent.UpdatePlayerList, gameDataService.getPlayerList(accessCode));
     });
 });

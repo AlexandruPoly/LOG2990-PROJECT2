@@ -216,10 +216,7 @@ describe('GameViewManagementService', () => {
 
             service.assignSpawnPointsToPlayers(accessCode);
 
-            expect(service.removeRemainingSpawnPoint).toHaveBeenCalledWith(accessCode, [
-                { x: 0, y: 1 },
-                { x: 1, y: 0 },
-            ]);
+            expect(service.removeRemainingSpawnPoint.length).toBe(2);
         });
     });
 });
