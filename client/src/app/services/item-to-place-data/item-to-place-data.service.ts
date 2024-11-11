@@ -19,7 +19,7 @@ export class ItemToPlaceDataService {
     randomItem: Item;
     spawnPoint: Item;
     numberSpawnPointToPlace: number;
-    numberRandItemToPlace: number;
+    numberItemToPlace: number;
     itemList: { [key: string]: Item };
     draggedItem: string;
     isTileSelected: boolean = false;
@@ -39,7 +39,7 @@ export class ItemToPlaceDataService {
         this.randomItem = this.itemService.createItem(ItemType.RandomItem);
         this.spawnPoint = this.itemService.createItem(ItemType.SpawnPoint);
         this.numberSpawnPointToPlace = Number(this.itemService.getSpawnPointAndItemNumber(this.gameMap.mapSize));
-        this.numberRandItemToPlace = Number(this.itemService.getSpawnPointAndItemNumber(this.gameMap.mapSize));
+        this.numberItemToPlace = Number(this.itemService.getSpawnPointAndItemNumber(this.gameMap.mapSize));
         this.initializeItemList();
         this.draggedItem = '';
     }
@@ -55,9 +55,18 @@ export class ItemToPlaceDataService {
             [ItemType.SpawnPoint]: this.spawnPoint,
         };
     }
+
+    changeStateAllItems(newState: boolean): void {
+        for (const itemType in this.itemList) {
+            if (itemType !== ItemType.SpawnPoint) {
+                this.itemList[itemType].isActive = newState;
+            }
+        }
+    }
     getItem(itemType: string): Item {
         return this.itemList[itemType];
     }
+
     getTile(coord: Coordinate): Tile {
         return this.gameMap.mapGrid[coord.x][coord.y];
     }
