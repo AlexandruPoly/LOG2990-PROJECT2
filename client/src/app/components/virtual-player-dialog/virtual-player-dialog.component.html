@@ -1,0 +1,68 @@
+<div class="container">
+    <h1 mat-dialog-title>Création du joueur virtuel</h1>
+    <div class="character-customization" mat-dialog-content>
+        <section>
+            <h2>Nom du personnage</h2>
+            <mat-form-field>
+                <mat-label>Nom</mat-label>
+                <input matInput required [(ngModel)]="characterName" maxlength="15" />
+            </mat-form-field>
+        </section>
+        <section>
+            <h2>Choix de personnage</h2>
+            @for(skin of skins; track skin.name) {
+            <img
+                draggable="false"
+                [src]="skin.skinUrl"
+                alt="{{ skin.name }}"
+                width="75"
+                height="75"
+                (click)="selectSkin(skin)"
+                [class.selected-skin]="selectedSkin?.name === skin.name"
+            />
+            }
+        </section>
+        <section>
+            <li class="attribute">
+                <span
+                    [class.selected-attribute]="virtualType === 'Agressif'"
+                    [class.not-selected]="virtualType === 'Defensif'"
+                    matTooltip="Joueur virtuel de type agressif"
+                    matTooltipPosition="left"
+                >
+                    Agressif {{ virtualType }}
+                </span>
+                <img
+                    matTooltipPosition="right"
+                    src="assets/bonus.png"
+                    alt="bonus"
+                    width="20"
+                    height="20"
+                    (click)="selectVirtualType('Agressif')"
+                />
+            </li>
+            <li class="attribute">
+                <span
+                    [class.selected-attribute]="virtualType === 'Defensif'"
+                    [class.not-selected]="virtualType === 'Agressif'"
+                    matTooltip="Joueur virtuel de type defensif"
+                    matTooltipPosition="left"
+                >
+                    Défensif {{ virtualType }}
+                </span>
+                <img
+                    matTooltipPosition="right"
+                    src="assets/bonus.png"
+                    alt="bonus"
+                    width="20"
+                    height="20"
+                    (click)="selectVirtualType('Defensif')"
+                />
+            </li>
+        </section>
+    </div>
+    <div class="button-group">
+        <app-eight-bit-button class="button" (click)="onConfirm()" label="Confirmer" backgroundColor="#0000ff"></app-eight-bit-button>
+        <app-eight-bit-button class="button" (click)="onCancel()" label="Annuler" backgroundColor="#9932CC"></app-eight-bit-button>
+    </div>
+</div>

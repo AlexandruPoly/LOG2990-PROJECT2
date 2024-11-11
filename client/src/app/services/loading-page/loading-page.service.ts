@@ -1,12 +1,14 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { GameMap } from '@app/interfaces/game-map';
+import { MatDialog } from '@angular/material/dialog';
 import { ErrorService } from '@app/services/error/error.service';
 import { ItemService } from '@app/services/item/item.service';
 import { ChatAndLogsSocketService } from '@app/services/room-socket/chat-and-logs-socket.service';
 import { SocketClientService } from '@app/services/room-socket/socket-client.service';
 import { Character } from '@common/character';
 import { SocketEvent } from '@common/cons-socket-events';
+import { VirtualPlayerCreationDialogComponent } from '@app/components/virtual-player-dialog/virtual-player-dialog.component';
 
 @Injectable({
     providedIn: 'root',
@@ -24,6 +26,7 @@ export class LoadingPageService {
     constructor(
         public socketClientService: SocketClientService,
         private router: Router,
+        private dialog: MatDialog,
         private errorMessageService: ErrorService,
         private chatAndLogsService: ChatAndLogsSocketService,
         private itemService: ItemService,
@@ -146,5 +149,15 @@ export class LoadingPageService {
 
     startGame(): void {
         this.socketClientService.send(SocketEvent.StartGame, this.accessCode);
+    }
+
+    addVirtualPlayer(): void {
+        const dialogRef = this.dialog.open(VirtualPlayerCreationDialogComponent);
+        dialogRef.afterClosed().subscribe(async (result) => {
+            if (result) {
+                console.log(result);
+                this.socketClientService.send(SocketEvent.JoinRoom, { accessCode: this.accessCode, virtualPlayer: result });
+            }
+        });
     }
 }
