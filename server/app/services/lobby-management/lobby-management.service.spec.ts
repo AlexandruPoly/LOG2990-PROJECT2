@@ -109,23 +109,27 @@ describe('LobbyManagementService', () => {
     });
 
     describe('isRoomJoinable', () => {
-        it('should return the result from roomService.isRoomJoinable', () => {
-            const result = service.isRoomJoinable(MOCK_ROOM_ACCESS_CODE);
+        it('should return the result from roomService.isRoomJoinable', async () => {
+            const client = { ...mockSocket, emit: jest.fn() } as unknown as Socket;
+
+            const result = await service.isRoomJoinable(client, mockServer, MOCK_ROOM_ACCESS_CODE);
+
             expect(result).toEqual({ success: true });
+            expect(client.join).toHaveBeenCalledWith(MOCK_ROOM_ACCESS_CODE);
             expect(lobbyService.isRoomJoinable).toHaveBeenCalledWith(MOCK_ROOM_ACCESS_CODE);
         });
     });
 
     describe('joinRoom', () => {
-        it('should add player to room and emit events', () => {
+        it('should add player to room and emit events', async () => {
             const client = { ...mockSocket, id: 'player-socket-id', join: jest.fn() } as unknown as Socket;
 
+            jest.spyOn(service, 'isRoomJoinable').mockResolvedValue({ success: true });
             jest.spyOn(lobbyService, 'addPlayerToRoom').mockReturnValue(true);
             jest.spyOn(lobbyService, 'getPlayersInRoom').mockReturnValue([{ ...MOCK_CHARACTER_1, socketId: 'player-socket-id' }]);
 
-            service.joinRoom(client, { accessCode: MOCK_ROOM_ACCESS_CODE, character: MOCK_CHARACTER_1 }, mockServer);
+            await service.joinRoom(client, { accessCode: MOCK_ROOM_ACCESS_CODE, character: MOCK_CHARACTER_1 }, mockServer);
 
-            expect(client.join).toHaveBeenCalledWith(MOCK_ROOM_ACCESS_CODE);
             expect(lobbyService.addPlayerToRoom).toHaveBeenCalledWith(MOCK_ROOM_ACCESS_CODE, {
                 ...MOCK_CHARACTER_1,
                 socketId: 'player-socket-id',
