@@ -155,8 +155,7 @@ export class LoadingPageService {
         const dialogRef = this.dialog.open(VirtualPlayerCreationDialogComponent);
         dialogRef.afterClosed().subscribe(async (result) => {
             if (result) {
-                console.log(result);
-                this.socketClientService.send(SocketEvent.JoinRoom, { accessCode: this.accessCode, character: result });
+                this.socketClientService.send(SocketEvent.JoinRoom, { accessCode: this.accessCode, character: result.character });
             }
         });
     }

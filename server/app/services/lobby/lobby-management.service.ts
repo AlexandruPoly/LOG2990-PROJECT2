@@ -68,6 +68,7 @@ export class LobbyManagementService {
         if (success) {
             // await client.join(data.accessCode);
             const players = this.lobbyService.getPlayersInRoom(data.accessCode);
+            console.log('players', players);
             server.to(data.accessCode).emit(SocketEvent.PlayerJoined, players);
         }
         return null;
