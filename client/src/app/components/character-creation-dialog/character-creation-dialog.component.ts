@@ -112,6 +112,7 @@ export class CharacterCreationDialogComponent {
             fleeAttemptRemaining: N_FLEE_ATTEMPT,
             movementLeft: this.attributes.speed,
             actionsLeft: 1,
+            inventory: [],
         };
 
         this.dialogRef.close({ character: this.character });

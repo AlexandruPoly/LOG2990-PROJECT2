@@ -1,5 +1,6 @@
 import { DIRECTIONS, FALL_ON_ICE_CHANCE, PERCENT } from '@app/const/const-values';
 import { Character } from '@common/character';
+import { ItemType } from '@common/const-items';
 import { TileType } from '@common/const-tile';
 import { Coordinate } from '@common/coordinate';
 import { ReachableTileInfo } from '@common/reachable-tile-info';
@@ -164,6 +165,12 @@ export class MovementService {
         return false;
     }
 
+    getItemOnTile(tile: Tile): string {
+        if (tile.itemType && tile.itemType !== ItemType.SpawnPoint) {
+            return tile.itemType;
+        }
+        return '';
+    }
     getReachableTilePath(possibleMoves: ReachableTileInfo[], destination: Coordinate): ReachableTileInfo | undefined {
         return possibleMoves.find((path) => path.coordinate.x === destination.x && path.coordinate.y === destination.y);
     }

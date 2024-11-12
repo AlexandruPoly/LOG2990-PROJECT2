@@ -22,6 +22,7 @@ export const MOCK_CHARACTER_1: Character = {
     fleeAttemptRemaining: 2,
     movementLeft: 2,
     actionsLeft: 1,
+    inventory: [],
 };
 export const MOCK_CHARACTER_2: Character = {
     name: 'John',
@@ -41,6 +42,7 @@ export const MOCK_CHARACTER_2: Character = {
     fleeAttemptRemaining: 2,
     actionsLeft: 1,
     movementLeft: 2,
+    inventory: [],
 };
 export const MOCK_CHARACTER_NO_POSITION: Character = { ...MOCK_CHARACTER_1, position: {} as Coordinate };
 

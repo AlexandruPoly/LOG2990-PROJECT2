@@ -73,6 +73,9 @@ export class ChatAndLogsSocketService {
         this.socketClientService.on(SocketEvent.GameEnded, (data: { playerList: Character[]; sentTime: string }) => {
             this.sendEndGameMessage(data.playerList, data.sentTime);
         });
+        this.socketClientService.on(SocketEvent.ItemsOnMapChanged, (data: { userName: string; message: string; item: string; sentTime: string }) => {
+            this.logList.unshift({ sentTime: data.sentTime, userName: data.userName, message: data.message + ' ' + data.item });
+        });
     }
 
     sendMessage(messageInput: HTMLTextAreaElement, userName: string, accessCode: string) {
