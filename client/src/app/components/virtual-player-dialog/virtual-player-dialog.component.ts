@@ -12,7 +12,7 @@ import { ErrorService } from '@app/services/error/error.service';
 import { Character } from '@common/character';
 import { N_FLEE_ATTEMPT } from '@common/const';
 import { Skin } from '@common/skin';
-import { SKIN_LIST } from 'src/const/const-skins';
+import { SKIN_LIST } from '@common/const-skins';
 import { CharacterCreationError } from 'src/const/const-validation';
 import { v4 as uuidv4 } from 'uuid';
 @Component({
@@ -65,7 +65,7 @@ export class VirtualPlayerCreationDialogComponent {
     }
 
     randomAttributeDice(): void {
-        const attributes = ['defense', 'damage', 'health', 'speed'];
+        const attributes = ['defense', 'damage'];
         
         do {
             this.d6Attribute = attributes[Math.floor(Math.random() * attributes.length)];

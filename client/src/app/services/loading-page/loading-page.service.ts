@@ -156,7 +156,7 @@ export class LoadingPageService {
         dialogRef.afterClosed().subscribe(async (result) => {
             if (result) {
                 console.log(result);
-                this.socketClientService.send(SocketEvent.JoinRoom, { accessCode: this.accessCode, virtualPlayer: result });
+                this.socketClientService.send(SocketEvent.JoinRoom, { accessCode: this.accessCode, character: result });
             }
         });
     }
