@@ -184,5 +184,9 @@ export class InGameService {
         this.gameDataService.socketClientService.on(SocketEvent.EndGameTimerExpired, () => {
             this.router.navigate(['/']);
         });
+        this.gameDataService.socketClientService.on(SocketEvent.ItemsOnMapChanged, (data: { gameMap: GameMap; characterList: Character[] }) => {
+            this.gameDataService.gameMap = data.gameMap;
+            this.gameDataService.characterList = data.characterList;
+        });
     }
 }

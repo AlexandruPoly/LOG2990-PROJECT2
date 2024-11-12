@@ -134,6 +134,11 @@ export class GameDataService {
 
     set characterList(characterList: Character[]) {
         this._characterList = characterList;
+        for (const character of this._characterList) {
+            if (character.id === this._playerCharacter.id) {
+                this._playerCharacter = character;
+            }
+        }
     }
 
     set accessCode(accessCode: string) {

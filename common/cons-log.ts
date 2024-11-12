@@ -22,4 +22,5 @@ export enum LogMessage {
     InvalidMove = 'a tenté un mouvement invalide',
     NoActionPossible = "n'a pas d'action ou mouvement possible, son tour est terminé",
     CombatEndByDisconnect = 'a gagné le combat par la déconnexion de ',
+    ItemPickedUp = "a ramassé l'object",
 }

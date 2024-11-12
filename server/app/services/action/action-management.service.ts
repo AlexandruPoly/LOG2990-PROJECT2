@@ -54,6 +54,21 @@ export class ActionManagementService {
                 gameMap.mapGrid[reachableTileInfo.path[i].x][reachableTileInfo.path[i].y],
             );
 
+            const itemOnTile = this.movementService.getItemOnTile(gameMap.mapGrid[reachableTileInfo.path[i].x][reachableTileInfo.path[i].y]);
+
+            if (itemOnTile) {
+                this.gameDataService.getPlayerById(accessCode, characterId).inventory.push(itemOnTile);
+                delete this.gameDataService.getGameMapTile(accessCode, reachableTileInfo.path[i]).itemType;
+                server.to(accessCode).emit(SocketEvent.ItemsOnMapChanged, {
+                    gameMap: this.gameDataService.getGameMap(accessCode),
+                    characterList: this.gameDataService.getPlayerList(accessCode),
+                    userName: player.name,
+                    sentTime: this.gameDataService.getCurrentTime(),
+                    item: itemOnTile,
+                    message: LogMessage.ItemPickedUp,
+                });
+            }
+
             if (this.movementService.fallOnIce(gameMap.mapGrid[reachableTileInfo.path[i].x][reachableTileInfo.path[i].y].tileType)) {
                 server.to(accessCode).emit(SocketEvent.LogMessage, {
                     userName: player.name,
