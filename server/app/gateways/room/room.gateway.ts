@@ -77,13 +77,13 @@ export class RoomGateway {
     }
 
     @SubscribeMessage(SocketEvent.IsRoomJoinable)
-    handleIsRoomJoinable(client: Socket, accessCode: string) {
-        return this.lobbyManagementService.isRoomJoinable(client, this.server, accessCode);
+    async handleIsRoomJoinable(client: Socket, accessCode: string) {
+        return await this.lobbyManagementService.isRoomJoinable(client, this.server, accessCode);
     }
 
     @SubscribeMessage(SocketEvent.JoinRoom)
-    handleJoinRoom(client: Socket, data: { accessCode: string; character: Character }) {
-        return this.lobbyManagementService.joinRoom(client, data, this.server);
+    async handleJoinRoom(client: Socket, data: { accessCode: string; character: Character }) {
+        return await this.lobbyManagementService.joinRoom(client, data, this.server);
     }
 
     @SubscribeMessage(SocketEvent.SkinSelected)
