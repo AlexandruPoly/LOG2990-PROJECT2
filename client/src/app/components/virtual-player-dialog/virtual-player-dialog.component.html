@@ -2,27 +2,6 @@
     <h1 mat-dialog-title>Création du joueur virtuel</h1>
     <div class="character-customization" mat-dialog-content>
         <section>
-            <h2>Nom du personnage</h2>
-            <mat-form-field>
-                <mat-label>Nom</mat-label>
-                <input matInput required [(ngModel)]="characterName" maxlength="15" />
-            </mat-form-field>
-        </section>
-        <section>
-            <h2>Choix de personnage</h2>
-            @for(skin of skins; track skin.name) {
-            <img
-                draggable="false"
-                [src]="skin.skinUrl"
-                alt="{{ skin.name }}"
-                width="75"
-                height="75"
-                (click)="selectSkin(skin)"
-                [class.selected-skin]="selectedSkin?.name === skin.name"
-            />
-            }
-        </section>
-        <section>
             <li class="attribute">
                 <span
                     [class.selected-attribute]="virtualType === 'Agressif'"

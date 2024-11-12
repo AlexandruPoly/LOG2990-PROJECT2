@@ -13,6 +13,7 @@ import { MovementService } from '@app/services/movement/movement.service';
 import { TimerService } from '@app/services/timer/timer.service';
 import { TurnManagementService } from '@app/services/turn-management/turn-management.service';
 import { Module } from '@nestjs/common';
+import { VirtualPlayerLobbyService } from '@app/services/virtual-player-lobby/virtual-player-lobby.service';
 
 @Module({
     providers: [
@@ -30,6 +31,7 @@ import { Module } from '@nestjs/common';
         MovementService,
         ActionService,
         ActionManagementService,
+        VirtualPlayerLobbyService,
     ],
 })
 export class RoomModule {}
