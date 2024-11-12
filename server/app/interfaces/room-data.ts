@@ -1,4 +1,5 @@
 import { Character } from '@common/character';
+import { Skin } from '@common/skin';
 
 export interface RoomData {
     accessCode: string;
@@ -7,4 +8,5 @@ export interface RoomData {
     isStarted: boolean;
     players: Character[];
     maxPlayers: number;
+    skins: Skin[];
 }

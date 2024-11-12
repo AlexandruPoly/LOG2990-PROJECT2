@@ -103,6 +103,7 @@ describe('LoadingPageService', () => {
             });
 
             expect(service.isAdmin).toBe(true);
+            if (MOCK_CHARACTER_1.isAdmin) MOCK_CHARACTER_1.isAdmin = false;
         });
     });
 

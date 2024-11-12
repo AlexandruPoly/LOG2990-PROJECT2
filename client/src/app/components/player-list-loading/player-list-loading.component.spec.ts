@@ -24,6 +24,7 @@ describe('PlayerListLoadingComponent', () => {
         fixture = TestBed.createComponent(PlayerListLoadingComponent);
         component = fixture.componentInstance;
         loadingPageServiceSpy = TestBed.inject(LoadingPageService) as jasmine.SpyObj<LoadingPageService>;
+        // mockLoadingPageService = TestBed.inject(LoadingPageService);
         fixture.detectChanges();
     });
 
@@ -40,6 +41,17 @@ describe('PlayerListLoadingComponent', () => {
     it('should deselect a player if they are already selected', () => {
         component.select(MOCK_CHARACTER_4);
         component.select(MOCK_CHARACTER_4);
+    //     mockLoadingPageService.selectedPlayer = null;
+    //     MOCK_CHARACTER_1.isAdmin = false;
+
+    //     component.select(MOCK_CHARACTER_1);
+
+    //     expect(mockLoadingPageService.selectedPlayer as Character | null).toEqual(MOCK_CHARACTER_1);
+    // });
+
+    // it('should deselect a player if they are already selected', () => {
+    //     component.select(MOCK_CHARACTER_1);
+    //     component.select(MOCK_CHARACTER_1);
 
         expect(loadingPageServiceSpy.selectedPlayer).toBeNull();
     });

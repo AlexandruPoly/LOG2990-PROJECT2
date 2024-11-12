@@ -3,7 +3,7 @@ import { Character } from '@common/character';
 export const MOCK_CHARACTER_1: Character = {
     name: 'Max',
     id: '123',
-    skin: { name: 'skinMax', skinUrl: 'urlMax' },
+    skin: { name: 'skinMax', skinUrl: 'urlMax', isAvailable: true },
     health: 6,
     speed: 4,
     damage: 4,
@@ -20,7 +20,7 @@ export const MOCK_CHARACTER_1: Character = {
 export const MOCK_CHARACTER_2: Character = {
     name: 'John',
     id: '234',
-    skin: { name: 'skinJohn', skinUrl: 'urlJohn' },
+    skin: { name: 'skinJohn', skinUrl: 'urlJohn', isAvailable: true },
     health: 4,
     speed: 6,
     damage: 4,
@@ -37,7 +37,7 @@ export const MOCK_CHARACTER_2: Character = {
 export const MOCK_CHARACTER_3: Character = {
     name: 'Richard',
     id: '345',
-    skin: { name: 'skinRichard', skinUrl: 'urlRichard' },
+    skin: { name: 'skinRichard', skinUrl: 'urlRichard', isAvailable: true },
     health: 6,
     speed: 4,
     damage: 4,
@@ -54,8 +54,7 @@ export const MOCK_CHARACTER_3: Character = {
 export const MOCK_ADMIN: Character = {
     name: 'Richard',
     id: '345',
-    skin: { name: 'skinRichard', skinUrl: 'urlRichard' },
-
+    skin: { name: 'skinRichard', skinUrl: 'urlRichard', isAvailable: true },
     health: 6,
     speed: 4,
     damage: 4,
@@ -75,7 +74,7 @@ export const MOCK_CHARACTER_LIST_2 = [MOCK_CHARACTER_1, MOCK_CHARACTER_2, MOCK_C
 export const MOCK_CHARACTER_4 = {
     id: 'player-id-2',
     name: 'Player Two',
-    skin: { name: 'Default Skin', skinUrl: 'url-to-skin' },
+    skin: { name: 'Default Skin', skinUrl: 'url-to-skin', isAvailable: true },
     maxHealth: 100,
     health: 100,
     speed: 10,
@@ -94,7 +93,7 @@ export const MOCK_CHARACTER_4 = {
 export const MOCK_CHARACTER_5: Character = {
     id: 'player-id-2',
     name: 'Player Two',
-    skin: { name: 'Default Skin', skinUrl: 'url-to-skin' },
+    skin: { name: 'Default Skin', skinUrl: 'url-to-skin', isAvailable: true },
     maxHealth: 100,
     health: 100,
     speed: 10,
