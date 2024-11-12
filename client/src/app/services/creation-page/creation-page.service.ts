@@ -5,9 +5,9 @@ import { CharacterCreationDialogComponent } from '@app/components/character-crea
 import { GameMap } from '@app/interfaces/game-map';
 import { GameMapSummary } from '@app/interfaces/game-map-summary';
 import { ErrorService } from '@app/services/error/error.service';
+import { JoinPageService } from '@app/services/join-page/join-page.service';
 import { MapCommunicationService } from '@app/services/map-communication/map-communication.service';
 import { SKIN_LIST } from '@common/const-skins';
-import { JoinPageService } from '../join-page/join-page.service';
 
 @Injectable({
     providedIn: 'root',
