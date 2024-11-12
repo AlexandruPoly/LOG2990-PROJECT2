@@ -67,6 +67,8 @@ export class ActionManagementService {
                     item: itemOnTile,
                     message: LogMessage.ItemPickedUp,
                 });
+                this.turnManagementService.resumeTurnTimer(accessCode, server);
+                return;
             }
 
             if (this.movementService.fallOnIce(gameMap.mapGrid[reachableTileInfo.path[i].x][reachableTileInfo.path[i].y].tileType)) {
