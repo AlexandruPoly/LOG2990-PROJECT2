@@ -24,7 +24,6 @@ export class GameDataService {
     // Flags pour l'affichage
     private _showForfeitConfirm: boolean;
     private _isPerformingAction: boolean;
-
     private _isBetweenTurns: boolean;
 
     // Combat

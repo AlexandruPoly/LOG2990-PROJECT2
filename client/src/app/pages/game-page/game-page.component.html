@@ -3,7 +3,7 @@
     <div class="container">
         <app-sidebar class="sidebar">
             <div class="timer-container">
-                @if(!this.isBetweenTurns && !this.inCombat){
+                @if(!this.isBetweenTurns && !this.inCombat && !this.isInventoryFull){
                 <span class="timer">{{ this.countDown }}</span>
                 }@else {
                 <span class="timer">--</span>
@@ -93,5 +93,9 @@
     <app-game-view-message [playerTurn]="this.playerTurn()">
         <p class="timer">{{ this.countDown }}</p>
     </app-game-view-message>
+    } @if(this.isInventoryFull) {
+    <app-inventory-full-message [character]="this.playerCharacter">
+        <p class="timer">{{ this.countDown }}</p>
+    </app-inventory-full-message>
     }
 </body>

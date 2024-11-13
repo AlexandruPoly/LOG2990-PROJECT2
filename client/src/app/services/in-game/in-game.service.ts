@@ -122,6 +122,10 @@ export class InGameService {
         this.drawingService.drawPossibleAction(Layer.FRONT, this.gameDataService.possibleActionTab);
     }
 
+    dropItem(item: string) {
+        console.log('TODO');
+    }
+
     configureBaseSocketFeatures() {
         this.gameDataService.socketClientService.on(SocketEvent.CountDownUpdate, (timerCountDown: number) => {
             this.gameDataService.serverCountDown = timerCountDown;
