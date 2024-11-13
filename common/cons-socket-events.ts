@@ -46,4 +46,5 @@ export enum SocketEvent {
     StartFirstTurn = 'startFirstTurn',
     ResumeTurn = 'resumeTurn',
     ItemsOnMapChanged = 'itemsOnMapChanged',
+    ItemDropped = 'itemDropped',
 }

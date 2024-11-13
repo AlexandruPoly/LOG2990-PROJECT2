@@ -5,6 +5,7 @@ import { AttackData } from '@common/attack-data';
 import { Character } from '@common/character';
 import { LogMessage } from '@common/cons-log';
 import { SocketEvent } from '@common/cons-socket-events';
+import { ItemInFrench, ItemType } from '@common/const-items';
 @Injectable({
     providedIn: 'root',
 })
@@ -74,7 +75,7 @@ export class ChatAndLogsSocketService {
             this.sendEndGameMessage(data.playerList, data.sentTime);
         });
         this.socketClientService.on(SocketEvent.ItemsOnMapChanged, (data: { userName: string; message: string; item: string; sentTime: string }) => {
-            this.logList.unshift({ sentTime: data.sentTime, userName: data.userName, message: data.message + ' ' + data.item });
+            this.logList.unshift({ sentTime: data.sentTime, userName: data.userName, message: data.message + ' ' + this.itemUrlToString(data.item) });
         });
     }
 
@@ -115,5 +116,23 @@ export class ChatAndLogsSocketService {
         attackResult += attackData.attackerDice - attackData.defenderDice;
         message += ' = ' + attackResult;
         return message;
+    }
+    itemUrlToString(item: string): string {
+        switch (item) {
+            case ItemType.LightSaber:
+                return ItemInFrench.LightSaber;
+            case ItemType.Helmet:
+                return ItemInFrench.Helmet;
+            case ItemType.JetPack:
+                return ItemInFrench.JetPack;
+            case ItemType.Portal:
+                return ItemInFrench.Portal;
+            case ItemType.RayGun:
+                return ItemInFrench.RayGun;
+            case ItemType.Shoes:
+                return ItemInFrench.Shoes;
+            default:
+                return '';
+        }
     }
 }

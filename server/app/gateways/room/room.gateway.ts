@@ -109,6 +109,10 @@ export class RoomGateway {
     playerMoved(client: Socket, data: { accessCode: string; destination: Coordinate; character: Character }) {
         this.actionManagementService.handlePlayerMoved(this.server, data.accessCode, data.character.id, data.destination);
     }
+    @SubscribeMessage(SocketEvent.ItemDropped)
+    itemDropped(client: Socket, data: { accessCode: string; character: Character; item: string }) {
+        this.actionManagementService.handleItemDropped(this.server, data.accessCode, data.character, data.item);
+    }
     handleDisconnect(client: Socket) {
         this.disconnectionManagerService.handleDisconnect(client, this.server);
     }

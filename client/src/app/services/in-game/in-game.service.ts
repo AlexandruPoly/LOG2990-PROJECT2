@@ -123,7 +123,11 @@ export class InGameService {
     }
 
     dropItem(item: string) {
-        console.log('TODO');
+        this.gameDataService.socketClientService.send(SocketEvent.ItemDropped, {
+            accessCode: this.gameDataService.accessCode,
+            character: this.gameDataService.playerCharacter,
+            item,
+        });
     }
 
     configureBaseSocketFeatures() {
