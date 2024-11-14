@@ -129,8 +129,8 @@ export class ChatAndLogsSocketService {
                 return ItemInFrench.Portal;
             case ItemType.RayGun:
                 return ItemInFrench.RayGun;
-            case ItemType.Shoes:
-                return ItemInFrench.Shoes;
+            case ItemType.IceSkates:
+                return ItemInFrench.IceSkates;
             default:
                 return '';
         }

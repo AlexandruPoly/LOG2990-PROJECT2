@@ -84,7 +84,20 @@ export class CombatService {
     respawnPlayer(accessCode: string, player: Character) {
         const mapGrid = this.gameDataService.getGameMap(accessCode).mapGrid;
         const characterList = this.gameDataService.getPlayerList(accessCode);
-        player.position = this.movementService.getFirstPossibleRespawnPosition(mapGrid, player.spawnPosition, player, characterList);
+        player.position = this.movementService.getFirstAvailableTile(mapGrid, player.spawnPosition, player, characterList, false);
+    }
+
+    dropAllItems(accessCode: string, player: Character) {
+        const mapGrid = this.gameDataService.getGameMap(accessCode).mapGrid;
+        const characterList = this.gameDataService.getPlayerList(accessCode);
+        player.inventory.forEach((item) => {
+            const newPos = this.movementService.getFirstAvailableTile(mapGrid, player.position, player, characterList, true);
+            const newTile = this.gameDataService.getGameMapTile(accessCode, newPos);
+            newTile.itemType = item;
+            console.log(newTile);
+            this.gameDataService.setGameMapTile(accessCode, newPos, newTile);
+        });
+        player.inventory = [];
     }
 
     private decideInitiative(player1: Character, player2: Character, accessCode: string) {

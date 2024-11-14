@@ -46,8 +46,10 @@ export class CombatManagementService {
 
         if (defender.health <= 0) {
             attacker.gamesWon++;
-            this.combatService.respawnPlayer(accessCode, defender);
 
+            this.combatService.respawnPlayer(accessCode, defender);
+            this.combatService.dropAllItems(accessCode, defender);
+            server.to(accessCode).emit(SocketEvent.ItemsOnMapChanged, { gameMap: this.gameDataService.getGameMap(accessCode) });
             server.to(accessCode).emit(SocketEvent.LogMessage, {
                 userName: attacker.name,
                 message: LogMessage.CombatEnd,
@@ -95,8 +97,9 @@ export class CombatManagementService {
     }
     combatEnd(server: Server, accessCode: string, playerOne: Character, playerTwo: Character) {
         const activePlayerId = this.gameDataService.getActivePlayer(accessCode).id;
-        const hasActivePlayerBeenDefeated = ((playerOne.health <= 0 && playerOne.id === activePlayerId) || (playerTwo.health <= 0 && playerTwo.id === activePlayerId));
-       
+        const hasActivePlayerBeenDefeated =
+            (playerOne.health <= 0 && playerOne.id === activePlayerId) || (playerTwo.health <= 0 && playerTwo.id === activePlayerId);
+
         this.gameDataService.setIsInCombat(accessCode, false);
         this.combatService.resetPlayerHealth(accessCode);
 
@@ -107,8 +110,7 @@ export class CombatManagementService {
         } else {
             server.to([playerOne.socketId, playerTwo.socketId]).emit(SocketEvent.CombatEnded, { playerOne, playerTwo });
             if (hasActivePlayerBeenDefeated) this.turnManagementService.endTurn(server, accessCode);
-            else 
-                this.turnManagementService.resumeTurnTimer(accessCode, server);
+            else this.turnManagementService.resumeTurnTimer(accessCode, server);
             server.to(accessCode).emit(SocketEvent.UpdatePlayerList, this.gameDataService.getPlayerList(accessCode));
         }
     }
@@ -127,6 +129,8 @@ export class CombatManagementService {
             userName2: playerQuit.name,
             is2PlayersToShow: true,
         });
+        this.combatService.dropAllItems(accessCode, playerQuit);
+        server.to(accessCode).emit(SocketEvent.ItemsOnMapChanged, { gameMap: this.gameDataService.getGameMap(accessCode) });
         server.to([playerWon.socketId]).emit(SocketEvent.CombatEnded, { playerOne: playerWon, playerTwo: playerQuit });
     }
     handlePlayerExit(accessCode: string, playerData: Character, server: Server) {

@@ -15,7 +15,7 @@ export class ItemToPlaceDataService {
     portal: Item;
     rayGun: Item;
     jetPack: Item;
-    shoes: Item;
+    iceSkates: Item;
     randomItem: Item;
     spawnPoint: Item;
     numberSpawnPointToPlace: number;
@@ -35,7 +35,7 @@ export class ItemToPlaceDataService {
         this.portal = this.itemService.createItem(ItemType.Portal);
         this.rayGun = this.itemService.createItem(ItemType.RayGun);
         this.jetPack = this.itemService.createItem(ItemType.JetPack);
-        this.shoes = this.itemService.createItem(ItemType.Shoes);
+        this.iceSkates = this.itemService.createItem(ItemType.IceSkates);
         this.randomItem = this.itemService.createItem(ItemType.RandomItem);
         this.spawnPoint = this.itemService.createItem(ItemType.SpawnPoint);
         this.numberSpawnPointToPlace = Number(this.itemService.getSpawnPointAndItemNumber(this.gameMap.mapSize));
@@ -50,7 +50,7 @@ export class ItemToPlaceDataService {
             [ItemType.Portal]: this.portal,
             [ItemType.RayGun]: this.rayGun,
             [ItemType.JetPack]: this.jetPack,
-            [ItemType.Shoes]: this.shoes,
+            [ItemType.IceSkates]: this.iceSkates,
             [ItemType.RandomItem]: this.randomItem,
             [ItemType.SpawnPoint]: this.spawnPoint,
         };
