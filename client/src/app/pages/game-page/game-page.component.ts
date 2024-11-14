@@ -162,7 +162,7 @@ export class GamePageComponent implements OnInit, OnDestroy {
     @HostListener('window:keydown', ['$event'])
     onPressD(event: KeyboardEvent): void {
         if (event.key === KEY_D)
-            this.inGameService.enableDebugMode();
+            this.inGameService.changeDebugState();
     }
 
     forfeitGame() {

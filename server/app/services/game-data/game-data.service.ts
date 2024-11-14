@@ -33,10 +33,10 @@ export class GameDataService {
         return gameData ? gameData.isDebugEnabled : false;
     }
 
-    changeDebugState(accessCode: string): void {
+    setDebugState(accessCode: string, isDebugEnabled: boolean): void {
         const gameData = this.gameData.get(accessCode);
         if (gameData) {
-            gameData.isDebugEnabled = !gameData.isDebugEnabled;
+            gameData.isDebugEnabled = isDebugEnabled;
             this.gameData.set(accessCode, gameData);
         }
     }

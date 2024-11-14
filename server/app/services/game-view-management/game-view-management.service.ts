@@ -29,6 +29,12 @@ export class GameViewManagementService {
         this.assignSpawnPointsToPlayers(accessCode);
     }
 
+    changeDebugState(accessCode: string, server: Server): void {
+        const newDebugState = !this.gameDataService.getDebugState(accessCode);
+        this.gameDataService.setDebugState(accessCode, newDebugState);
+        server.to(accessCode).emit(SocketEvent.ChangeDebugState, newDebugState);
+    }
+
     handleDisconnectGameView(client: Socket, accessCode: string, server: Server): void {
         const playerData = this.gameDataService.getPlayerBySocketId(accessCode, client.id);
         if (playerData) {

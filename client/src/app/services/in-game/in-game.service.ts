@@ -122,14 +122,17 @@ export class InGameService {
         this.drawingService.drawPossibleAction(Layer.FRONT, this.gameDataService.possibleActionTab);
     }
 
-    enableDebugMode() {
-        if(this.gameDataService.playerCharacter.isAdmin){
+    changeDebugState() {
+        if(this.gameDataService.playerCharacter.isAdmin)
             this.gameDataService.socketClientService.send(SocketEvent.ChangeDebugState, this.gameDataService.accessCode);
-            this.gameDataService.isDebugEnabled = !this.gameDataService.isDebugEnabled;
-        }
     }
 
     configureBaseSocketFeatures() {
+        this.gameDataService.socketClientService.on(SocketEvent.ChangeDebugState, (debugState: boolean) => {
+            this.gameDataService.isDebugEnabled = debugState;
+            console.log('Debug state', this.gameDataService.isDebugEnabled);
+        });
+
         this.gameDataService.socketClientService.on(SocketEvent.CountDownUpdate, (timerCountDown: number) => {
             this.gameDataService.serverCountDown = timerCountDown;
         });
