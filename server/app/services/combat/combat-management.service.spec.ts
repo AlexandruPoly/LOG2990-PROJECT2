@@ -1,4 +1,4 @@
-import { COMBAT_TURN_DURATION, COMBAT_TURN_DURATION_NO_FLEE, MAX_GAMES_WON } from '@app/const/const-values';
+import { COMBAT_TURN_DURATION, COMBAT_TURN_DURATION_NO_FLEE } from '@app/const/const-values';
 import { MOCK_CHARACTER_1, MOCK_CHARACTER_2, MOCK_CHARACTER_NO_FLEE_ATTEMPTS } from '@app/mocks/mock-character';
 import { CombatService } from '@app/services/combat/combat.service';
 import { GameDataService } from '@app/services/game-data/game-data.service';
@@ -127,13 +127,13 @@ describe('CombatManagementService', () => {
 
     describe('handlePlayerExit', () => {
         const activePlayer = { ...MOCK_CHARACTER_1 };
-        const inactivePlayer = { ...MOCK_CHARACTER_2, gamesWon: 0 };
+        const inactivePlayer = { ...MOCK_CHARACTER_2 };
 
         beforeEach(() => {
-            playerData.health = 10;
-            playerData.playerStat.totalWin = 0;
+            activePlayer.health = 10;
+            activePlayer.playerStat.totalWin = 0;
             inactivePlayer.health = 10;
-            inactivePlayer.gamesWon = 0;
+            inactivePlayer.playerStat.totalWin = 0;
         });
 
         it('should return immediately if not in combat', () => {
@@ -153,7 +153,7 @@ describe('CombatManagementService', () => {
 
             service.handlePlayerExit(accessCode, activePlayer, server);
 
-            expect(inactivePlayer.gamesWon).toBe(1);
+            expect(inactivePlayer.playerStat.totalWin).toBe(1);
             expect(service.combatEndByDisconnect).toHaveBeenCalledWith(server, accessCode, activePlayer, inactivePlayer);
         });
 
@@ -165,7 +165,7 @@ describe('CombatManagementService', () => {
 
             service.handlePlayerExit(accessCode, activePlayer, server);
 
-            expect(inactivePlayer.gamesWon).toBe(1);
+            expect(inactivePlayer.playerStat.totalWin).toBe(1);
             expect(service.combatEndByDisconnect).toHaveBeenCalledWith(server, accessCode, activePlayer, inactivePlayer);
         });
     });
@@ -268,7 +268,7 @@ describe('CombatManagementService', () => {
 
     describe('combatEnd', () => {
         it('should emit GameEnded event and end the game when a player wins the maximum games', () => {
-            const playerOne = { ...MOCK_CHARACTER_1, gamesWon: MAX_GAMES_WON };
+            const playerOne = { ...MOCK_CHARACTER_1 };
             const playerTwo = { ...MOCK_CHARACTER_2, health: 0 };
 
             jest.spyOn(gameDataService, 'getPlayerList').mockReturnValue([playerOne, playerTwo]);

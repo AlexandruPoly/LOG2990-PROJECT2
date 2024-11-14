@@ -79,7 +79,10 @@ export class MovementService {
     }
 
     getFirstPossibleRespawnPosition(mapGrid: Tile[][], spawnPoint: Coordinate, player: Character, characterList: Character[]): Coordinate {
-        if (player.position.x === spawnPoint.x && player.position.y === spawnPoint.y) {
+        if (
+            (player.position.x === spawnPoint.x && player.position.y === spawnPoint.y) ||
+            !this.isCharacterOnTile(characterList, spawnPoint, player.id)
+        ) {
             return spawnPoint;
         }
         const directions = DIRECTIONS;

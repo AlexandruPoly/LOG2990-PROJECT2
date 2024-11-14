@@ -3,13 +3,20 @@ import { TileDto } from '@app/controllers/game/dto/tile.dto';
 import { GameMap } from '@app/interfaces/game-map';
 import { ItemType } from '@common/const-items';
 import { CLOSED_DOOR_URL, OPENED_DOOR_URL, TileType } from '@common/const-tile';
+import { GameStats } from '@common/game-stats';
 import { MOCK_CHARACTER_LIST } from './mock-character';
 
 export const MIN_DICE_D4 = 1;
 export const MAX_DICE_D4 = 4;
 export const MIN_DICE_D6 = 1;
 export const MAX_DICE_D6 = 6;
-
+export const EMPTY_GAME_STATS: GameStats = {
+    totalTile: 0,
+    totalTileExplored: new Set<string>([]),
+    totalDoorChanged: new Set<string>([]),
+    totalDoor: 0,
+    FlagPickedUpBy: new Set<string>([]),
+};
 export const MOCK_TILE_1: TileDto = {
     tileType: TileType.Ground,
     tileUrl: 'some-url',
@@ -101,7 +108,7 @@ export const MOCK_GAME_DATA_1 = {
     exitedPlayers: [],
     turnCounter: 0,
     activePlayerIndex: 1,
-    timer: { countDown: 0, timeStamp: 0, interval: null, expirationEvent: '' },
+    gameStats: EMPTY_GAME_STATS,
 };
 export const MOCK_MAP_GRID_FULL_INVALID_TILE = [
     [CLOSED_DOOR, CLOSED_DOOR, CLOSED_DOOR],

@@ -344,7 +344,7 @@ describe('GameViewService', () => {
                 {
                     id: exitedPlayer.id,
                     name: exitedPlayer.name,
-                    gamesWon: exitedPlayer.playerStat.totalWin,
+                    playerStat: exitedPlayer.playerStat,
                     isAdmin: exitedPlayer.isAdmin,
                 },
             ];

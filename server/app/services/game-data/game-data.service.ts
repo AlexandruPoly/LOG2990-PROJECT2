@@ -1,9 +1,11 @@
 import { GameData } from '@app/interfaces/game-data';
 import { GameMap } from '@app/interfaces/game-map';
+import { EMPTY_GAME_STATS } from '@app/mocks/mock-games';
 import { TimerService } from '@app/services/timer/timer.service';
 import { Character } from '@common/character';
 import { Coordinate } from '@common/coordinate';
 import { ExitedPlayers } from '@common/exited-players';
+import { GameStats } from '@common/game-stats';
 import { Tile } from '@common/tile';
 import { Injectable } from '@nestjs/common';
 
@@ -13,7 +15,7 @@ export class GameDataService {
 
     constructor(private readonly timerService: TimerService) {}
 
-    initializeGameData(accessCode: string, gameMap: GameMap): void {
+    initializeGameData(accessCode: string, gameMap: GameMap, numberTiles: number, numberDoors: number): void {
         const newGameData: GameData = {
             gameMap,
             playerList: [],
@@ -21,10 +23,21 @@ export class GameDataService {
             playerAttacker: null,
             playerDefender: null,
             activePlayerIndex: 0,
+            gameStats: EMPTY_GAME_STATS,
         };
+        newGameData.gameStats.totalDoorChanged = new Set<string>();
+        newGameData.gameStats.FlagPickedUpBy = new Set<string>();
+        newGameData.gameStats.totalTileExplored = new Set<string>();
+        newGameData.gameStats.totalTile = numberTiles;
+        newGameData.gameStats.totalDoor = numberDoors;
+
         this.gameData.set(accessCode, newGameData);
 
         this.timerService.storeTimer(accessCode, { countDown: 0, timeStamp: 0, interval: null });
+    }
+    getGameStats(accessCode: string): GameStats | undefined {
+        const gameData = this.gameData.get(accessCode);
+        return gameData ? this.gameData.get(accessCode).gameStats : undefined;
     }
 
     getPlayerById(accessCode: string, playerId: string): Character | undefined {
@@ -168,7 +181,7 @@ export class GameDataService {
             gameData.exitedPlayers.push({
                 id: character.id,
                 name: character.name,
-                gamesWon: character.playerStat.totalWin,
+                playerStat: character.playerStat,
                 isAdmin: character.isAdmin,
             });
             this.gameData.set(accessCode, gameData);

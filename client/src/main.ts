@@ -21,14 +21,14 @@ if (environment.production) {
 
 const routes: Routes = [
     { path: '', redirectTo: ConstRoutes.Home, pathMatch: 'full' },
-    { path: ConstRoutes.Home, component: InitialPageComponent },
-    { path: ConstRoutes.Edition, component: EditionPageComponent },
-    { path: ConstRoutes.Creation, component: CreationPageComponent },
-    { path: ConstRoutes.Admin, component: AdminPageComponent },
-    { path: ConstRoutes.Loading, component: LoadingPageComponent },
-    { path: ConstRoutes.Game, component: GamePageComponent },
-    { path: ConstRoutes.Join, component: JoinPageComponent },
-    { path: ConstRoutes.Stats, component: StatsPageComponent },
+    { path: 'home', component: InitialPageComponent },
+    { path: 'edition', component: EditionPageComponent },
+    { path: 'creation', component: CreationPageComponent },
+    { path: 'admin', component: AdminPageComponent },
+    { path: 'loading', component: LoadingPageComponent },
+    { path: 'game', component: GamePageComponent },
+    { path: 'join', component: JoinPageComponent },
+    { path: 'stats', component: StatsPageComponent },
     { path: '**', redirectTo: ConstRoutes.Home },
 ];
 

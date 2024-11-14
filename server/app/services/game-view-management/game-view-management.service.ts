@@ -2,14 +2,15 @@ import { ServerMessage } from '@app/const/const-message';
 import { SPAWN_DECREMENT } from '@app/const/const-values';
 import { GameMap } from '@app/interfaces/game-map';
 import { CombatManagementService } from '@app/services/combat/combat-management.service';
+import { GameDataService } from '@app/services/game-data/game-data.service';
 import { TurnManagementService } from '@app/services/turn-management/turn-management.service';
 import { Character } from '@common/character';
 import { SocketEvent } from '@common/cons-socket-events';
 import { ItemType } from '@common/const-items';
+import { TileType } from '@common/const-tile';
 import { Coordinate } from '@common/coordinate';
 import { Injectable } from '@nestjs/common';
 import { Server, Socket } from 'socket.io';
-import { GameDataService } from '@app/services/game-data/game-data.service';
 
 @Injectable()
 export class GameViewManagementService {
@@ -20,8 +21,10 @@ export class GameViewManagementService {
         private readonly combatManagementService: CombatManagementService,
     ) {}
     initializeGameData(client: Socket, accessCode: string, gameMap?: GameMap): void {
-        if (gameMap) this.gameDataService.initializeGameData(accessCode, gameMap);
-        else client.emit(SocketEvent.GameMapInitialized, this.gameDataService.getGameMap(accessCode));
+        if (gameMap) {
+            const response = this.getNumberOfExplorableTilesAndDoors(gameMap);
+            this.gameDataService.initializeGameData(accessCode, gameMap, response.numberTiles, response.numberDoors);
+        } else client.emit(SocketEvent.GameMapInitialized, this.gameDataService.getGameMap(accessCode));
     }
 
     initializeGameView(accessCode: string, playerList: Character[]) {
@@ -90,6 +93,9 @@ export class GameViewManagementService {
         playerList.forEach((player, index) => {
             player.position = shuffledSpawnPoints[index];
             player.spawnPosition = shuffledSpawnPoints[index];
+            player.playerStat.totalTileExplored = new Set<string>([]);
+            player.playerStat.totalItemPickup = new Set<string>([]);
+            this.gameDataService.getGameStats(accessCode).totalTileExplored.add(this.gameDataService.getTileString(shuffledSpawnPoints[index]));
             player.playerStat.totalTileExplored.add(this.gameDataService.getTileString(shuffledSpawnPoints[index]));
         });
 
@@ -105,5 +111,19 @@ export class GameViewManagementService {
             }
         }
         this.gameDataService.setGameMap(accessCode, gameMap);
+    }
+    getNumberOfExplorableTilesAndDoors(gameMap: GameMap): { numberTiles: number; numberDoors: number } {
+        let numberTiles = 0;
+        let numberDoors = 0;
+        for (let x = 0; x < gameMap.mapGrid.length; x++) {
+            for (let y = 0; y < gameMap.mapGrid[x].length; y++) {
+                const tileType = gameMap.mapGrid[x][y].tileType;
+                if (tileType === TileType.OpenedDoor || tileType === TileType.ClosedDoor) numberDoors++;
+                if (tileType !== TileType.Wall) {
+                    numberTiles++;
+                }
+            }
+        }
+        return { numberTiles, numberDoors };
     }
 }

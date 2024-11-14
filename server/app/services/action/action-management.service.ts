@@ -2,14 +2,14 @@ import { Injectable } from '@nestjs/common';
 import { ActionService } from './action.service';
 
 import { MOVEMENT_INTERVAL } from '@app/const/const-values';
+import { GameDataService } from '@app/services/game-data/game-data.service';
+import { MovementService } from '@app/services/movement/movement.service';
+import { TurnManagementService } from '@app/services/turn-management/turn-management.service';
 import { Character } from '@common/character';
 import { LogMessage } from '@common/cons-log';
 import { SocketEvent } from '@common/cons-socket-events';
 import { Coordinate } from '@common/coordinate';
 import { Server } from 'socket.io';
-import { GameDataService } from '@app/services/game-data/game-data.service';
-import { MovementService } from '@app/services/movement/movement.service';
-import { TurnManagementService } from '@app/services/turn-management/turn-management.service';
 
 @Injectable()
 export class ActionManagementService {
@@ -50,6 +50,8 @@ export class ActionManagementService {
             await this.emitDelay(MOVEMENT_INTERVAL);
             player.position = reachableTileInfo.path[i];
             const tilePos = this.gameDataService.getTileString(reachableTileInfo.path[i]);
+            const GameStats = this.gameDataService.getGameStats(accessCode);
+            if (!GameStats.totalTileExplored.has(tilePos)) GameStats.totalTileExplored.add(tilePos);
             if (!player.playerStat.totalTileExplored.has(tilePos)) player.playerStat.totalTileExplored.add(tilePos);
             const tileCost = this.movementService.getMovementCostForTileType(
                 gameMap.mapGrid[reachableTileInfo.path[i].x][reachableTileInfo.path[i].y],

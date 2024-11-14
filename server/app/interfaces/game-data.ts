@@ -1,7 +1,7 @@
 import { Character } from '@common/character';
 import { ExitedPlayers } from '@common/exited-players';
+import { GameStats } from '@common/game-stats';
 import { GameMap } from './game-map';
-
 export interface GameData {
     gameMap: GameMap;
     playerAttacker: Character;
@@ -10,4 +10,5 @@ export interface GameData {
     exitedPlayers: ExitedPlayers[];
     activePlayerIndex: number;
     isInCombat?: boolean;
+    gameStats: GameStats;
 }

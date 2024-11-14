@@ -156,7 +156,7 @@ describe('GamePageComponent', () => {
         const mockCharacter: Character = MOCK_CHARACTER_1;
         const mockGameMap: GameMap = MOCK_GAME_1;
         const mockExitedPlayers: ExitedPlayers[] = [
-            { id: MOCK_CHARACTER_2.id, name: MOCK_CHARACTER_2.name, gamesWon: MOCK_CHARACTER_2.gamesWon, isAdmin: MOCK_CHARACTER_2.isAdmin },
+            { id: MOCK_CHARACTER_2.id, name: MOCK_CHARACTER_2.name, playerStat: MOCK_CHARACTER_2.playerStat, isAdmin: MOCK_CHARACTER_2.isAdmin },
         ];
         const ATTACKER_DICE = 2;
         const DEFENDER_DICE = 3;

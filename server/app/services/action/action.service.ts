@@ -1,6 +1,6 @@
 import { DIRECTIONS } from '@app/const/const-values';
-import { CLOSED_DOOR, OPEN_DOOR } from '@app/mocks/mock-games';
 import { CombatManagementService } from '@app/services/combat/combat-management.service';
+import { GameDataService } from '@app/services/game-data/game-data.service';
 import { Character } from '@common/character';
 import { LogMessage } from '@common/cons-log';
 import { SocketEvent } from '@common/cons-socket-events';
@@ -8,7 +8,6 @@ import { TileType } from '@common/const-tile';
 import { Coordinate } from '@common/coordinate';
 import { Injectable } from '@nestjs/common';
 import { Server } from 'socket.io';
-import { GameDataService } from '@app/services/game-data/game-data.service';
 @Injectable()
 export class ActionService {
     directions = DIRECTIONS;
@@ -51,15 +50,13 @@ export class ActionService {
                     return player;
                 }),
             );
+            const gameStats = this.gameDataService.getGameStats(accessCode);
+            gameStats.totalDoorChanged.add(this.gameDataService.getTileString(actionPosition));
             let logMessage = LogMessage.DoorOpened;
             if (tile.tileType === TileType.ClosedDoor) {
-                const newTile = OPEN_DOOR;
-                newTile.tileCoord = actionPosition;
-                this.gameDataService.setGameMapTile(accessCode, actionPosition, newTile);
+                tile.tileType = TileType.OpenedDoor;
             } else if (tile.tileType === TileType.OpenedDoor) {
-                const newTile = CLOSED_DOOR;
-                newTile.tileCoord = actionPosition;
-                this.gameDataService.setGameMapTile(accessCode, actionPosition, newTile);
+                tile.tileType = TileType.ClosedDoor;
                 logMessage = LogMessage.DoorClosed;
             }
             server.to(accessCode).emit(SocketEvent.DoorAction, {
