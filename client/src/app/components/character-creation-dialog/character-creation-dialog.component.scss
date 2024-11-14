@@ -41,6 +41,12 @@ ul {
     background-color: rgba(0, 0, 0, 0.95);
 }
 
+.unavailable {
+    opacity: 0.2; /* Adjust the value as needed */
+    // filter: grayscale(100%);
+    pointer-events: none;
+}
+
 .button-group {
     padding-top: 10px;
     display: flex;
