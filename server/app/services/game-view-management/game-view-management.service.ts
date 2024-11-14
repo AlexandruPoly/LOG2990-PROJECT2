@@ -90,6 +90,7 @@ export class GameViewManagementService {
         playerList.forEach((player, index) => {
             player.position = shuffledSpawnPoints[index];
             player.spawnPosition = shuffledSpawnPoints[index];
+            player.playerStat.totalTileExplored.add(this.gameDataService.getTileString(shuffledSpawnPoints[index]));
         });
 
         this.removeRemainingSpawnPoint(accessCode, shuffledSpawnPoints.slice(playerList.length));

@@ -49,7 +49,8 @@ export class ActionManagementService {
         for (let i = 1; i < reachableTileInfo.path.length; i++) {
             await this.emitDelay(MOVEMENT_INTERVAL);
             player.position = reachableTileInfo.path[i];
-
+            const tilePos = this.gameDataService.getTileString(reachableTileInfo.path[i]);
+            if (!player.playerStat.totalTileExplored.has(tilePos)) player.playerStat.totalTileExplored.add(tilePos);
             const tileCost = this.movementService.getMovementCostForTileType(
                 gameMap.mapGrid[reachableTileInfo.path[i].x][reachableTileInfo.path[i].y],
             );

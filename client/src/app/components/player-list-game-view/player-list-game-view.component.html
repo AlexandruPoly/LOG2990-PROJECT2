@@ -15,7 +15,7 @@
         <div class="wins-container">
             @for(img of this.statToArray(character.gamesWon); track $index){
             <img class="wins" src="assets/VICTORY_POINT_FILLED.png" draggable="false" />
-            } @for(img of this.statToArray((this.combatsToWin-character.gamesWon)); track $index) {
+            } @for(img of this.statToArray((this.combatsToWin-character.playerStat.totalWin)); track $index) {
             <img class="wins" src="assets/VICTORY_POINT_EMPTY.png" draggable="false" />
             }
         </div>

@@ -96,7 +96,7 @@ describe('CombatManagementService', () => {
 
         beforeEach(() => {
             playerData.health = 10;
-            playerData.gamesWon = 0;
+            playerData.playerStat.totalWin = 0;
             inactivePlayer.health = 10;
             inactivePlayer.gamesWon = 0;
         });

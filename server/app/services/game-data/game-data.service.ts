@@ -115,7 +115,9 @@ export class GameDataService {
             this.gameData.set(accessCode, gameData);
         }
     }
-
+    getTileString(pos: Coordinate): string {
+        return pos.x + ',' + pos.y;
+    }
     setPlayerAttacker(accessCode: string, playerAttacker: Character | null): void {
         const gameData = this.gameData.get(accessCode);
         if (gameData) {
@@ -163,7 +165,12 @@ export class GameDataService {
     addPlayerExited(accessCode: string, character: Character): void {
         const gameData = this.gameData.get(accessCode);
         if (gameData) {
-            gameData.exitedPlayers.push({ id: character.id, name: character.name, gamesWon: character.gamesWon, isAdmin: character.isAdmin });
+            gameData.exitedPlayers.push({
+                id: character.id,
+                name: character.name,
+                gamesWon: character.playerStat.totalWin,
+                isAdmin: character.isAdmin,
+            });
             this.gameData.set(accessCode, gameData);
         }
     }

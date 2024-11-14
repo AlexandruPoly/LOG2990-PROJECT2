@@ -1,6 +1,6 @@
 import { Coordinate } from '@common/coordinate';
+import { PlayerStat } from '@common/player-stat';
 import { Skin } from '@common/skin';
-
 export interface Character {
     name: string;
     id: string;
@@ -13,11 +13,11 @@ export interface Character {
     d6Attribute: string;
     d4Attribute: string;
     isAdmin: boolean;
-    gamesWon: number;
     socketId?: string;
     position?: Coordinate;
     spawnPosition?: Coordinate;
     fleeAttemptRemaining: number;
     movementLeft: number;
     actionsLeft: number;
+    playerStat: PlayerStat;
 }

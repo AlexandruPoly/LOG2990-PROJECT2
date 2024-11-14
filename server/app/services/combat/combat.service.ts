@@ -19,6 +19,8 @@ export class CombatService {
     startCombatInitialize(player1: Character, player2: Character, accessCode: string): Character {
         player1.fleeAttemptRemaining = N_FLEE_ATTEMPT;
         player2.fleeAttemptRemaining = N_FLEE_ATTEMPT;
+        player1.playerStat.totalFight++;
+        player2.playerStat.totalFight++;
         this.decideInitiative(player1, player2, accessCode);
         return this.gameDataService.getPlayerAttacker(accessCode);
     }
@@ -45,6 +47,8 @@ export class CombatService {
         }
 
         if (attackerDamage > defenderDefense) {
+            attacker.playerStat.totalDamageDealt++;
+            defender.playerStat.totalDamageTaken++;
             defender.health--;
             this.gameDataService.setPlayerDefender(accessCode, defender);
             response.success = true;
@@ -84,7 +88,10 @@ export class CombatService {
     respawnPlayer(accessCode: string, player: Character) {
         const mapGrid = this.gameDataService.getGameMap(accessCode).mapGrid;
         const characterList = this.gameDataService.getPlayerList(accessCode);
-        player.position = this.movementService.getFirstPossibleRespawnPosition(mapGrid, player.spawnPosition, player, characterList);
+        const respawnPosition = this.movementService.getFirstPossibleRespawnPosition(mapGrid, player.spawnPosition, player, characterList);
+        const tilePos = this.gameDataService.getTileString(respawnPosition);
+        if (!player.playerStat.totalTileExplored.has(tilePos)) player.playerStat.totalTileExplored.add(tilePos);
+        player.position = respawnPosition;
     }
 
     private decideInitiative(player1: Character, player2: Character, accessCode: string) {

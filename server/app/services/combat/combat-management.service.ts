@@ -45,7 +45,8 @@ export class CombatManagementService {
         const defender = this.gameDataService.getPlayerDefender(accessCode);
 
         if (defender.health <= 0) {
-            attacker.gamesWon++;
+            attacker.playerStat.totalWin++;
+            defender.playerStat.totalLose++;
             this.combatService.respawnPlayer(accessCode, defender);
 
             server.to(accessCode).emit(SocketEvent.LogMessage, {
@@ -74,6 +75,7 @@ export class CombatManagementService {
         const defender = this.gameDataService.getPlayerDefender(accessCode);
 
         if (success) {
+            attacker.playerStat.totalFlee++;
             this.combatEnd(server, accessCode, attacker, defender);
             server.to(accessCode).emit(SocketEvent.LogMessage, {
                 userName: attacker.name,
@@ -95,20 +97,20 @@ export class CombatManagementService {
     }
     combatEnd(server: Server, accessCode: string, playerOne: Character, playerTwo: Character) {
         const activePlayerId = this.gameDataService.getActivePlayer(accessCode).id;
-        const hasActivePlayerBeenDefeated = ((playerOne.health <= 0 && playerOne.id === activePlayerId) || (playerTwo.health <= 0 && playerTwo.id === activePlayerId));
-       
+        const hasActivePlayerBeenDefeated =
+            (playerOne.health <= 0 && playerOne.id === activePlayerId) || (playerTwo.health <= 0 && playerTwo.id === activePlayerId);
+
         this.gameDataService.setIsInCombat(accessCode, false);
         this.combatService.resetPlayerHealth(accessCode);
 
-        if (playerOne.gamesWon === MAX_GAMES_WON) {
+        if (playerOne.playerStat.totalWin === MAX_GAMES_WON) {
             server.to(accessCode).emit(SocketEvent.GameEnded, { playerWon: playerOne, playerList: this.gameDataService.getPlayerList(accessCode) });
             this.turnManagementService.startEndGameTimer(server, accessCode);
             return;
         } else {
             server.to([playerOne.socketId, playerTwo.socketId]).emit(SocketEvent.CombatEnded, { playerOne, playerTwo });
             if (hasActivePlayerBeenDefeated) this.turnManagementService.endTurn(server, accessCode);
-            else 
-                this.turnManagementService.resumeTurnTimer(accessCode, server);
+            else this.turnManagementService.resumeTurnTimer(accessCode, server);
             server.to(accessCode).emit(SocketEvent.UpdatePlayerList, this.gameDataService.getPlayerList(accessCode));
         }
     }
@@ -134,10 +136,10 @@ export class CombatManagementService {
         const attacker = this.gameDataService.getPlayerAttacker(accessCode);
         const defender = this.gameDataService.getPlayerDefender(accessCode);
         if (attacker.id === playerData.id) {
-            defender.gamesWon++;
+            defender.playerStat.totalWin++;
             this.combatEndByDisconnect(server, accessCode, attacker, defender);
         } else {
-            attacker.gamesWon++;
+            attacker.playerStat.totalWin++;
             this.combatEndByDisconnect(server, accessCode, defender, attacker);
         }
     }

@@ -11,6 +11,7 @@ import { GamePageComponent } from '@app/pages/game-page/game-page.component';
 import { InitialPageComponent } from '@app/pages/initial-page/initial-page.component';
 import { JoinPageComponent } from '@app/pages/join-page/join-page.component';
 import { LoadingPageComponent } from '@app/pages/loading-page/loading-page.component';
+import { StatsPageComponent } from '@app/pages/stats-page/stats-page.component';
 import { ConstRoutes } from './const/const-router';
 import { environment } from './environments/environment';
 
@@ -20,13 +21,14 @@ if (environment.production) {
 
 const routes: Routes = [
     { path: '', redirectTo: ConstRoutes.Home, pathMatch: 'full' },
-    { path: 'home', component: InitialPageComponent },
-    { path: 'edition', component: EditionPageComponent },
-    { path: 'creation', component: CreationPageComponent },
-    { path: 'admin', component: AdminPageComponent },
-    { path: 'loading', component: LoadingPageComponent },
-    { path: 'game', component: GamePageComponent },
-    { path: 'join', component: JoinPageComponent },
+    { path: ConstRoutes.Home, component: InitialPageComponent },
+    { path: ConstRoutes.Edition, component: EditionPageComponent },
+    { path: ConstRoutes.Creation, component: CreationPageComponent },
+    { path: ConstRoutes.Admin, component: AdminPageComponent },
+    { path: ConstRoutes.Loading, component: LoadingPageComponent },
+    { path: ConstRoutes.Game, component: GamePageComponent },
+    { path: ConstRoutes.Join, component: JoinPageComponent },
+    { path: ConstRoutes.Stats, component: StatsPageComponent },
     { path: '**', redirectTo: ConstRoutes.Home },
 ];
 
