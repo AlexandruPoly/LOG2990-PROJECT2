@@ -8,6 +8,7 @@ import { Skin } from '@common/skin';
 import { Injectable } from '@nestjs/common';
 import { Server, Socket } from 'socket.io';
 import { GameViewManagementService } from '../game-view-management/game-view-management.service';
+import { VirtualPlayerLobbyService } from '../virtual-player-lobby/virtual-player-lobby.service';
 
 @Injectable()
 export class LobbyManagementService {
@@ -16,6 +17,7 @@ export class LobbyManagementService {
         private readonly adminService: AdminService,
         private readonly gameDataService: GameDataService,
         private readonly gameViewManager: GameViewManagementService,
+        private readonly virtualPlayerLobbyService: VirtualPlayerLobbyService,
     ) {}
 
     kickPlayer(client: Socket, data: { accessCode: string; playerId: string }, server: Server) {
@@ -64,6 +66,11 @@ export class LobbyManagementService {
         if (!joinable.success) return joinable;
 
         data.character.socketId = client.id;
+
+        if(data.character.isVirtual) {
+            data.character = this.virtualPlayerLobbyService.createVirtualPlayer(data.character);
+            this.lobbyService.selectSkin(data.accessCode, data.character.skin, null);
+        }
         const success = this.lobbyService.addPlayerToRoom(data.accessCode, data.character);
         if (success) {
             // await client.join(data.accessCode);
