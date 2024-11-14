@@ -6,7 +6,6 @@ import { GameDataService } from '@app/services/game-data/game-data.service';
 import { TurnManagementService } from '@app/services/turn-management/turn-management.service';
 import { Character } from '@common/character';
 import { SocketEvent } from '@common/cons-socket-events';
-import { ReachableTileInfo } from '@common/reachable-tile-info';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Server, Socket } from 'socket.io';
 import { GameViewManagementService } from './game-view-management.service';
@@ -30,16 +29,6 @@ describe('GameViewManagementService', () => {
     const mockPlayerList: Character[] = [
         { ...MOCK_CHARACTER_NO_POSITION, id: 'player1' },
         { ...MOCK_CHARACTER_NO_POSITION, id: 'player2' },
-    ];
-    const mockReachableTileInfo: ReachableTileInfo[] = [
-        {
-            coordinate: { x: 1, y: 1 },
-            path: [
-                { x: 1, y: 0 },
-                { x: 1, y: 1 },
-            ],
-            cost: 1,
-        },
     ];
 
     beforeEach(async () => {
@@ -97,8 +86,6 @@ describe('GameViewManagementService', () => {
     });
 
     describe('initializeGameData', () => {
-        beforeEach(() => {});
-
         it('should initialise gameDataService', () => {
             service.initializeGameData(mockClient as Socket, accessCode, MOCK_GAME_MAP_1);
             expect(gameDataService.initializeGameData).toHaveBeenCalled();

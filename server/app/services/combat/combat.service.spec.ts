@@ -10,7 +10,6 @@ import { CombatService } from './combat.service';
 
 describe('CombatService', () => {
     let service: CombatService;
-    let movementService: MovementService;
     let gameDataService: GameDataService;
 
     const accessCode = 'test-access-code';

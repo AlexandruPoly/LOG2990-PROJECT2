@@ -240,8 +240,6 @@ describe('RoomGateway', () => {
     describe('handleAction', () => {
         it('should call handleAction on ActionManagementService', () => {
             const client: Partial<Socket> = {};
-            const data = { action: 'test-action' };
-
             gateway.handleAction(client as Socket, { accessCode: 'string', destination: { x: 1, y: 1 }, character: MOCK_CHARACTER_1 });
             expect(actionManagementService.handleAction).toHaveBeenCalledWith(mockServer, 'string', MOCK_CHARACTER_1.id, { x: 1, y: 1 });
         });

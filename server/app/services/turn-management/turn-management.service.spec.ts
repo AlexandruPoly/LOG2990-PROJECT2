@@ -4,7 +4,7 @@ import { GameDataService } from '@app/services/game-data/game-data.service';
 import { TimerService } from '@app/services/timer/timer.service';
 import { SocketEvent } from '@common/cons-socket-events';
 import { Test, TestingModule } from '@nestjs/testing';
-import { Server, Socket } from 'socket.io';
+import { Server } from 'socket.io';
 import { TurnManagementService } from './turn-management.service';
 
 describe('TurnManagementService', () => {
@@ -12,7 +12,6 @@ describe('TurnManagementService', () => {
     let gameDataService: GameDataService;
     let timerService: TimerService;
 
-    let mockClient: Socket;
     const mockEmit = jest.fn();
     const mockServer: Partial<Server> = {
         to: jest.fn().mockReturnValue({ emit: mockEmit }),
@@ -99,9 +98,9 @@ describe('TurnManagementService', () => {
     describe('startCombatTurn', () => {
         it('should start the combat turn timer', () => {
             const timerSpy = jest.spyOn(timerService, 'getTimer').mockImplementation();
-            jest.spyOn(service, 'startBreak').mockImplementation();
-
-            service.startCombatTurn('destination', mockServer as Server, MOCK_ACCESS_CODE, 10, jest.fn());
+            const combatDuration = 10;
+            jest.spyOn(service, 'startBreak').mockImplementation();            
+            service.startCombatTurn('destination', mockServer as Server, MOCK_ACCESS_CODE, combatDuration, jest.fn());
 
             expect(timerSpy).toHaveBeenCalled();
             expect(timerService.setCountDown).toHaveBeenCalled();

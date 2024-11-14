@@ -1,10 +1,4 @@
-import {
-    COMBAT_TURN_DURATION,
-    COMBAT_TURN_DURATION_NO_FLEE,
-    FAKE_HEALTH_IS_ACTIVE,
-    FAKE_HEALTH_NOT_ACTIVE,
-    MAX_GAMES_WON,
-} from '@app/const/const-values';
+import { COMBAT_TURN_DURATION, COMBAT_TURN_DURATION_NO_FLEE, MAX_GAMES_WON } from '@app/const/const-values';
 import { MOCK_CHARACTER_1, MOCK_CHARACTER_2, MOCK_CHARACTER_NO_FLEE_ATTEMPTS } from '@app/mocks/mock-character';
 import { CombatService } from '@app/services/combat/combat.service';
 import { GameDataService } from '@app/services/game-data/game-data.service';
@@ -12,7 +6,7 @@ import { LogMessage } from '@common/cons-log';
 import { SocketEvent } from '@common/cons-socket-events';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Server } from 'socket.io';
-import { TurnManagementService } from '../turn-management/turn-management.service';
+import { TurnManagementService } from '@app/services/turn-management/turn-management.service';
 import { CombatManagementService } from './combat-management.service';
 
 describe('CombatManagementService', () => {

@@ -108,6 +108,20 @@ export class MovementService {
         return spawnPoint;
     }
 
+    fallOnIce(tileType: TileType): boolean {
+        if (tileType === TileType.Ice) {
+            return Math.floor(PERCENT * Math.random()) < FALL_ON_ICE_CHANCE;
+        }
+        return false;
+    }
+
+    getReachableTilePath(possibleMoves: ReachableTileInfo[], destination: Coordinate): ReachableTileInfo | undefined {
+        return possibleMoves.find((path) => path.coordinate.x === destination.x && path.coordinate.y === destination.y);
+    }
+    testValidCoordinate(coordinate: Coordinate, numRows: number, numCols: number): boolean {
+        return coordinate.x >= 0 && coordinate.x < numRows && coordinate.y >= 0 && coordinate.y < numCols;
+    }
+
     private findReachableTiles(dist: number[][], maxMoves: number, prev: Coordinate[][], tiles: Tile[][]): ReachableTileInfo[] {
         const reachableTiles: ReachableTileInfo[] = [];
         const numCols = tiles[0].length;
@@ -151,18 +165,5 @@ export class MovementService {
             }
         }
         return false;
-    }
-    fallOnIce(tileType: TileType): boolean {
-        if (tileType === TileType.Ice) {
-            return Math.floor(PERCENT * Math.random()) < FALL_ON_ICE_CHANCE;
-        }
-        return false;
-    }
-
-    getReachableTilePath(possibleMoves: ReachableTileInfo[], destination: Coordinate): ReachableTileInfo | undefined {
-        return possibleMoves.find((path) => path.coordinate.x === destination.x && path.coordinate.y === destination.y);
-    }
-    testValidCoordinate(coordinate: Coordinate, numRows: number, numCols: number): boolean {
-        return coordinate.x >= 0 && coordinate.x < numRows && coordinate.y >= 0 && coordinate.y < numCols;
     }
 }

@@ -7,20 +7,12 @@ import { TimerService } from '@app/services/timer/timer.service';
 import { Coordinate } from '@common/coordinate';
 import { Tile } from '@common/tile';
 import { Test, TestingModule } from '@nestjs/testing';
-import { Server } from 'socket.io';
 import { GameDataService } from './game-data.service';
-import { get } from 'http';
 
 describe('GameViewService', () => {
     let service: GameDataService;
     let timerService: TimerService;
     const accessCode = 'test-access-code';
-    const mockServer = {
-        to: jest.fn().mockReturnThis(),
-        emit: jest.fn(),
-        in: jest.fn().mockReturnThis(),
-        socketsLeave: jest.fn(),
-    } as unknown as Server;
 
     beforeEach(async () => {
         const module: TestingModule = await Test.createTestingModule({

@@ -11,11 +11,10 @@ import { DisconnectionManagerService } from '@app/services/disconnection-managem
 import { GameDataService } from '@app/services/game-data/game-data.service';
 import { LobbyManagementService } from '@app/services/lobby/lobby-management.service';
 import { LobbyService } from '@app/services/lobby/lobby.service';
-
 import { SocketEvent } from '@common/cons-socket-events';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Server, Socket } from 'socket.io';
-import { GameViewManagementService } from '../game-view-management/game-view-management.service';
+import { GameViewManagementService } from '@app/services/game-view-management/game-view-management.service';
 
 describe('LobbyManagementService', () => {
     let service: LobbyManagementService;

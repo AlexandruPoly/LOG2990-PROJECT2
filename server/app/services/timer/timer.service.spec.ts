@@ -1,4 +1,4 @@
-import { LOWER_BOUND, SECOND_IN_MS, TIME_BETWEEN_TURNS, TURN_DURATION, COMBAT_TURN_DURATION } from '@app/const/const-values';
+import { LOWER_BOUND, SECOND_IN_MS, TURN_DURATION } from '@app/const/const-values';
 import { Timer } from '@app/interfaces/timer';
 import { SocketEvent } from '@common/cons-socket-events';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -140,7 +140,6 @@ describe('TimerService', () => {
 
     describe('initializeTimer', () => {
         const testCountDown = TURN_DURATION;
-        const testExpirationEvent = SocketEvent.TimerExpired;
 
         it('should initialize an existing timer with the given countdown and expiration event', () => {
             const existingTimer: Timer = { countDown: 0, interval: null, timeStamp: null };

@@ -6,9 +6,9 @@ import { SocketEvent } from '@common/cons-socket-events';
 import { Coordinate } from '@common/coordinate';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Server } from 'socket.io';
-import { GameDataService } from '../game-data/game-data.service';
-import { MovementService } from '../movement/movement.service';
-import { TurnManagementService } from '../turn-management/turn-management.service';
+import { GameDataService } from '@app/services/game-data/game-data.service';
+import { MovementService } from '@app/services/movement/movement.service';
+import { TurnManagementService } from '@app/services/turn-management/turn-management.service';
 import { ActionManagementService } from './action-management.service';
 import { ActionService } from './action.service';
 
