@@ -2,7 +2,6 @@ import { MAX_ACCESS_CODE, MIN_ACCESS_CODE } from '@app/const/const-values';
 import { RoomData } from '@app/interfaces/room-data';
 import { Character } from '@common/character';
 import { SKIN_LIST } from '@common/const-skins';
-import { Coordinate } from '@common/coordinate';
 import { Skin } from '@common/skin';
 import { Injectable } from '@nestjs/common';
 
