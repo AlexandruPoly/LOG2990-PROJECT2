@@ -4,21 +4,44 @@ import { Coordinate } from '@common/coordinate';
 import { ReachableTileInfo } from '@common/reachable-tile-info';
 import { Tile } from '@common/tile';
 import { Injectable } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { Server } from 'socket.io';
+import { GameData } from '@app/interfaces/game-data';
+
+interface virtualPlayers {
+    accessCode: string;
+    gameData: GameData;
+    possibleMoves: ReachableTileInfo[];
+    possibleActions: Coordinate[];
+}
 
 @Injectable()
 export class VirtualPlayerService {
-    private virtualPlayers: Character[] = [];
+    virtualPlayers: Map<string, virtualPlayers> = new Map();
+    server: Server;
+
+    //A enlevé
     private isAgressive: boolean = false;
+    private characters: Character[] = [];
+    private gameMap: Tile[][] = [];
     private possibleMoves: ReachableTileInfo[] = [];
     private possibleActions: Coordinate[] = [];
-    private gameMap: Tile[][] = [];
-    private characters: Character[] = [];
+    // private virtualPlayers: Character[] = [];
 
-    constructor() // private readonly lobbyManagementSerivce: LobbyManagementService
-    {}
+    constructor(
+        server: Server,
+        private eventEmitter: EventEmitter2,
+    ) {
+        this.server = server;
+    }
 
-    addVirtualPlayer(player: Character) {
-        this.virtualPlayers.push(player);
+    addVirtualPlayer(characterId: string, accessCode: string, gameData: GameData) {
+        this.virtualPlayers.set(characterId, {
+            accessCode,
+            gameData,
+            possibleMoves: [],
+            possibleActions: [],
+        });
     }
 
     movementVirtualPlayer() {
