@@ -6,7 +6,7 @@ import { Character } from '@common/character';
 import { SocketEvent } from '@common/cons-socket-events';
 import { Injectable } from '@nestjs/common';
 import { Server, Socket } from 'socket.io';
-import { GameViewManagementService } from '../game-view-management/game-view-management.service';
+import { GameViewManagementService } from '@app/services/game-view-management/game-view-management.service';
 
 @Injectable()
 export class LobbyManagementService {

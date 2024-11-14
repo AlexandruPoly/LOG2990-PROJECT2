@@ -52,6 +52,9 @@ export const MOCK_CHARACTER_2: Character = {
     movementLeft: 2,
     playerStat: MOCK_EMPTY_PLAYER_STAT,
 };
+
+export const MOCK_CHARACTER_NO_FLEE_ATTEMPTS: Character = { ...MOCK_CHARACTER_1, fleeAttemptRemaining: 0 };
+
 export const MOCK_CHARACTER_NO_POSITION: Character = { ...MOCK_CHARACTER_1, position: {} as Coordinate };
 
 export const MOCK_CHARACTER_LIST = [MOCK_CHARACTER_1, MOCK_CHARACTER_2];

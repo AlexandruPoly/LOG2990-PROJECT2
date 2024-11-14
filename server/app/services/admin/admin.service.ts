@@ -1,6 +1,6 @@
 import { LobbyService } from '@app/services/lobby/lobby.service';
 import { Injectable } from '@nestjs/common';
-import { GameDataService } from '../game-data/game-data.service';
+import { GameDataService } from '@app/services/game-data/game-data.service';
 
 @Injectable()
 export class AdminService {
