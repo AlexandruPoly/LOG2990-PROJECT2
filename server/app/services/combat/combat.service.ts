@@ -6,7 +6,6 @@ import { N_FLEE_ATTEMPT } from '@common/const';
 import { TileType } from '@common/const-tile';
 import { Coordinate } from '@common/coordinate';
 import { Injectable } from '@nestjs/common';
-import { Server } from 'socket.io';
 import { GameDataService } from '@app/services/game-data/game-data.service';
 
 @Injectable()
@@ -66,7 +65,7 @@ export class CombatService {
         return false;
     }
 
-    endTurn(accessCode: string, server: Server) {
+    endTurn(accessCode: string) {
         const currentPlayer: Character = this.gameDataService.getPlayerAttacker(accessCode);
         this.gameDataService.setPlayerAttacker(accessCode, this.gameDataService.getPlayerDefender(accessCode));
         this.gameDataService.setPlayerDefender(accessCode, currentPlayer);

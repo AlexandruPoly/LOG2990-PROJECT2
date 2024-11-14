@@ -218,7 +218,7 @@ describe('CombatManagementService', () => {
                 attackData: mockResponse,
                 sentTime: '0',
             });
-            expect(combatService.endTurn).toHaveBeenCalledWith(accessCode, server);
+            expect(combatService.endTurn).toHaveBeenCalledWith(accessCode);
         });
     });
 
@@ -262,7 +262,7 @@ describe('CombatManagementService', () => {
                 sentTime: '0',
                 userName2: playerTwo.name,
             });
-            expect(combatService.endTurn).toHaveBeenCalledWith(accessCode, server);
+            expect(combatService.endTurn).toHaveBeenCalledWith(accessCode);
         });
     });
 

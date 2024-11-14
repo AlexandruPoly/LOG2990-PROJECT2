@@ -1,7 +1,6 @@
 import { FLEE_FAIL, FLEE_SUCCESS, ICE_DEBUFF } from '@app/const/const-values';
 import { MOCK_CHARACTER_1, MOCK_CHARACTER_2, MOCK_CHARACTER_LIST } from '@app/mocks/mock-character';
 import { MAX_DICE_D4, MAX_DICE_D6, MIN_DICE_D4, MIN_DICE_D6, MOCK_GAME_MAP_1, MOCK_TILE_1, MOCK_TILE_3 } from '@app/mocks/mock-games';
-import { mockServer } from '@app/mocks/mock-server';
 import { GameDataService } from '@app/services/game-data/game-data.service';
 import { MovementService } from '@app/services/movement/movement.service';
 import { TileType } from '@common/const-tile';
@@ -96,14 +95,14 @@ describe('CombatService', () => {
     });
 
     it('should swap turns after each turn', () => {
-        service.endTurn(accessCode, mockServer);
+        service.endTurn(accessCode);
         expect(gameDataService.setPlayerAttacker).toHaveBeenCalledWith(accessCode, mockPlayerTwo);
         expect(gameDataService.setPlayerDefender).toHaveBeenCalledWith(accessCode, mockPlayerOne);
     });
 
     it('should set the next turn duration to COMBAT_TURN_DURATION_NERF if next player has no flee attempts remaining', () => {
         mockPlayerTwo.fleeAttemptRemaining = 0;
-        service.endTurn(accessCode, mockServer);
+        service.endTurn(accessCode);
     });
 
     describe('resetPlayerHealth', () => {

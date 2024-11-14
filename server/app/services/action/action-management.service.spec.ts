@@ -22,7 +22,7 @@ describe('ActionManagementService', () => {
     let gameDataService: GameDataService;
     let movementService: MovementService;
     let turnManagementService: TurnManagementService;
-    let mockServer: Partial<Server>;
+    let server: Server;
 
     beforeEach(async () => {
         const module: TestingModule = await Test.createTestingModule({
@@ -61,10 +61,9 @@ describe('ActionManagementService', () => {
         movementService = module.get<MovementService>(MovementService);
         turnManagementService = module.get<TurnManagementService>(TurnManagementService);
 
-        mockServer = {
-            to: jest.fn(() => mockServer as any),
-            emit: jest.fn(),
-        };
+        server = {
+            to: jest.fn().mockReturnValue({ emit: jest.fn() }),
+        } as unknown as Server;
     });
 
     describe('handleAction', () => {
@@ -73,10 +72,10 @@ describe('ActionManagementService', () => {
             jest.spyOn(actionService, 'actionPerformedOn').mockReturnValue(true);
             jest.spyOn(service, 'getActionsAvailable').mockImplementation();
 
-            service.handleAction(mockServer as Server, accessCode, characterId, actionPosition);
+            service.handleAction(server, accessCode, characterId, actionPosition);
 
-            expect(actionService.actionPerformedOn).toHaveBeenCalledWith(mockServer, accessCode, actionPosition, expect.anything());
-            expect(service.getActionsAvailable).toHaveBeenCalledWith(mockServer, accessCode);
+            expect(actionService.actionPerformedOn).toHaveBeenCalledWith(server, accessCode, actionPosition, expect.anything());
+            expect(service.getActionsAvailable).toHaveBeenCalledWith(server, accessCode);
         });
     });
 
@@ -88,38 +87,38 @@ describe('ActionManagementService', () => {
             jest.spyOn(movementService, 'calculateReachableTilesWithPaths');
             jest.spyOn(movementService, 'getReachableTilePath').mockReturnValue(null);
 
-            await service.handlePlayerMoved(mockServer as Server, accessCode, characterId, destination);
-            expect(mockServer.to).toHaveBeenCalledWith(accessCode);
-            expect(mockServer.emit).toHaveBeenCalledWith(SocketEvent.LogMessage, {
+            await service.handlePlayerMoved(server, accessCode, characterId, destination);
+            expect(server.to).toHaveBeenCalledWith(accessCode);
+            expect(server.to(accessCode).emit).toHaveBeenCalledWith(SocketEvent.LogMessage, {
                 userName: MOCK_CHARACTER_1.name,
                 message: LogMessage.InvalidMove,
                 sentTime: expect.any(Number),
             });
-            expect(mockServer.emit).toHaveBeenCalledWith(SocketEvent.PlayerMoved);
+            expect(server.to(accessCode).emit).toHaveBeenCalledWith(SocketEvent.PlayerMoved);
         });
         it('should end turn if player falls on ice', async () => {
             const destination: Coordinate = { x: 1, y: 0 };
             jest.spyOn(gameDataService, 'getPlayerById');
             jest.spyOn(gameDataService, 'getGameMap').mockReturnValue(MOCK_GAME_MAP_1);
-            jest.spyOn(movementService, 'calculateReachableTilesWithPaths').mockResolvedValueOnce;
+            jest.spyOn(movementService, 'calculateReachableTilesWithPaths').mockReturnValue(null);
             jest.spyOn(movementService, 'getReachableTilePath').mockReturnValue(MOCK_REACHABLE_TILE_INFO);
             jest.spyOn(movementService, 'fallOnIce').mockReturnValue(true);
             jest.spyOn(service, 'emitDelay').mockImplementation(async () => Promise.resolve());
-            await service.handlePlayerMoved(mockServer as Server, accessCode, characterId, destination);
+            await service.handlePlayerMoved(server, accessCode, characterId, destination);
 
-            expect(turnManagementService.endTurn).toHaveBeenCalledWith(mockServer, accessCode);
+            expect(turnManagementService.endTurn).toHaveBeenCalledWith(server, accessCode);
         });
         it('should emit playerList if player moves', async () => {
             const destination: Coordinate = { x: 1, y: 1 };
             jest.spyOn(gameDataService, 'getPlayerById');
             jest.spyOn(gameDataService, 'getGameMap').mockReturnValue(MOCK_GAME_MAP_1);
-            jest.spyOn(movementService, 'calculateReachableTilesWithPaths').mockResolvedValueOnce;
+            jest.spyOn(movementService, 'calculateReachableTilesWithPaths').mockReturnValue(null);
             jest.spyOn(movementService, 'getReachableTilePath').mockReturnValue(MOCK_REACHABLE_TILE_INFO);
             jest.spyOn(movementService, 'getMovementCostForTileType').mockReturnValue(1);
             jest.spyOn(movementService, 'fallOnIce').mockReturnValue(false);
             jest.spyOn(service, 'emitDelay').mockImplementation(async () => Promise.resolve());
             jest.spyOn(service, 'emitPlayerList');
-            await service.handlePlayerMoved(mockServer as Server, accessCode, characterId, destination);
+            await service.handlePlayerMoved(server as Server, accessCode, characterId, destination);
 
             expect(service.emitPlayerList).toHaveBeenCalled();
             expect(turnManagementService.resumeTurnTimer).toHaveBeenCalled();
@@ -130,9 +129,9 @@ describe('ActionManagementService', () => {
             jest.spyOn(gameDataService, 'getPlayerById');
             jest.spyOn(gameDataService, 'getGameMap').mockReturnValue(null);
 
-            await service.handlePlayerMoved(mockServer as Server, accessCode, characterId, destination);
+            await service.handlePlayerMoved(server as Server, accessCode, characterId, destination);
 
-            expect(mockServer.to).not.toHaveBeenCalled();
+            expect(server.to).not.toHaveBeenCalled();
         });
     });
 
@@ -143,10 +142,10 @@ describe('ActionManagementService', () => {
             jest.spyOn(movementService, 'calculateReachableTilesWithPaths');
             jest.spyOn(service, 'verifyPlayerCanContinueTurn').mockReturnValue(true);
 
-            await service.getActionsAvailable(mockServer as Server, accessCode);
+            await service.getActionsAvailable(server, accessCode);
 
-            expect(mockServer.to).toHaveBeenCalledWith(MOCK_CHARACTER_1.socketId);
-            expect(mockServer.emit).toHaveBeenCalledWith(SocketEvent.PossibleActions, {
+            expect(server.to).toHaveBeenCalledWith(MOCK_CHARACTER_1.socketId);
+            expect(server.to(MOCK_CHARACTER_1.socketId).emit).toHaveBeenCalledWith(SocketEvent.PossibleActions, {
                 actionTab: [{ x: 1, y: 1 }],
                 possibleMoves: [
                     { x: 1, y: 1 },
@@ -161,9 +160,9 @@ describe('ActionManagementService', () => {
             jest.spyOn(movementService, 'calculateReachableTilesWithPaths');
             jest.spyOn(service, 'verifyPlayerCanContinueTurn').mockReturnValue(false);
 
-            await service.getActionsAvailable(mockServer as Server, accessCode);
+            await service.getActionsAvailable(server, accessCode);
 
-            expect(turnManagementService.endTurn).toHaveBeenCalledWith(mockServer, accessCode);
+            expect(turnManagementService.endTurn).toHaveBeenCalledWith(server, accessCode);
         });
     });
     describe('emitDelay', () => {
@@ -199,7 +198,7 @@ describe('ActionManagementService', () => {
         });
     });
     it('should Emit PlayerList', () => {
-        service.emitPlayerList(accessCode, mockServer as Server);
-        expect(mockServer.emit).toHaveBeenCalledWith(SocketEvent.UpdatePlayerList, gameDataService.getPlayerList(accessCode));
+        service.emitPlayerList(accessCode, server);
+        expect(server.to(accessCode).emit).toHaveBeenCalledWith(SocketEvent.UpdatePlayerList, gameDataService.getPlayerList(accessCode));
     });
 });

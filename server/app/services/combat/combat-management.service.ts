@@ -63,7 +63,7 @@ export class CombatManagementService {
                 attackData: response,
                 sentTime: this.gameDataService.getCurrentTime(),
             });
-            this.combatService.endTurn(accessCode, server);
+            this.combatService.endTurn(accessCode);
             this.startCombatTimer(accessCode, [attacker.socketId, defender.socketId], server);
         }
     }
@@ -89,7 +89,7 @@ export class CombatManagementService {
                 sentTime: this.gameDataService.getCurrentTime(),
                 userName2: defender.name,
             });
-            this.combatService.endTurn(accessCode, server);
+            this.combatService.endTurn(accessCode);
             this.startCombatTimer(accessCode, [attacker.socketId, defender.socketId], server);
         }
     }
