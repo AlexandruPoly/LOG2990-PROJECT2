@@ -10,4 +10,5 @@ export interface GameData {
     exitedPlayers: ExitedPlayers[];
     activePlayerIndex: number;
     isInCombat?: boolean;
+    isDebugEnabled: boolean;
 }

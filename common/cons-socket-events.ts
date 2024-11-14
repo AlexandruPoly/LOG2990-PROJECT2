@@ -45,4 +45,5 @@ export enum SocketEvent {
     ChangeCombatPlayer = 'changeCombatPlayer',
     StartFirstTurn = 'startFirstTurn',
     ResumeTurn = 'resumeTurn',
+    ChangeDebugState = 'changeDebugState',
 }

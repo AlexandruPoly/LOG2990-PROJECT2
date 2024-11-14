@@ -20,6 +20,7 @@ export class GameDataService {
     private _possibleActionTab: Coordinate[];
     private _exitedPlayers: ExitedPlayers[];
     private _playerWon?: Character;
+    private _isDebugEnabled: boolean;
 
     // Flags pour l'affichage
     private _showForfeitConfirm: boolean;
@@ -114,6 +115,14 @@ export class GameDataService {
 
     get defenderDice(): number {
         return this._defenderDice;
+    }
+
+    get isDebugEnabled(): boolean {
+        return this._isDebugEnabled;
+    }
+
+    set isDebugEnabled(isDebugEnabled: boolean) {
+        this._isDebugEnabled = isDebugEnabled;
     }
 
     set gameMap(gameMap: GameMap) {

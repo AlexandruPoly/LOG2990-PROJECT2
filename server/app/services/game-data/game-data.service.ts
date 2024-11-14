@@ -21,10 +21,24 @@ export class GameDataService {
             playerAttacker: null,
             playerDefender: null,
             activePlayerIndex: 0,
+            isDebugEnabled: false,
         };
         this.gameData.set(accessCode, newGameData);
 
         this.timerService.storeTimer(accessCode, { countDown: 0, timeStamp: 0, interval: null });
+    }
+
+    getDebugState(accessCode: string): boolean {
+        const gameData = this.gameData.get(accessCode);
+        return gameData ? gameData.isDebugEnabled : false;
+    }
+
+    changeDebugState(accessCode: string): void {
+        const gameData = this.gameData.get(accessCode);
+        if (gameData) {
+            gameData.isDebugEnabled = !gameData.isDebugEnabled;
+            this.gameData.set(accessCode, gameData);
+        }
     }
 
     getPlayerById(accessCode: string, playerId: string): Character | undefined {

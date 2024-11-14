@@ -18,6 +18,7 @@ import { GameDataService } from '@app/services/in-game/game-data.service';
 import { InGameService } from '@app/services/in-game/in-game.service';
 import { Character } from '@common/character';
 import { ExitedPlayers } from '@common/exited-players';
+import { KEY_D } from 'src/const/const-validation';
 
 @Component({
     selector: 'app-game-view',
@@ -156,6 +157,12 @@ export class GamePageComponent implements OnInit, OnDestroy {
 
     onMouseHover(coordinate: Coordinate): void {
         this.gamePageService.handleMouseHover(coordinate);
+    }
+
+    @HostListener('window:keydown', ['$event'])
+    onPressD(event: KeyboardEvent): void {
+        if (event.key === KEY_D)
+            this.inGameService.enableDebugMode();
     }
 
     forfeitGame() {
