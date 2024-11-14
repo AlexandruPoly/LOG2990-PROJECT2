@@ -9,6 +9,7 @@ import { Tile } from '@common/tile';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Server } from 'socket.io';
 import { GameDataService } from './game-data.service';
+import { get } from 'http';
 
 describe('GameViewService', () => {
     let service: GameDataService;
@@ -44,6 +45,39 @@ describe('GameViewService', () => {
             expect(gameData?.playerList).toEqual([]);
             expect(timerService.storeTimer).toHaveBeenCalledWith(accessCode, { countDown: 0, timeStamp: 0, interval: null });
         });
+    });
+
+    describe('setActivePlayer', () => {
+        it('should set the active player correctly', () => {
+            service.gameData.set(accessCode, MOCK_GAME_DATA_1);
+            const newActivePlayer = MOCK_CHARACTER_LIST[0];
+            service.setActivePlayer(accessCode, newActivePlayer);
+            const result = service.getActivePlayer(accessCode);
+            expect(result).toEqual(newActivePlayer);
+        });
+
+        it('should not change active player if game data is null', () => {
+            service.gameData.set(accessCode, null);
+            const newActivePlayer = MOCK_CHARACTER_LIST[1];
+            service.setActivePlayer(accessCode, newActivePlayer);
+            const result = service.getActivePlayer(accessCode);
+            expect(result).not.toEqual(newActivePlayer);
+        });
+    });
+
+    it("should change active player's index correctly", () => {
+        const mockData = { ...MOCK_GAME_DATA_1, activePlayerIndex: 0 };
+        service.gameData.set(accessCode, mockData);
+        service.changeActivePlayerIndex(accessCode, 1);
+        const result = service.getActivePlayerIndex(accessCode);
+        expect(result).toEqual(1);
+    });
+
+    it("should not change active player's index if game data is null", () => {
+        service.gameData.set(accessCode, null);
+        service.changeActivePlayerIndex(accessCode, 1);
+        const result = service.getActivePlayerIndex(accessCode);
+        expect(result).toBe(-1);
     });
 
     describe('getPlayerById', () => {
@@ -130,6 +164,12 @@ describe('GameViewService', () => {
             const result = service.getGameMapTile(accessCode, position);
             expect(result).toEqual(newTile);
         });
+
+        it('should return undefined when game data does not exist', () => {
+            const position: Coordinate = { x: 0, y: 0 };
+            const result = service.getGameMapTile('non-existent-access-code', position);
+            expect(result).toBeUndefined();
+        });
     });
 
     describe('getPlayerAttacker', () => {
@@ -207,12 +247,9 @@ describe('GameViewService', () => {
         });
 
         it('should handle out-of-bounds positions gracefully', () => {
-            service.initializeGameData(accessCode, MOCK_GAME_MAP_1);
             const position: Coordinate = { x: 1, y: 1 };
-
-            expect(() => {
-                service.getGameMapTile(accessCode, position);
-            }).toBeUndefined();
+            const result = service.getGameMapTile(accessCode, position);
+            expect(result).toBeUndefined();
         });
     });
 

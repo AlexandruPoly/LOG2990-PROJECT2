@@ -62,7 +62,7 @@ describe('CombatService', () => {
 
         expect(result.attackerDebuff).toBe(ICE_DEBUFF);
         expect(result.success).toBe(true);
-        expect(gameDataService.setPlayerDefender).toHaveBeenCalledWith(accessCode, { ...mockPlayerTwo, health: health });
+        expect(gameDataService.setPlayerDefender).toHaveBeenCalledWith(accessCode, { ...mockPlayerTwo, health });
     });
 
     it('should correctly handle an attack with an ice debuff on the defender', () => {

@@ -13,7 +13,6 @@ describe('TimerService', () => {
     let mockTimer: Timer;
     let mockCallback;
     const testAccessCode = 'test-access-code';
-    
 
     beforeEach(async () => {
         const module: TestingModule = await Test.createTestingModule({
@@ -114,7 +113,7 @@ describe('TimerService', () => {
         it('should call callback function and stop timer when countdown reaches LOWER_BOUND', () => {
             mockTimer.countDown = LOWER_BOUND + 1;
             service.storeTimer(testAccessCode, mockTimer);
-            
+
             service.startTimer(testAccessCode, mockServer, mockTimer, mockCallback);
             jest.advanceTimersByTime(SECOND_IN_MS * 2);
 
@@ -130,7 +129,7 @@ describe('TimerService', () => {
             mockTimer.timeStamp = 5;
             service.storeTimer(testAccessCode, mockTimer);
             jest.spyOn(service, 'startTimer');
-            
+
             service.resumeTimer(testAccessCode, mockServer, mockTimer, mockCallback);
 
             jest.advanceTimersByTime(SECOND_IN_MS);
@@ -180,7 +179,7 @@ describe('TimerService', () => {
             expect(nonExistentTimer.timeStamp).toBeNull();
         });
     });
-    it('should delete the timer', () => {  
+    it('should delete the timer', () => {
         service.storeTimer(testAccessCode, mockTimer);
         service.deleteTimer(testAccessCode);
 

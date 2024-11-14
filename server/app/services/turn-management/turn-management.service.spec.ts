@@ -99,7 +99,6 @@ describe('TurnManagementService', () => {
     describe('startCombatTurn', () => {
         it('should start the combat turn timer', () => {
             const timerSpy = jest.spyOn(timerService, 'getTimer').mockImplementation();
-            console.log(timerSpy);
             jest.spyOn(service, 'startBreak').mockImplementation();
 
             service.startCombatTurn('destination', mockServer as Server, MOCK_ACCESS_CODE, 10, jest.fn());

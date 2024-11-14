@@ -104,7 +104,7 @@ describe('ActionManagementService', () => {
             jest.spyOn(movementService, 'calculateReachableTilesWithPaths').mockResolvedValueOnce;
             jest.spyOn(movementService, 'getReachableTilePath').mockReturnValue(MOCK_REACHABLE_TILE_INFO);
             jest.spyOn(movementService, 'fallOnIce').mockReturnValue(true);
-            jest.spyOn(service, 'emitDelay').mockImplementation(() => Promise.resolve());
+            jest.spyOn(service, 'emitDelay').mockImplementation(async () => Promise.resolve());
             await service.handlePlayerMoved(mockServer as Server, accessCode, characterId, destination);
 
             expect(turnManagementService.endTurn).toHaveBeenCalledWith(mockServer, accessCode);
@@ -117,7 +117,7 @@ describe('ActionManagementService', () => {
             jest.spyOn(movementService, 'getReachableTilePath').mockReturnValue(MOCK_REACHABLE_TILE_INFO);
             jest.spyOn(movementService, 'getMovementCostForTileType').mockReturnValue(1);
             jest.spyOn(movementService, 'fallOnIce').mockReturnValue(false);
-            jest.spyOn(service, 'emitDelay').mockImplementation(() => Promise.resolve());
+            jest.spyOn(service, 'emitDelay').mockImplementation(async () => Promise.resolve());
             jest.spyOn(service, 'emitPlayerList');
             await service.handlePlayerMoved(mockServer as Server, accessCode, characterId, destination);
 

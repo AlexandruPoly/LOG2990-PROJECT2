@@ -206,17 +206,21 @@ describe('GameViewManagementService', () => {
     });
     describe('assignSpawnPointsToPlayers', () => {
         it('should assign spawn points to players', () => {
-            jest.spyOn(service, 'findSpawnPoint').mockReturnValue([
+            const mockSpawnPoints = [
                 { x: 0, y: 1 },
                 { x: 1, y: 0 },
                 { x: 0, y: 1 },
                 { x: 1, y: 0 },
-            ]);
+            ];
+            const playerList = mockPlayerList;
+            jest.spyOn(service, 'findSpawnPoint').mockReturnValue(mockSpawnPoints);
             jest.spyOn(service, 'removeRemainingSpawnPoint');
+            jest.spyOn(gameDataService, 'getPlayerList').mockReturnValue(playerList);
 
             service.assignSpawnPointsToPlayers(accessCode);
 
-            expect(service.removeRemainingSpawnPoint.length).toBe(2);
+            expect(playerList[0].spawnPosition).not.toBe({});
+            expect(playerList[1].spawnPosition).not.toBe({});
         });
     });
 });

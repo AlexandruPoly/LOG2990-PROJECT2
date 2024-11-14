@@ -42,6 +42,9 @@ export const MOCK_CHARACTER_2: Character = {
     actionsLeft: 1,
     movementLeft: 2,
 };
+
+export const MOCK_CHARACTER_NO_FLEE_ATTEMPTS: Character = { ...MOCK_CHARACTER_1, fleeAttemptRemaining: 0 };
+
 export const MOCK_CHARACTER_NO_POSITION: Character = { ...MOCK_CHARACTER_1, position: {} as Coordinate };
 
 export const MOCK_CHARACTER_LIST = [MOCK_CHARACTER_1, MOCK_CHARACTER_2];
