@@ -2,6 +2,14 @@
 <body>
     <div class="container">
         <app-sidebar class="sidebar">
+            <div>
+                Debug :
+                @if(isDebugEnabled){
+                    <span>enabled</span>
+                } @else {
+                    <span>disabled</span>
+                }
+            </div>
             <div class="timer-container">
                 @if(!this.isBetweenTurns && !this.inCombat){
                 <span class="timer">{{ this.countDown }}</span>

@@ -47,6 +47,10 @@ export class GamePageComponent implements OnInit, OnDestroy {
         private gameDataService: GameDataService,
     ) {}
 
+    get isDebugEnabled(): boolean {
+        return this.gameDataService.isDebugEnabled;
+    }
+
     get playerWon(): Character | undefined {
         return this.gameDataService.playerWon;
     }
