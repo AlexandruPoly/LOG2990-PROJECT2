@@ -1,10 +1,9 @@
-import { Character } from "@common/character";
-import { Injectable } from "@nestjs/common";
-import { LobbyManagementService } from "@app/services/lobby/lobby-management.service";
-import { ReachableTileInfo } from "@common/reachable-tile-info";
-import { Tile } from "@common/tile";
-import { Coordinate } from "@common/coordinate";
-import { MIN_TIME_BEFORE_ACTION, MAX_TIME_BEFORE_ACTION, CHANCE_OF_SKIPPING_TURN } from "@app/const/virtual-player-chances";
+import { CHANCE_OF_SKIPPING_TURN, MAX_TIME_BEFORE_ACTION, MIN_TIME_BEFORE_ACTION } from '@app/const/virtual-player-chances';
+import { Character } from '@common/character';
+import { Coordinate } from '@common/coordinate';
+import { ReachableTileInfo } from '@common/reachable-tile-info';
+import { Tile } from '@common/tile';
+import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class VirtualPlayerService {
@@ -15,19 +14,18 @@ export class VirtualPlayerService {
     private gameMap: Tile[][] = [];
     private characters: Character[] = [];
 
-    constructor(
-        // private readonly lobbyManagementSerivce: LobbyManagementService
-    ) {}
+    constructor() // private readonly lobbyManagementSerivce: LobbyManagementService
+    {}
 
     addVirtualPlayer(player: Character) {
         this.virtualPlayers.push(player);
     }
-    
+
     movementVirtualPlayer() {
         let destination: Coordinate = { x: -1, y: -1 };
         if (this.isAgressive) {
             destination = this.mouvementAgressive();
-        }else {
+        } else {
             destination = this.mouvementDefensive();
         }
 
@@ -45,13 +43,13 @@ export class VirtualPlayerService {
     }
 
     mouvementAgressive(): Coordinate {
-       const possibleAttacks = this.getCharacterAdjacentList();
-       this.possibleMoves.forEach((reachableTileInfo) => {
-           if (possibleAttacks.find((attack) => attack.x === reachableTileInfo.coordinate.x && attack.y === reachableTileInfo.coordinate.y)) {
-               return reachableTileInfo.coordinate;
-           }
-       });
-       return { x: -1, y: -1 };
+        const possibleAttacks = this.getCharacterAdjacentList();
+        this.possibleMoves.forEach((reachableTileInfo) => {
+            if (possibleAttacks.find((attack) => attack.x === reachableTileInfo.coordinate.x && attack.y === reachableTileInfo.coordinate.y)) {
+                return reachableTileInfo.coordinate;
+            }
+        });
+        return { x: -1, y: -1 };
     }
 
     mouvementDefensive(): Coordinate {
@@ -72,12 +70,17 @@ export class VirtualPlayerService {
 
     getCharacterAdjacentList(): Coordinate[] {
         let adjacentList: Coordinate[] = [];
-        const directions = [ { x: 0, y: 1 }, { x: 0, y: -1 }, { x: 1, y: 0 }, { x: -1, y: 0 } ];
+        const directions = [
+            { x: 0, y: 1 },
+            { x: 0, y: -1 },
+            { x: 1, y: 0 },
+            { x: -1, y: 0 },
+        ];
 
         this.characters.forEach((character) => {
             directions.forEach((direction) => {
                 let adjacent: Coordinate = { x: character.position.x + direction.x, y: character.position.y + direction.y };
-                    adjacentList.push(adjacent);
+                adjacentList.push(adjacent);
             });
         });
         return adjacentList;
@@ -94,5 +97,4 @@ export class VirtualPlayerService {
         });
         return itemsLocation;
     }
-
 }

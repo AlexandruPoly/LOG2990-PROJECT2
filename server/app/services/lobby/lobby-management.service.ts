@@ -8,7 +8,7 @@ import { Skin } from '@common/skin';
 import { Injectable } from '@nestjs/common';
 import { Server, Socket } from 'socket.io';
 import { GameViewManagementService } from '../game-view-management/game-view-management.service';
-import { VirtualPlayerLobbyService } from '../virtual-player-lobby/virtual-player-lobby.service';
+import { VirtualPlayerLobbyService } from '../virtual-player/virtual-player-lobby/virtual-player-lobby.service';
 
 @Injectable()
 export class LobbyManagementService {
@@ -67,7 +67,7 @@ export class LobbyManagementService {
 
         data.character.socketId = client.id;
 
-        if(data.character.isVirtual) {
+        if (data.character.isVirtual) {
             data.character = this.virtualPlayerLobbyService.createVirtualPlayer(data.character);
             this.lobbyService.selectSkin(data.accessCode, data.character.skin, null);
         }
