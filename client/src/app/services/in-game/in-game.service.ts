@@ -154,6 +154,9 @@ export class InGameService {
         });
 
         this.gameDataService.socketClientService.on(SocketEvent.EndTurn, () => {
+            if (this.gameDataService.playerCharacter.inventory.length > 2) {
+                this.dropItem(this.gameDataService.playerCharacter.inventory[0]);
+            }
             this.gameDataService.isActivePlayer = false;
             this.gameDataService.isPerformingAction = false;
             this.gameDataService.possibleActionTab = [];

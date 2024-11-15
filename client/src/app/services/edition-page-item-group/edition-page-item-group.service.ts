@@ -132,7 +132,6 @@ export class EditionPageItemGroupService {
     }
 
     changeNItemPlaceable(itemType: string, isAdded: boolean) {
-        console.log('changeNItemPlaceable', itemType, isAdded);
         const item = this.itemToPlaceDataService.getItem(itemType);
         if (item) {
             if (itemType === ItemType.SpawnPoint) {

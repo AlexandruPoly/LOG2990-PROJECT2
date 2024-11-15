@@ -94,7 +94,6 @@ export class CombatService {
             const newPos = this.movementService.getFirstAvailableTile(mapGrid, player.position, player, characterList, true);
             const newTile = this.gameDataService.getGameMapTile(accessCode, newPos);
             newTile.itemType = item;
-            console.log(newTile);
             this.gameDataService.setGameMapTile(accessCode, newPos, newTile);
         });
         player.inventory = [];
