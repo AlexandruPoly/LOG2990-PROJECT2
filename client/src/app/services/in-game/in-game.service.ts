@@ -123,14 +123,14 @@ export class InGameService {
     }
 
     changeDebugState() {
-        if(this.gameDataService.playerCharacter.isAdmin)
+        if(this.gameDataService.playerCharacter.isAdmin){
             this.gameDataService.socketClientService.send(SocketEvent.ChangeDebugState, this.gameDataService.accessCode);
+        }
     }
 
     configureBaseSocketFeatures() {
-        this.gameDataService.socketClientService.on(SocketEvent.ChangeDebugState, (debugState: boolean) => {
-            this.gameDataService.isDebugEnabled = debugState;
-            console.log('Debug state', this.gameDataService.isDebugEnabled);
+        this.gameDataService.socketClientService.on(SocketEvent.ChangeDebugState, (data: { debugState: boolean }) => {
+            this.gameDataService.isDebugEnabled = data.debugState;
         });
 
         this.gameDataService.socketClientService.on(SocketEvent.CountDownUpdate, (timerCountDown: number) => {

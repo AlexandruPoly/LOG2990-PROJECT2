@@ -70,6 +70,9 @@ export class ChatAndLogsSocketService {
         this.socketClientService.on(SocketEvent.DoorAction, (data: { userName: string; message: string; sentTime: string }) => {
             this.logList.unshift({ sentTime: data.sentTime, userName: data.userName, message: data.message });
         });
+        this.socketClientService.on(SocketEvent.ChangeDebugState, (data: { sentTime: string, message: string }) => {
+            this.logList.unshift({ sentTime: data.sentTime, userName: '', message: data.message });
+        });
         this.socketClientService.on(SocketEvent.GameEnded, (data: { playerList: Character[]; sentTime: string }) => {
             this.sendEndGameMessage(data.playerList, data.sentTime);
         });

@@ -10,6 +10,7 @@ import { Coordinate } from '@common/coordinate';
 import { Injectable } from '@nestjs/common';
 import { Server, Socket } from 'socket.io';
 import { GameDataService } from '@app/services/game-data/game-data.service';
+import { LogMessage } from '@common/cons-log';
 
 @Injectable()
 export class GameViewManagementService {
@@ -31,8 +32,15 @@ export class GameViewManagementService {
 
     changeDebugState(accessCode: string, server: Server): void {
         const newDebugState = !this.gameDataService.getDebugState(accessCode);
+        const message = newDebugState ? LogMessage.DebugEnabled : LogMessage.DebugDisabled;
+        
         this.gameDataService.setDebugState(accessCode, newDebugState);
-        server.to(accessCode).emit(SocketEvent.ChangeDebugState, newDebugState);
+        
+        server.to(accessCode).emit(SocketEvent.ChangeDebugState, { 
+            debugState : newDebugState, 
+            sentTime: this.gameDataService.getCurrentTime(),
+            message: message, 
+        });
     }
 
     handleDisconnectGameView(client: Socket, accessCode: string, server: Server): void {
