@@ -25,9 +25,13 @@ export class JoinPageService {
     ) {}
 
     async joinRoom(accessCode: string): Promise<boolean> {
+        this.socketClientService.connect();
+        this.configureSkinsSocketFeature();
+        return this.isRoomJoinable(accessCode);
+    }
+
+    async isRoomJoinable(accessCode: string): Promise<boolean> {
         return new Promise((resolve) => {
-            this.socketClientService.connect();
-            this.configureSkinsSocketFeature();
             this.socketClientService.send(SocketEvent.IsRoomJoinable, accessCode, (data: { success: boolean; reason: string }) => {
                 if (data.success) {
                     this.accessCode = accessCode;
@@ -49,7 +53,7 @@ export class JoinPageService {
         });
 
         dialogRef.afterClosed().subscribe(async (result) => {
-            if (result.character) {
+            if (result.character && (await this.isRoomJoinable(this.accessCode))) {
                 this.goToLoadingPage(result);
                 this.updateSkins(result.character.skin, null);
             } else {
