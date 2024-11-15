@@ -58,7 +58,8 @@ export class ActionManagementService {
             const itemOnTile = this.movementService.getItemOnTile(gameMap.mapGrid[reachableTileInfo.path[i].x][reachableTileInfo.path[i].y]);
 
             if (itemOnTile) {
-                this.handleItemPickedUp(accessCode, characterId, reachableTileInfo[i], itemOnTile);
+                console.log(reachableTileInfo);
+                this.handleItemPickedUp(accessCode, characterId, reachableTileInfo.path[i], itemOnTile);
                 server.to(accessCode).emit(SocketEvent.ItemsOnMapChanged, {
                     gameMap: this.gameDataService.getGameMap(accessCode),
                     characterList: this.gameDataService.getPlayerList(accessCode),
@@ -115,6 +116,7 @@ export class ActionManagementService {
 
     handleItemPickedUp(accessCode: string, characterId: string, position: Coordinate, itemOnTile: string) {
         this.gameDataService.getPlayerById(accessCode, characterId).inventory.push(itemOnTile);
+        console.log(position);
         delete this.gameDataService.getGameMapTile(accessCode, position).itemType;
         switch (itemOnTile) {
             case ItemType.LightSaber:
@@ -140,10 +142,10 @@ export class ActionManagementService {
 
         switch (item) {
             case ItemType.LightSaber:
-                player.damage += 2;
+                player.damage -= 2;
                 break;
             case ItemType.Helmet:
-                player.defense += 2;
+                player.defense -= 2;
                 break;
             case ItemType.IceSkates:
                 break;
