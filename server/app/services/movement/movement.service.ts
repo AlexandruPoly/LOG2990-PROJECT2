@@ -39,12 +39,7 @@ export class MovementService {
         while (heap.length > 0) {
             heap.sort((a, b) => a.cost - b.cost);
             const current = heap.shift();
-            if (!current) continue;
             const { row: currentRow, col: currentCol, cost: currentCost } = current;
-
-            if (currentCost > maxMoves) {
-                continue;
-            }
 
             for (const dir of directions) {
                 const newRow = currentRow + dir.row;
@@ -180,6 +175,7 @@ export class MovementService {
         }
         return '';
     }
+
     getReachableTilePath(possibleMoves: ReachableTileInfo[], destination: Coordinate): ReachableTileInfo | undefined {
         return possibleMoves.find((path) => path.coordinate.x === destination.x && path.coordinate.y === destination.y);
     }

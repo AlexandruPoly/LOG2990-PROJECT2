@@ -9,7 +9,7 @@ import { AVAILABLE_ITEMS, ItemType } from '@common/const-items';
 import { Coordinate } from '@common/coordinate';
 import { Injectable } from '@nestjs/common';
 import { Server, Socket } from 'socket.io';
-import { GameDataService } from '../game-data/game-data.service';
+import { GameDataService } from '@app/services/game-data/game-data.service';
 
 @Injectable()
 export class GameViewManagementService {

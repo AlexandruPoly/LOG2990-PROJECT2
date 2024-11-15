@@ -7,7 +7,7 @@ export const MOCK_ORGANIZER_ID = 'organizer-id';
 export const MOCK_CHARACTER_1: Character = {
     name: 'Max',
     id: '123',
-    skin: { name: 'skinMax', skinUrl: 'urlMax' },
+    skin: { name: 'skinMax', skinUrl: 'urlMax', isAvailable: true },
     health: 6,
     maxHealth: 6,
     speed: 4,
@@ -27,7 +27,7 @@ export const MOCK_CHARACTER_1: Character = {
 export const MOCK_CHARACTER_2: Character = {
     name: 'John',
     id: '234',
-    skin: { name: 'skinJohn', skinUrl: 'urlJohn' },
+    skin: { name: 'skinJohn', skinUrl: 'urlJohn', isAvailable: true },
     health: 4,
     speed: 6,
     damage: 4,
@@ -44,6 +44,9 @@ export const MOCK_CHARACTER_2: Character = {
     movementLeft: 2,
     inventory: [],
 };
+
+export const MOCK_CHARACTER_NO_FLEE_ATTEMPTS: Character = { ...MOCK_CHARACTER_1, fleeAttemptRemaining: 0 };
+
 export const MOCK_CHARACTER_NO_POSITION: Character = { ...MOCK_CHARACTER_1, position: {} as Coordinate };
 
 export const MOCK_CHARACTER_LIST = [MOCK_CHARACTER_1, MOCK_CHARACTER_2];

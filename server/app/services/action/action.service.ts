@@ -8,7 +8,7 @@ import { TileType } from '@common/const-tile';
 import { Coordinate } from '@common/coordinate';
 import { Injectable } from '@nestjs/common';
 import { Server } from 'socket.io';
-import { GameDataService } from '../game-data/game-data.service';
+import { GameDataService } from '@app/services/game-data/game-data.service';
 @Injectable()
 export class ActionService {
     directions = DIRECTIONS;

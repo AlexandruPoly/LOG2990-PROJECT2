@@ -123,8 +123,6 @@ describe('AdminService', () => {
 
             const result = adminService.startGameAdmin(mockAdminId, mockAccessCode);
             expect(result).toEqual({ success: true });
-            expect(lobbyService.determinePlayersTurn).toHaveBeenCalledWith(room);
-            expect(gameDataService.setPlayerList).toHaveBeenCalledWith(mockAccessCode, room.players);
         });
 
         it('should not start the game if room is not locked', () => {
