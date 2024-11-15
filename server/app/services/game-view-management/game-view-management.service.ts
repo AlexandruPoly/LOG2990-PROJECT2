@@ -39,7 +39,8 @@ export class GameViewManagementService {
             this.playerExit(accessCode, playerData, server);
 
             const remainingPlayers = this.gameDataService.getPlayerList(accessCode);
-            server.to(accessCode).emit(SocketEvent.UpdatePlayerList, remainingPlayers);
+            const gameMap = this.gameDataService.getGameMap(accessCode);
+            server.to(accessCode).emit(SocketEvent.PlayerQuit, { remainingPlayers, gameMap });
             if (remainingPlayers && remainingPlayers.length === 1) {
                 this.deleteGame(accessCode, server);
             }
