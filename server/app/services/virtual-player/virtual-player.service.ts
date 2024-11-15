@@ -1,50 +1,54 @@
-import { CHANCE_OF_SKIPPING_TURN, MAX_TIME_BEFORE_ACTION, MIN_TIME_BEFORE_ACTION } from '@app/const/virtual-player-chances';
+import { CHANCE_OF_SKIPPING_TURN, MAX_CHANCE_OF_SKIPPING_TURN, MAX_TIME_BEFORE_ACTION, MIN_TIME_BEFORE_ACTION } from '@app/const/virtual-player-chances';
 import { Character } from '@common/character';
 import { Coordinate } from '@common/coordinate';
 import { ReachableTileInfo } from '@common/reachable-tile-info';
 import { Tile } from '@common/tile';
 import { Injectable } from '@nestjs/common';
-import { EventEmitter2 } from '@nestjs/event-emitter';
-import { Server } from 'socket.io';
-import { GameData } from '@app/interfaces/game-data';
-
-interface virtualPlayers {
-    accessCode: string;
-    gameData: GameData;
-    possibleMoves: ReachableTileInfo[];
-    possibleActions: Coordinate[];
-}
 
 @Injectable()
 export class VirtualPlayerService {
-    virtualPlayers: Map<string, virtualPlayers> = new Map();
-    server: Server;
 
-    //A enlevé
-    private isAgressive: boolean = false;
-    private characters: Character[] = [];
-    private gameMap: Tile[][] = [];
-    private possibleMoves: ReachableTileInfo[] = [];
-    private possibleActions: Coordinate[] = [];
-    // private virtualPlayers: Character[] = [];
-
-    constructor(
-        server: Server,
-        private eventEmitter: EventEmitter2,
-    ) {
-        this.server = server;
+    set accessCode(value: string) {
+        this.accessCode = value;
     }
 
-    addVirtualPlayer(characterId: string, accessCode: string, gameData: GameData) {
-        this.virtualPlayers.set(characterId, {
-            accessCode,
-            gameData,
-            possibleMoves: [],
-            possibleActions: [],
-        });
+    set characters(value: Character[]) {
+        this.characters = value;
     }
 
-    movementVirtualPlayer() {
+    set character(value: Character) {
+        this.character = value;
+    }
+
+    set gameMap(value: Tile[][]) {
+        this.gameMap = value;
+    }
+
+    set possibleMoves(value: ReachableTileInfo[]) {
+        this.possibleMoves = value;
+    }
+
+    set possibleActions(value: Coordinate[]) {
+        this.possibleActions = value;
+    }
+
+    set isAgressive(value: boolean) {
+        this.isAgressive = value;
+    }
+
+    get accessCode(): string {
+        return this.accessCode;
+    }
+
+    randomTimeBeforeAction(): number{
+        return this.getRandomNumber(MIN_TIME_BEFORE_ACTION, MAX_TIME_BEFORE_ACTION);
+    }
+
+    skipTurn(): boolean {
+        return this.getRandomNumber(0, MAX_CHANCE_OF_SKIPPING_TURN) < CHANCE_OF_SKIPPING_TURN;
+    }
+
+    movementVirtualPlayer(): Coordinate{
         let destination: Coordinate = { x: -1, y: -1 };
         if (this.isAgressive) {
             destination = this.mouvementAgressive();
@@ -57,12 +61,7 @@ export class VirtualPlayerService {
             destination = this.possibleMoves[index].coordinate;
         }
 
-        const timeBeforeAction = this.getRandomNumber(MIN_TIME_BEFORE_ACTION, MAX_TIME_BEFORE_ACTION);
-        //delay
-        const skipTurn = this.getRandomNumber(0, CHANCE_OF_SKIPPING_TURN) === 0 ? true : false;
-        //skip turn
-
-        //effectuer le mouvement
+        return destination;
     }
 
     mouvementAgressive(): Coordinate {
@@ -86,6 +85,36 @@ export class VirtualPlayerService {
         });
         return { x: -1, y: -1 };
     }
+
+    actionVirtualPlayer() {
+        let actionOn: Coordinate = { x: -1, y: -1 };
+        if (this.possibleActions.length > 0) {
+            if (this.isAgressive) {
+                actionOn = this.actionAgressive();
+            }
+            if (actionOn.x === -1 && actionOn.y === -1) {
+                if (this.getRandomNumber(0, MAX_CHANCE_OF_SKIPPING_TURN) < CHANCE_OF_SKIPPING_TURN) {
+                    return { x: -1, y: -1 };
+                }
+                const index = this.getRandomNumber(0, this.possibleActions.length - 1);
+                actionOn = this.possibleActions[index];
+            }
+        }
+        return actionOn;
+    }
+
+    actionAgressive(): Coordinate {
+        this.possibleActions.forEach((action) => {
+            this.characters.forEach((character) => {
+                if (action.x === character.position.x && action.y === character.position.y) {
+                    return action;
+                }
+            });
+        });
+        return { x: -1, y: -1 };
+    }
+
+
 
     getRandomNumber(min: number, max: number): number {
         return Math.floor(Math.random() * (max - min + 1) + min);
