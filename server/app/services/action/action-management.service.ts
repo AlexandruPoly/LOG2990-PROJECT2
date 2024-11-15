@@ -10,6 +10,7 @@ import { Server } from 'socket.io';
 import { GameDataService } from '../game-data/game-data.service';
 import { MovementService } from '../movement/movement.service';
 import { TurnManagementService } from '../turn-management/turn-management.service';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 
 @Injectable()
 export class ActionManagementService {
@@ -18,6 +19,7 @@ export class ActionManagementService {
         private gameDataService: GameDataService,
         private movementService: MovementService,
         private turnManagementService: TurnManagementService,
+        private eventEmitter: EventEmitter2,
     ) {}
 
     handleAction(server: Server, accessCode: string, characterId: string, actionPosition: Coordinate) {
@@ -42,7 +44,12 @@ export class ActionManagementService {
                 message: LogMessage.InvalidMove,
                 sentTime: this.gameDataService.getCurrentTime(),
             });
-            server.to(accessCode).emit(SocketEvent.PlayerMoved);
+            if (player.isVirtual) {
+                this.eventEmitter.emit(SocketEvent.PlayerMoved + 'VP', { accessCode, playerId: characterId });
+            } else {
+                server.to(accessCode).emit(SocketEvent.PlayerMoved);
+            }
+
             return;
         }
         this.turnManagementService.pauseTurnTimer(accessCode);
@@ -61,7 +68,11 @@ export class ActionManagementService {
                     sentTime: this.gameDataService.getCurrentTime(),
                 });
                 this.emitPlayerList(accessCode, server);
-                this.turnManagementService.endTurn(server, accessCode);
+                if (player.isVirtual) {
+                    this.eventEmitter.emit(SocketEvent.EndTurn + 'VP', { accessCode, playerId: characterId });
+                } else {
+                    this.turnManagementService.endTurn(server, accessCode);
+                }
                 return;
             }
 
@@ -69,6 +80,12 @@ export class ActionManagementService {
             this.emitPlayerList(accessCode, server);
         }
         this.turnManagementService.resumeTurnTimer(accessCode, server);
+        if (player.isVirtual) {
+            this.eventEmitter.emit(SocketEvent.PlayerMoved + 'VP', { accessCode, playerId: characterId });
+        } else {
+            server.to(accessCode).emit(SocketEvent.PlayerMoved);
+        }
+
     }
     async emitDelay(ms: number) {
         return new Promise((resolve) => setTimeout(resolve, ms));
@@ -84,8 +101,28 @@ export class ActionManagementService {
             activePlayer.movementLeft,
         );
         if (this.verifyPlayerCanContinueTurn(actionPossible, activePlayer)) {
-            server.to(activePlayer.socketId).emit(SocketEvent.PossibleActions, { actionTab: actionPossible, possibleMoves: reachableTileInfo });
-        } else this.turnManagementService.endTurn(server, accessCode);
+            if (activePlayer.isVirtual) {
+                this.eventEmitter.emit(SocketEvent.StartTurn + 'VP', {
+                    playerId: activePlayer.id,
+                    data: {
+                        gameData: { playerList: this.gameDataService.getPlayerList(accessCode), gameMap: gameMap },
+                        possibleActions: actionPossible,
+                        possibleMoves: reachableTileInfo,
+                    },
+                });
+            } else {
+                server.to(activePlayer.socketId).emit(SocketEvent.PossibleActions, {
+                    actionTab: actionPossible,
+                    possibleMoves: reachableTileInfo,
+                });
+            }
+        } else {
+            if (activePlayer.isVirtual) {
+                this.eventEmitter.emit(SocketEvent.EndTurn + 'VP', { accessCode, playerId: activePlayer.id });
+            } else {
+                this.turnManagementService.endTurn(server, accessCode);
+            }
+        }
     }
 
     verifyPlayerCanContinueTurn(actionTab: Coordinate[], playerTurn: Character): boolean {

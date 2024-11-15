@@ -67,9 +67,38 @@ export class TurnManagementService {
         this.timerService.pauseTimer(this.timerService.getTimer(accessCode));
     }
     resumeTurnTimer(accessCode: string, server: Server) {
+        const activePlayer = this.gameDataService.getActivePlayer(accessCode);
         this.timerService.resumeTimer(accessCode, server, this.timerService.getTimer(accessCode), () => this.endTurn(server, accessCode));
-        server.to(this.gameDataService.getActivePlayer(accessCode).socketId).emit(SocketEvent.ResumeTurn);
+    
+        if (activePlayer.isVirtual) {
+            server.to(accessCode).emit(SocketEvent.ResumeTurn, { playerId: activePlayer.id });
+    
+            const gameData = {
+                playerList: this.gameDataService.getPlayerList(accessCode),
+                gameMap: this.gameDataService.getGameMap(accessCode),
+            };
+    
+            const possibleActions = this.actionService.isActionPossible(accessCode);
+            this.movementService.calculateReachableTilesWithPaths(
+                gameData.gameMap.mapGrid,
+                activePlayer.position,
+                gameData.playerList,
+                activePlayer.movementLeft
+            ).then((possibleMoves) => {
+                this.eventEmitter.emit(SocketEvent.ResumeTurn, {
+                    playerId: activePlayer.id,
+                    data: {
+                        gameData,
+                        possibleActions,
+                        possibleMoves,
+                    },
+                });
+            });
+        } else {
+            server.to(activePlayer.socketId).emit(SocketEvent.ResumeTurn);
+        }
     }
+    
     resetPlayerInfo(player: Character) {
         player.movementLeft = player.speed;
         player.actionsLeft = 1;
