@@ -238,7 +238,6 @@ describe('MovementService', () => {
             const spawnPoint: Coordinate = { x: 0, y: 0 };
             const player = MOCK_CHARACTER_1;
             const characterList: Character[] = [];
-            console.log('player', player.position, spawnPoint);
             const result = service.getFirstPossibleRespawnPosition(mapGrid, spawnPoint, player, characterList);
 
             expect(result).toEqual(spawnPoint);
@@ -287,13 +286,15 @@ describe('MovementService', () => {
     });
     describe('fallOnIce', () => {
         it('should return true if the tile is Ice and random value is less than FALL_ON_ICE_CHANCE', () => {
-            jest.spyOn(Math, 'random').mockReturnValue(0.09);
+            const randomValue = 0.09;
+            jest.spyOn(Math, 'random').mockReturnValue(randomValue);
             const result = service.fallOnIce(TileType.Ice);
             expect(result).toBe(true);
         });
 
         it('should return false if the tile is Ice and random value is greater than or equal to FALL_ON_ICE_CHANCE', () => {
-            jest.spyOn(Math, 'random').mockReturnValue(0.9);
+            const randomValue = 0.9;
+            jest.spyOn(Math, 'random').mockReturnValue(randomValue);
             const result = service.fallOnIce(TileType.Ice);
             expect(result).toBe(false);
         });

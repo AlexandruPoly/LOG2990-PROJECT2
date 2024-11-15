@@ -5,8 +5,8 @@ import { LogMessage } from '@common/cons-log';
 import { SocketEvent } from '@common/cons-socket-events';
 import { Injectable } from '@nestjs/common';
 import { Server } from 'socket.io';
-import { GameDataService } from '../game-data/game-data.service';
-import { TurnManagementService } from '../turn-management/turn-management.service';
+import { GameDataService } from '@app/services/game-data/game-data.service';
+import { TurnManagementService } from '@app/services/turn-management/turn-management.service';
 
 @Injectable()
 export class CombatManagementService {
@@ -63,7 +63,7 @@ export class CombatManagementService {
                 attackData: response,
                 sentTime: this.gameDataService.getCurrentTime(),
             });
-            this.combatService.endTurn(accessCode, server);
+            this.combatService.endTurn(accessCode);
             this.startCombatTimer(accessCode, [attacker.socketId, defender.socketId], server);
         }
     }
@@ -89,14 +89,13 @@ export class CombatManagementService {
                 sentTime: this.gameDataService.getCurrentTime(),
                 userName2: defender.name,
             });
-            this.combatService.endTurn(accessCode, server);
+            this.combatService.endTurn(accessCode);
             this.startCombatTimer(accessCode, [attacker.socketId, defender.socketId], server);
         }
     }
     combatEnd(server: Server, accessCode: string, playerOne: Character, playerTwo: Character) {
         const activePlayerId = this.gameDataService.getActivePlayer(accessCode).id;
-        const hasActivePlayerBeenDefeated = ((playerOne.health <= 0 && playerOne.id === activePlayerId) || (playerTwo.health <= 0 && playerTwo.id === activePlayerId));
-       
+
         this.gameDataService.setIsInCombat(accessCode, false);
         this.combatService.resetPlayerHealth(accessCode);
 
@@ -106,9 +105,8 @@ export class CombatManagementService {
             return;
         } else {
             server.to([playerOne.socketId, playerTwo.socketId]).emit(SocketEvent.CombatEnded, { playerOne, playerTwo });
-            if (hasActivePlayerBeenDefeated) this.turnManagementService.endTurn(server, accessCode);
-            else 
-                this.turnManagementService.resumeTurnTimer(accessCode, server);
+            if (playerTwo.id === activePlayerId) this.turnManagementService.endTurn(server, accessCode);
+            else this.turnManagementService.resumeTurnTimer(accessCode, server);
             server.to(accessCode).emit(SocketEvent.UpdatePlayerList, this.gameDataService.getPlayerList(accessCode));
         }
     }

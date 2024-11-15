@@ -12,7 +12,6 @@ import { MovementService } from '../movement/movement.service';
 import { TurnManagementService } from '../turn-management/turn-management.service';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 
-
 @Injectable()
 export class ActionManagementService {
     constructor(
@@ -39,7 +38,7 @@ export class ActionManagementService {
             player.movementLeft,
         );
 
-        let reachableTileInfo = this.movementService.getReachableTilePath(possibleMoves, destination);
+        const reachableTileInfo = this.movementService.getReachableTilePath(possibleMoves, destination);
         if (!reachableTileInfo) {
             server.to(accessCode).emit(SocketEvent.LogMessage, {
                 userName: player.name,
@@ -92,7 +91,7 @@ export class ActionManagementService {
         const activePlayer = this.gameDataService.getActivePlayer(accessCode);
         const actionPossible = this.gameUtils.calculatePossibleActions(this.gameDataService, accessCode, activePlayer);
         const gameMap = this.gameDataService.getGameMap(accessCode);
-        let reachableTileInfo = await this.movementService.calculateReachableTilesWithPaths(
+        const reachableTileInfo = await this.movementService.calculateReachableTilesWithPaths(
             gameMap.mapGrid,
             activePlayer.position,
             this.gameDataService.getPlayerList(accessCode),
