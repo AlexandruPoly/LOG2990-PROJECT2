@@ -9,6 +9,7 @@ import { Injectable } from '@nestjs/common';
 import { Server, Socket } from 'socket.io';
 import { GameViewManagementService } from '../game-view-management/game-view-management.service';
 import { VirtualPlayerLobbyService } from '../virtual-player/virtual-player-lobby/virtual-player-lobby.service';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 
 @Injectable()
 export class LobbyManagementService {
@@ -18,6 +19,7 @@ export class LobbyManagementService {
         private readonly gameDataService: GameDataService,
         private readonly gameViewManager: GameViewManagementService,
         private readonly virtualPlayerLobbyService: VirtualPlayerLobbyService,
+        private readonly eventEmitter: EventEmitter2,
     ) {}
 
     kickPlayer(client: Socket, data: { accessCode: string; playerId: string }, server: Server) {
@@ -68,12 +70,12 @@ export class LobbyManagementService {
         data.character.socketId = client.id;
 
         if (data.character.isVirtual) {
+            
             data.character = this.virtualPlayerLobbyService.createVirtualPlayer(data.character);
             this.lobbyService.selectSkin(data.accessCode, data.character.skin, null);
         }
         const success = this.lobbyService.addPlayerToRoom(data.accessCode, data.character);
         if (success) {
-            // await client.join(data.accessCode);
             const players = this.lobbyService.getPlayersInRoom(data.accessCode);
             server.to(data.accessCode).emit(SocketEvent.PlayerJoined, players);
         }
@@ -118,9 +120,28 @@ export class LobbyManagementService {
             this.lobbyService.determinePlayersTurn(room);
             this.gameViewManager.initializeGameView(accessCode, room.players);
             const players = this.lobbyService.getPlayersInRoom(accessCode);
+            const gameMap = this.gameDataService.getGameMap(accessCode);
+
+            players
+            .filter(player => player.isVirtual)
+            .forEach(virtualPlayer => {
+                try {
+                    this.eventEmitter.emit(SocketEvent.AddVirtualPlayer, {
+                        playerId: virtualPlayer.id,
+                        accessCode,
+                        gameData: {
+                            playerList: players,
+                            gameMap: gameMap,
+                        },
+                    });
+                } catch (error) {
+                    console.error(`Failed to add virtual player ${virtualPlayer.id}:`, error);
+                }
+            });
+
             server.to(accessCode).emit(SocketEvent.GameStarted, {
                 playerList: players,
-                gameMap: this.gameDataService.getGameMap(accessCode),
+                gameMap: gameMap,
             });
         } else {
             client.emit(SocketEvent.AdminFailed, result.reason);

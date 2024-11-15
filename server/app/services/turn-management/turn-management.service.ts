@@ -7,12 +7,18 @@ import { SocketEvent } from '@common/cons-socket-events';
 import { Injectable } from '@nestjs/common';
 import { Server } from 'socket.io';
 import { GameDataService } from '../game-data/game-data.service';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { MovementService } from '@app/services/movement/movement.service';
+import { ActionService } from '@app/services/action/action.service';
 
 @Injectable()
 export class TurnManagementService {
     constructor(
         private readonly gameDataService: GameDataService,
         private readonly timerService: TimerService,
+        private readonly eventEmitter: EventEmitter2,
+        private readonly movementService: MovementService,
+        private readonly actionService: ActionService,
     ) {}
 
     startBreak(server: Server, accessCode: string) {
@@ -33,9 +39,15 @@ export class TurnManagementService {
             message: LogMessage.StartTurn,
             userName: activePlayer.name,
         });
-        server.to(activePlayer.socketId).emit(SocketEvent.StartTurn);
-        server.to(accessCode).emit(SocketEvent.BreakTimerExpired);
-        this.timerService.startTimer(accessCode, server, timer, () => this.endTurn(server, accessCode));
+        if (activePlayer.isVirtual) {
+            // Virtual player logic
+            this.handleVirtualPlayerTurn(server, accessCode, activePlayer, timer);
+        } else {
+            // Real player logic
+            server.to(activePlayer.socketId).emit(SocketEvent.StartTurn);
+            server.to(accessCode).emit(SocketEvent.BreakTimerExpired);
+            this.timerService.startTimer(accessCode, server, timer, () => this.endTurn(server, accessCode));
+        }
     }
     startCombatTurn(destination: string | string[], server: Server, accessCode: string, countDown: number, callback: () => void) {
         const timer: Timer = this.timerService.getTimer(accessCode);
@@ -72,4 +84,38 @@ export class TurnManagementService {
     deleteTimer(accessCode: string) {
         this.timerService.deleteTimer(accessCode);
     }
+
+    handleVirtualPlayerTurn(server: Server, accessCode: string, activePlayer: Character, timer: Timer) {
+        const gameMap = this.gameDataService.getGameMap(accessCode);
+        const playerList = this.gameDataService.getPlayerList(accessCode);
+    
+        const possibleActions = this.actionService.isActionPossible(accessCode);
+    
+        this.movementService.calculateReachableTilesWithPaths(gameMap.mapGrid, activePlayer.position, playerList, activePlayer.movementLeft)
+            .then((possibleMoves) => {
+                server.to(accessCode).emit(SocketEvent.PossibleActions, {
+                    actionTab: possibleActions,
+                    possibleMoves: possibleMoves,
+                });
+    
+                this.eventEmitter.emit(SocketEvent.StartTurn, {
+                    playerId: activePlayer.id,
+                    data: {
+                        gameData: {
+                            playerList: playerList,
+                            gameMap: gameMap,
+                        },
+                        possibleActions: possibleActions,
+                        possibleMoves: possibleMoves,
+                    },
+                });
+    
+                this.timerService.startTimer(accessCode, server, timer, () => this.endTurn(server, accessCode));
+            })
+            .catch((error) => {
+                console.error('Error handling virtual player turn:', error);
+                this.endTurn(server, accessCode);
+            });
+    }
+    
 }
