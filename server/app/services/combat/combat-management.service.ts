@@ -97,8 +97,6 @@ export class CombatManagementService {
     }
     combatEnd(server: Server, accessCode: string, playerOne: Character, playerTwo: Character) {
         const activePlayerId = this.gameDataService.getActivePlayer(accessCode).id;
-        const hasActivePlayerBeenDefeated =
-            (playerOne.health <= 0 && playerOne.id === activePlayerId) || (playerTwo.health <= 0 && playerTwo.id === activePlayerId);
 
         this.gameDataService.setIsInCombat(accessCode, false);
         this.combatService.resetPlayerHealth(accessCode);

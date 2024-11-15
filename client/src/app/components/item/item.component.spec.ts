@@ -68,7 +68,8 @@ describe('ItemComponent', () => {
     it('should display the correct tooltip message for Shoes item', () => {
         const tooltipMsg = component.getMsg(ItemType.IceSkates);
         expect(tooltipMsg).toEqual(
-            "Cet objet permet d'ignorer les effets négatifs des tuiles de glace (chance de glisser en se déplacant et attributs modifiés lors d'un combat sur la glace)",
+            "Cet objet permet d'ignorer les effets négatifs des tuiles de glace " +
+                "(chance de glisser en se déplacant et attributs modifiés lors d'un combat sur la glace)",
         );
     });
 
