@@ -27,9 +27,9 @@ export class VirtualPlayerManagementService {
     startTurn(characterId: string, gameData: GameData, possibleActions: Coordinate[], possibleMoves: ReachableTileInfo[]) {
         let vp = this.virtualPlayers.get(characterId);
         const timeBeforeAction = vp.randomTimeBeforeAction();
+        this.updateVPData(characterId, gameData, possibleActions, possibleMoves);
         setTimeout(() => {
             if (vp) {
-                this.updateVPData(characterId, gameData, possibleActions, possibleMoves);
                 if (vp.possibleActions.length > 0 && vp.character.actionsLeft > 0) {
                     let action = vp.actionVirtualPlayer();
                     if (action.x !== -1 && action.y !== -1) {
@@ -51,6 +51,9 @@ export class VirtualPlayerManagementService {
                 }
             }
         }, timeBeforeAction);
+    }
+
+    endTurn(characterId: string) {
     }
 
     private updateVPData(characterId: string, gameData: GameData, possibleActions: Coordinate[], possibleMoves: ReachableTileInfo[]) {

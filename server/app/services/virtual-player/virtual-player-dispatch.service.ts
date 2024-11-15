@@ -46,9 +46,8 @@ export class VirtualPlayerDispatchService {
 
     @OnEvent(SocketEvent.StartTurn)
     handleStartTurn(data: { playerId: string; data : {gameData: GameData, possibleActions: Coordinate[], possibleMoves: ReachableTileInfo[] }}) {
-        console.log("START TURN");
-        console.log('PlayerId: ' + data.playerId);
-        console.log(data);
+        console.log(data.data)
+        console.log('dispatch possible actions: ' + data.data.possibleActions);
         this.virtualPlayerManagementService.startTurn(data.playerId, data.data.gameData, data.data.possibleActions, data.data.possibleMoves);
     }
 
@@ -64,8 +63,7 @@ export class VirtualPlayerDispatchService {
 
     @OnEvent(SocketEvent.EndTurn)
     handleEndTurn(data: { accessCode: string; playerId: string }) {
-        //DOIS TOUT ARRETER DE FAIRE
-        //JE SAIS PAS COMMENT FAIRE ENCORE
+        this.virtualPlayerManagementService.endTurn(data.playerId);
     }
 
 

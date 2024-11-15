@@ -40,6 +40,7 @@ export class TurnManagementService {
             message: LogMessage.StartTurn,
             userName: activePlayer.name,
         });
+        server.to(accessCode).emit(SocketEvent.BreakTimerExpired);
         if (activePlayer.isVirtual) {
             // Virtual player logic
             this.handleVirtualPlayerTurn(server, accessCode, activePlayer, timer);
@@ -47,7 +48,6 @@ export class TurnManagementService {
             // Real player logic
             server.to(activePlayer.socketId).emit(SocketEvent.StartTurn);
         }
-        server.to(accessCode).emit(SocketEvent.BreakTimerExpired);
         this.timerService.startTimer(accessCode, server, timer, () => this.endTurn(server, accessCode));
     }
     startCombatTurn(destination: string | string[], server: Server, accessCode: string, countDown: number, callback: () => void) {
@@ -117,16 +117,10 @@ export class TurnManagementService {
 
     handleVirtualPlayerTurn(server: Server, accessCode: string, activePlayer: Character, timer: Timer) {
         const gameData = this.gameDataService.getGameData(accessCode);
-    
         const possibleActions = this.gameUtils.calculatePossibleActions(this.gameDataService, accessCode, activePlayer);
     
         this.movementService.calculateReachableTilesWithPaths(gameData.gameMap.mapGrid, activePlayer.position, gameData.playerList, activePlayer.movementLeft)
             .then((possibleMoves) => {
-                // server.to(accessCode).emit(SocketEvent.PossibleActions, {
-                //     actionTab: possibleActions,
-                //     possibleMoves: possibleMoves,
-                // });
-    
                 this.eventEmitter.emit(SocketEvent.StartTurn, {
                     playerId: activePlayer.id,
                     data: {
@@ -135,8 +129,6 @@ export class TurnManagementService {
                         possibleMoves: possibleMoves,
                     },
                 });
-    
-                this.timerService.startTimer(accessCode, server, timer, () => this.endTurn(server, accessCode));
             })
             .catch((error) => {
                 console.error('Error handling virtual player turn:', error);

@@ -8,36 +8,56 @@ import { Injectable } from '@nestjs/common';
 @Injectable()
 export class VirtualPlayerService {
 
+    private _accessCode: string;
+    private _characters: Character[];
+    private _character: Character;
+    private _gameMap: Tile[][];
+    private _possibleMoves: ReachableTileInfo[];
+    private _possibleActions: Coordinate[];
+    private _isAgressive: boolean;
+
     set accessCode(value: string) {
-        this.accessCode = value;
+        this._accessCode = value;
     }
 
     set characters(value: Character[]) {
-        this.characters = value;
+        this._characters = value;
     }
 
     set character(value: Character) {
-        this.character = value;
+        this._character = value;
     }
 
     set gameMap(value: Tile[][]) {
-        this.gameMap = value;
+        this._gameMap = value;
     }
 
     set possibleMoves(value: ReachableTileInfo[]) {
-        this.possibleMoves = value;
+        this._possibleMoves = value;
     }
 
     set possibleActions(value: Coordinate[]) {
-        this.possibleActions = value;
+        this._possibleActions = value;
     }
 
     set isAgressive(value: boolean) {
-        this.isAgressive = value;
+        this._isAgressive = value;
     }
 
     get accessCode(): string {
-        return this.accessCode;
+        return this._accessCode;
+    }
+
+    get possibleMoves(): ReachableTileInfo[] {
+        return this._possibleMoves;
+    }
+
+    get possibleActions(): Coordinate[] {
+        return this._possibleActions;
+    }
+
+    get character(): Character {
+        return this._character;
     }
 
     randomTimeBeforeAction(): number{
@@ -50,15 +70,15 @@ export class VirtualPlayerService {
 
     movementVirtualPlayer(): Coordinate{
         let destination: Coordinate = { x: -1, y: -1 };
-        if (this.isAgressive) {
+        if (this._isAgressive) {
             destination = this.mouvementAgressive();
         } else {
             destination = this.mouvementDefensive();
         }
 
         if (destination.x === -1 && destination.y === -1) {
-            const index = this.getRandomNumber(0, this.possibleMoves.length - 1);
-            destination = this.possibleMoves[index].coordinate;
+            const index = this.getRandomNumber(0, this._possibleMoves.length - 1);
+            destination = this._possibleMoves[index].coordinate;
         }
 
         return destination;
@@ -66,7 +86,7 @@ export class VirtualPlayerService {
 
     mouvementAgressive(): Coordinate {
         const possibleAttacks = this.getCharacterAdjacentList();
-        this.possibleMoves.forEach((reachableTileInfo) => {
+        this._possibleMoves.forEach((reachableTileInfo) => {
             if (possibleAttacks.find((attack) => attack.x === reachableTileInfo.coordinate.x && attack.y === reachableTileInfo.coordinate.y)) {
                 return reachableTileInfo.coordinate;
             }
@@ -77,7 +97,7 @@ export class VirtualPlayerService {
     mouvementDefensive(): Coordinate {
         const possibleItems = this.getItemsLocation();
         possibleItems.forEach((item) => {
-            this.possibleMoves.forEach((reachableTileInfo) => {
+            this._possibleMoves.forEach((reachableTileInfo) => {
                 if (item.x === reachableTileInfo.coordinate.x && item.y === reachableTileInfo.coordinate.y) {
                     return reachableTileInfo.coordinate;
                 }
@@ -88,24 +108,24 @@ export class VirtualPlayerService {
 
     actionVirtualPlayer() {
         let actionOn: Coordinate = { x: -1, y: -1 };
-        if (this.possibleActions.length > 0) {
-            if (this.isAgressive) {
+        if (this._possibleActions.length > 0) {
+            if (this._isAgressive) {
                 actionOn = this.actionAgressive();
             }
             if (actionOn.x === -1 && actionOn.y === -1) {
                 if (this.getRandomNumber(0, MAX_CHANCE_OF_SKIPPING_TURN) < CHANCE_OF_SKIPPING_TURN) {
                     return { x: -1, y: -1 };
                 }
-                const index = this.getRandomNumber(0, this.possibleActions.length - 1);
-                actionOn = this.possibleActions[index];
+                const index = this.getRandomNumber(0, this._possibleActions.length - 1);
+                actionOn = this._possibleActions[index];
             }
         }
         return actionOn;
     }
 
     actionAgressive(): Coordinate {
-        this.possibleActions.forEach((action) => {
-            this.characters.forEach((character) => {
+        this._possibleActions.forEach((action) => {
+            this._characters.forEach((character) => {
                 if (action.x === character.position.x && action.y === character.position.y) {
                     return action;
                 }
@@ -129,7 +149,7 @@ export class VirtualPlayerService {
             { x: -1, y: 0 },
         ];
 
-        this.characters.forEach((character) => {
+        this._characters.forEach((character) => {
             directions.forEach((direction) => {
                 let adjacent: Coordinate = { x: character.position.x + direction.x, y: character.position.y + direction.y };
                 adjacentList.push(adjacent);
@@ -140,7 +160,7 @@ export class VirtualPlayerService {
 
     getItemsLocation(): Coordinate[] {
         let itemsLocation: Coordinate[] = [];
-        this.gameMap.forEach((row, x) => {
+        this._gameMap.forEach((row, x) => {
             row.forEach((tile, y) => {
                 if (tile.itemType) {
                     itemsLocation.push({ x, y });
