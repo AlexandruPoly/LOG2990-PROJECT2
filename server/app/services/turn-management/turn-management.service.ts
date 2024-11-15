@@ -9,7 +9,7 @@ import { Server } from 'socket.io';
 import { GameDataService } from '../game-data/game-data.service';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { MovementService } from '@app/services/movement/movement.service';
-import { ActionService } from '@app/services/action/action.service';
+import { GameUtils } from '@app/services/game-utils/game-utils.service';
 
 @Injectable()
 export class TurnManagementService {
@@ -18,7 +18,8 @@ export class TurnManagementService {
         private readonly timerService: TimerService,
         private readonly eventEmitter: EventEmitter2,
         private readonly movementService: MovementService,
-        private readonly actionService: ActionService,
+        private readonly gameUtils: GameUtils,
+
     ) {}
 
     startBreak(server: Server, accessCode: string) {
@@ -78,7 +79,7 @@ export class TurnManagementService {
                 gameMap: this.gameDataService.getGameMap(accessCode),
             };
     
-            const possibleActions = this.actionService.isActionPossible(accessCode);
+            const possibleActions = this.gameUtils.calculatePossibleActions(this.gameDataService, accessCode, activePlayer);
             this.movementService.calculateReachableTilesWithPaths(
                 gameData.gameMap.mapGrid,
                 activePlayer.position,
@@ -118,7 +119,7 @@ export class TurnManagementService {
         const gameMap = this.gameDataService.getGameMap(accessCode);
         const playerList = this.gameDataService.getPlayerList(accessCode);
     
-        const possibleActions = this.actionService.isActionPossible(accessCode);
+        const possibleActions = this.gameUtils.calculatePossibleActions(this.gameDataService, accessCode, activePlayer);
     
         this.movementService.calculateReachableTilesWithPaths(gameMap.mapGrid, activePlayer.position, playerList, activePlayer.movementLeft)
             .then((possibleMoves) => {

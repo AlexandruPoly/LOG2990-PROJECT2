@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { ActionService } from './action.service';
-
+import { GameUtils } from '@app/services/game-utils/game-utils.service';
 import { MOVEMENT_INTERVAL } from '@app/const/const-values';
 import { Character } from '@common/character';
 import { LogMessage } from '@common/cons-log';
@@ -12,6 +12,7 @@ import { MovementService } from '../movement/movement.service';
 import { TurnManagementService } from '../turn-management/turn-management.service';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 
+
 @Injectable()
 export class ActionManagementService {
     constructor(
@@ -20,6 +21,7 @@ export class ActionManagementService {
         private movementService: MovementService,
         private turnManagementService: TurnManagementService,
         private eventEmitter: EventEmitter2,
+        private gameUtils: GameUtils,
     ) {}
 
     handleAction(server: Server, accessCode: string, characterId: string, actionPosition: Coordinate) {
@@ -92,7 +94,7 @@ export class ActionManagementService {
     }
     async getActionsAvailable(server: Server, accessCode: string) {
         const activePlayer = this.gameDataService.getActivePlayer(accessCode);
-        const actionPossible = this.actionService.isActionPossible(accessCode);
+        const actionPossible = this.gameUtils.calculatePossibleActions(this.gameDataService, accessCode, activePlayer);
         const gameMap = this.gameDataService.getGameMap(accessCode);
         let reachableTileInfo = await this.movementService.calculateReachableTilesWithPaths(
             gameMap.mapGrid,

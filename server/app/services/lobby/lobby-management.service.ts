@@ -73,10 +73,13 @@ export class LobbyManagementService {
             
             data.character = this.virtualPlayerLobbyService.createVirtualPlayer(data.character);
             this.lobbyService.selectSkin(data.accessCode, data.character.skin, null);
+            data.character.socketId = 'virtual';
         }
         const success = this.lobbyService.addPlayerToRoom(data.accessCode, data.character);
+        console.log('joinRoom', success);
         if (success) {
             const players = this.lobbyService.getPlayersInRoom(data.accessCode);
+            console.log('joinRoomPlayers', players);
             server.to(data.accessCode).emit(SocketEvent.PlayerJoined, players);
         }
         return null;
@@ -111,7 +114,9 @@ export class LobbyManagementService {
 
     startGame(client: Socket, accessCode: string, server: Server) {
         const playerId = this.lobbyService.getPlayerIdBySocketId(client.id);
+        console.log('adminId', playerId);
         const result = this.adminService.startGameAdmin(playerId, accessCode);
+        console.log('startGame', result);
 
         if (result.success) {
             const room = this.lobbyService.getRoom(accessCode);

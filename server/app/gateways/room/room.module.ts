@@ -13,6 +13,7 @@ import { MovementService } from '@app/services/movement/movement.service';
 import { TimerService } from '@app/services/timer/timer.service';
 import { TurnManagementService } from '@app/services/turn-management/turn-management.service';
 import { VirtualPlayerLobbyService } from '@app/services/virtual-player/virtual-player-lobby/virtual-player-lobby.service';
+import { GameUtils } from '@app/services/game-utils/game-utils.service';
 import { Module } from '@nestjs/common';
 
 @Module({
@@ -32,6 +33,7 @@ import { Module } from '@nestjs/common';
         ActionService,
         ActionManagementService,
         VirtualPlayerLobbyService,
+        GameUtils,
     ],
 })
 export class RoomModule {}
