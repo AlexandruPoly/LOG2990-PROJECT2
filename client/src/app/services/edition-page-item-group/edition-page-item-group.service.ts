@@ -86,9 +86,9 @@ export class EditionPageItemGroupService {
     }
     dragOnPastCoordinate() {
         if (this.itemToPlaceDataService.coord.x === -1) {
+            this.itemToPlaceDataService.draggedItem = '';
             this.itemToPlaceDataService.changeStateAllItems(true);
             this.initiateNItemToPlace();
-            this.itemToPlaceDataService.draggedItem = '';
         } else {
             this.addItemToTile(this.itemToPlaceDataService.coord);
         }
@@ -111,22 +111,16 @@ export class EditionPageItemGroupService {
     }
 
     initiateNItemToPlace() {
-        this.itemToPlaceDataService.numberSpawnPointToPlace = this.itemService.getSpawnPointAndItemNumber(
-            this.itemToPlaceDataService.gameMap.mapSize,
-        );
+        this.itemToPlaceDataService.numberItemToPlace = this.itemService.getSpawnPointAndItemNumber(this.itemToPlaceDataService.gameMap.mapSize);
         let itemsOnMap = 0;
-        if (this.itemToPlaceDataService.gameMap._id) {
-            for (const row of this.itemToPlaceDataService.gameMap.mapGrid) {
-                for (const tile of row) {
-                    if (tile.itemType) {
-                        this.changeNItemPlaceable(tile.itemType, false);
-                        if (tile.itemType !== ItemType.SpawnPoint) itemsOnMap++;
-                    }
+        for (const row of this.itemToPlaceDataService.gameMap.mapGrid) {
+            for (const tile of row) {
+                if (tile.itemType) {
+                    this.changeNItemPlaceable(tile.itemType, false);
+                    if (tile.itemType !== ItemType.SpawnPoint) itemsOnMap++;
                 }
             }
         }
-        this.itemToPlaceDataService.numberItemToPlace =
-            this.itemService.getSpawnPointAndItemNumber(this.itemToPlaceDataService.gameMap.mapSize) - itemsOnMap;
     }
     resetItemContainer() {
         for (const key in this.itemToPlaceDataService.itemList) {
@@ -138,6 +132,7 @@ export class EditionPageItemGroupService {
     }
 
     changeNItemPlaceable(itemType: string, isAdded: boolean) {
+        console.log('changeNItemPlaceable', itemType, isAdded);
         const item = this.itemToPlaceDataService.getItem(itemType);
         if (item) {
             if (itemType === ItemType.SpawnPoint) {
@@ -151,7 +146,7 @@ export class EditionPageItemGroupService {
             if (item.itemType !== ItemType.RandomItem) {
                 item.isActive = isAdded;
             }
-            if (this.itemToPlaceDataService.numberItemToPlace === 0) {
+            if (this.itemToPlaceDataService.numberItemToPlace <= 0) {
                 this.itemToPlaceDataService.changeStateAllItems(false);
             }
         }
