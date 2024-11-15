@@ -55,12 +55,12 @@ export class EditionPageItemGroupService {
         const gameMap = this.itemToPlaceDataService.gameMap;
         const tile = gameMap.mapGrid[coord.x][coord.y];
         const itemType = tile.itemType;
-        if (this.itemToPlaceDataService.numberItemToPlace === 0) {
-            this.removeItemFromTile(coord);
-            this.itemToPlaceDataService.changeStateAllItems(true);
-            this.initiateNItemToPlace();
-        } else {
-            if (itemType) {
+        if (itemType) {
+            if (itemType !== ItemType.SpawnPoint && this.itemToPlaceDataService.numberItemToPlace === 0) {
+                this.changeNItemPlaceable(itemType, true);
+                this.removeItemFromTile(coord);
+                this.enableAvailableItems();
+            } else {
                 this.changeNItemPlaceable(itemType, true);
                 this.removeItemFromTile(coord);
             }
@@ -112,15 +112,26 @@ export class EditionPageItemGroupService {
 
     initiateNItemToPlace() {
         this.itemToPlaceDataService.numberItemToPlace = this.itemService.getSpawnPointAndItemNumber(this.itemToPlaceDataService.gameMap.mapSize);
-        let itemsOnMap = 0;
+        this.itemToPlaceDataService.numberSpawnPointToPlace = this.itemToPlaceDataService.numberItemToPlace;
         for (const row of this.itemToPlaceDataService.gameMap.mapGrid) {
             for (const tile of row) {
                 if (tile.itemType) {
                     this.changeNItemPlaceable(tile.itemType, false);
-                    if (tile.itemType !== ItemType.SpawnPoint) itemsOnMap++;
                 }
             }
         }
+    }
+
+    enableAvailableItems() {
+        const items = [];
+        for (const row of this.itemToPlaceDataService.gameMap.mapGrid) {
+            for (const tile of row) {
+                if (tile.itemType !== ItemType.SpawnPoint && tile.itemType) {
+                    items.push(tile.itemType);
+                }
+            }
+        }
+        this.itemToPlaceDataService.enableAvailableItems(items);
     }
     resetItemContainer() {
         for (const key in this.itemToPlaceDataService.itemList) {
@@ -145,6 +156,7 @@ export class EditionPageItemGroupService {
             if (item.itemType !== ItemType.RandomItem) {
                 item.isActive = isAdded;
             }
+            // console.log(this.itemToPlaceDataService.numberItemToPlace);
             if (this.itemToPlaceDataService.numberItemToPlace <= 0) {
                 this.itemToPlaceDataService.changeStateAllItems(false);
             }

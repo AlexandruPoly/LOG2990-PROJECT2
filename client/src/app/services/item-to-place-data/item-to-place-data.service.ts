@@ -63,6 +63,33 @@ export class ItemToPlaceDataService {
             }
         }
     }
+
+    enableAvailableItems(items: string[]): void {
+        this.changeStateAllItems(true);
+        for (const item of items) {
+            switch (item) {
+                case ItemType.LightSaber:
+                    this.itemList[ItemType.LightSaber].isActive = false;
+                    break;
+                case ItemType.Helmet:
+                    this.itemList[ItemType.Helmet].isActive = false;
+                    break;
+                case ItemType.Portal:
+                    this.itemList[ItemType.Portal].isActive = false;
+                    break;
+                case ItemType.RayGun:
+                    this.itemList[ItemType.RayGun].isActive = false;
+                    break;
+                case ItemType.JetPack:
+                    this.itemList[ItemType.JetPack].isActive = false;
+                    break;
+                case ItemType.IceSkates:
+                    this.itemList[ItemType.IceSkates].isActive = false;
+                    break;
+            }
+        }
+    }
+
     getItem(itemType: string): Item {
         return this.itemList[itemType];
     }
