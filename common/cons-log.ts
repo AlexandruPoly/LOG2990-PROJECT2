@@ -17,8 +17,9 @@ export enum LogMessage {
     GameEnd = 'La partie est terminée \n',
     GameEndThanks = "Merci d'avoir joué",
     PlayerRemaining = 'Liste des joueurs restants \n',
-    StartTurn = ' va commencer son tour',
+    StartTurn = ' a commencé son tour',
     FailOnIce = 'a glissé sur une plaque de glace',
     InvalidMove = 'a tenté un mouvement invalide',
     NoActionPossible = "n'a pas d'action ou mouvement possible, son tour est terminé",
+    CombatEndByDisconnect = 'a gagné le combat par la déconnexion de ',
 }

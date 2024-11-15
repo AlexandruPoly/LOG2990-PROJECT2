@@ -1,11 +1,9 @@
-import { END_GAME_DURATION } from '@app/const/const-values';
 import { GameMap } from '@app/interfaces/game-map';
-import { ActionService } from '@app/services/action/action.service';
-import { CombatManagementService } from '@app/services/combat-management/combat-management.service';
+import { ActionManagementService } from '@app/services/action/action-management.service';
+import { CombatManagementService } from '@app/services/combat/combat-management.service';
 import { DisconnectionManagerService } from '@app/services/disconnection-management/disconnection-management.service';
 import { GameViewManagementService } from '@app/services/game-view-management/game-view-management.service';
-import { LobbyManagementService } from '@app/services/lobby-management/lobby-management.service';
-import { TimerService } from '@app/services/timer/timer.service';
+import { LobbyManagementService } from '@app/services/lobby/lobby-management.service';
 import { TurnManagementService } from '@app/services/turn-management/turn-management.service';
 import { Character } from '@common/character';
 import { SocketEvent } from '@common/cons-socket-events';
@@ -22,48 +20,27 @@ export class RoomGateway {
 
     // eslint-disable-next-line max-params
     constructor(
-        private readonly timerService: TimerService,
         private readonly lobbyManagementService: LobbyManagementService,
         private readonly gameViewManagementService: GameViewManagementService,
         private readonly combatManagementService: CombatManagementService,
         private readonly turnManagementService: TurnManagementService,
         private readonly disconnectionManagerService: DisconnectionManagerService,
-        private readonly actionService: ActionService,
+        private readonly actionManagementService: ActionManagementService,
     ) {}
+
+    @SubscribeMessage(SocketEvent.StartFirstTurn)
+    handleStartFirstTurn(client: Socket, accessCode: string) {
+        this.turnManagementService.startBreak(this.server, accessCode);
+    }
 
     @SubscribeMessage(SocketEvent.CombatTimerExpired)
     handleCombatTimerExpired(client: Socket, accessCode: string) {
         this.combatManagementService.handlePlayerAttack(this.server, accessCode);
     }
 
-    @SubscribeMessage(SocketEvent.StartTurn)
-    handleStartTurn(client: Socket, accessCode: string) {
-        this.turnManagementService.handleStartTurn(client, this.server, accessCode);
-    }
-
     @SubscribeMessage(SocketEvent.EndTurn)
     handleEndTurn(client: Socket, accessCode: string) {
-        this.turnManagementService.handleEndTurn(client, this.server, accessCode);
-    }
-
-    @SubscribeMessage(SocketEvent.StartBreak)
-    handleStartBreak(client: Socket, accessCode: string) {
-        this.turnManagementService.handleStartBreak(client, this.server, accessCode);
-    }
-
-    @SubscribeMessage(SocketEvent.StartTurnTimer)
-    handleStartTurnTimer(client: Socket, accessCode: string) {
-        this.timerService.startTurnTimer(accessCode, this.server);
-    }
-
-    @SubscribeMessage(SocketEvent.StopTurnTimer)
-    handleStopTurnTimer(client: Socket, accessCode: string) {
-        this.timerService.stopTimer(accessCode);
-    }
-
-    @SubscribeMessage(SocketEvent.ResumeTimer)
-    handleResumeTimer(client: Socket, accessCode: string) {
-        this.timerService.resumeTimer(accessCode, this.server);
+        this.turnManagementService.endTurn(this.server, accessCode);
     }
 
     @SubscribeMessage(SocketEvent.KickPlayer)
@@ -111,8 +88,8 @@ export class RoomGateway {
         this.lobbyManagementService.sendRoomMessage(client, data, this.server);
     }
 
-    @SubscribeMessage(SocketEvent.GameViewInit)
-    gameViewInit(client: Socket, data: { gameMap: GameMap; accessCode: string }) {
+    @SubscribeMessage(SocketEvent.GameMapInit)
+    handleGameMapInit(client: Socket, data: { gameMap: GameMap; accessCode: string }) {
         this.gameViewManagementService.initializeGameData(client, data.accessCode, data.gameMap);
     }
 
@@ -125,31 +102,19 @@ export class RoomGateway {
     playerFlee(socket: Socket, accessCode: string) {
         this.combatManagementService.handlePlayerFlee(this.server, accessCode);
     }
-
-    @SubscribeMessage(SocketEvent.PlayerList)
-    playerList(client: Socket, accessCode: string) {
-        this.gameViewManagementService.getPlayerList(accessCode, this.server);
+    @SubscribeMessage(SocketEvent.PossibleActions)
+    getActionsAvailable(client: Socket, accessCode: string) {
+        this.actionManagementService.getActionsAvailable(this.server, accessCode);
     }
 
-    @SubscribeMessage(SocketEvent.GetPossibleMoves)
-    getPossibleMoves(client: Socket, data: { accessCode: string; character: Character; isActionLeft: boolean }) {
-        this.gameViewManagementService.getPossibleMoves(client, data.accessCode, this.server, data.character.id, data.isActionLeft);
+    @SubscribeMessage(SocketEvent.ActionPerformed)
+    handleAction(client: Socket, data: { accessCode: string; destination: Coordinate; character: Character }) {
+        this.actionManagementService.handleAction(this.server, data.accessCode, data.character.id, data.destination);
     }
-    @SubscribeMessage(SocketEvent.GameEnded)
-    gameEnded(client: Socket, accessCode: string) {
-        this.timerService.startEndGameTimer(accessCode, this.server, END_GAME_DURATION);
-    }
-
     @SubscribeMessage(SocketEvent.PlayerMoved)
-    playerMoves(client: Socket, data: { accessCode: string; character: Character; destination: Coordinate }) {
-        this.gameViewManagementService.setPlayerMove(client, this.server, data.accessCode, data.character.id, data.destination);
+    playerMoved(client: Socket, data: { accessCode: string; destination: Coordinate; character: Character }) {
+        this.actionManagementService.handlePlayerMoved(this.server, data.accessCode, data.character.id, data.destination);
     }
-
-    @SubscribeMessage(SocketEvent.actionClicked)
-    actionClicked(client: Socket, data: { accessCode: string; destination: Coordinate; character: Character }) {
-        this.actionService.actionPerformedOn(this.server, data.accessCode, data.destination, data.character);
-    }
-
     handleDisconnect(client: Socket) {
         this.disconnectionManagerService.handleDisconnect(client, this.server);
     }

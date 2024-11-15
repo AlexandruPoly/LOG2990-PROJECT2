@@ -1,10 +1,14 @@
+import { MOCK_CHARACTER_1, MOCK_CHARACTER_2 } from '@app/mocks/mock-character';
+import { CLOSED_DOOR, MOCK_MAP_GRID_FULL_INVALID_TILE } from '@app/mocks/mock-games';
 import { Character } from '@common/character';
 import { TileType } from '@common/const-tile';
 import { Coordinate } from '@common/coordinate';
+import { ReachableTileInfo } from '@common/reachable-tile-info';
 import { Tile } from '@common/tile';
 import { MovementService } from './movement.service';
 
 interface MockCharacter {
+    id: string;
     position: Coordinate;
 }
 
@@ -139,7 +143,7 @@ describe('MovementService', () => {
             ];
 
             const startingCoordinate: Coordinate = { x: 0, y: 0 };
-            const characterList: MockCharacter[] = [{ position: { x: 0, y: 1 } }];
+            const characterList: MockCharacter[] = [{ position: { x: 0, y: 1 }, id: '1' }];
             const maxMoves = 2;
 
             const result = await service.calculateReachableTilesWithPaths(
@@ -230,28 +234,17 @@ describe('MovementService', () => {
 
     describe('getFirstPossibleRespawnPosition', () => {
         it('should return the spawnPoint if the player is already on it', () => {
-            const mapGrid: Tile[][] = [];
+            const mapGrid: Tile[][] = [[]];
             const spawnPoint: Coordinate = { x: 0, y: 0 };
-            const playerPosition: Coordinate = { x: 0, y: 0 };
+            const player = MOCK_CHARACTER_1;
             const characterList: Character[] = [];
-
-            const result = service.getFirstPossibleRespawnPosition(mapGrid, spawnPoint, playerPosition, characterList);
-
-            expect(result).toEqual(spawnPoint);
-        });
-
-        it('should return the spawnPoint if there is no character on it', () => {
-            const mapGrid: Tile[][] = [];
-            const spawnPoint: Coordinate = { x: 1, y: 1 };
-            const playerPosition: Coordinate = { x: 0, y: 0 };
-            const characterList: Character[] = [];
-
-            const result = service.getFirstPossibleRespawnPosition(mapGrid, spawnPoint, playerPosition, characterList);
+            const result = service.getFirstPossibleRespawnPosition(mapGrid, spawnPoint, player, characterList);
 
             expect(result).toEqual(spawnPoint);
         });
 
         it('should find an adjacent position if the spawnPoint is occupied', () => {
+            const player = MOCK_CHARACTER_2;
             const mapGrid: Tile[][] = [
                 [
                     { tileType: TileType.Ground, tileUrl: '', tileCoord: { x: 0, y: 0 } },
@@ -263,12 +256,97 @@ describe('MovementService', () => {
                 ],
             ];
             const spawnPoint: Coordinate = { x: 0, y: 0 };
-            const playerPosition: Coordinate = { x: 2, y: 2 };
             const characterList: Character[] = [{ position: { x: 0, y: 0 } } as Character];
 
-            const result = service.getFirstPossibleRespawnPosition(mapGrid, spawnPoint, playerPosition, characterList);
+            const result = service.getFirstPossibleRespawnPosition(mapGrid, spawnPoint, player, characterList);
 
             expect(result).toEqual({ x: 1, y: 0 });
+        });
+        it('should find an adjacent position if the spawnPoint is occupied and lot of tile invalid', () => {
+            const player = MOCK_CHARACTER_1;
+            const mapGrid = MOCK_MAP_GRID_FULL_INVALID_TILE;
+            const spawnPoint: Coordinate = { x: 1, y: 1 };
+            const characterList: Character[] = [{ position: { x: 1, y: 1 } } as Character];
+
+            const result = service.getFirstPossibleRespawnPosition(mapGrid, spawnPoint, player, characterList);
+
+            expect(result).toEqual({ x: 2, y: 2 });
+        });
+
+        it('shoul return spawnPoint if no valid position', () => {
+            const player = MOCK_CHARACTER_1;
+            const mapGrid = [[CLOSED_DOOR]];
+            const spawnPoint: Coordinate = { x: 1, y: 1 };
+            const characterList: Character[] = [{ position: { x: 0, y: 0 } } as Character];
+
+            const result = service.getFirstPossibleRespawnPosition(mapGrid, spawnPoint, player, characterList);
+
+            expect(result).toEqual(spawnPoint);
+        });
+    });
+    describe('fallOnIce', () => {
+        it('should return true if the tile is Ice and random value is less than FALL_ON_ICE_CHANCE', () => {
+            const randomValue = 0.09;
+            jest.spyOn(Math, 'random').mockReturnValue(randomValue);
+            const result = service.fallOnIce(TileType.Ice);
+            expect(result).toBe(true);
+        });
+
+        it('should return false if the tile is Ice and random value is greater than or equal to FALL_ON_ICE_CHANCE', () => {
+            const randomValue = 0.9;
+            jest.spyOn(Math, 'random').mockReturnValue(randomValue);
+            const result = service.fallOnIce(TileType.Ice);
+            expect(result).toBe(false);
+        });
+
+        it('should return false if the tile is not Ice', () => {
+            const result = service.fallOnIce(TileType.Ground);
+            expect(result).toBe(false);
+        });
+    });
+
+    describe('getReachableTilePath', () => {
+        it('should return the correct path for a given destination', () => {
+            const possibleMoves: ReachableTileInfo[] = [
+                { coordinate: { x: 0, y: 0 }, cost: 0, path: [{ x: 0, y: 0 }] },
+                {
+                    coordinate: { x: 0, y: 1 },
+                    cost: 1,
+                    path: [
+                        { x: 0, y: 0 },
+                        { x: 0, y: 1 },
+                    ],
+                },
+                {
+                    coordinate: { x: 1, y: 1 },
+                    cost: 2,
+                    path: [
+                        { x: 0, y: 0 },
+                        { x: 0, y: 1 },
+                        { x: 1, y: 1 },
+                    ],
+                },
+            ];
+            const destination: Coordinate = { x: 1, y: 1 };
+            const result = service.getReachableTilePath(possibleMoves, destination);
+            expect(result).toEqual(possibleMoves[2]);
+        });
+
+        it('should return undefined if the destination is not in possible moves', () => {
+            const possibleMoves: ReachableTileInfo[] = [
+                { coordinate: { x: 0, y: 0 }, cost: 0, path: [{ x: 0, y: 0 }] },
+                {
+                    coordinate: { x: 0, y: 1 },
+                    cost: 1,
+                    path: [
+                        { x: 0, y: 0 },
+                        { x: 0, y: 1 },
+                    ],
+                },
+            ];
+            const destination: Coordinate = { x: 1, y: 1 };
+            const result = service.getReachableTilePath(possibleMoves, destination);
+            expect(result).toBeUndefined();
         });
     });
 });

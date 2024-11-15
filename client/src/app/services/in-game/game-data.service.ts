@@ -24,7 +24,7 @@ export class GameDataService {
     // Flags pour l'affichage
     private _showForfeitConfirm: boolean;
     private _isPerformingAction: boolean;
-    private _isActionLeft: boolean;
+
     private _isBetweenTurns: boolean;
 
     // Combat
@@ -43,10 +43,6 @@ export class GameDataService {
 
     get playerWon(): Character | undefined {
         return this._playerWon;
-    }
-
-    get isActionLeft(): boolean {
-        return this._isActionLeft;
     }
 
     get isPerformingAction(): boolean {
@@ -184,10 +180,6 @@ export class GameDataService {
         this._isPerformingAction = isPerformingAction;
     }
 
-    set isActionLeft(isActionLeft: boolean) {
-        this._isActionLeft = isActionLeft;
-    }
-
     set playerWon(playerWon: Character | undefined) {
         this._playerWon = playerWon;
     }
@@ -206,6 +198,8 @@ export class GameDataService {
         this.accessCode = accessCode;
         this.characterList = characterList;
         this._possibleActionTab = [];
+        this._possibleMoves = [];
+        this._inCombat = false;
         this._defenderDice = 1;
         this._attackerDice = 1;
     }

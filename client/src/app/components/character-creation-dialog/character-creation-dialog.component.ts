@@ -115,6 +115,8 @@ export class CharacterCreationDialogComponent {
             isAdmin: false,
             gamesWon: 0,
             fleeAttemptRemaining: N_FLEE_ATTEMPT,
+            movementLeft: this.attributes.speed,
+            actionsLeft: 1,
         };
 
         this.dialogRef.close({ character: this.character });

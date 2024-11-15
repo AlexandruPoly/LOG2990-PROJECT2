@@ -3,10 +3,10 @@ import { SocketTestHelper } from '@app/classes/socket-test-helper';
 import { MOCK_CHARACTER_1, MOCK_CHARACTER_2 } from '@app/mocks/mock-character';
 import { GameDataService } from '@app/services/in-game/game-data.service';
 import { SocketClientService } from '@app/services/room-socket/socket-client.service';
+import { AttackData } from '@common/attack-data';
 import { SocketEvent } from '@common/cons-socket-events';
 import { Socket } from 'socket.io-client';
 import { CombatService } from './combat.service';
-import { AttackData } from '@common/attack-data';
 
 class SocketClientServiceMock extends SocketClientService {
     override connect() {} // eslint-disable-line
@@ -153,12 +153,6 @@ describe('CombatService', () => {
             const data = { playerOne: MOCK_CHARACTER_2, playerTwo: MOCK_CHARACTER_1 };
             socketHelper.peerSideEmit(SocketEvent.CombatEnded, data);
             expect(gameDataService.playerCharacter).toEqual(data.playerTwo);
-            expect(gameDataService.isActivePlayer).toBeFalse();
-        });
-        it('should handle UpdatePlayerList event', () => {
-            const data = { playerList: [MOCK_CHARACTER_1] };
-            socketHelper.peerSideEmit(SocketEvent.UpdatePlayerList, data);
-            expect(gameDataService.characterList).toEqual(data.playerList);
         });
     });
 });

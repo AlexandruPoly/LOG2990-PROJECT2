@@ -1,14 +1,14 @@
+import { MOCK_CHARACTER_1, MOCK_CHARACTER_LIST } from '@app/mocks/mock-character';
+import { MAX_PLAYERS_FULL, MAX_PLAYERS_NOT_FULL, MOCK_ROOM } from '@app/mocks/mock-room';
+import { GameDataService } from '@app/services/game-data/game-data.service';
+import { LobbyService } from '@app/services/lobby/lobby.service';
 import { Test, TestingModule } from '@nestjs/testing';
 import { AdminService } from './admin.service';
-import { GameViewService } from '@app/services/game-view/game-view.service';
-import { LobbyService } from '@app/services/lobby/lobby.service';
-import { MOCK_ROOM, MAX_PLAYERS_FULL, MAX_PLAYERS_NOT_FULL } from '@app/mocks/mock-room';
-import { MOCK_CHARACTER_1, MOCK_CHARACTER_LIST } from '@app/mocks/mock-character';
 
 describe('AdminService', () => {
     let adminService: AdminService;
     let lobbyService: LobbyService;
-    let gameViewService: GameViewService;
+    let gameDataService: GameDataService;
 
     const mockAccessCode = MOCK_ROOM.accessCode;
     const mockAdminId = MOCK_ROOM.organizerId;
@@ -26,7 +26,7 @@ describe('AdminService', () => {
                     },
                 },
                 {
-                    provide: GameViewService,
+                    provide: GameDataService,
                     useValue: {
                         setPlayerList: jest.fn(),
                     },
@@ -36,7 +36,7 @@ describe('AdminService', () => {
 
         adminService = module.get<AdminService>(AdminService);
         lobbyService = module.get<LobbyService>(LobbyService);
-        gameViewService = module.get<GameViewService>(GameViewService);
+        gameDataService = module.get<GameDataService>(GameDataService);
     });
 
     describe('lockRoom', () => {
@@ -121,40 +121,38 @@ describe('AdminService', () => {
             const room = { ...MOCK_ROOM, organizerId: mockAdminId, isLocked: true, players: MOCK_CHARACTER_LIST };
             jest.spyOn(lobbyService, 'getRoom').mockReturnValue(room);
 
-            const result = adminService.startGame(mockAdminId, mockAccessCode);
+            const result = adminService.startGameAdmin(mockAdminId, mockAccessCode);
             expect(result).toEqual({ success: true });
-            expect(lobbyService.determinePlayersTurn).toHaveBeenCalledWith(room);
-            expect(gameViewService.setPlayerList).toHaveBeenCalledWith(mockAccessCode, room.players);
         });
 
         it('should not start the game if room is not locked', () => {
             const room = { ...MOCK_ROOM, isLocked: false, players: MOCK_CHARACTER_LIST };
             jest.spyOn(lobbyService, 'getRoom').mockReturnValue(room);
 
-            const result = adminService.startGame(mockAdminId, mockAccessCode);
+            const result = adminService.startGameAdmin(mockAdminId, mockAccessCode);
             expect(result).toEqual({ success: false, reason: 'Il faut vérouiller la salle pour commencer la partie.' });
             expect(lobbyService.determinePlayersTurn).not.toHaveBeenCalled();
-            expect(gameViewService.setPlayerList).not.toHaveBeenCalled();
+            expect(gameDataService.setPlayerList).not.toHaveBeenCalled();
         });
 
         it('should not start the game if there are not enough players', () => {
             const room = { ...MOCK_ROOM, isLocked: true, players: [MOCK_CHARACTER_1] };
             jest.spyOn(lobbyService, 'getRoom').mockReturnValue(room);
 
-            const result = adminService.startGame(mockAdminId, mockAccessCode);
+            const result = adminService.startGameAdmin(mockAdminId, mockAccessCode);
             expect(result).toEqual({ success: false, reason: 'Il faut au moins un joueur de plus pour commencer la partie.' });
             expect(lobbyService.determinePlayersTurn).not.toHaveBeenCalled();
-            expect(gameViewService.setPlayerList).not.toHaveBeenCalled();
+            expect(gameDataService.setPlayerList).not.toHaveBeenCalled();
         });
 
         it('should not start the game if the admin is not the organizer', () => {
             const room = { ...MOCK_ROOM, organizerId: 'anotherAdminId', isLocked: true, players: MOCK_CHARACTER_LIST };
             jest.spyOn(lobbyService, 'getRoom').mockReturnValue(room);
 
-            const result = adminService.startGame(mockAdminId, mockAccessCode);
+            const result = adminService.startGameAdmin(mockAdminId, mockAccessCode);
             expect(result).toBeUndefined();
             expect(lobbyService.determinePlayersTurn).not.toHaveBeenCalled();
-            expect(gameViewService.setPlayerList).not.toHaveBeenCalled();
+            expect(gameDataService.setPlayerList).not.toHaveBeenCalled();
         });
     });
 });

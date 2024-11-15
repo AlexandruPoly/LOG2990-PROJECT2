@@ -38,7 +38,7 @@ export class LoadingPageService {
                 this.socketClientService.connect();
             }
             this.configureBaseSocketFeatures();
-            this.socketClientService.send(SocketEvent.GameViewInit, { accessCode: this.accessCode });
+            this.socketClientService.send(SocketEvent.GameMapInit, { accessCode: this.accessCode });
             this.socketClientService.send(SocketEvent.JoinRoom, { accessCode: this.accessCode, character: this.character });
         } else {
             this.gameMap = history.state.gameMap;
@@ -61,11 +61,12 @@ export class LoadingPageService {
     configureBaseSocketFeatures() {
         this.socketClientService.on(SocketEvent.RoomCreated, (accessCode: string) => {
             this.accessCode = accessCode;
-            this.socketClientService.send(SocketEvent.GameViewInit, { gameMap: this.gameMap, accessCode: this.accessCode });
+            this.socketClientService.send(SocketEvent.GameMapInit, { gameMap: this.gameMap, accessCode: this.accessCode });
         });
 
         this.socketClientService.on(SocketEvent.PlayerJoined, (players: Character[]) => {
             this.characterList = players;
+            this.character = this.characterList.find((p) => p.id === this.character.id) as Character;
             this.characterList.sort((a, b) => (b.isAdmin ? 1 : 0) - (a.isAdmin ? 1 : 0));
             if (this.characterList.length === this.maxPlayers && !this.isLocked) {
                 this.lockRoom();
@@ -83,7 +84,6 @@ export class LoadingPageService {
         this.socketClientService.on(SocketEvent.GameStarted, (data: { playerList: Character[]; gameMap: GameMap }) => {
             this.characterList = data.playerList;
             this.gameMap = data.gameMap;
-            this.character = this.characterList.find((p) => p.id === this.character.id) as Character;
             this.router.navigate(['/game'], {
                 state: { character: this.character, gameMap: this.gameMap, characterList: this.characterList, accessCode: this.accessCode },
             });
@@ -110,7 +110,7 @@ export class LoadingPageService {
         this.socketClientService.on(SocketEvent.AdminFailed, (message: string) => {
             this.errorMessageService.showError(message);
         });
-        this.socketClientService.on(SocketEvent.GameViewInitialized, (gameMap: GameMap) => {
+        this.socketClientService.on(SocketEvent.GameMapInitialized, (gameMap: GameMap) => {
             this.gameMap = gameMap;
             if (!this.isAdmin) {
                 this.maxPlayers = this.itemService.getSpawnPointAndItemNumber(this.gameMap.mapSize);
@@ -133,6 +133,7 @@ export class LoadingPageService {
     disconnect(): void {
         this.socketClientService.disconnect();
         this.chatAndLogsService.disconnect();
+        this.isLocked = false;
     }
 
     lockRoom(): void {

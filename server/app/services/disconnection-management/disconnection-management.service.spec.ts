@@ -1,12 +1,12 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { DisconnectionManagerService } from '@app/services/disconnection-management/disconnection-management.service';
-import { LobbyService } from '@app/services/lobby/lobby.service';
-import { LobbyManagementService } from '@app/services/lobby-management/lobby-management.service';
-import { GameViewManagementService } from '@app/services/game-view-management/game-view-management.service';
-import { Server, Socket } from 'socket.io';
 import { RoomData } from '@app/interfaces/room-data';
-import { MOCK_ROOM } from '@app/mocks/mock-room';
 import { MOCK_CHARACTER_1 } from '@app/mocks/mock-character';
+import { MOCK_ROOM } from '@app/mocks/mock-room';
+import { DisconnectionManagerService } from '@app/services/disconnection-management/disconnection-management.service';
+import { GameViewManagementService } from '@app/services/game-view-management/game-view-management.service';
+import { LobbyManagementService } from '@app/services/lobby/lobby-management.service';
+import { LobbyService } from '@app/services/lobby/lobby.service';
+import { Test, TestingModule } from '@nestjs/testing';
+import { Server, Socket } from 'socket.io';
 
 describe('DisconnectionManagerService', () => {
     let service: DisconnectionManagerService;
