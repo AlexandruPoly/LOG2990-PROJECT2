@@ -5,6 +5,7 @@ import { MOVEMENT_INTERVAL } from '@app/const/const-values';
 import { Character } from '@common/character';
 import { LogMessage } from '@common/cons-log';
 import { SocketEvent } from '@common/cons-socket-events';
+import { ItemType } from '@common/const-items';
 import { Coordinate } from '@common/coordinate';
 import { Server } from 'socket.io';
 import { GameDataService } from '../game-data/game-data.service';
@@ -57,8 +58,7 @@ export class ActionManagementService {
             const itemOnTile = this.movementService.getItemOnTile(gameMap.mapGrid[reachableTileInfo.path[i].x][reachableTileInfo.path[i].y]);
 
             if (itemOnTile) {
-                this.gameDataService.getPlayerById(accessCode, characterId).inventory.push(itemOnTile);
-                delete this.gameDataService.getGameMapTile(accessCode, reachableTileInfo.path[i]).itemType;
+                this.handleItemPickedUp(accessCode, characterId, reachableTileInfo[i], itemOnTile);
                 server.to(accessCode).emit(SocketEvent.ItemsOnMapChanged, {
                     gameMap: this.gameDataService.getGameMap(accessCode),
                     characterList: this.gameDataService.getPlayerList(accessCode),
@@ -105,9 +105,56 @@ export class ActionManagementService {
         } else this.turnManagementService.endTurn(server, accessCode);
     }
 
+    verifyPlayerCanContinueTurn(actionTab: Coordinate[], playerTurn: Character): boolean {
+        return (playerTurn.actionsLeft > 0 && actionTab.length > 0) || playerTurn.movementLeft > 0;
+    }
+    emitPlayerList(accessCode: string, server: Server) {
+        const characterList = this.gameDataService.getPlayerList(accessCode);
+        server.to(accessCode).emit(SocketEvent.UpdatePlayerList, characterList);
+    }
+
+    handleItemPickedUp(accessCode: string, characterId: string, position: Coordinate, itemOnTile: string) {
+        this.gameDataService.getPlayerById(accessCode, characterId).inventory.push(itemOnTile);
+        delete this.gameDataService.getGameMapTile(accessCode, position).itemType;
+        switch (itemOnTile) {
+            case ItemType.LightSaber:
+                this.gameDataService.getPlayerById(accessCode, characterId).damage += 2;
+                break;
+            case ItemType.Helmet:
+                this.gameDataService.getPlayerById(accessCode, characterId).defense += 2;
+                break;
+            case ItemType.IceSkates:
+                break;
+            case ItemType.JetPack:
+                break;
+            case ItemType.Portal:
+                break;
+            case ItemType.RayGun:
+                break;
+        }
+    }
+
     handleItemDropped(server: Server, accessCode: string, character: Character, item: string) {
         const gameMap = this.gameDataService.getGameMap(accessCode);
         const player = this.gameDataService.getPlayerById(accessCode, character.id);
+
+        switch (item) {
+            case ItemType.LightSaber:
+                player.damage += 2;
+                break;
+            case ItemType.Helmet:
+                player.defense += 2;
+                break;
+            case ItemType.IceSkates:
+                break;
+            case ItemType.JetPack:
+                break;
+            case ItemType.Portal:
+                break;
+            case ItemType.RayGun:
+                break;
+        }
+
         if (player.inventory.includes(item)) {
             player.inventory = player.inventory.filter((i) => i !== item);
             gameMap.mapGrid[player.position.x][player.position.y].itemType = item;
@@ -120,13 +167,5 @@ export class ActionManagementService {
                 message: LogMessage.ItemDropped,
             });
         }
-    }
-
-    verifyPlayerCanContinueTurn(actionTab: Coordinate[], playerTurn: Character): boolean {
-        return (playerTurn.actionsLeft > 0 && actionTab.length > 0) || playerTurn.movementLeft > 0;
-    }
-    emitPlayerList(accessCode: string, server: Server) {
-        const characterList = this.gameDataService.getPlayerList(accessCode);
-        server.to(accessCode).emit(SocketEvent.UpdatePlayerList, characterList);
     }
 }

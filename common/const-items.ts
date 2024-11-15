@@ -9,8 +9,8 @@ export enum ItemType {
     SpawnPoint = 'assets/items/SPAWN_POINT.png',
 }
 export enum ItemDescription {
-    LightSaber = 'Cet objet donne +2 attaque',
-    Helmet = 'Cet objet donne +2 défense',
+    LightSaber = "Cet objet donne +2 attaque tant qu'il est dans l'inventaire du joueur",
+    Helmet = "Cet objet donne +2 défense tant qu'il est dans l'inventaire du joueur",
     IceSkates = "Cet objet permet d'ignorer les effets négatifs des tuiles de glace (chance de glisser en se déplacant et attributs modifiés lors d'un combat sur la glace)",
     RayGun = "Cet objet permet de commencer un combat à distance avec un joueur sur le même axe qui n'est pas obstrué par un obstacle",
     JetPack = "Cet objet permet d'ignorer les murs et les portes lors des déplacements",
