@@ -58,12 +58,9 @@ export class EditionPageItemGroupService {
         if (itemType) {
             if (itemType !== ItemType.SpawnPoint && this.itemToPlaceDataService.numberItemToPlace === 0) {
                 this.changeNItemPlaceable(itemType, true);
-                this.removeItemFromTile(coord);
-                this.enableAvailableItems();
-            } else {
-                this.changeNItemPlaceable(itemType, true);
-                this.removeItemFromTile(coord);
             }
+            this.removeItemFromTile(coord);
+            this.enableAvailableItems();
         }
     }
 
@@ -156,7 +153,6 @@ export class EditionPageItemGroupService {
             if (item.itemType !== ItemType.RandomItem) {
                 item.isActive = isAdded;
             }
-            // console.log(this.itemToPlaceDataService.numberItemToPlace);
             if (this.itemToPlaceDataService.numberItemToPlace <= 0) {
                 this.itemToPlaceDataService.changeStateAllItems(false);
             }
