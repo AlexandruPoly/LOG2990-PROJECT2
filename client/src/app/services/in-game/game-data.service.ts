@@ -211,6 +211,7 @@ export class GameDataService {
         this._inCombat = false;
         this._defenderDice = 1;
         this._attackerDice = 1;
+        this._isDebugEnabled = false;
     }
     disconnect() {
         this._socketClientService.disconnect();

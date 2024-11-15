@@ -61,11 +61,15 @@ export class GameViewManagementService {
 
     playerExit(accessCode: string, player: Character, server: Server): void {
         const playerList = this.gameDataService.getPlayerList(accessCode);
+        const isDebugEnabled = this.gameDataService.getDebugState(accessCode);
         if (playerList) {
             this.gameDataService.setPlayerList(
                 accessCode,
                 playerList.filter((p) => p.id !== player.id),
             );
+
+            if(player.isAdmin && isDebugEnabled)
+                this.changeDebugState(accessCode, server);
 
             this.gameDataService.addPlayerExited(accessCode, player);
             server.to(accessCode).emit(SocketEvent.PlayerLeft, {
