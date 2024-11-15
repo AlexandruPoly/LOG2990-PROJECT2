@@ -76,10 +76,8 @@ export class LobbyManagementService {
             data.character.socketId = 'virtual';
         }
         const success = this.lobbyService.addPlayerToRoom(data.accessCode, data.character);
-        console.log('joinRoom', success);
         if (success) {
             const players = this.lobbyService.getPlayersInRoom(data.accessCode);
-            console.log('joinRoomPlayers', players);
             server.to(data.accessCode).emit(SocketEvent.PlayerJoined, players);
         }
         return null;
@@ -114,9 +112,7 @@ export class LobbyManagementService {
 
     startGame(client: Socket, accessCode: string, server: Server) {
         const playerId = this.lobbyService.getPlayerIdBySocketId(client.id);
-        console.log('adminId', playerId);
         const result = this.adminService.startGameAdmin(playerId, accessCode);
-        console.log('startGame', result);
 
         if (result.success) {
             const room = this.lobbyService.getRoom(accessCode);
@@ -125,7 +121,7 @@ export class LobbyManagementService {
             this.lobbyService.determinePlayersTurn(room);
             this.gameViewManager.initializeGameView(accessCode, room.players);
             const players = this.lobbyService.getPlayersInRoom(accessCode);
-            const gameMap = this.gameDataService.getGameMap(accessCode);
+            const gameData = this.gameDataService.getGameData(accessCode);
 
             players
             .filter(player => player.isVirtual)
@@ -134,10 +130,7 @@ export class LobbyManagementService {
                     this.eventEmitter.emit(SocketEvent.AddVirtualPlayer, {
                         playerId: virtualPlayer.id,
                         accessCode,
-                        gameData: {
-                            playerList: players,
-                            gameMap: gameMap,
-                        },
+                        gameData: gameData,
                     });
                 } catch (error) {
                     console.error(`Failed to add virtual player ${virtualPlayer.id}:`, error);
@@ -146,7 +139,7 @@ export class LobbyManagementService {
 
             server.to(accessCode).emit(SocketEvent.GameStarted, {
                 playerList: players,
-                gameMap: gameMap,
+                gameMap: gameData.gameMap,
             });
         } else {
             client.emit(SocketEvent.AdminFailed, result.reason);

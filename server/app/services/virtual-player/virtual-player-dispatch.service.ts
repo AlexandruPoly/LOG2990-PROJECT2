@@ -46,6 +46,9 @@ export class VirtualPlayerDispatchService {
 
     @OnEvent(SocketEvent.StartTurn)
     handleStartTurn(data: { playerId: string; data : {gameData: GameData, possibleActions: Coordinate[], possibleMoves: ReachableTileInfo[] }}) {
+        console.log("START TURN");
+        console.log('PlayerId: ' + data.playerId);
+        console.log(data);
         this.virtualPlayerManagementService.startTurn(data.playerId, data.data.gameData, data.data.possibleActions, data.data.possibleMoves);
     }
 

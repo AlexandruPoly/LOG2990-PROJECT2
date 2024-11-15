@@ -46,9 +46,9 @@ export class TurnManagementService {
         } else {
             // Real player logic
             server.to(activePlayer.socketId).emit(SocketEvent.StartTurn);
-            server.to(accessCode).emit(SocketEvent.BreakTimerExpired);
-            this.timerService.startTimer(accessCode, server, timer, () => this.endTurn(server, accessCode));
         }
+        server.to(accessCode).emit(SocketEvent.BreakTimerExpired);
+        this.timerService.startTimer(accessCode, server, timer, () => this.endTurn(server, accessCode));
     }
     startCombatTurn(destination: string | string[], server: Server, accessCode: string, countDown: number, callback: () => void) {
         const timer: Timer = this.timerService.getTimer(accessCode);
@@ -116,25 +116,21 @@ export class TurnManagementService {
     }
 
     handleVirtualPlayerTurn(server: Server, accessCode: string, activePlayer: Character, timer: Timer) {
-        const gameMap = this.gameDataService.getGameMap(accessCode);
-        const playerList = this.gameDataService.getPlayerList(accessCode);
+        const gameData = this.gameDataService.getGameData(accessCode);
     
         const possibleActions = this.gameUtils.calculatePossibleActions(this.gameDataService, accessCode, activePlayer);
     
-        this.movementService.calculateReachableTilesWithPaths(gameMap.mapGrid, activePlayer.position, playerList, activePlayer.movementLeft)
+        this.movementService.calculateReachableTilesWithPaths(gameData.gameMap.mapGrid, activePlayer.position, gameData.playerList, activePlayer.movementLeft)
             .then((possibleMoves) => {
-                server.to(accessCode).emit(SocketEvent.PossibleActions, {
-                    actionTab: possibleActions,
-                    possibleMoves: possibleMoves,
-                });
+                // server.to(accessCode).emit(SocketEvent.PossibleActions, {
+                //     actionTab: possibleActions,
+                //     possibleMoves: possibleMoves,
+                // });
     
                 this.eventEmitter.emit(SocketEvent.StartTurn, {
                     playerId: activePlayer.id,
                     data: {
-                        gameData: {
-                            playerList: playerList,
-                            gameMap: gameMap,
-                        },
+                        gameData: gameData,
                         possibleActions: possibleActions,
                         possibleMoves: possibleMoves,
                     },
