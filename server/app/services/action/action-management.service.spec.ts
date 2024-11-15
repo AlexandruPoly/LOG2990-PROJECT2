@@ -1,14 +1,14 @@
 import { MOCK_CHARACTER_1 } from '@app/mocks/mock-character';
 import { MOCK_GAME_MAP_1, MOCK_REACHABLE_TILE_INFO } from '@app/mocks/mock-games';
+import { GameDataService } from '@app/services/game-data/game-data.service';
+import { MovementService } from '@app/services/movement/movement.service';
+import { TurnManagementService } from '@app/services/turn-management/turn-management.service';
 import { Character } from '@common/character';
 import { LogMessage } from '@common/cons-log';
 import { SocketEvent } from '@common/cons-socket-events';
 import { Coordinate } from '@common/coordinate';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Server } from 'socket.io';
-import { GameDataService } from '@app/services/game-data/game-data.service';
-import { MovementService } from '@app/services/movement/movement.service';
-import { TurnManagementService } from '@app/services/turn-management/turn-management.service';
 import { ActionManagementService } from './action-management.service';
 import { ActionService } from './action.service';
 
@@ -49,6 +49,7 @@ describe('ActionManagementService', () => {
                         getReachableTilePath: jest.fn(),
                         getMovementCostForTileType: jest.fn(),
                         fallOnIce: jest.fn(),
+                        getItemOnTile: jest.fn(),
                     },
                 },
                 { provide: TurnManagementService, useValue: { pauseTurnTimer: jest.fn(), resumeTurnTimer: jest.fn(), endTurn: jest.fn() } },

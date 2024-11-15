@@ -2,6 +2,7 @@ import { ServerMessage } from '@app/const/const-message';
 import { SPAWN_DECREMENT } from '@app/const/const-values';
 import { GameMap } from '@app/interfaces/game-map';
 import { CombatManagementService } from '@app/services/combat/combat-management.service';
+import { GameDataService } from '@app/services/game-data/game-data.service';
 import { TurnManagementService } from '@app/services/turn-management/turn-management.service';
 import { Character } from '@common/character';
 import { SocketEvent } from '@common/cons-socket-events';
@@ -9,7 +10,6 @@ import { AVAILABLE_ITEMS, ItemType } from '@common/const-items';
 import { Coordinate } from '@common/coordinate';
 import { Injectable } from '@nestjs/common';
 import { Server, Socket } from 'socket.io';
-import { GameDataService } from '@app/services/game-data/game-data.service';
 
 @Injectable()
 export class GameViewManagementService {
@@ -112,12 +112,12 @@ export class GameViewManagementService {
         const gameMap = this.gameDataService.getGameMap(accessCode);
         const randomItems = [];
         const realItems = [...AVAILABLE_ITEMS];
-        for (let x = 0; x < gameMap.mapGrid.length; x++) {
-            for (let y = 0; y < gameMap.mapGrid[x].length; y++) {
-                const item = gameMap.mapGrid[x][y].itemType;
+        for (const row of gameMap.mapGrid) {
+            for (const tile of row) {
+                const item = tile.itemType;
                 if (item) {
                     if (item === ItemType.RandomItem) {
-                        randomItems.push(gameMap.mapGrid[x][y]);
+                        randomItems.push(tile);
                     } else if (item !== ItemType.SpawnPoint) {
                         const realItemIndex = realItems.findIndex((realItem) => realItem === item);
                         realItems.splice(realItemIndex, 1);
@@ -125,6 +125,7 @@ export class GameViewManagementService {
                 }
             }
         }
+
         randomItems.forEach((item) => {
             const randomItemIndex = Math.floor(Math.random() * realItems.length);
             item.itemType = realItems[randomItemIndex];

@@ -238,7 +238,9 @@ describe('MovementService', () => {
             const spawnPoint: Coordinate = { x: 0, y: 0 };
             const player = MOCK_CHARACTER_1;
             const characterList: Character[] = [];
-            const result = service.getFirstPossibleRespawnPosition(mapGrid, spawnPoint, player, characterList);
+            jest.spyOn(service, 'getItemOnTile').mockImplementation(() => '');
+
+            const result = service.getFirstAvailableTile(mapGrid, spawnPoint, player, characterList, false);
 
             expect(result).toEqual(spawnPoint);
         });
@@ -258,7 +260,7 @@ describe('MovementService', () => {
             const spawnPoint: Coordinate = { x: 0, y: 0 };
             const characterList: Character[] = [{ position: { x: 0, y: 0 } } as Character];
 
-            const result = service.getFirstPossibleRespawnPosition(mapGrid, spawnPoint, player, characterList);
+            const result = service.getFirstAvailableTile(mapGrid, spawnPoint, player, characterList, false);
 
             expect(result).toEqual({ x: 1, y: 0 });
         });
@@ -268,18 +270,18 @@ describe('MovementService', () => {
             const spawnPoint: Coordinate = { x: 1, y: 1 };
             const characterList: Character[] = [{ position: { x: 1, y: 1 } } as Character];
 
-            const result = service.getFirstPossibleRespawnPosition(mapGrid, spawnPoint, player, characterList);
+            const result = service.getFirstAvailableTile(mapGrid, spawnPoint, player, characterList, false);
 
             expect(result).toEqual({ x: 2, y: 2 });
         });
 
         it('shoul return spawnPoint if no valid position', () => {
             const player = MOCK_CHARACTER_1;
-            const mapGrid = [[CLOSED_DOOR]];
-            const spawnPoint: Coordinate = { x: 1, y: 1 };
-            const characterList: Character[] = [{ position: { x: 0, y: 0 } } as Character];
+            const mapGrid = [[CLOSED_DOOR], [CLOSED_DOOR]];
+            const spawnPoint: Coordinate = { x: 0, y: 0 };
+            const characterList: Character[] = [{ position: { x: 1, y: 1 } } as Character];
 
-            const result = service.getFirstPossibleRespawnPosition(mapGrid, spawnPoint, player, characterList);
+            const result = service.getFirstAvailableTile(mapGrid, spawnPoint, player, characterList, false);
 
             expect(result).toEqual(spawnPoint);
         });

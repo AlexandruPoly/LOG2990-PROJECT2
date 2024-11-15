@@ -40,32 +40,36 @@ describe('ItemComponent', () => {
 
     it('should display the correct tooltip message for Jetpack item', () => {
         const tooltipMsg = component.getMsg(ItemType.LightSaber);
-        expect(tooltipMsg).toEqual('Cet objet donne +2 attaque et +2 rapidité');
+        expect(tooltipMsg).toEqual('Cet objet donne +2 attaque');
     });
 
     it('should display the correct tooltip message for Helmet item', () => {
         const tooltipMsg = component.getMsg(ItemType.Helmet);
-        expect(tooltipMsg).toEqual('Cet objet donne +2 vie et +2 défense');
+        expect(tooltipMsg).toEqual('Cet objet donne +2 défense');
     });
 
     it('should display the correct tooltip message for Portal item', () => {
         const tooltipMsg = component.getMsg(ItemType.Portal);
-        expect(tooltipMsg).toEqual("Cet objet permet d'échanger les positions de deux joueurs");
+        expect(tooltipMsg).toEqual("Cet objet permet de modifier l'emplacement de son point de départ lorsqu'on se trouve sur ce dernier");
     });
 
     it('should display the correct tooltip message for Ray Gun item ', () => {
         const tooltipMsg = component.getMsg(ItemType.RayGun);
-        expect(tooltipMsg).toEqual('Cet objet permet de commencer un combat à distance');
+        expect(tooltipMsg).toEqual(
+            "Cet objet permet de commencer un combat à distance avec un joueur sur le même axe qui n'est pas obstrué par un obstacle",
+        );
     });
 
     it('should display the correct tooltip message for Jetpack item', () => {
         const tooltipMsg = component.getMsg(ItemType.JetPack);
-        expect(tooltipMsg).toEqual("Cet objet permet d'ignorer les murs et les portes pendant un tour");
+        expect(tooltipMsg).toEqual("Cet objet permet d'ignorer les murs et les portes lors des déplacements");
     });
 
     it('should display the correct tooltip message for Shoes item', () => {
-        const tooltipMsg = component.getMsg(ItemType.Shoes);
-        expect(tooltipMsg).toEqual("Cet objet permet d'ignorer les effets de la glace et de l'eau pendant un tour");
+        const tooltipMsg = component.getMsg(ItemType.IceSkates);
+        expect(tooltipMsg).toEqual(
+            "Cet objet permet d'ignorer les effets négatifs des tuiles de glace (chance de glisser en se déplacant et attributs modifiés lors d'un combat sur la glace)",
+        );
     });
 
     it('should display the correct tooltip message for a random item type', () => {

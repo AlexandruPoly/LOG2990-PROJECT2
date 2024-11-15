@@ -19,7 +19,7 @@ export class EditionPageItemGroupService {
     get numberSpawnPointToPlace(): number {
         return this.itemToPlaceDataService.numberSpawnPointToPlace;
     }
-    get numberRandItemToPlace(): number {
+    get numberItemToPlace(): number {
         return this.itemToPlaceDataService.numberItemToPlace;
     }
     initialize(gameMap: GameMap): void {
