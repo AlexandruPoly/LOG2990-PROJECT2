@@ -70,7 +70,6 @@ export class LobbyManagementService {
         data.character.socketId = client.id;
 
         if (data.character.isVirtual) {
-            
             data.character = this.virtualPlayerLobbyService.createVirtualPlayer(data.character);
             this.lobbyService.selectSkin(data.accessCode, data.character.skin, null);
             data.character.socketId = 'virtual';

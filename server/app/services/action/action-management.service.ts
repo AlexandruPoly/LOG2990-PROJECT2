@@ -47,7 +47,7 @@ export class ActionManagementService {
                 sentTime: this.gameDataService.getCurrentTime(),
             });
             if (player.isVirtual) {
-                this.eventEmitter.emit(SocketEvent.PlayerMoved, { accessCode, playerId: characterId });
+                this.turnManagementService.handleVirtualPlayerTurn(server, accessCode, player);
             } else {
                 server.to(accessCode).emit(SocketEvent.PlayerMoved);
             }
@@ -70,11 +70,7 @@ export class ActionManagementService {
                     sentTime: this.gameDataService.getCurrentTime(),
                 });
                 this.emitPlayerList(accessCode, server);
-                if (player.isVirtual) {
-                    this.eventEmitter.emit(SocketEvent.EndTurn, { accessCode, playerId: characterId });
-                } else {
-                    this.turnManagementService.endTurn(server, accessCode);
-                }
+                this.turnManagementService.endTurn(server, accessCode);
                 return;
             }
 
@@ -83,7 +79,7 @@ export class ActionManagementService {
         }
         this.turnManagementService.resumeTurnTimer(accessCode, server);
         if (player.isVirtual) {
-            this.eventEmitter.emit(SocketEvent.PlayerMoved, { accessCode, playerId: characterId });
+            this.turnManagementService.handleVirtualPlayerTurn(server, accessCode, player);
         } else {
             server.to(accessCode).emit(SocketEvent.PlayerMoved);
         }
@@ -104,14 +100,7 @@ export class ActionManagementService {
         );
         if (this.verifyPlayerCanContinueTurn(actionPossible, activePlayer)) {
             if (activePlayer.isVirtual) {
-                this.eventEmitter.emit(SocketEvent.StartTurn, {
-                    playerId: activePlayer.id,
-                    data: {
-                        gameData: { playerList: this.gameDataService.getPlayerList(accessCode), gameMap: gameMap },
-                        possibleActions: actionPossible,
-                        possibleMoves: reachableTileInfo,
-                    },
-                });
+                this.turnManagementService.handleVirtualPlayerTurn(server, accessCode, activePlayer);
             } else {
                 server.to(activePlayer.socketId).emit(SocketEvent.PossibleActions, {
                     actionTab: actionPossible,
@@ -119,9 +108,7 @@ export class ActionManagementService {
                 });
             }
         } else {
-            if (activePlayer.isVirtual) {
-                this.eventEmitter.emit(SocketEvent.EndTurn, { accessCode, playerId: activePlayer.id });
-            } else {
+            if (!activePlayer.isVirtual) {
                 this.turnManagementService.endTurn(server, accessCode);
             }
         }
