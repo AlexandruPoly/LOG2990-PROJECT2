@@ -27,6 +27,8 @@ export class ActionManagementService {
     async handlePlayerMoved(server: Server, accessCode: string, characterId: string, destination: Coordinate) {
         const player = this.gameDataService.getPlayerById(accessCode, characterId);
         const gameMap = this.gameDataService.getGameMap(accessCode);
+        const isDebugEnabled = this.gameDataService.getDebugState(accessCode);
+
         if (!gameMap) return;
         const possibleMoves = await this.movementService.calculateReachableTilesWithPaths(
             gameMap.mapGrid,
@@ -54,17 +56,19 @@ export class ActionManagementService {
                 gameMap.mapGrid[reachableTileInfo.path[i].x][reachableTileInfo.path[i].y],
             );
 
-            if (this.movementService.fallOnIce(gameMap.mapGrid[reachableTileInfo.path[i].x][reachableTileInfo.path[i].y].tileType)) {
-                server.to(accessCode).emit(SocketEvent.LogMessage, {
-                    userName: player.name,
-                    message: LogMessage.FailOnIce,
-                    sentTime: this.gameDataService.getCurrentTime(),
-                });
-                this.emitPlayerList(accessCode, server);
-                this.turnManagementService.endTurn(server, accessCode);
-                return;
+            if(!isDebugEnabled) {
+                if (this.movementService.fallOnIce(gameMap.mapGrid[reachableTileInfo.path[i].x][reachableTileInfo.path[i].y].tileType)) {
+                    server.to(accessCode).emit(SocketEvent.LogMessage, {
+                        userName: player.name,
+                        message: LogMessage.FailOnIce,
+                        sentTime: this.gameDataService.getCurrentTime(),
+                    });
+                    this.emitPlayerList(accessCode, server);
+                    this.turnManagementService.endTurn(server, accessCode);
+                    return;
+                }
             }
-
+            
             player.movementLeft = player.movementLeft - tileCost;
             this.emitPlayerList(accessCode, server);
         }
