@@ -34,20 +34,22 @@ export class TurnManagementService {
         const timer: Timer = this.timerService.initializeTimer(accessCode, TURN_DURATION);
         const activePlayer = this.gameDataService.getActivePlayer(accessCode);
 
-        server.to(accessCode).emit(SocketEvent.LogMessage, {
-            sentTime: this.gameDataService.getCurrentTime(),
-            message: LogMessage.StartTurn,
-            userName: activePlayer.name,
-        });
-        server.to(accessCode).emit(SocketEvent.BreakTimerExpired);
-        if (activePlayer.isVirtual) {
-            // Virtual player logic
-            this.handleVirtualPlayerTurn(server, accessCode, activePlayer);
-        } else {
-            // Real player logic
-            server.to(activePlayer.socketId).emit(SocketEvent.StartTurn);
+        if (activePlayer) {
+            server.to(accessCode).emit(SocketEvent.LogMessage, {
+                sentTime: this.gameDataService.getCurrentTime(),
+                message: LogMessage.StartTurn,
+                userName: activePlayer.name,
+            });
+            server.to(accessCode).emit(SocketEvent.BreakTimerExpired);
+            if (activePlayer.isVirtual) {
+                // Virtual player logic
+                this.handleVirtualPlayerTurn(server, accessCode, activePlayer);
+            } else {
+                // Real player logic
+                server.to(activePlayer.socketId).emit(SocketEvent.StartTurn);
+            }
+            this.timerService.startTimer(accessCode, server, timer, () => this.endTurn(server, accessCode));
         }
-        this.timerService.startTimer(accessCode, server, timer, () => this.endTurn(server, accessCode));
     }
 
     startCombatTurn(destination: string | string[], server: Server, accessCode: string, countDown: number, callback: () => void) {

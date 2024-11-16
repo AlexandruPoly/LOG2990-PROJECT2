@@ -23,6 +23,8 @@ export class LoadingPageService {
     maxPlayers: number;
     gameMap: GameMap;
 
+    // disabled max-param rule for this constructor because of router and dialog dependencies
+    // eslint-disable-next-line max-params
     constructor(
         public socketClientService: SocketClientService,
         private router: Router,

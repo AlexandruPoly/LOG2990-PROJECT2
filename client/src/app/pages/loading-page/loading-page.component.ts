@@ -58,9 +58,9 @@ export class LoadingPageComponent implements OnInit {
         this._loadingPageService.connect();
     }
 
-    goBackToJoin(): void {
+    goBackToCreate(): void {
         this._loadingPageService.disconnect();
-        this.returnService.goBackToJoin();
+        this.returnService.goBackToCreate();
     }
 
     isFull(): boolean {

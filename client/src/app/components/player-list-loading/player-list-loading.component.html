@@ -10,6 +10,9 @@
                 @if(character.isAdmin){
                 <h4 class="admin-label">(Admin)</h4>
                 }
+                @if(character.isVirtual){
+                <h4 class="virtual-label">(J-V)</h4>
+                }
                 <h4 [ngClass]="{ self: loadingPageService.character.id === character.id }" class="character-name">{{ character.name }}</h4>
             </div>
             <div class="character-details">
