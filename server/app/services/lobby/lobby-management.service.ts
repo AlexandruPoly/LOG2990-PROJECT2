@@ -13,6 +13,8 @@ import { EventEmitter2 } from '@nestjs/event-emitter';
 
 @Injectable()
 export class LobbyManagementService {
+    // disabled eslint because of the number of parameters due to the event emitter having to be passed for VP creation
+    // eslint-disable-next-line max-params
     constructor(
         private readonly lobbyService: LobbyService,
         private readonly adminService: AdminService,
@@ -125,17 +127,11 @@ export class LobbyManagementService {
             players
                 .filter((player) => player.isVirtual)
                 .forEach((virtualPlayer) => {
-                    try {
-                        this.eventEmitter.emit(SocketEvent.AddVirtualPlayer, {
-                            playerId: virtualPlayer.id,
-                            accessCode,
-                            gameData,
-                        });
-                    } catch (error) {
-                        // erreur console
-                        // eslint-disable-next-line no-console
-                        console.error(`Failed to add virtual player ${virtualPlayer.id}:`, error);
-                    }
+                    this.eventEmitter.emit(SocketEvent.AddVirtualPlayer, {
+                        playerId: virtualPlayer.id,
+                        accessCode,
+                        gameData,
+                    });
                 });
 
             server.to(accessCode).emit(SocketEvent.GameStarted, {

@@ -10,7 +10,6 @@ import { Server } from 'socket.io';
 import { GameDataService } from '@app/services/game-data/game-data.service';
 import { MovementService } from '@app/services/movement/movement.service';
 import { TurnManagementService } from '@app/services/turn-management/turn-management.service';
-import { EventEmitter2 } from '@nestjs/event-emitter';
 
 @Injectable()
 export class ActionManagementService {
@@ -19,7 +18,6 @@ export class ActionManagementService {
         private gameDataService: GameDataService,
         private movementService: MovementService,
         private turnManagementService: TurnManagementService,
-        private eventEmitter: EventEmitter2,
         private gameUtils: GameUtils,
     ) {}
 

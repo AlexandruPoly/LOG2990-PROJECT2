@@ -100,6 +100,4 @@ export class VirtualPlayerDispatchService {
     handleDeleteVirtualPlayer(data: { accessCode: string }) {
         this.virtualPlayerManagementService.removeVirtualPlayers(data.accessCode);
     }
-
-
 }
