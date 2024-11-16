@@ -30,13 +30,11 @@ export class CombatService {
         let attackerDamage: number = attacker.damage;
         let defenderDefense: number = defender.defense;
 
-        if(isDebugEnabled) {
-            response.attackerDice = attacker.d6Attribute === 'damage' ? D6 : D4;
-            response.defenderDice = LOWER_BOUND;
-        } else {
-            response.attackerDice = this.rollBonusDice(attacker, DICE_ATTACK);
-            response.defenderDice = this.rollBonusDice(defender, DICE_DEFENSE);
-        }
+        
+        response.attackerDice = isDebugEnabled ? (attacker.d6Attribute === 'damage' ? D6 : D4)
+                                : this.rollBonusDice(attacker, DICE_ATTACK);
+        response.defenderDice = isDebugEnabled ? LOWER_BOUND : this.rollBonusDice(defender, DICE_DEFENSE);
+
         
         attackerDamage += response.attackerDice;
         defenderDefense += response.defenderDice;
