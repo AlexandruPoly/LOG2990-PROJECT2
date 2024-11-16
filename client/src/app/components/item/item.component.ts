@@ -36,8 +36,8 @@ export class ItemComponent {
                 return ItemDescription.RayGun;
             case ItemType.JetPack:
                 return ItemDescription.JetPack;
-            case ItemType.Shoes:
-                return ItemDescription.Shoes;
+            case ItemType.IceSkates:
+                return ItemDescription.IceSkates;
             case ItemType.RandomItem:
                 return ItemDescription.RandomItem;
             case ItemType.SpawnPoint:

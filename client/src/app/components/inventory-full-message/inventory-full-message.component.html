@@ -1,0 +1,21 @@
+<div class="overlay">
+    <div class="message-box">
+        <div class="box">
+            <ng-content></ng-content>
+            <p class="top-text">Votre inventaire est plein !</p>
+            <p class="top-text">Veuillez sélectionner un objet à abandonner</p>
+            <div id="items">
+                @for(item of this.character.inventory; track $index){
+                <div class="item-container" (click)="selectItem($index)" [class.selected]="this.selectedItem === this.character.inventory[$index]">
+                    <img class="item-image" src="{{ this.character.inventory[$index] }}" draggable="false" />
+                </div>
+                }
+            </div>
+            @if(this.selectedItem){
+            <app-eight-bit-button (click)="onConfirm()" label="Confirmer" backgroundColor="#0000ff"></app-eight-bit-button>
+            }@else{
+            <app-eight-bit-button label="Confirmer" backgroundColor="#A9A9A9" [isActive]="false"></app-eight-bit-button>
+            }
+        </div>
+    </div>
+</div>

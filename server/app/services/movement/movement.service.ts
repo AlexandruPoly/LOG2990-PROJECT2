@@ -1,5 +1,6 @@
 import { DIRECTIONS, FALL_ON_ICE_CHANCE, PERCENT } from '@app/const/const-values';
 import { Character } from '@common/character';
+import { ItemType } from '@common/const-items';
 import { TileType } from '@common/const-tile';
 import { Coordinate } from '@common/coordinate';
 import { ReachableTileInfo } from '@common/reachable-tile-info';
@@ -78,8 +79,11 @@ export class MovementService {
         }
     }
 
-    getFirstPossibleRespawnPosition(mapGrid: Tile[][], spawnPoint: Coordinate, player: Character, characterList: Character[]): Coordinate {
-        if (player.position.x === spawnPoint.x && player.position.y === spawnPoint.y) {
+    getFirstAvailableTile(mapGrid: Tile[][], spawnPoint: Coordinate, player: Character, characterList: Character[], item: boolean): Coordinate {
+        const itemOnTile = this.getItemOnTile(mapGrid[spawnPoint.x][spawnPoint.y]);
+        if (player.position.x === spawnPoint.x && player.position.y === spawnPoint.y && !item) {
+            return spawnPoint;
+        } else if (!itemOnTile && item && !this.isCharacterOnTile(characterList, spawnPoint)) {
             return spawnPoint;
         }
         const directions = DIRECTIONS;
@@ -100,7 +104,13 @@ export class MovementService {
                 visited.add(key);
                 const moveCost = this.movementCost(mapGrid[newX][newY].tileType);
                 if (moveCost !== Infinity && !this.isCharacterOnTile(characterList, { x: newX, y: newY }, player.id)) {
-                    return { x: newX, y: newY };
+                    if (item) {
+                        if (this.getItemOnTile(mapGrid[newX][newY]) === '') {
+                            return { x: newX, y: newY };
+                        }
+                    } else {
+                        return { x: newX, y: newY };
+                    }
                 }
                 queue.push({ x: newX, y: newY });
             }
@@ -113,6 +123,13 @@ export class MovementService {
             return Math.floor(PERCENT * Math.random()) < FALL_ON_ICE_CHANCE;
         }
         return false;
+    }
+
+    getItemOnTile(tile: Tile): string {
+        if (tile.itemType && tile.itemType !== ItemType.SpawnPoint) {
+            return tile.itemType;
+        }
+        return '';
     }
 
     getReachableTilePath(possibleMoves: ReachableTileInfo[], destination: Coordinate): ReachableTileInfo | undefined {

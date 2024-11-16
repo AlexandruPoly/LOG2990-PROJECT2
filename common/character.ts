@@ -22,4 +22,5 @@ export interface Character {
     actionsLeft: number;
     isVirtual?: boolean;
     VirtualType?: string;
+    inventory: string[];
 }

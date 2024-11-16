@@ -6,6 +6,7 @@ import { ConfirmBoxComponent } from '@app/components/confirm-box/confirm-box.com
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
 import { GameViewCharacterInfoComponent } from '@app/components/game-view-character-info/game-view-character-info.component';
 import { GameViewMessageComponent } from '@app/components/game-view-message/game-view-message.component';
+import { InventoryFullMessageComponent } from '@app/components/inventory-full-message/inventory-full-message.component';
 import { GameMapComponent } from '@app/components/map/game-map.component';
 import { PlayerListGameViewComponent } from '@app/components/player-list-game-view/player-list-game-view.component';
 import { SidebarComponent } from '@app/components/sidebar/sidebar.component';
@@ -37,6 +38,7 @@ import { ExitedPlayers } from '@common/exited-players';
         GameViewMessageComponent,
         GameViewCharacterInfoComponent,
         TileInfosViewerComponent,
+        InventoryFullMessageComponent,
     ],
 })
 export class GamePageComponent implements OnInit, OnDestroy {
@@ -116,6 +118,10 @@ export class GamePageComponent implements OnInit, OnDestroy {
 
     get isBetweenTurns(): boolean {
         return this.gameDataService.isBetweenTurns;
+    }
+
+    get isInventoryFull(): boolean {
+        return this.gameDataService.playerCharacter.inventory.length > 2;
     }
 
     @HostListener('window:resize', [])
