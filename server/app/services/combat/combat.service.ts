@@ -1,20 +1,17 @@
-import { COMBAT_TURN_DURATION, COMBAT_TURN_DURATION_NERF, D4, D6, EVADE_CHANCE, ICE_DEBUFF } from '@app/const/const-values';
-import { GameViewService } from '@app/services/game-view/game-view.service';
+import { D4, D6, EVADE_CHANCE, ICE_DEBUFF } from '@app/const/const-values';
 import { MovementService } from '@app/services/movement/movement.service';
-import { TimerService } from '@app/services/timer/timer.service';
 import { AttackData, DICE_ATTACK, DICE_DEFENSE } from '@common/attack-data';
 import { Character } from '@common/character';
 import { N_FLEE_ATTEMPT } from '@common/const';
 import { TileType } from '@common/const-tile';
 import { Coordinate } from '@common/coordinate';
 import { Injectable } from '@nestjs/common';
-import { Server } from 'socket.io';
+import { GameDataService } from '@app/services/game-data/game-data.service';
 
 @Injectable()
 export class CombatService {
     constructor(
-        private gameViewService: GameViewService,
-        private timerService: TimerService,
+        private gameDataService: GameDataService,
         private movementService: MovementService,
     ) {}
 
@@ -22,33 +19,33 @@ export class CombatService {
         player1.fleeAttemptRemaining = N_FLEE_ATTEMPT;
         player2.fleeAttemptRemaining = N_FLEE_ATTEMPT;
         this.decideInitiative(player1, player2, accessCode);
-        this.gameViewService.setIsInCombat(accessCode, true);
-        return this.gameViewService.getPlayerOne(accessCode);
+        return this.gameDataService.getPlayerAttacker(accessCode);
     }
 
     attack(accessCode: string): AttackData {
         const response: AttackData = { success: false, attackerDice: 0, defenderDice: 0 };
-        const playerTurn: Character = this.gameViewService.getPlayerOne(accessCode);
-        const playerNotTurn: Character = this.gameViewService.getPlayerTwo(accessCode);
-        let attackerDamage: number = playerTurn.damage;
-        let defenderDefense: number = playerNotTurn.defense;
+        const attacker: Character = this.gameDataService.getPlayerAttacker(accessCode);
+        const defender: Character = this.gameDataService.getPlayerDefender(accessCode);
+        let attackerDamage: number = attacker.damage;
+        let defenderDefense: number = defender.defense;
 
-        response.attackerDice = this.rollBonusDice(playerTurn, DICE_ATTACK);
-        response.defenderDice = this.rollBonusDice(playerNotTurn, DICE_DEFENSE);
+        response.attackerDice = this.rollBonusDice(attacker, DICE_ATTACK);
+        response.defenderDice = this.rollBonusDice(defender, DICE_DEFENSE);
         attackerDamage += response.attackerDice;
         defenderDefense += response.defenderDice;
 
-        if (this.verifyIceDebuff(playerTurn.position, accessCode)) {
+        if (this.verifyIceDebuff(attacker.position, accessCode)) {
             response.attackerDebuff = ICE_DEBUFF;
             attackerDamage -= ICE_DEBUFF;
         }
-        if (this.verifyIceDebuff(playerNotTurn.position, accessCode)) {
+        if (this.verifyIceDebuff(defender.position, accessCode)) {
             response.defenderDebuff = ICE_DEBUFF;
             defenderDefense -= ICE_DEBUFF;
         }
 
         if (attackerDamage > defenderDefense) {
-            this.gameViewService.decrementLifePlayer2(accessCode);
+            defender.health--;
+            this.gameDataService.setPlayerDefender(accessCode, defender);
             response.success = true;
             return response;
         }
@@ -56,41 +53,59 @@ export class CombatService {
     }
 
     flee(accessCode: string): boolean {
-        if (this.gameViewService.getPlayerOne(accessCode).fleeAttemptRemaining > 0) {
+        const playerAttacker = this.gameDataService.getPlayerAttacker(accessCode);
+        if (playerAttacker.fleeAttemptRemaining > 0) {
             if (Math.floor(Math.random() * EVADE_CHANCE) + 1 > D6) {
                 return true;
             } else {
-                this.gameViewService.decrementFleeAttemptPlayer1(accessCode);
+                playerAttacker.fleeAttemptRemaining--;
+                this.gameDataService.setPlayerAttacker(accessCode, playerAttacker);
             }
         }
         return false;
     }
 
-    endTurn(accessCode: string, server: Server) {
-        const currentPlayer: Character = this.gameViewService.getPlayerOne(accessCode);
-        const nextPlayer = this.gameViewService.getPlayerTwo(accessCode);
-        const nextTurnDuration: number = nextPlayer.fleeAttemptRemaining === 0 ? COMBAT_TURN_DURATION_NERF : COMBAT_TURN_DURATION;
+    endTurn(accessCode: string) {
+        const currentPlayer: Character = this.gameDataService.getPlayerAttacker(accessCode);
+        this.gameDataService.setPlayerAttacker(accessCode, this.gameDataService.getPlayerDefender(accessCode));
+        this.gameDataService.setPlayerDefender(accessCode, currentPlayer);
+    }
 
-        this.gameViewService.setPlayerOne(accessCode, this.gameViewService.getPlayerTwo(accessCode));
-        this.gameViewService.setPlayerTwo(accessCode, currentPlayer);
-        this.timerService.startCombatTimer(accessCode, server, nextTurnDuration, [currentPlayer.socketId, nextPlayer.socketId]);
-    }
     resetPlayerHealth(accessCode: string) {
-        this.gameViewService.resetPlayerHealth(accessCode);
+        const attacker = this.gameDataService.getPlayerAttacker(accessCode);
+        const defender = this.gameDataService.getPlayerDefender(accessCode);
+        attacker.health = attacker.maxHealth;
+        defender.health = defender.maxHealth;
+        this.gameDataService.setPlayerAttacker(accessCode, attacker);
+        this.gameDataService.setPlayerDefender(accessCode, defender);
     }
+
     respawnPlayer(accessCode: string, player: Character) {
-        const mapGrid = this.gameViewService.getGameMap(accessCode).mapGrid;
-        const characterList = this.gameViewService.getPlayerList(accessCode);
-        player.position = this.movementService.getFirstPossibleRespawnPosition(mapGrid, player.spawnPosition, player.position, characterList);
+        const mapGrid = this.gameDataService.getGameMap(accessCode).mapGrid;
+        const characterList = this.gameDataService.getPlayerList(accessCode);
+        player.position = this.movementService.getFirstAvailableTile(mapGrid, player.spawnPosition, player, characterList, false);
+    }
+
+    dropAllItems(accessCode: string, player: Character) {
+        const mapGrid = this.gameDataService.getGameMap(accessCode).mapGrid;
+        const characterList = this.gameDataService.getPlayerList(accessCode);
+        player.inventory.forEach((item) => {
+            const newPos = this.movementService.getFirstAvailableTile(mapGrid, player.position, player, characterList, true);
+            const newTile = this.gameDataService.getGameMapTile(accessCode, newPos);
+            newTile.itemType = item;
+            this.gameDataService.setGameMapTile(accessCode, newPos, newTile);
+        });
+        player.inventory = [];
     }
 
     private decideInitiative(player1: Character, player2: Character, accessCode: string) {
+        player1.actionsLeft--;
         if (player1.speed >= player2.speed) {
-            this.gameViewService.setPlayerOne(accessCode, player1);
-            this.gameViewService.setPlayerTwo(accessCode, player2);
+            this.gameDataService.setPlayerAttacker(accessCode, player1);
+            this.gameDataService.setPlayerDefender(accessCode, player2);
         } else {
-            this.gameViewService.setPlayerOne(accessCode, player2);
-            this.gameViewService.setPlayerTwo(accessCode, player1);
+            this.gameDataService.setPlayerAttacker(accessCode, player2);
+            this.gameDataService.setPlayerDefender(accessCode, player1);
         }
     }
 
@@ -103,7 +118,7 @@ export class CombatService {
     }
 
     private verifyIceDebuff(playerPosition: Coordinate, accessCode: string): boolean {
-        const tile = this.gameViewService.getGameMapTile(accessCode, playerPosition);
+        const tile = this.gameDataService.getGameMapTile(accessCode, playerPosition);
         if (tile && tile.tileType === TileType.Ice) {
             return true;
         }

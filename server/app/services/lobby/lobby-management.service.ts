@@ -1,21 +1,21 @@
 import { ServerMessage } from '@app/const/const-message';
 import { AdminService } from '@app/services/admin/admin.service';
-import { GameViewService } from '@app/services/game-view/game-view.service';
+import { GameDataService } from '@app/services/game-data/game-data.service';
 import { LobbyService } from '@app/services/lobby/lobby.service';
-import { TimeService } from '@app/services/time/time.service';
 import { Character } from '@common/character';
 import { SocketEvent } from '@common/cons-socket-events';
 import { Skin } from '@common/skin';
 import { Injectable } from '@nestjs/common';
 import { Server, Socket } from 'socket.io';
+import { GameViewManagementService } from '@app/services/game-view-management/game-view-management.service';
 
 @Injectable()
 export class LobbyManagementService {
     constructor(
         private readonly lobbyService: LobbyService,
         private readonly adminService: AdminService,
-        private readonly timeService: TimeService,
-        private readonly gameViewService: GameViewService,
+        private readonly gameDataService: GameDataService,
+        private readonly gameViewManager: GameViewManagementService,
     ) {}
 
     kickPlayer(client: Socket, data: { accessCode: string; playerId: string }, server: Server) {
@@ -102,16 +102,19 @@ export class LobbyManagementService {
 
     startGame(client: Socket, accessCode: string, server: Server) {
         const playerId = this.lobbyService.getPlayerIdBySocketId(client.id);
-        const result = this.adminService.startGame(playerId, accessCode);
-
-        const remainingSpawnPoint = this.lobbyService.assignSpawnPointsToPlayers(accessCode, this.gameViewService.findSpawnPoint(accessCode));
-        this.gameViewService.removeRemainingSpawnPoint(accessCode, remainingSpawnPoint);
+        const result = this.adminService.startGameAdmin(playerId, accessCode);
 
         if (result.success) {
             const room = this.lobbyService.getRoom(accessCode);
             room.isStarted = true;
-            this.gameViewService.setPlayerList(accessCode, room.players);
-            server.to(accessCode).emit(SocketEvent.GameStarted, { playerList: room.players, gameMap: this.gameViewService.getGameMap(accessCode) });
+
+            this.lobbyService.determinePlayersTurn(room);
+            this.gameViewManager.initializeGameView(accessCode, room.players);
+            const players = this.lobbyService.getPlayersInRoom(accessCode);
+            server.to(accessCode).emit(SocketEvent.GameStarted, {
+                playerList: players,
+                gameMap: this.gameDataService.getGameMap(accessCode),
+            });
         } else {
             client.emit(SocketEvent.AdminFailed, result.reason);
         }
@@ -123,7 +126,7 @@ export class LobbyManagementService {
 
         server.to(data.accessCode).emit(SocketEvent.RoomMessage, {
             message: data.message,
-            sentTime: this.timeService.getCurrentTime(),
+            sentTime: this.gameDataService.getCurrentTime(),
             userName: playerName,
         });
     }
@@ -152,10 +155,9 @@ export class LobbyManagementService {
                     server.to(accessCode).emit(SocketEvent.PlayerLeft, {
                         playerId,
                         message: ServerMessage.PlayerLeftMessage,
-                        sentTime: this.timeService.getCurrentTime(),
+                        sentTime: this.gameDataService.getCurrentTime(),
                         userName: playerName,
                     });
-                    server.to(accessCode).emit(SocketEvent.PlayerList, this.lobbyService.getPlayersInRoom(accessCode));
                 }
             }
         }

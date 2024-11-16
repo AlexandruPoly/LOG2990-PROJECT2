@@ -2,14 +2,13 @@
 <app-chat-and-logs [userName]="userName" [accessCode]="loadingPageService.accessCode"></app-chat-and-logs>
 <div class="container justified">
     @if(loadingPageService.isLocked){
-    <h1 class="header-item loading">Salle verouillée : En attente de début de partie</h1>
+    <h1 class="header-item loading">En attente de début de partie</h1>
     }@else{
-    <h1 class="header-item loading">Salle déverouillée : En attente de joueurs</h1>
+    <h1 class="header-item loading">En attente de joueurs</h1>
     }
-    <h2 class="header-item">Votre code d'accès est</h2>
     <h2 class="header-item">
-        <span class="lock-icon">{{ loadingPageService.isLocked ? '🔒' : '🔓' }}</span>
-        {{ loadingPageService.accessCode }}
+        <span>Code d'accès : {{ loadingPageService.accessCode }} </span>
+        <span class="lock-icon"> {{ loadingPageService.isLocked ? '🔒' : '🔓' }}</span>
     </h2>
 
     @if(loadingPageService.isAdmin){
@@ -19,15 +18,17 @@
             (click)="loadingPageService.lockRoom()"
             [label]="loadingPageService.isLocked ? 'Déverrouiller la Salle' : 'Verrouiller la Salle'"
             backgroundColor="#FF4500"
-            width="20vw"
-            height="5vh"
+            width="25vw"
+            height="7vh"
+            fontSize="15px"
         ></app-eight-bit-button>
         <app-eight-bit-button
             (click)="loadingPageService.startGame()"
             label="Commencer le Jeu"
             backgroundColor="#32CD32"
-            width="20vw"
-            height="5vh"
+            width="25vw"
+            height="7vh"
+            fontSize="15px"
         ></app-eight-bit-button>
     </section>
     }

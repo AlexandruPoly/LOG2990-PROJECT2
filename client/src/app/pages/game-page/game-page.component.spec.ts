@@ -57,7 +57,6 @@ describe('GamePageComponent', () => {
             showForfeitConfirm: false,
             possibleActionTab: [],
             isPerformingAction: false,
-            isActionLeft: false,
             activePlayerID: MOCK_CHARACTER_1.id,
         };
         mockRouter = jasmine.createSpyObj('Router', ['navigate']);
@@ -180,7 +179,6 @@ describe('GamePageComponent', () => {
         mockGameDataService.showForfeitConfirm = true;
         mockGameDataService.possibleActionTab = [{ x: 1, y: 1 }];
         mockGameDataService.isPerformingAction = true;
-        mockGameDataService.isActionLeft = true;
         mockGameDataService.activePlayerID = mockCharacter.id;
 
         // Test getters
@@ -200,7 +198,6 @@ describe('GamePageComponent', () => {
         expect(component.showForfeitConfirm).toBeTrue();
         expect(component.possibleActionTab).toEqual([{ x: 1, y: 1 }]);
         expect(component.isPerformingAction).toBeTrue();
-        expect(component.isActionLeft).toBeTrue();
         expect(component.activePlayerId).toEqual(mockCharacter.id);
     });
 

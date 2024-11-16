@@ -1,7 +1,9 @@
 import { CoordinateDto } from '@app/controllers/game/dto/coordinate.dto';
 import { TileDto } from '@app/controllers/game/dto/tile.dto';
 import { GameMap } from '@app/interfaces/game-map';
+import { ItemType } from '@common/const-items';
 import { CLOSED_DOOR_URL, OPENED_DOOR_URL, TileType } from '@common/const-tile';
+import { MOCK_CHARACTER_LIST } from './mock-character';
 
 export const MIN_DICE_D4 = 1;
 export const MAX_DICE_D4 = 4;
@@ -28,7 +30,12 @@ export const MOCK_TILE_3: TileDto = {
     itemType: undefined,
     tileCoord: { x: 1, y: 1 } as CoordinateDto,
 };
-
+export const MOCK_TILE_SPAWN_POINT: TileDto = {
+    tileType: TileType.Ice,
+    tileUrl: 'another-url',
+    itemType: ItemType.SpawnPoint,
+    tileCoord: { x: 1, y: 1 } as CoordinateDto,
+};
 export const CLOSED_DOOR: TileDto = {
     tileType: TileType.ClosedDoor,
     tileUrl: CLOSED_DOOR_URL,
@@ -43,7 +50,7 @@ export const OPEN_DOOR: TileDto = {
     tileCoord: { x: 0, y: 0 } as CoordinateDto,
 };
 
-export const MOCK_GAME_1: GameMap = {
+export const MOCK_GAME_MAP_1: GameMap = {
     _id: '1',
     mapSize: 2,
     mapGrid: [
@@ -57,7 +64,7 @@ export const MOCK_GAME_1: GameMap = {
     mapComment: 'Allo',
     lastModified: '2023-09-23',
 };
-export const MOCK_GAME_2: GameMap = {
+export const MOCK_GAME_MAP_2: GameMap = {
     _id: '1',
     mapSize: 2,
     mapGrid: [
@@ -70,4 +77,44 @@ export const MOCK_GAME_2: GameMap = {
     isVisible: true,
     mapComment: 'Allo',
     lastModified: '2023-09-23',
+};
+export const MOCK_GAME_MAP_3: GameMap = {
+    _id: '1',
+    mapSize: 2,
+    mapGrid: [
+        [MOCK_TILE_3, MOCK_TILE_SPAWN_POINT],
+        [MOCK_TILE_SPAWN_POINT, MOCK_TILE_3],
+    ],
+    mapName: 'Game 1',
+    gameMode: 'Classic',
+    mapImage: null,
+    isVisible: true,
+    mapComment: 'Allo',
+    lastModified: '2023-09-23',
+};
+
+export const MOCK_GAME_DATA_1 = {
+    gameMap: MOCK_GAME_MAP_1,
+    playerList: MOCK_CHARACTER_LIST,
+    playerAttacker: null,
+    playerDefender: null,
+    exitedPlayers: [],
+    turnCounter: 0,
+    activePlayerIndex: 1,
+    timer: { countDown: 0, timeStamp: 0, interval: null, expirationEvent: '' },
+};
+export const MOCK_MAP_GRID_FULL_INVALID_TILE = [
+    [CLOSED_DOOR, CLOSED_DOOR, CLOSED_DOOR],
+    [CLOSED_DOOR, MOCK_TILE_2, CLOSED_DOOR],
+    [CLOSED_DOOR, CLOSED_DOOR, MOCK_TILE_2],
+];
+export const MOCK_MAP_GRID_FULL_VALID_TILE = Array.from({ length: 10 }, () => Array.from({ length: 10 }, () => MOCK_TILE_1));
+
+export const MOCK_REACHABLE_TILE_INFO = {
+    coordinate: { x: 1, y: 0 },
+    cost: 1,
+    path: [
+        { x: 0, y: 0 },
+        { x: 1, y: 0 },
+    ],
 };

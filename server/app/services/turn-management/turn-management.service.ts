@@ -1,50 +1,75 @@
-import { ActionService } from '@app/services/action/action.service';
-import { GameViewService } from '@app/services/game-view/game-view.service';
-import { TimeService } from '@app/services/time/time.service';
+import { END_GAME_DURATION, TIME_BETWEEN_TURNS, TURN_DURATION } from '@app/const/const-values';
+import { Timer } from '@app/interfaces/timer';
 import { TimerService } from '@app/services/timer/timer.service';
+import { Character } from '@common/character';
 import { LogMessage } from '@common/cons-log';
 import { SocketEvent } from '@common/cons-socket-events';
 import { Injectable } from '@nestjs/common';
-import { Server, Socket } from 'socket.io';
+import { Server } from 'socket.io';
+import { GameDataService } from '@app/services/game-data/game-data.service';
 
 @Injectable()
 export class TurnManagementService {
     constructor(
-        private readonly gameViewService: GameViewService,
+        private readonly gameDataService: GameDataService,
         private readonly timerService: TimerService,
-        private readonly timeService: TimeService,
-        private readonly actionService: ActionService,
     ) {}
 
-    handleStartBreak(client: Socket, server: Server, accessCode: string) {
-        this.gameViewService.resetPlayerMovementLeft(accessCode);
-        const activePlayerId = this.gameViewService.getActivePlayerId(accessCode);
-        server.to(accessCode).emit(SocketEvent.SetActivePlayer, { activePlayerId, isBetweenTurns: true });
-        this.timerService.startBreakTimer(accessCode, server);
+    startBreak(server: Server, accessCode: string) {
+        const timer: Timer = this.timerService.initializeTimer(accessCode, TIME_BETWEEN_TURNS);
+        const activePlayer = this.gameDataService.getActivePlayer(accessCode);
+        this.resetPlayerInfo(activePlayer);
+        this.gameDataService.setActivePlayer(accessCode, activePlayer);
+        server.to(accessCode).emit(SocketEvent.StartBreak, activePlayer.id);
+        this.timerService.startTimer(accessCode, server, timer, () => this.startTurn(server, accessCode));
     }
 
-    handleEndTurn(client: Socket, server: Server, accessCode: string) {
-        this.gameViewService.resetPlayerMovementLeft(accessCode);
-        client.emit(SocketEvent.EndTurn);
-        this.gameViewService.changePlayerTurn(accessCode);
-        this.handleStartBreak(client, server, accessCode);
+    startTurn(server: Server, accessCode: string) {
+        const timer: Timer = this.timerService.initializeTimer(accessCode, TURN_DURATION);
+        const activePlayer = this.gameDataService.getActivePlayer(accessCode);
+
+        server.to(accessCode).emit(SocketEvent.LogMessage, {
+            sentTime: this.gameDataService.getCurrentTime(),
+            message: LogMessage.StartTurn,
+            userName: activePlayer.name,
+        });
+        server.to(activePlayer.socketId).emit(SocketEvent.StartTurn);
+        server.to(accessCode).emit(SocketEvent.BreakTimerExpired);
+        this.timerService.startTimer(accessCode, server, timer, () => this.endTurn(server, accessCode));
     }
-
-    handleStartTurn(client: Socket, server: Server, accessCode: string) {
-        this.timerService.startTurnTimer(accessCode, server);
-        const activePlayer = this.gameViewService.getActivePlayer(accessCode);
-
-        this.gameViewService.resetPlayerMovementLeft(accessCode);
-
-        if (activePlayer) {
-            const actionTab = this.actionService.isActionPossible(accessCode);
-            client.emit(SocketEvent.possibleActions, actionTab);
-            server.to(accessCode).emit(SocketEvent.StartTurn, false);
-            server.to(accessCode).emit(SocketEvent.LogMessage, {
-                sentTime: this.timeService.getCurrentTime(),
-                message: LogMessage.StartTurn,
-                userName: activePlayer.name,
-            });
+    startCombatTurn(destination: string | string[], server: Server, accessCode: string, countDown: number, callback: () => void) {
+        const timer: Timer = this.timerService.getTimer(accessCode);
+        this.timerService.setCountDown(timer, countDown);
+        this.timerService.startTimer(destination, server, timer, callback);
+    }
+    endTurn(server: Server, accessCode: string, didActivePlayerLeft?: boolean) {
+        if (!didActivePlayerLeft) {
+            const activePlayer = this.gameDataService.getActivePlayer(accessCode);
+            server.to(activePlayer.socketId).emit(SocketEvent.EndTurn);
         }
+        this.gameDataService.changeActivePlayerIndex(accessCode, 1);
+        this.startBreak(server, accessCode);
+    }
+
+    pauseTurnTimer(accessCode: string) {
+        this.timerService.pauseTimer(this.timerService.getTimer(accessCode));
+    }
+    resumeTurnTimer(accessCode: string, server: Server) {
+        this.timerService.resumeTimer(accessCode, server, this.timerService.getTimer(accessCode), () => this.endTurn(server, accessCode));
+        server.to(this.gameDataService.getActivePlayer(accessCode).socketId).emit(SocketEvent.ResumeTurn);
+    }
+    resetPlayerInfo(player: Character) {
+        player.movementLeft = player.speed;
+        player.actionsLeft = 1;
+    }
+    startEndGameTimer(server: Server, accessCode: string) {
+        const timer: Timer = this.timerService.initializeTimer(accessCode, END_GAME_DURATION);
+        this.timerService.startTimer(accessCode, server, timer, () => this.endGame(server, accessCode));
+    }
+    endGame(server: Server, accessCode: string) {
+        server.to(accessCode).emit(SocketEvent.EndGameTimerExpired);
+    }
+    deleteTimer(accessCode: string) {
+        this.timerService.deleteTimer(accessCode);
     }
 }

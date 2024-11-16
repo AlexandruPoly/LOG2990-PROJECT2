@@ -1,5 +1,6 @@
-import { DIRECTIONS } from '@app/const/const-values';
+import { DIRECTIONS, FALL_ON_ICE_CHANCE, PERCENT } from '@app/const/const-values';
 import { Character } from '@common/character';
+import { ItemType } from '@common/const-items';
 import { TileType } from '@common/const-tile';
 import { Coordinate } from '@common/coordinate';
 import { ReachableTileInfo } from '@common/reachable-tile-info';
@@ -38,18 +39,13 @@ export class MovementService {
         while (heap.length > 0) {
             heap.sort((a, b) => a.cost - b.cost);
             const current = heap.shift();
-            if (!current) continue;
             const { row: currentRow, col: currentCol, cost: currentCost } = current;
-
-            if (currentCost > maxMoves) {
-                continue;
-            }
 
             for (const dir of directions) {
                 const newRow = currentRow + dir.row;
                 const newCol = currentCol + dir.col;
 
-                if (newRow >= 0 && newRow < numRows && newCol >= 0 && newCol < numCols) {
+                if (this.testValidCoordinate({ x: newRow, y: newCol }, numRows, numCols)) {
                     const neighborTile = tiles[newRow][newCol];
                     const moveCost = this.movementCost(neighborTile.tileType);
 
@@ -83,19 +79,22 @@ export class MovementService {
         }
     }
 
-    getFirstPossibleRespawnPosition(mapGrid: Tile[][], spawnPoint: Coordinate, playerPosition: Coordinate, characterList: Character[]): Coordinate {
-        if (!this.isCharacterOnTile(characterList, spawnPoint)) {
+    getFirstAvailableTile(mapGrid: Tile[][], spawnPoint: Coordinate, player: Character, characterList: Character[], item: boolean): Coordinate {
+        const itemOnTile = this.getItemOnTile(mapGrid[spawnPoint.x][spawnPoint.y]);
+        if (player.position.x === spawnPoint.x && player.position.y === spawnPoint.y && !item) {
+            return spawnPoint;
+        } else if (!itemOnTile && item && !this.isCharacterOnTile(characterList, spawnPoint)) {
             return spawnPoint;
         }
         const directions = DIRECTIONS;
         const queue: Coordinate[] = [{ ...spawnPoint }];
-        const visited = new Set<string>([`${spawnPoint.x},${spawnPoint.y}`]);
+        const visited = new Set<string>([]);
         while (queue.length > 0) {
             const current = queue.shift() as Coordinate;
             for (const dir of directions) {
                 const newX = current.x + dir.row;
                 const newY = current.y + dir.col;
-                if (newX < 0 || newX >= mapGrid.length || newY < 0 || newY >= mapGrid[0].length) {
+                if (!this.testValidCoordinate({ x: newX, y: newY }, mapGrid.length, mapGrid[0].length)) {
                     continue;
                 }
                 const key = `${newX},${newY}`;
@@ -103,15 +102,41 @@ export class MovementService {
                     continue;
                 }
                 visited.add(key);
-                const neighborTile = mapGrid[newX][newY];
-                const moveCost = this.movementCost(neighborTile.tileType);
-                if (moveCost >= 0 && !this.isCharacterOnTile(characterList, { x: newX, y: newY })) {
-                    return { x: newX, y: newY };
+                const moveCost = this.movementCost(mapGrid[newX][newY].tileType);
+                if (moveCost !== Infinity && !this.isCharacterOnTile(characterList, { x: newX, y: newY }, player.id)) {
+                    if (item) {
+                        if (this.getItemOnTile(mapGrid[newX][newY]) === '') {
+                            return { x: newX, y: newY };
+                        }
+                    } else {
+                        return { x: newX, y: newY };
+                    }
                 }
                 queue.push({ x: newX, y: newY });
             }
         }
         return spawnPoint;
+    }
+
+    fallOnIce(tileType: TileType): boolean {
+        if (tileType === TileType.Ice) {
+            return Math.floor(PERCENT * Math.random()) < FALL_ON_ICE_CHANCE;
+        }
+        return false;
+    }
+
+    getItemOnTile(tile: Tile): string {
+        if (tile.itemType && tile.itemType !== ItemType.SpawnPoint) {
+            return tile.itemType;
+        }
+        return '';
+    }
+
+    getReachableTilePath(possibleMoves: ReachableTileInfo[], destination: Coordinate): ReachableTileInfo | undefined {
+        return possibleMoves.find((path) => path.coordinate.x === destination.x && path.coordinate.y === destination.y);
+    }
+    testValidCoordinate(coordinate: Coordinate, numRows: number, numCols: number): boolean {
+        return coordinate.x >= 0 && coordinate.x < numRows && coordinate.y >= 0 && coordinate.y < numCols;
     }
 
     private findReachableTiles(dist: number[][], maxMoves: number, prev: Coordinate[][], tiles: Tile[][]): ReachableTileInfo[] {
@@ -150,9 +175,9 @@ export class MovementService {
         return tileType;
     }
 
-    private isCharacterOnTile(characters: Character[], coordinate: Coordinate): boolean {
+    private isCharacterOnTile(characters: Character[], coordinate: Coordinate, playerId?: string): boolean {
         for (const character of characters) {
-            if (character.position.x === coordinate.x && character.position.y === coordinate.y) {
+            if (character.position.x === coordinate.x && character.position.y === coordinate.y && character.id !== playerId) {
                 return true;
             }
         }

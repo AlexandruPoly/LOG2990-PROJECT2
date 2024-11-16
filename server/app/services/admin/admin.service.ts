@@ -1,16 +1,16 @@
-import { GameViewService } from '@app/services/game-view/game-view.service';
 import { LobbyService } from '@app/services/lobby/lobby.service';
 import { Injectable } from '@nestjs/common';
+import { GameDataService } from '@app/services/game-data/game-data.service';
 
 @Injectable()
 export class AdminService {
     constructor(
-        private readonly roomService: LobbyService,
-        private readonly gameViewService: GameViewService,
+        private readonly lobbyService: LobbyService,
+        private readonly gameDataService: GameDataService,
     ) {}
 
     lockRoom(adminId: string, accessCode: string): { success: boolean } {
-        const room = this.roomService.getRoom(accessCode);
+        const room = this.lobbyService.getRoom(accessCode);
         if (room && room.organizerId === adminId) {
             room.isLocked = true;
             return { success: true };
@@ -19,7 +19,7 @@ export class AdminService {
     }
 
     unlockRoom(adminId: string, accessCode: string): { success: boolean; reason?: string } {
-        const room = this.roomService.getRoom(accessCode);
+        const room = this.lobbyService.getRoom(accessCode);
         if (room && room.organizerId === adminId) {
             if (room.players.length < room.maxPlayers) {
                 room.isLocked = false;
@@ -31,12 +31,12 @@ export class AdminService {
     }
 
     kickPlayer(adminId: string, accessCode: string, playerId: string): { success: boolean; playerSocketId?: string } {
-        const room = this.roomService.getRoom(accessCode);
+        const room = this.lobbyService.getRoom(accessCode);
 
         if (room && room.organizerId === adminId) {
             const playerToKick = room.players.find((p) => p.id === playerId);
             if (playerToKick) {
-                this.roomService.removePlayerFromRoom(accessCode, playerId);
+                this.lobbyService.removePlayerFromRoom(accessCode, playerId);
                 return { success: true, playerSocketId: playerToKick.socketId };
             } else {
                 return { success: false };
@@ -45,12 +45,10 @@ export class AdminService {
         return { success: false };
     }
 
-    startGame(adminId: string, accessCode: string): { success: boolean; reason?: string } {
-        const room = this.roomService.getRoom(accessCode);
+    startGameAdmin(adminId: string, accessCode: string): { success: boolean; reason?: string } {
+        const room = this.lobbyService.getRoom(accessCode);
         if (room && room.organizerId === adminId) {
             if (room.isLocked && room.players.length > 1) {
-                this.roomService.determinePlayersTurn(room);
-                this.gameViewService.setPlayerList(accessCode, room.players);
                 return { success: true };
             } else if (!room.isLocked) {
                 return { success: false, reason: 'Il faut vérouiller la salle pour commencer la partie.' };

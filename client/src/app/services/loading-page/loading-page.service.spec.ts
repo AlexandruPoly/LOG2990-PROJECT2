@@ -76,7 +76,7 @@ describe('LoadingPageService', () => {
             service.connect();
 
             expect(socketClientServiceMock.connect).toHaveBeenCalled();
-            expect(socketClientServiceMock.send).toHaveBeenCalledWith(SocketEvent.GameViewInit, { accessCode });
+            expect(socketClientServiceMock.send).toHaveBeenCalledWith(SocketEvent.GameMapInit, { accessCode });
             expect(socketClientServiceMock.send).toHaveBeenCalledWith(SocketEvent.JoinRoom, {
                 accessCode,
                 character: MOCK_CHARACTER_2,
@@ -209,14 +209,14 @@ describe('LoadingPageService', () => {
         });
 
         it('should set gameMap on gameViewInitialized event', () => {
-            socketHelper.peerSideEmit(SocketEvent.GameViewInitialized, MOCK_GAME_1);
+            socketHelper.peerSideEmit(SocketEvent.GameMapInitialized, MOCK_GAME_1);
             expect(service.gameMap).toBe(MOCK_GAME_1);
         });
 
         it('should calculate max players for non admins on gameViewInitialized event', () => {
             service.isAdmin = false;
 
-            socketHelper.peerSideEmit(SocketEvent.GameViewInitialized, MOCK_GAME_1);
+            socketHelper.peerSideEmit(SocketEvent.GameMapInitialized, MOCK_GAME_1);
 
             expect(itemService.getSpawnPointAndItemNumber).toHaveBeenCalledWith(MOCK_GAME_1.mapSize);
         });

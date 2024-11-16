@@ -1,23 +1,27 @@
 .img {
-    width: 10%;
-    height: 10%;
-}
-
-.wins {
-    width: 20%;
+    width: 20px;
+    height: 20px;
 }
 
 .character-container {
     height: 20%;
     border: solid;
-    border-radius: 2px;
-    border-color: white;
 }
 
 .container {
     display: flex;
     align-items: center;
     gap: 5px;
+}
+
+.wins {
+    width: 25px;
+    height: auto;
+}
+
+.wins-container {
+    display: flex;
+    margin-left: auto;
 }
 
 .line-through {
