@@ -26,6 +26,19 @@ export class VirtualPlayerManagementService {
         this.virtualPlayers.get(characterId).isTurn = false;
     }
 
+    removeVirtualPlayers(accessCode: string): void {
+        const virtualPlayers = Array.from(this.virtualPlayers.keys()).filter((playerId) => {
+            const vp = this.virtualPlayers.get(playerId);
+            return vp && vp.accessCode === accessCode;
+        });
+    
+        for (const playerId of virtualPlayers) {
+            this.virtualPlayers.delete(playerId);
+        }
+    }
+    
+    
+
     startTurn(characterId: string, gameData: GameData, possibleActions: Coordinate[], possibleMoves: ReachableTileInfo[]) {
         const vp = this.virtualPlayers.get(characterId);
         this.updateVPData(characterId, gameData, possibleActions, possibleMoves);

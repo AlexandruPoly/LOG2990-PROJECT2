@@ -94,4 +94,12 @@ export class VirtualPlayerDispatchService {
     handleChangeCombatPlayer(playerID: string, player: Character) {
         this.virtualPlayerManagementService.changeCombatPlayer(playerID, player);
     }
+
+    // DELETE VP
+    @OnEvent(SocketEvent.DeleteVirtualPlayers)
+    handleDeleteVirtualPlayer(data: { accessCode: string }) {
+        this.virtualPlayerManagementService.removeVirtualPlayers(data.accessCode);
+    }
+
+
 }
