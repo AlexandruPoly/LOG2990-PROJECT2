@@ -141,7 +141,6 @@ export class InGameService {
             this.gameDataService.isBetweenTurns = true;
         });
         this.gameDataService.socketClientService.on(SocketEvent.BreakTimerExpired, () => {
-            console.log('Break timer expired');
             this.gameDataService.isBetweenTurns = false;
         });
         this.gameDataService.socketClientService.on(SocketEvent.StartTurn, () => {

@@ -5,11 +5,7 @@ import { GameDataService } from '@app/services/game-data/game-data.service';
 import { TileType } from '@common/const-tile';
 
 export class GameUtils {
-    calculatePossibleActions(
-        gameDataService: GameDataService,
-        accessCode: string,
-        character: Character,
-    ): Coordinate[] {
+    calculatePossibleActions(gameDataService: GameDataService, accessCode: string, character: Character): Coordinate[] {
         const actionPositions: Coordinate[] = [];
         for (const direction of DIRECTIONS) {
             const actionPosition = {

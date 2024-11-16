@@ -34,5 +34,4 @@ export const DIRECTIONS = [
     { row: 0, col: 1 },
 ];
 
-export const virtualPlayerNames = [
-    'ta_mere', 'sa_mere_la_', 'tgl_tigrou'];
+export const virtualPlayerNames = ['ta_mere', 'sa_mere_la_', 'tgl_tigrou'];

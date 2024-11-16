@@ -32,7 +32,8 @@ export class CombatManagementService {
         server
             .to([playerOne.socketId, playerTwo.socketId])
             .emit(SocketEvent.CombatStarted, { playerOne: playerTurn, playerTwo: this.gameDataService.getPlayerDefender(accessCode) });
-        this.emitToVPStartCombat(playerOne, playerTwo);
+        this.emitToVPStartCombat(playerTurn, this.gameDataService.getPlayerDefender(accessCode));
+
         server.to(accessCode).emit(SocketEvent.LogMessage, {
             userName: playerOne.name,
             message: LogMessage.CombatStart,
@@ -155,10 +156,10 @@ export class CombatManagementService {
 
     emitToVPStartCombat(playerOne: Character, playerTwo: Character) {
         if (playerOne.isVirtual) {
-            this.eventEmitter.emit(SocketEvent.CombatStart, {playerID: playerOne.id, isStarting: true});
+            this.eventEmitter.emit(SocketEvent.CombatStart, { playerID: playerOne.id, isStarting: true });
         }
         if (playerTwo.isVirtual) {
-            this.eventEmitter.emit(SocketEvent.CombatStart, {playerID: playerTwo.id, isStarting: false});
+            this.eventEmitter.emit(SocketEvent.CombatStart, { playerID: playerTwo.id, isStarting: false });
         }
     }
 

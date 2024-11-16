@@ -1,4 +1,11 @@
-import { CHANCE_OF_SKIPPING_TURN, MAX_CHANCE_OF_SKIPPING_TURN, MAX_TIME_BEFORE_ACTION, MAX_TIME_BEFORE_ATTACK, MIN_TIME_BEFORE_ACTION, MIN_TIME_BEFORE_ATTACK } from '@app/const/virtual-player-chances';
+import {
+    CHANCE_OF_SKIPPING_TURN,
+    MAX_CHANCE_OF_SKIPPING_TURN,
+    MAX_TIME_BEFORE_ACTION,
+    MAX_TIME_BEFORE_ATTACK,
+    MIN_TIME_BEFORE_ACTION,
+    MIN_TIME_BEFORE_ATTACK,
+} from '@app/const/virtual-player-chances';
 import { Character } from '@common/character';
 import { ItemType } from '@common/const-items';
 import { Coordinate } from '@common/coordinate';
@@ -8,7 +15,6 @@ import { Injectable } from '@nestjs/common';
 
 @Injectable()
 export class VirtualPlayerService {
-
     private _accessCode: string;
     private _characters: Character[];
     private _character: Character;
@@ -18,6 +24,30 @@ export class VirtualPlayerService {
     private _isAgressive: boolean;
     private _isTurn: boolean;
     private _isCombatTurn: boolean;
+
+    get accessCode(): string {
+        return this._accessCode;
+    }
+
+    get possibleMoves(): ReachableTileInfo[] {
+        return this._possibleMoves;
+    }
+
+    get possibleActions(): Coordinate[] {
+        return this._possibleActions;
+    }
+
+    get character(): Character {
+        return this._character;
+    }
+
+    get isTurn(): boolean {
+        return this._isTurn;
+    }
+
+    get isCombatTurn(): boolean {
+        return this._isCombatTurn;
+    }
 
     set accessCode(value: string) {
         this._accessCode = value;
@@ -55,35 +85,11 @@ export class VirtualPlayerService {
         this._isCombatTurn = value;
     }
 
-    get accessCode(): string {
-        return this._accessCode;
-    }
-
-    get possibleMoves(): ReachableTileInfo[] {
-        return this._possibleMoves;
-    }
-
-    get possibleActions(): Coordinate[] {
-        return this._possibleActions;
-    }
-
-    get character(): Character {
-        return this._character;
-    }
-
-    get isTurn(): boolean {
-        return this._isTurn;
-    }
-
-    get isCombatTurn(): boolean {
-        return this._isCombatTurn;
-    }
-
-    randomTimeBeforeAction(): number{
+    randomTimeBeforeAction(): number {
         return this.getRandomNumber(MIN_TIME_BEFORE_ACTION, MAX_TIME_BEFORE_ACTION);
     }
 
-    randomTimeBeforeAttack(): number{
+    randomTimeBeforeAttack(): number {
         return this.getRandomNumber(MIN_TIME_BEFORE_ATTACK, MAX_TIME_BEFORE_ATTACK);
     }
 
@@ -91,7 +97,7 @@ export class VirtualPlayerService {
         return this.getRandomNumber(0, MAX_CHANCE_OF_SKIPPING_TURN) < CHANCE_OF_SKIPPING_TURN;
     }
 
-    movementVirtualPlayer(): Coordinate{
+    movementVirtualPlayer(): Coordinate {
         let destination: Coordinate = { x: -1, y: -1 };
         if (this._isAgressive) {
             destination = this.mouvementAgressive();
@@ -107,10 +113,9 @@ export class VirtualPlayerService {
     }
 
     combat(): string {
-        console.log('isAgressive: ' + this._isAgressive);
-        if (this._isAgressive) { 
+        if (this._isAgressive) {
             return this.combatAgressive();
-        }else {
+        } else {
             return this.combatDefensive();
         }
     }
@@ -124,9 +129,8 @@ export class VirtualPlayerService {
             return 'flee';
         } else {
             return 'attack';
-        }   
+        }
     }
-
 
     mouvementAgressive(): Coordinate {
         let destination: Coordinate = { x: -1, y: -1 };
@@ -182,14 +186,12 @@ export class VirtualPlayerService {
         return { x: -1, y: -1 };
     }
 
-
-
     getRandomNumber(min: number, max: number): number {
         return Math.floor(Math.random() * (max - min + 1) + min);
     }
 
     getCharacterAdjacentList(): Coordinate[] {
-        let adjacentList: Coordinate[] = [];
+        const adjacentList: Coordinate[] = [];
         const directions = [
             { x: 0, y: 1 },
             { x: 0, y: -1 },
@@ -199,17 +201,17 @@ export class VirtualPlayerService {
 
         this._characters.forEach((character) => {
             if (character.id !== this._character.id) {
-            directions.forEach((direction) => {
-                let adjacent: Coordinate = { x: character.position.x + direction.x, y: character.position.y + direction.y };
-                adjacentList.push(adjacent);
-            });
+                directions.forEach((direction) => {
+                    const adjacent: Coordinate = { x: character.position.x + direction.x, y: character.position.y + direction.y };
+                    adjacentList.push(adjacent);
+                });
             }
         });
         return adjacentList;
     }
 
     getItemsLocation(): Coordinate[] {
-        let itemsLocation: Coordinate[] = [];
+        const itemsLocation: Coordinate[] = [];
         this._gameMap.forEach((row, x) => {
             row.forEach((tile, y) => {
                 if (tile.itemType && tile.itemType !== ItemType.SpawnPoint) {
@@ -218,5 +220,10 @@ export class VirtualPlayerService {
             });
         });
         return itemsLocation;
+    }
+
+    chooseItemToDrop(): string {
+        const index = this.getRandomNumber(0, this._character.inventory.length - 1);
+        return this._character.inventory[index];
     }
 }

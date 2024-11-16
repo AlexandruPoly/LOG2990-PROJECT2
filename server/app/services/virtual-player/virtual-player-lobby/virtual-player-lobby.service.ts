@@ -18,10 +18,7 @@ export class VirtualPlayerLobbyService {
     name: string = '';
     selectedSkin: Skin | null = null;
 
-    constructor() {}
-
     createVirtualPlayer(character: Character) {
-        
         this.randomBonus();
         this.randomAttributeDice();
         this.randomNames();
@@ -30,10 +27,10 @@ export class VirtualPlayerLobbyService {
         character.d4Attribute = this.d4Attribute;
         character.d6Attribute = this.d6Attribute;
         character.maxHealth = this.attributes.health;
-        character.health =  this.attributes.health;
+        character.health = this.attributes.health;
         character.speed = this.attributes.speed;
-        character.defense =  this.attributes.defense;
-        character.damage =  this.attributes.damage;
+        character.defense = this.attributes.defense;
+        character.damage = this.attributes.damage;
         character.name = this.name;
         character.skin = this.selectedSkin as Skin;
         character.socketId = '';
@@ -44,7 +41,7 @@ export class VirtualPlayerLobbyService {
     randomBonus(): void {
         const bonusOptions = ['health', 'speed'];
         this.bonus = bonusOptions[Math.floor(Math.random() * bonusOptions.length)];
-    
+
         if (this.bonus === 'health') {
             this.attributes.health = 6;
             this.attributes.speed = 4;
@@ -56,7 +53,7 @@ export class VirtualPlayerLobbyService {
 
     randomAttributeDice(): void {
         const attributes = ['defense', 'damage'];
-        
+
         do {
             this.d6Attribute = attributes[Math.floor(Math.random() * attributes.length)];
             this.d4Attribute = attributes[Math.floor(Math.random() * attributes.length)];
@@ -65,10 +62,10 @@ export class VirtualPlayerLobbyService {
 
     randomNames(): void {
         this.name = virtualPlayerNames[Math.floor(Math.random() * virtualPlayerNames.length)];
-    }    
+    }
 
     randomAvailableSkin(): void {
-        const availableSkins = SKIN_LIST.filter(skin => skin.isAvailable);
+        const availableSkins = SKIN_LIST.filter((skin) => skin.isAvailable);
         if (availableSkins.length > 0) {
             this.selectedSkin = availableSkins[Math.floor(Math.random() * availableSkins.length)];
         } else {

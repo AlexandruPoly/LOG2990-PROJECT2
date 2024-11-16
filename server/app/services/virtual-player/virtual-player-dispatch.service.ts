@@ -13,18 +13,18 @@ import { ActionManagementService } from '@app/services/action/action-management.
 import { TurnManagementService } from '@app/services/turn-management/turn-management.service';
 import { CombatManagementService } from '@app/services/combat/combat-management.service';
 
-
 @Injectable()
 export class VirtualPlayerDispatchService {
     server: Server;
-    constructor(private virtualPlayerManagementService: VirtualPlayerManagementService,
-                private actionManagementService: ActionManagementService,
-                private turnManagementService: TurnManagementService,
-                private combatManagementService: CombatManagementService
+    constructor(
+        private virtualPlayerManagementService: VirtualPlayerManagementService,
+        private actionManagementService: ActionManagementService,
+        private turnManagementService: TurnManagementService,
+        private combatManagementService: CombatManagementService,
     ) {}
 
-    //    ACTION DE JV 
-    //----------------------
+    //    ACTION DE JV
+    // ----------------------
     @OnEvent(SocketEvent.PlayerMoved + 'VP')
     handlePlayerMovedJV(data: { accessCode: string; playerId: string; coordinate: Coordinate }) {
         this.actionManagementService.handlePlayerMoved(this.server, data.accessCode, data.playerId, data.coordinate);
@@ -40,28 +40,32 @@ export class VirtualPlayerDispatchService {
         this.actionManagementService.handleAction(this.server, data.accessCode, data.playerId, data.coordinate);
     }
 
-    //COMBAT
+    // COMBAT
     @OnEvent(SocketEvent.PlayerAttack + 'VP')
-    handlePlayerAttack(data: { accessCode: string}) {
+    handlePlayerAttack(data: { accessCode: string }) {
         this.combatManagementService.handlePlayerAttack(this.server, data.accessCode);
     }
 
     @OnEvent(SocketEvent.PlayerFlee + 'VP')
-    handlePlayerFlee(data: { accessCode: string;}) {
+    handlePlayerFlee(data: { accessCode: string }) {
         this.combatManagementService.handlePlayerFlee(this.server, data.accessCode);
     }
 
+    @OnEvent(SocketEvent.ItemDropped + 'VP')
+    handleDropItem(data: { accessCode: string; character: Character; item: string }) {
+        this.actionManagementService.handleItemDropped(this.server, data.accessCode, data.character, data.item);
+    }
 
     //   EVENT POUR JV
-    //----------------------
-    //A IMPLÉMENTER DANS LE RESTE DU SERVEUR
+    // ----------------------
+    // A IMPLÉMENTER DANS LE RESTE DU SERVEUR
     @OnEvent(SocketEvent.AddVirtualPlayer)
     handleAddVirtualPlayer(data: { playerId: string; accessCode: string; gameData: GameData }) {
         this.virtualPlayerManagementService.addVirtualPlayer(data.playerId, data.accessCode, data.gameData);
     }
 
     @OnEvent(SocketEvent.StartTurn)
-    handleStartTurn(data: { playerId: string; data : {gameData: GameData, possibleActions: Coordinate[], possibleMoves: ReachableTileInfo[] }}) {
+    handleStartTurn(data: { playerId: string; data: { gameData: GameData; possibleActions: Coordinate[]; possibleMoves: ReachableTileInfo[] } }) {
         this.virtualPlayerManagementService.startTurn(data.playerId, data.data.gameData, data.data.possibleActions, data.data.possibleMoves);
     }
 
@@ -80,15 +84,14 @@ export class VirtualPlayerDispatchService {
         this.virtualPlayerManagementService.endTurn(data.playerId);
     }
 
-    //-COMBAT
+    // -COMBAT
     @OnEvent(SocketEvent.CombatStart)
-    handleCombatStart(data: {playerID : string, isStarting: boolean}) {
+    handleCombatStart(data: { playerID: string; isStarting: boolean }) {
         this.virtualPlayerManagementService.combatStart(data.playerID, data.isStarting);
     }
 
     @OnEvent(SocketEvent.ChangeCombatPlayer)
-    handleChangeCombatPlayer(playerID : string, player: Character) {
+    handleChangeCombatPlayer(playerID: string, player: Character) {
         this.virtualPlayerManagementService.changeCombatPlayer(playerID, player);
     }
-
 }

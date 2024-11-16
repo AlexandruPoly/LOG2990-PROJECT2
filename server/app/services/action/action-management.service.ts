@@ -7,9 +7,9 @@ import { LogMessage } from '@common/cons-log';
 import { SocketEvent } from '@common/cons-socket-events';
 import { Coordinate } from '@common/coordinate';
 import { Server } from 'socket.io';
-import { GameDataService } from '../game-data/game-data.service';
-import { MovementService } from '../movement/movement.service';
-import { TurnManagementService } from '../turn-management/turn-management.service';
+import { GameDataService } from '@app/services/game-data/game-data.service';
+import { MovementService } from '@app/services/movement/movement.service';
+import { TurnManagementService } from '@app/services/turn-management/turn-management.service';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 
 @Injectable()

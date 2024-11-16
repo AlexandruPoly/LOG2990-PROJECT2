@@ -50,7 +50,7 @@ export class VirtualPlayerCreationDialogComponent {
     }
 
     onConfirm(): void {
-        let errorList = '';
+        const errorList = '';
 
         if (errorList) {
             this.errorService.showError(CharacterCreationError.Error + errorList);
@@ -74,7 +74,8 @@ export class VirtualPlayerCreationDialogComponent {
             movementLeft: this.attributes.speed,
             actionsLeft: 1,
             isVirtual: true,
-            VirtualType: this.virtualType,
+            virtualType: this.virtualType,
+            inventory: [],
         };
 
         this.dialogRef.close({ character: this.character });

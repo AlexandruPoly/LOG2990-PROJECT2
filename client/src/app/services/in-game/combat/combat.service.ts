@@ -22,7 +22,6 @@ export class CombatService {
     }
 
     configureBaseSocketFeatures() {
-
         this.gameDataService.socketClientService.on(SocketEvent.CombatStarted, (data: { playerOne: Character; playerTwo: Character }) => {
             this.gameDataService.isActivePlayer = false;
             this.gameDataService.inCombat = true;

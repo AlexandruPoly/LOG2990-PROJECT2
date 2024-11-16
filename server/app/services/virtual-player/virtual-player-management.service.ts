@@ -17,7 +17,7 @@ export class VirtualPlayerManagementService {
         this.virtualPlayers.set(characterId, new VirtualPlayerService());
         this.virtualPlayers.get(characterId).accessCode = accessCode;
         this.virtualPlayers.get(characterId).isAgressive =
-            gameData.playerList.find((player) => player.id === characterId).VirtualType === 'Agressif' ? true : false;
+            gameData.playerList.find((player) => player.id === characterId).virtualType === 'Agressif' ? true : false;
         this.virtualPlayers.get(characterId).characters = gameData.playerList;
         this.virtualPlayers.get(characterId).gameMap = gameData.gameMap.mapGrid;
         this.virtualPlayers.get(characterId).possibleMoves = [];
@@ -27,15 +27,19 @@ export class VirtualPlayerManagementService {
     }
 
     startTurn(characterId: string, gameData: GameData, possibleActions: Coordinate[], possibleMoves: ReachableTileInfo[]) {
-        let vp = this.virtualPlayers.get(characterId);
-        vp.isTurn = true;
-        vp.isCombatTurn = false;
-        const timeBeforeAction = vp.randomTimeBeforeAction();
+        const vp = this.virtualPlayers.get(characterId);
         this.updateVPData(characterId, gameData, possibleActions, possibleMoves);
+        vp.isTurn = true;
+
+        if (vp.character.inventory.length > 2) {
+            this.dropItem(vp);
+        }
+
+        const timeBeforeAction = vp.randomTimeBeforeAction();
         setTimeout(() => {
             if (vp) {
                 if (vp.possibleActions.length > 0 && vp.character.actionsLeft > 0) {
-                    let action = vp.actionVirtualPlayer();
+                    const action = vp.actionVirtualPlayer();
                     if (action.x !== -1 && action.y !== -1) {
                         if (vp.isTurn) {
                             this.eventEmitter.emit(SocketEvent.ActionPerformed + 'VP', {
@@ -53,7 +57,7 @@ export class VirtualPlayerManagementService {
                         return;
                     }
                 }
-                let move = vp.movementVirtualPlayer();
+                const move = vp.movementVirtualPlayer();
                 if (move.x !== -1 && move.y !== -1) {
                     if (vp.isTurn) {
                         this.eventEmitter.emit(SocketEvent.PlayerMoved + 'VP', {
@@ -68,7 +72,7 @@ export class VirtualPlayerManagementService {
     }
 
     combatStart(characterId: string, isStarting: boolean) {
-        let vp = this.virtualPlayers.get(characterId);
+        const vp = this.virtualPlayers.get(characterId);
         vp.isCombatTurn = isStarting;
         if (isStarting) {
             this.combat(characterId, vp.character);
@@ -76,7 +80,7 @@ export class VirtualPlayerManagementService {
     }
 
     changeCombatPlayer(characterId: string, character: Character) {
-        let vp = this.virtualPlayers.get(characterId);
+        const vp = this.virtualPlayers.get(characterId);
         vp.character = character;
         vp.isCombatTurn = !vp.isCombatTurn;
         if (vp.isCombatTurn) {
@@ -85,23 +89,21 @@ export class VirtualPlayerManagementService {
     }
 
     combat(characterId: string, character: Character) {
-        let vp = this.virtualPlayers.get(characterId);
+        const vp = this.virtualPlayers.get(characterId);
         vp.character = character;
         const timeBeforeAction = vp.randomTimeBeforeAttack();
-        console.log('attend ', timeBeforeAction);
         setTimeout(() => {
             if (vp) {
                 const action = vp.combat();
-                console.log(action);
                 if (action === 'attack') {
-                    if (vp.isCombatTurn){
-                    this.eventEmitter.emit(SocketEvent.PlayerAttack + 'VP', { accessCode: vp.accessCode });
+                    if (vp.isCombatTurn) {
+                        this.eventEmitter.emit(SocketEvent.PlayerAttack + 'VP', { accessCode: vp.accessCode });
                     }
                     return;
                 }
                 if (action === 'flee') {
-                    if (vp.isCombatTurn){
-                    this.eventEmitter.emit(SocketEvent.PlayerFlee + 'VP', { accessCode: vp.accessCode });
+                    if (vp.isCombatTurn) {
+                        this.eventEmitter.emit(SocketEvent.PlayerFlee + 'VP', { accessCode: vp.accessCode });
                     }
                     return;
                 }
@@ -110,8 +112,19 @@ export class VirtualPlayerManagementService {
     }
 
     endTurn(characterId: string) {
-        let vp = this.virtualPlayers.get(characterId);
+        const vp = this.virtualPlayers.get(characterId);
         vp.isTurn = false;
+    }
+
+    dropItem(vp: VirtualPlayerService) {
+        const item = vp.chooseItemToDrop();
+        if (item) {
+            this.eventEmitter.emit(SocketEvent.ItemDropped + 'VP', {
+                accessCode: vp.accessCode,
+                character: vp.character,
+                item,
+            });
+        }
     }
 
     private updateVPData(characterId: string, gameData: GameData, possibleActions: Coordinate[], possibleMoves: ReachableTileInfo[]) {

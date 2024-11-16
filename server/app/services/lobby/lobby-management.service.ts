@@ -7,8 +7,8 @@ import { SocketEvent } from '@common/cons-socket-events';
 import { Skin } from '@common/skin';
 import { Injectable } from '@nestjs/common';
 import { Server, Socket } from 'socket.io';
-import { GameViewManagementService } from '../game-view-management/game-view-management.service';
-import { VirtualPlayerLobbyService } from '../virtual-player/virtual-player-lobby/virtual-player-lobby.service';
+import { GameViewManagementService } from '@app/services/game-view-management/game-view-management.service';
+import { VirtualPlayerLobbyService } from '@app/services/virtual-player/virtual-player-lobby/virtual-player-lobby.service';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 
 @Injectable()
@@ -123,18 +123,20 @@ export class LobbyManagementService {
             const gameData = this.gameDataService.getGameData(accessCode);
 
             players
-            .filter(player => player.isVirtual)
-            .forEach(virtualPlayer => {
-                try {
-                    this.eventEmitter.emit(SocketEvent.AddVirtualPlayer, {
-                        playerId: virtualPlayer.id,
-                        accessCode,
-                        gameData: gameData,
-                    });
-                } catch (error) {
-                    console.error(`Failed to add virtual player ${virtualPlayer.id}:`, error);
-                }
-            });
+                .filter((player) => player.isVirtual)
+                .forEach((virtualPlayer) => {
+                    try {
+                        this.eventEmitter.emit(SocketEvent.AddVirtualPlayer, {
+                            playerId: virtualPlayer.id,
+                            accessCode,
+                            gameData,
+                        });
+                    } catch (error) {
+                        // erreur console
+                        // eslint-disable-next-line no-console
+                        console.error(`Failed to add virtual player ${virtualPlayer.id}:`, error);
+                    }
+                });
 
             server.to(accessCode).emit(SocketEvent.GameStarted, {
                 playerList: players,

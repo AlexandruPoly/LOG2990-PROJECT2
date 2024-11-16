@@ -30,10 +30,6 @@ export class RoomGateway {
         private readonly virtualPlayerDispatchService: VirtualPlayerDispatchService,
     ) {}
 
-    afterInit() {
-        this.virtualPlayerDispatchService.server = this.server;
-    }
-
     @SubscribeMessage(SocketEvent.StartFirstTurn)
     handleStartFirstTurn(client: Socket, accessCode: string) {
         this.turnManagementService.startBreak(this.server, accessCode);
@@ -125,7 +121,12 @@ export class RoomGateway {
     itemDropped(client: Socket, data: { accessCode: string; character: Character; item: string }) {
         this.actionManagementService.handleItemDropped(this.server, data.accessCode, data.character, data.item);
     }
+
     handleDisconnect(client: Socket) {
         this.disconnectionManagerService.handleDisconnect(client, this.server);
+    }
+
+    afterInit() {
+        this.virtualPlayerDispatchService.server = this.server;
     }
 }
