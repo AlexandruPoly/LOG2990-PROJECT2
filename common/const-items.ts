@@ -4,17 +4,28 @@ export enum ItemType {
     Portal = 'assets/items/PORTAL.png',
     RayGun = 'assets/items/RAY_GUN.png',
     JetPack = 'assets/items/JETPACK.png',
-    Shoes = 'assets/items/SHOES.png',
+    IceSkates = 'assets/items/ICE_SKATES.png',
     RandomItem = 'assets/items/RANDOM_ITEM.png',
     SpawnPoint = 'assets/items/SPAWN_POINT.png',
 }
 export enum ItemDescription {
-    LightSaber = 'Cet objet donne +2 attaque et +2 rapidité',
-    Helmet = 'Cet objet donne +2 vie et +2 défense',
-    Portal = "Cet objet permet d'échanger les positions de deux joueurs",
-    RayGun = 'Cet objet permet de commencer un combat à distance',
-    JetPack = "Cet objet permet d'ignorer les murs et les portes pendant un tour",
-    Shoes = "Cet objet permet d'ignorer les effets de la glace et de l'eau pendant un tour",
+    LightSaber = 'Cet objet donne +2 attaque',
+    Helmet = 'Cet objet donne +2 défense',
+    IceSkates = "Cet objet permet d'ignorer les effets négatifs des tuiles de glace (chance de glisser en se déplacant et attributs modifiés lors d'un combat sur la glace)",
+    RayGun = "Cet objet permet de commencer un combat à distance avec un joueur sur le même axe qui n'est pas obstrué par un obstacle",
+    JetPack = "Cet objet permet d'ignorer les murs et les portes lors des déplacements",
+    Portal = "Cet objet permet de modifier l'emplacement de son point de départ lorsqu'on se trouve sur ce dernier",
     RandomItem = "Un objet aléatoire sera choisi à la place de celui-ci au début d'une partie",
     SpawnPoint = "Ceci détermine l'emplacement de départ des joueurs",
 }
+
+export enum ItemInFrench {
+    LightSaber = 'Sabre Laser',
+    Helmet = 'Casque',
+    Portal = 'Portail',
+    RayGun = 'Pistolet Laser',
+    JetPack = 'JetPack',
+    IceSkates = 'Patins à glace',
+}
+
+export const AVAILABLE_ITEMS = [ItemType.LightSaber, ItemType.Helmet, ItemType.Portal, ItemType.RayGun, ItemType.JetPack, ItemType.IceSkates];

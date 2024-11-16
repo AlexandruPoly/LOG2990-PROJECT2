@@ -114,13 +114,18 @@ describe('RoomGateway', () => {
     });
 
     describe('handleIsRoomJoinable', () => {
-        it('should return result from isRoomJoinable', () => {
+        it('should return result from isRoomJoinable', async () => {
             const mockResult = { success: true };
-            jest.spyOn(lobbyManagementService, 'isRoomJoinable').mockReturnValue(mockResult);
+            jest.spyOn(lobbyManagementService, 'isRoomJoinable').mockResolvedValue(mockResult);
 
-            const result = gateway.handleIsRoomJoinable({} as Socket, testAccessCode);
-            expect(result).toBe(mockResult);
-            expect(lobbyManagementService.isRoomJoinable).toHaveBeenCalledWith(testAccessCode);
+            const result = await gateway.handleIsRoomJoinable({} as Socket, testAccessCode);
+            expect(result).toEqual(mockResult);
+
+            const mockIsRoomJoinable = lobbyManagementService.isRoomJoinable as jest.Mock;
+
+            expect(mockIsRoomJoinable).toHaveBeenCalled();
+            const args = mockIsRoomJoinable.mock.calls[0];
+            expect(args).toContain(testAccessCode);
         });
     });
 

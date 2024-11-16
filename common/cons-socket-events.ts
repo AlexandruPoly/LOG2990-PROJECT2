@@ -4,6 +4,7 @@ export enum SocketEvent {
     PlayerKicked = 'playerKicked',
     AdminFailed = 'adminFailed',
     RoomCreated = 'roomCreated',
+    SkinSelected = 'skinSelected',
     PlayerJoined = 'playerJoined',
     JoinRoom = 'joinRoom',
     LockRoom = 'lockRoom',
@@ -46,4 +47,7 @@ export enum SocketEvent {
     StartFirstTurn = 'startFirstTurn',
     ResumeTurn = 'resumeTurn',
     ChangeDebugState = 'changeDebugState',
+    ItemsOnMapChanged = 'itemsOnMapChanged',
+    ItemDropped = 'itemDropped',
+    PlayerQuit = 'playerQuit',
 }

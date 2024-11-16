@@ -2,11 +2,11 @@ import { COMBAT_TURN_DURATION, COMBAT_TURN_DURATION_NO_FLEE, MAX_GAMES_WON } fro
 import { MOCK_CHARACTER_1, MOCK_CHARACTER_2, MOCK_CHARACTER_NO_FLEE_ATTEMPTS } from '@app/mocks/mock-character';
 import { CombatService } from '@app/services/combat/combat.service';
 import { GameDataService } from '@app/services/game-data/game-data.service';
+import { TurnManagementService } from '@app/services/turn-management/turn-management.service';
 import { LogMessage } from '@common/cons-log';
 import { SocketEvent } from '@common/cons-socket-events';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Server } from 'socket.io';
-import { TurnManagementService } from '@app/services/turn-management/turn-management.service';
 import { CombatManagementService } from './combat-management.service';
 
 describe('CombatManagementService', () => {
@@ -31,6 +31,7 @@ describe('CombatManagementService', () => {
                         endTurn: jest.fn(),
                         respawnPlayer: jest.fn(),
                         resetPlayerHealth: jest.fn(),
+                        dropAllItems: jest.fn(),
                     },
                 },
                 {
@@ -48,6 +49,7 @@ describe('CombatManagementService', () => {
                         getIsInCombat: jest.fn().mockReturnValue(true),
                         getCurrentTime: jest.fn().mockReturnValue('0'),
                         changeActivePlayerIndex: jest.fn(),
+                        getGameMap: jest.fn(),
                     },
                 },
 

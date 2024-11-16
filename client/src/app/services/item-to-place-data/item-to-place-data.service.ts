@@ -15,11 +15,11 @@ export class ItemToPlaceDataService {
     portal: Item;
     rayGun: Item;
     jetPack: Item;
-    shoes: Item;
+    iceSkates: Item;
     randomItem: Item;
     spawnPoint: Item;
     numberSpawnPointToPlace: number;
-    numberRandItemToPlace: number;
+    numberItemToPlace: number;
     itemList: { [key: string]: Item };
     draggedItem: string;
     isTileSelected: boolean = false;
@@ -35,11 +35,11 @@ export class ItemToPlaceDataService {
         this.portal = this.itemService.createItem(ItemType.Portal);
         this.rayGun = this.itemService.createItem(ItemType.RayGun);
         this.jetPack = this.itemService.createItem(ItemType.JetPack);
-        this.shoes = this.itemService.createItem(ItemType.Shoes);
+        this.iceSkates = this.itemService.createItem(ItemType.IceSkates);
         this.randomItem = this.itemService.createItem(ItemType.RandomItem);
         this.spawnPoint = this.itemService.createItem(ItemType.SpawnPoint);
         this.numberSpawnPointToPlace = Number(this.itemService.getSpawnPointAndItemNumber(this.gameMap.mapSize));
-        this.numberRandItemToPlace = Number(this.itemService.getSpawnPointAndItemNumber(this.gameMap.mapSize));
+        this.numberItemToPlace = Number(this.itemService.getSpawnPointAndItemNumber(this.gameMap.mapSize));
         this.initializeItemList();
         this.draggedItem = '';
     }
@@ -50,14 +50,50 @@ export class ItemToPlaceDataService {
             [ItemType.Portal]: this.portal,
             [ItemType.RayGun]: this.rayGun,
             [ItemType.JetPack]: this.jetPack,
-            [ItemType.Shoes]: this.shoes,
+            [ItemType.IceSkates]: this.iceSkates,
             [ItemType.RandomItem]: this.randomItem,
             [ItemType.SpawnPoint]: this.spawnPoint,
         };
     }
+
+    changeStateAllItems(newState: boolean): void {
+        for (const itemType in this.itemList) {
+            if (itemType !== ItemType.SpawnPoint) {
+                this.itemList[itemType].isActive = newState;
+            }
+        }
+    }
+
+    enableAvailableItems(items: string[]): void {
+        this.changeStateAllItems(true);
+        for (const item of items) {
+            switch (item) {
+                case ItemType.LightSaber:
+                    this.itemList[ItemType.LightSaber].isActive = false;
+                    break;
+                case ItemType.Helmet:
+                    this.itemList[ItemType.Helmet].isActive = false;
+                    break;
+                case ItemType.Portal:
+                    this.itemList[ItemType.Portal].isActive = false;
+                    break;
+                case ItemType.RayGun:
+                    this.itemList[ItemType.RayGun].isActive = false;
+                    break;
+                case ItemType.JetPack:
+                    this.itemList[ItemType.JetPack].isActive = false;
+                    break;
+                case ItemType.IceSkates:
+                    this.itemList[ItemType.IceSkates].isActive = false;
+                    break;
+            }
+        }
+    }
+
     getItem(itemType: string): Item {
         return this.itemList[itemType];
     }
+
     getTile(coord: Coordinate): Tile {
         return this.gameMap.mapGrid[coord.x][coord.y];
     }

@@ -56,7 +56,23 @@ export class ActionManagementService {
                 gameMap.mapGrid[reachableTileInfo.path[i].x][reachableTileInfo.path[i].y],
             );
 
-            if(!isDebugEnabled) {
+            const itemOnTile = this.movementService.getItemOnTile(gameMap.mapGrid[reachableTileInfo.path[i].x][reachableTileInfo.path[i].y]);
+
+            if (itemOnTile) {
+                this.gameDataService.getPlayerById(accessCode, characterId).inventory.push(itemOnTile);
+                delete this.gameDataService.getGameMapTile(accessCode, reachableTileInfo.path[i]).itemType;
+                server.to(accessCode).emit(SocketEvent.ItemsOnMapChanged, {
+                    gameMap: this.gameDataService.getGameMap(accessCode),
+                    characterList: this.gameDataService.getPlayerList(accessCode),
+                    userName: player.name,
+                    sentTime: this.gameDataService.getCurrentTime(),
+                    item: itemOnTile,
+                    message: LogMessage.ItemPickedUp,
+                });
+                this.turnManagementService.resumeTurnTimer(accessCode, server);
+            }
+
+            if(isDebugEnabled) {
                 if (this.movementService.fallOnIce(gameMap.mapGrid[reachableTileInfo.path[i].x][reachableTileInfo.path[i].y].tileType)) {
                     server.to(accessCode).emit(SocketEvent.LogMessage, {
                         userName: player.name,
@@ -70,6 +86,7 @@ export class ActionManagementService {
             }
             
             player.movementLeft = player.movementLeft - tileCost;
+            if (itemOnTile) return;
             this.emitPlayerList(accessCode, server);
         }
         this.turnManagementService.resumeTurnTimer(accessCode, server);
@@ -90,6 +107,23 @@ export class ActionManagementService {
         if (this.verifyPlayerCanContinueTurn(actionPossible, activePlayer)) {
             server.to(activePlayer.socketId).emit(SocketEvent.PossibleActions, { actionTab: actionPossible, possibleMoves: reachableTileInfo });
         } else this.turnManagementService.endTurn(server, accessCode);
+    }
+
+    handleItemDropped(server: Server, accessCode: string, character: Character, item: string) {
+        const gameMap = this.gameDataService.getGameMap(accessCode);
+        const player = this.gameDataService.getPlayerById(accessCode, character.id);
+        if (player.inventory.includes(item)) {
+            player.inventory = player.inventory.filter((i) => i !== item);
+            gameMap.mapGrid[player.position.x][player.position.y].itemType = item;
+            server.to(accessCode).emit(SocketEvent.ItemsOnMapChanged, {
+                gameMap,
+                characterList: this.gameDataService.getPlayerList(accessCode),
+                userName: player.name,
+                sentTime: this.gameDataService.getCurrentTime(),
+                item,
+                message: LogMessage.ItemDropped,
+            });
+        }
     }
 
     verifyPlayerCanContinueTurn(actionTab: Coordinate[], playerTurn: Character): boolean {

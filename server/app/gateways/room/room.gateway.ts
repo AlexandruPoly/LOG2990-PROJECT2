@@ -8,6 +8,7 @@ import { TurnManagementService } from '@app/services/turn-management/turn-manage
 import { Character } from '@common/character';
 import { SocketEvent } from '@common/cons-socket-events';
 import { Coordinate } from '@common/coordinate';
+import { Skin } from '@common/skin';
 import { SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
 
@@ -58,13 +59,18 @@ export class RoomGateway {
     }
 
     @SubscribeMessage(SocketEvent.IsRoomJoinable)
-    handleIsRoomJoinable(client: Socket, accessCode: string) {
-        return this.lobbyManagementService.isRoomJoinable(accessCode);
+    async handleIsRoomJoinable(client: Socket, accessCode: string) {
+        return await this.lobbyManagementService.isRoomJoinable(client, this.server, accessCode);
     }
 
     @SubscribeMessage(SocketEvent.JoinRoom)
-    handleJoinRoom(client: Socket, data: { accessCode: string; character: Character }) {
-        this.lobbyManagementService.joinRoom(client, data, this.server);
+    async handleJoinRoom(client: Socket, data: { accessCode: string; character: Character }) {
+        return await this.lobbyManagementService.joinRoom(client, data, this.server);
+    }
+
+    @SubscribeMessage(SocketEvent.SkinSelected)
+    handleSkinSelected(client: Socket, data: { accessCode: string; newSkin: Skin; oldSkin: Skin }) {
+        this.lobbyManagementService.selectSkin(data, this.server);
     }
 
     @SubscribeMessage(SocketEvent.LockRoom)
@@ -113,6 +119,10 @@ export class RoomGateway {
     @SubscribeMessage(SocketEvent.PlayerMoved)
     playerMoved(client: Socket, data: { accessCode: string; destination: Coordinate; character: Character }) {
         this.actionManagementService.handlePlayerMoved(this.server, data.accessCode, data.character.id, data.destination);
+    }
+    @SubscribeMessage(SocketEvent.ItemDropped)
+    itemDropped(client: Socket, data: { accessCode: string; character: Character; item: string }) {
+        this.actionManagementService.handleItemDropped(this.server, data.accessCode, data.character, data.item);
     }
     handleDisconnect(client: Socket) {
         this.disconnectionManagerService.handleDisconnect(client, this.server);

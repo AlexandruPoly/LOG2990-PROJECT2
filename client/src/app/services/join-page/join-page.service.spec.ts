@@ -1,12 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
+import { CharacterCreationDialogComponent } from '@app/components/character-creation-dialog/character-creation-dialog.component';
+import { ErrorService } from '@app/services/error/error.service';
+import { SocketClientService } from '@app/services/room-socket/socket-client.service';
+import { Character } from '@common/character';
+import { Skin } from '@common/skin';
 import { of } from 'rxjs';
 import { JoinPageService } from './join-page.service';
-import { SocketClientService } from '@app/services/room-socket/socket-client.service';
-import { ErrorService } from '@app/services/error/error.service';
-import { CharacterCreationDialogComponent } from '@app/components/character-creation-dialog/character-creation-dialog.component';
-import { Character } from '@common/character';
 
 describe('JoinPageService', () => {
     let service: JoinPageService;
@@ -16,7 +17,7 @@ describe('JoinPageService', () => {
     let dialog: jasmine.SpyObj<MatDialog>;
 
     beforeEach(() => {
-        const socketClientServiceSpy = jasmine.createSpyObj('SocketClientService', ['connect', 'disconnect', 'send']);
+        const socketClientServiceSpy = jasmine.createSpyObj('SocketClientService', ['connect', 'disconnect', 'send', 'on']);
         const errorServiceSpy = jasmine.createSpyObj('ErrorService', ['errorMessage']);
         errorServiceSpy.errorMessage = { set: jasmine.createSpy('set') };
         const routerSpy = jasmine.createSpyObj('Router', ['navigate']);
@@ -37,6 +38,8 @@ describe('JoinPageService', () => {
         errorService = TestBed.inject(ErrorService) as jasmine.SpyObj<ErrorService>;
         router = TestBed.inject(Router) as jasmine.SpyObj<Router>;
         dialog = TestBed.inject(MatDialog) as jasmine.SpyObj<MatDialog>;
+
+        socketClientService.on.and.callFake(jasmine.createSpy());
     });
 
     it('should be created', () => {
@@ -65,7 +68,11 @@ describe('JoinPageService', () => {
     });
 
     it('should open character creation dialog and navigate to loading page on close', async () => {
-        const dialogRefSpy = jasmine.createSpyObj({ afterClosed: of({ character: {} as Character }) });
+        const dialogRefSpy = jasmine.createSpyObj({
+            afterClosed: of({ character: {} as Character }),
+            backdropClick: of({ skin: {} as Skin }),
+            close: {},
+        });
         dialog.open.and.returnValue(dialogRefSpy);
 
         await service.createCharacter();

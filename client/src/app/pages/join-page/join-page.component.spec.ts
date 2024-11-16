@@ -1,13 +1,13 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { JoinPageComponent } from './join-page.component';
-import { JoinPageService } from '@app/services/join-page/join-page.service';
-import { ReturnService } from '@app/services/return/return.service';
 import { CommonModule } from '@angular/common';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CharacterCreationDialogComponent } from '@app/components/character-creation-dialog/character-creation-dialog.component';
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
 import { ErrorBoxComponent } from '@app/components/error-box/error-box.component';
 import { ReturnButtonComponent } from '@app/components/return-button/return-button.component';
 import { StarsBackgroundComponent } from '@app/components/stars-background/stars-background.component';
+import { JoinPageService } from '@app/services/join-page/join-page.service';
+import { ReturnService } from '@app/services/return/return.service';
+import { JoinPageComponent } from './join-page.component';
 
 describe('JoinPageComponent', () => {
     let component: JoinPageComponent;
@@ -43,11 +43,6 @@ describe('JoinPageComponent', () => {
 
     it('should create', () => {
         expect(component).toBeTruthy();
-    });
-
-    it('should call createCharacter on joinPageService when createCharacter is called', () => {
-        component.createCharacter();
-        expect(joinPageService.createCharacter).toHaveBeenCalled();
     });
 
     it('should call joinRoom on joinPageService when onEnter is called with Enter key', () => {

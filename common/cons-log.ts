@@ -24,4 +24,6 @@ export enum LogMessage {
     CombatEndByDisconnect = 'a gagné le combat par la déconnexion de ',
     DebugEnabled = 'Mode de débogage activé',
     DebugDisabled = 'Mode de débogage désactivé',
+    ItemPickedUp = "a ramassé l'objet",
+    ItemDropped = "a laché l'objet",
 }

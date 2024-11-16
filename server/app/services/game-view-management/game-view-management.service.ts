@@ -2,14 +2,14 @@ import { ServerMessage } from '@app/const/const-message';
 import { SPAWN_DECREMENT } from '@app/const/const-values';
 import { GameMap } from '@app/interfaces/game-map';
 import { CombatManagementService } from '@app/services/combat/combat-management.service';
+import { GameDataService } from '@app/services/game-data/game-data.service';
 import { TurnManagementService } from '@app/services/turn-management/turn-management.service';
 import { Character } from '@common/character';
 import { SocketEvent } from '@common/cons-socket-events';
-import { ItemType } from '@common/const-items';
+import { AVAILABLE_ITEMS, ItemType } from '@common/const-items';
 import { Coordinate } from '@common/coordinate';
 import { Injectable } from '@nestjs/common';
 import { Server, Socket } from 'socket.io';
-import { GameDataService } from '@app/services/game-data/game-data.service';
 import { LogMessage } from '@common/cons-log';
 
 @Injectable()
@@ -28,6 +28,7 @@ export class GameViewManagementService {
     initializeGameView(accessCode: string, playerList: Character[]) {
         this.gameDataService.setPlayerList(accessCode, playerList);
         this.assignSpawnPointsToPlayers(accessCode);
+        this.transformRandomItems(accessCode);
     }
 
     changeDebugState(accessCode: string, server: Server): void {
@@ -52,7 +53,8 @@ export class GameViewManagementService {
             this.playerExit(accessCode, playerData, server);
 
             const remainingPlayers = this.gameDataService.getPlayerList(accessCode);
-            server.to(accessCode).emit(SocketEvent.UpdatePlayerList, remainingPlayers);
+            const gameMap = this.gameDataService.getGameMap(accessCode);
+            server.to(accessCode).emit(SocketEvent.PlayerQuit, { remainingPlayers, gameMap });
             if (remainingPlayers && remainingPlayers.length === 1) {
                 this.deleteGame(accessCode, server);
             }
@@ -122,5 +124,30 @@ export class GameViewManagementService {
             }
         }
         this.gameDataService.setGameMap(accessCode, gameMap);
+    }
+
+    transformRandomItems(accessCode: string): void {
+        const gameMap = this.gameDataService.getGameMap(accessCode);
+        const randomItems = [];
+        const realItems = [...AVAILABLE_ITEMS];
+        for (const row of gameMap.mapGrid) {
+            for (const tile of row) {
+                const item = tile.itemType;
+                if (item) {
+                    if (item === ItemType.RandomItem) {
+                        randomItems.push(tile);
+                    } else if (item !== ItemType.SpawnPoint) {
+                        const realItemIndex = realItems.findIndex((realItem) => realItem === item);
+                        realItems.splice(realItemIndex, 1);
+                    }
+                }
+            }
+        }
+
+        randomItems.forEach((item) => {
+            const randomItemIndex = Math.floor(Math.random() * realItems.length);
+            item.itemType = realItems[randomItemIndex];
+            realItems.splice(randomItemIndex, 1);
+        });
     }
 }

@@ -22,7 +22,7 @@ describe('CombatService', () => {
                 {
                     provide: MovementService,
                     useValue: {
-                        getFirstPossibleRespawnPosition: jest.fn().mockReturnValue({ x: 0, y: 0 }),
+                        getFirstAvailableTile: jest.fn().mockReturnValue({ x: 0, y: 0 }),
                     },
                 },
                 {
@@ -165,11 +165,12 @@ describe('CombatService', () => {
             expect(gameDataService.getGameMap).toHaveBeenCalledWith(accessCode);
             expect(gameDataService.getPlayerList).toHaveBeenCalledWith(accessCode);
             expect(mockPlayerOne.position).toEqual({ x: 0, y: 0 });
-            expect(service['movementService'].getFirstPossibleRespawnPosition).toHaveBeenCalledWith(
+            expect(service['movementService'].getFirstAvailableTile).toHaveBeenCalledWith(
                 MOCK_GAME_MAP_1.mapGrid,
                 mockPlayerOne.spawnPosition,
                 mockPlayerOne,
                 MOCK_CHARACTER_LIST,
+                false,
             );
         });
     });

@@ -4,6 +4,7 @@ import { MatDialogRef } from '@angular/material/dialog';
 import { MatInputModule } from '@angular/material/input';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { MOCK_CHARACTER_1 } from '@app/mocks/mock-character';
+import { MOCK_SKIN } from '@app/mocks/mock-skin';
 import { ErrorService } from '@app/services/error/error.service';
 import { CharacterCreationDialogComponent } from './character-creation-dialog.component';
 
@@ -12,6 +13,7 @@ describe('CharacterCreationDialogComponent', () => {
     let fixture: ComponentFixture<CharacterCreationDialogComponent>;
     let dialogRef: jasmine.SpyObj<MatDialogRef<CharacterCreationDialogComponent>>;
     let errorServiceSpy: jasmine.SpyObj<ErrorService>;
+
     beforeEach(async () => {
         const errorServiceMock = jasmine.createSpyObj('ErrorService', ['showError']);
         const dialogRefMock = jasmine.createSpyObj('MatDialogRef', ['close']);
@@ -36,7 +38,7 @@ describe('CharacterCreationDialogComponent', () => {
     });
 
     it('should select a skin', () => {
-        const skin = { name: 'skin', skinUrl: 'url' };
+        const skin = MOCK_SKIN;
         component.selectSkin(skin);
         expect(component.selectedSkin).toEqual(skin);
     });
@@ -72,7 +74,7 @@ describe('CharacterCreationDialogComponent', () => {
     });
 
     it('should not close the dialog if the player has not chosen a name', () => {
-        component.selectSkin({ name: 'skin', skinUrl: 'url' });
+        component.selectSkin(MOCK_SKIN);
         component.selectBonus('health');
         component.onConfirm();
         expect(errorServiceSpy.showError).toHaveBeenCalledWith(
@@ -83,7 +85,7 @@ describe('CharacterCreationDialogComponent', () => {
 
     it('should not close the dialog if the player uses a name with empty characters', () => {
         component.characterName = '      ';
-        component.selectSkin({ name: 'skin', skinUrl: 'url' });
+        component.selectSkin(MOCK_SKIN);
         component.selectBonus('health');
         component.onConfirm();
         expect(errorServiceSpy.showError).toHaveBeenCalledWith(
@@ -104,7 +106,7 @@ describe('CharacterCreationDialogComponent', () => {
 
     it('should not allow the player to close the dialog if they have not selected a bonus', () => {
         component.characterName = 'name';
-        component.selectedSkin = { name: 'skin', skinUrl: 'url' };
+        component.selectedSkin = MOCK_SKIN;
         component.attributes = { health: 4, speed: 4, defense: 4, damage: 4 };
         component.d6Attribute = 'defense';
         component.d4Attribute = 'damage';

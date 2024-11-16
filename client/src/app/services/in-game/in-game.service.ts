@@ -127,6 +127,13 @@ export class InGameService {
             this.gameDataService.socketClientService.send(SocketEvent.ChangeDebugState, this.gameDataService.accessCode);
         }
     }
+    dropItem(item: string) {
+        this.gameDataService.socketClientService.send(SocketEvent.ItemDropped, {
+            accessCode: this.gameDataService.accessCode,
+            character: this.gameDataService.playerCharacter,
+            item,
+        });
+    }
 
     configureBaseSocketFeatures() {
         this.gameDataService.socketClientService.on(SocketEvent.ChangeDebugState, (data: { debugState: boolean }) => {
@@ -156,6 +163,9 @@ export class InGameService {
         });
 
         this.gameDataService.socketClientService.on(SocketEvent.EndTurn, () => {
+            if (this.gameDataService.playerCharacter.inventory.length > 2) {
+                this.dropItem(this.gameDataService.playerCharacter.inventory[0]);
+            }
             this.gameDataService.isActivePlayer = false;
             this.gameDataService.isPerformingAction = false;
             this.gameDataService.possibleActionTab = [];
@@ -193,6 +203,14 @@ export class InGameService {
         });
         this.gameDataService.socketClientService.on(SocketEvent.EndGameTimerExpired, () => {
             this.router.navigate(['/']);
+        });
+        this.gameDataService.socketClientService.on(SocketEvent.ItemsOnMapChanged, (data: { gameMap: GameMap; characterList: Character[] }) => {
+            this.gameDataService.gameMap = data.gameMap;
+            this.gameDataService.characterList = data.characterList;
+        });
+        this.gameDataService.socketClientService.on(SocketEvent.PlayerQuit, (data: { remainingPlayers: Character[]; gameMap: GameMap }) => {
+            this.gameDataService.characterList = data.remainingPlayers;
+            this.gameDataService.gameMap = data.gameMap;
         });
     }
 }
