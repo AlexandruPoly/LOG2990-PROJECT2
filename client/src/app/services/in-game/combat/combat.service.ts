@@ -21,15 +21,7 @@ export class CombatService {
         this.gameDataService.socketClientService.send(SocketEvent.PlayerFlee, this.gameDataService.accessCode);
     }
 
-    timeOutAttack() {
-        if (this.gameDataService.myTurn)
-            this.gameDataService.socketClientService.send(SocketEvent.CombatTimerExpired, this.gameDataService.accessCode);
-    }
-
     configureBaseSocketFeatures() {
-        this.gameDataService.socketClientService.on(SocketEvent.CombatTimerExpired, () => {
-            this.timeOutAttack();
-        });
         this.gameDataService.socketClientService.on(SocketEvent.CombatStarted, (data: { playerOne: Character; playerTwo: Character }) => {
             this.gameDataService.isActivePlayer = false;
             this.gameDataService.inCombat = true;

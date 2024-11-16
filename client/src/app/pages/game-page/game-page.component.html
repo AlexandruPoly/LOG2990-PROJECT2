@@ -86,8 +86,9 @@
     </app-confirm-box>
     } @if(this.playerWon){
     <app-game-view-message [playerWon]="this.playerWon">
-        <p>Vous allez être redirigé au menu dans {{ this.countDown }} secondes</p>
-        <app-eight-bit-button backgroundColor="#0000ff" label="Ok" (click)="this.closeEndGameWindow()"></app-eight-bit-button>
+        <p>Vous allez être redirigé aux Statistiques</p>
+        <p class="timer">{{ this.countDown }}</p>
+        <app-eight-bit-button backgroundColor="#0000ff" label="Statistiques de partie" (click)="this.goToStats()"></app-eight-bit-button>
     </app-game-view-message>
     } @if(this.isBetweenTurns) {
     <app-game-view-message [playerTurn]="this.playerTurn()">

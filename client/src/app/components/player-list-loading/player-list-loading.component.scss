@@ -4,8 +4,11 @@ ul {
 }
 
 .character-list {
+    display: flex;
+    flex-direction: column;
     list-style: none;
     padding: 0;
+    align-items: center;
     text-align: center;
     color: #fff;
     font-size: 20px;
@@ -13,7 +16,7 @@ ul {
 }
 
 .character-list li {
-    position: relative; /* Make the list item the reference point */
+    position: relative;
     display: grid;
     grid-template-columns: auto 1fr 2fr;
     grid-template-rows: auto;
@@ -22,7 +25,7 @@ ul {
     border: 2px solid #fff;
     border-radius: 5px;
     width: 50vw;
-    margin-bottom: -2px; /* Marge négative pour créer le chevauchement */
+    margin-bottom: -2px;
 }
 
 .character-list li img {
@@ -36,21 +39,21 @@ ul {
     grid-area: middle;
     display: flex;
     flex-direction: row;
-    align-items: center; /* Centrer horizontalement */
-    justify-content: baseline; /* Centrer verticalement */
+    align-items: center;
+    justify-content: baseline;
     gap: 0.5em;
 }
 
 .admin-label {
     color: #ffd700;
     font-weight: bold;
-    margin: 0; /* Enlever les marges */
+    margin: 0;
 }
 
 .character-name {
     color: #fff;
     font-weight: bold;
-    margin: 0; /* Enlever les marges */
+    margin: 0;
 }
 
 .character-details {
@@ -62,8 +65,8 @@ ul {
     align-self: center;
     display: flex;
     flex-direction: column;
-    align-items: end; /* Centrer horizontalement */
-    justify-content: end; /* Centrer verticalement */
+    align-items: end;
+    justify-content: end;
     gap: 1em;
 }
 
@@ -83,7 +86,7 @@ ul {
 
 .kick-button {
     position: absolute;
-    right: 0; /* Adjust the distance from the list item */
+    right: 0;
     top: 50%;
     transform: translate(150%, -50%);
 }

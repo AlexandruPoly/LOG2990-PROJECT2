@@ -16,6 +16,7 @@ export const EMPTY_GAME_STATS: GameStats = {
     totalDoorChanged: new Set<string>([]),
     totalDoor: 0,
     FlagPickedUpBy: new Set<string>([]),
+    totalItem: 0,
 };
 export const MOCK_TILE_1: TileDto = {
     tileType: TileType.Ground,

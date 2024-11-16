@@ -1,12 +1,12 @@
 import { END_GAME_DURATION, TIME_BETWEEN_TURNS, TURN_DURATION } from '@app/const/const-values';
 import { Timer } from '@app/interfaces/timer';
+import { GameDataService } from '@app/services/game-data/game-data.service';
 import { TimerService } from '@app/services/timer/timer.service';
 import { Character } from '@common/character';
 import { LogMessage } from '@common/cons-log';
 import { SocketEvent } from '@common/cons-socket-events';
 import { Injectable } from '@nestjs/common';
 import { Server } from 'socket.io';
-import { GameDataService } from '@app/services/game-data/game-data.service';
 
 @Injectable()
 export class TurnManagementService {
@@ -64,6 +64,7 @@ export class TurnManagementService {
     }
     startEndGameTimer(server: Server, accessCode: string) {
         const timer: Timer = this.timerService.initializeTimer(accessCode, END_GAME_DURATION);
+        this.gameDataService.setIsPostGame(accessCode, true);
         this.timerService.startTimer(accessCode, server, timer, () => this.endGame(server, accessCode));
     }
     endGame(server: Server, accessCode: string) {

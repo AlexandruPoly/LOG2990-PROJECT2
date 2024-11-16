@@ -140,12 +140,6 @@ describe('GamePageComponent', () => {
         expect(mockInGameService.cancelForfeit).toHaveBeenCalled();
     });
 
-    it('should close end game window on confirm', () => {
-        mockGameDataService.playerWon = MOCK_CHARACTER_1;
-        component.closeEndGameWindow();
-        expect(mockGameDataService.playerWon).toBeUndefined();
-    });
-
     it('should call performAction from inGameService', () => {
         component.performAction();
 

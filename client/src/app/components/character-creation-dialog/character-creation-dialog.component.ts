@@ -112,7 +112,7 @@ export class CharacterCreationDialogComponent {
             fleeAttemptRemaining: N_FLEE_ATTEMPT,
             movementLeft: this.attributes.speed,
             actionsLeft: 1,
-            playerStat: MOCK_EMPTY_PLAYER_STAT,
+            playerStat: { ...MOCK_EMPTY_PLAYER_STAT },
         };
 
         this.dialogRef.close({ character: this.character });

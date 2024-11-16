@@ -61,7 +61,7 @@ export class LoadingPageService {
     configureBaseSocketFeatures() {
         this.socketClientService.on(SocketEvent.RoomCreated, (accessCode: string) => {
             this.accessCode = accessCode;
-            this.socketClientService.send(SocketEvent.GameMapInit, { gameMap: this.gameMap, accessCode: this.accessCode });
+            this.socketClientService.send(SocketEvent.GameMapInit, { gameMap: this.gameMap, accessCode: this.accessCode, maxItems: this.maxPlayers });
         });
 
         this.socketClientService.on(SocketEvent.PlayerJoined, (players: Character[]) => {

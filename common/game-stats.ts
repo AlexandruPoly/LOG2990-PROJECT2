@@ -4,4 +4,5 @@ export interface GameStats {
     totalDoorChanged: Set<string>;
     totalDoor: number;
     FlagPickedUpBy: Set<string>;
+    totalItem: number;
 }

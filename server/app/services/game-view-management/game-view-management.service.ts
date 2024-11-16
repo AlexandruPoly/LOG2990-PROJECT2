@@ -20,10 +20,10 @@ export class GameViewManagementService {
         private readonly turnManagementService: TurnManagementService,
         private readonly combatManagementService: CombatManagementService,
     ) {}
-    initializeGameData(client: Socket, accessCode: string, gameMap?: GameMap): void {
+    initializeGameData(client: Socket, accessCode: string, gameMap?: GameMap, maxItems?: number): void {
         if (gameMap) {
             const response = this.getNumberOfExplorableTilesAndDoors(gameMap);
-            this.gameDataService.initializeGameData(accessCode, gameMap, response.numberTiles, response.numberDoors);
+            this.gameDataService.initializeGameData(accessCode, gameMap, response.numberTiles, response.numberDoors, maxItems);
         } else client.emit(SocketEvent.GameMapInitialized, this.gameDataService.getGameMap(accessCode));
     }
 
@@ -33,7 +33,13 @@ export class GameViewManagementService {
     }
 
     handleDisconnectGameView(client: Socket, accessCode: string, server: Server): void {
+        console.log('handleDisconnectGameView');
         const playerData = this.gameDataService.getPlayerBySocketId(accessCode, client.id);
+        const isPostGame = this.gameDataService.getIsPostGame(accessCode);
+        if (isPostGame) {
+            this.handleDisconnectPostGame(client, accessCode, server);
+            return;
+        }
         if (playerData) {
             this.combatManagementService.handlePlayerExit(accessCode, playerData, server);
             const didActivePlayerLeft = playerData.id === this.gameDataService.getActivePlayer(accessCode).id;
@@ -43,6 +49,17 @@ export class GameViewManagementService {
             const remainingPlayers = this.gameDataService.getPlayerList(accessCode);
             server.to(accessCode).emit(SocketEvent.UpdatePlayerList, remainingPlayers);
             if (remainingPlayers && remainingPlayers.length === 1) {
+                this.deleteGame(accessCode, server);
+            }
+        }
+    }
+    handleDisconnectPostGame(client: Socket, accessCode: string, server: Server): void {
+        const playerData = this.gameDataService.getPlayerBySocketId(accessCode, client.id);
+        if (playerData) {
+            this.playerExit(accessCode, playerData, server);
+            const remainingPlayers = this.gameDataService.getPlayerList(accessCode);
+            server.to(accessCode).emit(SocketEvent.UpdatePlayerList, remainingPlayers);
+            if (remainingPlayers && remainingPlayers.length === 0) {
                 this.deleteGame(accessCode, server);
             }
         }

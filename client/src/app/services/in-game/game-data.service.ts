@@ -4,6 +4,7 @@ import { SocketClientService } from '@app/services/room-socket/socket-client.ser
 import { Character } from '@common/character';
 import { Coordinate } from '@common/coordinate';
 import { ExitedPlayers } from '@common/exited-players';
+import { GameStats } from '@common/game-stats';
 import { ReachableTileInfo } from '@common/reachable-tile-info';
 
 @Injectable({
@@ -20,7 +21,7 @@ export class GameDataService {
     private _possibleActionTab: Coordinate[];
     private _exitedPlayers: ExitedPlayers[];
     private _playerWon?: Character;
-
+    private _gameStats?: GameStats;
     // Flags pour l'affichage
     private _showForfeitConfirm: boolean;
     private _isPerformingAction: boolean;
@@ -48,7 +49,9 @@ export class GameDataService {
     get isPerformingAction(): boolean {
         return this._isPerformingAction;
     }
-
+    get gameStats(): GameStats | undefined {
+        return this._gameStats;
+    }
     get possibleActionTab(): Coordinate[] {
         return this._possibleActionTab;
     }
@@ -127,7 +130,9 @@ export class GameDataService {
     set possibleMoves(possibleMoves: ReachableTileInfo[]) {
         this._possibleMoves = possibleMoves;
     }
-
+    set gameStats(gameStats: GameStats | undefined) {
+        this._gameStats = gameStats;
+    }
     set playerCharacter(playerCharacter: Character) {
         this._playerCharacter = playerCharacter;
     }

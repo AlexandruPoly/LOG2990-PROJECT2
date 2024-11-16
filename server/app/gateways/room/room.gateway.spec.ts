@@ -203,17 +203,6 @@ describe('RoomGateway', () => {
         });
     });
 
-    describe('handleCombatTimerExpired', () => {
-        it('should call handlePlayerAttack on CombatManagementService', () => {
-            const client: Partial<Socket> = {};
-            const accessCode = 'test-access-code';
-
-            gateway.handleCombatTimerExpired(client as Socket, accessCode);
-
-            expect(combatManagementService.handlePlayerAttack).toHaveBeenCalledWith(mockServer, accessCode);
-        });
-    });
-
     describe('handleDisconnect', () => {
         it('should call handleDisconnect on DisconnectionManagerService', () => {
             const client: Partial<Socket> = {};

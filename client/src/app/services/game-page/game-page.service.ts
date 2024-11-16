@@ -5,6 +5,7 @@ import { GameDataService } from '@app/services/in-game/game-data.service';
 import { InGameService } from '@app/services/in-game/in-game.service';
 import { ChatAndLogsSocketService } from '@app/services/room-socket/chat-and-logs-socket.service';
 import { TileInfosService } from '@app/services/tile-infos-service/tile-infos.service';
+import { ConstRoutes } from 'src/const/const-router';
 
 @Injectable({
     providedIn: 'root',
@@ -50,7 +51,7 @@ export class GamePageService {
     disconnect() {
         this.gameDataService.disconnect();
         this.chatAndLogsService.disconnect();
-        this.router.navigate(['/home']);
+        this.router.navigate([ConstRoutes.Home]);
     }
 
     statToArray(stat: number): number[] {

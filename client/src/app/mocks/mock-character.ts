@@ -1,8 +1,9 @@
 import { Character } from '@common/character';
+import { SKIN_LIST } from 'src/const/const-skins';
 export const MOCK_EMPTY_PLAYER_STAT = {
     totalFight: 0,
     totalFlee: 0,
-    totalWin: 0,
+    totalWin: 2,
     totalLose: 0,
     totalDamageTaken: 0,
     totalDamageDealt: 0,
@@ -13,7 +14,7 @@ export const MOCK_EMPTY_PLAYER_STAT = {
 export const MOCK_CHARACTER_1: Character = {
     name: 'Max',
     id: '123',
-    skin: { name: 'skinMax', skinUrl: 'urlMax' },
+    skin: { name: 'skinMax', skinUrl: SKIN_LIST[3].skinUrl },
     health: 6,
     speed: 4,
     damage: 4,
@@ -25,12 +26,12 @@ export const MOCK_CHARACTER_1: Character = {
     fleeAttemptRemaining: 3,
     actionsLeft: 1,
     movementLeft: 4,
-    playerStat: MOCK_EMPTY_PLAYER_STAT,
+    playerStat: { ...MOCK_EMPTY_PLAYER_STAT, totalWin: 1 },
 };
 export const MOCK_CHARACTER_2: Character = {
     name: 'John',
     id: '234',
-    skin: { name: 'skinJohn', skinUrl: 'urlJohn' },
+    skin: { name: 'skinJohn', skinUrl: SKIN_LIST[4].skinUrl },
     health: 4,
     speed: 6,
     damage: 4,
@@ -42,12 +43,12 @@ export const MOCK_CHARACTER_2: Character = {
     fleeAttemptRemaining: 3,
     actionsLeft: 1,
     movementLeft: 6,
-    playerStat: MOCK_EMPTY_PLAYER_STAT,
+    playerStat: { ...MOCK_EMPTY_PLAYER_STAT, totalWin: 3 },
 };
 export const MOCK_CHARACTER_3: Character = {
     name: 'Richard',
     id: '345',
-    skin: { name: 'skinRichard', skinUrl: 'urlRichard' },
+    skin: { name: 'skinRichard', skinUrl: SKIN_LIST[1].skinUrl },
     health: 6,
     speed: 4,
     damage: 4,
@@ -64,7 +65,7 @@ export const MOCK_CHARACTER_3: Character = {
 export const MOCK_ADMIN: Character = {
     name: 'Richard',
     id: '345',
-    skin: { name: 'skinRichard', skinUrl: 'urlRichard' },
+    skin: { name: 'skinRichard', skinUrl: SKIN_LIST[0].skinUrl },
 
     health: 6,
     speed: 4,

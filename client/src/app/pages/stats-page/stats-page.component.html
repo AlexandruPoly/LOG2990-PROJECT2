@@ -1,2 +1,44 @@
 <app-stars-background></app-stars-background>
-<app-chat-and-logs [userName]="userName" [accessCode]="accessCode"></app-chat-and-logs>
+<app-chat-and-logs [userName]="'ss'" [accessCode]="'1'" [isLog]="true"></app-chat-and-logs>
+<div id="main-container">
+    <div class="stat-container">
+        <div id="game-stats">
+            <h2 id="game-stats-title">Statistiques de la partie</h2>
+            <p class="game-stats-data">% des tuiles explorées: {{ showPercentage(gameStats.totalTileExplored, gameStats.totalTile) }}%</p>
+            <p class="game-stats-data">% des portes utilisées: {{ showPercentage(gameStats.totalDoorChanged, gameStats.totalDoor) }}%</p>
+        </div>
+        <div id="player-stats">
+            <table>
+                <thead>
+                    <th>
+                        <h2 class="stats-title">Statistiques</h2>
+                        <h2 class="stats-title">des joueurs</h2>
+                    </th>
+                    @for (character of characterList; track $index) {
+                    <th>
+                        <img src="{{ character.skin.skinUrl }}" alt="character image" class="skin-image" />
+                        <p>{{ character.name }}</p>
+                    </th>
+                    }
+                </thead>
+                <tbody>
+                    @for(message of statsTitles; track $index; let idx=$index) {
+                    <tr>
+                        <td class="data-title stat-text border-left-right" [ngClass]="{ 'top-border': idx === 0, 'bottom-border': idx === 7 }">
+                            <p>{{ message }}</p>
+                            <img src="{{ getButtonImage(idx) }}" (click)="changeButtonImageAndSortList(idx)" alt="" class="sort-button" />
+                        </td>
+                        @for (character of characterList; track $index) {
+                        <td class="border-left-right" [ngClass]="{ 'top-border': idx === 0, 'bottom-border': idx === 7 }">
+                            <p class="stat-text">
+                                {{ getStatValue(idx, $index) }}
+                            </p>
+                        </td>
+                        }
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

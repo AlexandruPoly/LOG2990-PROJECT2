@@ -15,7 +15,7 @@ export class GameDataService {
 
     constructor(private readonly timerService: TimerService) {}
 
-    initializeGameData(accessCode: string, gameMap: GameMap, numberTiles: number, numberDoors: number): void {
+    initializeGameData(accessCode: string, gameMap: GameMap, numberTiles: number, numberDoors: number, maxItems: number): void {
         const newGameData: GameData = {
             gameMap,
             playerList: [],
@@ -23,13 +23,15 @@ export class GameDataService {
             playerAttacker: null,
             playerDefender: null,
             activePlayerIndex: 0,
-            gameStats: EMPTY_GAME_STATS,
+            isPostGame: false,
+            gameStats: { ...EMPTY_GAME_STATS },
         };
         newGameData.gameStats.totalDoorChanged = new Set<string>();
         newGameData.gameStats.FlagPickedUpBy = new Set<string>();
         newGameData.gameStats.totalTileExplored = new Set<string>();
         newGameData.gameStats.totalTile = numberTiles;
         newGameData.gameStats.totalDoor = numberDoors;
+        newGameData.gameStats.totalItem = maxItems;
 
         this.gameData.set(accessCode, newGameData);
 
@@ -120,7 +122,17 @@ export class GameDataService {
             this.gameData.set(accessCode, gameData);
         }
     }
-
+    getIsPostGame(accessCode: string): boolean {
+        const gameData = this.gameData.get(accessCode);
+        return gameData ? gameData.isPostGame : false;
+    }
+    setIsPostGame(accessCode: string, isPostGame: boolean): void {
+        const gameData = this.gameData.get(accessCode);
+        if (gameData) {
+            gameData.isPostGame = isPostGame;
+            this.gameData.set(accessCode, gameData);
+        }
+    }
     setIsInCombat(accessCode: string, isInCombat: boolean) {
         const gameData = this.gameData.get(accessCode);
         if (gameData) {

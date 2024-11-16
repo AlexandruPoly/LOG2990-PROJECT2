@@ -7,7 +7,9 @@ import { GameDataService } from '@app/services/in-game/game-data.service';
 import { Character } from '@common/character';
 import { SocketEvent } from '@common/cons-socket-events';
 import { Coordinate } from '@common/coordinate';
+import { GameStats } from '@common/game-stats';
 import { ReachableTileInfo } from '@common/reachable-tile-info';
+import { ConstRoutes } from 'src/const/const-router';
 
 @Injectable({
     providedIn: 'root',
@@ -121,7 +123,11 @@ export class InGameService {
         this.drawingService.clearCanvas(Layer.FRONT);
         this.drawingService.drawPossibleAction(Layer.FRONT, this.gameDataService.possibleActionTab);
     }
-
+    goToStats() {
+        this.router.navigate([ConstRoutes.Stats], {
+            state: { gameStats: this.gameDataService.gameStats, characterList: this.gameDataService.characterList },
+        });
+    }
     configureBaseSocketFeatures() {
         this.gameDataService.socketClientService.on(SocketEvent.CountDownUpdate, (timerCountDown: number) => {
             this.gameDataService.serverCountDown = timerCountDown;
@@ -174,15 +180,19 @@ export class InGameService {
         this.gameDataService.socketClientService.on(SocketEvent.PlayerLeft, (data: { exitedPlayers: Character[] }) => {
             this.gameDataService.exitedPlayers = data.exitedPlayers;
         });
-        this.gameDataService.socketClientService.on(SocketEvent.GameEnded, (data: { playerWon: Character; playerList: Character[] }) => {
-            this.gameDataService.characterList = data.playerList;
-            this.gameDataService.inCombat = false;
-            this.drawEverythingBack();
-            this.gameDataService.playerWon = data.playerWon;
-            this.gameDataService.socketClientService.send(SocketEvent.GameEnded, this.gameDataService.accessCode);
-        });
+        this.gameDataService.socketClientService.on(
+            SocketEvent.GameEnded,
+            (data: { playerWon: Character; playerList: Character[]; gameStats: GameStats }) => {
+                this.gameDataService.characterList = data.playerList;
+                this.gameDataService.inCombat = false;
+                this.gameDataService.gameStats = data.gameStats;
+                this.drawEverythingBack();
+                this.gameDataService.playerWon = data.playerWon;
+                this.gameDataService.socketClientService.send(SocketEvent.GameEnded, this.gameDataService.accessCode);
+            },
+        );
         this.gameDataService.socketClientService.on(SocketEvent.EndGameTimerExpired, () => {
-            this.router.navigate(['/']);
+            this.goToStats();
         });
     }
 }

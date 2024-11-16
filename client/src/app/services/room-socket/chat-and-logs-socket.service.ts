@@ -93,6 +93,7 @@ export class ChatAndLogsSocketService {
         this.logList = [];
     }
     disconnect() {
+        this.clearLogs();
         this.msgList = [];
         this.isConfigured = false;
     }

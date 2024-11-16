@@ -11,4 +11,5 @@ export interface GameData {
     activePlayerIndex: number;
     isInCombat?: boolean;
     gameStats: GameStats;
+    isPostGame: boolean;
 }

@@ -32,11 +32,6 @@ export class RoomGateway {
         this.turnManagementService.startBreak(this.server, accessCode);
     }
 
-    @SubscribeMessage(SocketEvent.CombatTimerExpired)
-    handleCombatTimerExpired(client: Socket, accessCode: string) {
-        this.combatManagementService.handlePlayerAttack(this.server, accessCode);
-    }
-
     @SubscribeMessage(SocketEvent.EndTurn)
     handleEndTurn(client: Socket, accessCode: string) {
         this.turnManagementService.endTurn(this.server, accessCode);
@@ -83,8 +78,8 @@ export class RoomGateway {
     }
 
     @SubscribeMessage(SocketEvent.GameMapInit)
-    handleGameMapInit(client: Socket, data: { gameMap: GameMap; accessCode: string }) {
-        this.gameViewManagementService.initializeGameData(client, data.accessCode, data.gameMap);
+    handleGameMapInit(client: Socket, data: { gameMap: GameMap; accessCode: string; maxItems: number }) {
+        this.gameViewManagementService.initializeGameData(client, data.accessCode, data.gameMap, data.maxItems);
     }
 
     @SubscribeMessage(SocketEvent.PlayerAttack)
