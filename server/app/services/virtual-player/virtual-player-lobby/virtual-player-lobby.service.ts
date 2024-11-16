@@ -36,6 +36,7 @@ export class VirtualPlayerLobbyService {
         character.damage =  this.attributes.damage;
         character.name = this.name;
         character.skin = this.selectedSkin as Skin;
+        character.socketId = '';
 
         return character;
     }

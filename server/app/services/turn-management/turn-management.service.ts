@@ -49,11 +49,13 @@ export class TurnManagementService {
         }
         this.timerService.startTimer(accessCode, server, timer, () => this.endTurn(server, accessCode));
     }
+    
     startCombatTurn(destination: string | string[], server: Server, accessCode: string, countDown: number, callback: () => void) {
         const timer: Timer = this.timerService.getTimer(accessCode);
         this.timerService.setCountDown(timer, countDown);
         this.timerService.startTimer(destination, server, timer, callback);
     }
+
     endTurn(server: Server, accessCode: string, didActivePlayerLeft?: boolean) {
         if (!didActivePlayerLeft) {
             const activePlayer = this.gameDataService.getActivePlayer(accessCode);
@@ -66,6 +68,7 @@ export class TurnManagementService {
     pauseTurnTimer(accessCode: string) {
         this.timerService.pauseTimer(this.timerService.getTimer(accessCode));
     }
+    
     resumeTurnTimer(accessCode: string, server: Server) {
         this.timerService.resumeTimer(accessCode, server, this.timerService.getTimer(accessCode), () => this.endTurn(server, accessCode));
         const activePlayer = this.gameDataService.getActivePlayer(accessCode);

@@ -45,12 +45,6 @@ export class ActionManagementService {
                 message: LogMessage.InvalidMove,
                 sentTime: this.gameDataService.getCurrentTime(),
             });
-            if (player.isVirtual) {
-                this.turnManagementService.handleVirtualPlayerTurn(server, accessCode, player);
-            } else {
-                server.to(accessCode).emit(SocketEvent.PlayerMoved);
-            }
-
             return;
         }
         this.turnManagementService.pauseTurnTimer(accessCode);
@@ -77,12 +71,6 @@ export class ActionManagementService {
             this.emitPlayerList(accessCode, server);
         }
         this.turnManagementService.resumeTurnTimer(accessCode, server);
-        if (player.isVirtual) {
-            this.turnManagementService.handleVirtualPlayerTurn(server, accessCode, player);
-        } else {
-            server.to(accessCode).emit(SocketEvent.PlayerMoved);
-        }
-
     }
     async emitDelay(ms: number) {
         return new Promise((resolve) => setTimeout(resolve, ms));
