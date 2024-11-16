@@ -20,4 +20,5 @@ export interface Character {
     fleeAttemptRemaining: number;
     movementLeft: number;
     actionsLeft: number;
+    inventory: string[];
 }

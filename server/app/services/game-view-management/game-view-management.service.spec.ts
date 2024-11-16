@@ -137,7 +137,7 @@ describe('GameViewManagementService', () => {
                 service.handleDisconnectGameView(mockClient as Socket, accessCode, mockServer as Server);
 
                 expect(mockServer.to).toHaveBeenCalledWith(accessCode);
-                expect(mockServer.emit).toHaveBeenCalledWith(SocketEvent.UpdatePlayerList, remainingPlayers);
+                expect(mockServer.emit).toHaveBeenCalledWith(SocketEvent.PlayerQuit, { remainingPlayers, gameMap: MOCK_GAME_MAP_1 });
             });
 
             it('should end turn if activePlayer', () => {

@@ -19,8 +19,8 @@ export class EditionPageItemGroupService {
     get numberSpawnPointToPlace(): number {
         return this.itemToPlaceDataService.numberSpawnPointToPlace;
     }
-    get numberRandItemToPlace(): number {
-        return this.itemToPlaceDataService.numberRandItemToPlace;
+    get numberItemToPlace(): number {
+        return this.itemToPlaceDataService.numberItemToPlace;
     }
     initialize(gameMap: GameMap): void {
         this.itemToPlaceDataService.initialize(gameMap);
@@ -56,8 +56,11 @@ export class EditionPageItemGroupService {
         const tile = gameMap.mapGrid[coord.x][coord.y];
         const itemType = tile.itemType;
         if (itemType) {
-            this.changeNItemPlaceable(itemType, true);
+            if (itemType !== ItemType.SpawnPoint && this.itemToPlaceDataService.numberItemToPlace === 0) {
+                this.changeNItemPlaceable(itemType, true);
+            }
             this.removeItemFromTile(coord);
+            this.enableAvailableItems();
         }
     }
 
@@ -80,8 +83,9 @@ export class EditionPageItemGroupService {
     }
     dragOnPastCoordinate() {
         if (this.itemToPlaceDataService.coord.x === -1) {
-            this.changeNItemPlaceable(this.itemToPlaceDataService.draggedItem, true);
             this.itemToPlaceDataService.draggedItem = '';
+            this.itemToPlaceDataService.changeStateAllItems(true);
+            this.initiateNItemToPlace();
         } else {
             this.addItemToTile(this.itemToPlaceDataService.coord);
         }
@@ -104,17 +108,27 @@ export class EditionPageItemGroupService {
     }
 
     initiateNItemToPlace() {
-        this.itemToPlaceDataService.numberSpawnPointToPlace = this.itemService.getSpawnPointAndItemNumber(
-            this.itemToPlaceDataService.gameMap.mapSize,
-        );
-        this.itemToPlaceDataService.numberRandItemToPlace = this.itemService.getSpawnPointAndItemNumber(this.itemToPlaceDataService.gameMap.mapSize);
-        if (this.itemToPlaceDataService.gameMap._id) {
-            for (const row of this.itemToPlaceDataService.gameMap.mapGrid) {
-                for (const tile of row) {
-                    if (tile.itemType) this.changeNItemPlaceable(tile.itemType, false);
+        this.itemToPlaceDataService.numberItemToPlace = this.itemService.getSpawnPointAndItemNumber(this.itemToPlaceDataService.gameMap.mapSize);
+        this.itemToPlaceDataService.numberSpawnPointToPlace = this.itemToPlaceDataService.numberItemToPlace;
+        for (const row of this.itemToPlaceDataService.gameMap.mapGrid) {
+            for (const tile of row) {
+                if (tile.itemType) {
+                    this.changeNItemPlaceable(tile.itemType, false);
                 }
             }
         }
+    }
+
+    enableAvailableItems() {
+        const items = [];
+        for (const row of this.itemToPlaceDataService.gameMap.mapGrid) {
+            for (const tile of row) {
+                if (tile.itemType !== ItemType.SpawnPoint && tile.itemType) {
+                    items.push(tile.itemType);
+                }
+            }
+        }
+        this.itemToPlaceDataService.enableAvailableItems(items);
     }
     resetItemContainer() {
         for (const key in this.itemToPlaceDataService.itemList) {
@@ -126,22 +140,25 @@ export class EditionPageItemGroupService {
     }
 
     changeNItemPlaceable(itemType: string, isAdded: boolean) {
-        if (itemType === ItemType.RandomItem) {
-            this.itemToPlaceDataService.numberRandItemToPlace += isAdded ? 1 : -1;
-            if (this.itemToPlaceDataService.numberRandItemToPlace !== 0 && !isAdded) {
-                return;
-            }
-        } else if (itemType === ItemType.SpawnPoint) {
-            this.itemToPlaceDataService.numberSpawnPointToPlace += isAdded ? 1 : -1;
-            if (this.itemToPlaceDataService.numberSpawnPointToPlace !== 0 && !isAdded) {
-                return;
-            }
-        }
         const item = this.itemToPlaceDataService.getItem(itemType);
         if (item) {
-            item.isActive = isAdded;
+            if (itemType === ItemType.SpawnPoint) {
+                this.itemToPlaceDataService.numberSpawnPointToPlace += isAdded ? 1 : -1;
+                if (this.itemToPlaceDataService.numberSpawnPointToPlace !== 0 && !isAdded) {
+                    return;
+                }
+            } else {
+                this.itemToPlaceDataService.numberItemToPlace += isAdded ? 1 : -1;
+            }
+            if (item.itemType !== ItemType.RandomItem) {
+                item.isActive = isAdded;
+            }
+            if (this.itemToPlaceDataService.numberItemToPlace <= 0) {
+                this.itemToPlaceDataService.changeStateAllItems(false);
+            }
         }
     }
+
     getDraggedItem(): string {
         return this.itemToPlaceDataService.draggedItem;
     }

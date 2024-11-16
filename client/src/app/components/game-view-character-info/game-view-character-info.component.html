@@ -49,8 +49,16 @@
 
     <div class="horizontal-container">
         <div id="inventory-container">
-            <div class="item-container" [style.backgroundImage]="'url(assets/ITEM_FRAME.png)'"></div>
-            <div class="item-container" [style.backgroundImage]="'url(assets/ITEM_FRAME.png)'"></div>
+            <div class="item-container" [style.backgroundImage]="'url(assets/ITEM_FRAME.png)'">
+                @if(this.character.inventory[0]){
+                <img class="item-container" [src]="this.character.inventory[0]" />
+                }
+            </div>
+            <div class="item-container" [style.backgroundImage]="'url(assets/ITEM_FRAME.png)'">
+                @if(this.character.inventory[1]){
+                <img class="item-container" [src]="this.character.inventory[1]" />
+                }
+            </div>
         </div>
         <div class="actions-container">
             <span class="attribute">Mouvements : {{ this.character.movementLeft }}</span>
