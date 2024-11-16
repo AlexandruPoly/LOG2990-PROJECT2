@@ -1,7 +1,7 @@
 import { Component, Input } from '@angular/core';
+import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
 import { InGameService } from '@app/services/in-game/in-game.service';
 import { Character } from '@common/character';
-import { EightBitButtonComponent } from '../eight-bit-button/eight-bit-button.component';
 
 @Component({
     selector: 'app-inventory-full-message',
