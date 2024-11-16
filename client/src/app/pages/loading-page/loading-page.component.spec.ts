@@ -14,7 +14,7 @@ describe('LoadingPageComponent', () => {
     let returnServiceSpy: jasmine.SpyObj<ReturnService>;
 
     beforeEach(() => {
-        loadingPageServiceSpy = jasmine.createSpyObj('LoadingPageService', ['connect', 'disconnect', 'goBackToJoin'], {
+        loadingPageServiceSpy = jasmine.createSpyObj('LoadingPageService', ['connect', 'disconnect'], {
             maxPlayers: 4,
             characterList: [],
             character: MOCK_CHARACTER_1,
@@ -23,7 +23,7 @@ describe('LoadingPageComponent', () => {
         routerSpy = jasmine.createSpyObj('Router', ['navigate'], {
             events: routerEventsSubject.asObservable(),
         });
-        returnServiceSpy = jasmine.createSpyObj('ReturnService', ['goBackToJoin']);
+        returnServiceSpy = jasmine.createSpyObj('ReturnService', ['goBackToCreate']);
 
         TestBed.configureTestingModule({
             providers: [
@@ -74,9 +74,9 @@ describe('LoadingPageComponent', () => {
         expect(loadingPageServiceSpy.connect).toHaveBeenCalled();
     });
 
-    it('should go back to join page on goBackToJoin', () => {
-        component.goBackToJoin();
-        expect(returnServiceSpy.goBackToJoin).toHaveBeenCalled();
+    it('should go back to creation page on goBackToCreate', () => {
+        component.goBackToCreate();
+        expect(returnServiceSpy.goBackToCreate).toHaveBeenCalled();
         expect(loadingPageServiceSpy.disconnect).toHaveBeenCalled();
     });
 

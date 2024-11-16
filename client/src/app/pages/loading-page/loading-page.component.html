@@ -30,6 +30,14 @@
             height="7vh"
             fontSize="15px"
         ></app-eight-bit-button>
+        <app-eight-bit-button
+            (click)="loadingPageService.addVirtualPlayer()"
+            label="Ajouter un Joueur Virtuel"
+            backgroundColor="#0000ff"
+            width="25vw"
+            height="7vh"
+            fontSize="15px"
+        ></app-eight-bit-button>
     </section>
     }
     <h2 class="header-item">
@@ -38,5 +46,5 @@
     <app-player-list-loading></app-player-list-loading>
     <app-error-box></app-error-box>
     <app-stars-background></app-stars-background>
-    <app-return-button (return)="goBackToJoin()"></app-return-button>
+    <app-return-button (return)="goBackToCreate()"></app-return-button>
 </div>

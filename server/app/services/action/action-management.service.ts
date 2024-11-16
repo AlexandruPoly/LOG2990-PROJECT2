@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { ActionService } from './action.service';
-
+import { GameUtils } from '@app/services/game-utils/game-utils.service';
 import { MOVEMENT_INTERVAL } from '@app/const/const-values';
 import { Character } from '@common/character';
 import { LogMessage } from '@common/cons-log';
@@ -18,6 +18,7 @@ export class ActionManagementService {
         private gameDataService: GameDataService,
         private movementService: MovementService,
         private turnManagementService: TurnManagementService,
+        private gameUtils: GameUtils,
     ) {}
 
     handleAction(server: Server, accessCode: string, characterId: string, actionPosition: Coordinate) {
@@ -42,7 +43,6 @@ export class ActionManagementService {
                 message: LogMessage.InvalidMove,
                 sentTime: this.gameDataService.getCurrentTime(),
             });
-            server.to(accessCode).emit(SocketEvent.PlayerMoved);
             return;
         }
         this.turnManagementService.pauseTurnTimer(accessCode);
@@ -82,8 +82,8 @@ export class ActionManagementService {
             }
 
             player.movementLeft = player.movementLeft - tileCost;
-            if (itemOnTile) return;
             this.emitPlayerList(accessCode, server);
+            if (itemOnTile) return;
         }
         this.turnManagementService.resumeTurnTimer(accessCode, server);
     }
@@ -92,7 +92,7 @@ export class ActionManagementService {
     }
     async getActionsAvailable(server: Server, accessCode: string) {
         const activePlayer = this.gameDataService.getActivePlayer(accessCode);
-        const actionPossible = this.actionService.isActionPossible(accessCode);
+        const actionPossible = this.gameUtils.calculatePossibleActions(this.gameDataService, accessCode, activePlayer);
         const gameMap = this.gameDataService.getGameMap(accessCode);
         const reachableTileInfo = await this.movementService.calculateReachableTilesWithPaths(
             gameMap.mapGrid,
@@ -101,8 +101,19 @@ export class ActionManagementService {
             activePlayer.movementLeft,
         );
         if (this.verifyPlayerCanContinueTurn(actionPossible, activePlayer)) {
-            server.to(activePlayer.socketId).emit(SocketEvent.PossibleActions, { actionTab: actionPossible, possibleMoves: reachableTileInfo });
-        } else this.turnManagementService.endTurn(server, accessCode);
+            if (activePlayer.isVirtual) {
+                this.turnManagementService.handleVirtualPlayerTurn(server, accessCode, activePlayer);
+            } else {
+                server.to(activePlayer.socketId).emit(SocketEvent.PossibleActions, {
+                    actionTab: actionPossible,
+                    possibleMoves: reachableTileInfo,
+                });
+            }
+        } else {
+            if (!activePlayer.isVirtual) {
+                this.turnManagementService.endTurn(server, accessCode);
+            }
+        }
     }
 
     handleItemDropped(server: Server, accessCode: string, character: Character, item: string) {

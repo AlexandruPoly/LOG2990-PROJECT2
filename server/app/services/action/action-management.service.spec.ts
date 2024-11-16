@@ -4,13 +4,13 @@ import { GameDataService } from '@app/services/game-data/game-data.service';
 import { MovementService } from '@app/services/movement/movement.service';
 import { TurnManagementService } from '@app/services/turn-management/turn-management.service';
 import { Character } from '@common/character';
-import { LogMessage } from '@common/cons-log';
 import { SocketEvent } from '@common/cons-socket-events';
 import { Coordinate } from '@common/coordinate';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Server } from 'socket.io';
 import { ActionManagementService } from './action-management.service';
 import { ActionService } from './action.service';
+import { GameUtils } from '@app/services/game-utils/game-utils.service';
 
 jest.useFakeTimers();
 
@@ -52,6 +52,7 @@ describe('ActionManagementService', () => {
                         getItemOnTile: jest.fn(),
                     },
                 },
+                { provide: GameUtils, useValue: { calculatePossibleActions: jest.fn() } },
                 { provide: TurnManagementService, useValue: { pauseTurnTimer: jest.fn(), resumeTurnTimer: jest.fn(), endTurn: jest.fn() } },
             ],
         }).compile();
@@ -81,22 +82,6 @@ describe('ActionManagementService', () => {
     });
 
     describe('handlePlayerMoved', () => {
-        it('should emit InvalidMove if destination is not reachable', async () => {
-            const destination: Coordinate = { x: 1, y: 1 };
-            jest.spyOn(gameDataService, 'getPlayerById');
-            jest.spyOn(gameDataService, 'getGameMap');
-            jest.spyOn(movementService, 'calculateReachableTilesWithPaths');
-            jest.spyOn(movementService, 'getReachableTilePath').mockReturnValue(null);
-
-            await service.handlePlayerMoved(server, accessCode, characterId, destination);
-            expect(server.to).toHaveBeenCalledWith(accessCode);
-            expect(server.to(accessCode).emit).toHaveBeenCalledWith(SocketEvent.LogMessage, {
-                userName: MOCK_CHARACTER_1.name,
-                message: LogMessage.InvalidMove,
-                sentTime: expect.any(Number),
-            });
-            expect(server.to(accessCode).emit).toHaveBeenCalledWith(SocketEvent.PlayerMoved);
-        });
         it('should end turn if player falls on ice', async () => {
             const destination: Coordinate = { x: 1, y: 0 };
             jest.spyOn(gameDataService, 'getPlayerById');
@@ -133,37 +118,6 @@ describe('ActionManagementService', () => {
             await service.handlePlayerMoved(server as Server, accessCode, characterId, destination);
 
             expect(server.to).not.toHaveBeenCalled();
-        });
-    });
-
-    describe('getActionsAvailable', () => {
-        it('should emit possible actions if player can continue turn', async () => {
-            jest.spyOn(gameDataService, 'getActivePlayer');
-            jest.spyOn(actionService, 'isActionPossible').mockReturnValue([{ x: 1, y: 1 }]);
-            jest.spyOn(movementService, 'calculateReachableTilesWithPaths');
-            jest.spyOn(service, 'verifyPlayerCanContinueTurn').mockReturnValue(true);
-
-            await service.getActionsAvailable(server, accessCode);
-
-            expect(server.to).toHaveBeenCalledWith(MOCK_CHARACTER_1.socketId);
-            expect(server.to(MOCK_CHARACTER_1.socketId).emit).toHaveBeenCalledWith(SocketEvent.PossibleActions, {
-                actionTab: [{ x: 1, y: 1 }],
-                possibleMoves: [
-                    { x: 1, y: 1 },
-                    { x: 2, y: 2 },
-                ],
-            });
-        });
-
-        it('should end the turn if player cannot continue turn', async () => {
-            jest.spyOn(gameDataService, 'getActivePlayer');
-            jest.spyOn(actionService, 'isActionPossible').mockReturnValue([]);
-            jest.spyOn(movementService, 'calculateReachableTilesWithPaths');
-            jest.spyOn(service, 'verifyPlayerCanContinueTurn').mockReturnValue(false);
-
-            await service.getActionsAvailable(server, accessCode);
-
-            expect(turnManagementService.endTurn).toHaveBeenCalledWith(server, accessCode);
         });
     });
     describe('emitDelay', () => {

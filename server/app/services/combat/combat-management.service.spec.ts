@@ -8,6 +8,7 @@ import { SocketEvent } from '@common/cons-socket-events';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Server } from 'socket.io';
 import { CombatManagementService } from './combat-management.service';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 
 describe('CombatManagementService', () => {
     let service: CombatManagementService;
@@ -62,6 +63,12 @@ describe('CombatManagementService', () => {
                         startEndGameTimer: jest.fn(),
                         resumeTurnTimer: jest.fn(),
                         endTurn: jest.fn(),
+                    },
+                },
+                {
+                    provide: EventEmitter2,
+                    useValue: {
+                        emit: jest.fn(),
                     },
                 },
             ],
