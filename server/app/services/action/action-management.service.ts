@@ -82,8 +82,8 @@ export class ActionManagementService {
             }
 
             player.movementLeft = player.movementLeft - tileCost;
-            if (itemOnTile) return;
             this.emitPlayerList(accessCode, server);
+            if (itemOnTile) return;
         }
         this.turnManagementService.resumeTurnTimer(accessCode, server);
     }
