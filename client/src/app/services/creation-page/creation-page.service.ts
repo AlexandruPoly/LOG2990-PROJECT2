@@ -31,7 +31,7 @@ export class CreationPageService {
         this.joinPageService.skins.set(SKIN_LIST);
         const dialogRef = this.dialog.open(CharacterCreationDialogComponent);
         dialogRef.afterClosed().subscribe(async (result) => {
-            if (result) {
+            if (result.character) {
                 const selectedGameMapID = this.selectedMap()?._id;
 
                 if (selectedGameMapID) {

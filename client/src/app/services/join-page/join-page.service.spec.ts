@@ -67,15 +67,17 @@ describe('JoinPageService', () => {
         expect(errorService.errorMessage.set).toHaveBeenCalledWith('Room not joinable');
     });
 
-    it('should open character creation dialog and navigate to loading page on close', async () => {
+    it('should open character creation dialog and navigate to loading page on close if room is still joinable', async () => {
         const dialogRefSpy = jasmine.createSpyObj({
             afterClosed: of({ character: {} as Character }),
             backdropClick: of({ skin: {} as Skin }),
             close: {},
         });
         dialog.open.and.returnValue(dialogRefSpy);
+        spyOn(service, 'isRoomJoinable').and.resolveTo(true);
 
         await service.createCharacter();
+
         expect(dialog.open).toHaveBeenCalledWith(CharacterCreationDialogComponent);
         expect(router.navigate).toHaveBeenCalledWith(['/loading'], { state: { character: {}, accessCode: undefined } });
         expect(socketClientService.disconnect).toHaveBeenCalled();
