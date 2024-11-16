@@ -32,6 +32,11 @@ export class RoomGateway {
     handleChangeDebugState(client: Socket, accessCode: string) {
         this.gameViewManagementService.changeDebugState(accessCode, this.server);
     }
+ 
+    @SubscribeMessage(SocketEvent.PlayerTeleported)
+    handlePlayerTeleported(client: Socket, data: { accessCode: string; destination: Coordinate; character: Character }) {
+        this.actionManagementService.teleportPlayer(this.server, data.accessCode, data.destination, data.character.id);
+    }
 
     @SubscribeMessage(SocketEvent.StartFirstTurn)
     handleStartFirstTurn(client: Socket, accessCode: string) {

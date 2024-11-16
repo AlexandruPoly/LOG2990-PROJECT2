@@ -19,11 +19,11 @@ export class ActionManagementService {
         private movementService: MovementService,
         private turnManagementService: TurnManagementService,
     ) {}
-
     handleAction(server: Server, accessCode: string, characterId: string, actionPosition: Coordinate) {
         if (this.actionService.actionPerformedOn(server, accessCode, actionPosition, this.gameDataService.getPlayerById(accessCode, characterId)))
             this.getActionsAvailable(server, accessCode);
     }
+    
     async handlePlayerMoved(server: Server, accessCode: string, characterId: string, destination: Coordinate) {
         const player = this.gameDataService.getPlayerById(accessCode, characterId);
         const gameMap = this.gameDataService.getGameMap(accessCode);
@@ -44,7 +44,6 @@ export class ActionManagementService {
                 message: LogMessage.InvalidMove,
                 sentTime: this.gameDataService.getCurrentTime(),
             });
-            server.to(accessCode).emit(SocketEvent.PlayerMoved);
             return;
         }
         this.turnManagementService.pauseTurnTimer(accessCode);
@@ -125,7 +124,17 @@ export class ActionManagementService {
             });
         }
     }
-
+    async teleportPlayer(server: Server, accessCode: string, destination: Coordinate, characterId: string) {
+        const player = this.gameDataService.getPlayerById(accessCode, characterId);
+        const tileToTeleportTo = this.gameDataService.getGameMapTile(accessCode, destination);
+        const playerList = this.gameDataService.getPlayerList(accessCode);
+        this.turnManagementService.pauseTurnTimer(accessCode);
+        if(this.movementService.isTileAvailable(tileToTeleportTo, destination, playerList)) {
+            player.position = destination;
+            this.emitPlayerList(accessCode, server);
+        }
+        this.turnManagementService.resumeTurnTimer(accessCode, server); 
+    }
     verifyPlayerCanContinueTurn(actionTab: Coordinate[], playerTurn: Character): boolean {
         return (playerTurn.actionsLeft > 0 && actionTab.length > 0) || playerTurn.movementLeft > 0;
     }
