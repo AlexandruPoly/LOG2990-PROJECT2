@@ -1,16 +1,15 @@
-import { Injectable } from '@nestjs/common';
-import { ActionService } from './action.service';
-
-import { MOVEMENT_INTERVAL } from '@app/const/const-values';
+import { BONUS_STAT, MOVEMENT_INTERVAL } from '@app/const/const-values';
 import { Character } from '@common/character';
 import { LogMessage } from '@common/cons-log';
 import { SocketEvent } from '@common/cons-socket-events';
 import { ItemType } from '@common/const-items';
 import { Coordinate } from '@common/coordinate';
+import { Injectable } from '@nestjs/common';
 import { Server } from 'socket.io';
 import { GameDataService } from '../game-data/game-data.service';
 import { MovementService } from '../movement/movement.service';
 import { TurnManagementService } from '../turn-management/turn-management.service';
+import { ActionService } from './action.service';
 
 @Injectable()
 export class ActionManagementService {
@@ -34,6 +33,7 @@ export class ActionManagementService {
             player.position,
             this.gameDataService.getPlayerList(accessCode),
             player.movementLeft,
+            player.inventory.includes(ItemType.JetPack),
         );
 
         let reachableTileInfo = this.movementService.getReachableTilePath(possibleMoves, destination);
@@ -51,14 +51,11 @@ export class ActionManagementService {
             await this.emitDelay(MOVEMENT_INTERVAL);
             player.position = reachableTileInfo.path[i];
 
-            const tileCost = this.movementService.getMovementCostForTileType(
-                gameMap.mapGrid[reachableTileInfo.path[i].x][reachableTileInfo.path[i].y],
-            );
+            let tileCost = this.movementService.getMovementCostForTileType(gameMap.mapGrid[reachableTileInfo.path[i].x][reachableTileInfo.path[i].y]);
 
             const itemOnTile = this.movementService.getItemOnTile(gameMap.mapGrid[reachableTileInfo.path[i].x][reachableTileInfo.path[i].y]);
 
             if (itemOnTile) {
-                console.log(reachableTileInfo);
                 this.handleItemPickedUp(accessCode, characterId, reachableTileInfo.path[i], itemOnTile);
                 server.to(accessCode).emit(SocketEvent.ItemsOnMapChanged, {
                     gameMap: this.gameDataService.getGameMap(accessCode),
@@ -71,7 +68,10 @@ export class ActionManagementService {
                 this.turnManagementService.resumeTurnTimer(accessCode, server);
             }
 
-            if (this.movementService.fallOnIce(gameMap.mapGrid[reachableTileInfo.path[i].x][reachableTileInfo.path[i].y].tileType)) {
+            if (
+                !player.inventory.includes(ItemType.IceSkates) &&
+                this.movementService.fallOnIce(gameMap.mapGrid[reachableTileInfo.path[i].x][reachableTileInfo.path[i].y].tileType)
+            ) {
                 server.to(accessCode).emit(SocketEvent.LogMessage, {
                     userName: player.name,
                     message: LogMessage.FailOnIce,
@@ -81,6 +81,8 @@ export class ActionManagementService {
                 this.turnManagementService.endTurn(server, accessCode);
                 return;
             }
+
+            if (tileCost === Infinity && player.inventory.includes(ItemType.JetPack)) tileCost = 1;
 
             player.movementLeft = player.movementLeft - tileCost;
             if (itemOnTile) return;
@@ -100,6 +102,7 @@ export class ActionManagementService {
             activePlayer.position,
             this.gameDataService.getPlayerList(accessCode),
             activePlayer.movementLeft,
+            activePlayer.inventory.includes(ItemType.JetPack),
         );
         if (this.verifyPlayerCanContinueTurn(actionPossible, activePlayer)) {
             server.to(activePlayer.socketId).emit(SocketEvent.PossibleActions, { actionTab: actionPossible, possibleMoves: reachableTileInfo });
@@ -115,24 +118,24 @@ export class ActionManagementService {
     }
 
     handleItemPickedUp(accessCode: string, characterId: string, position: Coordinate, itemOnTile: string) {
-        this.gameDataService.getPlayerById(accessCode, characterId).inventory.push(itemOnTile);
-        console.log(position);
+        const player = this.gameDataService.getPlayerById(accessCode, characterId);
+        player.inventory.push(itemOnTile);
         delete this.gameDataService.getGameMapTile(accessCode, position).itemType;
         switch (itemOnTile) {
             case ItemType.LightSaber:
-                this.gameDataService.getPlayerById(accessCode, characterId).damage += 2;
+                player.damage += BONUS_STAT;
                 break;
             case ItemType.Helmet:
-                this.gameDataService.getPlayerById(accessCode, characterId).defense += 2;
+                player.defense += BONUS_STAT;
                 break;
-            case ItemType.IceSkates:
-                break;
-            case ItemType.JetPack:
-                break;
-            case ItemType.Portal:
-                break;
-            case ItemType.RayGun:
-                break;
+            case ItemType.HoverBoard:
+                if (player.inventory.length === 1) {
+                    player.movementLeft = player.movementLeft * 2;
+                    break;
+                }
+        }
+        if (player.inventory.includes(ItemType.HoverBoard) && itemOnTile !== ItemType.HoverBoard) {
+            player.movementLeft = Math.floor(player.movementLeft / 2);
         }
     }
 
@@ -142,18 +145,10 @@ export class ActionManagementService {
 
         switch (item) {
             case ItemType.LightSaber:
-                player.damage -= 2;
+                player.damage -= BONUS_STAT;
                 break;
             case ItemType.Helmet:
-                player.defense -= 2;
-                break;
-            case ItemType.IceSkates:
-                break;
-            case ItemType.JetPack:
-                break;
-            case ItemType.Portal:
-                break;
-            case ItemType.RayGun:
+                player.defense -= BONUS_STAT;
                 break;
         }
 

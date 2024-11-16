@@ -156,7 +156,6 @@ export class EditionPageItemGroupService {
             if (item.itemType !== ItemType.RandomItem) {
                 item.isActive = isAdded;
             }
-            // console.log(this.itemToPlaceDataService.numberItemToPlace);
             if (this.itemToPlaceDataService.numberItemToPlace <= 0) {
                 this.itemToPlaceDataService.changeStateAllItems(false);
             }

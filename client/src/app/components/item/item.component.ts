@@ -30,8 +30,8 @@ export class ItemComponent {
                 return ItemDescription.LightSaber;
             case ItemType.Helmet:
                 return ItemDescription.Helmet;
-            case ItemType.Portal:
-                return ItemDescription.Portal;
+            case ItemType.HoverBoard:
+                return ItemDescription.HoverBoard;
             case ItemType.RayGun:
                 return ItemDescription.RayGun;
             case ItemType.JetPack:

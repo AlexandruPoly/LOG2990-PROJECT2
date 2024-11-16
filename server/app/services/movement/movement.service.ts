@@ -14,6 +14,7 @@ export class MovementService {
         startingCoordinate: Coordinate,
         characterList: Character[],
         maxMoves: number,
+        hasJetPack: boolean,
     ): Promise<ReachableTileInfo[]> {
         const numRows = tiles.length;
         const numCols = tiles[0].length;
@@ -52,7 +53,9 @@ export class MovementService {
 
                 if (this.testValidCoordinate({ x: newRow, y: newCol }, numRows, numCols)) {
                     const neighborTile = tiles[newRow][newCol];
-                    const moveCost = this.movementCost(neighborTile.tileType);
+                    let moveCost = this.movementCost(neighborTile.tileType);
+
+                    if (moveCost === Infinity && hasJetPack) moveCost = 1;
 
                     if (moveCost === Infinity || this.isCharacterOnTile(characterList, { x: newRow, y: newCol })) {
                         continue;
@@ -81,6 +84,8 @@ export class MovementService {
                 return 1;
             case TileType.OpenedDoor:
                 return 1;
+            default:
+                return Infinity;
         }
     }
 

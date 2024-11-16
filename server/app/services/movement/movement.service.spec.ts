@@ -238,7 +238,6 @@ describe('MovementService', () => {
             const spawnPoint: Coordinate = { x: 0, y: 0 };
             const player = MOCK_CHARACTER_1;
             const characterList: Character[] = [];
-            console.log('player', player.position, spawnPoint);
             const result = service.getFirstPossibleRespawnPosition(mapGrid, spawnPoint, player, characterList);
 
             expect(result).toEqual(spawnPoint);

@@ -4,6 +4,7 @@ import { TimerService } from '@app/services/timer/timer.service';
 import { Character } from '@common/character';
 import { LogMessage } from '@common/cons-log';
 import { SocketEvent } from '@common/cons-socket-events';
+import { ItemType } from '@common/const-items';
 import { Injectable } from '@nestjs/common';
 import { Server } from 'socket.io';
 import { GameDataService } from '../game-data/game-data.service';
@@ -59,7 +60,7 @@ export class TurnManagementService {
         server.to(this.gameDataService.getActivePlayer(accessCode).socketId).emit(SocketEvent.ResumeTurn);
     }
     resetPlayerInfo(player: Character) {
-        player.movementLeft = player.speed;
+        player.movementLeft = player.inventory.includes(ItemType.HoverBoard) && player.inventory.length === 1 ? player.speed * 2 : player.speed;
         player.actionsLeft = 1;
     }
     startEndGameTimer(server: Server, accessCode: string) {
