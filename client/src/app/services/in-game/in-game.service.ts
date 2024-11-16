@@ -199,5 +199,9 @@ export class InGameService {
             this.gameDataService.gameMap = data.gameMap;
             this.gameDataService.characterList = data.characterList;
         });
+        this.gameDataService.socketClientService.on(SocketEvent.PlayerQuit, (data: { remainingPlayers: Character[]; gameMap: GameMap }) => {
+            this.gameDataService.characterList = data.remainingPlayers;
+            this.gameDataService.gameMap = data.gameMap;
+        });
     }
 }

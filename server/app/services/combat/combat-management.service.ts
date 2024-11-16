@@ -1,12 +1,12 @@
 import { COMBAT_TURN_DURATION, COMBAT_TURN_DURATION_NO_FLEE, MAX_GAMES_WON } from '@app/const/const-values';
 import { CombatService } from '@app/services/combat/combat.service';
+import { GameDataService } from '@app/services/game-data/game-data.service';
+import { TurnManagementService } from '@app/services/turn-management/turn-management.service';
 import { Character } from '@common/character';
 import { LogMessage } from '@common/cons-log';
 import { SocketEvent } from '@common/cons-socket-events';
 import { Injectable } from '@nestjs/common';
 import { Server } from 'socket.io';
-import { GameDataService } from '../game-data/game-data.service';
-import { TurnManagementService } from '../turn-management/turn-management.service';
 
 @Injectable()
 export class CombatManagementService {
@@ -47,8 +47,8 @@ export class CombatManagementService {
         if (defender.health <= 0) {
             attacker.gamesWon++;
 
-            this.combatService.respawnPlayer(accessCode, defender);
             this.combatService.dropAllItems(accessCode, defender);
+            this.combatService.respawnPlayer(accessCode, defender);
             server.to(accessCode).emit(SocketEvent.ItemsOnMapChanged, { gameMap: this.gameDataService.getGameMap(accessCode) });
             server.to(accessCode).emit(SocketEvent.LogMessage, {
                 userName: attacker.name,
@@ -65,7 +65,7 @@ export class CombatManagementService {
                 attackData: response,
                 sentTime: this.gameDataService.getCurrentTime(),
             });
-            this.combatService.endTurn(accessCode, server);
+            this.combatService.endTurn(accessCode);
             this.startCombatTimer(accessCode, [attacker.socketId, defender.socketId], server);
         }
     }
@@ -91,14 +91,12 @@ export class CombatManagementService {
                 sentTime: this.gameDataService.getCurrentTime(),
                 userName2: defender.name,
             });
-            this.combatService.endTurn(accessCode, server);
+            this.combatService.endTurn(accessCode);
             this.startCombatTimer(accessCode, [attacker.socketId, defender.socketId], server);
         }
     }
     combatEnd(server: Server, accessCode: string, playerOne: Character, playerTwo: Character) {
         const activePlayerId = this.gameDataService.getActivePlayer(accessCode).id;
-        const hasActivePlayerBeenDefeated =
-            (playerOne.health <= 0 && playerOne.id === activePlayerId) || (playerTwo.health <= 0 && playerTwo.id === activePlayerId);
 
         this.gameDataService.setIsInCombat(accessCode, false);
         this.combatService.resetPlayerHealth(accessCode);
@@ -109,7 +107,7 @@ export class CombatManagementService {
             return;
         } else {
             server.to([playerOne.socketId, playerTwo.socketId]).emit(SocketEvent.CombatEnded, { playerOne, playerTwo });
-            if (hasActivePlayerBeenDefeated) this.turnManagementService.endTurn(server, accessCode);
+            if (playerTwo.id === activePlayerId) this.turnManagementService.endTurn(server, accessCode);
             else this.turnManagementService.resumeTurnTimer(accessCode, server);
             server.to(accessCode).emit(SocketEvent.UpdatePlayerList, this.gameDataService.getPlayerList(accessCode));
         }
@@ -134,6 +132,7 @@ export class CombatManagementService {
         server.to([playerWon.socketId]).emit(SocketEvent.CombatEnded, { playerOne: playerWon, playerTwo: playerQuit });
     }
     handlePlayerExit(accessCode: string, playerData: Character, server: Server) {
+        this.combatService.dropAllItems(accessCode, playerData);
         if (!this.gameDataService.getIsInCombat(accessCode)) return;
         const attacker = this.gameDataService.getPlayerAttacker(accessCode);
         const defender = this.gameDataService.getPlayerDefender(accessCode);

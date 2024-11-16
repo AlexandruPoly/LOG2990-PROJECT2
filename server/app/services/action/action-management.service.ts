@@ -1,4 +1,7 @@
 import { BONUS_STAT, MOVEMENT_INTERVAL } from '@app/const/const-values';
+import { GameDataService } from '@app/services/game-data/game-data.service';
+import { MovementService } from '@app/services/movement/movement.service';
+import { TurnManagementService } from '@app/services/turn-management/turn-management.service';
 import { Character } from '@common/character';
 import { LogMessage } from '@common/cons-log';
 import { SocketEvent } from '@common/cons-socket-events';
@@ -6,9 +9,6 @@ import { ItemType } from '@common/const-items';
 import { Coordinate } from '@common/coordinate';
 import { Injectable } from '@nestjs/common';
 import { Server } from 'socket.io';
-import { GameDataService } from '../game-data/game-data.service';
-import { MovementService } from '../movement/movement.service';
-import { TurnManagementService } from '../turn-management/turn-management.service';
 import { ActionService } from './action.service';
 
 @Injectable()
@@ -36,7 +36,7 @@ export class ActionManagementService {
             player.inventory.includes(ItemType.JetPack),
         );
 
-        let reachableTileInfo = this.movementService.getReachableTilePath(possibleMoves, destination);
+        const reachableTileInfo = this.movementService.getReachableTilePath(possibleMoves, destination);
         if (!reachableTileInfo) {
             server.to(accessCode).emit(SocketEvent.LogMessage, {
                 userName: player.name,
@@ -97,7 +97,7 @@ export class ActionManagementService {
         const activePlayer = this.gameDataService.getActivePlayer(accessCode);
         const actionPossible = this.actionService.isActionPossible(accessCode);
         const gameMap = this.gameDataService.getGameMap(accessCode);
-        let reachableTileInfo = await this.movementService.calculateReachableTilesWithPaths(
+        const reachableTileInfo = await this.movementService.calculateReachableTilesWithPaths(
             gameMap.mapGrid,
             activePlayer.position,
             this.gameDataService.getPlayerList(accessCode),

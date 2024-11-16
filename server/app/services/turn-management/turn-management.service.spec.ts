@@ -1,10 +1,11 @@
+import { Timer } from '@app/interfaces/timer';
 import { MOCK_CHARACTER_1 } from '@app/mocks/mock-character';
 import { MOCK_TIMER_1 } from '@app/mocks/mock-timers';
 import { GameDataService } from '@app/services/game-data/game-data.service';
 import { TimerService } from '@app/services/timer/timer.service';
 import { SocketEvent } from '@common/cons-socket-events';
 import { Test, TestingModule } from '@nestjs/testing';
-import { Server, Socket } from 'socket.io';
+import { Server } from 'socket.io';
 import { TurnManagementService } from './turn-management.service';
 
 describe('TurnManagementService', () => {
@@ -12,7 +13,6 @@ describe('TurnManagementService', () => {
     let gameDataService: GameDataService;
     let timerService: TimerService;
 
-    let mockClient: Socket;
     const mockEmit = jest.fn();
     const mockServer: Partial<Server> = {
         to: jest.fn().mockReturnValue({ emit: mockEmit }),
@@ -63,7 +63,7 @@ describe('TurnManagementService', () => {
 
     describe('startBreak', () => {
         it('should start the break timer', () => {
-            const initializeTimerSpy = jest.spyOn(timerService, 'initializeTimer').mockReturnValue({} as any);
+            const initializeTimerSpy = jest.spyOn(timerService, 'initializeTimer').mockReturnValue({} as Timer);
             const resetPlayerInfoSpy = jest.spyOn(service, 'resetPlayerInfo').mockImplementation();
             const setActivePlayerSpy = jest.spyOn(gameDataService, 'setActivePlayer').mockImplementation();
 
@@ -80,7 +80,7 @@ describe('TurnManagementService', () => {
 
     describe('startTurn', () => {
         it('should start the turn timer', () => {
-            const initializeTimerSpy = jest.spyOn(timerService, 'initializeTimer').mockReturnValue({} as any);
+            const initializeTimerSpy = jest.spyOn(timerService, 'initializeTimer').mockReturnValue({} as Timer);
             const getActivePlayerSpy = jest.spyOn(gameDataService, 'getActivePlayer').mockReturnValue(MOCK_CHARACTER_1);
 
             service.startTurn(mockServer as Server, MOCK_ACCESS_CODE);
@@ -99,9 +99,9 @@ describe('TurnManagementService', () => {
     describe('startCombatTurn', () => {
         it('should start the combat turn timer', () => {
             const timerSpy = jest.spyOn(timerService, 'getTimer').mockImplementation();
+            const combatDuration = 10;
             jest.spyOn(service, 'startBreak').mockImplementation();
-
-            service.startCombatTurn('destination', mockServer as Server, MOCK_ACCESS_CODE, 10, jest.fn());
+            service.startCombatTurn('destination', mockServer as Server, MOCK_ACCESS_CODE, combatDuration, jest.fn());
 
             expect(timerSpy).toHaveBeenCalled();
             expect(timerService.setCountDown).toHaveBeenCalled();
@@ -174,7 +174,7 @@ describe('TurnManagementService', () => {
 
     describe('startEndGameTimer', () => {
         it('should start the end game timer', () => {
-            const initializeTimerSpy = jest.spyOn(timerService, 'initializeTimer').mockReturnValue({} as any);
+            const initializeTimerSpy = jest.spyOn(timerService, 'initializeTimer').mockReturnValue({} as Timer);
 
             service.startEndGameTimer(mockServer as Server, MOCK_ACCESS_CODE);
 

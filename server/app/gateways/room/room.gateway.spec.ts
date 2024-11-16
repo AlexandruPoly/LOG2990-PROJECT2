@@ -114,13 +114,18 @@ describe('RoomGateway', () => {
     });
 
     describe('handleIsRoomJoinable', () => {
-        it('should return result from isRoomJoinable', () => {
+        it('should return result from isRoomJoinable', async () => {
             const mockResult = { success: true };
-            jest.spyOn(lobbyManagementService, 'isRoomJoinable').mockReturnValue(mockResult);
+            jest.spyOn(lobbyManagementService, 'isRoomJoinable').mockResolvedValue(mockResult);
 
-            const result = gateway.handleIsRoomJoinable({} as Socket, testAccessCode);
-            expect(result).toBe(mockResult);
-            expect(lobbyManagementService.isRoomJoinable).toHaveBeenCalledWith(testAccessCode);
+            const result = await gateway.handleIsRoomJoinable({} as Socket, testAccessCode);
+            expect(result).toEqual(mockResult);
+
+            const mockIsRoomJoinable = lobbyManagementService.isRoomJoinable as jest.Mock;
+
+            expect(mockIsRoomJoinable).toHaveBeenCalled();
+            const args = mockIsRoomJoinable.mock.calls[0];
+            expect(args).toContain(testAccessCode);
         });
     });
 
@@ -240,8 +245,6 @@ describe('RoomGateway', () => {
     describe('handleAction', () => {
         it('should call handleAction on ActionManagementService', () => {
             const client: Partial<Socket> = {};
-            const data = { action: 'test-action' };
-
             gateway.handleAction(client as Socket, { accessCode: 'string', destination: { x: 1, y: 1 }, character: MOCK_CHARACTER_1 });
             expect(actionManagementService.handleAction).toHaveBeenCalledWith(mockServer, 'string', MOCK_CHARACTER_1.id, { x: 1, y: 1 });
         });

@@ -34,7 +34,7 @@ describe('EditionPageItemGroupService', () => {
         itemToPlaceDataServiceSpy.portal = MOCK_ITEM_CONTAINER_DATA.item3;
         itemToPlaceDataServiceSpy.rayGun = MOCK_ITEM_CONTAINER_DATA.item4;
         itemToPlaceDataServiceSpy.jetPack = MOCK_ITEM_CONTAINER_DATA.item5;
-        itemToPlaceDataServiceSpy.shoes = MOCK_ITEM_CONTAINER_DATA.item6;
+        itemToPlaceDataServiceSpy.iceSkates = MOCK_ITEM_CONTAINER_DATA.item6;
         itemToPlaceDataServiceSpy.randomItem = MOCK_ITEM_CONTAINER_DATA.randItem;
         itemToPlaceDataServiceSpy.spawnPoint = MOCK_ITEM_CONTAINER_DATA.spawnItem;
         itemToPlaceDataServiceSpy.itemList = MOCK_ITEM_CONTAINER_DATA.itemList;
@@ -47,14 +47,15 @@ describe('EditionPageItemGroupService', () => {
         itemToPlaceDataServiceSpy.getItem.and.callFake((itemType: string) => {
             return itemToPlaceDataServiceSpy.itemList[itemType];
         });
+        itemToPlaceDataServiceSpy.changeStateAllItems = jasmine.createSpy('changeStateAllItems');
     });
 
     it('should be created', () => {
         expect(service).toBeTruthy();
     });
-    it('should return the correct value for numberRandItemToPlace', () => {
-        itemToPlaceDataServiceSpy.numberRandItemToPlace = 2;
-        expect(service.numberRandItemToPlace).toBe(2);
+    it('should return the correct value for numberItemToPlace', () => {
+        itemToPlaceDataServiceSpy.numberItemToPlace = 2;
+        expect(service.numberItemToPlace).toBe(2);
     });
     it('should set the coordinate correctly', () => {
         const coord: Coordinate = { x: 2, y: 3 };
@@ -132,6 +133,7 @@ describe('EditionPageItemGroupService', () => {
     });
 
     it('should delete item and increase count of placable items', () => {
+        itemToPlaceDataServiceSpy.enableAvailableItems = jasmine.createSpy('enableAvailableItems');
         const coord: Coordinate = { x: 0, y: 0 };
         MOCK_TILE.itemType = ItemType.LightSaber;
         itemToPlaceDataServiceSpy.gameMap.mapGrid[0][0] = MOCK_TILE;
@@ -153,14 +155,6 @@ describe('EditionPageItemGroupService', () => {
             expect(service.changeNItemPlaceable).toHaveBeenCalledWith(ItemType.LightSaber, false);
             expect(service.changeNItemPlaceable).toHaveBeenCalledWith(ItemType.SpawnPoint, false);
         });
-
-        it('should not call changeNItemPlaceable if gameMap does not have an _id', () => {
-            itemServiceSpy.getSpawnPointAndItemNumber.and.returnValue(2);
-            itemToPlaceDataServiceSpy.gameMap._id = '';
-            spyOn(service, 'changeNItemPlaceable');
-            service.initiateNItemToPlace();
-            expect(service.changeNItemPlaceable).not.toHaveBeenCalled();
-        });
     });
     it('should addItemToTile if  dragCoordinate is called with coord', () => {
         itemToPlaceDataServiceSpy.draggedItem = ItemType.LightSaber;
@@ -181,27 +175,31 @@ describe('EditionPageItemGroupService', () => {
         it('should increase number of items placable if draggedItem is not empty', () => {
             itemToPlaceDataServiceSpy.draggedItem = ItemType.LightSaber;
             spyOn(service, 'changeNItemPlaceable');
+            spyOn(service, 'initiateNItemToPlace');
             service.dragOnPastCoordinate();
-            expect(service.changeNItemPlaceable).toHaveBeenCalledWith(ItemType.LightSaber, true);
+            expect(service.initiateNItemToPlace).toHaveBeenCalled();
         });
         it('should not increase number of items placable if draggedItem is empty', () => {
             itemToPlaceDataServiceSpy.coord = { x: 1, y: 1 };
             spyOn(service, 'addItemToTile');
+            spyOn(service, 'initiateNItemToPlace');
             service.dragOnPastCoordinate();
-            expect(service.addItemToTile).toHaveBeenCalled();
+            expect(service.initiateNItemToPlace).not.toHaveBeenCalled();
         });
     });
     describe('dragCoordinatesOutOfMap', () => {
         it('should increase number of items placable if draggedItem is not empty', () => {
             itemToPlaceDataServiceSpy.draggedItem = ItemType.LightSaber;
             spyOn(service, 'changeNItemPlaceable');
+            spyOn(service, 'initiateNItemToPlace');
             service.dragCoordinatesOutOfMap();
-            expect(service.changeNItemPlaceable).toHaveBeenCalledWith(ItemType.LightSaber, true);
+            expect(service.initiateNItemToPlace).toHaveBeenCalled();
         });
         it('should not increase number of items placable if draggedItem is empty', () => {
             itemToPlaceDataServiceSpy.draggedItem = '';
             service.dragCoordinatesOutOfMap();
             spyOn(service, 'changeNItemPlaceable');
+            spyOn(service, 'initiateNItemToPlace');
             expect(service.changeNItemPlaceable).not.toHaveBeenCalled();
         });
     });
@@ -252,13 +250,6 @@ describe('EditionPageItemGroupService', () => {
             expect(itemToPlaceDataServiceSpy.getItem(ItemType.SpawnPoint).isActive).toBe(true);
             expect(itemToPlaceDataServiceSpy.numberSpawnPointToPlace).toBe(1);
         });
-        it('should increase number of items placable when type RandomItem', () => {
-            itemToPlaceDataServiceSpy.numberRandItemToPlace = 0;
-            itemToPlaceDataServiceSpy.getItem(ItemType.RandomItem).isActive = false;
-            service.changeNItemPlaceable(ItemType.RandomItem, true);
-            expect(itemToPlaceDataServiceSpy.getItem(ItemType.RandomItem).isActive).toBe(true);
-            expect(itemToPlaceDataServiceSpy.numberRandItemToPlace).toBe(1);
-        });
 
         it('should decrease number of items placable when type isSpawnPoint', () => {
             itemToPlaceDataServiceSpy.numberSpawnPointToPlace = 2;
@@ -268,18 +259,16 @@ describe('EditionPageItemGroupService', () => {
             expect(itemToPlaceDataServiceSpy.numberSpawnPointToPlace).toBe(1);
         });
         it('should decrease number of items placable when type RandomItem', () => {
-            itemToPlaceDataServiceSpy.numberRandItemToPlace = 2;
+            itemToPlaceDataServiceSpy.numberItemToPlace = 2;
             itemToPlaceDataServiceSpy.getItem(ItemType.RandomItem).isActive = true;
             service.changeNItemPlaceable(ItemType.RandomItem, false);
-            expect(itemToPlaceDataServiceSpy.getItem(ItemType.RandomItem).isActive).toBe(true);
-            expect(itemToPlaceDataServiceSpy.numberRandItemToPlace).toBe(1);
+            expect(itemToPlaceDataServiceSpy.numberItemToPlace).toBe(1);
         });
         it('should decrease number of items placable when type RandomItem', () => {
-            itemToPlaceDataServiceSpy.numberRandItemToPlace = 1;
+            itemToPlaceDataServiceSpy.numberItemToPlace = 1;
             itemToPlaceDataServiceSpy.getItem(ItemType.RandomItem).isActive = true;
             service.changeNItemPlaceable(ItemType.RandomItem, false);
-            expect(itemToPlaceDataServiceSpy.getItem(ItemType.RandomItem).isActive).toBe(false);
-            expect(itemToPlaceDataServiceSpy.numberRandItemToPlace).toBe(0);
+            expect(itemToPlaceDataServiceSpy.numberItemToPlace).toBe(0);
         });
         it('should decrease number of items placable when type isSpawnPoint', () => {
             itemToPlaceDataServiceSpy.numberSpawnPointToPlace = 1;

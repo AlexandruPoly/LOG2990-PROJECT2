@@ -10,7 +10,7 @@
         </section>
         <section>
             <h2>Choix de personnage</h2>
-            @for(skin of skins; track skin.name) {
+            @for(skin of skins(); track skin.name) {
             <img
                 draggable="false"
                 [src]="skin.skinUrl"
@@ -19,6 +19,7 @@
                 height="75"
                 (click)="selectSkin(skin)"
                 [class.selected-skin]="selectedSkin?.name === skin.name"
+                [class.unavailable]="selectedSkin?.name !== skin.name && !skin.isAvailable"
             />
             }
         </section>

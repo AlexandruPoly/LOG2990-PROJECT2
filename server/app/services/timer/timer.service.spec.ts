@@ -1,4 +1,4 @@
-import { LOWER_BOUND, SECOND_IN_MS, TIME_BETWEEN_TURNS, TURN_DURATION, COMBAT_TURN_DURATION } from '@app/const/const-values';
+import { LOWER_BOUND, SECOND_IN_MS, TURN_DURATION } from '@app/const/const-values';
 import { Timer } from '@app/interfaces/timer';
 import { SocketEvent } from '@common/cons-socket-events';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -13,7 +13,6 @@ describe('TimerService', () => {
     let mockTimer: Timer;
     let mockCallback;
     const testAccessCode = 'test-access-code';
-    
 
     beforeEach(async () => {
         const module: TestingModule = await Test.createTestingModule({
@@ -114,7 +113,7 @@ describe('TimerService', () => {
         it('should call callback function and stop timer when countdown reaches LOWER_BOUND', () => {
             mockTimer.countDown = LOWER_BOUND + 1;
             service.storeTimer(testAccessCode, mockTimer);
-            
+
             service.startTimer(testAccessCode, mockServer, mockTimer, mockCallback);
             jest.advanceTimersByTime(SECOND_IN_MS * 2);
 
@@ -130,7 +129,7 @@ describe('TimerService', () => {
             mockTimer.timeStamp = 5;
             service.storeTimer(testAccessCode, mockTimer);
             jest.spyOn(service, 'startTimer');
-            
+
             service.resumeTimer(testAccessCode, mockServer, mockTimer, mockCallback);
 
             jest.advanceTimersByTime(SECOND_IN_MS);
@@ -141,7 +140,6 @@ describe('TimerService', () => {
 
     describe('initializeTimer', () => {
         const testCountDown = TURN_DURATION;
-        const testExpirationEvent = SocketEvent.TimerExpired;
 
         it('should initialize an existing timer with the given countdown and expiration event', () => {
             const existingTimer: Timer = { countDown: 0, interval: null, timeStamp: null };
@@ -180,7 +178,7 @@ describe('TimerService', () => {
             expect(nonExistentTimer.timeStamp).toBeNull();
         });
     });
-    it('should delete the timer', () => {  
+    it('should delete the timer', () => {
         service.storeTimer(testAccessCode, mockTimer);
         service.deleteTimer(testAccessCode);
 

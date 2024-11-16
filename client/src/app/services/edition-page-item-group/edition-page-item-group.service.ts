@@ -19,7 +19,7 @@ export class EditionPageItemGroupService {
     get numberSpawnPointToPlace(): number {
         return this.itemToPlaceDataService.numberSpawnPointToPlace;
     }
-    get numberRandItemToPlace(): number {
+    get numberItemToPlace(): number {
         return this.itemToPlaceDataService.numberItemToPlace;
     }
     initialize(gameMap: GameMap): void {
@@ -58,12 +58,9 @@ export class EditionPageItemGroupService {
         if (itemType) {
             if (itemType !== ItemType.SpawnPoint && this.itemToPlaceDataService.numberItemToPlace === 0) {
                 this.changeNItemPlaceable(itemType, true);
-                this.removeItemFromTile(coord);
-                this.enableAvailableItems();
-            } else {
-                this.changeNItemPlaceable(itemType, true);
-                this.removeItemFromTile(coord);
             }
+            this.removeItemFromTile(coord);
+            this.enableAvailableItems();
         }
     }
 

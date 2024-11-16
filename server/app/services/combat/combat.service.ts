@@ -7,8 +7,7 @@ import { ItemType } from '@common/const-items';
 import { TileType } from '@common/const-tile';
 import { Coordinate } from '@common/coordinate';
 import { Injectable } from '@nestjs/common';
-import { Server } from 'socket.io';
-import { GameDataService } from '../game-data/game-data.service';
+import { GameDataService } from '@app/services/game-data/game-data.service';
 
 @Injectable()
 export class CombatService {
@@ -55,7 +54,7 @@ export class CombatService {
     }
 
     flee(accessCode: string): boolean {
-        let playerAttacker = this.gameDataService.getPlayerAttacker(accessCode);
+        const playerAttacker = this.gameDataService.getPlayerAttacker(accessCode);
         if (playerAttacker.fleeAttemptRemaining > 0) {
             if (Math.floor(Math.random() * EVADE_CHANCE) + 1 > D6) {
                 return true;
@@ -67,15 +66,15 @@ export class CombatService {
         return false;
     }
 
-    endTurn(accessCode: string, server: Server) {
+    endTurn(accessCode: string) {
         const currentPlayer: Character = this.gameDataService.getPlayerAttacker(accessCode);
         this.gameDataService.setPlayerAttacker(accessCode, this.gameDataService.getPlayerDefender(accessCode));
         this.gameDataService.setPlayerDefender(accessCode, currentPlayer);
     }
 
     resetPlayerHealth(accessCode: string) {
-        let attacker = this.gameDataService.getPlayerAttacker(accessCode);
-        let defender = this.gameDataService.getPlayerDefender(accessCode);
+        const attacker = this.gameDataService.getPlayerAttacker(accessCode);
+        const defender = this.gameDataService.getPlayerDefender(accessCode);
         attacker.health = attacker.maxHealth;
         defender.health = defender.maxHealth;
         this.gameDataService.setPlayerAttacker(accessCode, attacker);

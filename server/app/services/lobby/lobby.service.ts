@@ -1,6 +1,8 @@
 import { MAX_ACCESS_CODE, MIN_ACCESS_CODE } from '@app/const/const-values';
 import { RoomData } from '@app/interfaces/room-data';
 import { Character } from '@common/character';
+import { SKIN_LIST } from '@common/const-skins';
+import { Skin } from '@common/skin';
 import { Injectable } from '@nestjs/common';
 
 @Injectable()
@@ -13,6 +15,7 @@ export class LobbyService {
         const adminPlayer: Character = { ...player, isAdmin: true };
 
         const success = this.addPlayerToRoom(room.accessCode, adminPlayer);
+        if (success) this.selectSkin(room.accessCode, adminPlayer.skin, null);
         return { room, success };
     }
 
@@ -26,6 +29,7 @@ export class LobbyService {
             isLocked: false,
             players: [],
             maxPlayers,
+            skins: SKIN_LIST,
         };
         this.rooms.set(accessCode, room);
         return room;
@@ -101,6 +105,21 @@ export class LobbyService {
     getPlayersInRoom(accessCode: string): Character[] {
         const room = this.getRoom(accessCode);
         return room ? room.players : [];
+    }
+
+    selectSkin(accessCode: string, newSkin: Skin, oldSkin: Skin): Skin[] {
+        const room = this.getRoom(accessCode);
+        if (room && room.skins) {
+            room.skins.forEach((skin) => {
+                if (skin?.name === oldSkin?.name) {
+                    skin.isAvailable = true;
+                } else if (skin?.name === newSkin?.name) {
+                    skin.isAvailable = false;
+                }
+            });
+            return room.skins;
+        }
+        return SKIN_LIST;
     }
 
     randomizePlayerOrder(room: RoomData, startIndex: number, endIndex: number, speed: number): void {

@@ -7,7 +7,7 @@ import { SocketEvent } from '@common/cons-socket-events';
 import { ItemType } from '@common/const-items';
 import { Injectable } from '@nestjs/common';
 import { Server } from 'socket.io';
-import { GameDataService } from '../game-data/game-data.service';
+import { GameDataService } from '@app/services/game-data/game-data.service';
 
 @Injectable()
 export class TurnManagementService {
