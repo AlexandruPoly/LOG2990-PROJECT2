@@ -14,7 +14,7 @@ export const MOCK_EMPTY_PLAYER_STAT = {
 export const MOCK_CHARACTER_1: Character = {
     name: 'Max',
     id: '123',
-    skin: { name: 'skinMax', skinUrl: SKIN_LIST[3].skinUrl },
+    skin: { name: 'skinMax', skinUrl: SKIN_LIST[3].skinUrl, isAvailable: true },
     health: 6,
     speed: 4,
     damage: 4,
@@ -27,11 +27,12 @@ export const MOCK_CHARACTER_1: Character = {
     actionsLeft: 1,
     movementLeft: 4,
     playerStat: { ...MOCK_EMPTY_PLAYER_STAT, totalWin: 1 },
+    inventory: [],
 };
 export const MOCK_CHARACTER_2: Character = {
     name: 'John',
     id: '234',
-    skin: { name: 'skinJohn', skinUrl: SKIN_LIST[4].skinUrl },
+    skin: { name: 'skinJohn', skinUrl: SKIN_LIST[4].skinUrl, isAvailable: true },
     health: 4,
     speed: 6,
     damage: 4,
@@ -44,11 +45,12 @@ export const MOCK_CHARACTER_2: Character = {
     actionsLeft: 1,
     movementLeft: 6,
     playerStat: { ...MOCK_EMPTY_PLAYER_STAT, totalWin: 3 },
+    inventory: [],
 };
 export const MOCK_CHARACTER_3: Character = {
     name: 'Richard',
     id: '345',
-    skin: { name: 'skinRichard', skinUrl: SKIN_LIST[1].skinUrl },
+    skin: { name: 'skinRichard', skinUrl: SKIN_LIST[1].skinUrl, isAvailable: true },
     health: 6,
     speed: 4,
     damage: 4,
@@ -61,12 +63,12 @@ export const MOCK_CHARACTER_3: Character = {
     actionsLeft: 1,
     movementLeft: 4,
     playerStat: MOCK_EMPTY_PLAYER_STAT,
+    inventory: [],
 };
 export const MOCK_ADMIN: Character = {
     name: 'Richard',
     id: '345',
-    skin: { name: 'skinRichard', skinUrl: SKIN_LIST[0].skinUrl },
-
+    skin: { name: 'skinRichard', skinUrl: SKIN_LIST[0].skinUrl, isAvailable: true },
     health: 6,
     speed: 4,
     damage: 4,
@@ -79,6 +81,7 @@ export const MOCK_ADMIN: Character = {
     actionsLeft: 1,
     movementLeft: 4,
     playerStat: MOCK_EMPTY_PLAYER_STAT,
+    inventory: [],
 };
 export const MOCK_CHARACTER_LIST = [MOCK_CHARACTER_1, MOCK_CHARACTER_2, MOCK_CHARACTER_3];
 export const MOCK_CHARACTER_LIST_2 = [MOCK_CHARACTER_1, MOCK_CHARACTER_2, MOCK_CHARACTER_3, MOCK_ADMIN];
@@ -86,7 +89,7 @@ export const MOCK_CHARACTER_LIST_2 = [MOCK_CHARACTER_1, MOCK_CHARACTER_2, MOCK_C
 export const MOCK_CHARACTER_4 = {
     id: 'player-id-2',
     name: 'Player Two',
-    skin: { name: 'Default Skin', skinUrl: 'url-to-skin' },
+    skin: { name: 'Default Skin', skinUrl: 'url-to-skin', isAvailable: true },
     maxHealth: 100,
     health: 100,
     speed: 10,
@@ -99,12 +102,13 @@ export const MOCK_CHARACTER_4 = {
     position: { x: 1, y: 1 },
     movementLeft: 10,
     actionsLeft: 1,
+    inventory: [],
 };
 
 export const MOCK_CHARACTER_5: Character = {
     id: 'player-id-2',
     name: 'Player Two',
-    skin: { name: 'Default Skin', skinUrl: 'url-to-skin' },
+    skin: { name: 'Default Skin', skinUrl: 'url-to-skin', isAvailable: true },
     maxHealth: 100,
     health: 100,
     speed: 10,
@@ -118,4 +122,5 @@ export const MOCK_CHARACTER_5: Character = {
     actionsLeft: 1,
     movementLeft: 10,
     playerStat: MOCK_EMPTY_PLAYER_STAT,
+    inventory: [],
 };

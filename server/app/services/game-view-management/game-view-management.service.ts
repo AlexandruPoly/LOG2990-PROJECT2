@@ -6,8 +6,7 @@ import { GameDataService } from '@app/services/game-data/game-data.service';
 import { TurnManagementService } from '@app/services/turn-management/turn-management.service';
 import { Character } from '@common/character';
 import { SocketEvent } from '@common/cons-socket-events';
-import { ItemType } from '@common/const-items';
-import { TileType } from '@common/const-tile';
+import { AVAILABLE_ITEMS, ItemType } from '@common/const-items';
 import { Coordinate } from '@common/coordinate';
 import { Injectable } from '@nestjs/common';
 import { Server, Socket } from 'socket.io';
@@ -30,6 +29,7 @@ export class GameViewManagementService {
     initializeGameView(accessCode: string, playerList: Character[]) {
         this.gameDataService.setPlayerList(accessCode, playerList);
         this.assignSpawnPointsToPlayers(accessCode);
+        this.transformRandomItems(accessCode);
     }
 
     handleDisconnectGameView(client: Socket, accessCode: string, server: Server): void {
@@ -44,11 +44,16 @@ export class GameViewManagementService {
             const didActivePlayerLeft = playerData.id === this.gameDataService.getActivePlayer(accessCode).id;
             this.turnManagementService.endTurn(server, accessCode, didActivePlayerLeft);
             this.playerExit(accessCode, playerData, server);
-
             const remainingPlayers = this.gameDataService.getPlayerList(accessCode);
-            server.to(accessCode).emit(SocketEvent.UpdatePlayerList, remainingPlayers);
+            const gameMap = this.gameDataService.getGameMap(accessCode);
+            server.to(accessCode).emit(SocketEvent.PlayerQuit, { remainingPlayers, gameMap });
             if (remainingPlayers && remainingPlayers.length === 1) {
-                this.deleteGame(accessCode, server);
+                const isVirtualOnly = remainingPlayers.every((player) => player.isVirtual);
+                if (isVirtualOnly) {
+                    server.emit(SocketEvent.DeleteVirtualPlayers, { accessCode });
+                } else {
+                    this.deleteGame(accessCode, server);
+                }
             }
         }
     }
@@ -126,18 +131,29 @@ export class GameViewManagementService {
         }
         this.gameDataService.setGameMap(accessCode, gameMap);
     }
-    getNumberOfExplorableTilesAndDoors(gameMap: GameMap): { numberTiles: number; numberDoors: number } {
-        let numberTiles = 0;
-        let numberDoors = 0;
-        for (let x = 0; x < gameMap.mapGrid.length; x++) {
-            for (let y = 0; y < gameMap.mapGrid[x].length; y++) {
-                const tileType = gameMap.mapGrid[x][y].tileType;
-                if (tileType === TileType.OpenedDoor || tileType === TileType.ClosedDoor) numberDoors++;
-                if (tileType !== TileType.Wall) {
-                    numberTiles++;
+
+    transformRandomItems(accessCode: string): void {
+        const gameMap = this.gameDataService.getGameMap(accessCode);
+        const randomItems = [];
+        const realItems = [...AVAILABLE_ITEMS];
+        for (const row of gameMap.mapGrid) {
+            for (const tile of row) {
+                const item = tile.itemType;
+                if (item) {
+                    if (item === ItemType.RandomItem) {
+                        randomItems.push(tile);
+                    } else if (item !== ItemType.SpawnPoint) {
+                        const realItemIndex = realItems.findIndex((realItem) => realItem === item);
+                        realItems.splice(realItemIndex, 1);
+                    }
                 }
             }
         }
-        return { numberTiles, numberDoors };
+
+        randomItems.forEach((item) => {
+            const randomItemIndex = Math.floor(Math.random() * realItems.length);
+            item.itemType = realItems[randomItemIndex];
+            realItems.splice(randomItemIndex, 1);
+        });
     }
 }

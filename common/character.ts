@@ -20,4 +20,7 @@ export interface Character {
     movementLeft: number;
     actionsLeft: number;
     playerStat: PlayerStat;
+    isVirtual?: boolean;
+    virtualType?: string;
+    inventory: string[];
 }

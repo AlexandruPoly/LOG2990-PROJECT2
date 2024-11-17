@@ -8,6 +8,7 @@ import { SocketEvent } from '@common/cons-socket-events';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Server } from 'socket.io';
 import { CombatManagementService } from './combat-management.service';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 
 describe('CombatManagementService', () => {
     let service: CombatManagementService;
@@ -31,6 +32,7 @@ describe('CombatManagementService', () => {
                         endTurn: jest.fn(),
                         respawnPlayer: jest.fn(),
                         resetPlayerHealth: jest.fn(),
+                        dropAllItems: jest.fn(),
                     },
                 },
                 {
@@ -48,6 +50,7 @@ describe('CombatManagementService', () => {
                         getIsInCombat: jest.fn().mockReturnValue(true),
                         getCurrentTime: jest.fn().mockReturnValue('0'),
                         changeActivePlayerIndex: jest.fn(),
+                        getGameMap: jest.fn(),
                     },
                 },
 
@@ -60,6 +63,12 @@ describe('CombatManagementService', () => {
                         startEndGameTimer: jest.fn(),
                         resumeTurnTimer: jest.fn(),
                         endTurn: jest.fn(),
+                    },
+                },
+                {
+                    provide: EventEmitter2,
+                    useValue: {
+                        emit: jest.fn(),
                     },
                 },
             ],

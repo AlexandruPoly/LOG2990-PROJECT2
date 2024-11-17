@@ -18,4 +18,8 @@ export class ReturnService {
     goBackToJoin(): void {
         this.router.navigate(['/join']);
     }
+
+    goBackToCreate(): void {
+        this.router.navigate(['/creation']);
+    }
 }

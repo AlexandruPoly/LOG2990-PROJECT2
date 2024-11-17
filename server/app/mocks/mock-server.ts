@@ -5,4 +5,5 @@ export const mockServer = {
     emit: jest.fn(),
     in: jest.fn().mockReturnThis(),
     socketsLeave: jest.fn(),
+    fetchSockets: jest.fn(),
 } as unknown as Server;

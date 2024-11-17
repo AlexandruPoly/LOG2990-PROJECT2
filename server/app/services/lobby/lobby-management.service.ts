@@ -4,17 +4,24 @@ import { GameDataService } from '@app/services/game-data/game-data.service';
 import { LobbyService } from '@app/services/lobby/lobby.service';
 import { Character } from '@common/character';
 import { SocketEvent } from '@common/cons-socket-events';
+import { Skin } from '@common/skin';
 import { Injectable } from '@nestjs/common';
 import { Server, Socket } from 'socket.io';
 import { GameViewManagementService } from '@app/services/game-view-management/game-view-management.service';
+import { VirtualPlayerLobbyService } from '@app/services/virtual-player/virtual-player-lobby/virtual-player-lobby.service';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 
 @Injectable()
 export class LobbyManagementService {
+    // disabled eslint because of the number of parameters due to the event emitter having to be passed for VP creation
+    // eslint-disable-next-line max-params
     constructor(
         private readonly lobbyService: LobbyService,
         private readonly adminService: AdminService,
         private readonly gameDataService: GameDataService,
         private readonly gameViewManager: GameViewManagementService,
+        private readonly virtualPlayerLobbyService: VirtualPlayerLobbyService,
+        private readonly eventEmitter: EventEmitter2,
     ) {}
 
     kickPlayer(client: Socket, data: { accessCode: string; playerId: string }, server: Server) {
@@ -31,6 +38,7 @@ export class LobbyManagementService {
 
     createRoom(client: Socket, data: { maxPlayers: number; character: Character }, server: Server) {
         data.character.socketId = client.id;
+
         const { room, success } = this.lobbyService.createRoomWithAdmin(data.character.id, data.maxPlayers, {
             ...data.character,
             socketId: client.id,
@@ -39,6 +47,7 @@ export class LobbyManagementService {
         if (success) {
             client.join(room.accessCode);
             client.emit(SocketEvent.RoomCreated, room.accessCode);
+            client.emit(SocketEvent.SkinSelected, room.skins);
 
             const players = this.lobbyService.getPlayersInRoom(room.accessCode);
             server.to(room.accessCode).emit(SocketEvent.PlayerJoined, players);
@@ -47,17 +56,38 @@ export class LobbyManagementService {
         }
     }
 
-    isRoomJoinable(accessCode: string) {
-        return this.lobbyService.isRoomJoinable(accessCode);
+    async isRoomJoinable(client: Socket, server: Server, accessCode: string) {
+        await client.join(accessCode);
+        const joinable = this.lobbyService.isRoomJoinable(accessCode);
+        if (joinable) {
+            server.in(accessCode).emit(SocketEvent.SkinSelected, this.lobbyService.selectSkin(accessCode, null, null));
+        }
+        return joinable;
     }
 
-    joinRoom(client: Socket, data: { accessCode: string; character: Character }, server: Server) {
+    async joinRoom(client: Socket, data: { accessCode: string; character: Character }, server: Server) {
+        const joinable = await this.isRoomJoinable(client, server, data.accessCode);
+        if (!joinable.success) return joinable;
+
         data.character.socketId = client.id;
+
+        if (data.character.isVirtual) {
+            data.character = this.virtualPlayerLobbyService.createVirtualPlayer(data.character);
+            this.lobbyService.selectSkin(data.accessCode, data.character.skin, null);
+            data.character.socketId = 'virtual';
+        }
         const success = this.lobbyService.addPlayerToRoom(data.accessCode, data.character);
         if (success) {
-            client.join(data.accessCode);
             const players = this.lobbyService.getPlayersInRoom(data.accessCode);
             server.to(data.accessCode).emit(SocketEvent.PlayerJoined, players);
+        }
+        return null;
+    }
+
+    selectSkin(data: { accessCode: string; newSkin: Skin; oldSkin: Skin }, server: Server) {
+        const skins = this.lobbyService.selectSkin(data.accessCode, data.newSkin, data.oldSkin);
+        if (skins) {
+            server.to(data.accessCode).emit(SocketEvent.SkinSelected, skins);
         }
     }
 
@@ -92,9 +122,21 @@ export class LobbyManagementService {
             this.lobbyService.determinePlayersTurn(room);
             this.gameViewManager.initializeGameView(accessCode, room.players);
             const players = this.lobbyService.getPlayersInRoom(accessCode);
+            const gameData = this.gameDataService.getGameData(accessCode);
+
+            players
+                .filter((player) => player.isVirtual)
+                .forEach((virtualPlayer) => {
+                    this.eventEmitter.emit(SocketEvent.AddVirtualPlayer, {
+                        playerId: virtualPlayer.id,
+                        accessCode,
+                        gameData,
+                    });
+                });
+
             server.to(accessCode).emit(SocketEvent.GameStarted, {
                 playerList: players,
-                gameMap: this.gameDataService.getGameMap(accessCode),
+                gameMap: gameData.gameMap,
             });
         } else {
             client.emit(SocketEvent.AdminFailed, result.reason);

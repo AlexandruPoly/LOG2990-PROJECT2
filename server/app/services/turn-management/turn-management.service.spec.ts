@@ -7,6 +7,9 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { Server } from 'socket.io';
 import { TurnManagementService } from './turn-management.service';
 import { Timer } from '@app/interfaces/timer';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { MovementService } from '@app/services/movement/movement.service';
+import { GameUtils } from '@app/services/game-utils/game-utils.service';
 
 describe('TurnManagementService', () => {
     let service: TurnManagementService;
@@ -51,6 +54,27 @@ describe('TurnManagementService', () => {
                     useValue: {
                         to: jest.fn().mockReturnThis(),
                         emit: jest.fn(),
+                    },
+                },
+                {
+                    provide: EventEmitter2,
+                    useValue: {
+                        emit: jest.fn(),
+                    },
+                },
+                {
+                    provide: MovementService,
+                    useValue: {
+                        getReachableTilePath: jest.fn(),
+                        calculateReachableTilesWithPaths: jest.fn(),
+                        getMovementCostForTileType: jest.fn(),
+                        getItemOnTile: jest.fn(),
+                    },
+                },
+                {
+                    provide: GameUtils,
+                    useValue: {
+                        calculatePossibleActions: jest.fn(),
                     },
                 },
             ],

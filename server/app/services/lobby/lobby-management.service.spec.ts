@@ -15,6 +15,8 @@ import { SocketEvent } from '@common/cons-socket-events';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Server, Socket } from 'socket.io';
 import { GameViewManagementService } from '@app/services/game-view-management/game-view-management.service';
+import { VirtualPlayerLobbyService } from '@app/services/virtual-player/virtual-player-lobby/virtual-player-lobby.service';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 
 describe('LobbyManagementService', () => {
     let service: LobbyManagementService;
@@ -42,6 +44,7 @@ describe('LobbyManagementService', () => {
                         findSpawnPoint: jest.fn(),
                         removeRemainingSpawnPoint: jest.fn(),
                         getGameMap: jest.fn(),
+                        getGameData: jest.fn(),
                         getCurrentTime: jest.fn().mockReturnValue(new Date()),
                     },
                 },
@@ -55,6 +58,18 @@ describe('LobbyManagementService', () => {
                     provide: DisconnectionManagerService,
                     useValue: {
                         handleDisconnect: jest.fn(),
+                    },
+                },
+                {
+                    provide: VirtualPlayerLobbyService,
+                    useValue: {
+                        createVirtualPlayers: jest.fn(),
+                    },
+                },
+                {
+                    provide: EventEmitter2,
+                    useValue: {
+                        emit: jest.fn(),
                     },
                 },
             ],
@@ -116,23 +131,27 @@ describe('LobbyManagementService', () => {
     });
 
     describe('isRoomJoinable', () => {
-        it('should return the result from roomService.isRoomJoinable', () => {
-            const result = service.isRoomJoinable(MOCK_ROOM_ACCESS_CODE);
+        it('should return the result from roomService.isRoomJoinable', async () => {
+            const client = { ...mockSocket, emit: jest.fn() } as unknown as Socket;
+
+            const result = await service.isRoomJoinable(client, mockServer, MOCK_ROOM_ACCESS_CODE);
+
             expect(result).toEqual({ success: true });
+            expect(client.join).toHaveBeenCalledWith(MOCK_ROOM_ACCESS_CODE);
             expect(lobbyService.isRoomJoinable).toHaveBeenCalledWith(MOCK_ROOM_ACCESS_CODE);
         });
     });
 
     describe('joinRoom', () => {
-        it('should add player to room and emit events', () => {
+        it('should add player to room and emit events', async () => {
             const client = { ...mockSocket, id: 'player-socket-id', join: jest.fn() } as unknown as Socket;
 
+            jest.spyOn(service, 'isRoomJoinable').mockResolvedValue({ success: true });
             jest.spyOn(lobbyService, 'addPlayerToRoom').mockReturnValue(true);
             jest.spyOn(lobbyService, 'getPlayersInRoom').mockReturnValue([{ ...MOCK_CHARACTER_1, socketId: 'player-socket-id' }]);
 
-            service.joinRoom(client, { accessCode: MOCK_ROOM_ACCESS_CODE, character: MOCK_CHARACTER_1 }, mockServer);
+            await service.joinRoom(client, { accessCode: MOCK_ROOM_ACCESS_CODE, character: MOCK_CHARACTER_1 }, mockServer);
 
-            expect(client.join).toHaveBeenCalledWith(MOCK_ROOM_ACCESS_CODE);
             expect(lobbyService.addPlayerToRoom).toHaveBeenCalledWith(MOCK_ROOM_ACCESS_CODE, {
                 ...MOCK_CHARACTER_1,
                 socketId: 'player-socket-id',
@@ -189,6 +208,9 @@ describe('LobbyManagementService', () => {
                 emit: jest.fn(),
             } as unknown as Server;
 
+            const mockGameData = { gameMap: MOCK_GAME_MAP_1 };
+
+            // Mock dependencies
             (lobbyService.getRoom as jest.Mock).mockImplementation((code: string) => {
                 if (code === accessCode) {
                     return MOCK_ROOM;
@@ -197,12 +219,15 @@ describe('LobbyManagementService', () => {
             });
 
             (lobbyService.getPlayerIdBySocketId as jest.Mock).mockReturnValue(adminId);
-
             (gameDataService.setPlayerList as jest.Mock).mockImplementation();
             (gameDataService.getGameMap as jest.Mock).mockReturnValue(MOCK_GAME_MAP_1);
+            (gameDataService.getGameData as jest.Mock).mockReturnValue(mockGameData); // Add mock for getGameData
             (gameViewManagerService.initializeGameView as jest.Mock).mockImplementation();
+
+            // Call the method
             service.startGame(client, accessCode, server);
 
+            // Assertions
             expect(lobbyService.getPlayerIdBySocketId).toHaveBeenCalledWith(adminSocketId);
             expect(gameViewManagerService.initializeGameView).toHaveBeenCalledWith(accessCode, MOCK_ROOM.players);
             expect(MOCK_ROOM.isStarted).toBe(true);

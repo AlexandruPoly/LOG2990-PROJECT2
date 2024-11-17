@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { ActionService } from './action.service';
-
+import { GameUtils } from '@app/services/game-utils/game-utils.service';
 import { MOVEMENT_INTERVAL } from '@app/const/const-values';
 import { GameDataService } from '@app/services/game-data/game-data.service';
 import { MovementService } from '@app/services/movement/movement.service';
@@ -18,6 +18,7 @@ export class ActionManagementService {
         private gameDataService: GameDataService,
         private movementService: MovementService,
         private turnManagementService: TurnManagementService,
+        private gameUtils: GameUtils,
     ) {}
 
     handleAction(server: Server, accessCode: string, characterId: string, actionPosition: Coordinate) {
@@ -42,7 +43,6 @@ export class ActionManagementService {
                 message: LogMessage.InvalidMove,
                 sentTime: this.gameDataService.getCurrentTime(),
             });
-            server.to(accessCode).emit(SocketEvent.PlayerMoved);
             return;
         }
         this.turnManagementService.pauseTurnTimer(accessCode);
@@ -57,6 +57,22 @@ export class ActionManagementService {
                 gameMap.mapGrid[reachableTileInfo.path[i].x][reachableTileInfo.path[i].y],
             );
 
+            const itemOnTile = this.movementService.getItemOnTile(gameMap.mapGrid[reachableTileInfo.path[i].x][reachableTileInfo.path[i].y]);
+
+            if (itemOnTile) {
+                this.gameDataService.getPlayerById(accessCode, characterId).inventory.push(itemOnTile);
+                delete this.gameDataService.getGameMapTile(accessCode, reachableTileInfo.path[i]).itemType;
+                server.to(accessCode).emit(SocketEvent.ItemsOnMapChanged, {
+                    gameMap: this.gameDataService.getGameMap(accessCode),
+                    characterList: this.gameDataService.getPlayerList(accessCode),
+                    userName: player.name,
+                    sentTime: this.gameDataService.getCurrentTime(),
+                    item: itemOnTile,
+                    message: LogMessage.ItemPickedUp,
+                });
+                this.turnManagementService.resumeTurnTimer(accessCode, server);
+            }
+
             if (this.movementService.fallOnIce(gameMap.mapGrid[reachableTileInfo.path[i].x][reachableTileInfo.path[i].y].tileType)) {
                 server.to(accessCode).emit(SocketEvent.LogMessage, {
                     userName: player.name,
@@ -70,6 +86,7 @@ export class ActionManagementService {
 
             player.movementLeft = player.movementLeft - tileCost;
             this.emitPlayerList(accessCode, server);
+            if (itemOnTile) return;
         }
         this.turnManagementService.resumeTurnTimer(accessCode, server);
     }
@@ -78,7 +95,7 @@ export class ActionManagementService {
     }
     async getActionsAvailable(server: Server, accessCode: string) {
         const activePlayer = this.gameDataService.getActivePlayer(accessCode);
-        const actionPossible = this.actionService.isActionPossible(accessCode);
+        const actionPossible = this.gameUtils.calculatePossibleActions(this.gameDataService, accessCode, activePlayer);
         const gameMap = this.gameDataService.getGameMap(accessCode);
         const reachableTileInfo = await this.movementService.calculateReachableTilesWithPaths(
             gameMap.mapGrid,
@@ -87,8 +104,36 @@ export class ActionManagementService {
             activePlayer.movementLeft,
         );
         if (this.verifyPlayerCanContinueTurn(actionPossible, activePlayer)) {
-            server.to(activePlayer.socketId).emit(SocketEvent.PossibleActions, { actionTab: actionPossible, possibleMoves: reachableTileInfo });
-        } else this.turnManagementService.endTurn(server, accessCode);
+            if (activePlayer.isVirtual) {
+                this.turnManagementService.handleVirtualPlayerTurn(server, accessCode, activePlayer);
+            } else {
+                server.to(activePlayer.socketId).emit(SocketEvent.PossibleActions, {
+                    actionTab: actionPossible,
+                    possibleMoves: reachableTileInfo,
+                });
+            }
+        } else {
+            if (!activePlayer.isVirtual) {
+                this.turnManagementService.endTurn(server, accessCode);
+            }
+        }
+    }
+
+    handleItemDropped(server: Server, accessCode: string, character: Character, item: string) {
+        const gameMap = this.gameDataService.getGameMap(accessCode);
+        const player = this.gameDataService.getPlayerById(accessCode, character.id);
+        if (player.inventory.includes(item)) {
+            player.inventory = player.inventory.filter((i) => i !== item);
+            gameMap.mapGrid[player.position.x][player.position.y].itemType = item;
+            server.to(accessCode).emit(SocketEvent.ItemsOnMapChanged, {
+                gameMap,
+                characterList: this.gameDataService.getPlayerList(accessCode),
+                userName: player.name,
+                sentTime: this.gameDataService.getCurrentTime(),
+                item,
+                message: LogMessage.ItemDropped,
+            });
+        }
     }
 
     verifyPlayerCanContinueTurn(actionTab: Coordinate[], playerTurn: Character): boolean {

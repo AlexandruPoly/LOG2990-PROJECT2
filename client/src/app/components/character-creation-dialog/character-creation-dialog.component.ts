@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, WritableSignal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialogRef } from '@angular/material/dialog';
@@ -10,10 +10,10 @@ import { MatTooltip } from '@angular/material/tooltip';
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
 import { MOCK_EMPTY_PLAYER_STAT } from '@app/mocks/mock-character';
 import { ErrorService } from '@app/services/error/error.service';
+import { JoinPageService } from '@app/services/join-page/join-page.service';
 import { Character } from '@common/character';
 import { N_FLEE_ATTEMPT } from '@common/const';
 import { Skin } from '@common/skin';
-import { SKIN_LIST } from 'src/const/const-skins';
 import { CharacterCreationError } from 'src/const/const-validation';
 import { v4 as uuidv4 } from 'uuid';
 @Component({
@@ -35,16 +35,21 @@ export class CharacterCreationDialogComponent {
         defense: 4,
         damage: 4,
     };
-    skins = SKIN_LIST;
     character: Character;
+    skins: WritableSignal<Skin[]>;
 
     constructor(
         public dialogRef: MatDialogRef<CharacterCreationDialogComponent>,
         private errorService: ErrorService,
-    ) {}
+        private joinPageService: JoinPageService,
+    ) {
+        this.skins = joinPageService.skins;
+    }
 
-    selectSkin(skin: Skin): void {
-        this.selectedSkin = skin;
+    selectSkin(newSkin: Skin): void {
+        const lastSkin: Skin | null = this.selectedSkin;
+        this.selectedSkin = newSkin;
+        this.joinPageService.updateSkins(newSkin, lastSkin);
     }
 
     selectBonus(bonus: string): void {
@@ -74,7 +79,7 @@ export class CharacterCreationDialogComponent {
     }
 
     onCancel(): void {
-        this.dialogRef.close();
+        this.dialogRef.close({ skin: this.selectedSkin });
     }
 
     onConfirm(): void {
@@ -112,6 +117,7 @@ export class CharacterCreationDialogComponent {
             fleeAttemptRemaining: N_FLEE_ATTEMPT,
             movementLeft: this.attributes.speed,
             actionsLeft: 1,
+            inventory: [],
             playerStat: { ...MOCK_EMPTY_PLAYER_STAT },
         };
 

@@ -1,0 +1,8 @@
+export const MIN_TIME_BEFORE_ACTION = 1000;
+export const MAX_TIME_BEFORE_ACTION = 5000;
+
+export const MIN_TIME_BEFORE_ATTACK = 500;
+export const MAX_TIME_BEFORE_ATTACK = 3000;
+
+export const CHANCE_OF_SKIPPING_TURN = 20;
+export const MAX_CHANCE_OF_SKIPPING_TURN = 100;

@@ -6,6 +6,7 @@ import { Character } from '@common/character';
 import { LogMessage } from '@common/cons-log';
 import { SocketEvent } from '@common/cons-socket-events';
 import { Injectable } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Server } from 'socket.io';
 
 @Injectable()
@@ -14,6 +15,7 @@ export class CombatManagementService {
         private readonly combatService: CombatService,
         private readonly gameDataService: GameDataService,
         private readonly turnManagementService: TurnManagementService,
+        private readonly eventEmitter: EventEmitter2,
     ) {}
 
     startCombatTimer(accessCode: string, playerSockets: string[], server: Server) {
@@ -30,6 +32,8 @@ export class CombatManagementService {
         server
             .to([playerOne.socketId, playerTwo.socketId])
             .emit(SocketEvent.CombatStarted, { playerOne: playerTurn, playerTwo: this.gameDataService.getPlayerDefender(accessCode) });
+        this.emitToVPStartCombat(playerTurn, this.gameDataService.getPlayerDefender(accessCode));
+
         server.to(accessCode).emit(SocketEvent.LogMessage, {
             userName: playerOne.name,
             message: LogMessage.CombatStart,
@@ -45,10 +49,11 @@ export class CombatManagementService {
         const defender = this.gameDataService.getPlayerDefender(accessCode);
 
         if (defender.health <= 0) {
-            attacker.playerStat.totalWin++;
-            defender.playerStat.totalLose++;
-            this.combatService.respawnPlayer(accessCode, defender);
+            attacker.gamesWon++;
 
+            this.combatService.dropAllItems(accessCode, defender);
+            this.combatService.respawnPlayer(accessCode, defender);
+            server.to(accessCode).emit(SocketEvent.ItemsOnMapChanged, { gameMap: this.gameDataService.getGameMap(accessCode) });
             server.to(accessCode).emit(SocketEvent.LogMessage, {
                 userName: attacker.name,
                 message: LogMessage.CombatEnd,
@@ -64,6 +69,7 @@ export class CombatManagementService {
                 attackData: response,
                 sentTime: this.gameDataService.getCurrentTime(),
             });
+            this.emitToVPChangeTurn(attacker, defender);
             this.combatService.endTurn(accessCode);
             this.startCombatTimer(accessCode, [attacker.socketId, defender.socketId], server);
         }
@@ -91,10 +97,12 @@ export class CombatManagementService {
                 sentTime: this.gameDataService.getCurrentTime(),
                 userName2: defender.name,
             });
+            this.emitToVPChangeTurn(attacker, defender);
             this.combatService.endTurn(accessCode);
             this.startCombatTimer(accessCode, [attacker.socketId, defender.socketId], server);
         }
     }
+
     combatEnd(server: Server, accessCode: string, playerOne: Character, playerTwo: Character) {
         const activePlayerId = this.gameDataService.getActivePlayer(accessCode).id;
 
@@ -115,6 +123,7 @@ export class CombatManagementService {
             server.to(accessCode).emit(SocketEvent.UpdatePlayerList, this.gameDataService.getPlayerList(accessCode));
         }
     }
+
     combatEndByDisconnect(server: Server, accessCode: string, playerQuit: Character, playerWon: Character) {
         this.gameDataService.setIsInCombat(accessCode, false);
         this.combatService.resetPlayerHealth(accessCode);
@@ -130,9 +139,13 @@ export class CombatManagementService {
             userName2: playerQuit.name,
             is2PlayersToShow: true,
         });
+        this.combatService.dropAllItems(accessCode, playerQuit);
+        server.to(accessCode).emit(SocketEvent.ItemsOnMapChanged, { gameMap: this.gameDataService.getGameMap(accessCode) });
         server.to([playerWon.socketId]).emit(SocketEvent.CombatEnded, { playerOne: playerWon, playerTwo: playerQuit });
     }
+
     handlePlayerExit(accessCode: string, playerData: Character, server: Server) {
+        this.combatService.dropAllItems(accessCode, playerData);
         if (!this.gameDataService.getIsInCombat(accessCode)) return;
         const attacker = this.gameDataService.getPlayerAttacker(accessCode);
         const defender = this.gameDataService.getPlayerDefender(accessCode);
@@ -142,6 +155,24 @@ export class CombatManagementService {
         } else {
             attacker.playerStat.totalWin++;
             this.combatEndByDisconnect(server, accessCode, defender, attacker);
+        }
+    }
+
+    emitToVPStartCombat(playerOne: Character, playerTwo: Character) {
+        if (playerOne.isVirtual) {
+            this.eventEmitter.emit(SocketEvent.CombatStart, { playerID: playerOne.id, isStarting: true });
+        }
+        if (playerTwo.isVirtual) {
+            this.eventEmitter.emit(SocketEvent.CombatStart, { playerID: playerTwo.id, isStarting: false });
+        }
+    }
+
+    emitToVPChangeTurn(attacker: Character, defender: Character) {
+        if (attacker.isVirtual) {
+            this.eventEmitter.emit(SocketEvent.ChangeCombatPlayer, attacker.id, attacker);
+        }
+        if (defender.isVirtual) {
+            this.eventEmitter.emit(SocketEvent.ChangeCombatPlayer, defender.id, defender);
         }
     }
 }
