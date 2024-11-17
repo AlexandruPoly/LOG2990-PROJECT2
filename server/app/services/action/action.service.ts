@@ -1,6 +1,7 @@
 import { DIRECTIONS } from '@app/const/const-values';
 import { CLOSED_DOOR, OPEN_DOOR } from '@app/mocks/mock-games';
 import { CombatManagementService } from '@app/services/combat/combat-management.service';
+import { GameDataService } from '@app/services/game-data/game-data.service';
 import { Character } from '@common/character';
 import { LogMessage } from '@common/cons-log';
 import { SocketEvent } from '@common/cons-socket-events';
@@ -9,7 +10,6 @@ import { TileType } from '@common/const-tile';
 import { Coordinate } from '@common/coordinate';
 import { Injectable } from '@nestjs/common';
 import { Server } from 'socket.io';
-import { GameDataService } from '@app/services/game-data/game-data.service';
 @Injectable()
 export class ActionService {
     directions = DIRECTIONS;
@@ -21,13 +21,14 @@ export class ActionService {
     isActionPossible(accessCode: string): Coordinate[] {
         const actionPositions: Coordinate[] = [];
         const character = this.gameDataService.getActivePlayer(accessCode);
-        for (const direction of this.directions) {
-            if (character) {
+        if (character) {
+            for (const direction of this.directions) {
                 const actionPosition = { x: character.position.x + direction.row, y: character.position.y + direction.col };
                 if (this.canUseAction(accessCode, actionPosition)) {
                     actionPositions.push(actionPosition);
                 }
             }
+
             if (character.inventory.includes(ItemType.RayGun)) {
                 const numRows = this.gameDataService.getGameMap(accessCode).mapGrid.length - 1;
                 const numCols = numRows;
@@ -47,12 +48,13 @@ export class ActionService {
                         const currentPos = { x: currentX, y: currentY };
                         const currentTile = this.gameDataService.getGameMapTile(accessCode, currentPos);
 
-                        if (currentTile.tileType === TileType.ClosedDoor || currentTile.tileType === TileType.Wall) {
+                        if (this.findCharacterOnTile(accessCode, currentPos)) {
+                            actionPositions.push(currentPos);
                             break;
                         }
 
-                        if (this.findCharacterOnTile(accessCode, currentPos)) {
-                            actionPositions.push(currentPos);
+                        if (currentTile.tileType === TileType.ClosedDoor || currentTile.tileType === TileType.Wall) {
+                            break;
                         }
                     }
                 }

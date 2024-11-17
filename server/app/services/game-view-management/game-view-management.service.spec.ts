@@ -1,5 +1,5 @@
 import { MOCK_CHARACTER_1, MOCK_CHARACTER_NO_POSITION } from '@app/mocks/mock-character';
-import { MOCK_GAME_MAP_1, MOCK_GAME_MAP_2, MOCK_GAME_MAP_3 } from '@app/mocks/mock-games';
+import { MOCK_GAME_MAP_1, MOCK_GAME_MAP_2, MOCK_GAME_MAP_3, MOCK_GAME_MAP_RANDOM_ITEMS } from '@app/mocks/mock-games';
 import { ActionService } from '@app/services/action/action.service';
 import { CombatManagementService } from '@app/services/combat/combat-management.service';
 import { GameDataService } from '@app/services/game-data/game-data.service';
@@ -209,5 +209,19 @@ describe('GameViewManagementService', () => {
             expect(playerList[0].spawnPosition).not.toBe({});
             expect(playerList[1].spawnPosition).not.toBe({});
         });
+    });
+    it('should transform RandomItem tiles with unique real items from AVAILABLE_ITEMS', () => {
+        jest.spyOn(gameDataService, 'getGameMap').mockReturnValue(MOCK_GAME_MAP_RANDOM_ITEMS);
+        jest.spyOn(global.Math, 'random').mockReturnValueOnce(0.5).mockReturnValueOnce(0.2);
+
+        service.transformRandomItems('mockAccessCode');
+
+        const transformedMap = gameDataService.getGameMap.calls.mostRecent().returnValue.mapGrid;
+
+        expect(transformedMap[0][0].itemType).toEqual(ItemType.Sword); // RandomItem transformed to Sword
+        expect(transformedMap[1][1].itemType).toEqual(ItemType.Key); // RandomItem transformed to Key
+
+        const remainingItems = service['AVAILABLE_ITEMS'];
+        expect(remainingItems).toEqual([ItemType.Potion]);
     });
 });

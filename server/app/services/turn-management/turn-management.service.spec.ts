@@ -4,6 +4,7 @@ import { MOCK_TIMER_1 } from '@app/mocks/mock-timers';
 import { GameDataService } from '@app/services/game-data/game-data.service';
 import { TimerService } from '@app/services/timer/timer.service';
 import { SocketEvent } from '@common/cons-socket-events';
+import { ItemType } from '@common/const-items';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Server } from 'socket.io';
 import { TurnManagementService } from './turn-management.service';
@@ -168,6 +169,18 @@ describe('TurnManagementService', () => {
             service.resetPlayerInfo(player);
 
             expect(player.movementLeft).toBe(player.speed);
+            expect(player.actionsLeft).toBe(1);
+        });
+        it('should reset the player and adjust stats if it has hoverBoard', () => {
+            const playerMovement = MOCK_CHARACTER_1.movementLeft;
+            const player = MOCK_CHARACTER_1;
+            player.inventory = [ItemType.HoverBoard];
+            player.movementLeft = 0;
+            player.actionsLeft = 0;
+
+            service.resetPlayerInfo(player);
+
+            expect(player.movementLeft).toBe(playerMovement * 2);
             expect(player.actionsLeft).toBe(1);
         });
     });

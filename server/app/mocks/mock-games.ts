@@ -17,7 +17,7 @@ export const MOCK_TILE_1: TileDto = {
     tileCoord: { x: 0, y: 0 } as CoordinateDto,
 };
 
-const MOCK_TILE_2: TileDto = {
+export const MOCK_TILE_2: TileDto = {
     tileType: TileType.Water,
     tileUrl: 'another-url',
     itemType: undefined,
@@ -43,11 +43,25 @@ export const CLOSED_DOOR: TileDto = {
     tileCoord: { x: 0, y: 0 } as CoordinateDto,
 };
 
+export const RANDOM_ITEM_TILE: TileDto = {
+    tileType: TileType.Ground,
+    tileUrl: 'some-url',
+    itemType: ItemType.RandomItem,
+    tileCoord: { x: 0, y: 0 } as CoordinateDto,
+};
+
 export const OPEN_DOOR: TileDto = {
     tileType: TileType.OpenedDoor,
     tileUrl: OPENED_DOOR_URL,
     itemType: '',
     tileCoord: { x: 0, y: 0 } as CoordinateDto,
+};
+
+export const MOCK_TILE_WALL: TileDto = {
+    tileType: TileType.Wall,
+    tileUrl: 'another-url',
+    itemType: undefined,
+    tileCoord: { x: 1, y: 1 } as CoordinateDto,
 };
 
 export const MOCK_GAME_MAP_1: GameMap = {
@@ -63,6 +77,21 @@ export const MOCK_GAME_MAP_1: GameMap = {
     isVisible: true,
     mapComment: 'Allo',
     lastModified: '2023-09-23',
+};
+
+export const MOCK_GAME_MAP_RANDOM_ITEMS: GameMap = {
+    _id: '144',
+    mapSize: 2,
+    mapGrid: [
+        [RANDOM_ITEM_TILE, RANDOM_ITEM_TILE],
+        [RANDOM_ITEM_TILE, RANDOM_ITEM_TILE],
+    ],
+    mapName: 'Game R',
+    gameMode: 'Classic',
+    mapImage: null,
+    isVisible: true,
+    mapComment: 'Allo aa',
+    lastModified: '2023-09-22',
 };
 export const MOCK_GAME_MAP_2: GameMap = {
     _id: '1',
@@ -91,6 +120,41 @@ export const MOCK_GAME_MAP_3: GameMap = {
     isVisible: true,
     mapComment: 'Allo',
     lastModified: '2023-09-23',
+};
+
+export const MOCK_GAME_MAP_4: GameMap = {
+    _id: '4',
+    mapSize: 2,
+    mapGrid: [
+        [CLOSED_DOOR, CLOSED_DOOR],
+        [CLOSED_DOOR, CLOSED_DOOR],
+    ],
+    mapName: 'Game 4',
+    gameMode: 'Classic',
+    mapImage: null,
+    isVisible: true,
+    mapComment: 'dd',
+    lastModified: '2023-03-23',
+};
+
+export const MOCK_GAME_MAP_5: GameMap = {
+    _id: '5',
+    mapSize: 5,
+    mapGrid: [
+        [MOCK_TILE_1, MOCK_TILE_1, MOCK_TILE_1, MOCK_TILE_1, MOCK_TILE_1, MOCK_TILE_1, MOCK_TILE_1],
+        [MOCK_TILE_1, MOCK_TILE_1, MOCK_TILE_1, MOCK_TILE_1, MOCK_TILE_1, MOCK_TILE_1, MOCK_TILE_1],
+        [CLOSED_DOOR, CLOSED_DOOR, CLOSED_DOOR, CLOSED_DOOR, CLOSED_DOOR, CLOSED_DOOR, CLOSED_DOOR],
+        [MOCK_TILE_1, MOCK_TILE_1, MOCK_TILE_1, MOCK_TILE_1, MOCK_TILE_1, MOCK_TILE_1, MOCK_TILE_1],
+        [MOCK_TILE_1, MOCK_TILE_1, MOCK_TILE_1, MOCK_TILE_1, MOCK_TILE_1, MOCK_TILE_1, MOCK_TILE_1],
+        [MOCK_TILE_1, MOCK_TILE_1, MOCK_TILE_1, MOCK_TILE_1, MOCK_TILE_1, MOCK_TILE_1, MOCK_TILE_1],
+        [MOCK_TILE_1, MOCK_TILE_1, MOCK_TILE_1, MOCK_TILE_1, MOCK_TILE_1, MOCK_TILE_1, MOCK_TILE_1],
+    ],
+    mapName: 'Game 5',
+    gameMode: 'Classic',
+    mapImage: null,
+    isVisible: true,
+    mapComment: 'BigMap',
+    lastModified: '2020-03-23',
 };
 
 export const MOCK_GAME_DATA_1 = {

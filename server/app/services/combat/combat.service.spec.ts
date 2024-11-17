@@ -39,6 +39,7 @@ describe('CombatService', () => {
                         resetPlayerHealth: jest.fn(),
                         getGameMap: jest.fn().mockReturnValue(MOCK_GAME_MAP_1),
                         getPlayerList: jest.fn().mockReturnValue(MOCK_CHARACTER_LIST),
+                        setGameMapTile: jest.fn(),
                     },
                 },
             ],
@@ -202,6 +203,17 @@ describe('CombatService', () => {
             const result = service['verifyIceDebuff'](playerPosition, accessCode);
 
             expect(result).toBe(false);
+        });
+    });
+    describe('dropAllItems', () => {
+        it('should drop all items from the player inventory', () => {
+            const player = { ...MOCK_CHARACTER_1, inventory: ['item1', 'item2'] };
+            jest.spyOn(gameDataService, 'getGameMap').mockReturnValue(MOCK_GAME_MAP_1);
+
+            service.dropAllItems(accessCode, player);
+
+            expect(player.inventory).toEqual([]);
+            expect(gameDataService.getGameMap).toHaveBeenCalledWith(accessCode);
         });
     });
 });
