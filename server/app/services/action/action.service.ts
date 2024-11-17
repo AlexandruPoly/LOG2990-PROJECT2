@@ -51,7 +51,7 @@ export class ActionService {
                 }),
             );
             const gameStats = this.gameDataService.getGameStats(accessCode);
-            gameStats.totalDoorChanged.add(this.gameDataService.getTileString(actionPosition));
+            gameStats.totalDoorChanged.includes(this.gameDataService.getTileString(actionPosition));
             let logMessage = LogMessage.DoorOpened;
             if (tile.tileType === TileType.ClosedDoor) {
                 tile.tileType = TileType.OpenedDoor;

@@ -30,9 +30,7 @@
                         </td>
                         @for (character of characterList; track $index) {
                         <td class="border-left-right" [ngClass]="{ 'top-border': idx === 0, 'bottom-border': idx === 7 }">
-                            <p class="stat-text">
-                                {{ getStatValue(idx, $index) }}
-                            </p>
+                            <p class="stat-text">{{ getStatValue(idx, $index) }}@if(idx>=6){%}</p>
                         </td>
                         }
                     </tr>

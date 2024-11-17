@@ -33,7 +33,6 @@ export class GameViewManagementService {
     }
 
     handleDisconnectGameView(client: Socket, accessCode: string, server: Server): void {
-        console.log('handleDisconnectGameView');
         const playerData = this.gameDataService.getPlayerBySocketId(accessCode, client.id);
         const isPostGame = this.gameDataService.getIsPostGame(accessCode);
         if (isPostGame) {
@@ -110,10 +109,8 @@ export class GameViewManagementService {
         playerList.forEach((player, index) => {
             player.position = shuffledSpawnPoints[index];
             player.spawnPosition = shuffledSpawnPoints[index];
-            player.playerStat.totalTileExplored = new Set<string>([]);
-            player.playerStat.totalItemPickup = new Set<string>([]);
-            this.gameDataService.getGameStats(accessCode).totalTileExplored.add(this.gameDataService.getTileString(shuffledSpawnPoints[index]));
-            player.playerStat.totalTileExplored.add(this.gameDataService.getTileString(shuffledSpawnPoints[index]));
+            this.gameDataService.getGameStats(accessCode).totalTileExplored.push(this.gameDataService.getTileString(shuffledSpawnPoints[index]));
+            player.playerStat.totalTileExplored.push(this.gameDataService.getTileString(shuffledSpawnPoints[index]));
         });
 
         this.removeRemainingSpawnPoint(accessCode, shuffledSpawnPoints.slice(playerList.length));

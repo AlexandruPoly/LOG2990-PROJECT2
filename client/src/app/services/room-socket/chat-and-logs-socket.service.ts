@@ -37,7 +37,7 @@ export class ChatAndLogsSocketService {
         );
         this.socketClientService.on(
             SocketEvent.PlayerAttacked,
-            (data: { attackData: AttackData; userName: string; userName2: string; sentTime: string }) => {
+            (data: { attackData: AttackData; attacker: Character; defender: Character; sentTime: string }) => {
                 const result = data.attackData.success ? LogMessage.AttackSucceed : LogMessage.AttackFailed;
                 const message = this.attackResultMessage(data.attackData);
                 this.logList.unshift({
@@ -48,9 +48,9 @@ export class ChatAndLogsSocketService {
                 });
                 this.logList.unshift({
                     sentTime: data.sentTime,
-                    userName: data.userName,
+                    userName: data.attacker.name,
                     message: result,
-                    userName2: data.userName2,
+                    userName2: data.defender.name,
                     is2PlayersToShow: true,
                 });
             },

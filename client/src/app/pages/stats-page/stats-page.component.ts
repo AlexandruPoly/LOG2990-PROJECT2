@@ -52,9 +52,10 @@ export class StatsPageComponent implements OnInit, OnDestroy {
         this.chatAndLogsService.disconnect();
         this.router.navigate([ConstRoutes.Home]);
     }
-    showPercentage(tileTab: Set<String>, total: number): number {
+    showPercentage(tileTab: string[], total: number): number {
         if (total === 0) return 100;
-        return Number(((tileTab.size / total) * 100).toFixed(0));
+        if (!tileTab || tileTab.length === 0) return 0;
+        return Number(((tileTab.length / total) * 100).toFixed(0));
     }
     isButtonPressed(index: number): boolean {
         return this.buttonPressedIndex === index;
@@ -73,7 +74,7 @@ export class StatsPageComponent implements OnInit, OnDestroy {
         if (!sortKey) return 0;
         if (statIndex >= SET_INDEX_TILES) {
             const total = statIndex === SET_INDEX_TILES ? this.gameStats.totalTile : this.gameStats.totalItem;
-            return this.showPercentage(this.characterList[playerIndex].playerStat[sortKey] as Set<String>, total);
+            return this.showPercentage(this.characterList[playerIndex].playerStat[sortKey] as string[], total);
         }
         return this.characterList[playerIndex].playerStat[sortKey] as number;
     }

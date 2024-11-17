@@ -27,8 +27,8 @@ export class CharacterCreationDialogComponent {
     characterName: string = '';
     selectedSkin: Skin | null = null;
     bonus: string = '';
-    d6Attribute: string = 'defense';
-    d4Attribute: string = 'damage';
+    d6Attribute: string = 'damage';
+    d4Attribute: string = 'defense';
     attributes = {
         health: 4,
         speed: 4,

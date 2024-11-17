@@ -100,14 +100,12 @@ export class CombatManagementService {
 
         this.gameDataService.setIsInCombat(accessCode, false);
         this.combatService.resetPlayerHealth(accessCode);
-
         if (playerOne.playerStat.totalWin === MAX_GAMES_WON) {
             server.to(accessCode).emit(SocketEvent.GameEnded, {
                 playerWon: playerOne,
                 playerList: this.gameDataService.getPlayerList(accessCode),
                 gameStats: this.gameDataService.getGameStats(accessCode),
             });
-
             this.turnManagementService.startEndGameTimer(server, accessCode);
             return;
         } else {

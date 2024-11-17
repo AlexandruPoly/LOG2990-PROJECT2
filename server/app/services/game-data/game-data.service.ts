@@ -26,9 +26,9 @@ export class GameDataService {
             isPostGame: false,
             gameStats: { ...EMPTY_GAME_STATS },
         };
-        newGameData.gameStats.totalDoorChanged = new Set<string>();
-        newGameData.gameStats.FlagPickedUpBy = new Set<string>();
-        newGameData.gameStats.totalTileExplored = new Set<string>();
+        newGameData.gameStats.totalDoorChanged = [];
+        newGameData.gameStats.FlagPickedUpBy = [];
+        newGameData.gameStats.totalTileExplored = [];
         newGameData.gameStats.totalTile = numberTiles;
         newGameData.gameStats.totalDoor = numberDoors;
         newGameData.gameStats.totalItem = maxItems;

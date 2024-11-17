@@ -5,6 +5,6 @@ export interface PlayerStat {
     totalLose: number;
     totalDamageTaken: number;
     totalDamageDealt: number;
-    totalTileExplored: Set<string>;
-    totalItemPickup: Set<string>;
+    totalTileExplored: string[];
+    totalItemPickup: string[];
 }

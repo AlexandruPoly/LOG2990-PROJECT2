@@ -1,4 +1,5 @@
 import { D4, D6, EVADE_CHANCE, ICE_DEBUFF } from '@app/const/const-values';
+import { GameDataService } from '@app/services/game-data/game-data.service';
 import { MovementService } from '@app/services/movement/movement.service';
 import { AttackData, DICE_ATTACK, DICE_DEFENSE } from '@common/attack-data';
 import { Character } from '@common/character';
@@ -6,7 +7,6 @@ import { N_FLEE_ATTEMPT } from '@common/const';
 import { TileType } from '@common/const-tile';
 import { Coordinate } from '@common/coordinate';
 import { Injectable } from '@nestjs/common';
-import { GameDataService } from '@app/services/game-data/game-data.service';
 
 @Injectable()
 export class CombatService {
@@ -89,7 +89,7 @@ export class CombatService {
         const characterList = this.gameDataService.getPlayerList(accessCode);
         const respawnPosition = this.movementService.getFirstPossibleRespawnPosition(mapGrid, player.spawnPosition, player, characterList);
         const tilePos = this.gameDataService.getTileString(respawnPosition);
-        if (!player.playerStat.totalTileExplored.has(tilePos)) player.playerStat.totalTileExplored.add(tilePos);
+        if (!player.playerStat.totalTileExplored.includes(tilePos)) player.playerStat.totalTileExplored.push(tilePos);
         player.position = respawnPosition;
     }
 

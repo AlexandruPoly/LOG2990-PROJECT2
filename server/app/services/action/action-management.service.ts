@@ -50,9 +50,9 @@ export class ActionManagementService {
             await this.emitDelay(MOVEMENT_INTERVAL);
             player.position = reachableTileInfo.path[i];
             const tilePos = this.gameDataService.getTileString(reachableTileInfo.path[i]);
-            const GameStats = this.gameDataService.getGameStats(accessCode);
-            if (!GameStats.totalTileExplored.has(tilePos)) GameStats.totalTileExplored.add(tilePos);
-            if (!player.playerStat.totalTileExplored.has(tilePos)) player.playerStat.totalTileExplored.add(tilePos);
+            const gameStats = this.gameDataService.getGameStats(accessCode);
+            if (!gameStats.totalTileExplored.includes(tilePos)) gameStats.totalTileExplored.push(tilePos);
+            if (!player.playerStat.totalTileExplored.includes(tilePos)) player.playerStat.totalTileExplored.push(tilePos);
             const tileCost = this.movementService.getMovementCostForTileType(
                 gameMap.mapGrid[reachableTileInfo.path[i].x][reachableTileInfo.path[i].y],
             );

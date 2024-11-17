@@ -7,8 +7,8 @@ export const MOCK_EMPTY_PLAYER_STAT = {
     totalLose: 0,
     totalDamageTaken: 0,
     totalDamageDealt: 0,
-    totalTileExplored: new Set<string>(),
-    totalItemPickup: new Set<string>(),
+    totalTileExplored: [],
+    totalItemPickup: [],
 };
 
 export const MOCK_CHARACTER_1: Character = {

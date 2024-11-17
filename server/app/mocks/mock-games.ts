@@ -12,10 +12,10 @@ export const MIN_DICE_D6 = 1;
 export const MAX_DICE_D6 = 6;
 export const EMPTY_GAME_STATS: GameStats = {
     totalTile: 0,
-    totalTileExplored: new Set<string>([]),
-    totalDoorChanged: new Set<string>([]),
+    totalTileExplored: [],
+    totalDoorChanged: [],
     totalDoor: 0,
-    FlagPickedUpBy: new Set<string>([]),
+    FlagPickedUpBy: [],
     totalItem: 0,
 };
 export const MOCK_TILE_1: TileDto = {

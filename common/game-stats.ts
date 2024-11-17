@@ -1,8 +1,8 @@
 export interface GameStats {
     totalTile: number;
-    totalTileExplored: Set<string>;
-    totalDoorChanged: Set<string>;
+    totalTileExplored: string[];
+    totalDoorChanged: string[];
     totalDoor: number;
-    FlagPickedUpBy: Set<string>;
+    FlagPickedUpBy: string[];
     totalItem: number;
 }

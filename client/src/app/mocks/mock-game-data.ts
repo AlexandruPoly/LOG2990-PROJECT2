@@ -4,10 +4,10 @@ import { MOCK_CHARACTER_1, MOCK_CHARACTER_LIST } from './mock-character';
 import { MOCK_GAME_1 } from './mock-games';
 export const EMPTY_GAME_STATS = {
     totalTile: 0,
-    totalTileExplored: new Set<string>([]),
-    totalDoorChanged: new Set<string>([]),
+    totalTileExplored: [],
+    totalDoorChanged: [],
     totalDoor: 0,
-    FlagPickedUpBy: new Set<string>([]),
+    FlagPickedUpBy: [],
 };
 export const MOCK_GAME_DATA = {
     gameMap: MOCK_GAME_1,

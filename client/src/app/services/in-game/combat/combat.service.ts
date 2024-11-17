@@ -20,7 +20,6 @@ export class CombatService {
     flee() {
         this.gameDataService.socketClientService.send(SocketEvent.PlayerFlee, this.gameDataService.accessCode);
     }
-
     configureBaseSocketFeatures() {
         this.gameDataService.socketClientService.on(SocketEvent.CombatStarted, (data: { playerOne: Character; playerTwo: Character }) => {
             this.gameDataService.isActivePlayer = false;
