@@ -20,9 +20,9 @@ export class ChatAndLogsSocketService {
         this.socketClientService.on(SocketEvent.RoomMessage, (data: { message: string; userName: string; sentTime: string }) => {
             this.msgList.push({ sentTime: data.sentTime, userName: data.userName, message: data.message });
         });
-        this.socketClientService.on(SocketEvent.PlayerLeft, (data: { message: string; sentTime: string; userName: string }) => {
+        this.socketClientService.on(SocketEvent.PlayerLeft, (data: { message: string; sentTime: string; userName: string; isInGame: boolean }) => {
             this.msgList.push({ sentTime: data.sentTime, userName: data.userName, message: data.message, isServerMessage: true });
-            this.logList.push({ sentTime: data.sentTime, userName: data.userName, message: LogMessage.Forfeit });
+            if (data.isInGame) this.logList.push({ sentTime: data.sentTime, userName: data.userName, message: LogMessage.Forfeit });
         });
         this.socketClientService.on(
             SocketEvent.LogMessage,

@@ -49,11 +49,10 @@ export class CombatManagementService {
         const defender = this.gameDataService.getPlayerDefender(accessCode);
 
         if (defender.health <= 0) {
-            attacker.gamesWon++;
+            attacker.playerStat.totalWin++;
 
             this.combatService.dropAllItems(accessCode, defender);
             this.combatService.respawnPlayer(accessCode, defender);
-            server.to(accessCode).emit(SocketEvent.ItemsOnMapChanged, { gameMap: this.gameDataService.getGameMap(accessCode) });
             server.to(accessCode).emit(SocketEvent.LogMessage, {
                 userName: attacker.name,
                 message: LogMessage.CombatEnd,
@@ -139,8 +138,6 @@ export class CombatManagementService {
             userName2: playerQuit.name,
             is2PlayersToShow: true,
         });
-        this.combatService.dropAllItems(accessCode, playerQuit);
-        server.to(accessCode).emit(SocketEvent.ItemsOnMapChanged, { gameMap: this.gameDataService.getGameMap(accessCode) });
         server.to([playerWon.socketId]).emit(SocketEvent.CombatEnded, { playerOne: playerWon, playerTwo: playerQuit });
     }
 

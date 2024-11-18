@@ -5,13 +5,13 @@ import { DisconnectionManagerService } from '@app/services/disconnection-managem
 import { GameViewManagementService } from '@app/services/game-view-management/game-view-management.service';
 import { LobbyManagementService } from '@app/services/lobby/lobby-management.service';
 import { TurnManagementService } from '@app/services/turn-management/turn-management.service';
+import { VirtualPlayerDispatchService } from '@app/services/virtual-player/virtual-player-dispatch.service';
 import { Character } from '@common/character';
 import { SocketEvent } from '@common/cons-socket-events';
 import { Coordinate } from '@common/coordinate';
 import { Skin } from '@common/skin';
 import { SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
-import { VirtualPlayerDispatchService } from '@app/services/virtual-player/virtual-player-dispatch.service';
 
 @WebSocketGateway()
 export class RoomGateway {

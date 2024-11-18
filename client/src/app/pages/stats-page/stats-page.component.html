@@ -1,11 +1,19 @@
 <app-stars-background></app-stars-background>
-<app-chat-and-logs [userName]="'ss'" [accessCode]="'1'" [isLog]="true"></app-chat-and-logs>
+<app-chat-and-logs [userName]="userName" [accessCode]="accessCode" [isLog]="true"></app-chat-and-logs>
 <div id="main-container">
     <div class="stat-container">
         <div id="game-stats">
             <h2 id="game-stats-title">Statistiques de la partie</h2>
             <p class="game-stats-data">% des tuiles explorées: {{ showPercentage(gameStats.totalTileExplored, gameStats.totalTile) }}%</p>
             <p class="game-stats-data">% des portes utilisées: {{ showPercentage(gameStats.totalDoorChanged, gameStats.totalDoor) }}%</p>
+            <div id="home-button">
+                <app-eight-bit-button
+                    class="return-button"
+                    [label]="'Retour au menu'"
+                    [backgroundColor]="'#FF69B4'"
+                    routerLink="/home"
+                ></app-eight-bit-button>
+            </div>
         </div>
         <div id="player-stats">
             <table>
@@ -26,7 +34,7 @@
                     <tr>
                         <td class="data-title stat-text border-left-right" [ngClass]="{ 'top-border': idx === 0, 'bottom-border': idx === 7 }">
                             <p>{{ message }}</p>
-                            <img src="{{ getButtonImage(idx) }}" (click)="changeButtonImageAndSortList(idx)" alt="" class="sort-button" />
+                            <img src="{{ getButtonImage(idx) }}" (click)="changeButtonImageAndSortList(idx)" class="sort-button" />
                         </td>
                         @for (character of characterList; track $index) {
                         <td class="border-left-right" [ngClass]="{ 'top-border': idx === 0, 'bottom-border': idx === 7 }">

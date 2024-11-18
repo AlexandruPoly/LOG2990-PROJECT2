@@ -7,6 +7,7 @@ import { TurnManagementService } from '@app/services/turn-management/turn-manage
 import { Character } from '@common/character';
 import { SocketEvent } from '@common/cons-socket-events';
 import { AVAILABLE_ITEMS, ItemType } from '@common/const-items';
+import { TileType } from '@common/const-tile';
 import { Coordinate } from '@common/coordinate';
 import { Injectable } from '@nestjs/common';
 import { Server, Socket } from 'socket.io';
@@ -46,14 +47,19 @@ export class GameViewManagementService {
             this.playerExit(accessCode, playerData, server);
             const remainingPlayers = this.gameDataService.getPlayerList(accessCode);
             const gameMap = this.gameDataService.getGameMap(accessCode);
-            server.to(accessCode).emit(SocketEvent.PlayerQuit, { remainingPlayers, gameMap });
+            server.to(accessCode).emit(SocketEvent.PlayerLeft, {
+                playerId: playerData.id,
+                message: ServerMessage.PlayerLeftMessage,
+                sentTime: new Date(),
+                userName: playerData.name,
+                characterList: remainingPlayers,
+                gameMap: gameMap,
+                exitedPlayers: this.gameDataService.getPlayerExited(accessCode),
+                isInGame: !isPostGame,
+            });
+            if (this.EndGameIfNoRealPlayerRemaining(remainingPlayers, server, accessCode)) return;
             if (remainingPlayers && remainingPlayers.length === 1) {
-                const isVirtualOnly = remainingPlayers.every((player) => player.isVirtual);
-                if (isVirtualOnly) {
-                    server.emit(SocketEvent.DeleteVirtualPlayers, { accessCode });
-                } else {
-                    this.deleteGame(accessCode, server);
-                }
+                this.deleteGame(accessCode, server);
             }
         }
     }
@@ -62,7 +68,12 @@ export class GameViewManagementService {
         if (playerData) {
             this.playerExit(accessCode, playerData, server);
             const remainingPlayers = this.gameDataService.getPlayerList(accessCode);
-            server.to(accessCode).emit(SocketEvent.UpdatePlayerList, remainingPlayers);
+            server.to(accessCode).emit(SocketEvent.LogMessage, {
+                message: ServerMessage.PlayerLeftMessage,
+                sentTime: new Date(),
+                userName: playerData.name,
+            });
+            if (this.EndGameIfNoRealPlayerRemaining(remainingPlayers, server, accessCode)) return;
             if (remainingPlayers && remainingPlayers.length === 0) {
                 this.deleteGame(accessCode, server);
             }
@@ -76,15 +87,7 @@ export class GameViewManagementService {
                 accessCode,
                 playerList.filter((p) => p.id !== player.id),
             );
-
             this.gameDataService.addPlayerExited(accessCode, player);
-            server.to(accessCode).emit(SocketEvent.PlayerLeft, {
-                playerId: player.id,
-                message: ServerMessage.PlayerLeftMessage,
-                sentTime: new Date(),
-                userName: player.name,
-                exitedPlayers: this.gameDataService.getPlayerExited(accessCode),
-            });
         }
     }
 
@@ -155,5 +158,28 @@ export class GameViewManagementService {
             item.itemType = realItems[randomItemIndex];
             realItems.splice(randomItemIndex, 1);
         });
+    }
+    getNumberOfExplorableTilesAndDoors(gameMap: GameMap): { numberTiles: number; numberDoors: number } {
+        let numberTiles = 0;
+        let numberDoors = 0;
+        for (let x = 0; x < gameMap.mapGrid.length; x++) {
+            for (let y = 0; y < gameMap.mapGrid[x].length; y++) {
+                const tileType = gameMap.mapGrid[x][y].tileType;
+                if (tileType === TileType.OpenedDoor || tileType === TileType.ClosedDoor) numberDoors++;
+                if (tileType !== TileType.Wall) {
+                    numberTiles++;
+                }
+            }
+        }
+        return { numberTiles, numberDoors };
+    }
+    EndGameIfNoRealPlayerRemaining(playerList: Character[], server: Server, accessCode: string): boolean {
+        if (playerList.every((player) => player.isVirtual)) {
+            server.emit(SocketEvent.DeleteVirtualPlayers, { accessCode });
+            this.deleteGame(accessCode, server);
+            return true;
+        } else {
+            return false;
+        }
     }
 }

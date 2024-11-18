@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, HostListener, OnInit } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { NavigationStart, Router } from '@angular/router';
 import { ChatAndLogsComponent } from '@app/components/chat-and-logs/chat-and-logs.component';
 import { CombatViewComponent } from '@app/components/combat-interface/combat-view.component';
@@ -19,7 +19,8 @@ import { GamePageService } from '@app/services/game-page/game-page.service';
 import { GameDataService } from '@app/services/in-game/game-data.service';
 import { InGameService } from '@app/services/in-game/in-game.service';
 import { Character } from '@common/character';
-import { ExitedPlayers } from '@common/exited-players';
+import { Subscription } from 'rxjs';
+
 import { ConstRoutes } from 'src/const/const-router';
 
 @Component({
@@ -43,26 +44,14 @@ import { ConstRoutes } from 'src/const/const-router';
         InventoryFullMessageComponent,
     ],
 })
-export class GamePageComponent implements OnInit {
+export class GamePageComponent implements OnInit, OnDestroy {
+    private routerSubscription: Subscription;
     constructor(
         private gamePageService: GamePageService,
         private inGameService: InGameService,
         private gameDataService: GameDataService,
         private router: Router,
-    ) {
-        window.addEventListener('beforeunload', () => {
-            this.gameDataService.disconnect();
-        });
-        this.router.events.subscribe((event) => {
-            if (event instanceof NavigationStart) {
-                const targetUrl = event.url;
-
-                if (!targetUrl.includes(ConstRoutes.Stats)) {
-                    this.gameDataService.disconnect();
-                }
-            }
-        });
-    }
+    ) {}
 
     get playerWon(): Character | undefined {
         return this.gameDataService.playerWon;
@@ -92,7 +81,7 @@ export class GamePageComponent implements OnInit {
         return this.gameDataService.characterList;
     }
 
-    get exitedPlayers(): ExitedPlayers[] {
+    get exitedPlayers(): Character[] {
         return this.gameDataService.exitedPlayers;
     }
 
@@ -137,6 +126,7 @@ export class GamePageComponent implements OnInit {
     }
 
     get isInventoryFull(): boolean {
+        if (!this.gameDataService.playerCharacter.inventory) return false;
         return this.gameDataService.playerCharacter.inventory.length > 2;
     }
 
@@ -154,8 +144,21 @@ export class GamePageComponent implements OnInit {
 
     ngOnInit(): void {
         this.gamePageService.initialize();
-    }
+        this.routerSubscription = this.router.events.subscribe((event) => {
+            if (event instanceof NavigationStart) {
+                const targetUrl = event.url;
 
+                if (!targetUrl.includes(ConstRoutes.Stats)) {
+                    this.gamePageService.disconnect();
+                }
+            }
+        });
+    }
+    ngOnDestroy(): void {
+        if (this.routerSubscription) {
+            this.routerSubscription.unsubscribe();
+        }
+    }
     statToArray(stat: number): number[] {
         return this.gamePageService.statToArray(stat);
     }

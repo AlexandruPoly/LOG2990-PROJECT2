@@ -113,10 +113,7 @@ export class TurnManagementService {
                     },
                 });
             })
-            .catch((error) => {
-                // erreur console
-                // eslint-disable-next-line no-console
-                console.error('Error handling virtual player turn:', error);
+            .catch(() => {
                 this.endTurn(server, accessCode);
             });
     }

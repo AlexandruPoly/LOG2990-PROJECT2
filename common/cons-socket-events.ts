@@ -48,6 +48,5 @@ export enum SocketEvent {
     AddVirtualPlayer = 'addVirtualPlayer',
     ItemsOnMapChanged = 'itemsOnMapChanged',
     ItemDropped = 'itemDropped',
-    PlayerQuit = 'playerQuit',
     DeleteVirtualPlayers = 'deleteVirtualPlayers',
 }

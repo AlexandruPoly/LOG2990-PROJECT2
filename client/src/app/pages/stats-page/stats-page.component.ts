@@ -1,7 +1,8 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { ChatAndLogsComponent } from '@app/components/chat-and-logs/chat-and-logs.component';
+import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
 import { StarsBackgroundComponent } from '@app/components/stars-background/stars-background.component';
 import { GameDataService } from '@app/services/in-game/game-data.service';
 import { ChatAndLogsSocketService } from '@app/services/room-socket/chat-and-logs-socket.service';
@@ -15,7 +16,7 @@ import { ConstRoutes } from 'src/const/const-router';
     templateUrl: 'stats-page.component.html',
     styleUrls: ['stats-page.component.scss'],
     standalone: true,
-    imports: [CommonModule, ChatAndLogsComponent, StarsBackgroundComponent],
+    imports: [CommonModule, ChatAndLogsComponent, StarsBackgroundComponent, EightBitButtonComponent, RouterLink],
 })
 export class StatsPageComponent implements OnInit, OnDestroy {
     characterList: Character[];
@@ -44,10 +45,10 @@ export class StatsPageComponent implements OnInit, OnDestroy {
         this.initialize();
     }
     ngOnDestroy() {
-        this.gameDataService.disconnect();
-        this.chatAndLogsService.disconnect();
+        this.disconnect();
     }
     disconnect() {
+        console.log('disconnecting from stats page');
         this.gameDataService.disconnect();
         this.chatAndLogsService.disconnect();
         this.router.navigate([ConstRoutes.Home]);

@@ -4,7 +4,6 @@ import { EMPTY_GAME_STATS } from '@app/mocks/mock-games';
 import { TimerService } from '@app/services/timer/timer.service';
 import { Character } from '@common/character';
 import { Coordinate } from '@common/coordinate';
-import { ExitedPlayers } from '@common/exited-players';
 import { GameStats } from '@common/game-stats';
 import { Tile } from '@common/tile';
 import { Injectable } from '@nestjs/common';
@@ -106,7 +105,7 @@ export class GameDataService {
         return sentTime;
     }
 
-    getPlayerExited(accessCode: string): ExitedPlayers[] {
+    getPlayerExited(accessCode: string): Character[] {
         const gameData = this.gameData.get(accessCode);
         return gameData ? gameData.exitedPlayers : [];
     }
@@ -194,12 +193,7 @@ export class GameDataService {
     addPlayerExited(accessCode: string, character: Character): void {
         const gameData = this.gameData.get(accessCode);
         if (gameData) {
-            gameData.exitedPlayers.push({
-                id: character.id,
-                name: character.name,
-                playerStat: character.playerStat,
-                isAdmin: character.isAdmin,
-            });
+            gameData.exitedPlayers.push(character);
             this.gameData.set(accessCode, gameData);
         }
     }

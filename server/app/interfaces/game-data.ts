@@ -1,5 +1,4 @@
 import { Character } from '@common/character';
-import { ExitedPlayers } from '@common/exited-players';
 import { GameStats } from '@common/game-stats';
 import { GameMap } from './game-map';
 export interface GameData {
@@ -7,7 +6,7 @@ export interface GameData {
     playerAttacker: Character;
     playerDefender: Character;
     playerList: Character[];
-    exitedPlayers: ExitedPlayers[];
+    exitedPlayers: Character[];
     activePlayerIndex: number;
     isInCombat?: boolean;
     gameStats: GameStats;

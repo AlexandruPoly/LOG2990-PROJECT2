@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { NavigationStart, Router } from '@angular/router';
 import { ChatAndLogsComponent } from '@app/components/chat-and-logs/chat-and-logs.component';
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
@@ -9,6 +9,7 @@ import { ReturnButtonComponent } from '@app/components/return-button/return-butt
 import { StarsBackgroundComponent } from '@app/components/stars-background/stars-background.component';
 import { LoadingPageService } from '@app/services/loading-page/loading-page.service';
 import { ReturnService } from '@app/services/return/return.service';
+import { Subscription } from 'rxjs';
 import { ConstRoutes } from 'src/const/const-router';
 
 @Component({
@@ -26,25 +27,14 @@ import { ConstRoutes } from 'src/const/const-router';
         ReturnButtonComponent,
     ],
 })
-export class LoadingPageComponent implements OnInit {
+export class LoadingPageComponent implements OnInit, OnDestroy {
+    showConfirmDelete: boolean = false;
+    private routerSubscription: Subscription;
     constructor(
         public _loadingPageService: LoadingPageService,
         private router: Router,
         private returnService: ReturnService,
-    ) {
-        window.addEventListener('beforeunload', () => {
-            this._loadingPageService.disconnect();
-        });
-        this.router.events.subscribe((event) => {
-            if (event instanceof NavigationStart) {
-                const targetUrl = event.url;
-
-                if (!targetUrl.includes(ConstRoutes.Game)) {
-                    this._loadingPageService.disconnect();
-                }
-            }
-        });
-    }
+    ) {}
 
     get userName(): string {
         return this._loadingPageService.character.name;
@@ -56,13 +46,26 @@ export class LoadingPageComponent implements OnInit {
 
     ngOnInit(): void {
         this._loadingPageService.connect();
+        this.routerSubscription = this.router.events.subscribe((event) => {
+            if (event instanceof NavigationStart) {
+                const targetUrl = event.url;
+
+                if (!targetUrl.includes(ConstRoutes.Game)) {
+                    this._loadingPageService.disconnect();
+                }
+            }
+        });
+    }
+    ngOnDestroy(): void {
+        if (this.routerSubscription) {
+            this.routerSubscription.unsubscribe();
+        }
     }
 
     goBackToCreate(): void {
         this._loadingPageService.disconnect();
         this.returnService.goBackToCreate();
     }
-
     isFull(): boolean {
         return this._loadingPageService.maxPlayers === this._loadingPageService.characterList.length;
     }

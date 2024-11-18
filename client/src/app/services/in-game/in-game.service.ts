@@ -124,6 +124,7 @@ export class InGameService {
         this.drawingService.drawPossibleAction(Layer.FRONT, this.gameDataService.possibleActionTab);
     }
     goToStats() {
+        this.gameDataService.characterList.concat(this.gameDataService.exitedPlayers);
         this.router.navigate([ConstRoutes.Stats], {
             state: { gameStats: this.gameDataService.gameStats, characterList: this.gameDataService.characterList },
         });
@@ -188,9 +189,14 @@ export class InGameService {
             this.gameDataService.gameMap = data.gameMap;
             this.gameDataService.characterList = data.playerList;
         });
-        this.gameDataService.socketClientService.on(SocketEvent.PlayerLeft, (data: { exitedPlayers: Character[] }) => {
-            this.gameDataService.exitedPlayers = data.exitedPlayers;
-        });
+        this.gameDataService.socketClientService.on(
+            SocketEvent.PlayerLeft,
+            (data: { exitedPlayers: Character[]; gameMap: GameMap; characterList: Character[] }) => {
+                this.gameDataService.exitedPlayers = data.exitedPlayers;
+                this.gameDataService.gameMap = data.gameMap;
+                this.gameDataService.characterList = data.characterList;
+            },
+        );
         this.gameDataService.socketClientService.on(
             SocketEvent.GameEnded,
             (data: { playerWon: Character; playerList: Character[]; gameStats: GameStats }) => {
@@ -199,7 +205,6 @@ export class InGameService {
                 this.gameDataService.gameStats = data.gameStats;
                 this.drawEverythingBack();
                 this.gameDataService.playerWon = data.playerWon;
-                this.gameDataService.socketClientService.send(SocketEvent.GameEnded, this.gameDataService.accessCode);
             },
         );
         this.gameDataService.socketClientService.on(SocketEvent.EndGameTimerExpired, () => {
@@ -208,18 +213,6 @@ export class InGameService {
         this.gameDataService.socketClientService.on(SocketEvent.ItemsOnMapChanged, (data: { gameMap: GameMap; characterList: Character[] }) => {
             this.gameDataService.gameMap = data.gameMap;
             this.gameDataService.characterList = data.characterList;
-        });
-        this.gameDataService.socketClientService.on(SocketEvent.PlayerQuit, (data: { remainingPlayers: Character[]; gameMap: GameMap }) => {
-            this.gameDataService.characterList = data.remainingPlayers;
-            this.gameDataService.gameMap = data.gameMap;
-        });
-        this.gameDataService.socketClientService.on(SocketEvent.ItemsOnMapChanged, (data: { gameMap: GameMap; characterList: Character[] }) => {
-            this.gameDataService.gameMap = data.gameMap;
-            this.gameDataService.characterList = data.characterList;
-        });
-        this.gameDataService.socketClientService.on(SocketEvent.PlayerQuit, (data: { remainingPlayers: Character[]; gameMap: GameMap }) => {
-            this.gameDataService.characterList = data.remainingPlayers;
-            this.gameDataService.gameMap = data.gameMap;
         });
     }
 }

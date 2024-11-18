@@ -1,5 +1,5 @@
 import { Character } from '@common/character';
-import { SKIN_LIST } from 'src/const/const-skins';
+import { SKIN_LIST } from '@common/const-skins';
 export const MOCK_EMPTY_PLAYER_STAT = {
     totalFight: 0,
     totalFlee: 0,

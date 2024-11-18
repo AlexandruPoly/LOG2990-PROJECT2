@@ -16,7 +16,7 @@ export class VirtualPlayerManagementService {
     addVirtualPlayer(characterId: string, accessCode: string, gameData: GameData) {
         this.virtualPlayers.set(characterId, new VirtualPlayerService());
         this.virtualPlayers.get(characterId).accessCode = accessCode;
-        this.virtualPlayers.get(characterId).isAgressive =
+        this.virtualPlayers.get(characterId).isAggressive =
             gameData.playerList.find((player) => player.id === characterId).virtualType === 'Agressif' ? true : false;
         this.virtualPlayers.get(characterId).characters = gameData.playerList;
         this.virtualPlayers.get(characterId).gameMap = gameData.gameMap.mapGrid;
