@@ -7,6 +7,7 @@ import { TimerService } from '@app/services/timer/timer.service';
 import { Character } from '@common/character';
 import { LogMessage } from '@common/cons-log';
 import { SocketEvent } from '@common/cons-socket-events';
+import { ItemType } from '@common/const-items';
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Server } from 'socket.io';
@@ -82,7 +83,7 @@ export class TurnManagementService {
     }
 
     resetPlayerInfo(player: Character) {
-        player.movementLeft = player.speed;
+        player.movementLeft = player.inventory.includes(ItemType.HoverBoard) && player.inventory.length === 1 ? player.speed * 2 : player.speed;
         player.actionsLeft = 1;
     }
     startEndGameTimer(server: Server, accessCode: string) {
@@ -102,7 +103,7 @@ export class TurnManagementService {
         const possibleActions = this.gameUtils.calculatePossibleActions(this.gameDataService, accessCode, activePlayer);
 
         this.movementService
-            .calculateReachableTilesWithPaths(gameData.gameMap.mapGrid, activePlayer.position, gameData.playerList, activePlayer.movementLeft)
+            .calculateReachableTilesWithPaths(gameData.gameMap.mapGrid, activePlayer.position, gameData.playerList, activePlayer.movementLeft, false)
             .then((possibleMoves) => {
                 this.eventEmitter.emit(SocketEvent.StartTurn, {
                     playerId: activePlayer.id,

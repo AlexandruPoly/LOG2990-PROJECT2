@@ -126,8 +126,8 @@ export class ChatAndLogsSocketService {
                 return ItemInFrench.Helmet;
             case ItemType.JetPack:
                 return ItemInFrench.JetPack;
-            case ItemType.Portal:
-                return ItemInFrench.Portal;
+            case ItemType.HoverBoard:
+                return ItemInFrench.HoverBoard;
             case ItemType.RayGun:
                 return ItemInFrench.RayGun;
             case ItemType.IceSkates:

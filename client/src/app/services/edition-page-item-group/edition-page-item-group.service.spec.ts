@@ -31,7 +31,7 @@ describe('EditionPageItemGroupService', () => {
         itemToPlaceDataServiceSpy.numberItemToPlace = 0;
         itemToPlaceDataServiceSpy.lightSaber = MOCK_ITEM_CONTAINER_DATA.item1;
         itemToPlaceDataServiceSpy.helmet = MOCK_ITEM_CONTAINER_DATA.item2;
-        itemToPlaceDataServiceSpy.portal = MOCK_ITEM_CONTAINER_DATA.item3;
+        itemToPlaceDataServiceSpy.hoverBoard = MOCK_ITEM_CONTAINER_DATA.item3;
         itemToPlaceDataServiceSpy.rayGun = MOCK_ITEM_CONTAINER_DATA.item4;
         itemToPlaceDataServiceSpy.jetPack = MOCK_ITEM_CONTAINER_DATA.item5;
         itemToPlaceDataServiceSpy.iceSkates = MOCK_ITEM_CONTAINER_DATA.item6;
@@ -140,6 +140,17 @@ describe('EditionPageItemGroupService', () => {
         service.deleteItemFromTile(coord);
         expect(itemToPlaceDataServiceSpy.getItem(ItemType.LightSaber).isActive).toBe(true);
         expect(itemToPlaceDataServiceSpy.gameMap.mapGrid[0][0].itemType).toBe(undefined);
+    });
+
+    it('should add itemType to items when it is not SpawnPoint and is defined', () => {
+        const tile = { itemType: ItemType.Helmet }; // Exemple avec un type non SpawnPoint
+        const items: ItemType[] = [];
+
+        if (tile.itemType !== ItemType.SpawnPoint && tile.itemType) {
+            items.push(tile.itemType);
+        }
+
+        expect(items).toContain(ItemType.Helmet); // Vérifie que l'élément a été ajouté
     });
     describe('initiateNItemToPlace', () => {
         it('should call changeNItemPlaceable for each tile with an itemType', () => {

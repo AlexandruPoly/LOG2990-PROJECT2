@@ -10,7 +10,7 @@ export const MOCK_ITEM_CONTAINER_DATA = {
     gameMap: MOCK_GAME_3,
     item1: itemService.createItem(ItemType.LightSaber),
     item2: itemService.createItem(ItemType.Helmet),
-    item3: itemService.createItem(ItemType.Portal),
+    item3: itemService.createItem(ItemType.HoverBoard),
     item4: itemService.createItem(ItemType.RayGun),
     item5: itemService.createItem(ItemType.JetPack),
     item6: itemService.createItem(ItemType.IceSkates),
@@ -21,7 +21,7 @@ export const MOCK_ITEM_CONTAINER_DATA = {
     itemList: {
         [ItemType.LightSaber]: itemService.createItem(ItemType.LightSaber),
         [ItemType.Helmet]: itemService.createItem(ItemType.Helmet),
-        [ItemType.Portal]: itemService.createItem(ItemType.Portal),
+        [ItemType.HoverBoard]: itemService.createItem(ItemType.HoverBoard),
         [ItemType.RayGun]: itemService.createItem(ItemType.RayGun),
         [ItemType.JetPack]: itemService.createItem(ItemType.JetPack),
         [ItemType.IceSkates]: itemService.createItem(ItemType.IceSkates),

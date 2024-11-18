@@ -1,4 +1,5 @@
 import { Character } from '@common/character';
+import { ItemType } from '@common/const-items';
 import { Coordinate } from '@common/coordinate';
 export const MOCK_EMPTY_PLAYER_STAT = {
     totalFight: 0,
@@ -53,6 +54,27 @@ export const MOCK_CHARACTER_2: Character = {
     movementLeft: 2,
     playerStat: MOCK_EMPTY_PLAYER_STAT,
     inventory: [],
+};
+
+export const MOCK_CHARACTER_3: Character = {
+    name: 'Jetty',
+    id: '2114',
+    skin: { name: 'skinJetty', skinUrl: 'urlJetty', isAvailable: true },
+    health: 6,
+    speed: 4,
+    damage: 4,
+    defense: 4,
+    maxHealth: 4,
+    d6Attribute: 'damage',
+    d4Attribute: 'defense',
+    isAdmin: false,
+    gamesWon: 3,
+    socketId: 'socket3',
+    position: { x: 5, y: 5 },
+    fleeAttemptRemaining: 2,
+    actionsLeft: 1,
+    movementLeft: 4,
+    inventory: [ItemType.JetPack],
 };
 
 export const MOCK_CHARACTER_NO_FLEE_ATTEMPTS: Character = { ...MOCK_CHARACTER_1, fleeAttemptRemaining: 0 };
