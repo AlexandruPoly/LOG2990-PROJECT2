@@ -12,7 +12,7 @@ export class ItemToPlaceDataService {
     gameMap: GameMap;
     lightSaber: Item;
     helmet: Item;
-    portal: Item;
+    hoverBoard: Item;
     rayGun: Item;
     jetPack: Item;
     iceSkates: Item;
@@ -32,7 +32,7 @@ export class ItemToPlaceDataService {
         this.gameMap = gameMap;
         this.lightSaber = this.itemService.createItem(ItemType.LightSaber);
         this.helmet = this.itemService.createItem(ItemType.Helmet);
-        this.portal = this.itemService.createItem(ItemType.Portal);
+        this.hoverBoard = this.itemService.createItem(ItemType.HoverBoard);
         this.rayGun = this.itemService.createItem(ItemType.RayGun);
         this.jetPack = this.itemService.createItem(ItemType.JetPack);
         this.iceSkates = this.itemService.createItem(ItemType.IceSkates);
@@ -47,7 +47,7 @@ export class ItemToPlaceDataService {
         this.itemList = {
             [ItemType.LightSaber]: this.lightSaber,
             [ItemType.Helmet]: this.helmet,
-            [ItemType.Portal]: this.portal,
+            [ItemType.HoverBoard]: this.hoverBoard,
             [ItemType.RayGun]: this.rayGun,
             [ItemType.JetPack]: this.jetPack,
             [ItemType.IceSkates]: this.iceSkates,
@@ -74,8 +74,8 @@ export class ItemToPlaceDataService {
                 case ItemType.Helmet:
                     this.itemList[ItemType.Helmet].isActive = false;
                     break;
-                case ItemType.Portal:
-                    this.itemList[ItemType.Portal].isActive = false;
+                case ItemType.HoverBoard:
+                    this.itemList[ItemType.HoverBoard].isActive = false;
                     break;
                 case ItemType.RayGun:
                     this.itemList[ItemType.RayGun].isActive = false;

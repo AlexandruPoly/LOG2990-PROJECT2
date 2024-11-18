@@ -130,6 +130,7 @@ export class EditionPageItemGroupService {
         }
         this.itemToPlaceDataService.enableAvailableItems(items);
     }
+
     resetItemContainer() {
         for (const key in this.itemToPlaceDataService.itemList) {
             if (this.itemToPlaceDataService.itemList[key]) {

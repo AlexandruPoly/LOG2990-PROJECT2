@@ -25,6 +25,7 @@ export const MAX_ACCESS_CODE = 9000;
 export const D4 = 4;
 export const D6 = 6;
 export const ICE_DEBUFF = 2;
+export const BONUS_STAT = 2;
 export const EVADE_CHANCE = 10;
 
 export const DIRECTIONS = [

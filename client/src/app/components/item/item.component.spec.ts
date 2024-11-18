@@ -4,7 +4,7 @@ import { MatTooltip } from '@angular/material/tooltip';
 import { By } from '@angular/platform-browser';
 import { Item } from '@app/interfaces/item';
 import { EditionPageItemGroupService } from '@app/services/edition-page-item-group/edition-page-item-group.service';
-import { ItemType } from '@common/const-items';
+import { ItemDescription, ItemType } from '@common/const-items';
 import { ItemComponent } from './item.component';
 
 describe('ItemComponent', () => {
@@ -40,47 +40,41 @@ describe('ItemComponent', () => {
 
     it('should display the correct tooltip message for Jetpack item', () => {
         const tooltipMsg = component.getMsg(ItemType.LightSaber);
-        expect(tooltipMsg).toEqual('Cet objet donne +2 attaque');
+        expect(tooltipMsg).toEqual(ItemDescription.LightSaber);
     });
 
     it('should display the correct tooltip message for Helmet item', () => {
         const tooltipMsg = component.getMsg(ItemType.Helmet);
-        expect(tooltipMsg).toEqual('Cet objet donne +2 défense');
+        expect(tooltipMsg).toEqual(ItemDescription.Helmet);
     });
 
     it('should display the correct tooltip message for Portal item', () => {
-        const tooltipMsg = component.getMsg(ItemType.Portal);
-        expect(tooltipMsg).toEqual("Cet objet permet de modifier l'emplacement de son point de départ lorsqu'on se trouve sur ce dernier");
+        const tooltipMsg = component.getMsg(ItemType.HoverBoard);
+        expect(tooltipMsg).toEqual(ItemDescription.HoverBoard);
     });
-
     it('should display the correct tooltip message for Ray Gun item ', () => {
         const tooltipMsg = component.getMsg(ItemType.RayGun);
-        expect(tooltipMsg).toEqual(
-            "Cet objet permet de commencer un combat à distance avec un joueur sur le même axe qui n'est pas obstrué par un obstacle",
-        );
+        expect(tooltipMsg).toEqual(ItemDescription.RayGun);
     });
 
     it('should display the correct tooltip message for Jetpack item', () => {
         const tooltipMsg = component.getMsg(ItemType.JetPack);
-        expect(tooltipMsg).toEqual("Cet objet permet d'ignorer les murs et les portes lors des déplacements");
+        expect(tooltipMsg).toEqual(ItemDescription.JetPack);
     });
 
     it('should display the correct tooltip message for Shoes item', () => {
         const tooltipMsg = component.getMsg(ItemType.IceSkates);
-        expect(tooltipMsg).toEqual(
-            "Cet objet permet d'ignorer les effets négatifs des tuiles de glace " +
-                "(chance de glisser en se déplacant et attributs modifiés lors d'un combat sur la glace)",
-        );
+        expect(tooltipMsg).toEqual(ItemDescription.IceSkates);
     });
 
     it('should display the correct tooltip message for a random item type', () => {
         const tooltipMsg = component.getMsg(ItemType.RandomItem);
-        expect(tooltipMsg).toMatch("Un objet aléatoire sera choisi à la place de celui-ci au début d'une partie");
+        expect(tooltipMsg).toMatch(ItemDescription.RandomItem);
     });
 
     it('should display the correct tooltip message for a spawn item type', () => {
         const tooltipMsg = component.getMsg(ItemType.SpawnPoint);
-        expect(tooltipMsg).toEqual("Ceci détermine l'emplacement de départ des joueurs");
+        expect(tooltipMsg).toEqual(ItemDescription.SpawnPoint);
     });
 
     it('should display the correct tooltip message for an invalid item type', () => {

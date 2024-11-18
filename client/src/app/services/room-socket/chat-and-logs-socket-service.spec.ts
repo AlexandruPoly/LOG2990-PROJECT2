@@ -4,6 +4,7 @@ import { MOCK_CHARACTER_1, MOCK_CHARACTER_2 } from '@app/mocks/mock-character';
 import { SocketClientService } from '@app/services/room-socket/socket-client.service';
 import { LogMessage } from '@common/cons-log';
 import { SocketEvent } from '@common/cons-socket-events';
+import { ItemInFrench, ItemType } from '@common/const-items';
 import { Socket } from 'socket.io-client';
 import { ChatAndLogsSocketService } from './chat-and-logs-socket.service';
 
@@ -101,6 +102,18 @@ describe('ChatAndLogsSocketService', () => {
             expect(service.logList.length).toEqual(2);
             expect(service.logList[0].message).toEqual(LogMessage.AttackSucceed);
         });
+        it('should return message when item on map is changed', () => {
+            const mockData = {
+                userName: 'test-user',
+                message: 'Test Message',
+                item: ItemType.Helmet,
+                sentTime: '12:00',
+                characterList: [MOCK_CHARACTER_1, MOCK_CHARACTER_2],
+            };
+            spyOn(service, 'itemUrlToString').and.returnValue('Casque');
+            socketHelper.peerSideEmit(SocketEvent.ItemsOnMapChanged, mockData);
+            expect(service.logList[0].message).toEqual(mockData.message + ' Casque');
+        });
         it('should push messages to logList when receiving a playerFailFlee', () => {
             const mockData = { message: 'Test Message', userName: 'test-user', sentTime: '12:00' };
             socketHelper.peerSideEmit(SocketEvent.PlayerFailFlee, mockData);
@@ -167,5 +180,42 @@ describe('ChatAndLogsSocketService', () => {
         }
         message += LogMessage.GameEndThanks;
         expect(service.logList[0].message).toEqual(message);
+    });
+
+    describe('itemUrlToString', () => {
+        it('should return the correct French name for LightSaber', () => {
+            const result = service.itemUrlToString(ItemType.LightSaber);
+            expect(result).toEqual(ItemInFrench.LightSaber);
+        });
+
+        it('should return the correct French name for Helmet', () => {
+            const result = service.itemUrlToString(ItemType.Helmet);
+            expect(result).toEqual(ItemInFrench.Helmet);
+        });
+
+        it('should return the correct French name for JetPack', () => {
+            const result = service.itemUrlToString(ItemType.JetPack);
+            expect(result).toEqual(ItemInFrench.JetPack);
+        });
+
+        it('should return the correct French name for HoverBoard', () => {
+            const result = service.itemUrlToString(ItemType.HoverBoard);
+            expect(result).toEqual(ItemInFrench.HoverBoard);
+        });
+
+        it('should return the correct French name for RayGun', () => {
+            const result = service.itemUrlToString(ItemType.RayGun);
+            expect(result).toEqual(ItemInFrench.RayGun);
+        });
+
+        it('should return the correct French name for IceSkates', () => {
+            const result = service.itemUrlToString(ItemType.IceSkates);
+            expect(result).toEqual(ItemInFrench.IceSkates);
+        });
+
+        it('should return an empty string for an unknown item', () => {
+            const result = service.itemUrlToString('unknown-item');
+            expect(result).toEqual('');
+        });
     });
 });

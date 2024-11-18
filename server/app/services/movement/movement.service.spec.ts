@@ -1,12 +1,13 @@
+/* eslint-disable max-lines */
 import { MOCK_CHARACTER_1, MOCK_CHARACTER_2 } from '@app/mocks/mock-character';
-import { CLOSED_DOOR, MOCK_MAP_GRID_FULL_INVALID_TILE } from '@app/mocks/mock-games';
+import { CLOSED_DOOR, MOCK_MAP_GRID_FULL_INVALID_TILE, MOCK_TILE_1, MOCK_TILE_2 } from '@app/mocks/mock-games';
 import { Character } from '@common/character';
+import { ItemType } from '@common/const-items';
 import { TileType } from '@common/const-tile';
 import { Coordinate } from '@common/coordinate';
 import { ReachableTileInfo } from '@common/reachable-tile-info';
 import { Tile } from '@common/tile';
 import { MovementService } from './movement.service';
-
 interface MockCharacter {
     id: string;
     position: Coordinate;
@@ -43,7 +44,7 @@ describe('MovementService', () => {
             const characterList: Character[] = [];
             const maxMoves = 4;
 
-            const result = await service.calculateReachableTilesWithPaths(tiles, startingCoordinate, characterList, maxMoves);
+            const result = await service.calculateReachableTilesWithPaths(tiles, startingCoordinate, characterList, maxMoves, false);
 
             const expectedNumberOfTiles = 7;
             expect(result.length).toBe(expectedNumberOfTiles);
@@ -101,7 +102,7 @@ describe('MovementService', () => {
             const characterList: Character[] = [];
             const maxMoves = 1;
 
-            const result = await service.calculateReachableTilesWithPaths(tiles, startingCoordinate, characterList, maxMoves);
+            const result = await service.calculateReachableTilesWithPaths(tiles, startingCoordinate, characterList, maxMoves, false);
 
             const expectedNumberOfTiles = 3;
             expect(result.length).toBe(expectedNumberOfTiles);
@@ -151,6 +152,7 @@ describe('MovementService', () => {
                 startingCoordinate,
                 characterList as unknown as Character[],
                 maxMoves,
+                false,
             );
 
             const blockedTile = result.find((r) => r.coordinate.x === 0 && r.coordinate.y === 1);
@@ -186,10 +188,42 @@ describe('MovementService', () => {
             const characterList: Character[] = [];
             const maxMoves = 3;
 
-            const result = await service.calculateReachableTilesWithPaths(tiles, startingCoordinate, characterList, maxMoves);
+            const result = await service.calculateReachableTilesWithPaths(tiles, startingCoordinate, characterList, maxMoves, false);
 
             const inaccessibleTile = result.find((r) => r.coordinate.x === 1 && r.coordinate.y === 2);
             expect(inaccessibleTile).toBeUndefined();
+
+            const accessibleTiles = [
+                { x: 0, y: 0 },
+                { x: 0, y: 1 },
+                { x: 1, y: 0 },
+                { x: 1, y: 1 },
+            ];
+
+            for (const coord of accessibleTiles) {
+                const tileInfo = result.find((r) => r.coordinate.x === coord.x && r.coordinate.y === coord.y);
+                expect(tileInfo).toBeDefined();
+            }
+        });
+
+        it('should account for jetpacks', async () => {
+            const tiles: Tile[][] = [
+                [
+                    { tileType: TileType.Wall, tileUrl: 'grass', tileCoord: { x: 0, y: 0 } },
+                    { tileType: TileType.Wall, tileUrl: 'grass', tileCoord: { x: 0, y: 1 } },
+                ],
+                [
+                    { tileType: TileType.ClosedDoor, tileUrl: 'water', tileCoord: { x: 1, y: 0 } },
+                    { tileType: TileType.ClosedDoor, tileUrl: 'water', tileCoord: { x: 1, y: 1 } },
+                ],
+            ];
+
+            const startingCoordinate: Coordinate = { x: 0, y: 0 };
+            const characterList: Character[] = [];
+            const maxMoves = 2;
+            const hasJetPack = true;
+
+            const result = await service.calculateReachableTilesWithPaths(tiles, startingCoordinate, characterList, maxMoves, hasJetPack);
 
             const accessibleTiles = [
                 { x: 0, y: 0 },
@@ -225,9 +259,9 @@ describe('MovementService', () => {
                 expect(service.getMovementCostForTileType(tile)).toBe(1);
             });
 
-            it('should return 1 for default case', () => {
-                const tile: Tile = { tileType: TileType.default, tileUrl: 'default', tileCoord: { x: 0, y: 0 } };
-                expect(service.getMovementCostForTileType(tile)).toBe(1);
+            it('should return Infinity for default case', () => {
+                const tile: Tile = { tileType: TileType.Wall, tileUrl: 'default', tileCoord: { x: 0, y: 0 } };
+                expect(service.getMovementCostForTileType(tile)).toBe(Infinity);
             });
         });
     });
@@ -275,13 +309,53 @@ describe('MovementService', () => {
             expect(result).toEqual({ x: 2, y: 2 });
         });
 
-        it('shoul return spawnPoint if no valid position', () => {
+        it('should return spawnPoint if no valid position', () => {
             const player = MOCK_CHARACTER_1;
             const mapGrid = [[CLOSED_DOOR], [CLOSED_DOOR]];
             const spawnPoint: Coordinate = { x: 0, y: 0 };
             const characterList: Character[] = [{ position: { x: 1, y: 1 } } as Character];
 
             const result = service.getFirstAvailableTile(mapGrid, spawnPoint, player, characterList, false);
+
+            expect(result).toEqual(spawnPoint);
+        });
+        it('should return current positions tile is available and item is true', () => {
+            const player = MOCK_CHARACTER_1;
+            const mapGrid = [[CLOSED_DOOR], [CLOSED_DOOR]];
+            const spawnPoint: Coordinate = { x: 0, y: 0 };
+            const characterList: Character[] = [{ position: { x: 1, y: 1 } } as Character];
+            jest.spyOn(service as unknown as { isCharacterOnTile: jest.Mock }, 'isCharacterOnTile').mockReturnValue(false);
+
+            const result = service.getFirstAvailableTile(mapGrid, spawnPoint, player, characterList, true);
+
+            expect(result).toEqual({ x: 0, y: 0 });
+        });
+        it('should return positions if current tile is not available and item is true', () => {
+            const player = MOCK_CHARACTER_1;
+            const mapGrid = [[MOCK_TILE_1], [MOCK_TILE_2]];
+            const spawnPoint: Coordinate = { x: 0, y: 0 };
+            const characterList: Character[] = [{ position: { x: 1, y: 1 } } as Character];
+            jest.spyOn(service as unknown as { isCharacterOnTile: jest.Mock }, 'isCharacterOnTile').mockReturnValue(false);
+            jest.spyOn(service as unknown as { movementCost: jest.Mock }, 'movementCost').mockReturnValue(1);
+            jest.spyOn(service, 'getItemOnTile').mockImplementation((tile: Tile) => {
+                if (tile.tileCoord.x === 0 && tile.tileCoord.y === 0) return ItemType.LightSaber;
+                return '';
+            });
+
+            const result = service.getFirstAvailableTile(mapGrid, spawnPoint, player, characterList, true);
+
+            expect(result).toEqual({ x: 1, y: 0 });
+        });
+        it('should return spawnPoint if queue is over', () => {
+            const player = MOCK_CHARACTER_1;
+            const mapGrid = [[MOCK_TILE_1], [MOCK_TILE_2]];
+            const spawnPoint: Coordinate = { x: 0, y: 0 };
+            const characterList: Character[] = [{ position: { x: 1, y: 1 } } as Character];
+            jest.spyOn(service as unknown as { isCharacterOnTile: jest.Mock }, 'isCharacterOnTile').mockReturnValue(false);
+            jest.spyOn(service as unknown as { movementCost: jest.Mock }, 'movementCost').mockReturnValue(1);
+            jest.spyOn(service, 'getItemOnTile').mockReturnValue(ItemType.Helmet);
+
+            const result = service.getFirstAvailableTile(mapGrid, spawnPoint, player, characterList, true);
 
             expect(result).toEqual(spawnPoint);
         });
@@ -349,6 +423,17 @@ describe('MovementService', () => {
             const destination: Coordinate = { x: 1, y: 1 };
             const result = service.getReachableTilePath(possibleMoves, destination);
             expect(result).toBeUndefined();
+        });
+        it("should return '' if ItemType is SpawnPoint", () => {
+            const tile: Tile = { tileType: TileType.Ground, tileUrl: 'grass', tileCoord: { x: 0, y: 0 }, itemType: ItemType.SpawnPoint };
+            const result = service.getItemOnTile(tile);
+            expect(result).toBe('');
+        });
+        it('should return itemType if ItemType is not SpawnPoint', () => {
+            const itemType = 'itemType';
+            const tile: Tile = { tileType: TileType.Ground, tileUrl: 'grass', tileCoord: { x: 0, y: 0 }, itemType };
+            const result = service.getItemOnTile(tile);
+            expect(result).toBe(itemType);
         });
     });
 });
