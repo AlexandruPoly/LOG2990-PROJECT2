@@ -1,3 +1,4 @@
+/* eslint-disable max-lines */
 import { MOCK_CHARACTER_1, MOCK_CHARACTER_2 } from '@app/mocks/mock-character';
 import { CLOSED_DOOR, MOCK_MAP_GRID_FULL_INVALID_TILE, MOCK_TILE_1, MOCK_TILE_2 } from '@app/mocks/mock-games';
 import { Character } from '@common/character';
@@ -7,7 +8,6 @@ import { Coordinate } from '@common/coordinate';
 import { ReachableTileInfo } from '@common/reachable-tile-info';
 import { Tile } from '@common/tile';
 import { MovementService } from './movement.service';
-
 interface MockCharacter {
     id: string;
     position: Coordinate;

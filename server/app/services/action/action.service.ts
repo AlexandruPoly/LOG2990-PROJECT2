@@ -37,7 +37,7 @@ export class ActionService {
                     let currentX = character.position.x;
                     let currentY = character.position.y;
 
-                    while (true) {
+                    while (currentX < Infinity) {
                         currentX += dir.row;
                         currentY += dir.col;
 

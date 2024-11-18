@@ -1,5 +1,6 @@
 import { END_GAME_DURATION, TIME_BETWEEN_TURNS, TURN_DURATION } from '@app/const/const-values';
 import { Timer } from '@app/interfaces/timer';
+import { GameDataService } from '@app/services/game-data/game-data.service';
 import { GameUtils } from '@app/services/game-utils/game-utils.service';
 import { MovementService } from '@app/services/movement/movement.service';
 import { TimerService } from '@app/services/timer/timer.service';
@@ -10,7 +11,6 @@ import { ItemType } from '@common/const-items';
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Server } from 'socket.io';
-import { GameDataService } from '@app/services/game-data/game-data.service';
 
 @Injectable()
 export class TurnManagementService {
@@ -102,7 +102,7 @@ export class TurnManagementService {
         const possibleActions = this.gameUtils.calculatePossibleActions(this.gameDataService, accessCode, activePlayer);
 
         this.movementService
-            .calculateReachableTilesWithPaths(gameData.gameMap.mapGrid, activePlayer.position, gameData.playerList, activePlayer.movementLeft)
+            .calculateReachableTilesWithPaths(gameData.gameMap.mapGrid, activePlayer.position, gameData.playerList, activePlayer.movementLeft, false)
             .then((possibleMoves) => {
                 this.eventEmitter.emit(SocketEvent.StartTurn, {
                     playerId: activePlayer.id,

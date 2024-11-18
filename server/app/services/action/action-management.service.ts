@@ -1,6 +1,5 @@
 import { BONUS_STAT, MOVEMENT_INTERVAL } from '@app/const/const-values';
 import { GameDataService } from '@app/services/game-data/game-data.service';
-import { GameUtils } from '@app/services/game-utils/game-utils.service';
 import { MovementService } from '@app/services/movement/movement.service';
 import { TurnManagementService } from '@app/services/turn-management/turn-management.service';
 import { Character } from '@common/character';
@@ -19,7 +18,6 @@ export class ActionManagementService {
         private gameDataService: GameDataService,
         private movementService: MovementService,
         private turnManagementService: TurnManagementService,
-        private gameUtils: GameUtils,
     ) {}
 
     handleAction(server: Server, accessCode: string, characterId: string, actionPosition: Coordinate) {
@@ -96,7 +94,7 @@ export class ActionManagementService {
     }
     async getActionsAvailable(server: Server, accessCode: string) {
         const activePlayer = this.gameDataService.getActivePlayer(accessCode);
-        const actionPossible = this.gameUtils.calculatePossibleActions(this.gameDataService, accessCode, activePlayer);
+        const actionPossible = this.actionService.isActionPossible(accessCode);
         const gameMap = this.gameDataService.getGameMap(accessCode);
         const reachableTileInfo = await this.movementService.calculateReachableTilesWithPaths(
             gameMap.mapGrid,
