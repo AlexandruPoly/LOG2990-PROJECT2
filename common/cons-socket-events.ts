@@ -46,7 +46,9 @@ export enum SocketEvent {
     ChangeCombatPlayer = 'changeCombatPlayer',
     StartFirstTurn = 'startFirstTurn',
     ResumeTurn = 'resumeTurn',
+    AddVirtualPlayer = 'addVirtualPlayer',
     ItemsOnMapChanged = 'itemsOnMapChanged',
     ItemDropped = 'itemDropped',
     PlayerQuit = 'playerQuit',
+    DeleteVirtualPlayers = 'deleteVirtualPlayers',
 }

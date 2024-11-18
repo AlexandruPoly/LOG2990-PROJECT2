@@ -8,14 +8,20 @@ import { Skin } from '@common/skin';
 import { Injectable } from '@nestjs/common';
 import { Server, Socket } from 'socket.io';
 import { GameViewManagementService } from '@app/services/game-view-management/game-view-management.service';
+import { VirtualPlayerLobbyService } from '@app/services/virtual-player/virtual-player-lobby/virtual-player-lobby.service';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 
 @Injectable()
 export class LobbyManagementService {
+    // disabled eslint because of the number of parameters due to the event emitter having to be passed for VP creation
+    // eslint-disable-next-line max-params
     constructor(
         private readonly lobbyService: LobbyService,
         private readonly adminService: AdminService,
         private readonly gameDataService: GameDataService,
         private readonly gameViewManager: GameViewManagementService,
+        private readonly virtualPlayerLobbyService: VirtualPlayerLobbyService,
+        private readonly eventEmitter: EventEmitter2,
     ) {}
 
     kickPlayer(client: Socket, data: { accessCode: string; playerId: string }, server: Server) {
@@ -64,9 +70,14 @@ export class LobbyManagementService {
         if (!joinable.success) return joinable;
 
         data.character.socketId = client.id;
+
+        if (data.character.isVirtual) {
+            data.character = this.virtualPlayerLobbyService.createVirtualPlayer(data.character);
+            this.lobbyService.selectSkin(data.accessCode, data.character.skin, null);
+            data.character.socketId = 'virtual';
+        }
         const success = this.lobbyService.addPlayerToRoom(data.accessCode, data.character);
         if (success) {
-            // await client.join(data.accessCode);
             const players = this.lobbyService.getPlayersInRoom(data.accessCode);
             server.to(data.accessCode).emit(SocketEvent.PlayerJoined, players);
         }
@@ -111,9 +122,21 @@ export class LobbyManagementService {
             this.lobbyService.determinePlayersTurn(room);
             this.gameViewManager.initializeGameView(accessCode, room.players);
             const players = this.lobbyService.getPlayersInRoom(accessCode);
+            const gameData = this.gameDataService.getGameData(accessCode);
+
+            players
+                .filter((player) => player.isVirtual)
+                .forEach((virtualPlayer) => {
+                    this.eventEmitter.emit(SocketEvent.AddVirtualPlayer, {
+                        playerId: virtualPlayer.id,
+                        accessCode,
+                        gameData,
+                    });
+                });
+
             server.to(accessCode).emit(SocketEvent.GameStarted, {
                 playerList: players,
-                gameMap: this.gameDataService.getGameMap(accessCode),
+                gameMap: gameData.gameMap,
             });
         } else {
             client.emit(SocketEvent.AdminFailed, result.reason);

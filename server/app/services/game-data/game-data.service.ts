@@ -27,6 +27,10 @@ export class GameDataService {
         this.timerService.storeTimer(accessCode, { countDown: 0, timeStamp: 0, interval: null });
     }
 
+    getGameData(accessCode: string): GameData | undefined {
+        return this.gameData.get(accessCode);
+    }
+
     getPlayerById(accessCode: string, playerId: string): Character | undefined {
         const gameData = this.gameData.get(accessCode);
         return gameData ? gameData.playerList.find((player) => player.id === playerId) : undefined;

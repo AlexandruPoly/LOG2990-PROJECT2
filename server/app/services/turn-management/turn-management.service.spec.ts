@@ -2,9 +2,12 @@ import { Timer } from '@app/interfaces/timer';
 import { MOCK_CHARACTER_1 } from '@app/mocks/mock-character';
 import { MOCK_TIMER_1 } from '@app/mocks/mock-timers';
 import { GameDataService } from '@app/services/game-data/game-data.service';
+import { GameUtils } from '@app/services/game-utils/game-utils.service';
+import { MovementService } from '@app/services/movement/movement.service';
 import { TimerService } from '@app/services/timer/timer.service';
 import { SocketEvent } from '@common/cons-socket-events';
 import { ItemType } from '@common/const-items';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Server } from 'socket.io';
 import { TurnManagementService } from './turn-management.service';
@@ -52,6 +55,27 @@ describe('TurnManagementService', () => {
                     useValue: {
                         to: jest.fn().mockReturnThis(),
                         emit: jest.fn(),
+                    },
+                },
+                {
+                    provide: EventEmitter2,
+                    useValue: {
+                        emit: jest.fn(),
+                    },
+                },
+                {
+                    provide: MovementService,
+                    useValue: {
+                        getReachableTilePath: jest.fn(),
+                        calculateReachableTilesWithPaths: jest.fn(),
+                        getMovementCostForTileType: jest.fn(),
+                        getItemOnTile: jest.fn(),
+                    },
+                },
+                {
+                    provide: GameUtils,
+                    useValue: {
+                        calculatePossibleActions: jest.fn(),
                     },
                 },
             ],
