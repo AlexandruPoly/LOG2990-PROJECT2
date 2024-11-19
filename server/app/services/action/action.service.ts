@@ -5,7 +5,7 @@ import { Character } from '@common/character';
 import { LogMessage } from '@common/cons-log';
 import { SocketEvent } from '@common/cons-socket-events';
 import { ItemType } from '@common/const-items';
-import { TileType } from '@common/const-tile';
+import { CLOSED_DOOR_URL, OPENED_DOOR_URL, TileType } from '@common/const-tile';
 import { Coordinate } from '@common/coordinate';
 import { Injectable } from '@nestjs/common';
 import { Server } from 'socket.io';
@@ -87,8 +87,10 @@ export class ActionService {
             let logMessage = LogMessage.DoorOpened;
             if (tile.tileType === TileType.ClosedDoor) {
                 tile.tileType = TileType.OpenedDoor;
+                tile.tileUrl = OPENED_DOOR_URL;
             } else if (tile.tileType === TileType.OpenedDoor) {
                 tile.tileType = TileType.ClosedDoor;
+                tile.tileUrl = CLOSED_DOOR_URL;
                 logMessage = LogMessage.DoorClosed;
             }
             server.to(accessCode).emit(SocketEvent.DoorAction, {

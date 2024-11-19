@@ -1,13 +1,15 @@
 import { Character } from '@common/character';
+import { GameStats } from '@common/game-stats';
 import { ReachableTileInfo } from '@common/reachable-tile-info';
 import { MOCK_CHARACTER_1, MOCK_CHARACTER_LIST } from './mock-character';
 import { MOCK_GAME_1 } from './mock-games';
-export const EMPTY_GAME_STATS = {
+export const EMPTY_GAME_STATS: GameStats = {
     totalTile: 0,
+    totalItem: 0,
     totalTileExplored: [],
     totalDoorChanged: [],
     totalDoor: 0,
-    FlagPickedUpBy: [],
+    flagPickedUpBy: [],
 };
 export const MOCK_GAME_DATA = {
     gameMap: MOCK_GAME_1,

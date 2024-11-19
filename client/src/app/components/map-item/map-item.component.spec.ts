@@ -163,7 +163,7 @@ describe('MapItemComponent', () => {
     it('should call setSelectedMap with the correct map item when clickItem is called', () => {
         spyOn(mapCommunicationService, 'setSelectedMap');
         component.clickItem();
-        S;
+
         expect(mapCommunicationService.setSelectedMap).toHaveBeenCalledWith(component.mapItem);
     });
 

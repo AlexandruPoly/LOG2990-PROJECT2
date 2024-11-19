@@ -1,14 +1,14 @@
 import { COMBAT_TURN_DURATION, COMBAT_TURN_DURATION_NO_FLEE } from '@app/const/const-values';
-import { MOCK_CHARACTER_1, MOCK_CHARACTER_2, MOCK_CHARACTER_NO_FLEE_ATTEMPTS } from '@app/mocks/mock-character';
+import { MOCK_CHARACTER_1, MOCK_CHARACTER_2, MOCK_CHARACTER_NO_FLEE_ATTEMPTS, MOCK_EMPTY_PLAYER_STAT } from '@app/mocks/mock-character';
 import { CombatService } from '@app/services/combat/combat.service';
 import { GameDataService } from '@app/services/game-data/game-data.service';
 import { TurnManagementService } from '@app/services/turn-management/turn-management.service';
 import { LogMessage } from '@common/cons-log';
 import { SocketEvent } from '@common/cons-socket-events';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Server } from 'socket.io';
 import { CombatManagementService } from './combat-management.service';
-import { EventEmitter2 } from '@nestjs/event-emitter';
 
 describe('CombatManagementService', () => {
     let service: CombatManagementService;
@@ -51,6 +51,7 @@ describe('CombatManagementService', () => {
                         getCurrentTime: jest.fn().mockReturnValue('0'),
                         changeActivePlayerIndex: jest.fn(),
                         getGameMap: jest.fn(),
+                        getGameStats: jest.fn(),
                     },
                 },
 
@@ -277,7 +278,7 @@ describe('CombatManagementService', () => {
 
     describe('combatEnd', () => {
         it('should emit GameEnded event and end the game when a player wins the maximum games', () => {
-            const playerOne = { ...MOCK_CHARACTER_1 };
+            const playerOne = { ...MOCK_CHARACTER_1, playerStat: { ...MOCK_EMPTY_PLAYER_STAT, totalWin: 3 } };
             const playerTwo = { ...MOCK_CHARACTER_2, health: 0 };
 
             jest.spyOn(gameDataService, 'getPlayerList').mockReturnValue([playerOne, playerTwo]);

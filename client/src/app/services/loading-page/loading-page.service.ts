@@ -136,7 +136,6 @@ export class LoadingPageService {
     }
 
     disconnect(): void {
-        console.log('disconnecting from loading page');
         this.socketClientService.disconnect();
         this.chatAndLogsService.disconnect();
         this.isLocked = false;

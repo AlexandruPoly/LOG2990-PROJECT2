@@ -8,11 +8,19 @@ import { GameDataService } from '@app/services/in-game/game-data.service';
 import { ChatAndLogsSocketService } from '@app/services/room-socket/chat-and-logs-socket.service';
 import { Character } from '@common/character';
 import { GameStats } from '@common/game-stats';
-import { PLAYER_STATS_STRINGS, PLAYER_STATS_TABLE, PRESSED_ARROWS, SET_INDEX_TILES, UNPRESSED_ARROWS } from 'src/const/cons-stats-page';
+import {
+    MAX_STATS_INDEX,
+    PERCENTAGE,
+    PLAYER_STATS_STRINGS,
+    PLAYER_STATS_TABLE,
+    PRESSED_ARROWS,
+    SET_INDEX_TILES,
+    UNPRESSED_ARROWS,
+} from 'src/const/cons-stats-page';
 import { ConstRoutes } from 'src/const/const-router';
 
 @Component({
-    selector: 'stats-game-page',
+    selector: 'app-stats-game-page',
     templateUrl: 'stats-page.component.html',
     styleUrls: ['stats-page.component.scss'],
     standalone: true,
@@ -39,7 +47,7 @@ export class StatsPageComponent implements OnInit, OnDestroy {
         this.characterList = [...history.state.characterList];
         this.gameStats = { ...history.state.gameStats };
         this.buttonPressedIndex = -1;
-        this.buttonImages = new Array(7).fill(true);
+        this.buttonImages = new Array(MAX_STATS_INDEX).fill(true);
     }
     ngOnInit() {
         this.initialize();
@@ -48,15 +56,14 @@ export class StatsPageComponent implements OnInit, OnDestroy {
         this.disconnect();
     }
     disconnect() {
-        console.log('disconnecting from stats page');
+        this.router.navigate([ConstRoutes.Home]);
         this.gameDataService.disconnect();
         this.chatAndLogsService.disconnect();
-        this.router.navigate([ConstRoutes.Home]);
     }
     showPercentage(tileTab: string[], total: number): number {
-        if (total === 0) return 100;
+        if (total === 0) return PERCENTAGE;
         if (!tileTab || tileTab.length === 0) return 0;
-        return Number(((tileTab.length / total) * 100).toFixed(0));
+        return Number(((tileTab.length / total) * PERCENTAGE).toFixed(0));
     }
     isButtonPressed(index: number): boolean {
         return this.buttonPressedIndex === index;

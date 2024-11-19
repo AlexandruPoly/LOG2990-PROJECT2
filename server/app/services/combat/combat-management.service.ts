@@ -116,7 +116,9 @@ export class CombatManagementService {
             this.turnManagementService.startEndGameTimer(server, accessCode);
             return;
         } else {
-            server.to([playerOne.socketId, playerTwo.socketId]).emit(SocketEvent.CombatEnded, { playerOne, playerTwo });
+            server
+                .to([playerOne.socketId, playerTwo.socketId])
+                .emit(SocketEvent.CombatEnded, { playerOne, playerTwo, gameMap: this.gameDataService.getGameMap(accessCode) });
             if (playerTwo.id === activePlayerId) this.turnManagementService.endTurn(server, accessCode);
             else this.turnManagementService.resumeTurnTimer(accessCode, server);
             server.to(accessCode).emit(SocketEvent.UpdatePlayerList, this.gameDataService.getPlayerList(accessCode));
@@ -138,7 +140,9 @@ export class CombatManagementService {
             userName2: playerQuit.name,
             is2PlayersToShow: true,
         });
-        server.to([playerWon.socketId]).emit(SocketEvent.CombatEnded, { playerOne: playerWon, playerTwo: playerQuit });
+        server
+            .to([playerWon.socketId])
+            .emit(SocketEvent.CombatEnded, { playerOne: playerWon, playerTwo: playerQuit, gameMap: this.gameDataService.getGameMap(accessCode) });
     }
 
     handlePlayerExit(accessCode: string, playerData: Character, server: Server) {

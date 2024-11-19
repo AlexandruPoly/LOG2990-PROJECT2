@@ -188,7 +188,7 @@ export class GamePageComponent implements OnInit, OnDestroy {
     }
 
     quitGame() {
-        this.gamePageService.disconnect();
+        this.router.navigate([ConstRoutes.Home]);
     }
 
     performAction() {

@@ -26,7 +26,7 @@ export class GameDataService {
             gameStats: { ...EMPTY_GAME_STATS },
         };
         newGameData.gameStats.totalDoorChanged = [];
-        newGameData.gameStats.FlagPickedUpBy = [];
+        newGameData.gameStats.flagPickedUpBy = [];
         newGameData.gameStats.totalTileExplored = [];
         newGameData.gameStats.totalTile = numberTiles;
         newGameData.gameStats.totalDoor = numberDoors;

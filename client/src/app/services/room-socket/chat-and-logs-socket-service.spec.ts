@@ -77,9 +77,14 @@ describe('ChatAndLogsSocketService', () => {
         });
         it('should push messages to msgList and logList when receiving a playerLeftMessage', () => {
             const mockData = { message: 'Test Message', userName: 'test-user', sentTime: '12:00', isServerMessage: true };
-            socketHelper.peerSideEmit(SocketEvent.PlayerLeft, mockData);
+            socketHelper.peerSideEmit(SocketEvent.PlayerLeft, { ...mockData, isInGame: true });
             expect(service.msgList).toEqual([mockData]);
             expect(service.logList[0].message).toEqual(LogMessage.Forfeit);
+        });
+        it('should push messages to msgList when receiving a playerLeftMessage notInGame', () => {
+            const mockData = { message: 'Test Message', userName: 'test-user', sentTime: '12:00', isServerMessage: true };
+            socketHelper.peerSideEmit(SocketEvent.PlayerLeft, { ...mockData, isInGame: false });
+            expect(service.msgList).toEqual([mockData]);
         });
         it('should push messages to logList when receiving a logMessage', () => {
             const mockData = { message: 'Test Message', userName: 'test-user', sentTime: '12:00', isServerMessage: true, username2: undefined };
@@ -87,16 +92,20 @@ describe('ChatAndLogsSocketService', () => {
             expect(service.logList.length).toEqual(1);
         });
         it('should push messages to logList when receiving a playerAttacked unsuccessful', () => {
+            const attacker = MOCK_CHARACTER_1;
+            const defender = MOCK_CHARACTER_2;
             const attackData = { success: false, attackerDice: 1, defenderDice: 2 };
-            const mockData = { attackData, userName: 'test-user', sentTime: '12:00', username2: 'test-user2' };
+            const mockData = { attackData, attacker, sentTime: '12:00', defender };
             spyOn(service, 'attackResultMessage').and.returnValue(LogMessage.AttackFailed);
             socketHelper.peerSideEmit(SocketEvent.PlayerAttacked, mockData);
             expect(service.logList.length).toEqual(2);
             expect(service.logList[0].message).toEqual(LogMessage.AttackFailed);
         });
         it('should push messages to logList when receiving a playerAttacked successful', () => {
+            const attacker = MOCK_CHARACTER_1;
+            const defender = MOCK_CHARACTER_2;
             const attackData = { success: true, attackerDice: 1, defenderDice: 2 };
-            const mockData = { attackData, userName: 'test-user', sentTime: '12:00', username2: 'test-user2' };
+            const mockData = { attackData, attacker, sentTime: '12:00', defender };
             spyOn(service, 'attackResultMessage').and.returnValue(LogMessage.AttackSucceed);
             socketHelper.peerSideEmit(SocketEvent.PlayerAttacked, mockData);
             expect(service.logList.length).toEqual(2);

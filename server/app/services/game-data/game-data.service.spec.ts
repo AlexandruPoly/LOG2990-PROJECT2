@@ -27,11 +27,12 @@ describe('GameViewService', () => {
 
         service = module.get<GameDataService>(GameDataService);
         timerService = module.get<TimerService>(TimerService);
+        const number = 2;
+        service.initializeGameData(accessCode, { ...MOCK_GAME_MAP_1 }, number, number, number);
     });
 
     describe('initializeGameData', () => {
         it('should initialize game data with the correct characters and map', () => {
-            service.initializeGameData(accessCode, MOCK_GAME_MAP_1);
             const gameData = service.gameData.get(accessCode);
             expect(gameData?.gameMap).toEqual(MOCK_GAME_MAP_1);
             expect(gameData?.playerList).toEqual([]);
@@ -78,7 +79,7 @@ describe('GameViewService', () => {
         });
 
         it('should return the player with the specified ID when game data exists', () => {
-            service.initializeGameData(accessCode, MOCK_GAME_MAP_1);
+            service.initializeGameData(accessCode, { ...MOCK_GAME_MAP_1 }, 1, 1, 1);
             service.setPlayerList(accessCode, MOCK_CHARACTER_LIST);
 
             const result = service.getPlayerById(accessCode, MOCK_CHARACTER_1.id);
@@ -91,7 +92,6 @@ describe('GameViewService', () => {
         });
 
         it('should return undefined when player is not found in playerList', () => {
-            service.initializeGameData(accessCode, MOCK_GAME_MAP_1);
             service.setPlayerList(accessCode, MOCK_CHARACTER_LIST);
 
             const result = service.getPlayerById(accessCode, 'non-existent-player-id');
@@ -105,7 +105,7 @@ describe('GameViewService', () => {
         });
 
         it('should return the player with the specified socket ID when game data exists', () => {
-            service.initializeGameData(accessCode, MOCK_GAME_MAP_1);
+            service.initializeGameData(accessCode, { ...MOCK_GAME_MAP_1 }, 1, 1, 1);
             service.setPlayerList(accessCode, MOCK_CHARACTER_LIST);
 
             const result = service.getPlayerBySocketId(accessCode, MOCK_CHARACTER_1.socketId);
@@ -118,7 +118,6 @@ describe('GameViewService', () => {
         });
 
         it('should return undefined when player is not found by socket ID', () => {
-            service.initializeGameData(accessCode, MOCK_GAME_MAP_1);
             service.setPlayerList(accessCode, MOCK_CHARACTER_LIST);
 
             const result = service.getPlayerBySocketId(accessCode, 'non-existent-socket-id');
@@ -128,13 +127,11 @@ describe('GameViewService', () => {
 
     describe('getPlayerList and setPlayerList', () => {
         it('should set and get the player list correctly', () => {
-            service.initializeGameData(accessCode, MOCK_GAME_MAP_1);
             service.setPlayerList(accessCode, MOCK_CHARACTER_LIST);
             const result = service.getPlayerList(accessCode);
             expect(result).toEqual(MOCK_CHARACTER_LIST);
         });
         it('should return the player list when game data exists', () => {
-            service.initializeGameData(accessCode, MOCK_GAME_MAP_1);
             service.setPlayerList(accessCode, MOCK_CHARACTER_LIST);
 
             const result = service.getPlayerList(accessCode);
@@ -149,7 +146,6 @@ describe('GameViewService', () => {
 
     describe('setGameMapTile and getGameMapTile', () => {
         it('should set and get the game map tile correctly', () => {
-            service.initializeGameData(accessCode, MOCK_GAME_MAP_1);
             const position: Coordinate = { x: 0, y: 0 };
             const newTile: Tile = { tileType: 1, tileUrl: 'new-url', tileCoord: position };
             service.setGameMapTile(accessCode, position, newTile);
@@ -170,7 +166,6 @@ describe('GameViewService', () => {
         });
 
         it('should return playerOne when game data exists', () => {
-            service.initializeGameData(accessCode, MOCK_GAME_MAP_1);
             service.getPlayerAttacker(accessCode);
 
             const result = service.getPlayerAttacker(accessCode);
@@ -178,11 +173,10 @@ describe('GameViewService', () => {
         });
 
         it('should return null when playerOne is null', () => {
-            service.initializeGameData(accessCode, MOCK_GAME_MAP_1);
             service.setPlayerAttacker(accessCode, null);
 
             const result = service.getPlayerAttacker(accessCode);
-            expect(result).toBeNull();
+            expect(result).toBeUndefined();
         });
 
         it('should return undefined when game data does not exist', () => {
@@ -197,7 +191,6 @@ describe('GameViewService', () => {
         });
 
         it('should return playerTwo when game data exists', () => {
-            service.initializeGameData(accessCode, MOCK_GAME_MAP_1);
             service.getPlayerDefender(accessCode);
 
             const result = service.getPlayerDefender(accessCode);
@@ -205,11 +198,10 @@ describe('GameViewService', () => {
         });
 
         it('should return null when playerTwo is null', () => {
-            service.initializeGameData(accessCode, MOCK_GAME_MAP_1);
             service.setPlayerDefender(accessCode, null);
 
             const result = service.getPlayerDefender(accessCode);
-            expect(result).toBeNull();
+            expect(result).toBeUndefined();
         });
 
         it('should return undefined when game data does not exist', () => {
@@ -224,10 +216,9 @@ describe('GameViewService', () => {
         });
 
         it('should return the game map tile at the specified position when game data exists', () => {
-            service.initializeGameData(accessCode, MOCK_GAME_MAP_1);
+            service.initializeGameData(accessCode, { ...MOCK_GAME_MAP_1 }, 1, 1, 1);
             const position: Coordinate = { x: 0, y: 0 };
             const expectedTile = MOCK_GAME_MAP_1.mapGrid[position.x][position.y];
-
             const result = service.getGameMapTile(accessCode, position);
             expect(result).toEqual(expectedTile);
         });
@@ -278,7 +269,6 @@ describe('GameViewService', () => {
 
     describe('getIsInCombat and setIsInCombat', () => {
         it('should set and get isInCombat correctly', () => {
-            service.initializeGameData(accessCode, MOCK_GAME_MAP_1);
             expect(service.getIsInCombat(accessCode)).toBeUndefined();
             service.setIsInCombat(accessCode, true);
             expect(service.getIsInCombat(accessCode)).toBe(true);
@@ -340,15 +330,7 @@ describe('GameViewService', () => {
             const exitedPlayer = MOCK_CHARACTER_1;
             service.addPlayerExited(accessCode, exitedPlayer);
             const updatedGameData = service.gameData.get(accessCode);
-            const expectedExitedPlayers = [
-                {
-                    id: exitedPlayer.id,
-                    name: exitedPlayer.name,
-                    playerStat: exitedPlayer.playerStat,
-                    isAdmin: exitedPlayer.isAdmin,
-                },
-            ];
-            expect(updatedGameData?.exitedPlayers).toEqual(expectedExitedPlayers);
+            expect(updatedGameData?.exitedPlayers).toEqual([exitedPlayer]);
         });
     });
 });

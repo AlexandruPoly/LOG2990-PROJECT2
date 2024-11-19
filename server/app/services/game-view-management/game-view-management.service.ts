@@ -22,7 +22,7 @@ export class GameViewManagementService {
     ) {}
     initializeGameData(client: Socket, accessCode: string, gameMap?: GameMap, maxItems?: number): void {
         if (gameMap) {
-            const response = this.getNumberOfExplorableTilesAndDoors(gameMap);
+            const response = this.getNumberOfTilesAndDoorsToExplore(gameMap);
             this.gameDataService.initializeGameData(accessCode, gameMap, response.numberTiles, response.numberDoors, maxItems);
         } else client.emit(SocketEvent.GameMapInitialized, this.gameDataService.getGameMap(accessCode));
     }
@@ -44,20 +44,20 @@ export class GameViewManagementService {
             this.combatManagementService.handlePlayerExit(accessCode, playerData, server);
             const didActivePlayerLeft = playerData.id === this.gameDataService.getActivePlayer(accessCode).id;
             this.turnManagementService.endTurn(server, accessCode, didActivePlayerLeft);
-            this.playerExit(accessCode, playerData, server);
+            this.playerExit(accessCode, playerData);
             const remainingPlayers = this.gameDataService.getPlayerList(accessCode);
             const gameMap = this.gameDataService.getGameMap(accessCode);
             server.to(accessCode).emit(SocketEvent.PlayerLeft, {
                 playerId: playerData.id,
                 message: ServerMessage.PlayerLeftMessage,
-                sentTime: new Date(),
+                sentTime: this.gameDataService.getCurrentTime(),
                 userName: playerData.name,
                 characterList: remainingPlayers,
-                gameMap: gameMap,
+                gameMap,
                 exitedPlayers: this.gameDataService.getPlayerExited(accessCode),
                 isInGame: !isPostGame,
             });
-            if (this.EndGameIfNoRealPlayerRemaining(remainingPlayers, server, accessCode)) return;
+            if (this.endGameIfNoRealPlayerRemaining(remainingPlayers, server, accessCode)) return;
             if (remainingPlayers && remainingPlayers.length === 1) {
                 this.deleteGame(accessCode, server);
             }
@@ -66,21 +66,21 @@ export class GameViewManagementService {
     handleDisconnectPostGame(client: Socket, accessCode: string, server: Server): void {
         const playerData = this.gameDataService.getPlayerBySocketId(accessCode, client.id);
         if (playerData) {
-            this.playerExit(accessCode, playerData, server);
+            this.playerExit(accessCode, playerData);
             const remainingPlayers = this.gameDataService.getPlayerList(accessCode);
             server.to(accessCode).emit(SocketEvent.LogMessage, {
                 message: ServerMessage.PlayerLeftMessage,
                 sentTime: new Date(),
                 userName: playerData.name,
             });
-            if (this.EndGameIfNoRealPlayerRemaining(remainingPlayers, server, accessCode)) return;
+            if (this.endGameIfNoRealPlayerRemaining(remainingPlayers, server, accessCode)) return;
             if (remainingPlayers && remainingPlayers.length === 0) {
                 this.deleteGame(accessCode, server);
             }
         }
     }
 
-    playerExit(accessCode: string, player: Character, server: Server): void {
+    playerExit(accessCode: string, player: Character): void {
         const playerList = this.gameDataService.getPlayerList(accessCode);
         if (playerList) {
             this.gameDataService.setPlayerList(
@@ -159,12 +159,12 @@ export class GameViewManagementService {
             realItems.splice(randomItemIndex, 1);
         });
     }
-    getNumberOfExplorableTilesAndDoors(gameMap: GameMap): { numberTiles: number; numberDoors: number } {
+    getNumberOfTilesAndDoorsToExplore(gameMap: GameMap): { numberTiles: number; numberDoors: number } {
         let numberTiles = 0;
         let numberDoors = 0;
-        for (let x = 0; x < gameMap.mapGrid.length; x++) {
-            for (let y = 0; y < gameMap.mapGrid[x].length; y++) {
-                const tileType = gameMap.mapGrid[x][y].tileType;
+        for (const row of gameMap.mapGrid) {
+            for (const tile of row) {
+                const tileType = tile.tileType;
                 if (tileType === TileType.OpenedDoor || tileType === TileType.ClosedDoor) numberDoors++;
                 if (tileType !== TileType.Wall) {
                     numberTiles++;
@@ -173,7 +173,7 @@ export class GameViewManagementService {
         }
         return { numberTiles, numberDoors };
     }
-    EndGameIfNoRealPlayerRemaining(playerList: Character[], server: Server, accessCode: string): boolean {
+    endGameIfNoRealPlayerRemaining(playerList: Character[], server: Server, accessCode: string): boolean {
         if (playerList.every((player) => player.isVirtual)) {
             server.emit(SocketEvent.DeleteVirtualPlayers, { accessCode });
             this.deleteGame(accessCode, server);

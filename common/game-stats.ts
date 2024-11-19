@@ -3,6 +3,6 @@ export interface GameStats {
     totalTileExplored: string[];
     totalDoorChanged: string[];
     totalDoor: number;
-    FlagPickedUpBy: string[];
+    flagPickedUpBy: string[];
     totalItem: number;
 }

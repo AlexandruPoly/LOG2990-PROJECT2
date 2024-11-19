@@ -36,6 +36,7 @@ describe('TurnManagementService', () => {
                         setActivePlayer: jest.fn(),
                         changeActivePlayerIndex: jest.fn(),
                         getCurrentTime: jest.fn().mockReturnValue(new Date().toISOString()),
+                        setIsPostGame: jest.fn(),
                     },
                 },
                 {

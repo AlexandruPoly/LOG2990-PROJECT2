@@ -1,5 +1,6 @@
 import { CoordinateDto } from '@app/controllers/game/dto/coordinate.dto';
 import { TileDto } from '@app/controllers/game/dto/tile.dto';
+import { GameData } from '@app/interfaces/game-data';
 import { GameMap } from '@app/interfaces/game-map';
 import { ItemType } from '@common/const-items';
 import { CLOSED_DOOR_URL, OPENED_DOOR_URL, TileType } from '@common/const-tile';
@@ -15,7 +16,7 @@ export const EMPTY_GAME_STATS: GameStats = {
     totalTileExplored: [],
     totalDoorChanged: [],
     totalDoor: 0,
-    FlagPickedUpBy: [],
+    flagPickedUpBy: [],
     totalItem: 0,
 };
 export const MOCK_TILE_1: TileDto = {
@@ -165,14 +166,14 @@ export const MOCK_GAME_MAP_5: GameMap = {
     lastModified: '2020-03-23',
 };
 
-export const MOCK_GAME_DATA_1 = {
+export const MOCK_GAME_DATA_1: GameData = {
     gameMap: MOCK_GAME_MAP_1,
     playerList: MOCK_CHARACTER_LIST,
-    playerAttacker: null,
-    playerDefender: null,
+    playerAttacker: undefined,
+    playerDefender: undefined,
     exitedPlayers: [],
-    turnCounter: 0,
     activePlayerIndex: 1,
+    isPostGame: false,
     gameStats: EMPTY_GAME_STATS,
 };
 export const MOCK_MAP_GRID_FULL_INVALID_TILE = [

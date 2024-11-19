@@ -1,6 +1,6 @@
 import { PlayerStat } from '@common/player-stat';
 
-export const PLAYER_STATS_TABLE: Array<keyof PlayerStat> = [
+export const PLAYER_STATS_TABLE: (keyof PlayerStat)[] = [
     'totalFight',
     'totalWin',
     'totalLose',
@@ -28,3 +28,5 @@ export const PRESSED_ARROWS = [PRESSED_ASCENDING_ARROW, PRESSED_DESCENDING_ARROW
 export const UNPRESSED_ARROWS = [UNPRESSED_ASCENDING_ARROW, UNPRESSED_DESCENDING_ARROW];
 export const SET_INDEX_TILES = 6;
 export const SET_INDEX_ITEMS = 7;
+export const MAX_STATS_INDEX = 7;
+export const PERCENTAGE = 100;

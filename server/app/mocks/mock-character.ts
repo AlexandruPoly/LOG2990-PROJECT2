@@ -68,7 +68,7 @@ export const MOCK_CHARACTER_3: Character = {
     d6Attribute: 'damage',
     d4Attribute: 'defense',
     isAdmin: false,
-    gamesWon: 3,
+    playerStat: MOCK_EMPTY_PLAYER_STAT,
     socketId: 'socket3',
     position: { x: 5, y: 5 },
     fleeAttemptRemaining: 2,

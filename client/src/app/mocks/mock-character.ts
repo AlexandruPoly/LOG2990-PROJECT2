@@ -3,7 +3,7 @@ import { SKIN_LIST } from '@common/const-skins';
 export const MOCK_EMPTY_PLAYER_STAT = {
     totalFight: 0,
     totalFlee: 0,
-    totalWin: 2,
+    totalWin: 0,
     totalLose: 0,
     totalDamageTaken: 0,
     totalDamageDealt: 0,
@@ -86,7 +86,7 @@ export const MOCK_ADMIN: Character = {
 export const MOCK_CHARACTER_LIST = [MOCK_CHARACTER_1, MOCK_CHARACTER_2, MOCK_CHARACTER_3];
 export const MOCK_CHARACTER_LIST_2 = [MOCK_CHARACTER_1, MOCK_CHARACTER_2, MOCK_CHARACTER_3, MOCK_ADMIN];
 
-export const MOCK_CHARACTER_4 = {
+export const MOCK_CHARACTER_4: Character = {
     id: 'player-id-2',
     name: 'Player Two',
     skin: { name: 'Default Skin', skinUrl: 'url-to-skin', isAvailable: true },
@@ -102,6 +102,7 @@ export const MOCK_CHARACTER_4 = {
     position: { x: 1, y: 1 },
     movementLeft: 10,
     actionsLeft: 1,
+    playerStat: MOCK_EMPTY_PLAYER_STAT,
     inventory: [],
 };
 

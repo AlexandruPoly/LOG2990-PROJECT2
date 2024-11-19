@@ -85,16 +85,7 @@ export class MovementService {
     }
 
     getFirstAvailableTile(mapGrid: Tile[][], spawnPoint: Coordinate, player: Character, characterList: Character[], item: boolean): Coordinate {
-        const itemOnTile = this.getItemOnTile(mapGrid[spawnPoint.x][spawnPoint.y]);
-        if (
-            ((player.position.x === spawnPoint.x && player.position.y === spawnPoint.y) ||
-                !this.isCharacterOnTile(characterList, spawnPoint, player.id)) &&
-            !item
-        ) {
-            return spawnPoint;
-        } else if (!itemOnTile && item && !this.isCharacterOnTile(characterList, spawnPoint)) {
-            return spawnPoint;
-        }
+        if (this.isFirstPositionAvailable(mapGrid, spawnPoint, player, characterList, item)) return spawnPoint;
         const directions = DIRECTIONS;
         const queue: Coordinate[] = [{ ...spawnPoint }];
         const visited = new Set<string>([]);
@@ -126,7 +117,19 @@ export class MovementService {
         }
         return spawnPoint;
     }
-
+    isFirstPositionAvailable(mapGrid: Tile[][], spawnPoint: Coordinate, player: Character, characterList: Character[], item: boolean): Coordinate {
+        const itemOnTile = this.getItemOnTile(mapGrid[spawnPoint.x][spawnPoint.y]);
+        if (
+            ((player.position.x === spawnPoint.x && player.position.y === spawnPoint.y) ||
+                !this.isCharacterOnTile(characterList, spawnPoint, player.id)) &&
+            !item
+        ) {
+            return spawnPoint;
+        } else if (!itemOnTile && item && !this.isCharacterOnTile(characterList, spawnPoint)) {
+            return spawnPoint;
+        }
+        return undefined;
+    }
     fallOnIce(tileType: TileType): boolean {
         if (tileType === TileType.Ice) {
             return Math.floor(PERCENT * Math.random()) < FALL_ON_ICE_CHANCE;

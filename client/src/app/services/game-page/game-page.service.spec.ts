@@ -118,7 +118,6 @@ describe('GamePageService', () => {
 
             expect(gameDataServiceSpy.disconnect).toHaveBeenCalled();
             expect(chatAndLogsServiceSpy.disconnect).toHaveBeenCalled();
-            expect(routerSpy.navigate).toHaveBeenCalledWith(['/home']);
         });
     });
 
