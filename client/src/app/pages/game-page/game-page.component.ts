@@ -129,6 +129,11 @@ export class GamePageComponent implements OnInit, OnDestroy {
         return this.gameDataService.playerCharacter.inventory.length > 2;
     }
 
+    @HostListener('window:keydown', ['$event'])
+    onPressD(event: KeyboardEvent): void {
+        if (event.key === KEY_D) this.inGameService.changeDebugState();
+    }
+
     @HostListener('window:resize', [])
     onResize() {
         this.gamePageService.onResize();
@@ -167,12 +172,6 @@ export class GamePageComponent implements OnInit, OnDestroy {
 
     onMouseHover(coordinate: Coordinate): void {
         this.gamePageService.handleMouseHover(coordinate);
-    }
-
-    @HostListener('window:keydown', ['$event'])
-    onPressD(event: KeyboardEvent): void {
-        if (event.key === KEY_D)
-            this.inGameService.changeDebugState();
     }
 
     forfeitGame() {

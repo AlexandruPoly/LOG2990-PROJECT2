@@ -26,6 +26,7 @@ export const D4 = 4;
 export const D6 = 6;
 export const ICE_DEBUFF = 2;
 export const EVADE_CHANCE = 10;
+export const MIN_DICE_VALUE = 1;
 
 export const DIRECTIONS = [
     { row: -1, col: 0 },

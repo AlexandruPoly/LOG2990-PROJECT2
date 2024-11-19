@@ -23,7 +23,7 @@ export class ActionManagementService {
         if (this.actionService.actionPerformedOn(server, accessCode, actionPosition, this.gameDataService.getPlayerById(accessCode, characterId)))
             this.getActionsAvailable(server, accessCode);
     }
-    
+
     async handlePlayerMoved(server: Server, accessCode: string, characterId: string, destination: Coordinate) {
         const player = this.gameDataService.getPlayerById(accessCode, characterId);
         const gameMap = this.gameDataService.getGameMap(accessCode);
@@ -71,7 +71,7 @@ export class ActionManagementService {
                 this.turnManagementService.resumeTurnTimer(accessCode, server);
             }
 
-            if(isDebugEnabled) {
+            if (!isDebugEnabled) {
                 if (this.movementService.fallOnIce(gameMap.mapGrid[reachableTileInfo.path[i].x][reachableTileInfo.path[i].y].tileType)) {
                     server.to(accessCode).emit(SocketEvent.LogMessage, {
                         userName: player.name,
@@ -83,7 +83,7 @@ export class ActionManagementService {
                     return;
                 }
             }
-            
+
             player.movementLeft = player.movementLeft - tileCost;
             if (itemOnTile) return;
             this.emitPlayerList(accessCode, server);
@@ -129,11 +129,11 @@ export class ActionManagementService {
         const tileToTeleportTo = this.gameDataService.getGameMapTile(accessCode, destination);
         const playerList = this.gameDataService.getPlayerList(accessCode);
         this.turnManagementService.pauseTurnTimer(accessCode);
-        if(this.movementService.isTileAvailable(tileToTeleportTo, destination, playerList)) {
+        if (this.movementService.isTileAvailable(tileToTeleportTo, destination, playerList)) {
             player.position = destination;
             this.emitPlayerList(accessCode, server);
         }
-        this.turnManagementService.resumeTurnTimer(accessCode, server); 
+        this.turnManagementService.resumeTurnTimer(accessCode, server);
     }
     verifyPlayerCanContinueTurn(actionTab: Coordinate[], playerTurn: Character): boolean {
         return (playerTurn.actionsLeft > 0 && actionTab.length > 0) || playerTurn.movementLeft > 0;

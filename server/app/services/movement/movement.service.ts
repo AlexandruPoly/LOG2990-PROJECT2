@@ -140,9 +140,9 @@ export class MovementService {
     }
 
     isTileAvailable(tile: Tile, coordinate: Coordinate, characterList: Character[]): boolean {
-        const isItemOnTile : boolean = this.getItemOnTile(tile) !== ''; 
-        const isTileUseable : boolean = (this.movementCost(tile.tileType) !== Infinity);
-        return (isTileUseable && !isItemOnTile && !this.isCharacterOnTile(characterList, coordinate));
+        const isItemOnTile: boolean = this.getItemOnTile(tile) !== '';
+        const isTileUseable: boolean = this.movementCost(tile.tileType) !== Infinity;
+        return isTileUseable && !isItemOnTile && !this.isCharacterOnTile(characterList, coordinate);
     }
 
     private findReachableTiles(dist: number[][], maxMoves: number, prev: Coordinate[][], tiles: Tile[][]): ReachableTileInfo[] {

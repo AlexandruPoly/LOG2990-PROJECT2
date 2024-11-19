@@ -34,13 +34,13 @@ export class GameViewManagementService {
     changeDebugState(accessCode: string, server: Server): void {
         const newDebugState = !this.gameDataService.getDebugState(accessCode);
         const message = newDebugState ? LogMessage.DebugEnabled : LogMessage.DebugDisabled;
-        
+
         this.gameDataService.setDebugState(accessCode, newDebugState);
-        
-        server.to(accessCode).emit(SocketEvent.ChangeDebugState, { 
-            debugState : newDebugState, 
+
+        server.to(accessCode).emit(SocketEvent.ChangeDebugState, {
+            debugState: newDebugState,
             sentTime: this.gameDataService.getCurrentTime(),
-            message: message, 
+            message,
         });
     }
 
@@ -70,8 +70,7 @@ export class GameViewManagementService {
                 playerList.filter((p) => p.id !== player.id),
             );
 
-            if(player.isAdmin && isDebugEnabled)
-                this.changeDebugState(accessCode, server);
+            if (player.isAdmin && isDebugEnabled) this.changeDebugState(accessCode, server);
 
             this.gameDataService.addPlayerExited(accessCode, player);
             server.to(accessCode).emit(SocketEvent.PlayerLeft, {

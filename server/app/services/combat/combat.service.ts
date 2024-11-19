@@ -1,4 +1,4 @@
-import { D4, D6, EVADE_CHANCE, ICE_DEBUFF, LOWER_BOUND } from '@app/const/const-values';
+import { D4, D6, EVADE_CHANCE, ICE_DEBUFF, MIN_DICE_VALUE } from '@app/const/const-values';
 import { MovementService } from '@app/services/movement/movement.service';
 import { AttackData, DICE_ATTACK, DICE_DEFENSE } from '@common/attack-data';
 import { Character } from '@common/character';
@@ -30,12 +30,9 @@ export class CombatService {
         let attackerDamage: number = attacker.damage;
         let defenderDefense: number = defender.defense;
 
-        
-        response.attackerDice = isDebugEnabled ? (attacker.d6Attribute === 'damage' ? D6 : D4)
-                                : this.rollBonusDice(attacker, DICE_ATTACK);
-        response.defenderDice = isDebugEnabled ? LOWER_BOUND : this.rollBonusDice(defender, DICE_DEFENSE);
+        response.attackerDice = isDebugEnabled ? (attacker.d6Attribute === 'damage' ? D6 : D4) : this.rollBonusDice(attacker, DICE_ATTACK);
+        response.defenderDice = isDebugEnabled ? MIN_DICE_VALUE : this.rollBonusDice(defender, DICE_DEFENSE);
 
-        
         attackerDamage += response.attackerDice;
         defenderDefense += response.defenderDice;
 

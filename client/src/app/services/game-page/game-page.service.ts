@@ -33,7 +33,7 @@ export class GamePageService {
     }
 
     handleRightClick(coordinate: Coordinate): void {
-       if (this.gameDataService.activePlayerID === this.gameDataService.playerCharacter.id) {
+        if (this.gameDataService.activePlayerID === this.gameDataService.playerCharacter.id) {
             if (this.gameDataService.isDebugEnabled) {
                 this.inGameService.teleportPlayer(coordinate);
             } else {
