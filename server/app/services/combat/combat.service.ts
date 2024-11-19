@@ -3,6 +3,7 @@ import { MovementService } from '@app/services/movement/movement.service';
 import { AttackData, DICE_ATTACK, DICE_DEFENSE } from '@common/attack-data';
 import { Character } from '@common/character';
 import { N_FLEE_ATTEMPT } from '@common/const';
+import { ItemType } from '@common/const-items';
 import { TileType } from '@common/const-tile';
 import { Coordinate } from '@common/coordinate';
 import { Injectable } from '@nestjs/common';
@@ -36,11 +37,11 @@ export class CombatService {
         attackerDamage += response.attackerDice;
         defenderDefense += response.defenderDice;
 
-        if (this.verifyIceDebuff(attacker.position, accessCode)) {
+        if (this.verifyIceDebuff(attacker.position, accessCode) && !attacker.inventory.includes(ItemType.IceSkates)) {
             response.attackerDebuff = ICE_DEBUFF;
             attackerDamage -= ICE_DEBUFF;
         }
-        if (this.verifyIceDebuff(defender.position, accessCode)) {
+        if (this.verifyIceDebuff(defender.position, accessCode) && !defender.inventory.includes(ItemType.IceSkates)) {
             response.defenderDebuff = ICE_DEBUFF;
             defenderDefense -= ICE_DEBUFF;
         }

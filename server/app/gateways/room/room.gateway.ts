@@ -11,6 +11,7 @@ import { Coordinate } from '@common/coordinate';
 import { Skin } from '@common/skin';
 import { SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
+import { VirtualPlayerDispatchService } from '@app/services/virtual-player/virtual-player-dispatch.service';
 
 @WebSocketGateway()
 export class RoomGateway {
@@ -26,6 +27,7 @@ export class RoomGateway {
         private readonly turnManagementService: TurnManagementService,
         private readonly disconnectionManagerService: DisconnectionManagerService,
         private readonly actionManagementService: ActionManagementService,
+        private readonly virtualPlayerDispatchService: VirtualPlayerDispatchService,
     ) {}
 
     @SubscribeMessage(SocketEvent.ChangeDebugState)
@@ -129,7 +131,12 @@ export class RoomGateway {
     itemDropped(client: Socket, data: { accessCode: string; character: Character; item: string }) {
         this.actionManagementService.handleItemDropped(this.server, data.accessCode, data.character, data.item);
     }
+
     handleDisconnect(client: Socket) {
         this.disconnectionManagerService.handleDisconnect(client, this.server);
+    }
+
+    afterInit() {
+        this.virtualPlayerDispatchService.server = this.server;
     }
 }

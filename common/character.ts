@@ -20,5 +20,7 @@ export interface Character {
     fleeAttemptRemaining: number;
     movementLeft: number;
     actionsLeft: number;
+    isVirtual?: boolean;
+    virtualType?: string;
     inventory: string[];
 }

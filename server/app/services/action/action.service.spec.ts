@@ -1,8 +1,9 @@
-import { MOCK_CHARACTER_1, MOCK_CHARACTER_2 } from '@app/mocks/mock-character';
-import { CLOSED_DOOR, MOCK_TILE_1, OPEN_DOOR } from '@app/mocks/mock-games';
+import { MOCK_CHARACTER_1, MOCK_CHARACTER_2, MOCK_CHARACTER_3 } from '@app/mocks/mock-character';
+import { CLOSED_DOOR, MOCK_GAME_MAP_5, MOCK_TILE_1, MOCK_TILE_WALL, OPEN_DOOR } from '@app/mocks/mock-games';
 import { CombatManagementService } from '@app/services/combat/combat-management.service';
 import { GameDataService } from '@app/services/game-data/game-data.service';
 import { Character } from '@common/character';
+import { ItemType } from '@common/const-items';
 import { TileType } from '@common/const-tile';
 import { Coordinate } from '@common/coordinate';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -16,7 +17,7 @@ describe('ActionService', () => {
     let server: Server;
 
     const accessCode = 'test-access-code';
-    const mockCharacter = { id: '1', position: { x: 5, y: 5 } } as Character;
+    const mockCharacter = MOCK_CHARACTER_1;
     const mockPlayerList = [mockCharacter];
     const targetPosition: Coordinate = { x: 6, y: 5 };
 
@@ -67,11 +68,59 @@ describe('ActionService', () => {
             const result = service.isActionPossible(accessCode);
 
             expect(result).toEqual([
-                { x: 4, y: 5 },
-                { x: 6, y: 5 },
-                { x: 5, y: 4 },
-                { x: 5, y: 6 },
+                { x: -1, y: 0 },
+                { x: 1, y: 0 },
+                { x: 0, y: -1 },
+                { x: 0, y: 1 },
             ]);
+        });
+        it('should check for characters on the four axes if character has a RayGun in their inventory', () => {
+            jest.spyOn(gameDataService, 'getActivePlayer').mockReturnValue(MOCK_CHARACTER_3);
+            MOCK_CHARACTER_3.inventory = [ItemType.RayGun];
+            jest.spyOn(gameDataService, 'getGameMapTile').mockReturnValue(CLOSED_DOOR);
+            jest.spyOn(service as unknown as { canUseAction: (accessCode: string) => boolean }, 'canUseAction').mockReturnValue(false);
+            jest.spyOn(gameDataService, 'getGameMap').mockReturnValue(MOCK_GAME_MAP_5);
+            jest.spyOn(
+                service as unknown as { findCharacterOnTile: (accessCode: string, position: Coordinate) => Character },
+                'findCharacterOnTile',
+            ).mockReturnValue(MOCK_CHARACTER_2);
+
+            const result = service.isActionPossible(accessCode);
+
+            expect(result).toEqual([
+                { x: 4, y: 5 },
+                { x: 5, y: 4 },
+            ]);
+        });
+        it('should be blocked by closed doors when looking for players with rayGun', () => {
+            jest.spyOn(gameDataService, 'getActivePlayer').mockReturnValue(MOCK_CHARACTER_3);
+            MOCK_CHARACTER_3.inventory = [ItemType.RayGun];
+            jest.spyOn(gameDataService, 'getGameMapTile').mockReturnValue(CLOSED_DOOR);
+            jest.spyOn(service as unknown as { canUseAction: (accessCode: string) => boolean }, 'canUseAction').mockReturnValue(false);
+            jest.spyOn(gameDataService, 'getGameMap').mockReturnValue(MOCK_GAME_MAP_5);
+            jest.spyOn(
+                service as unknown as { findCharacterOnTile: (accessCode: string, position: Coordinate) => Character },
+                'findCharacterOnTile',
+            ).mockReturnValue(undefined);
+
+            const result = service.isActionPossible(accessCode);
+
+            expect(result).toEqual([]);
+        });
+        it('should be blocked by walls when looking for players with rayGun', () => {
+            jest.spyOn(gameDataService, 'getActivePlayer').mockReturnValue(MOCK_CHARACTER_3);
+            MOCK_CHARACTER_3.inventory = [ItemType.RayGun];
+            jest.spyOn(gameDataService, 'getGameMapTile').mockReturnValue(MOCK_TILE_WALL);
+            jest.spyOn(service as unknown as { canUseAction: (accessCode: string) => boolean }, 'canUseAction').mockReturnValue(false);
+            jest.spyOn(gameDataService, 'getGameMap').mockReturnValue(MOCK_GAME_MAP_5);
+            jest.spyOn(
+                service as unknown as { findCharacterOnTile: (accessCode: string, position: Coordinate) => Character },
+                'findCharacterOnTile',
+            ).mockReturnValue(undefined);
+
+            const result = service.isActionPossible(accessCode);
+
+            expect(result).toEqual([]);
         });
     });
 

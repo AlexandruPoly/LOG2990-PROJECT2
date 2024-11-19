@@ -1,0 +1,47 @@
+<div class="container">
+    <h1 mat-dialog-title>Création du joueur virtuel</h1>
+    <div class="character-customization" mat-dialog-content>
+        <section>
+            <li class="attribute">
+                <span
+                    [class.selected-attribute]="virtualType === 'Agressif'"
+                    [class.not-selected]="virtualType === 'Defensif'"
+                    matTooltip="Joueur virtuel de type agressif"
+                    matTooltipPosition="left"
+                >
+                    Agressif
+                </span>
+                <img
+                    matTooltipPosition="right"
+                    src="assets/bonus.png"
+                    alt="bonus"
+                    width="20"
+                    height="20"
+                    (click)="selectVirtualType('Agressif')"
+                />
+            </li>
+            <li class="attribute">
+                <span
+                    [class.selected-attribute]="virtualType === 'Defensif'"
+                    [class.not-selected]="virtualType === 'Agressif'"
+                    matTooltip="Joueur virtuel de type defensif"
+                    matTooltipPosition="left"
+                >
+                    Défensif
+                </span>
+                <img
+                    matTooltipPosition="right"
+                    src="assets/bonus.png"
+                    alt="bonus"
+                    width="20"
+                    height="20"
+                    (click)="selectVirtualType('Defensif')"
+                />
+            </li>
+        </section>
+    </div>
+    <div class="button-group">
+        <app-eight-bit-button class="button" (click)="onConfirm()" label="Confirmer" backgroundColor="#0000ff"></app-eight-bit-button>
+        <app-eight-bit-button class="button" (click)="onCancel()" label="Annuler" backgroundColor="#9932CC"></app-eight-bit-button>
+    </div>
+</div>

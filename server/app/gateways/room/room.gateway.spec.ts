@@ -6,6 +6,7 @@ import { DisconnectionManagerService } from '@app/services/disconnection-managem
 import { GameViewManagementService } from '@app/services/game-view-management/game-view-management.service';
 import { LobbyManagementService } from '@app/services/lobby/lobby-management.service';
 import { TurnManagementService } from '@app/services/turn-management/turn-management.service';
+import { VirtualPlayerDispatchService } from '@app/services/virtual-player/virtual-player-dispatch.service';
 import { Character } from '@common/character';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Server, Socket } from 'socket.io';
@@ -19,6 +20,7 @@ describe('RoomGateway', () => {
     let turnManagementService: TurnManagementService;
     let disconnectionManagerService: DisconnectionManagerService;
     let actionManagementService: ActionManagementService;
+    let virtualPlayerDispatchService: VirtualPlayerDispatchService;
     let mockServer: Server;
     const testAccessCode = 'test-access-code';
 
@@ -33,6 +35,7 @@ describe('RoomGateway', () => {
                         getActionsAvailable: jest.fn(),
                         handlePlayerMoved: jest.fn(),
                         handleAction: jest.fn(),
+                        handleItemDropped: jest.fn(),
                     },
                 },
 
@@ -47,6 +50,7 @@ describe('RoomGateway', () => {
                         unlockRoom: jest.fn(),
                         startGame: jest.fn(),
                         sendRoomMessage: jest.fn(),
+                        selectSkin: jest.fn(),
                     },
                 },
                 {
@@ -75,6 +79,14 @@ describe('RoomGateway', () => {
                     provide: DisconnectionManagerService,
                     useValue: { handleDisconnect: jest.fn() },
                 },
+                {
+                    provide: VirtualPlayerDispatchService,
+                    useValue: {
+                        handleAddVirtualPlayer: jest.fn(),
+                        handleStartTurn: jest.fn(),
+                        handleDeleteVirtualPlayer: jest.fn(),
+                    },
+                },
             ],
         }).compile();
 
@@ -84,6 +96,7 @@ describe('RoomGateway', () => {
         combatManagementService = module.get<CombatManagementService>(CombatManagementService);
         turnManagementService = module.get<TurnManagementService>(TurnManagementService);
         disconnectionManagerService = module.get<DisconnectionManagerService>(DisconnectionManagerService);
+        virtualPlayerDispatchService = module.get<VirtualPlayerDispatchService>(VirtualPlayerDispatchService);
         actionManagementService = module.get<ActionManagementService>(ActionManagementService);
         mockServer = { emit: jest.fn(), to: jest.fn().mockReturnThis() } as unknown as Server;
         gateway.server = mockServer;
@@ -256,6 +269,28 @@ describe('RoomGateway', () => {
 
             gateway.playerMoved(client as Socket, data);
             expect(actionManagementService.handlePlayerMoved).toHaveBeenCalledWith(mockServer, data.accessCode, data.character.id, data.destination);
+        });
+    });
+
+    describe('afterInit', () => {
+        it('should set the server in VirtualPlayerDispatchService', () => {
+            gateway.afterInit();
+            expect(virtualPlayerDispatchService.server).toBe(mockServer);
+        });
+    });
+
+    describe('itemDropped', () => {
+        it('should call handleItemDropped on ActionManagementService', () => {
+            const client: Partial<Socket> = {};
+            const data = {
+                accessCode: 'test-access-code',
+                character: MOCK_CHARACTER_1,
+                item: 'test-item',
+            };
+
+            gateway.itemDropped(client as Socket, data);
+
+            expect(actionManagementService.handleItemDropped).toHaveBeenCalledWith(mockServer, data.accessCode, data.character, data.item);
         });
     });
 });

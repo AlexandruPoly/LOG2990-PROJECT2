@@ -1,12 +1,16 @@
+import { Timer } from '@app/interfaces/timer';
 import { MOCK_CHARACTER_1 } from '@app/mocks/mock-character';
 import { MOCK_TIMER_1 } from '@app/mocks/mock-timers';
 import { GameDataService } from '@app/services/game-data/game-data.service';
+import { GameUtils } from '@app/services/game-utils/game-utils.service';
+import { MovementService } from '@app/services/movement/movement.service';
 import { TimerService } from '@app/services/timer/timer.service';
 import { SocketEvent } from '@common/cons-socket-events';
+import { ItemType } from '@common/const-items';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Server } from 'socket.io';
 import { TurnManagementService } from './turn-management.service';
-import { Timer } from '@app/interfaces/timer';
 
 describe('TurnManagementService', () => {
     let service: TurnManagementService;
@@ -51,6 +55,27 @@ describe('TurnManagementService', () => {
                     useValue: {
                         to: jest.fn().mockReturnThis(),
                         emit: jest.fn(),
+                    },
+                },
+                {
+                    provide: EventEmitter2,
+                    useValue: {
+                        emit: jest.fn(),
+                    },
+                },
+                {
+                    provide: MovementService,
+                    useValue: {
+                        getReachableTilePath: jest.fn(),
+                        calculateReachableTilesWithPaths: jest.fn(),
+                        getMovementCostForTileType: jest.fn(),
+                        getItemOnTile: jest.fn(),
+                    },
+                },
+                {
+                    provide: GameUtils,
+                    useValue: {
+                        calculatePossibleActions: jest.fn(),
                     },
                 },
             ],
@@ -168,6 +193,18 @@ describe('TurnManagementService', () => {
             service.resetPlayerInfo(player);
 
             expect(player.movementLeft).toBe(player.speed);
+            expect(player.actionsLeft).toBe(1);
+        });
+        it('should reset the player and adjust stats if it has hoverBoard', () => {
+            const playerMovement = MOCK_CHARACTER_1.movementLeft;
+            const player = MOCK_CHARACTER_1;
+            player.inventory = [ItemType.HoverBoard];
+            player.movementLeft = 0;
+            player.actionsLeft = 0;
+
+            service.resetPlayerInfo(player);
+
+            expect(player.movementLeft).toBe(playerMovement * 2);
             expect(player.actionsLeft).toBe(1);
         });
     });

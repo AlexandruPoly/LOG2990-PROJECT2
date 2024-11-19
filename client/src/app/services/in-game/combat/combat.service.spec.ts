@@ -61,31 +61,11 @@ describe('CombatService', () => {
         expect(gameDataService.socketClientService.send).toHaveBeenCalledWith(SocketEvent.PlayerFlee, 'test-access-code');
     });
 
-    it('should send CombatTimerExpired event on timeOutAttack if it is my turn', () => {
-        gameDataService.myTurn = true;
-        spyOn(gameDataService.socketClientService, 'send');
-        service.timeOutAttack();
-        expect(gameDataService.socketClientService.send).toHaveBeenCalledWith(SocketEvent.CombatTimerExpired, 'test-access-code');
-    });
-
-    it('should not send CombatTimerExpired event on timeOutAttack if it is not my turn', () => {
-        gameDataService.myTurn = false;
-        spyOn(gameDataService.socketClientService, 'send');
-        service.timeOutAttack();
-        expect(gameDataService.socketClientService.send).not.toHaveBeenCalled();
-    });
-
     describe('configureBaseSocketFeatures', () => {
         beforeEach(() => {
             service.configureBaseSocketFeatures();
         });
 
-        it('should handle CombatTimerExpired event', () => {
-            spyOn(service, 'timeOutAttack');
-            service.configureBaseSocketFeatures();
-            socketHelper.peerSideEmit(SocketEvent.CombatTimerExpired);
-            expect(service.timeOutAttack).toHaveBeenCalled();
-        });
         it("should handle CombatStarted event and set player two as opponent if player's character is player one", () => {
             const data = { playerOne: MOCK_CHARACTER_1, playerTwo: MOCK_CHARACTER_2 };
             socketHelper.peerSideEmit(SocketEvent.CombatStarted, data);

@@ -56,7 +56,12 @@ export class GameViewManagementService {
             const gameMap = this.gameDataService.getGameMap(accessCode);
             server.to(accessCode).emit(SocketEvent.PlayerQuit, { remainingPlayers, gameMap });
             if (remainingPlayers && remainingPlayers.length === 1) {
-                this.deleteGame(accessCode, server);
+                const isVirtualOnly = remainingPlayers.every((player) => player.isVirtual);
+                if (isVirtualOnly) {
+                    server.emit(SocketEvent.DeleteVirtualPlayers, { accessCode });
+                } else {
+                    this.deleteGame(accessCode, server);
+                }
             }
         }
     }

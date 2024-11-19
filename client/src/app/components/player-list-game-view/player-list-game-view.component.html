@@ -8,6 +8,9 @@
         } @if (character.isAdmin) {
         <img class="img" src="assets/CROWN.png" draggable="false" />
         }
+        @if (character.isVirtual){
+            <img class="img" src="assets/ROBOT.png" draggable="false" />
+        }
         <p>
             {{ character.name }}
         </p>
