@@ -41,9 +41,9 @@ export class GameViewManagementService {
             return;
         }
         if (playerData) {
-            this.combatManagementService.handlePlayerExit(accessCode, playerData, server);
             const didActivePlayerLeft = playerData.id === this.gameDataService.getActivePlayer(accessCode).id;
-            this.turnManagementService.endTurn(server, accessCode, didActivePlayerLeft);
+            this.combatManagementService.handlePlayerExit(accessCode, playerData, server, didActivePlayerLeft);
+            if (didActivePlayerLeft) this.turnManagementService.endTurn(server, accessCode, didActivePlayerLeft);
             this.playerExit(accessCode, playerData);
             const remainingPlayers = this.gameDataService.getPlayerList(accessCode);
             const gameMap = this.gameDataService.getGameMap(accessCode);

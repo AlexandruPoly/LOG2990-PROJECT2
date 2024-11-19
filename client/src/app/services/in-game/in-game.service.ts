@@ -124,7 +124,7 @@ export class InGameService {
         this.drawingService.drawPossibleAction(Layer.FRONT, this.gameDataService.possibleActionTab);
     }
     goToStats() {
-        this.gameDataService.characterList.concat(this.gameDataService.exitedPlayers);
+        this.gameDataService.characterList = this.gameDataService.characterList.concat(this.gameDataService.exitedPlayers);
         this.router.navigate([ConstRoutes.Stats], {
             state: { gameStats: this.gameDataService.gameStats, characterList: this.gameDataService.characterList },
         });

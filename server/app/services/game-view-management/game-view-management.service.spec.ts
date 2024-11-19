@@ -159,6 +159,7 @@ describe('GameViewManagementService', () => {
 
                 jest.spyOn(gameDataService, 'getPlayerBySocketId').mockReturnValue(playerData);
                 jest.spyOn(gameDataService, 'getPlayerList').mockReturnValue([playerData]);
+                jest.spyOn(gameDataService, 'getActivePlayer').mockReturnValue(playerData);
                 jest.spyOn(service, 'deleteGame');
                 jest.spyOn(service, 'playerExit').mockImplementation();
                 jest.spyOn(turnManagementService, 'endTurn');
