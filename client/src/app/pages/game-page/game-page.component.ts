@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
+import { NavigationStart, Router } from '@angular/router';
 import { ChatAndLogsComponent } from '@app/components/chat-and-logs/chat-and-logs.component';
 import { CombatViewComponent } from '@app/components/combat-interface/combat-view.component';
 import { ConfirmBoxComponent } from '@app/components/confirm-box/confirm-box.component';
@@ -18,7 +19,9 @@ import { GamePageService } from '@app/services/game-page/game-page.service';
 import { GameDataService } from '@app/services/in-game/game-data.service';
 import { InGameService } from '@app/services/in-game/in-game.service';
 import { Character } from '@common/character';
-import { ExitedPlayers } from '@common/exited-players';
+import { Subscription } from 'rxjs';
+
+import { ConstRoutes } from 'src/const/const-router';
 
 @Component({
     selector: 'app-game-view',
@@ -42,10 +45,12 @@ import { ExitedPlayers } from '@common/exited-players';
     ],
 })
 export class GamePageComponent implements OnInit, OnDestroy {
+    private routerSubscription: Subscription;
     constructor(
         private gamePageService: GamePageService,
         private inGameService: InGameService,
         private gameDataService: GameDataService,
+        private router: Router,
     ) {}
 
     get playerWon(): Character | undefined {
@@ -76,7 +81,7 @@ export class GamePageComponent implements OnInit, OnDestroy {
         return this.gameDataService.characterList;
     }
 
-    get exitedPlayers(): ExitedPlayers[] {
+    get exitedPlayers(): Character[] {
         return this.gameDataService.exitedPlayers;
     }
 
@@ -121,6 +126,7 @@ export class GamePageComponent implements OnInit, OnDestroy {
     }
 
     get isInventoryFull(): boolean {
+        if (!this.gameDataService.playerCharacter.inventory) return false;
         return this.gameDataService.playerCharacter.inventory.length > 2;
     }
 
@@ -138,12 +144,21 @@ export class GamePageComponent implements OnInit, OnDestroy {
 
     ngOnInit(): void {
         this.gamePageService.initialize();
-    }
+        this.routerSubscription = this.router.events.subscribe((event) => {
+            if (event instanceof NavigationStart) {
+                const targetUrl = event.url;
 
+                if (!targetUrl.includes(ConstRoutes.Stats)) {
+                    this.gamePageService.disconnect();
+                }
+            }
+        });
+    }
     ngOnDestroy(): void {
-        this.gamePageService.disconnect();
+        if (this.routerSubscription) {
+            this.routerSubscription.unsubscribe();
+        }
     }
-
     statToArray(stat: number): number[] {
         return this.gamePageService.statToArray(stat);
     }
@@ -173,11 +188,7 @@ export class GamePageComponent implements OnInit, OnDestroy {
     }
 
     quitGame() {
-        this.gamePageService.disconnect();
-    }
-
-    closeEndGameWindow() {
-        this.gameDataService.playerWon = undefined;
+        this.router.navigate([ConstRoutes.Home]);
     }
 
     performAction() {
@@ -186,5 +197,9 @@ export class GamePageComponent implements OnInit, OnDestroy {
 
     playerTurn(): Character {
         return this.characterList.find((character) => character.id === this.activePlayerId) ?? ({} as Character);
+    }
+    goToStats() {
+        this.gameDataService.playerWon = undefined;
+        this.inGameService.goToStats();
     }
 }

@@ -7,6 +7,7 @@ import { TurnManagementService } from '@app/services/turn-management/turn-manage
 import { Character } from '@common/character';
 import { SocketEvent } from '@common/cons-socket-events';
 import { AVAILABLE_ITEMS, ItemType } from '@common/const-items';
+import { TileType } from '@common/const-tile';
 import { Coordinate } from '@common/coordinate';
 import { Injectable } from '@nestjs/common';
 import { Server, Socket } from 'socket.io';
@@ -19,9 +20,11 @@ export class GameViewManagementService {
         private readonly turnManagementService: TurnManagementService,
         private readonly combatManagementService: CombatManagementService,
     ) {}
-    initializeGameData(client: Socket, accessCode: string, gameMap?: GameMap): void {
-        if (gameMap) this.gameDataService.initializeGameData(accessCode, gameMap);
-        else client.emit(SocketEvent.GameMapInitialized, this.gameDataService.getGameMap(accessCode));
+    initializeGameData(client: Socket, accessCode: string, gameMap?: GameMap, maxItems?: number): void {
+        if (gameMap) {
+            const response = this.getNumberOfTilesAndDoorsToExplore(gameMap);
+            this.gameDataService.initializeGameData(accessCode, gameMap, response.numberTiles, response.numberDoors, maxItems);
+        } else client.emit(SocketEvent.GameMapInitialized, this.gameDataService.getGameMap(accessCode));
     }
 
     initializeGameView(accessCode: string, playerList: Character[]) {
@@ -32,42 +35,59 @@ export class GameViewManagementService {
 
     handleDisconnectGameView(client: Socket, accessCode: string, server: Server): void {
         const playerData = this.gameDataService.getPlayerBySocketId(accessCode, client.id);
+        const isPostGame = this.gameDataService.getIsPostGame(accessCode);
+        if (isPostGame) {
+            this.handleDisconnectPostGame(client, accessCode, server);
+            return;
+        }
         if (playerData) {
-            this.combatManagementService.handlePlayerExit(accessCode, playerData, server);
             const didActivePlayerLeft = playerData.id === this.gameDataService.getActivePlayer(accessCode).id;
-            this.turnManagementService.endTurn(server, accessCode, didActivePlayerLeft);
-            this.playerExit(accessCode, playerData, server);
-
+            this.combatManagementService.handlePlayerExit(accessCode, playerData, server, didActivePlayerLeft);
+            if (didActivePlayerLeft) this.turnManagementService.endTurn(server, accessCode, didActivePlayerLeft);
+            this.playerExit(accessCode, playerData);
             const remainingPlayers = this.gameDataService.getPlayerList(accessCode);
             const gameMap = this.gameDataService.getGameMap(accessCode);
-            server.to(accessCode).emit(SocketEvent.PlayerQuit, { remainingPlayers, gameMap });
+            server.to(accessCode).emit(SocketEvent.PlayerLeft, {
+                playerId: playerData.id,
+                message: ServerMessage.PlayerLeftMessage,
+                sentTime: this.gameDataService.getCurrentTime(),
+                userName: playerData.name,
+                characterList: remainingPlayers,
+                gameMap,
+                exitedPlayers: this.gameDataService.getPlayerExited(accessCode),
+                isInGame: !isPostGame,
+            });
+            if (this.endGameIfNoRealPlayerRemaining(remainingPlayers, server, accessCode)) return;
             if (remainingPlayers && remainingPlayers.length === 1) {
-                const isVirtualOnly = remainingPlayers.every((player) => player.isVirtual);
-                if (isVirtualOnly) {
-                    server.emit(SocketEvent.DeleteVirtualPlayers, { accessCode });
-                } else {
-                    this.deleteGame(accessCode, server);
-                }
+                this.deleteGame(accessCode, server);
+            }
+        }
+    }
+    handleDisconnectPostGame(client: Socket, accessCode: string, server: Server): void {
+        const playerData = this.gameDataService.getPlayerBySocketId(accessCode, client.id);
+        if (playerData) {
+            this.playerExit(accessCode, playerData);
+            const remainingPlayers = this.gameDataService.getPlayerList(accessCode);
+            server.to(accessCode).emit(SocketEvent.LogMessage, {
+                message: ServerMessage.PlayerLeftMessage,
+                sentTime: new Date(),
+                userName: playerData.name,
+            });
+            if (this.endGameIfNoRealPlayerRemaining(remainingPlayers, server, accessCode)) return;
+            if (remainingPlayers && remainingPlayers.length === 0) {
+                this.deleteGame(accessCode, server);
             }
         }
     }
 
-    playerExit(accessCode: string, player: Character, server: Server): void {
+    playerExit(accessCode: string, player: Character): void {
         const playerList = this.gameDataService.getPlayerList(accessCode);
         if (playerList) {
             this.gameDataService.setPlayerList(
                 accessCode,
                 playerList.filter((p) => p.id !== player.id),
             );
-
             this.gameDataService.addPlayerExited(accessCode, player);
-            server.to(accessCode).emit(SocketEvent.PlayerLeft, {
-                playerId: player.id,
-                message: ServerMessage.PlayerLeftMessage,
-                sentTime: new Date(),
-                userName: player.name,
-                exitedPlayers: this.gameDataService.getPlayerExited(accessCode),
-            });
         }
     }
 
@@ -97,6 +117,8 @@ export class GameViewManagementService {
         playerList.forEach((player, index) => {
             player.position = shuffledSpawnPoints[index];
             player.spawnPosition = shuffledSpawnPoints[index];
+            this.gameDataService.getGameStats(accessCode).totalTileExplored.push(this.gameDataService.getTileString(shuffledSpawnPoints[index]));
+            player.playerStat.totalTileExplored.push(this.gameDataService.getTileString(shuffledSpawnPoints[index]));
         });
 
         this.removeRemainingSpawnPoint(accessCode, shuffledSpawnPoints.slice(playerList.length));
@@ -136,5 +158,28 @@ export class GameViewManagementService {
             item.itemType = realItems[randomItemIndex];
             realItems.splice(randomItemIndex, 1);
         });
+    }
+    getNumberOfTilesAndDoorsToExplore(gameMap: GameMap): { numberTiles: number; numberDoors: number } {
+        let numberTiles = 0;
+        let numberDoors = 0;
+        for (const row of gameMap.mapGrid) {
+            for (const tile of row) {
+                const tileType = tile.tileType;
+                if (tileType === TileType.OpenedDoor || tileType === TileType.ClosedDoor) numberDoors++;
+                if (tileType !== TileType.Wall) {
+                    numberTiles++;
+                }
+            }
+        }
+        return { numberTiles, numberDoors };
+    }
+    endGameIfNoRealPlayerRemaining(playerList: Character[], server: Server, accessCode: string): boolean {
+        if (playerList.every((player) => player.isVirtual)) {
+            server.emit(SocketEvent.DeleteVirtualPlayers, { accessCode });
+            this.deleteGame(accessCode, server);
+            return true;
+        } else {
+            return false;
+        }
     }
 }

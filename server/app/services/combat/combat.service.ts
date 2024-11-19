@@ -1,4 +1,5 @@
 import { D4, D6, EVADE_CHANCE, ICE_DEBUFF } from '@app/const/const-values';
+import { GameDataService } from '@app/services/game-data/game-data.service';
 import { MovementService } from '@app/services/movement/movement.service';
 import { AttackData, DICE_ATTACK, DICE_DEFENSE } from '@common/attack-data';
 import { Character } from '@common/character';
@@ -7,7 +8,6 @@ import { ItemType } from '@common/const-items';
 import { TileType } from '@common/const-tile';
 import { Coordinate } from '@common/coordinate';
 import { Injectable } from '@nestjs/common';
-import { GameDataService } from '@app/services/game-data/game-data.service';
 
 @Injectable()
 export class CombatService {
@@ -19,6 +19,8 @@ export class CombatService {
     startCombatInitialize(player1: Character, player2: Character, accessCode: string): Character {
         player1.fleeAttemptRemaining = N_FLEE_ATTEMPT;
         player2.fleeAttemptRemaining = N_FLEE_ATTEMPT;
+        player1.playerStat.totalFight++;
+        player2.playerStat.totalFight++;
         this.decideInitiative(player1, player2, accessCode);
         return this.gameDataService.getPlayerAttacker(accessCode);
     }
@@ -45,6 +47,8 @@ export class CombatService {
         }
 
         if (attackerDamage > defenderDefense) {
+            attacker.playerStat.totalDamageDealt++;
+            defender.playerStat.totalDamageTaken++;
             defender.health--;
             this.gameDataService.setPlayerDefender(accessCode, defender);
             response.success = true;
@@ -84,7 +88,10 @@ export class CombatService {
     respawnPlayer(accessCode: string, player: Character) {
         const mapGrid = this.gameDataService.getGameMap(accessCode).mapGrid;
         const characterList = this.gameDataService.getPlayerList(accessCode);
-        player.position = this.movementService.getFirstAvailableTile(mapGrid, player.spawnPosition, player, characterList, false);
+        const respawnPosition = this.movementService.getFirstAvailableTile(mapGrid, player.spawnPosition, player, characterList, false);
+        const tilePos = this.gameDataService.getTileString(respawnPosition);
+        if (!player.playerStat.totalTileExplored.includes(tilePos)) player.playerStat.totalTileExplored.push(tilePos);
+        player.position = respawnPosition;
     }
 
     dropAllItems(accessCode: string, player: Character) {

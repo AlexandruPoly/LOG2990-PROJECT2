@@ -8,6 +8,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTooltip } from '@angular/material/tooltip';
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
+import { MOCK_EMPTY_PLAYER_STAT } from '@app/mocks/mock-character';
 import { ErrorService } from '@app/services/error/error.service';
 import { JoinPageService } from '@app/services/join-page/join-page.service';
 import { Character } from '@common/character';
@@ -26,8 +27,8 @@ export class CharacterCreationDialogComponent {
     characterName: string = '';
     selectedSkin: Skin | null = null;
     bonus: string = '';
-    d6Attribute: string = 'defense';
-    d4Attribute: string = 'damage';
+    d6Attribute: string = 'damage';
+    d4Attribute: string = 'defense';
     attributes = {
         health: 4,
         speed: 4,
@@ -113,11 +114,11 @@ export class CharacterCreationDialogComponent {
             d6Attribute: this.d6Attribute,
             d4Attribute: this.d4Attribute,
             isAdmin: false,
-            gamesWon: 0,
             fleeAttemptRemaining: N_FLEE_ATTEMPT,
             movementLeft: this.attributes.speed,
             actionsLeft: 1,
             inventory: [],
+            playerStat: { ...MOCK_EMPTY_PLAYER_STAT },
         };
 
         this.dialogRef.close({ character: this.character });

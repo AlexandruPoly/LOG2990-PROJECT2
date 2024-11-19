@@ -20,9 +20,9 @@ export class ChatAndLogsSocketService {
         this.socketClientService.on(SocketEvent.RoomMessage, (data: { message: string; userName: string; sentTime: string }) => {
             this.msgList.push({ sentTime: data.sentTime, userName: data.userName, message: data.message });
         });
-        this.socketClientService.on(SocketEvent.PlayerLeft, (data: { message: string; sentTime: string; userName: string }) => {
+        this.socketClientService.on(SocketEvent.PlayerLeft, (data: { message: string; sentTime: string; userName: string; isInGame: boolean }) => {
             this.msgList.push({ sentTime: data.sentTime, userName: data.userName, message: data.message, isServerMessage: true });
-            this.logList.push({ sentTime: data.sentTime, userName: data.userName, message: LogMessage.Forfeit });
+            if (data.isInGame) this.logList.push({ sentTime: data.sentTime, userName: data.userName, message: LogMessage.Forfeit });
         });
         this.socketClientService.on(
             SocketEvent.LogMessage,
@@ -38,7 +38,7 @@ export class ChatAndLogsSocketService {
         );
         this.socketClientService.on(
             SocketEvent.PlayerAttacked,
-            (data: { attackData: AttackData; userName: string; userName2: string; sentTime: string }) => {
+            (data: { attackData: AttackData; attacker: Character; defender: Character; sentTime: string }) => {
                 const result = data.attackData.success ? LogMessage.AttackSucceed : LogMessage.AttackFailed;
                 const message = this.attackResultMessage(data.attackData);
                 this.logList.unshift({
@@ -49,9 +49,9 @@ export class ChatAndLogsSocketService {
                 });
                 this.logList.unshift({
                     sentTime: data.sentTime,
-                    userName: data.userName,
+                    userName: data.attacker.name,
                     message: result,
-                    userName2: data.userName2,
+                    userName2: data.defender.name,
                     is2PlayersToShow: true,
                 });
             },
@@ -97,6 +97,7 @@ export class ChatAndLogsSocketService {
         this.logList = [];
     }
     disconnect() {
+        this.clearLogs();
         this.msgList = [];
         this.isConfigured = false;
     }

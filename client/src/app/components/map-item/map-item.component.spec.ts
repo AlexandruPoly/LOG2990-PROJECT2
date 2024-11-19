@@ -146,43 +146,24 @@ describe('MapItemComponent', () => {
     });
 
     it('should handle case when game ID is undefined in editGame method', async () => {
-        // Set the mapitem with no _id (i.e., undefined)
         component.mapItem = { ...MOCK_GAME_1, _id: undefined };
         component.isAdminRoute = true;
-
-        // Spy on the mapCommunicationService's fetchFullGame to ensure it's not called
         spyOn(mapCommunicationService, 'fetchFullGame');
-
-        // Call the editGame method
         await component.editGame(component.mapItem);
-
-        // Check that the fetchFullGame was never called
         expect(mapCommunicationService.fetchFullGame).not.toHaveBeenCalled();
     });
 
     it('should navigate to /edition with the correct gameMap state in editGame method', async () => {
-        const mockFullGame = { ...MOCK_GAME_1, someAdditionalData: 'test' }; // Mock the full game response
-
-        // Spy on the mapCommunicationService's fetchFullGame and return the mockFullGame
+        const mockFullGame = { ...MOCK_GAME_1, someAdditionalData: 'test' };
         spyOn(mapCommunicationService, 'fetchFullGame').and.returnValue(Promise.resolve(mockFullGame));
-
-        // Call the editGame method with a valid game that has an _id
         await component.editGame(MOCK_GAME_1);
-
-        // Assert that fetchFullGame was called with the correct game ID
         expect(mapCommunicationService.fetchFullGame).toHaveBeenCalledWith('1');
-
-        // Assert that the router.navigate method was called with the correct route and state
         expect(mockRouter.navigate).toHaveBeenCalledWith(['/edition'], { state: { gameMap: mockFullGame } });
     });
     it('should call setSelectedMap with the correct map item when clickItem is called', () => {
-        // Spy on the setSelectedMap method of mapCommunicationService
         spyOn(mapCommunicationService, 'setSelectedMap');
-
-        // Call the clickItem method
         component.clickItem();
 
-        // Assert that setSelectedMap was called with the correct map item
         expect(mapCommunicationService.setSelectedMap).toHaveBeenCalledWith(component.mapItem);
     });
 

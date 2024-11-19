@@ -11,6 +11,7 @@ import { GamePageComponent } from '@app/pages/game-page/game-page.component';
 import { InitialPageComponent } from '@app/pages/initial-page/initial-page.component';
 import { JoinPageComponent } from '@app/pages/join-page/join-page.component';
 import { LoadingPageComponent } from '@app/pages/loading-page/loading-page.component';
+import { StatsPageComponent } from '@app/pages/stats-page/stats-page.component';
 import { ConstRoutes } from './const/const-router';
 import { environment } from './environments/environment';
 
@@ -27,6 +28,7 @@ const routes: Routes = [
     { path: 'loading', component: LoadingPageComponent },
     { path: 'game', component: GamePageComponent },
     { path: 'join', component: JoinPageComponent },
+    { path: 'stats', component: StatsPageComponent },
     { path: '**', redirectTo: ConstRoutes.Home },
 ];
 

@@ -6,7 +6,6 @@ import { ConfirmBoxComponent } from '@app/components/confirm-box/confirm-box.com
 import { EditionPageItemGroupComponent } from '@app/components/edition-page-item-group/edition-page-item-group.component';
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
 import { ErrorBoxComponent } from '@app/components/error-box/error-box.component';
-import { ItemComponent } from '@app/components/item/item.component';
 import { GameMapComponent } from '@app/components/map/game-map.component';
 import { ReturnButtonComponent } from '@app/components/return-button/return-button.component';
 import { SidebarComponent } from '@app/components/sidebar/sidebar.component';
@@ -27,7 +26,6 @@ import { TileType } from '@common/const-tile';
         CommonModule,
         GameMapComponent,
         EightBitButtonComponent,
-        ItemComponent,
         FormsModule,
         ErrorBoxComponent,
         EditionPageItemGroupComponent,
@@ -60,7 +58,7 @@ export class EditionPageComponent implements OnInit {
     }
 
     ngOnInit(): void {
-        this.editionPageService.onInit(history.state.gameMap);
+        this.editionPageService.onInit();
     }
 
     tileChanged(tileType: TileType): void {

@@ -29,7 +29,7 @@ export class LobbyService {
             isLocked: false,
             players: [],
             maxPlayers,
-            skins: SKIN_LIST,
+            skins: [...SKIN_LIST],
         };
         this.rooms.set(accessCode, room);
         return room;
@@ -119,7 +119,7 @@ export class LobbyService {
             });
             return room.skins;
         }
-        return SKIN_LIST;
+        return [...SKIN_LIST];
     }
 
     randomizePlayerOrder(room: RoomData, startIndex: number, endIndex: number, speed: number): void {

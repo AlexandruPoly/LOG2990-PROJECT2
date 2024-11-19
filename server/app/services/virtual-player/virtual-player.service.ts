@@ -21,7 +21,7 @@ export class VirtualPlayerService {
     private _gameMap: Tile[][];
     private _possibleMoves: ReachableTileInfo[];
     private _possibleActions: Coordinate[];
-    private _isAgressive: boolean;
+    private _isAggressive: boolean;
     private _isTurn: boolean;
     private _isCombatTurn: boolean;
 
@@ -73,8 +73,8 @@ export class VirtualPlayerService {
         this._possibleActions = value;
     }
 
-    set isAgressive(value: boolean) {
-        this._isAgressive = value;
+    set isAggressive(value: boolean) {
+        this._isAggressive = value;
     }
 
     set isTurn(value: boolean) {
@@ -99,7 +99,7 @@ export class VirtualPlayerService {
 
     movementVirtualPlayer(): Coordinate {
         let destination: Coordinate = { x: -1, y: -1 };
-        if (this._isAgressive) {
+        if (this._isAggressive) {
             destination = this.mouvementAgressive();
         } else {
             destination = this.mouvementDefensive();
@@ -113,7 +113,7 @@ export class VirtualPlayerService {
     }
 
     combat(): string {
-        if (this._isAgressive) {
+        if (this._isAggressive) {
             return this.combatAgressive();
         } else {
             return this.combatDefensive();
@@ -161,7 +161,7 @@ export class VirtualPlayerService {
     actionVirtualPlayer() {
         let actionOn: Coordinate = { x: -1, y: -1 };
         if (this._possibleActions.length > 0) {
-            if (this._isAgressive) {
+            if (this._isAggressive) {
                 actionOn = this.actionAgressive();
             }
             if (actionOn.x === -1 && actionOn.y === -1) {

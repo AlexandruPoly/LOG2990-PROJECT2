@@ -39,19 +39,8 @@ describe('LoadingPageComponent', () => {
         expect(component.loadingPageService).toBe(loadingPageServiceSpy);
     });
 
-    it('should call disconnect on beforeunload event', () => {
-        const beforeUnloadEvent = new Event('beforeunload');
-        spyOn(window, 'addEventListener').and.callFake((event: string, listener: EventListenerOrEventListenerObject) => {
-            if (event === 'beforeunload') {
-                (listener as EventListener)(beforeUnloadEvent);
-            }
-        });
-
-        component = new LoadingPageComponent(loadingPageServiceSpy, routerSpy, returnServiceSpy);
-        expect(loadingPageServiceSpy.disconnect).toHaveBeenCalled();
-    });
-
     it('should call disconnect when navigating away from /game', () => {
+        component.ngOnInit();
         const navigationStartEvent = new NavigationStart(1, '/other-page');
         routerEventsSubject.next(navigationStartEvent);
 
