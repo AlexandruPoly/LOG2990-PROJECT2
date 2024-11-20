@@ -1,4 +1,5 @@
 export const KEY_ENTER = 'Enter';
+export const KEY_D = 'd';
 
 export enum ValidationError {
     Error = 'Vous devez corriger la/les erreur(s) suivante(s):<br><br>',

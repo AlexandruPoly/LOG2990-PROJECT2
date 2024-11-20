@@ -9,6 +9,7 @@ export interface GameData {
     exitedPlayers: Character[];
     activePlayerIndex: number;
     isInCombat?: boolean;
+    isDebugEnabled: boolean;
     gameStats: GameStats;
     isPostGame: boolean;
 }

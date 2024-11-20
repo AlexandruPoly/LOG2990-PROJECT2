@@ -151,6 +151,12 @@ export class MovementService {
         return coordinate.x >= 0 && coordinate.x < numRows && coordinate.y >= 0 && coordinate.y < numCols;
     }
 
+    isTileAvailable(tile: Tile, coordinate: Coordinate, characterList: Character[]): boolean {
+        const isItemOnTile: boolean = this.getItemOnTile(tile) !== '';
+        const isTileUseable: boolean = this.movementCost(tile.tileType) !== Infinity;
+        return isTileUseable && !isItemOnTile && !this.isCharacterOnTile(characterList, coordinate);
+    }
+
     private findReachableTiles(dist: number[][], maxMoves: number, prev: Coordinate[][], tiles: Tile[][]): ReachableTileInfo[] {
         const reachableTiles: ReachableTileInfo[] = [];
         const numCols = tiles[0].length;

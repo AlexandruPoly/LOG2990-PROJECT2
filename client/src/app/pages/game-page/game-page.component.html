@@ -2,6 +2,14 @@
 <body>
     <div class="container">
         <app-sidebar class="sidebar">
+            <div>
+                Mode de débogage
+                @if(isDebugEnabled){
+                    <span>activé</span>
+                } @else {
+                    <span>désactivé</span>
+                }
+            </div>
             <div class="timer-container">
                 @if(!this.isBetweenTurns && !this.inCombat && !this.isInventoryFull){
                 <span class="timer">{{ this.countDown }}</span>

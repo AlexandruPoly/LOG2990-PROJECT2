@@ -173,6 +173,7 @@ export const MOCK_GAME_DATA_1: GameData = {
     playerDefender: undefined,
     exitedPlayers: [],
     activePlayerIndex: 1,
+    isDebugEnabled: false,
     isPostGame: false,
     gameStats: EMPTY_GAME_STATS,
 };

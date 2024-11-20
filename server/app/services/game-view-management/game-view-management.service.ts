@@ -11,6 +11,7 @@ import { TileType } from '@common/const-tile';
 import { Coordinate } from '@common/coordinate';
 import { Injectable } from '@nestjs/common';
 import { Server, Socket } from 'socket.io';
+import { LogMessage } from '@common/cons-log';
 
 @Injectable()
 export class GameViewManagementService {
@@ -33,14 +34,29 @@ export class GameViewManagementService {
         this.transformRandomItems(accessCode);
     }
 
+    changeDebugState(accessCode: string, server: Server): void {
+        const newDebugState = !this.gameDataService.getDebugState(accessCode);
+        const message = newDebugState ? LogMessage.DebugEnabled : LogMessage.DebugDisabled;
+
+        this.gameDataService.setDebugState(accessCode, newDebugState);
+
+        server.to(accessCode).emit(SocketEvent.ChangeDebugState, {
+            debugState: newDebugState,
+            sentTime: this.gameDataService.getCurrentTime(),
+            message,
+        });
+    }
+
     handleDisconnectGameView(client: Socket, accessCode: string, server: Server): void {
         const playerData = this.gameDataService.getPlayerBySocketId(accessCode, client.id);
         const isPostGame = this.gameDataService.getIsPostGame(accessCode);
+        const isDebugEnabled = this.gameDataService.getDebugState(accessCode);
         if (isPostGame) {
             this.handleDisconnectPostGame(client, accessCode, server);
             return;
         }
         if (playerData) {
+            if (playerData.isAdmin && isDebugEnabled) this.changeDebugState(accessCode, server);
             const didActivePlayerLeft = playerData.id === this.gameDataService.getActivePlayer(accessCode).id;
             this.combatManagementService.handlePlayerExit(accessCode, playerData, server, didActivePlayerLeft);
             if (didActivePlayerLeft) this.turnManagementService.endTurn(server, accessCode, didActivePlayerLeft);
@@ -87,6 +103,7 @@ export class GameViewManagementService {
                 accessCode,
                 playerList.filter((p) => p.id !== player.id),
             );
+
             this.gameDataService.addPlayerExited(accessCode, player);
         }
     }

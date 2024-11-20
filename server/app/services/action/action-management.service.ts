@@ -19,14 +19,16 @@ export class ActionManagementService {
         private movementService: MovementService,
         private turnManagementService: TurnManagementService,
     ) {}
-
     handleAction(server: Server, accessCode: string, characterId: string, actionPosition: Coordinate) {
         if (this.actionService.actionPerformedOn(server, accessCode, actionPosition, this.gameDataService.getPlayerById(accessCode, characterId)))
             this.getActionsAvailable(server, accessCode);
     }
+
     async handlePlayerMoved(server: Server, accessCode: string, characterId: string, destination: Coordinate) {
         const player = this.gameDataService.getPlayerById(accessCode, characterId);
         const gameMap = this.gameDataService.getGameMap(accessCode);
+        const isDebugEnabled = this.gameDataService.getDebugState(accessCode);
+
         if (!gameMap) return;
         const possibleMoves = await this.movementService.calculateReachableTilesWithPaths(
             gameMap.mapGrid,
@@ -71,6 +73,7 @@ export class ActionManagementService {
             }
 
             if (
+                !isDebugEnabled &&
                 !player.inventory.includes(ItemType.IceSkates) &&
                 this.movementService.fallOnIce(gameMap.mapGrid[reachableTileInfo.path[i].x][reachableTileInfo.path[i].y].tileType)
             ) {
@@ -177,5 +180,16 @@ export class ActionManagementService {
                 message: LogMessage.ItemDropped,
             });
         }
+    }
+    async teleportPlayer(server: Server, accessCode: string, destination: Coordinate, characterId: string) {
+        const player = this.gameDataService.getPlayerById(accessCode, characterId);
+        const tileToTeleportTo = this.gameDataService.getGameMapTile(accessCode, destination);
+        const playerList = this.gameDataService.getPlayerList(accessCode);
+        this.turnManagementService.pauseTurnTimer(accessCode);
+        if (this.movementService.isTileAvailable(tileToTeleportTo, destination, playerList)) {
+            player.position = destination;
+            this.emitPlayerList(accessCode, server);
+        }
+        this.turnManagementService.resumeTurnTimer(accessCode, server);
     }
 }

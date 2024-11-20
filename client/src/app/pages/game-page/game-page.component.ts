@@ -19,8 +19,8 @@ import { GamePageService } from '@app/services/game-page/game-page.service';
 import { GameDataService } from '@app/services/in-game/game-data.service';
 import { InGameService } from '@app/services/in-game/in-game.service';
 import { Character } from '@common/character';
+import { KEY_D } from 'src/const/const-validation';
 import { Subscription } from 'rxjs';
-
 import { ConstRoutes } from 'src/const/const-router';
 
 @Component({
@@ -52,6 +52,10 @@ export class GamePageComponent implements OnInit, OnDestroy {
         private gameDataService: GameDataService,
         private router: Router,
     ) {}
+
+    get isDebugEnabled(): boolean {
+        return this.gameDataService.isDebugEnabled;
+    }
 
     get playerWon(): Character | undefined {
         return this.gameDataService.playerWon;
@@ -128,6 +132,11 @@ export class GamePageComponent implements OnInit, OnDestroy {
     get isInventoryFull(): boolean {
         if (!this.gameDataService.playerCharacter.inventory) return false;
         return this.gameDataService.playerCharacter.inventory.length > 2;
+    }
+
+    @HostListener('window:keydown', ['$event'])
+    onPressD(event: KeyboardEvent): void {
+        if (event.key === KEY_D) this.inGameService.changeDebugState();
     }
 
     @HostListener('window:resize', [])

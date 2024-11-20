@@ -20,6 +20,7 @@ export class GameDataService {
     private _possibleActionTab: Coordinate[];
     private _exitedPlayers: Character[];
     private _playerWon?: Character;
+    private _isDebugEnabled: boolean;
     private _gameStats?: GameStats;
     // Flags pour l'affichage
     private _showForfeitConfirm: boolean;
@@ -117,6 +118,14 @@ export class GameDataService {
         return this._defenderDice;
     }
 
+    get isDebugEnabled(): boolean {
+        return this._isDebugEnabled;
+    }
+
+    set isDebugEnabled(isDebugEnabled: boolean) {
+        this._isDebugEnabled = isDebugEnabled;
+    }
+
     set gameMap(gameMap: GameMap) {
         this._gameMap = gameMap;
     }
@@ -210,6 +219,7 @@ export class GameDataService {
         this._inCombat = false;
         this._defenderDice = 1;
         this._attackerDice = 1;
+        this._isDebugEnabled = false;
     }
     disconnect() {
         this._socketClientService.disconnect();

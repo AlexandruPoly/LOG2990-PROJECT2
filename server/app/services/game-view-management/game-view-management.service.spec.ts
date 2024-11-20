@@ -53,6 +53,7 @@ describe('GameViewManagementService', () => {
                         getPlayerBySocketId: jest.fn().mockReturnValue(mockCharacter),
                         getActivePlayer: jest.fn().mockReturnValue(mockCharacter),
                         getActivePlayerId: jest.fn().mockReturnValue(characterId),
+                        getDebugState: jest.fn().mockReturnValue(false),
                         addPlayerExited: jest.fn(),
                         getPlayerExited: jest.fn(),
                         setPlayerList: jest.fn(),

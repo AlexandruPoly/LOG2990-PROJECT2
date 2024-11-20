@@ -93,6 +93,15 @@ export class InGameService {
         }
     }
 
+    teleportPlayer(coordinate: Coordinate) {
+        this.gameDataService.socketClientService.send(SocketEvent.PlayerTeleported, {
+            accessCode: this.gameDataService.accessCode,
+            character: this.gameDataService.playerCharacter,
+            destination: coordinate,
+        });
+        this.activeAnimation = true;
+    }
+
     flee() {
         this.combatService.flee();
     }
@@ -129,6 +138,10 @@ export class InGameService {
             state: { gameStats: this.gameDataService.gameStats, characterList: this.gameDataService.characterList },
         });
     }
+    changeDebugState() {
+        if (this.gameDataService.playerCharacter.isAdmin)
+            this.gameDataService.socketClientService.send(SocketEvent.ChangeDebugState, this.gameDataService.accessCode);
+    }
     dropItem(item: string) {
         this.gameDataService.socketClientService.send(SocketEvent.ItemDropped, {
             accessCode: this.gameDataService.accessCode,
@@ -138,6 +151,10 @@ export class InGameService {
     }
 
     configureBaseSocketFeatures() {
+        this.gameDataService.socketClientService.on(SocketEvent.ChangeDebugState, (data: { debugState: boolean }) => {
+            this.gameDataService.isDebugEnabled = data.debugState;
+        });
+
         this.gameDataService.socketClientService.on(SocketEvent.CountDownUpdate, (timerCountDown: number) => {
             this.gameDataService.serverCountDown = timerCountDown;
         });
@@ -159,7 +176,6 @@ export class InGameService {
             this.gameDataService.socketClientService.send(SocketEvent.PossibleActions, this.gameDataService.accessCode);
             this.activeAnimation = false;
         });
-
         this.gameDataService.socketClientService.on(SocketEvent.EndTurn, () => {
             if (this.gameDataService.playerCharacter.inventory.length > 2) {
                 this.dropItem(this.gameDataService.playerCharacter.inventory[0]);

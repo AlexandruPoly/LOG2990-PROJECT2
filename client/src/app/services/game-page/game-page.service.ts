@@ -32,12 +32,16 @@ export class GamePageService {
 
     handleRightClick(coordinate: Coordinate): void {
         if (this.gameDataService.activePlayerID === this.gameDataService.playerCharacter.id) {
-            this.tileInfos.tile.set(this.gameDataService.gameMap.mapGrid[coordinate.x][coordinate.y]);
-            const foundCharacter = this.gameDataService.characterList.find((character) => {
-                return character.position?.x === coordinate.x && character.position?.y === coordinate.y;
-            });
+            if (this.gameDataService.isDebugEnabled) {
+                this.inGameService.teleportPlayer(coordinate);
+            } else {
+                this.tileInfos.tile.set(this.gameDataService.gameMap.mapGrid[coordinate.x][coordinate.y]);
+                const foundCharacter = this.gameDataService.characterList.find((character) => {
+                    return character.position?.x === coordinate.x && character.position?.y === coordinate.y;
+                });
 
-            this.tileInfos.character.set(foundCharacter || null);
+                this.tileInfos.character.set(foundCharacter || null);
+            }
         }
     }
 

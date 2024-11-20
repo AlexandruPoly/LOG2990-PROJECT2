@@ -22,6 +22,7 @@ export class GameDataService {
             playerAttacker: null,
             playerDefender: null,
             activePlayerIndex: 0,
+            isDebugEnabled: false,
             isPostGame: false,
             gameStats: { ...EMPTY_GAME_STATS },
         };
@@ -39,6 +40,19 @@ export class GameDataService {
     getGameStats(accessCode: string): GameStats | undefined {
         const gameData = this.gameData.get(accessCode);
         return gameData ? this.gameData.get(accessCode).gameStats : undefined;
+    }
+
+    getDebugState(accessCode: string): boolean {
+        const gameData = this.gameData.get(accessCode);
+        return gameData ? gameData.isDebugEnabled : false;
+    }
+
+    setDebugState(accessCode: string, isDebugEnabled: boolean): void {
+        const gameData = this.gameData.get(accessCode);
+        if (gameData) {
+            gameData.isDebugEnabled = isDebugEnabled;
+            this.gameData.set(accessCode, gameData);
+        }
     }
 
     getGameData(accessCode: string): GameData | undefined {
