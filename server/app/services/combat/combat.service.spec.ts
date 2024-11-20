@@ -36,6 +36,7 @@ describe('CombatService', () => {
                         decrementLifePlayer2: jest.fn(),
                         decrementFleeAttemptPlayer1: jest.fn(),
                         getGameMapTile: jest.fn().mockReturnValue(MOCK_TILE_3),
+                        getDebugState: jest.fn().mockReturnValue(false),
                         resetPlayerHealth: jest.fn(),
                         getGameMap: jest.fn().mockReturnValue(MOCK_GAME_MAP_1),
                         getPlayerList: jest.fn().mockReturnValue(MOCK_CHARACTER_LIST),

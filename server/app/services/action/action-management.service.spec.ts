@@ -38,6 +38,7 @@ describe('ActionManagementService', () => {
                         getGameMapTile: jest.fn().mockReturnValue(MOCK_TILE_1),
                         getPlayerList: jest.fn(),
                         getActivePlayer: jest.fn().mockReturnValue(MOCK_CHARACTER_1),
+                        getDebugState: jest.fn().mockReturnValue(false),
                         getCurrentTime: jest.fn().mockReturnValue(0),
                         getTileString: jest.fn(),
                         getGameStats: jest.fn().mockReturnValue({ ...EMPTY_GAME_STATS, totalTileExplored: ['1,1'] }),

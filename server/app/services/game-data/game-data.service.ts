@@ -54,7 +54,7 @@ export class GameDataService {
             this.gameData.set(accessCode, gameData);
         }
     }
-    
+
     getGameData(accessCode: string): GameData | undefined {
         return this.gameData.get(accessCode);
     }

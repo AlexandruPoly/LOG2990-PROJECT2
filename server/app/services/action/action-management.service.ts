@@ -72,7 +72,8 @@ export class ActionManagementService {
                 this.turnManagementService.resumeTurnTimer(accessCode, server);
             }
 
-            if (!isDebugEnabled &&
+            if (
+                !isDebugEnabled &&
                 !player.inventory.includes(ItemType.IceSkates) &&
                 this.movementService.fallOnIce(gameMap.mapGrid[reachableTileInfo.path[i].x][reachableTileInfo.path[i].y].tileType)
             ) {

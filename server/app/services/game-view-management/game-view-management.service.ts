@@ -97,7 +97,6 @@ export class GameViewManagementService {
 
     playerExit(accessCode: string, player: Character): void {
         const playerList = this.gameDataService.getPlayerList(accessCode);
-        const isDebugEnabled = this.gameDataService.getDebugState(accessCode);
         if (playerList) {
             this.gameDataService.setPlayerList(
                 accessCode,
