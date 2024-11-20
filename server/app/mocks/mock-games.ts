@@ -165,7 +165,8 @@ export const MOCK_GAME_DATA_1 = {
     exitedPlayers: [],
     turnCounter: 0,
     activePlayerIndex: 1,
-    timer: { countDown: 0, timeStamp: 0, interval: null, expirationEvent: '' },
+    timer: { countDown: 0, timeStamp: 0, interval: null },
+    isDebugEnabled: false,
 };
 export const MOCK_MAP_GRID_FULL_INVALID_TILE = [
     [CLOSED_DOOR, CLOSED_DOOR, CLOSED_DOOR],
