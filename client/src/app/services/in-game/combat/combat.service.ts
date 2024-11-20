@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { GameMap } from '@app/interfaces/game-map';
 import { GameDataService } from '@app/services/in-game/game-data.service';
 import { AttackData } from '@common/attack-data';
 import { Character } from '@common/character';
@@ -20,7 +21,6 @@ export class CombatService {
     flee() {
         this.gameDataService.socketClientService.send(SocketEvent.PlayerFlee, this.gameDataService.accessCode);
     }
-
     configureBaseSocketFeatures() {
         this.gameDataService.socketClientService.on(SocketEvent.CombatStarted, (data: { playerOne: Character; playerTwo: Character }) => {
             this.gameDataService.isActivePlayer = false;
@@ -50,14 +50,18 @@ export class CombatService {
             else this.gameDataService.opponentCharacter = data.playerOne;
             this.gameDataService.myTurn = !this.gameDataService.myTurn;
         });
-        this.gameDataService.socketClientService.on(SocketEvent.CombatEnded, (data: { playerOne: Character; playerTwo: Character }) => {
-            this.gameDataService.defenderDice = 1;
-            this.gameDataService.attackerDice = 1;
-            const player = this.gameDataService.playerCharacter;
-            if (player.id === data.playerOne.id) this.gameDataService.playerCharacter = data.playerOne;
-            else this.gameDataService.playerCharacter = data.playerTwo;
-            if (player.id === this.gameDataService.playerCharacter.id) this.gameDataService.isActivePlayer = true;
-            this.gameDataService.inCombat = false;
-        });
+        this.gameDataService.socketClientService.on(
+            SocketEvent.CombatEnded,
+            (data: { playerOne: Character; playerTwo: Character; gameMap: GameMap }) => {
+                this.gameDataService.gameMap = data.gameMap;
+                this.gameDataService.defenderDice = 1;
+                this.gameDataService.attackerDice = 1;
+                const player = this.gameDataService.playerCharacter;
+                if (player.id === data.playerOne.id) this.gameDataService.playerCharacter = data.playerOne;
+                else this.gameDataService.playerCharacter = data.playerTwo;
+                if (player.id === this.gameDataService.playerCharacter.id) this.gameDataService.isActivePlayer = true;
+                this.gameDataService.inCombat = false;
+            },
+        );
     }
 }

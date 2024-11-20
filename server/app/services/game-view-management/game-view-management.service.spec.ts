@@ -1,5 +1,6 @@
+import { ServerMessage } from '@app/const/const-message';
 import { MOCK_CHARACTER_1, MOCK_CHARACTER_NO_POSITION } from '@app/mocks/mock-character';
-import { MOCK_GAME_MAP_1, MOCK_GAME_MAP_2, MOCK_GAME_MAP_3 } from '@app/mocks/mock-games';
+import { EMPTY_GAME_STATS, MOCK_GAME_MAP_1, MOCK_GAME_MAP_2, MOCK_GAME_MAP_3 } from '@app/mocks/mock-games';
 import { ActionService } from '@app/services/action/action.service';
 import { CombatManagementService } from '@app/services/combat/combat-management.service';
 import { GameDataService } from '@app/services/game-data/game-data.service';
@@ -58,6 +59,10 @@ describe('GameViewManagementService', () => {
                         deleteGameData: jest.fn(),
                         playerExit: jest.fn(),
                         setGameMap: jest.fn(),
+                        getGameStats: jest.fn().mockReturnValue(EMPTY_GAME_STATS),
+                        getIsPostGame: jest.fn().mockReturnValue(false),
+                        getTileString: jest.fn().mockReturnValue('1'),
+                        getCurrentTime: jest.fn().mockReturnValue(0),
                     },
                 },
                 {
@@ -137,7 +142,16 @@ describe('GameViewManagementService', () => {
                 service.handleDisconnectGameView(mockClient as Socket, accessCode, mockServer as Server);
 
                 expect(mockServer.to).toHaveBeenCalledWith(accessCode);
-                expect(mockServer.emit).toHaveBeenCalledWith(SocketEvent.PlayerQuit, { remainingPlayers, gameMap: MOCK_GAME_MAP_1 });
+                expect(mockServer.emit).toHaveBeenCalledWith(SocketEvent.PlayerLeft, {
+                    exitedPlayers: undefined,
+                    gameMap: MOCK_GAME_MAP_1,
+                    characterList: remainingPlayers,
+                    message: ServerMessage.PlayerLeftMessage,
+                    userName: playerData.name,
+                    isInGame: true,
+                    sentTime: 0,
+                    playerId: playerData.id,
+                });
             });
 
             it('should end turn if activePlayer', () => {
@@ -145,6 +159,7 @@ describe('GameViewManagementService', () => {
 
                 jest.spyOn(gameDataService, 'getPlayerBySocketId').mockReturnValue(playerData);
                 jest.spyOn(gameDataService, 'getPlayerList').mockReturnValue([playerData]);
+                jest.spyOn(gameDataService, 'getActivePlayer').mockReturnValue(playerData);
                 jest.spyOn(service, 'deleteGame');
                 jest.spyOn(service, 'playerExit').mockImplementation();
                 jest.spyOn(turnManagementService, 'endTurn');

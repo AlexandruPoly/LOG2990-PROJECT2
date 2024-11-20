@@ -1,6 +1,7 @@
 import { MOCK_CHARACTER_1, MOCK_CHARACTER_3 } from '@app/mocks/mock-character';
-import { MOCK_GAME_MAP_1, MOCK_GAME_MAP_4, MOCK_REACHABLE_TILE_INFO, MOCK_TILE_1 } from '@app/mocks/mock-games';
+import { EMPTY_GAME_STATS, MOCK_GAME_MAP_1, MOCK_GAME_MAP_4, MOCK_REACHABLE_TILE_INFO, MOCK_TILE_1 } from '@app/mocks/mock-games';
 import { GameDataService } from '@app/services/game-data/game-data.service';
+import { GameUtils } from '@app/services/game-utils/game-utils.service';
 import { MovementService } from '@app/services/movement/movement.service';
 import { TurnManagementService } from '@app/services/turn-management/turn-management.service';
 import { Character } from '@common/character';
@@ -11,7 +12,6 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { Server } from 'socket.io';
 import { ActionManagementService } from './action-management.service';
 import { ActionService } from './action.service';
-import { GameUtils } from '@app/services/game-utils/game-utils.service';
 
 jest.useFakeTimers();
 
@@ -39,6 +39,8 @@ describe('ActionManagementService', () => {
                         getPlayerList: jest.fn(),
                         getActivePlayer: jest.fn().mockReturnValue(MOCK_CHARACTER_1),
                         getCurrentTime: jest.fn().mockReturnValue(0),
+                        getTileString: jest.fn(),
+                        getGameStats: jest.fn().mockReturnValue({ ...EMPTY_GAME_STATS, totalTileExplored: ['1,1'] }),
                     },
                 },
                 {

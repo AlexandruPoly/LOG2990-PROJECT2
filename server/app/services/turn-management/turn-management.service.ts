@@ -88,6 +88,7 @@ export class TurnManagementService {
     }
     startEndGameTimer(server: Server, accessCode: string) {
         const timer: Timer = this.timerService.initializeTimer(accessCode, END_GAME_DURATION);
+        this.gameDataService.setIsPostGame(accessCode, true);
         this.timerService.startTimer(accessCode, server, timer, () => this.endGame(server, accessCode));
     }
     endGame(server: Server, accessCode: string) {
@@ -113,10 +114,7 @@ export class TurnManagementService {
                     },
                 });
             })
-            .catch((error) => {
-                // erreur console
-                // eslint-disable-next-line no-console
-                console.error('Error handling virtual player turn:', error);
+            .catch(() => {
                 this.endTurn(server, accessCode);
             });
     }

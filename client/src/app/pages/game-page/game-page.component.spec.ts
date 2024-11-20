@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
-import { Router } from '@angular/router';
+import { NavigationStart, Router } from '@angular/router';
 import { Coordinate } from '@app/interfaces/coordinate';
 import { GameMap } from '@app/interfaces/game-map';
 import { MOCK_CHARACTER_1, MOCK_CHARACTER_2, MOCK_CHARACTER_3 } from '@app/mocks/mock-character';
@@ -11,8 +11,9 @@ import { InGameService } from '@app/services/in-game/in-game.service';
 import { ChatAndLogsSocketService } from '@app/services/room-socket/chat-and-logs-socket.service';
 import { SocketClientService } from '@app/services/room-socket/socket-client.service';
 import { Character } from '@common/character';
-import { ExitedPlayers } from '@common/exited-players';
+import { Subject } from 'rxjs';
 import { Socket } from 'socket.io-client';
+import { ConstRoutes } from 'src/const/const-router';
 import { GamePageComponent } from './game-page.component';
 
 describe('GamePageComponent', () => {
@@ -24,8 +25,11 @@ describe('GamePageComponent', () => {
     let mockRouter: jasmine.SpyObj<Router>;
     let mockSocketClientService: jasmine.SpyObj<SocketClientService>;
     let mockChatAndLogsSocketService: jasmine.SpyObj<ChatAndLogsSocketService>;
+    let routerEventsSubject: Subject<NavigationStart>;
 
     beforeEach(async () => {
+        routerEventsSubject = new Subject<NavigationStart>();
+
         mockGamePageService = jasmine.createSpyObj('GamePageService', [
             'initialize',
             'disconnect',
@@ -59,7 +63,9 @@ describe('GamePageComponent', () => {
             isPerformingAction: false,
             activePlayerID: MOCK_CHARACTER_1.id,
         };
-        mockRouter = jasmine.createSpyObj('Router', ['navigate']);
+        mockRouter = jasmine.createSpyObj('Router', ['navigate'], {
+            events: routerEventsSubject.asObservable(),
+        });
         mockSocketClientService = jasmine.createSpyObj('SocketClientService', ['on', 'emit', 'off']);
         const mockSocket: Partial<Socket> = jasmine.createSpyObj('socket', ['on', 'emit', 'off']);
         mockSocketClientService.socket = mockSocket as Socket;
@@ -92,12 +98,23 @@ describe('GamePageComponent', () => {
         component.ngOnInit();
         expect(mockGamePageService.initialize).toHaveBeenCalled();
     });
+    it('should call gamePageService.disconnect when navigating away from stats', () => {
+        const mockUrl = '/some-other-url';
 
-    it('should disconnect gamePageService on ngOnDestroy', () => {
-        component.ngOnDestroy();
+        routerEventsSubject.next(new NavigationStart(1, mockUrl));
+
         expect(mockGamePageService.disconnect).toHaveBeenCalled();
     });
+    it('should not call gamePageService.disconnect when navigating to stats', () => {
+        routerEventsSubject.next(new NavigationStart(1, ConstRoutes.Stats));
 
+        expect(mockGamePageService.disconnect).not.toHaveBeenCalled();
+    });
+    it('should unsubscribe routerSubscription on ngOnDestroy', () => {
+        const unsubscribeSpy = spyOn(component['routerSubscription'], 'unsubscribe');
+        component.ngOnDestroy();
+        expect(unsubscribeSpy).toHaveBeenCalled();
+    });
     it('should call statToArray from gamePageService', () => {
         const STAT = 3;
         const ARRAY: number[] = [1, 2, STAT];
@@ -140,12 +157,6 @@ describe('GamePageComponent', () => {
         expect(mockInGameService.cancelForfeit).toHaveBeenCalled();
     });
 
-    it('should close end game window on confirm', () => {
-        mockGameDataService.playerWon = MOCK_CHARACTER_1;
-        component.closeEndGameWindow();
-        expect(mockGameDataService.playerWon).toBeUndefined();
-    });
-
     it('should call performAction from inGameService', () => {
         component.performAction();
 
@@ -155,9 +166,7 @@ describe('GamePageComponent', () => {
     it('should get properties from gameDataService', () => {
         const mockCharacter: Character = MOCK_CHARACTER_1;
         const mockGameMap: GameMap = MOCK_GAME_1;
-        const mockExitedPlayers: ExitedPlayers[] = [
-            { id: MOCK_CHARACTER_2.id, name: MOCK_CHARACTER_2.name, gamesWon: MOCK_CHARACTER_2.gamesWon, isAdmin: MOCK_CHARACTER_2.isAdmin },
-        ];
+        const mockExitedPlayers: Character[] = [MOCK_CHARACTER_2];
         const ATTACKER_DICE = 2;
         const DEFENDER_DICE = 3;
         const SERVER_COUNTDOWN = 30;
@@ -180,7 +189,6 @@ describe('GamePageComponent', () => {
         mockGameDataService.possibleActionTab = [{ x: 1, y: 1 }];
         mockGameDataService.isPerformingAction = true;
         mockGameDataService.activePlayerID = mockCharacter.id;
-
         // Test getters
         expect(component.playerWon).toEqual(mockCharacter);
         expect(component.attackerDice).toEqual(ATTACKER_DICE);
@@ -225,8 +233,8 @@ describe('GamePageComponent', () => {
         expect(mockGamePageService.onResize).toHaveBeenCalled();
     });
 
-    it('should call disconnect on quitGame()', () => {
+    it('should call navigate Home on quitGame()', () => {
         component.quitGame();
-        expect(mockGamePageService.disconnect).toHaveBeenCalled();
+        expect(mockRouter.navigate).toHaveBeenCalled();
     });
 });

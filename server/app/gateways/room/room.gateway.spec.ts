@@ -192,10 +192,11 @@ describe('RoomGateway', () => {
     describe('gameViewInit', () => {
         it('should call initializeGameView', () => {
             const client: Partial<Socket> = {};
-            const data = { accessCode: testAccessCode, gameMap: {} as GameMap };
+            const maxItems = 5;
+            const data = { accessCode: testAccessCode, gameMap: {} as GameMap, maxItems };
 
             gateway.handleGameMapInit(client as Socket, data);
-            expect(gameViewManagementService.initializeGameData).toHaveBeenCalledWith(client, testAccessCode, data.gameMap);
+            expect(gameViewManagementService.initializeGameData).toHaveBeenCalledWith(client, testAccessCode, data.gameMap, maxItems);
         });
     });
 
@@ -218,17 +219,6 @@ describe('RoomGateway', () => {
             const client: Partial<Socket> = {};
             gateway.handleEndTurn(client as Socket, testAccessCode);
             expect(turnManagementService.endTurn).toHaveBeenCalledWith(mockServer, testAccessCode);
-        });
-    });
-
-    describe('handleCombatTimerExpired', () => {
-        it('should call handlePlayerAttack on CombatManagementService', () => {
-            const client: Partial<Socket> = {};
-            const accessCode = 'test-access-code';
-
-            gateway.handleCombatTimerExpired(client as Socket, accessCode);
-
-            expect(combatManagementService.handlePlayerAttack).toHaveBeenCalledWith(mockServer, accessCode);
         });
     });
 

@@ -36,8 +36,8 @@ describe('EditionPageService', () => {
         editionPageItemGroupService = TestBed.inject(EditionPageItemGroupService);
         tileService = TestBed.inject(TileService);
         gameValidationServiceSpy = TestBed.inject(GameValidationService) as jasmine.SpyObj<GameValidationService>;
-
-        service.onInit(mockGameMap);
+        history.pushState({ gameMap: mockGameMap }, '');
+        service.onInit();
     });
 
     it('should create the component', () => {

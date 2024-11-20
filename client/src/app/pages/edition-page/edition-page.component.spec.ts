@@ -62,7 +62,7 @@ describe('EditionPageComponent', () => {
 
     it('should call onInit on ngOnInit', () => {
         component.ngOnInit();
-        expect(mockEditionPageService.onInit).toHaveBeenCalledWith(gameMap);
+        expect(mockEditionPageService.onInit).toHaveBeenCalledWith();
     });
 
     it('should call tileChanged', () => {

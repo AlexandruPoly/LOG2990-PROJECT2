@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { MatTooltip } from '@angular/material/tooltip';
-import { NavigationEnd, Router, RouterLink } from '@angular/router';
+import { NavigationEnd, Router } from '@angular/router';
 import { ConfirmBoxComponent } from '@app/components/confirm-box/confirm-box.component';
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
 import { GameMapSummary } from '@app/interfaces/game-map-summary';
@@ -15,7 +15,7 @@ import { ConstRoutes } from 'src/const/const-router';
     standalone: true,
     templateUrl: './map-item.component.html',
     styleUrls: ['./map-item.component.scss'],
-    imports: [RouterLink, EightBitButtonComponent, ConfirmBoxComponent, MatTooltip, CommonModule],
+    imports: [EightBitButtonComponent, ConfirmBoxComponent, MatTooltip, CommonModule],
 })
 export class MapItemComponent implements OnInit, OnDestroy {
     @Input() mapItem: GameMapSummary;

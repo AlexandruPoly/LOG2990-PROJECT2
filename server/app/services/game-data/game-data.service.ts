@@ -1,9 +1,10 @@
 import { GameData } from '@app/interfaces/game-data';
 import { GameMap } from '@app/interfaces/game-map';
+import { EMPTY_GAME_STATS } from '@app/mocks/mock-games';
 import { TimerService } from '@app/services/timer/timer.service';
 import { Character } from '@common/character';
 import { Coordinate } from '@common/coordinate';
-import { ExitedPlayers } from '@common/exited-players';
+import { GameStats } from '@common/game-stats';
 import { Tile } from '@common/tile';
 import { Injectable } from '@nestjs/common';
 
@@ -13,7 +14,7 @@ export class GameDataService {
 
     constructor(private readonly timerService: TimerService) {}
 
-    initializeGameData(accessCode: string, gameMap: GameMap): void {
+    initializeGameData(accessCode: string, gameMap: GameMap, numberTiles: number, numberDoors: number, maxItems: number): void {
         const newGameData: GameData = {
             gameMap,
             playerList: [],
@@ -22,10 +23,23 @@ export class GameDataService {
             playerDefender: null,
             activePlayerIndex: 0,
             isDebugEnabled: false,
+            isPostGame: false,
+            gameStats: { ...EMPTY_GAME_STATS },
         };
+        newGameData.gameStats.totalDoorChanged = [];
+        newGameData.gameStats.flagPickedUpBy = [];
+        newGameData.gameStats.totalTileExplored = [];
+        newGameData.gameStats.totalTile = numberTiles;
+        newGameData.gameStats.totalDoor = numberDoors;
+        newGameData.gameStats.totalItem = maxItems;
+
         this.gameData.set(accessCode, newGameData);
 
         this.timerService.storeTimer(accessCode, { countDown: 0, timeStamp: 0, interval: null });
+    }
+    getGameStats(accessCode: string): GameStats | undefined {
+        const gameData = this.gameData.get(accessCode);
+        return gameData ? this.gameData.get(accessCode).gameStats : undefined;
     }
 
     getDebugState(accessCode: string): boolean {
@@ -105,7 +119,7 @@ export class GameDataService {
         return sentTime;
     }
 
-    getPlayerExited(accessCode: string): ExitedPlayers[] {
+    getPlayerExited(accessCode: string): Character[] {
         const gameData = this.gameData.get(accessCode);
         return gameData ? gameData.exitedPlayers : [];
     }
@@ -125,7 +139,17 @@ export class GameDataService {
             this.gameData.set(accessCode, gameData);
         }
     }
-
+    getIsPostGame(accessCode: string): boolean {
+        const gameData = this.gameData.get(accessCode);
+        return gameData ? gameData.isPostGame : false;
+    }
+    setIsPostGame(accessCode: string, isPostGame: boolean): void {
+        const gameData = this.gameData.get(accessCode);
+        if (gameData) {
+            gameData.isPostGame = isPostGame;
+            this.gameData.set(accessCode, gameData);
+        }
+    }
     setIsInCombat(accessCode: string, isInCombat: boolean) {
         const gameData = this.gameData.get(accessCode);
         if (gameData) {
@@ -133,7 +157,9 @@ export class GameDataService {
             this.gameData.set(accessCode, gameData);
         }
     }
-
+    getTileString(pos: Coordinate): string {
+        return pos.x + ',' + pos.y;
+    }
     setPlayerAttacker(accessCode: string, playerAttacker: Character | null): void {
         const gameData = this.gameData.get(accessCode);
         if (gameData) {
@@ -181,7 +207,7 @@ export class GameDataService {
     addPlayerExited(accessCode: string, character: Character): void {
         const gameData = this.gameData.get(accessCode);
         if (gameData) {
-            gameData.exitedPlayers.push({ id: character.id, name: character.name, gamesWon: character.gamesWon, isAdmin: character.isAdmin });
+            gameData.exitedPlayers.push(character);
             this.gameData.set(accessCode, gameData);
         }
     }

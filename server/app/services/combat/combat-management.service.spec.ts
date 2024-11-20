@@ -1,14 +1,14 @@
-import { COMBAT_TURN_DURATION, COMBAT_TURN_DURATION_NO_FLEE, MAX_GAMES_WON } from '@app/const/const-values';
-import { MOCK_CHARACTER_1, MOCK_CHARACTER_2, MOCK_CHARACTER_NO_FLEE_ATTEMPTS } from '@app/mocks/mock-character';
+import { COMBAT_TURN_DURATION, COMBAT_TURN_DURATION_NO_FLEE } from '@app/const/const-values';
+import { MOCK_CHARACTER_1, MOCK_CHARACTER_2, MOCK_CHARACTER_NO_FLEE_ATTEMPTS, MOCK_EMPTY_PLAYER_STAT } from '@app/mocks/mock-character';
 import { CombatService } from '@app/services/combat/combat.service';
 import { GameDataService } from '@app/services/game-data/game-data.service';
 import { TurnManagementService } from '@app/services/turn-management/turn-management.service';
 import { LogMessage } from '@common/cons-log';
 import { SocketEvent } from '@common/cons-socket-events';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Server } from 'socket.io';
 import { CombatManagementService } from './combat-management.service';
-import { EventEmitter2 } from '@nestjs/event-emitter';
 
 describe('CombatManagementService', () => {
     let service: CombatManagementService;
@@ -51,6 +51,7 @@ describe('CombatManagementService', () => {
                         getCurrentTime: jest.fn().mockReturnValue('0'),
                         changeActivePlayerIndex: jest.fn(),
                         getGameMap: jest.fn(),
+                        getGameStats: jest.fn(),
                     },
                 },
 
@@ -136,19 +137,19 @@ describe('CombatManagementService', () => {
 
     describe('handlePlayerExit', () => {
         const activePlayer = { ...MOCK_CHARACTER_1 };
-        const inactivePlayer = { ...MOCK_CHARACTER_2, gamesWon: 0 };
+        const inactivePlayer = { ...MOCK_CHARACTER_2 };
 
         beforeEach(() => {
             activePlayer.health = 10;
-            activePlayer.gamesWon = 0;
+            activePlayer.playerStat.totalWin = 0;
             inactivePlayer.health = 10;
-            inactivePlayer.gamesWon = 0;
+            inactivePlayer.playerStat.totalWin = 0;
         });
 
         it('should return immediately if not in combat', () => {
             jest.spyOn(gameDataService, 'getIsInCombat').mockReturnValue(false);
 
-            service.handlePlayerExit(accessCode, activePlayer, server);
+            service.handlePlayerExit(accessCode, activePlayer, server, false);
 
             expect(gameDataService.getPlayerAttacker).not.toHaveBeenCalled();
             expect(gameDataService.getPlayerDefender).not.toHaveBeenCalled();
@@ -160,10 +161,10 @@ describe('CombatManagementService', () => {
             jest.spyOn(gameDataService, 'getPlayerDefender').mockReturnValue(inactivePlayer);
             jest.spyOn(service, 'combatEndByDisconnect').mockImplementation();
 
-            service.handlePlayerExit(accessCode, activePlayer, server);
+            service.handlePlayerExit(accessCode, activePlayer, server, false);
 
-            expect(inactivePlayer.gamesWon).toBe(1);
-            expect(service.combatEndByDisconnect).toHaveBeenCalledWith(server, accessCode, activePlayer, inactivePlayer);
+            expect(inactivePlayer.playerStat.totalWin).toBe(1);
+            expect(service.combatEndByDisconnect).toHaveBeenCalledWith(server, accessCode, activePlayer, inactivePlayer, false);
         });
 
         it("should end combat by disconnect and increase the attacking player's amount of games won", () => {
@@ -172,10 +173,10 @@ describe('CombatManagementService', () => {
             jest.spyOn(gameDataService, 'getPlayerDefender').mockReturnValue(activePlayer);
             jest.spyOn(service, 'combatEndByDisconnect').mockImplementation();
 
-            service.handlePlayerExit(accessCode, activePlayer, server);
+            service.handlePlayerExit(accessCode, activePlayer, server, true);
 
-            expect(inactivePlayer.gamesWon).toBe(1);
-            expect(service.combatEndByDisconnect).toHaveBeenCalledWith(server, accessCode, activePlayer, inactivePlayer);
+            expect(inactivePlayer.playerStat.totalWin).toBe(1);
+            expect(service.combatEndByDisconnect).toHaveBeenCalledWith(server, accessCode, activePlayer, inactivePlayer, true);
         });
     });
     describe('handleCombatStart', () => {
@@ -277,7 +278,7 @@ describe('CombatManagementService', () => {
 
     describe('combatEnd', () => {
         it('should emit GameEnded event and end the game when a player wins the maximum games', () => {
-            const playerOne = { ...MOCK_CHARACTER_1, gamesWon: MAX_GAMES_WON };
+            const playerOne = { ...MOCK_CHARACTER_1, playerStat: { ...MOCK_EMPTY_PLAYER_STAT, totalWin: 3 } };
             const playerTwo = { ...MOCK_CHARACTER_2, health: 0 };
 
             jest.spyOn(gameDataService, 'getPlayerList').mockReturnValue([playerOne, playerTwo]);
@@ -336,24 +337,24 @@ describe('CombatManagementService', () => {
         const playerWon = { ...MOCK_CHARACTER_2 };
 
         it('should set isInCombat to false and reset player health', () => {
-            service.combatEndByDisconnect(server, accessCode, playerQuit, playerWon);
+            service.combatEndByDisconnect(server, accessCode, playerQuit, playerWon, false);
 
             expect(gameDataService.setIsInCombat).toHaveBeenCalledWith(accessCode, false);
             expect(combatService.resetPlayerHealth).toHaveBeenCalledWith(accessCode);
         });
 
         it('should adjust active player index if necessary', () => {
-            service.combatEndByDisconnect(server, accessCode, playerQuit, playerWon);
+            service.combatEndByDisconnect(server, accessCode, playerQuit, playerWon, true);
 
             expect(gameDataService.changeActivePlayerIndex).toHaveBeenCalledWith(accessCode, -1);
         });
 
         it('should emit LogMessage and CombatEnded events to the correct sockets', () => {
-            service.combatEndByDisconnect(server, accessCode, playerQuit, playerWon);
+            service.combatEndByDisconnect(server, accessCode, playerQuit, playerWon, true);
 
             expect(server.to).toHaveBeenCalledWith(accessCode);
             expect(server.to(accessCode).emit).toHaveBeenCalledWith(SocketEvent.LogMessage, {
-                username: playerWon.name,
+                userName: playerWon.name,
                 message: LogMessage.CombatEndByDisconnect,
                 sentTime: '0',
                 userName2: playerQuit.name,
@@ -368,7 +369,7 @@ describe('CombatManagementService', () => {
         });
 
         it('should not adjust active player index if active player index is less than playerQuit index', () => {
-            service.combatEndByDisconnect(server, accessCode, playerWon, playerWon);
+            service.combatEndByDisconnect(server, accessCode, playerWon, playerWon, true);
 
             expect(gameDataService.changeActivePlayerIndex).not.toHaveBeenCalled();
         });

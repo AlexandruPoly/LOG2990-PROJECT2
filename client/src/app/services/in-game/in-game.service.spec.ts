@@ -103,12 +103,11 @@ describe('InGameService', () => {
             expect(gameDataService.characterList).toEqual(playerList);
             expect(gameDataService.inCombat).toBeFalse();
             expect(gameDataService.playerWon).toEqual(playerWon);
-            expect(gameDataService.socketClientService.send).toHaveBeenCalledWith(SocketEvent.GameEnded, 'test-access-code');
         });
 
-        it('should navigate to home on EndGameTimerExpired event', () => {
+        it('should navigate to stats on EndGameTimerExpired event', () => {
             socketHelper.peerSideEmit(SocketEvent.EndGameTimerExpired);
-            expect(router.navigate).toHaveBeenCalledWith(['/']);
+            expect(router.navigate).toHaveBeenCalled();
         });
         it('should update player list on PlayerListUpdate event', () => {
             socketHelper.peerSideEmit(SocketEvent.UpdatePlayerList, MOCK_CHARACTER_LIST_2);

@@ -62,7 +62,7 @@ describe('ItemToPlaceDataService', () => {
     });
 
     it('should change state of all items except spawn point', () => {
-        service.itemList = MOCK_ITEM_CONTAINER_DATA.itemList;
+        service.itemList = { ...MOCK_ITEM_CONTAINER_DATA.itemList };
         service.changeStateAllItems(false);
         for (const itemType in service.itemList) {
             if (itemType !== ItemType.SpawnPoint) {
@@ -74,7 +74,7 @@ describe('ItemToPlaceDataService', () => {
     });
 
     it('should enable available items correctly', () => {
-        service.itemList = MOCK_ITEM_CONTAINER_DATA.itemList;
+        service.itemList = { ...MOCK_ITEM_CONTAINER_DATA.itemList };
         const itemsToDisable = [ItemType.LightSaber, ItemType.Helmet, ItemType.HoverBoard, ItemType.RayGun, ItemType.JetPack, ItemType.IceSkates];
         service.enableAvailableItems(itemsToDisable);
         for (const itemType in service.itemList) {

@@ -1,5 +1,4 @@
 import { Injectable } from '@angular/core';
-import { Router } from '@angular/router';
 import { Coordinate } from '@app/interfaces/coordinate';
 import { GameDataService } from '@app/services/in-game/game-data.service';
 import { InGameService } from '@app/services/in-game/in-game.service';
@@ -14,7 +13,6 @@ export class GamePageService {
         private inGameService: InGameService,
         private chatAndLogsService: ChatAndLogsSocketService,
         private gameDataService: GameDataService,
-        private router: Router,
         private tileInfos: TileInfosService,
     ) {}
 
@@ -54,7 +52,6 @@ export class GamePageService {
     disconnect() {
         this.gameDataService.disconnect();
         this.chatAndLogsService.disconnect();
-        this.router.navigate(['/home']);
     }
 
     statToArray(stat: number): number[] {

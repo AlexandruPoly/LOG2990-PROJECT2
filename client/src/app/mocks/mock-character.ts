@@ -1,9 +1,20 @@
 import { Character } from '@common/character';
+import { SKIN_LIST } from '@common/const-skins';
+export const MOCK_EMPTY_PLAYER_STAT = {
+    totalFight: 0,
+    totalFlee: 0,
+    totalWin: 0,
+    totalLose: 0,
+    totalDamageTaken: 0,
+    totalDamageDealt: 0,
+    totalTileExplored: [],
+    totalItemPickup: [],
+};
 
 export const MOCK_CHARACTER_1: Character = {
     name: 'Max',
     id: '123',
-    skin: { name: 'skinMax', skinUrl: 'urlMax', isAvailable: true },
+    skin: { name: 'skinMax', skinUrl: SKIN_LIST[3].skinUrl, isAvailable: true },
     health: 6,
     speed: 4,
     damage: 4,
@@ -11,17 +22,17 @@ export const MOCK_CHARACTER_1: Character = {
     d6Attribute: 'defense',
     d4Attribute: 'damage',
     isAdmin: false,
-    gamesWon: 1,
     maxHealth: 6,
     fleeAttemptRemaining: 3,
     actionsLeft: 1,
     movementLeft: 4,
+    playerStat: { ...MOCK_EMPTY_PLAYER_STAT, totalWin: 1 },
     inventory: [],
 };
 export const MOCK_CHARACTER_2: Character = {
     name: 'John',
     id: '234',
-    skin: { name: 'skinJohn', skinUrl: 'urlJohn', isAvailable: true },
+    skin: { name: 'skinJohn', skinUrl: SKIN_LIST[4].skinUrl, isAvailable: true },
     health: 4,
     speed: 6,
     damage: 4,
@@ -29,17 +40,17 @@ export const MOCK_CHARACTER_2: Character = {
     d6Attribute: 'damage',
     d4Attribute: 'defense',
     isAdmin: false,
-    gamesWon: 3,
     maxHealth: 4,
     fleeAttemptRemaining: 3,
     actionsLeft: 1,
     movementLeft: 6,
+    playerStat: { ...MOCK_EMPTY_PLAYER_STAT, totalWin: 3 },
     inventory: [],
 };
 export const MOCK_CHARACTER_3: Character = {
     name: 'Richard',
     id: '345',
-    skin: { name: 'skinRichard', skinUrl: 'urlRichard', isAvailable: true },
+    skin: { name: 'skinRichard', skinUrl: SKIN_LIST[1].skinUrl, isAvailable: true },
     health: 6,
     speed: 4,
     damage: 4,
@@ -47,17 +58,17 @@ export const MOCK_CHARACTER_3: Character = {
     d6Attribute: 'defense',
     d4Attribute: 'damage',
     isAdmin: false,
-    gamesWon: 0,
     maxHealth: 6,
     fleeAttemptRemaining: 3,
     actionsLeft: 1,
     movementLeft: 4,
+    playerStat: MOCK_EMPTY_PLAYER_STAT,
     inventory: [],
 };
 export const MOCK_ADMIN: Character = {
     name: 'Richard',
     id: '345',
-    skin: { name: 'skinRichard', skinUrl: 'urlRichard', isAvailable: true },
+    skin: { name: 'skinRichard', skinUrl: SKIN_LIST[0].skinUrl, isAvailable: true },
     health: 6,
     speed: 4,
     damage: 4,
@@ -65,17 +76,17 @@ export const MOCK_ADMIN: Character = {
     d6Attribute: 'defense',
     d4Attribute: 'damage',
     isAdmin: true,
-    gamesWon: 0,
     maxHealth: 6,
     fleeAttemptRemaining: 3,
     actionsLeft: 1,
     movementLeft: 4,
+    playerStat: MOCK_EMPTY_PLAYER_STAT,
     inventory: [],
 };
 export const MOCK_CHARACTER_LIST = [MOCK_CHARACTER_1, MOCK_CHARACTER_2, MOCK_CHARACTER_3];
 export const MOCK_CHARACTER_LIST_2 = [MOCK_CHARACTER_1, MOCK_CHARACTER_2, MOCK_CHARACTER_3, MOCK_ADMIN];
 
-export const MOCK_CHARACTER_4 = {
+export const MOCK_CHARACTER_4: Character = {
     id: 'player-id-2',
     name: 'Player Two',
     skin: { name: 'Default Skin', skinUrl: 'url-to-skin', isAvailable: true },
@@ -87,11 +98,11 @@ export const MOCK_CHARACTER_4 = {
     d6Attribute: 'damage',
     d4Attribute: 'defense',
     isAdmin: false,
-    gamesWon: 0,
     fleeAttemptRemaining: 3,
     position: { x: 1, y: 1 },
     movementLeft: 10,
     actionsLeft: 1,
+    playerStat: MOCK_EMPTY_PLAYER_STAT,
     inventory: [],
 };
 
@@ -107,10 +118,10 @@ export const MOCK_CHARACTER_5: Character = {
     d6Attribute: 'damage',
     d4Attribute: 'defense',
     isAdmin: false,
-    gamesWon: 0,
     fleeAttemptRemaining: 3,
     position: { x: 1, y: 1 },
     actionsLeft: 1,
     movementLeft: 10,
+    playerStat: MOCK_EMPTY_PLAYER_STAT,
     inventory: [],
 };

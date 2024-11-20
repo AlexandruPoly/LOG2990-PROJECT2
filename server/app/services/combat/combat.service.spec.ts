@@ -40,6 +40,7 @@ describe('CombatService', () => {
                         getGameMap: jest.fn().mockReturnValue(MOCK_GAME_MAP_1),
                         getPlayerList: jest.fn().mockReturnValue(MOCK_CHARACTER_LIST),
                         setGameMapTile: jest.fn(),
+                        getTileString: jest.fn(),
                     },
                 },
             ],

@@ -30,8 +30,8 @@ export class EditionPageService {
         private mapCommunicationService: MapCommunicationService,
     ) {}
 
-    onInit(gameMap: GameMap): void {
-        this.gameMap = JSON.parse(JSON.stringify(gameMap));
+    onInit(): void {
+        this.gameMap = JSON.parse(JSON.stringify(history.state.gameMap));
         this.editionPageItemGroupService.initialize(this.gameMap);
     }
 
@@ -128,7 +128,7 @@ export class EditionPageService {
     onConfirmRestart(gameMap: GameMap): void {
         this.showRestartBox = false;
         this.gameMap = JSON.parse(JSON.stringify(gameMap));
-        this.editionPageItemGroupService.resetItemContainer();
+        this.editionPageItemGroupService.resetItemContainer(this.gameMap);
     }
 
     async mapToImage() {

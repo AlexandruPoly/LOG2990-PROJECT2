@@ -240,7 +240,7 @@ describe('EditionPageItemGroupService', () => {
     it('should reset item container values', () => {
         spyOn(service, 'initiateNItemToPlace');
         itemToPlaceDataServiceSpy.lightSaber.isActive = true;
-        service.resetItemContainer();
+        service.resetItemContainer(MOCK_GAME_3);
         expect(service.initiateNItemToPlace).toHaveBeenCalled();
     });
     describe('changeNItemPlaceable', () => {

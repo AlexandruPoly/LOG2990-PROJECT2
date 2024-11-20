@@ -3,4 +3,8 @@ export enum ConstRoutes {
     Game = '/game',
     Home = '/home',
     Edition = '/edition',
+    Creation = '/creation',
+    Loading = '/loading',
+    Stats = '/stats',
+    Join = '/join',
 }

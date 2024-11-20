@@ -1,8 +1,10 @@
 import { MOCK_CHARACTER_1, MOCK_CHARACTER_2, MOCK_CHARACTER_3 } from '@app/mocks/mock-character';
-import { CLOSED_DOOR, MOCK_GAME_MAP_5, MOCK_TILE_1, MOCK_TILE_WALL, OPEN_DOOR } from '@app/mocks/mock-games';
+import { CLOSED_DOOR, EMPTY_GAME_STATS, MOCK_GAME_MAP_5, MOCK_TILE_1, MOCK_TILE_WALL, OPEN_DOOR } from '@app/mocks/mock-games';
 import { CombatManagementService } from '@app/services/combat/combat-management.service';
 import { GameDataService } from '@app/services/game-data/game-data.service';
 import { Character } from '@common/character';
+import { LogMessage } from '@common/cons-log';
+import { SocketEvent } from '@common/cons-socket-events';
 import { ItemType } from '@common/const-items';
 import { TileType } from '@common/const-tile';
 import { Coordinate } from '@common/coordinate';
@@ -32,11 +34,13 @@ describe('ActionService', () => {
                         getPlayerList: jest.fn().mockReturnValue(mockPlayerList),
                         getGameMapTile: jest.fn().mockReturnValue({ tileType: TileType.ClosedDoor }),
                         getPlayerById: jest.fn().mockReturnValue(mockCharacter),
-                        getCurrentTime: jest.fn(),
+                        getCurrentTime: jest.fn().mockReturnValue(0),
                         getActivePlayer: jest.fn().mockReturnValue(mockCharacter),
                         setGameMapTile: jest.fn(),
                         setPlayerList: jest.fn(),
                         getGameMap: jest.fn(),
+                        getGameStats: jest.fn().mockReturnValue(EMPTY_GAME_STATS),
+                        getTileString: jest.fn(),
                     },
                 },
                 {
@@ -130,17 +134,25 @@ describe('ActionService', () => {
 
             service.actionPerformedOn(server, accessCode, targetPosition, mockCharacter);
 
-            expect(gameDataService.setGameMapTile).toHaveBeenCalledWith(accessCode, targetPosition, OPEN_DOOR);
+            expect(server.to(accessCode).emit).toHaveBeenCalledWith(SocketEvent.DoorAction, {
+                userName: mockCharacter.name,
+                message: LogMessage.DoorOpened,
+                sentTime: 0,
+                playerList: mockPlayerList,
+            });
         });
 
         it('should close an open door and emit UpdateMap event', () => {
-            jest.spyOn(gameDataService, 'getGameMapTile').mockReturnValue(OPEN_DOOR);
+            const tile = { ...OPEN_DOOR };
+            jest.spyOn(gameDataService, 'getGameMapTile').mockReturnValue(tile);
 
             service.actionPerformedOn(server, accessCode, targetPosition, mockCharacter);
-
-            expect(gameDataService.setGameMapTile).toHaveBeenCalledWith(accessCode, targetPosition, CLOSED_DOOR);
-
-            expect(server.to).toHaveBeenCalledWith(accessCode);
+            expect(server.to(accessCode).emit).toHaveBeenCalledWith(SocketEvent.DoorAction, {
+                userName: mockCharacter.name,
+                message: LogMessage.DoorClosed,
+                sentTime: 0,
+                playerList: mockPlayerList,
+            });
         });
 
         it('should not do anything if tile is not a door or character', () => {
@@ -181,7 +193,6 @@ describe('ActionService', () => {
 
             expect(result).toBe(true);
             expect(combatManagementService.handleCombatStart).not.toHaveBeenCalled();
-            expect(gameDataService.setGameMapTile).toHaveBeenCalled();
             expect(server.to).toHaveBeenCalled();
         });
     });

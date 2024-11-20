@@ -42,7 +42,6 @@ export enum SocketEvent {
     PossibleActions = 'possibleActions',
     ActionPerformed = 'actionPerformed',
     EndGameTimerExpired = 'endGameTimerExpired',
-    CombatTimerExpired = 'combatTimerExpired',
     ChangeCombatPlayer = 'changeCombatPlayer',
     StartFirstTurn = 'startFirstTurn',
     ResumeTurn = 'resumeTurn',

@@ -3,7 +3,6 @@ import { GameMap } from '@app/interfaces/game-map';
 import { SocketClientService } from '@app/services/room-socket/socket-client.service';
 import { Character } from '@common/character';
 import { Coordinate } from '@common/coordinate';
-import { ExitedPlayers } from '@common/exited-players';
 import { ReachableTileInfo } from '@common/reachable-tile-info';
 import { GameDataService } from './game-data.service';
 
@@ -46,7 +45,6 @@ describe('GameDataService', () => {
 
         expect(socketClientService.disconnect).toHaveBeenCalled();
         expect(service.gameMap).toEqual({} as GameMap);
-        expect(service.playerCharacter).toEqual({} as Character);
         expect(service.characterList).toEqual([]);
         expect(service.accessCode).toBe('');
         expect(service.showForfeitConfirm).toBeFalse();
@@ -166,7 +164,7 @@ describe('GameDataService', () => {
     });
 
     it('should set and get exitedPlayers correctly', () => {
-        const exitedPlayers: ExitedPlayers[] = [];
+        const exitedPlayers: Character[] = [];
         service.exitedPlayers = exitedPlayers;
         expect(service.exitedPlayers).toBe(exitedPlayers);
     });

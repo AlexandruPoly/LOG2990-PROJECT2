@@ -8,6 +8,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTooltip } from '@angular/material/tooltip';
 import { EightBitButtonComponent } from '@app/components/eight-bit-button/eight-bit-button.component';
+import { MOCK_EMPTY_PLAYER_STAT } from '@app/mocks/mock-character';
 import { ErrorService } from '@app/services/error/error.service';
 import { Character } from '@common/character';
 import { N_FLEE_ATTEMPT } from '@common/const';
@@ -69,11 +70,11 @@ export class VirtualPlayerCreationDialogComponent {
             d6Attribute: this.d6Attribute,
             d4Attribute: this.d4Attribute,
             isAdmin: false,
-            gamesWon: 0,
             fleeAttemptRemaining: N_FLEE_ATTEMPT,
             movementLeft: this.attributes.speed,
             actionsLeft: 1,
             isVirtual: true,
+            playerStat: MOCK_EMPTY_PLAYER_STAT,
             virtualType: this.virtualType,
             inventory: [],
         };
