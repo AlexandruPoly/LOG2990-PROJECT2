@@ -50,12 +50,13 @@ export class GameViewManagementService {
     handleDisconnectGameView(client: Socket, accessCode: string, server: Server): void {
         const playerData = this.gameDataService.getPlayerBySocketId(accessCode, client.id);
         const isPostGame = this.gameDataService.getIsPostGame(accessCode);
+        const isDebugEnabled = this.gameDataService.getDebugState(accessCode);
         if (isPostGame) {
             this.handleDisconnectPostGame(client, accessCode, server);
             return;
         }
         if (playerData) {
-            if (playerData.isAdmin && playerData) this.changeDebugState(accessCode, server);
+            if (playerData.isAdmin && isDebugEnabled) this.changeDebugState(accessCode, server);
             const didActivePlayerLeft = playerData.id === this.gameDataService.getActivePlayer(accessCode).id;
             this.combatManagementService.handlePlayerExit(accessCode, playerData, server, didActivePlayerLeft);
             if (didActivePlayerLeft) this.turnManagementService.endTurn(server, accessCode, didActivePlayerLeft);
