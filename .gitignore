@@ -39,3 +39,10 @@
 # Editors
 **/.idea
 **/.vscode
+
+# SQL database files
+*.db
+
+# Python cache
+**/__pycache__/
+*.pyc
