@@ -9,10 +9,10 @@
 
 ## ▶️ Démarrage du projet
 
-Depuis la racine du projet (`~/Documents/INF3995`) :
+Depuis la racine du projet (`./INF3995/`) :
 
 ```bash
-cd ~/Documents/INF3995
+cd ./INF3995/ 
 docker compose up --build
 ```
 
