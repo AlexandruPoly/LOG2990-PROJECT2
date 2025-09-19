@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# filepath: /home/loui/INF3995/INF3995-102/sim/project_ws/src/ros_gz_example_bringup/launch/nav2_simulation.launch.py
+# filepath: ~/INF3995/INF3995-102/sim/project_ws/src/ros_gz_example_bringup/launch/nav2_simulation.launch.py
 
 import os
 from launch import LaunchDescription
