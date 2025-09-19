@@ -55,11 +55,21 @@
       </link>
     </model>
 
-    <model name="limo">
+    <model name="limo1">
       <self_collide>true</self_collide>
       <pose>0 0 0.35 0 0 0</pose>
       <include merge="true">
         <uri>package://ros_gz_example_description/models/limo_diff_drive</uri>
+        <name>limo1</name>
+      </include>
+    </model>
+
+    <model name="limo2">
+      <self_collide>true</self_collide>
+      <pose>2 0 0.35 0 0 0</pose>
+      <include merge="true">
+        <uri>package://ros_gz_example_description/models/limo_diff_drive</uri>
+        <name>limo2</name>
       </include>
     </model>
   </world>

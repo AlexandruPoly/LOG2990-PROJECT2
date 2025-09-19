@@ -135,12 +135,12 @@
                 </material>
             </visual-->
             <sensor name='sensor_camera' type='depth_camera'>
-                <topic>/limo/depth/image_raw</topic>
+                <topic>depth/image_raw</topic>
                 <always_on>true</always_on>
                 <visualize>true</visualize>
                 <update_rate>10</update_rate>
                 <camera name='head'>
-                    <cameraInfoTopic>/limo/color/camera_info</cameraInfoTopic>
+                    <cameraInfoTopic>depth/camera_info</cameraInfoTopic>
                     <horizontal_fov>1.3962634</horizontal_fov>
                     <image>
                         <width>640</width>
@@ -159,14 +159,14 @@
             </sensor>
             <gravity>true</gravity>
             <sensor name='imu_sensor' type='imu'>
-                <topic>/limo/imu</topic>
+                <topic>imu</topic>
                 <always_on>true</always_on>
                 <update_rate>8</update_rate>
                 <visualize>true</visualize>
                 <pose relative_to="imu_link">0 0 0 0 0 0</pose>
             </sensor>
-            <sensor name='laser_sensor' type='gpu_lidar'>
-                <topic>/limo/scan</topic>
+            <sensor name='laser_sensor' type='lidar'>
+                <topic>scan</topic>
                 <visualize>false</visualize>
                 <update_rate>8</update_rate>
                 <ray>
@@ -421,8 +421,9 @@
             </visual>
         </link>
         <plugin filename="ignition-gazebo-diff-drive-system" name="ignition::gazebo::systems::DiffDrive">
-            <topic>limo/cmd_vel</topic>
-            <!--odom_topic>limo/odom</odom_topic-->
+            <odom_topic>odometry</odom_topic>
+            <publish_odom>true</publish_odom>
+            <publish_tf>false</publish_tf>
             <left_joint>front_left_wheel</left_joint>
             <left_joint>rear_left_wheel</left_joint>
             <right_joint>front_right_wheel</right_joint>
@@ -460,11 +461,5 @@
         </frame>
         <frame name='base_link' attached_to='base_joint'/>
         
-        <plugin filename="ignition-gazebo-odometry-publisher-system" name="ignition::gazebo::systems::OdometryPublisher">
-            <odom_frame>limo/odom</odom_frame>
-            <robot_base_frame>limo</robot_base_frame>
-            <odom_topic>limo/odom</odom_topic>
-            <odom_publish_frequency>8</odom_publish_frequency>
-        </plugin>
     </model>
 </sdf>
