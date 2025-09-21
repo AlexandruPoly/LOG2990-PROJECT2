@@ -60,7 +60,7 @@ def run_start_mission(robot: str = 'limo1'):
 
 
 def main(args=None):
-    # Mode CLI/launch: `ros2 run start_mission start_mission --ros-args -p robot:=limo2`
+    # Mode CLI/launch: `ros2 run start_mission_pkg start_mission --ros-args -p robot:=limo2`
     rclpy.init(args=args)
     node = StartMissionNode()
     try:
