@@ -22,7 +22,8 @@ def generate_launch_description() -> LaunchDescription:
                 'launch',
                 'limo_base.launch.py',
             ])
-        )
+        ),
+        launch_arguments={'namespace': namespace}.items()
     )
 
     main_node = Node(
@@ -33,8 +34,17 @@ def generate_launch_description() -> LaunchDescription:
         namespace=namespace
     )
 
+    identify_node = Node(
+        package='limo_main',
+        executable='identify_node',
+        name='identify_node',
+        output='screen',
+        namespace=namespace
+    )
+
     return LaunchDescription([
         namespace_arg,
         limo_base_launch,
         main_node,
+        identify_node,
     ])
