@@ -16,7 +16,7 @@ class IdentifyNode(Node):
         now = self.get_clock().now().seconds_nanoseconds()[0]
         if now - self.start_time < self.duration:
             twist = Twist()
-            twist.angular.z = 0.8  # rad/s, adjust for your robot
+            twist.angular.z = 2.0  # rad/s, adjust for your robot
             self.publisher_.publish(twist)
         elif not self.done:
             self.publisher_.publish(Twist())  # stop
