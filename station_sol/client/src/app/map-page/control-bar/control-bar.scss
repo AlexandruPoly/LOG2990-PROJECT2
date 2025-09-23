@@ -1,0 +1,32 @@
+.control-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;   // occupe toute la largeur
+  min-height: 7%;  // hauteur de ta barre
+  background-color: #ffffff;
+  color: rgb(0, 0, 0);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  .mat-expansion-panel-header:hover {
+    background-color: transparent !important;
+  }
+}
+
+.panel-actions {
+  display: flex;
+  flex-direction: row;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+.control-button {
+  width: 100px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+

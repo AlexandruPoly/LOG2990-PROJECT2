@@ -1,2 +1,30 @@
 <h1>Carte</h1>
 <a routerLink="/history">Voir l'historique des missions</a>
+<app-moveable
+  [initialX]="bottomRightX - controlsW - 25"
+  [initialY]="bottomRightY - controlsH - 25"
+  [width]="controlsW"
+  [height]="controlsH"
+  (moved)="onPositionChange($event)"
+  title="Contrôles"
+>
+  <app-control-bar></app-control-bar>
+</app-moveable>
+<app-moveable
+  [initialX]="5"
+  [initialY]="5"
+  [width]="logsW"
+  [height]="logsH"
+  [hideable]="true"
+  (moved)="onPositionChange($event)"
+  icon="description"
+  title="Logs"
+></app-moveable>
+<app-moveable
+  [initialX]="bottomRightX - infosW - 5"
+  [initialY]="5"
+  [width]="infosW"
+  [height]="infosH"
+  (moved)="onPositionChange($event)"
+  title="Infos robot i"
+></app-moveable>

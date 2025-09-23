@@ -1,0 +1,27 @@
+<mat-expansion-panel class="control-bar">
+  <mat-expansion-panel-header>
+    <mat-panel-title>
+        Contrôles
+      </mat-panel-title>
+    </mat-expansion-panel-header>
+    <div class="panel-actions">
+      <div class="control-button">
+        <button matFab color="primary" (click)="toggleStartFinishMission()">
+          <mat-icon>{{ isRunning ? 'stop' : 'play_arrow' }}</mat-icon>
+        </button>
+        <span>{{ isRunning ? 'Arrêter' : 'Démarrer' }}</span>
+      </div>
+      <div class="control-button">
+        <button matFab (click)="identify_1()">
+          <mat-icon>refresh</mat-icon>
+        </button>
+        <span>Identifier 1</span>
+      </div>
+      <div class="control-button">
+        <button matFab (click)="identify_2()">
+          <mat-icon>refresh</mat-icon>
+        </button>
+        <span>Identifier 2</span>
+      </div>
+    </div>
+</mat-expansion-panel>

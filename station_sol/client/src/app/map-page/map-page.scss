@@ -1,0 +1,19 @@
+:host {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background-color: #c7efff; // exemple noir/gris foncé
+//   color: white; // texte en blanc
+}
+body, html {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  width: 100%;
+  font-family: Arial, sans-serif; // police simple et lisible
+//   background-color: #121212; // exemple noir/gris foncé
+}
+h1 {
+  margin: 0;       /* enlève l’espace blanc */
+  padding: 0.5rem; /* tu peux garder un peu d’espace si tu veux */
+}
