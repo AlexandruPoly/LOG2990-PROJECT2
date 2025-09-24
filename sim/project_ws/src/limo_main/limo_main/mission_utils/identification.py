@@ -9,11 +9,11 @@ class IdentificationNode(Node):
     def __init__(self, robot: str = 'limo1'):
         super().__init__('identification_node')
 
-        # paramètre robot (override si fourni par ros2 launch/run)
+        # robot parameter (override if provided by ros2 launch/run)
         self.declare_parameter('robot', robot)
         self.robot = self.get_parameter('robot').get_parameter_value().string_value
 
-        # publisher vers le bon topic
+        # publisher to the correct topic
         self.cmd_topic = f'/{self.robot}/cmd_vel'
         self.publisher_ = self.create_publisher(Twist, self.cmd_topic, 10)
 

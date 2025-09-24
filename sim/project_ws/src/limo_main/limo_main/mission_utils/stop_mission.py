@@ -6,7 +6,7 @@ from std_srvs.srv import Empty
 class StopMissionNode(Node):
     def __init__(self, robot: str = 'limo1'):
         super().__init__('stop_mission_node')
-        self.get_logger().info('Fin de mission...')
+        self.get_logger().info('end mission...')
 
         self.declare_parameter('robot', robot)
         self.robot = self.get_parameter('robot').get_parameter_value().string_value
@@ -15,19 +15,19 @@ class StopMissionNode(Node):
         self.client = self.create_client(Empty, service_name)
 
         if self.client.wait_for_service(timeout_sec=2.0):
-            self.get_logger().info(f'Service {service_name} disponible, appel en cours...')
+            self.get_logger().info(f'Service {service_name} available, calling...')
             req = Empty.Request()
             self.future = self.client.call_async(req)
             self.future.add_done_callback(self.callback)
         else:
-            self.get_logger().error(f'Service {service_name} non disponible')
+            self.get_logger().error(f'Service {service_name} not available')
 
     def callback(self, future):
         try:
             future.result()
-            self.get_logger().info(f'Mission arretee avec succes pour {self.robot}')
+            self.get_logger().info(f'Mission stopped successfully for {self.robot}')
         except Exception as e:
-            self.get_logger().error(f'Erreur lors de l\'appel du service: {e}')
+            self.get_logger().error(f'Error occurred while calling service: {e}')
 
 def run_stop_mission(robot: str = 'limo1'):
     rclpy.init()

@@ -9,18 +9,18 @@ class StartMissionNode(Node):
     def __init__(self, robot: str = 'limo1'):
         super().__init__('start_mission_node')
 
-        # paramètre robot (override si fourni par ros2 launch/run)
+        # robot parameter (override if provided by ros2 launch/run)
         self.declare_parameter('robot', robot)
         self.robot = self.get_parameter('robot').get_parameter_value().string_value
 
-        # publisher vers le bon topic
+        # publisher to the correct topic
         self.cmd_topic = f'/{self.robot}/cmd_vel'
         self.publisher_ = self.create_publisher(Twist, self.cmd_topic, 10)
 
-        # service d’arrêt
+        # stop service
         self.srv = self.create_service(Empty, f'/{self.robot}/stop_mission', self.stop_mission_callback)
 
-        self.get_logger().info(f"Mission démarrée pour {self.robot} → publication sur {self.cmd_topic}")
+        self.get_logger().info(f"Mission started for {self.robot} → publishing to {self.cmd_topic}")
 
         self.active = True
         self.timer = self.create_timer(0.5, self._on_timer)
@@ -33,19 +33,19 @@ class StartMissionNode(Node):
         self.publisher_.publish(msg)
         
     def stop_mission_callback(self, request, response):
-        self.get_logger().info(f"Arrêt demandé pour {self.robot}")
+        self.get_logger().info(f"Stop requested for {self.robot}")
         self.active = False
         self._stop_now()
         return response
 
     def _stop_now(self):
         self.publisher_.publish(Twist())
-        self.get_logger().info(f"{self.robot} arrêté")
+        self.get_logger().info(f"{self.robot} stopped")
 
 
 def run_start_mission(robot: str = 'limo1'):
     """
-    Appel direct depuis du code Python:
+    Direct call from Python code:
         from start_mission.start_mission import run_start_mission
         run_start_mission(robot='limo2')
     """
