@@ -19,7 +19,7 @@ class ROSServer:
 
     def send_command(self, target: str, command: str):
         """
-        target: "all", "robot1", "robot2", ...
+        target: "all", "limo1", "limo2", ...
         command: e.g. "START_MISSION", "STOP_MISSION", "IDENTIFY"
         """
         msg = String()

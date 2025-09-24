@@ -1,0 +1,71 @@
+:host { display: block; }
+    .drag-box {
+      position: fixed; /* fixed so it moves relative to viewport */
+      left: 0;
+      top: 0;
+      user-select: none;
+      touch-action: none; /* important for pointer events on touch */
+      box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+      background: white;
+      border-radius: 8px;
+      overflow: visible;
+      display: flex;
+      flex-direction: column;
+      transform-origin: 0 0;
+      z-index: 1000;
+    }
+
+    .drag-handle {
+      cursor: grab;
+      padding: 0.5rem 3rem;
+      background: linear-gradient(180deg,#f7f7f8,#efefef);
+      border-bottom: 1px solid rgba(0,0,0,0.06);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-top-left-radius: 8px;
+      border-top-right-radius: 8px;
+    }
+    .drag-handle:active { cursor: grabbing; }
+
+    .title {
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .drag-content {
+      padding: 12px;
+      display: block;
+      min-height: 40px;
+    }
+
+    .drag-icon {
+      position: fixed;
+      top: 0.25rem;
+      left: 1rem;
+      z-index: 2000; /* au-dessus de tous les overlays Material */
+      pointer-events: auto; /* ou none si tu veux qu’il ne capte pas les clics */
+    }
+    .floating-btn {
+      &:hover {
+        background: linear-gradient(180deg,#f7f7f8,#efefef);
+      }
+      position: absolute;
+      background-color: rgb(255, 255, 255);
+      border-radius: 8px;
+      border: 0px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+      padding: 0.25rem 0.25rem; /* réduire si besoin */
+      display: flex;
+      align-items: center;       /* centrer verticalement */
+      justify-content: center;  
+    }
+
+    .floating-btn.left {
+      left: -40px;
+    }
+
+    .floating-btn.right {
+      right: -40px;
+
+    }
