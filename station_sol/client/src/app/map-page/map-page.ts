@@ -33,10 +33,10 @@ export class MapPage {
   logsW = 300;
   logsH = 400;
 
-  get bottomRightX() {
+  get rightX() {
     return window.innerWidth;
   }
-  get bottomRightY() {
+  get bottomY() {
     return window.innerHeight;
   }
 }

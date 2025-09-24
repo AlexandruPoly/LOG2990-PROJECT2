@@ -1,21 +1,31 @@
 @use '@angular/material' as mat;
 
+$custom-typography: (
+  brand-family: 'Arial, sans-serif',
+  plain-family: 'Arial, sans-serif',
+  bold-weight: 700,
+  medium-weight: 500,
+  regular-weight: 400,
+);
+
 $theme: mat.define-theme((
   color: (
     theme-type: light,
     primary: mat.$blue-palette,
     tertiary: mat.$rose-palette,
   ),
+  typography: $custom-typography,
 ));
 
-// Include all Material styles
 @include mat.all-component-themes($theme);
+
 
 html, body {
   margin: 0;
   padding: 0;
   height: 100%;
   width: 100%;
+  font-family: 'Arial', sans-serif;
 }
 
 
