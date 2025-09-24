@@ -13,9 +13,37 @@ services:
     build:
       context: ./station_sol/server
       dockerfile: Dockerfile
-    working_dir: /app
-    command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+    container_name: server
+    command: ["/app/start.sh"]
     ports:
-      - "8000:8000"
+      - "8000:8000" # REST API
+    environment:
+      - ROS_DOMAIN_ID=169
+      - ROS_LOCALHOST_ONLY=0
     volumes:
       - ./station_sol/server:/app
+    network_mode: "host"
+
+  robot1:
+    build:
+      context: ./station_sol/server
+      dockerfile: Dockerfile
+    container_name: robot1
+    command: ["/app/start_robot.sh"]
+    environment:
+      - NODE_NAME=robot1_node
+      - ROS_DOMAIN_ID=169
+      - ROS_LOCALHOST_ONLY=0
+    network_mode: "host"
+
+  robot2:
+    build:
+      context: ./station_sol/server
+      dockerfile: Dockerfile
+    container_name: robot2
+    command: ["/app/start_robot.sh"]
+    environment:
+      - NODE_NAME=robot2_node
+      - ROS_DOMAIN_ID=169
+      - ROS_LOCALHOST_ONLY=0
+    network_mode: "host"
