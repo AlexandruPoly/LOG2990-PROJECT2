@@ -6,7 +6,7 @@ import { Observable } from 'rxjs';
   providedIn: 'root'
 })
 export class Requests {
-  private baseUrl = 'http://localhost:8000'; // mets l’URL de ton backend
+  private baseUrl = 'http://localhost:8000'; // URL backend
 
   constructor(private http: HttpClient) {}
 

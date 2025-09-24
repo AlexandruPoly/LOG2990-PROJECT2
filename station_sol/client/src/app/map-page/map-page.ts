@@ -23,7 +23,7 @@ export class MapPage {
       newX = 5;
     }
 
-    moveable['x'].set(newX); // mettre à jour le signal
+    moveable['x'].set(newX); // update signal
   }
 
   controlsW = 600;

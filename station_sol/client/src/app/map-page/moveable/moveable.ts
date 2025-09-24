@@ -12,7 +12,7 @@ import { MatButtonModule } from '@angular/material/button';
 })
 
 export class MoveableComponent {
-  /** User visible title (fallback if no [drag-handle] content provided) */
+  /** User visible title */
   @Input() title = 'Box';
   /** width & height in px */
   @Input() width = 300;
@@ -120,26 +120,26 @@ export class MoveableComponent {
   }
 
   toggle() {
-    const distance = this.width; // distance de glissement
+    const distance = this.width; // sliding distance
 
     if (this.state === 'visible') {
-      this.toggledX = this.x(); // sauvegarder la position actuelle
+      this.toggledX = this.x(); // save actual position
 
       const screenWidth = window.innerWidth;
       const centerX = this.x() + this.width / 2;
 
       if (centerX < screenWidth / 2) {
-        // composant à gauche → cacher vers la gauche
+        // component on left → slide on left
         this.x.set(-distance);
         this.state = 'hidden-left';
       } else {
-        // composant à droite → cacher vers la droite
+        // component on right → slide on right
         this.x.set(screenWidth);
         this.state = 'hidden-right';
       }
 
     } else {
-      // revenir visible
+      // show at last position
       this.x.set(this.toggledX);
       this.state = 'visible';
     }
@@ -151,10 +151,10 @@ export class MoveableComponent {
   }
 
   get buttonSide(): 'left' | 'right' {
-    const x = this.x(); // position actuelle du composant
+    const x = this.x(); // actual position
     const screenWidth = window.innerWidth;
 
-    // si le composant est plus proche du bord gauche → bouton à droite
+    // if component is closer to left edge → button on right
     return x + this.width / 2 < screenWidth / 2 ? 'right' : 'left';
   }
 

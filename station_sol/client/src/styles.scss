@@ -1,6 +1,5 @@
 @use '@angular/material' as mat;
 
-// Créer un thème clair basé sur palettes intégrées
 $theme: mat.define-theme((
   color: (
     theme-type: light,
@@ -9,7 +8,7 @@ $theme: mat.define-theme((
   ),
 ));
 
-// Inclure tous les styles Material
+// Include all Material styles
 @include mat.all-component-themes($theme);
 
 html, body {
