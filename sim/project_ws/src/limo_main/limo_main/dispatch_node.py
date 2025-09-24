@@ -1,43 +1,50 @@
+import json
 import rclpy
 from rclpy.node import Node
 from std_msgs.msg import String
-import json
 
 class DispatchNode(Node):
-    def __init__(self, robot_id: str):
+    def __init__(self):
         super().__init__('dispatch_node')
-        self.robot_id = robot_id
+        self.declare_parameter('robot_id', '')
+        rid = self.get_parameter('robot_id').get_parameter_value().string_value
+        if not rid:
+            ns = self.get_namespace().strip('/')
+            rid = ns if ns else 'default'
+        self.robot_id = rid
 
-        # Subscrition to global UI commands
         self.subscription = self.create_subscription(
-            String, "/commands", self.command_callback, 10
+            String, '/commands', self.command_callback, 10
         )
 
-        # Publisher vers le node Identify
-        self.identify_pub = self.create_publisher(String, "identify", 10)
+        self.identify_pub = self.create_publisher(String, 'identify', 10)
+        self.start_mission_pub = self.create_publisher(String, 'start_mission', 10)
 
-        self.get_logger().info(f"{self.robot_id} DispatchNode started, listening for /commands")
+        self.get_logger().info(f"[{self.robot_id}] DispatchNode ready (ns={self.get_namespace()})")
 
     def command_callback(self, msg: String):
         try:
             data = json.loads(msg.data)
-            target = data["target"]
-            command = data["command"]
-
-            if target in ["all", self.robot_id]:
-                self.get_logger().info(f"Executing {command}")
-                if command == "IDENTIFY":
-                    self.identify_pub.publish(String(data="start"))
-                elif command == "STOP_MISSION":
-                    # Ici tu pourrais publier sur stop_mission/cmd
+            target  = data.get('target', '')
+            command = data.get('command', '')
+            if target in ('all', self.robot_id):
+                self.get_logger().info(f"Executing {command} for {self.robot_id}")
+                if command == 'IDENTIFY':
+                    self.identify_pub.publish(String(data='start'))
+                elif command == 'START_MISSION':
+                    self.start_mission_pub.publish(String(data='start'))
+                elif command == 'STOP_MISSION':
+                    # publier sur un topic local de stop si tu en as un
                     pass
         except Exception as e:
             self.get_logger().error(f"Failed to parse command: {e}")
 
-
 def main(args=None):
     rclpy.init(args=args)
-    node = DispatchNode(robot_id="limo_1")  # ou param Launch
+    node = DispatchNode()
     rclpy.spin(node)
     node.destroy_node()
     rclpy.shutdown()
+
+if __name__ == '__main__':
+    main()

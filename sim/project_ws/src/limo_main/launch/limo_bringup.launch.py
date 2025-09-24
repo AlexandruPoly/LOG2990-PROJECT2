@@ -72,11 +72,8 @@ def generate_launch_description() -> LaunchDescription:
         name='dispatch_node',
         namespace=namespace,
         parameters=[{
-            'robot_id': namespace
-        }],
-        remappings=[
-            ('/commands', 'commands')
-        ]
+            'namespace': namespace
+        }]
     )
 
     limo_identify_node = Node(
@@ -94,4 +91,6 @@ def generate_launch_description() -> LaunchDescription:
         base_frame_arg,
         pub_odom_tf_arg,
         limo_base_node,
+        limo_dispatch_node,
+        limo_identify_node,
     ])
