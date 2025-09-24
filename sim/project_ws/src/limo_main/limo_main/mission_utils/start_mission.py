@@ -5,12 +5,12 @@ from geometry_msgs.msg import Twist
 
 class StartMissionNode(Node):
     def __init__(self):
-        super().__init__('StartMission_node')
+        super().__init__('start_mission_node')
         self.publisher_ = self.create_publisher(Twist, 'cmd_vel', 10)
 
         # Abonné à "start_mission"
         self.subscription = self.create_subscription(
-            String, "start_mission", self.start_StartMission, 10
+            String, "start_mission", self.start_mission, 10
         )
 
         self.timer = None
@@ -26,13 +26,11 @@ class StartMissionNode(Node):
             self.timer = self.create_timer(0.1, self.publish_roll)
 
     def publish_roll(self):
-        now = self.get_clock().now().seconds_nanoseconds()[0]
-        if now - self.start_time < self.duration:
-            twist = Twist()
-            twist.linear.x = 2.0
-            self.publisher_.publish(twist)
+        twist = Twist()
+        twist.linear.x = 4.0
+        self.publisher_.publish(twist)
         elif not self.done:
-            self.publisher_.publish(Twist())  # stop
+            self.publisher_.publish(Twist())
             self.done = True
             self.timer.cancel()
             self.get_logger().info('Start mission finished.')
