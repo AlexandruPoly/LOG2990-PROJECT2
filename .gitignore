@@ -36,7 +36,7 @@
 **/project_ws/install/
 **/project_ws/log/
 
-# Node modules
+# Dependency directories
 **/node_modules/
 
 # Editors
@@ -51,3 +51,11 @@ log/
 *.pyc
 __pycache__/
 .vscode/
+
+
+# SQL database files
+*.db
+
+# Python cache
+**/__pycache__/
+*.pyc

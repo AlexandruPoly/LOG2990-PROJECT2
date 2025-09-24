@@ -1,0 +1,70 @@
+:host { display: block; }
+    .drag-box {
+      position: fixed;
+      left: 0;
+      top: 0;
+      user-select: none;
+      touch-action: none;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+      background: white;
+      border-radius: 8px;
+      overflow: visible;
+      display: flex;
+      flex-direction: column;
+      transform-origin: 0 0;
+      z-index: 1000;
+    }
+
+    .drag-handle {
+      cursor: grab;
+      padding: 0.5rem 3rem;
+      background: linear-gradient(180deg,#f7f7f8,#efefef);
+      border-bottom: 1px solid rgba(0,0,0,0.06);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-top-left-radius: 8px;
+      border-top-right-radius: 8px;
+    }
+    .drag-handle:active { cursor: grabbing; }
+
+    .title {
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    .drag-content {
+      padding: 12px;
+      display: block;
+      min-height: 40px;
+    }
+
+    .drag-icon {
+      position: fixed;
+      top: 0.25rem;
+      left: 1rem;
+      z-index: 2000;
+      pointer-events: auto;
+    }
+    .floating-btn {
+      &:hover {
+        background: linear-gradient(180deg,#f7f7f8,#efefef);
+      }
+      position: absolute;
+      background-color: rgb(255, 255, 255);
+      border-radius: 8px;
+      border: 0px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+      padding: 0.25rem 0.25rem;
+      display: flex;
+      align-items: center;       
+      justify-content: center;  
+    }
+
+    .floating-btn.left {
+      left: -40px;
+    }
+
+    .floating-btn.right {
+      right: -40px;
+    }
