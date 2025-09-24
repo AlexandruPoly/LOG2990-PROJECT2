@@ -64,6 +64,28 @@ def generate_launch_description() -> LaunchDescription:
             ('/tf_static', 'tf_static'),
         ]
     )
+
+    limo_dispatch_node = Node(
+        package='limo_main',
+        executable='dispatch_node',
+        output='screen',
+        name='dispatch_node',
+        namespace=namespace,
+        parameters=[{
+            'robot_id': namespace
+        }],
+        remappings=[
+            ('/commands', 'commands')
+        ]
+    )
+
+    limo_identify_node = Node(
+        package='limo_main',
+        executable='identify_node',
+        namespace=namespace,
+        output='screen',
+        name='identify_node'
+    )
     
     return LaunchDescription([
         namespace_arg,
