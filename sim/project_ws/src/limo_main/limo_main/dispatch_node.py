@@ -25,12 +25,14 @@ class DispatchNode(Node):
     def command_callback(self, msg: String):
         try:
             data = json.loads(msg.data)
+            self.get_logger().info(f"Received command: {data}")
             target  = data.get('target', '')
             command = data.get('command', '')
             if target in ('all', self.robot_id):
                 self.get_logger().info(f"Executing {command} for {self.robot_id}")
                 if command == 'IDENTIFY':
                     self.identify_pub.publish(String(data='start'))
+                    self.get_logger().info("Published identify start command")
                 elif command == 'START_MISSION':
                     self.start_mission_pub.publish(String(data='start'))
                 elif command == 'STOP_MISSION':
