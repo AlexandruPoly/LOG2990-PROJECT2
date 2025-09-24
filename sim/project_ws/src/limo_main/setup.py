@@ -25,7 +25,10 @@ setup(
     entry_points={
         'console_scripts': [
             'main_node = limo_main.main_node:main',
-            'identify_node = limo_main.identify_node:main'
+            'identify_node = limo_main.identify_node:main',
+            'start_mission = limo_main.mission_utils.start_mission:main',
+            'stop_mission = limo_main.mission_utils.stop_mission:main',
+            'identification = limo_main.mission_utils.identification:main',
         ],
     },
 )
