@@ -5,7 +5,7 @@ from pydantic import BaseModel
 router = APIRouter()
 
 class MultiRobotRequest(BaseModel):
-    robot_ids: list[str] # use strings like "robot1", "robot2" or just "all"
+    robot_ids: list[str] # use strings like "limo1", "limo2" or just "all"
 
 def process_command(req: MultiRobotRequest, command: str):
     if "all" in req.robot_ids:
@@ -25,4 +25,4 @@ def stop(req: MultiRobotRequest):
 
 @router.post("/identify")
 def identify(req: MultiRobotRequest):
-    return process_command(req, "IDENTIFY_MISSION")
+    return process_command(req, "IDENTIFY")

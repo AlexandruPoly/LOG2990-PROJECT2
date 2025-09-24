@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-
-import { Requests } from './requests';
+import { Requests } from "@app/services/requests/requests.service";
 
 describe('Requests', () => {
   let service: Requests;
