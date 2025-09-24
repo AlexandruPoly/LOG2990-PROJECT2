@@ -37,3 +37,14 @@ class IdentifyNode(Node):
             self.done = True
             self.timer.cancel()
             self.get_logger().info('Identification rotation finished.')
+
+def main(args=None):
+    rclpy.init(args=args)
+    node = IdentifyNode()
+    try:
+        rclpy.spin(node)
+    finally:
+        node.destroy_node()
+        rclpy.shutdown()
+if __name__ == '__main__':
+    main()

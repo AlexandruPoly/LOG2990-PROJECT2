@@ -29,6 +29,7 @@ setup(
             'start_mission = limo_main.mission_utils.start_mission:main',
             'stop_mission = limo_main.mission_utils.stop_mission:main',
             'identification = limo_main.mission_utils.identification:main',
+            'dispatch_node = limo_main.dispatch_node:main',
         ],
     },
 )
