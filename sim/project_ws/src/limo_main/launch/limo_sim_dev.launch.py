@@ -12,6 +12,7 @@ def generate_launch_description() -> LaunchDescription:
     namespace_arg = DeclareLaunchArgument(
         'namespace', default_value='limo1', description='Namespace for this robot instance')
     namespace = LaunchConfiguration('namespace')
+    
     # 1) Lancer la simulation Gazebo diff_drive
     gz_diff_drive = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
@@ -23,28 +24,37 @@ def generate_launch_description() -> LaunchDescription:
         )
     )
 
-    # 2) Inclure le launch principal limo_bringup, mais en forçant port_name=/dev/null
-    limo_bringup_sim = TimerAction(
-        period=10.0,
-        actions=[
-            IncludeLaunchDescription(
-                PythonLaunchDescriptionSource(
-                    PathJoinSubstitution([
-                        FindPackageShare('limo_main'),
-                        'launch',
-                        'limo_bringup.launch.py',
-                    ])
-                ),
-                launch_arguments={
-                    'port_name': '/dev/null',
-                    'namespace': namespace
-                }.items()
-            )
-        ]
+    # 2) Lancer votre code personnel pour limo1
+    limo_start_1 = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(
+            PathJoinSubstitution([
+                FindPackageShare('limo_main'),
+                'launch',
+                'limo_start.launch.py',
+            ])
+        ),
+        launch_arguments={
+            'namespace': 'limo1',
+        }.items()
+    )
+
+    # 3) Lancer votre code personnel pour limo2
+    limo_start_2 = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(
+            PathJoinSubstitution([
+                FindPackageShare('limo_main'),
+                'launch',
+                'limo_start.launch.py',
+            ])
+        ),
+        launch_arguments={
+            'namespace': 'limo2',
+        }.items()
     )
 
     return LaunchDescription([
         namespace_arg,
         gz_diff_drive,
-        limo_bringup_sim,
+        limo_start_1,
+        limo_start_2,
     ])

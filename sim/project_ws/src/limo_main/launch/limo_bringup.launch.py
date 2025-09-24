@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument
-from launch.substitutions import LaunchConfiguration
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
+from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
+from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch_ros.actions import Node
+from launch_ros.substitutions import FindPackageShare
 
 def generate_launch_description() -> LaunchDescription:
     # Arguments
@@ -65,23 +67,18 @@ def generate_launch_description() -> LaunchDescription:
         ]
     )
 
-    limo_dispatch_node = Node(
-        package='limo_main',
-        executable='dispatch_node',
-        output='screen',
-        name='dispatch_node',
-        namespace=namespace,
-        parameters=[{
-            'namespace': namespace
-        }]
-    )
-
-    limo_identify_node = Node(
-        package='limo_main',
-        executable='identify_node',
-        namespace=namespace,
-        output='screen',
-        name='identify_node'
+    # Lancer votre code personnel
+    limo_start = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(
+            PathJoinSubstitution([
+                FindPackageShare('limo_main'),
+                'launch',
+                'limo_start.launch.py',
+            ])
+        ),
+        launch_arguments={
+            'namespace': namespace,
+        }.items()
     )
     
     return LaunchDescription([
@@ -91,6 +88,5 @@ def generate_launch_description() -> LaunchDescription:
         base_frame_arg,
         pub_odom_tf_arg,
         limo_base_node,
-        limo_dispatch_node,
-        limo_identify_node,
+        limo_start,
     ])
