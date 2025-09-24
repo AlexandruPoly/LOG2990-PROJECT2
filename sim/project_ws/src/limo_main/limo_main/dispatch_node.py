@@ -19,6 +19,7 @@ class DispatchNode(Node):
 
         self.identify_pub = self.create_publisher(String, 'identify', 10)
         self.start_mission_pub = self.create_publisher(String, 'start_mission', 10)
+        self.stop_mission_pub = self.create_publisher(String, 'stop_mission', 10)
 
         self.get_logger().info(f"[{self.robot_id}] DispatchNode ready (ns={self.get_namespace()})")
 
@@ -38,8 +39,8 @@ class DispatchNode(Node):
                     self.start_mission_pub.publish(String(data='start'))
                     self.get_logger().info("Published start mission command")
                 elif command == 'STOP_MISSION':
-                    # publier sur un topic local de stop si tu en as un
-                    pass
+                    self.stop_mission_pub.publish(String(data='stop'))
+                    self.get_logger().info("Published stop mission command")
         except Exception as e:
             self.get_logger().error(f"Failed to parse command: {e}")
 

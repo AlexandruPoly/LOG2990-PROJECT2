@@ -33,27 +33,18 @@ def generate_launch_description() -> LaunchDescription:
         name='identify_node'
     )
 
-    limo_start_mission_node = Node(
+    limo_mission_node = Node(
         package='limo_main',
-        executable='start_mission',
+        executable='mission_node',
         namespace=namespace,
         output='screen',
-        name='start_mission_node'
-    )
-
-    limo_stop_mission_node = Node(
-        package='limo_main',
-        executable='stop_mission',
-        namespace=namespace,
-        output='screen',
-        name='stop_mission_node'
+        name='mission_node'
     )
     
     return LaunchDescription([
         namespace_arg,
         limo_dispatch_node,
         limo_identify_node,
-        limo_start_mission_node,
-        limo_stop_mission_node
+        limo_mission_node,
     ])
     
