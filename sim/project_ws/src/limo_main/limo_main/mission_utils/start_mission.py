@@ -6,17 +6,13 @@ from std_srvs.srv import Empty
 
 
 class StartMissionNode(Node):
-    def __init__(self, robot: str = 'limo1'):
+    def __init__(self):
         super().__init__('start_mission_node')
+        self.publisher_ = self.create_publisher(Twist, 'cmd_vel', 10)
 
-        # robot parameter (override if provided by ros2 launch/run)
-        self.declare_parameter('robot', robot)
-        self.robot = self.get_parameter('robot').get_parameter_value().string_value
-
-        # publisher to the correct topic
-        self.cmd_topic = f'/{self.robot}/cmd_vel'
-        self.publisher_ = self.create_publisher(Twist, self.cmd_topic, 10)
-
+        self.subscription = self.create_subscription(
+            String, "start_mission", self.start_identify, 10
+        )
         # stop service
         self.srv = self.create_service(Empty, f'/{self.robot}/stop_mission', self.stop_mission_callback)
 
@@ -29,7 +25,7 @@ class StartMissionNode(Node):
         if not self.active:
             return
         msg = Twist()
-        msg.angular.z = 4.0 
+        msg.linear.x = 2.0 
         self.publisher_.publish(msg)
         
     def stop_mission_callback(self, request, response):
@@ -42,32 +38,12 @@ class StartMissionNode(Node):
         self.publisher_.publish(Twist())
         self.get_logger().info(f"{self.robot} stopped")
 
-
-def run_start_mission(robot: str = 'limo1'):
-    """
-    Direct call from Python code:
-        from start_mission.start_mission import run_start_mission
-        run_start_mission(robot='limo2')
-    """
-    rclpy.init()
-    node = StartMissionNode(robot=robot)
-    try:
-        rclpy.spin(node)
-    finally:
-        node.destroy_node()
-        rclpy.shutdown()
-
-
 def main(args=None):
-    # Mode CLI/launch: `ros2 run limo_main start_mission --ros-args -p robot:=limo2`
     rclpy.init(args=args)
     node = StartMissionNode()
-    try:
-        rclpy.spin(node)
-    finally:
-        node.destroy_node()
-        rclpy.shutdown()
-
+    rclpy.spin(node)
+    node.destroy_node()
+    rclpy.shutdown()
 
 if __name__ == '__main__':
     main()
