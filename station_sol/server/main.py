@@ -1,22 +1,16 @@
 from fastapi import FastAPI
 from contextlib import asynccontextmanager
-from database import Base, engine
-from db_seed import create_dummy_robots
+from database.database import Base, engine
 from routes.robots import router as robots_router
+from routes.logs import router as logs_router   
+from models.log import Log
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Create tables
     Base.metadata.create_all(bind=engine)
-    # Insert dummy robots
-    create_dummy_robots()
     yield
 
 app = FastAPI(lifespan=lifespan)
 
-# Include routers
 app.include_router(robots_router, prefix="/robots")
-
-@app.get("/")
-def root():
-    return {"message": "Robot server is running!"}
+app.include_router(logs_router, prefix="/logs")
