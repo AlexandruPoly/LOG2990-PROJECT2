@@ -5,9 +5,10 @@ import { MatButtonModule } from '@angular/material/button';
 
 @Component({
   selector: 'app-moveable',
+  standalone: true,
   imports: [CommonModule, MatIconModule, MatButtonModule],
   templateUrl: './moveable.html',
-  styleUrl: './moveable.scss'
+  styleUrls: ['./moveable.scss']
 })
 
 export class MoveableComponent {
