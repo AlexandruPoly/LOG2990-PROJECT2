@@ -1,3 +1,4 @@
+
 services:
   client:
     image: node:20.19.0-alpine
@@ -8,14 +9,17 @@ services:
     volumes:
       - ./station_sol/client:/app
       - /app/node_modules
-
   server:
     build:
       context: ./station_sol/server
       dockerfile: Dockerfile
-    working_dir: /app
-    command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+    container_name: server
+    command: ["/app/start.sh"]
     ports:
       - "8000:8000"
+    environment:
+      - ROS_DOMAIN_ID=169
+      - ROS_LOCALHOST_ONLY=0
     volumes:
       - ./station_sol/server:/app
+    network_mode: "host"
