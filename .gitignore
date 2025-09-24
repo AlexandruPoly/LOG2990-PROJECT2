@@ -36,6 +36,9 @@
 **/project_ws/install/
 **/project_ws/log/
 
+# Dependency directories
+**/node_modules/
+
 # Editors
 **/.idea
 **/.vscode
