@@ -29,12 +29,14 @@ class DispatchNode(Node):
             target  = data.get('target', '')
             command = data.get('command', '')
             if target in ('all', self.robot_id):
+                self.get_logger().info(f"The target is {target}")
                 self.get_logger().info(f"Executing {command} for {self.robot_id}")
                 if command == 'IDENTIFY':
                     self.identify_pub.publish(String(data='start'))
                     self.get_logger().info("Published identify start command")
                 elif command == 'START_MISSION':
                     self.start_mission_pub.publish(String(data='start'))
+                    self.get_logger().info("Published start mission command")
                 elif command == 'STOP_MISSION':
                     # publier sur un topic local de stop si tu en as un
                     pass
