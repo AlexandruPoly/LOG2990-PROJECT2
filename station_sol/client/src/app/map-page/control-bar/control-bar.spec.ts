@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { ControlBar } from './control-bar';
+import { ControlBarComponent } from '@app/map-page/control-bar/control-bar';
 
 describe('ControlBar', () => {
-  let component: ControlBar;
-  let fixture: ComponentFixture<ControlBar>;
+  let component: ControlBarComponent;
+  let fixture: ComponentFixture<ControlBarComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ControlBar]
+      imports: [ControlBarComponent]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(ControlBar);
+    fixture = TestBed.createComponent(ControlBarComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

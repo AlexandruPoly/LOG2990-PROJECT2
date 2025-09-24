@@ -18,6 +18,7 @@ LEVEL_MAP = {
 
 class LogCollector(Node):
     def __init__(self):
+        print("init log collector class")
         super().__init__("log_collector")
         self.subscription = self.create_subscription(
             ROSLog, "/rosout", self.listener_callback, 10
@@ -44,6 +45,7 @@ class LogCollector(Node):
             db.close()
 
 def main():
+    print("in main : init log collector class")
     rclpy.init()
     node = LogCollector()
 

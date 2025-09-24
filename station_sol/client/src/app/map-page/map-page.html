@@ -5,7 +5,6 @@
   [initialY]="bottomRightY - controlsH - 25"
   [width]="controlsW"
   [height]="controlsH"
-  (moved)="onPositionChange($event)"
   title="Contrôles"
 >
   <app-control-bar></app-control-bar>
@@ -16,7 +15,6 @@
   [width]="logsW"
   [height]="logsH"
   [hideable]="true"
-  (moved)="onPositionChange($event)"
   icon="description"
   title="Logs"
 ></app-moveable>
@@ -25,6 +23,5 @@
   [initialY]="5"
   [width]="infosW"
   [height]="infosH"
-  (moved)="onPositionChange($event)"
   title="Infos robot i"
 ></app-moveable>

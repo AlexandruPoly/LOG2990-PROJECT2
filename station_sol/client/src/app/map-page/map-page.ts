@@ -10,21 +10,17 @@ import { ControlBarComponent } from './control-bar/control-bar';
   styleUrl: './map-page.scss'
 })
 export class MapPage {
-
-  onPositionChange(pos: { x: number; y: number }) {
-    console.log('Nouvelle position : ', pos);
-    // ici tu peux mettre à jour ton state ou déclencher une action
-  }
+  
   onHideableToggle(direction: 'left' | 'right' | 'reset', moveable: MoveableComponent) {
-    const distance = moveable.width * 0.8; // glisse d'environ 80% de sa largeur
-    let newX = moveable['x'](); // accéder au signal x
+    const distance = moveable.width * 0.8;
+    let newX = moveable['x']();
 
     if (direction === 'left') {
       newX -= distance;
     } else if (direction === 'right') {
       newX += distance;
     } else if (direction === 'reset') {
-      newX = 5; // position initiale
+      newX = 5;
     }
 
     moveable['x'].set(newX); // mettre à jour le signal

@@ -12,6 +12,7 @@ echo "Setting up database..."
 python3 -m database.setup_db
 
 # Start log_collector in background
+echo "Starting log_collector..."
 python3 log_collector.py &
 
 # Start FastAPI server

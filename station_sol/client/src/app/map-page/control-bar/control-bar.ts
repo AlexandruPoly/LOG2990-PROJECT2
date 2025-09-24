@@ -27,7 +27,7 @@ export class ControlBarComponent {
         },
         error: (error) => {
           console.error('Error starting mission:', error);
-          this.isRunning = false; // Revert state on error
+          this.isRunning = false;
         }
       });
     } else {
@@ -38,23 +38,12 @@ export class ControlBarComponent {
         },
         error: (error) => {
           console.error('Error finishing mission:', error);
-          this.isRunning = true; // Revert state on error
+          this.isRunning = true;
         }
       });
     }
   }
 
-  identify_2() {
-    this.requests.post('robots/identify', {"robot_ids": ["limo2"]}).subscribe({
-      next: (response) => {
-        console.log('Identify command sent:', response);
-      },
-      error: (error) => {
-        console.error('Error sending identify command:', error);
-      }
-    });
-  }
-  
   identify_1() {
     this.requests.post('robots/identify', {"robot_ids": ["limo1"]}).subscribe({
       next: (response) => {
@@ -65,4 +54,16 @@ export class ControlBarComponent {
       }
     });
   }
+  
+  identify_2() {
+    this.requests.post('robots/identify', {"robot_ids": ["limo2"]}).subscribe({
+      next: (response) => {
+        console.log('Identify command sent:', response);
+      },
+      error: (error) => {
+        console.error('Error sending identify command:', error);
+      }
+    });
+  }
 }
+
