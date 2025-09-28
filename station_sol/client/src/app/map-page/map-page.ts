@@ -23,7 +23,7 @@ export class MapPage {
       newX = 5;
     }
 
-    moveable['x'].set(newX); // mettre à jour le signal
+    moveable['x'].set(newX); // update signal
   }
 
   controlsW = 600;
@@ -33,10 +33,10 @@ export class MapPage {
   logsW = 300;
   logsH = 400;
 
-  get bottomRightX() {
+  get rightX() {
     return window.innerWidth;
   }
-  get bottomRightY() {
+  get bottomY() {
     return window.innerHeight;
   }
 }

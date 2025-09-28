@@ -1,15 +1,22 @@
 @use '@angular/material' as mat;
 
-// Créer un thème clair basé sur palettes intégrées
+$custom-typography: (
+  brand-family: 'Arial, sans-serif',
+  plain-family: 'Arial, sans-serif',
+  bold-weight: 700,
+  medium-weight: 500,
+  regular-weight: 400,
+);
+
 $theme: mat.define-theme((
   color: (
     theme-type: light,
     primary: mat.$blue-palette,
     tertiary: mat.$rose-palette,
   ),
+  typography: $custom-typography,
 ));
 
-// Inclure tous les styles Material
 @include mat.all-component-themes($theme);
 
 html, body {
@@ -17,6 +24,7 @@ html, body {
   padding: 0;
   height: 100%;
   width: 100%;
+  font-family: 'Arial', sans-serif;
 }
 
 

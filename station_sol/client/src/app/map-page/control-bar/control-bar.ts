@@ -15,12 +15,12 @@ import { Requests } from "@app/services/requests/requests.service";
 export class ControlBarComponent {
   constructor(private requests: Requests) {}
 
-  isRunning = false; // état initial → arrêté
+  isRunning = false;
 
   toggleStartFinishMission() {
     this.isRunning = !this.isRunning;
     if (this.isRunning) {
-      // Démarrer la mission
+      // Start the mission
       this.requests.post('robots/start', {"robot_ids": ["all"]}).subscribe({
         next: (response) => {
           console.log('Mission started:', response);
@@ -31,7 +31,7 @@ export class ControlBarComponent {
         }
       });
     } else {
-      // Terminer la mission
+      // Stop the mission
       this.requests.post('robots/stop', {"robot_ids": ["all"]}).subscribe({
         next: (response) => {
           console.log('Mission finished:', response);
