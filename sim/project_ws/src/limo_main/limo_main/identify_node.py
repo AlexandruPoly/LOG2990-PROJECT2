@@ -15,7 +15,7 @@ class IdentifyNode(Node):
 
         self.timer = None
         self.start_time = None
-        self.duration = 4.0  # seconds
+        self.duration = 4.0  # secondes
         self.done = False
 
     def start_identify(self, msg: String):
@@ -33,7 +33,7 @@ class IdentifyNode(Node):
             twist.angular.z = 2.0
             self.publisher_.publish(twist)
         elif not self.done:
-            self.publisher_.publish(Twist())  # stop
+            self.publisher_.publish(Twist())
             self.done = True
             self.timer.cancel()
             self.get_logger().info('Identification rotation finished.')

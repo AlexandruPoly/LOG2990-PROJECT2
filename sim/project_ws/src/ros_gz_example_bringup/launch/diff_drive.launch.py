@@ -22,7 +22,7 @@ def generate_launch_description():
         launch_arguments={'gz_args': PathJoinSubstitution([pkg_gazebo, 'worlds', 'diff_drive.sdf'])}.items(),
     )
 
-    # RSP par robot (namespacés)
+    # RSP par robot (namespaces)
     rsp_limo1 = GroupAction([
         PushRosNamespace('limo1'),
         Node(
