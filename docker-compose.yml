@@ -22,4 +22,4 @@ services:
       - ROS_LOCALHOST_ONLY=0
     volumes:
       - ./station_sol/server:/app
-    network_mode: "host"
+    # network_mode: "host"
