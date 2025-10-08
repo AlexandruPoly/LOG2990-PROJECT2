@@ -3,8 +3,10 @@ from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
 from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch_ros.actions import Node
+from launch_ros.actions import Node, LifecycleNode
 from launch_ros.substitutions import FindPackageShare
+from ament_index_python.packages import get_package_share_directory
+import os
 
 def generate_launch_description() -> LaunchDescription:
     # Arguments
@@ -42,6 +44,35 @@ def generate_launch_description() -> LaunchDescription:
         description='Publish odom TF'
     )
     pub_odom_tf = LaunchConfiguration('pub_odom_tf')
+    
+    # YDLidar configuration
+    ydlidar_share_dir = get_package_share_directory('ydlidar_ros2_driver')
+    ydlidar_params_file = os.path.join(ydlidar_share_dir, 'params', 'ydlidar.yaml')
+    
+    # YDLidar driver node
+    ydlidar_node = LifecycleNode(
+        package='ydlidar_ros2_driver',
+        executable='ydlidar_ros2_driver_node',
+        name='ydlidar_ros2_driver_node',
+        output='screen',
+        emulate_tty=True,
+        namespace=namespace,
+        parameters=[ydlidar_params_file],
+        remappings=[
+            ('/scan', 'scan'),
+        ]
+    )
+    
+    # Static TF publisher for laser frame
+    tf_laser_node = Node(
+        package='tf2_ros',
+        executable='static_transform_publisher',
+        name='static_tf_pub_laser',
+        namespace=namespace,
+        arguments=[
+            '0', '0', '0.02', '0', '0', '0', '1', 'base_link', 'laser_frame'
+        ],
+    )
     
     limo_base_node = Node(
         package='limo_base',
@@ -87,6 +118,8 @@ def generate_launch_description() -> LaunchDescription:
         odom_frame_arg,
         base_frame_arg,
         pub_odom_tf_arg,
+        ydlidar_node,
+        tf_laser_node,
         limo_base_node,
         limo_start,
     ])
