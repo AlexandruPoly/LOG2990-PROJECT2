@@ -9,21 +9,30 @@ import asyncio
 from ros_manager import RosManager
 from ros_node import ServerNode
 from log_collector import LogCollector
+from database.setup_db import setup_database
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    Base.metadata.create_all(bind=engine)
-    #loop = asyncio.get_running_loop()
+    print("[INIT] Starting up systems... ⏳", flush=True)
+    setup_database()
 
     ros_manager = RosManager()
     log_collector: LogCollector = ros_manager.create_node(node_cls=LogCollector, name="log_collector")
     server_node: ServerNode = ros_manager.create_node(node_cls=ServerNode, name="server_node")
 
+    #app.state.loop = loop
     app.state.ros_manager = ros_manager
     app.state.log_collector = log_collector
     app.state.server_node = server_node
     
-    print("[INIT] All systems up ✅")
+    print("[INIT] All systems up ✅", flush=True)
+    async def spin_loop():
+        while True:
+            ros_manager.spin_once(0.05)
+            await asyncio.sleep(0.01)  # avoid blocking the event loop
+
+    # run ROS spin loop in background
+    app.state.spin_task = asyncio.create_task(spin_loop())
     yield
     
 

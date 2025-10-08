@@ -23,14 +23,16 @@ LEVEL_MAP = {
 }
 
 class LogCollector(Node):
-    def __init__(self):
+    def __init__(self, loop: asyncio.AbstractEventLoop = None):
         super().__init__("log_collector")
+        print("[LogCollector] Initialized")
+        self.loop = loop or asyncio.get_event_loop()
         self.subscription = self.create_subscription(
             ROSLog, "/rosout", self.listener_callback, 10
         )
 
     def listener_callback(self, msg: ROSLog):
-        logging.info(f"[ROSLOG] {msg.name}: {msg.msg}")
+        print(f"[ROSLOG] {msg.name}: {msg.msg}", flush=True)
         db: Session = SessionLocal()
         log_entry = Log(
             timestamp=datetime.fromtimestamp(msg.stamp.sec + msg.stamp.nanosec * 1e-9),
@@ -50,12 +52,10 @@ class LogCollector(Node):
                 "message": log_entry.message,
             }
 
-            #if main_loop is not None:
-            #    asyncio.run_coroutine_threadsafe(broadcast(payload), main_loop)
-            #else:
-            #    logging.warning("No main_loop set for broadcast")
+            asyncio.run_coroutine_threadsafe(broadcast(payload), self.loop)
+
         except Exception as e:
             db.rollback()
-            logging.error(f"[DB ERROR] Insert failed: {e}")
+            print(f"[DB ERROR] Insert failed: {e}", flush=True)
         finally:
             db.close()
