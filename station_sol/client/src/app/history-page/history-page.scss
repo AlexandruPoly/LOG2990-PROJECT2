@@ -1,0 +1,75 @@
+.missions-table {
+  width: 60%;
+  margin: 2rem auto; /* centre horizontalement et ajoute de l'espace vertical */
+  user-select: none;
+  touch-action: none;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+  background: white;
+  border-radius: 8px;
+  overflow: visible;
+  flex-direction: column;
+  transform-origin: 0 0;
+  z-index: 1000;
+}
+
+.missions-table th,
+.missions-table td {
+  border: 1px solid #c2edfe;
+  padding: 0.5rem 0.75rem; /* réduit l'espacement */
+  text-align: center; /* plus équilibré visuellement */
+  vertical-align: middle;
+}
+
+.missions-table th {
+  background-color: #c7efff;
+  border-top-left-radius: 8px;
+  border-top-right-radius: 8px;
+  color: #459cff;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: bold;
+  font-size: 0.85rem; 
+}
+
+.missions-table tbody tr:last-child td:first-child {
+  border-bottom-left-radius: 8px;
+}
+
+.missions-table tbody tr:last-child td:last-child {
+  border-bottom-right-radius: 8px;
+}
+
+.missions-table tr:hover {
+  background-color: #fff4cc;
+  transition: background-color 0.2s;
+}
+
+.missions-table ul {
+  margin: 0;
+  padding-left: 0.5rem;
+  list-style-type: none;
+}
+
+.actions {
+  padding: 0;
+  margin: 0;
+
+  text-align: center;
+  width: 25px;
+}
+
+.actions:hover {
+  background-color: #ffe68d;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.log-button {
+  width: 100%;
+  height: 100%;
+  background: none;
+  border: none;
+  color: #93c5fd;
+  cursor: pointer;
+  transition: color 0.2s;
+}
