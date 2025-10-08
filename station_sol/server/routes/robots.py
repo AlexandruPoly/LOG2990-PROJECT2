@@ -1,12 +1,28 @@
 from fastapi import APIRouter
-from models import Robot
-from database import SessionLocal
+from ros_node import ros_server
+from pydantic import BaseModel
 
 router = APIRouter()
 
-@router.get("/")
-def list_robots():
-    db = SessionLocal()
-    robots = db.query(Robot).all()
-    db.close()
-    return [{"id": r.id, "name": r.name, "model": r.model} for r in robots]
+class MultiRobotRequest(BaseModel):
+    robot_ids: list[str] # use strings like "limo1", "limo2" or just "all"
+
+def process_command(req: MultiRobotRequest, command: str):
+    if "all" in req.robot_ids:
+        ros_server.send_command("all", command)
+    else:
+        for rid in req.robot_ids:
+            ros_server.send_command(rid, command)
+    return {"status": "sent", "targets": req.robot_ids, "command": command}
+
+@router.post("/start")
+def start(req: MultiRobotRequest):
+    return process_command(req, "START_MISSION")
+
+@router.post("/stop")
+def stop(req: MultiRobotRequest):
+    return process_command(req, "STOP_MISSION")
+
+@router.post("/identify")
+def identify(req: MultiRobotRequest):
+    return process_command(req, "IDENTIFY")
