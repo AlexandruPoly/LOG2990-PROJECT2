@@ -1,11 +1,24 @@
 import { Component } from '@angular/core';
 import { RouterModule } from '@angular/router';
+import { Missions } from '@app/services/missions/missions';
+import { MatIconModule } from "@angular/material/icon";
+import { Mission } from '@app/models/mission.model';
 
 @Component({
   selector: 'app-history-page',
-  imports: [RouterModule],
+  imports: [RouterModule, MatIconModule],
   templateUrl: './history-page.html',
   styleUrl: './history-page.scss'
 })
+  
 export class HistoryPage {
+  openLogs(mission: Mission) {
+    console.log(mission.logs);
+  }
+
+  constructor(private missionsService: Missions) {}
+
+  get missions() {
+    return this.missionsService.Missions;
+  }
 }
