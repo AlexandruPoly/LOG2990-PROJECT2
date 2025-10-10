@@ -43,7 +43,6 @@ class LogCollector(Node):
         try:
             db.add(log_entry)
             db.commit()
-            logging.info(f"[DB] Saved log from {msg.name}: {msg.msg}")
 
             payload = {
                 "timestamp": log_entry.timestamp.isoformat(),
