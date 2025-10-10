@@ -1,12 +1,18 @@
-import threading
-import rclpy
+import logging
+from datetime import datetime
 from rclpy.node import Node
 from rcl_interfaces.msg import Log as ROSLog
 from sqlalchemy.orm import Session
 from models.log import Log
 from database.database import SessionLocal
-from datetime import datetime
-import time
+from websocket.manager_ws import broadcast
+import asyncio
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(threadName)s] %(message)s",
+    handlers=[logging.StreamHandler()]
+)
 
 LEVEL_MAP = {
     ROSLog.DEBUG: "DEBUG",
@@ -17,19 +23,19 @@ LEVEL_MAP = {
 }
 
 class LogCollector(Node):
-    def __init__(self):
-        print("init log collector class")
+    def __init__(self, loop: asyncio.AbstractEventLoop = None):
         super().__init__("log_collector")
+        print("[LogCollector] Initialized")
+        self.loop = loop or asyncio.get_event_loop()
         self.subscription = self.create_subscription(
             ROSLog, "/rosout", self.listener_callback, 10
         )
 
     def listener_callback(self, msg: ROSLog):
+        print(f"[ROSLOG] {msg.name}: {msg.msg}", flush=True)
         db: Session = SessionLocal()
         log_entry = Log(
-            timestamp=datetime.fromtimestamp(
-                msg.stamp.sec + msg.stamp.nanosec * 1e-9
-            ),
+            timestamp=datetime.fromtimestamp(msg.stamp.sec + msg.stamp.nanosec * 1e-9),
             level=LEVEL_MAP.get(msg.level, str(msg.level)),
             node=msg.name,
             message=msg.msg,
@@ -37,29 +43,18 @@ class LogCollector(Node):
         try:
             db.add(log_entry)
             db.commit()
-            print(f"[DB] Saved log from {msg.name}: {msg.msg}")
+
+            payload = {
+                "timestamp": log_entry.timestamp.isoformat(),
+                "level": log_entry.level,
+                "node": log_entry.node,
+                "message": log_entry.message,
+            }
+
+            asyncio.run_coroutine_threadsafe(broadcast(payload), self.loop)
+
         except Exception as e:
             db.rollback()
-            print(f"[DB ERROR] Insert failed: {e}")
+            print(f"[DB ERROR] Insert failed: {e}", flush=True)
         finally:
             db.close()
-
-def main():
-    print("in main : init log collector class")
-    rclpy.init()
-    node = LogCollector()
-
-    # Spin in background thread
-    thread = threading.Thread(target=lambda: rclpy.spin(node), daemon=True)
-    thread.start()
-
-    # Keep main thread alive
-    try:
-        while True:
-            time.sleep(1)
-    except KeyboardInterrupt:
-        rclpy.shutdown()
-        node.destroy_node()
-
-if __name__ == "__main__":
-    main()
