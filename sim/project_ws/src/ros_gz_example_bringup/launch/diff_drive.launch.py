@@ -5,6 +5,7 @@ from launch.actions import IncludeLaunchDescription, GroupAction
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import PathJoinSubstitution
 from launch_ros.actions import Node, PushRosNamespace
+from launch.actions import TimerAction, ExecuteProcess
 
 def generate_launch_description():
     pkg_bringup = get_package_share_directory('ros_gz_example_bringup')
@@ -21,6 +22,18 @@ def generate_launch_description():
         PythonLaunchDescriptionSource(os.path.join(pkg_ros_gz, 'launch', 'gz_sim.launch.py')),
         launch_arguments={'gz_args': PathJoinSubstitution([pkg_gazebo, 'worlds', 'diff_drive.sdf'])}.items(),
     )
+
+    spawner = TimerAction(
+    period=1.0,
+    actions=[
+        ExecuteProcess(
+            cmd=[
+                'python3',
+                os.path.join(pkg_gazebo, 'worlds', 'spawn_random_scene.py')
+            ],
+            output='screen'
+        )
+    ])
 
     # RSP par robot (namespaces)
     rsp_limo1 = GroupAction([
@@ -67,4 +80,4 @@ def generate_launch_description():
         }],
     )
 
-    return LaunchDescription([gz_sim, rsp_limo1, rsp_limo2, bridge_limo1, bridge_limo2])
+    return LaunchDescription([gz_sim, spawner, rsp_limo1, rsp_limo2, bridge_limo1, bridge_limo2])
