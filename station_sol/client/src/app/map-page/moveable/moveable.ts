@@ -41,14 +41,18 @@ export class MoveableComponent {
   private pointerId: number | null = null;
   private startOffsetX = 0;
   private startOffsetY = 0;
+
+ 
   
-  constructor(private host: ElementRef<HTMLElement>) {}
+  constructor(private host: ElementRef<HTMLElement>, private logsService: LogsService) {}
 
   ngOnInit() {
     this.x.set(this.initialX);
     this.y.set(this.initialY);
     this.closedIcon = this.buttonSide=='left' ? 'keyboard_double_arrow_right' : 'keyboard_double_arrow_left';
   }
+
+  
   
   getTransform() { return this.transform(); }
   getIsDragging() { return this.isDragging(); }

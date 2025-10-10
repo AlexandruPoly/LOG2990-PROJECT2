@@ -17,7 +17,16 @@
   [hideable]="true"
   icon="description"
   title="Logs"
-></app-moveable>
+>
+  <div class="logs">
+    @for(log of logs; track log) {
+      <!--<span class="time">[{{ log.timestamp | date:'mediumTime' }}]</span>-->
+      <span class="level">[{{ log.level }}]</span>
+      <span class="node">{{ log.node }}:</span>
+      <span class="message">{{ log.message }}</span>
+    }
+  </div>
+</app-moveable>
 <app-moveable
   [initialX]="5"
   [initialY]="5"

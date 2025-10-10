@@ -2,6 +2,9 @@ import { Component } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { MoveableComponent } from "./moveable/moveable";
 import { ControlBarComponent } from './control-bar/control-bar';
+import { LogMessage } from '@app/interfaces/log-message';
+import { Subscription } from 'rxjs';
+import { LogsService } from '@app/services/logs/logs';
 
 @Component({
   selector: 'app-map-page',
@@ -10,6 +13,23 @@ import { ControlBarComponent } from './control-bar/control-bar';
   styleUrl: './map-page.scss'
 })
 export class MapPage {
+  constructor(private logsService: LogsService) {}
+
+  logs: LogMessage[] = [];
+  private sub?: Subscription;
+
+  ngOnInit() {
+    this.sub = this.logsService.connect().subscribe({
+      next: (log) => {
+        this.logs.push(log);
+        if (this.logs.length > 20) this.logs.shift();
+      }
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.sub?.unsubscribe();
+  }
   
   onHideableToggle(direction: 'left' | 'right' | 'reset', moveable: MoveableComponent) {
     const distance = moveable.width * 0.8;
