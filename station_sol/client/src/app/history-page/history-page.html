@@ -1,2 +1,38 @@
 <h1>Historique des missions</h1>
 <a routerLink="/">Retour à la carte</a>
+
+<table class="missions-table">
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Date</th>
+      <th>Durée (min)</th>
+      <th>Distance (m)</th>
+      <th>Robots impliqués</th>
+      <th>Voir Logs</th>
+    </tr>
+  </thead>
+
+  <tbody>
+    @for (mission of missions; track $index) {
+      <tr>
+        <td>{{ mission.id }}</td>
+        <td>{{ mission.time }}</td>
+        <td>{{ mission.duration }}</td>
+        <td>{{ mission.distance }}</td>
+        <td>
+          <ul>
+            @for (robot of mission.robots; track $index) {
+              <li>{{ robot.nom }} — {{ robot.etat }}</li>
+            }
+          </ul>
+        </td>
+        <td class="actions">
+          <button (click)="openLogs(mission)" title="Ouvrir les logs" class="log-button">
+            <mat-icon>description</mat-icon>
+          </button>
+        </td>
+      </tr>
+    }
+  </tbody>
+</table>
