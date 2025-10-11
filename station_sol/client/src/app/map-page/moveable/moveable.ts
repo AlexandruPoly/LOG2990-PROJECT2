@@ -2,9 +2,6 @@ import { Component, EventEmitter, Input, Output, signal, ElementRef, Inject, com
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
-import { LogMessage } from '../../interfaces/log-message';
-import { Subscription } from 'rxjs';
-import { LogsService } from '../../services/logs/logs';
 
 @Component({
   selector: 'app-moveable',
@@ -44,30 +41,14 @@ export class MoveableComponent {
   private pointerId: number | null = null;
   private startOffsetX = 0;
   private startOffsetY = 0;
-
-  logs: LogMessage[] = [];
-  private sub?: Subscription;
   
-  constructor(private host: ElementRef<HTMLElement>, private logsService: LogsService) {}
+  constructor(private host: ElementRef<HTMLElement>) {}
 
   ngOnInit() {
     this.x.set(this.initialX);
     this.y.set(this.initialY);
     this.closedIcon = this.buttonSide=='left' ? 'keyboard_double_arrow_right' : 'keyboard_double_arrow_left';
-  
-    this.sub = this.logsService.connect().subscribe({
-      next: (log) => {
-        this.logs.push(log);
-        if (this.logs.length > 20) this.logs.shift();
-      }
-    });
   }
-
-  ngOnDestroy(): void {
-    this.sub?.unsubscribe();
-  }
-
-  
   
   getTransform() { return this.transform(); }
   getIsDragging() { return this.isDragging(); }

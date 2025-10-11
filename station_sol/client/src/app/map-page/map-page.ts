@@ -2,15 +2,17 @@ import { Component } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { MoveableComponent } from "./moveable/moveable";
 import { ControlBarComponent } from './control-bar/control-bar';
-import { LogMessage } from '@app/interfaces/log-message';
+import { LogMessage } from '@app/models/log.model';
 import { Subscription } from 'rxjs';
 import { LogsService } from '@app/services/logs/logs';
+import { DatePipe } from '@angular/common';
 
 @Component({
   selector: 'app-map-page',
-  imports: [RouterModule, MoveableComponent, ControlBarComponent],
+  imports: [RouterModule, MoveableComponent, ControlBarComponent, DatePipe],
   templateUrl: './map-page.html',
-  styleUrl: './map-page.scss'
+  styleUrl: './map-page.scss',
+  standalone: true
 })
 export class MapPage {
   constructor(private logsService: LogsService) {}
@@ -51,7 +53,7 @@ export class MapPage {
   infosW = 300;
   infosH = 400;
   logsW = 300;
-  logsH = 400;
+  logsH = 600;
 
   get rightX() {
     return window.innerWidth;

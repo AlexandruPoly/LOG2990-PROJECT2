@@ -10,7 +10,7 @@
   <app-control-bar></app-control-bar>
 </app-moveable>
 <app-moveable
-  [initialX]="rightX - infosW - 5"
+  [initialX]="rightX - logsW - 5"
   [initialY]="5"
   [width]="logsW"
   [height]="logsH"
@@ -20,10 +20,9 @@
 >
   <div class="logs">
     @for(log of logs; track log) {
-      <!--<span class="time">[{{ log.timestamp | date:'mediumTime' }}]</span>-->
-      <span class="level">[{{ log.level }}]</span>
-      <span class="node">{{ log.node }}:</span>
-      <span class="message">{{ log.message }}</span>
+      <pre>{{
+        '[' + (log.timestamp | date:'mediumTime') + ']' + '[' + log.level + ']' + log.node + '\n  ' +
+        log.message + '\n' }}</pre>
     }
   </div>
 </app-moveable>
