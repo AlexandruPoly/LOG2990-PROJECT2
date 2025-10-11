@@ -41,10 +41,8 @@ export class MoveableComponent {
   private pointerId: number | null = null;
   private startOffsetX = 0;
   private startOffsetY = 0;
-
- 
   
-  constructor(private host: ElementRef<HTMLElement>, private logsService: LogsService) {}
+  constructor(private host: ElementRef<HTMLElement>) {}
 
   ngOnInit() {
     this.x.set(this.initialX);
