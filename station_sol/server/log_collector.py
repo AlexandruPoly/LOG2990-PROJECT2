@@ -4,7 +4,7 @@ from rclpy.node import Node
 from rcl_interfaces.msg import Log as ROSLog
 from sqlalchemy.orm import Session
 from models.log import Log
-from database.database import SessionLocal
+from database.database import SessionLocal, add_log_db
 from websocket.manager_ws import broadcast
 import asyncio
 
@@ -40,21 +40,14 @@ class LogCollector(Node):
             node=msg.name,
             message=msg.msg,
         )
-        try:
-            db.add(log_entry)
-            db.commit()
 
-            payload = {
-                "timestamp": log_entry.timestamp.isoformat(),
-                "level": log_entry.level,
-                "node": log_entry.node,
-                "message": log_entry.message,
-            }
+        add_log_db(log_entry)
 
-            asyncio.run_coroutine_threadsafe(broadcast(payload), self.loop)
+        payload = {
+            "timestamp": log_entry.timestamp.isoformat(),
+            "level": log_entry.level,
+            "node": log_entry.node,
+            "message": log_entry.message,
+        }
 
-        except Exception as e:
-            db.rollback()
-            print(f"[DB ERROR] Insert failed: {e}", flush=True)
-        finally:
-            db.close()
+        asyncio.run_coroutine_threadsafe(broadcast(payload), self.loop)

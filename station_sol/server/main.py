@@ -1,8 +1,9 @@
 from fastapi import FastAPI
 from contextlib import asynccontextmanager
-from database.database import Base, engine
+from database.database import engine
 from routes.robots import router as robots_router
 from routes.logs import router as logs_router
+from routes.missions import router as missions_router
 from websocket.logs_ws import router as logs_ws_router
 from fastapi.middleware.cors import CORSMiddleware
 import asyncio
@@ -10,6 +11,9 @@ from ros_manager import RosManager
 from ros_node import ServerNode
 from log_collector import LogCollector
 from database.setup_db import setup_database
+from database.database import SessionLocal
+from models.mission import Mission
+from models.log import Log
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -48,4 +52,5 @@ app.add_middleware(
 
 app.include_router(robots_router, prefix="/robots")
 app.include_router(logs_router, prefix="/logs")
+app.include_router(missions_router, prefix="/missions")
 app.include_router(logs_ws_router)

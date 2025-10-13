@@ -1,5 +1,7 @@
 import os
-from database.database import Base, engine, DB_FILE
+from database.database import engine, DB_FILE
+from models.base import Base
+
 
 def setup_database():
     # Remove old DB if exists
