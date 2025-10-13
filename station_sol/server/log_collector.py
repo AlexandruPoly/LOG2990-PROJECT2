@@ -2,9 +2,8 @@ import logging
 from datetime import datetime
 from rclpy.node import Node
 from rcl_interfaces.msg import Log as ROSLog
-from sqlalchemy.orm import Session
 from models.log import Log
-from database.database import SessionLocal, add_log_db
+from database.database import add_log_db
 from websocket.manager_ws import broadcast
 import asyncio
 
@@ -33,7 +32,6 @@ class LogCollector(Node):
 
     def listener_callback(self, msg: ROSLog):
         print(f"[ROSLOG] {msg.name}: {msg.msg}", flush=True)
-        db: Session = SessionLocal()
         log_entry = Log(
             timestamp=datetime.fromtimestamp(msg.stamp.sec + msg.stamp.nanosec * 1e-9),
             level=LEVEL_MAP.get(msg.level, str(msg.level)),
