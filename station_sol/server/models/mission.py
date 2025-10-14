@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, TIMESTAMP
+from sqlalchemy import Column, Integer, String, Boolean, TIMESTAMP
 from datetime import datetime
 from models.base import Base
 
@@ -6,7 +6,14 @@ class Mission(Base):
     __tablename__ = 'missions'
 
     id = Column(Integer, primary_key=True, index=True)
-    timestamp = Column(TIMESTAMP, default=lambda: datetime.now())
-    duration = Column(Integer)
+    start_time = Column(TIMESTAMP, default=lambda: datetime.now())
+    end_time = Column(TIMESTAMP, nullable=True)
     robots = Column(String)
     distance = Column(Integer)
+    is_simulation = Column(Boolean, nullable=True)
+
+    @property
+    def duration(self):
+        if self.end_time and self.start_time:
+            return (self.end_time - self.start_time).total_seconds()
+        return None

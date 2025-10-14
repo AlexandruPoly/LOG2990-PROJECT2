@@ -10,7 +10,7 @@ class MultiRobotRequest(BaseModel):
     robot_ids: list[str]  # use strings like "limo1", "limo2" or just "all"
 
 def process_command(req: MultiRobotRequest, command: str, request: Request):
-    read_db()  # for debugging
+    # read_db()  # for debugging
     if "all" in req.robot_ids:
         server_node = request.app.state.server_node
         server_node.send_command(target="all", command=command)
@@ -23,7 +23,7 @@ def process_command(req: MultiRobotRequest, command: str, request: Request):
 @router.post("/start")
 def start(req: MultiRobotRequest, request: Request):
     # 1) persist mission in DB
-    mission = Mission( timestamp=datetime.now(), duration=0, robots=",".join(req.robot_ids) , distance=0 )
+    mission = Mission( robots=",".join(req.robot_ids) , distance=0 )
     add_res = add_mission_db(mission)
     if not add_res.get("ok"):
         return {"status": "error", "detail": add_res.get("error")}
