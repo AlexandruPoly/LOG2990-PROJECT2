@@ -1,6 +1,8 @@
+import asyncio
+import json
 from rclpy.node import Node
 from std_msgs.msg import String
-import json
+from websocket import manager_ws 
 
 class ServerNode(Node):
     def __init__(self):
@@ -24,11 +26,16 @@ class ServerNode(Node):
         self.get_logger().info(f"Published {command} to {target}")
 
     def status_callback(self, msg: String):
-        try:
-            data = json.loads(msg.data)
-            rid = data.get('robot_id', 'unknown')
-            state = data.get('state', 'unknown')
-            self.robot_states[rid] = state
-            self.get_logger().info(f"[status] {rid} → {state}")
-        except Exception as e:
-            self.get_logger().error(f"Failed to parse status: {e}")
+            try:
+                data = json.loads(msg.data)
+                rid = data.get('robot_id', 'unknown')
+                state = data.get('state', 'unknown')
+                self.robot_states[rid] = state
+
+                payload = {"type": "status_update", "robot_id": rid, "state": state}
+                self.get_logger().info(f"[status] {rid} → {state}")
+
+                asyncio.get_running_loop().create_task(manager_ws.broadcast(payload))
+
+            except Exception as e:
+                self.get_logger().error(f"Failed to parse status: {e}")
