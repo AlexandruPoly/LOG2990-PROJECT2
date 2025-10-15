@@ -1,25 +1,71 @@
+version: "3.9"
+
+x-server-common: &server-common
+  build:
+    context: ./station_sol/server
+    dockerfile: Dockerfile
+  command: ["/app/start.sh"]
+  environment:
+    - ROS_DOMAIN_ID=169
+    - ROS_LOCALHOST_ONLY=0
+  volumes:
+    - ./station_sol/server:/app
+    - ros_ws_install:/opt/limo_ws_install:ro
 
 services:
   client:
     image: node:20.19.0-alpine
     working_dir: /app
     command: sh -c "npm install && npm run start -- --host 0.0.0.0 --port 4200"
-    ports:
-      - "4200:4200"
+    ports: ["4200:4200"]
     volumes:
       - ./station_sol/client:/app
       - /app/node_modules
-  server:
+
+  # ---- Server pour la SIM (ports exposés, pas de host network)
+  server_sim:
+    <<: *server-common
+    container_name: server_sim
+    ports: ["8000:8000"]
+    profiles: ["sim"]
+
+  # ---- Server pour le LABO (host network ajouté, pas de ports exposés)
+  server_labo:
+    <<: *server-common
+    container_name: server_labo
+    network_mode: host
+    profiles: ["labo"]
+
+  sim:
     build:
-      context: ./station_sol/server
+      context: ./sim/project_ws
       dockerfile: Dockerfile
-    container_name: server
-    command: ["/app/start.sh"]
-    ports:
-      - "8000:8000"
+    container_name: ros_gz_sim
     environment:
-      - ROS_DOMAIN_ID=169
-      - ROS_LOCALHOST_ONLY=0
+      - DISPLAY=${DISPLAY}
+      - ROS_DOMAIN_ID=169 # (169 = ID LIMO)
+      - ROS_LOCALHOST_ONLY=0 # (0 = désactive, 1 = active)
+      - QT_X11_NO_MITSHM=1
+      - LIBGL_DRI3_DISABLE=1
     volumes:
-      - ./station_sol/server:/app
-    # network_mode: "host"
+      - /tmp/.X11-unix:/tmp/.X11-unix
+      - ./sim/project_ws/src:/ws/src:ro
+      - ros_ws_install:/ws/install
+    devices:
+      - /dev/dri:/dev/dri
+    # network_mode: host   # (décommente si tu veux copier rocker à l’identique)
+    command: >
+      bash -lc "
+        source /opt/ros/humble/setup.sh &&
+        apt-get update &&
+        rosdep init || true &&
+        rosdep update &&
+        rosdep install --from-paths src --ignore-src -r -i -y --rosdistro humble &&
+        colcon build --cmake-args -DBUILD_TESTING=ON --symlink-install &&
+        source /ws/install/setup.sh &&
+        ros2 launch limo_main limo_sim_dev.launch.py
+      "
+    profiles: ["sim"]
+
+volumes:
+  ros_ws_install:
