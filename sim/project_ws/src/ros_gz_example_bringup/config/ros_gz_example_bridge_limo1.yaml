@@ -20,7 +20,7 @@
   direction: GZ_TO_ROS
 
 - ros_topic_name: "/limo1/scan"
-  gz_topic_name:  "/model/limo1/scan"
+  gz_topic_name:  "/world/demo/model/limo1/link/base_footprint/sensor/laser_sensor/scan"
   ros_type_name:  "sensor_msgs/msg/LaserScan"
   gz_type_name:   "gz.msgs.LaserScan"
   direction: GZ_TO_ROS

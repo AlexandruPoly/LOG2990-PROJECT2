@@ -1,4 +1,4 @@
-<sdf version='1.9'>
+<sdf version='1.8'>
     <model name='limo_four_diff'>
         <plugin filename="libignition-gazebo-imu-system.so" name="ignition::gazebo::systems::Imu"/>
         <plugin filename="ignition-gazebo-joint-state-publisher-system" name="ignition::gazebo::systems::JointStatePublisher"/>
@@ -165,8 +165,7 @@
                 <visualize>true</visualize>
                 <pose relative_to="imu_link">0 0 0 0 0 0</pose>
             </sensor>
-            <sensor name='laser_sensor' type='lidar'>
-                <topic>scan</topic>
+            <sensor name='laser_sensor' type='gpu_lidar'>
                 <visualize>false</visualize>
                 <update_rate>8</update_rate>
                 <ray>
