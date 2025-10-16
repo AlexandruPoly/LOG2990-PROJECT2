@@ -4,11 +4,11 @@ include "trajectory_builder.lua"
 options = {
   map_builder = MAP_BUILDER,
   trajectory_builder = TRAJECTORY_BUILDER,
-  map_frame = "map",
-  tracking_frame = "limo/base_footprint/imu_sensor", -- imu_link, If you are using gazebo, use 'base_footprint' (libgazebo_ros_imu's bug)
-  published_frame = "limo/odom",
-  odom_frame = "limo/odom",
-  provide_odom_frame = false,
+  map_frame = "limo2/map",
+  tracking_frame = "limo2/base_footprint", -- imu_link, If you are using gazebo, use 'base_footprint' (libgazebo_ros_imu's bug)
+  published_frame = "limo2/base_footprint",
+  odom_frame = "limo2/odom",
+  provide_odom_frame = true,
   publish_frame_projected_to_2d = true,
   use_odometry = true,
   use_nav_sat = false,
