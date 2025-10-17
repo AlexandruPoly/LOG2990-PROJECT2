@@ -1,19 +1,18 @@
 #!/usr/bin/env python3
+import os
+from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument
+from launch.actions import DeclareLaunchArgument, OpaqueFunction, IncludeLaunchDescription
 from launch.substitutions import LaunchConfiguration
+from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch_ros.actions import Node
 
-def generate_launch_description() -> LaunchDescription:
-    # Arguments
-    namespace_arg = DeclareLaunchArgument(
-        'namespace', 
-        default_value='limo1', 
-        description='Namespace for this robot instance'
-    )
-    namespace = LaunchConfiguration('namespace')
+def launch_setup(context, *args, **kwargs):
+    pkg_bringup = get_package_share_directory('ros_gz_example_bringup')
+    pkg_limo_main = get_package_share_directory('limo_main')
+    namespace = LaunchConfiguration('namespace').perform(context)
 
-    # Vos nœuds personnels
+    # Nœuds personnels
     limo_dispatch_node = Node(
         package='limo_main',
         executable='dispatch_node',
@@ -41,10 +40,55 @@ def generate_launch_description() -> LaunchDescription:
         name='mission_node'
     )
     
-    return LaunchDescription([
-        namespace_arg,
+    # Cartographer pour ce robot - dans son namespace
+    lua_file = f'{namespace}_2d.lua'
+    
+    cartographer_node = Node(
+        package='cartographer_ros',
+        executable='cartographer_node',
+        name='cartographer_node',
+        namespace=namespace,
+        output='screen',
+        parameters=[{'use_sim_time': True}],
+        arguments=[
+            '-configuration_directory', os.path.join(pkg_bringup, 'config'),
+            '-configuration_basename', lua_file
+        ],
+        remappings=[
+            ('scan', f'/{namespace}/scan'),
+            ('imu',  f'/{namespace}/imu'),
+            ('odom', f'/{namespace}/odom'),
+        ]
+    )
+    
+    # Occupancy grid node pour convertir submaps -> map dans le namespace
+    occupancy_grid_node = Node(
+        package='cartographer_ros',
+        executable='cartographer_occupancy_grid_node',
+        name='occupancy_grid_node',
+        namespace=namespace,
+        output='screen',
+        parameters=[{'use_sim_time': True}]
+    )
+    
+    
+    return [
         limo_dispatch_node,
         limo_identify_node,
         limo_mission_node,
+        cartographer_node,
+        occupancy_grid_node,
+    ]
+
+def generate_launch_description() -> LaunchDescription:
+    namespace_arg = DeclareLaunchArgument(
+        'namespace', 
+        default_value='limo1', 
+        description='Namespace for this robot instance'
+    )
+    
+    return LaunchDescription([
+        namespace_arg,
+        OpaqueFunction(function=launch_setup)
     ])
     

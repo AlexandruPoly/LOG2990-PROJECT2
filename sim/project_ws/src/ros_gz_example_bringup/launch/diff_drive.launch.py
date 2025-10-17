@@ -56,45 +56,10 @@ def generate_launch_description():
         }],
     )
 
-    # --- Cartographer for limo1 ---
-    carto_limo1 = TimerAction(
-        period=2.0,   # let TF bridge initialize first
-        actions=[
-            GroupAction([
-                PushRosNamespace('limo1'),
-                Node(
-                    package='cartographer_ros',
-                    executable='cartographer_node',
-                    name='cartographer_node',
-                    output='screen',
-                    parameters=[{'use_sim_time': True}],
-                    arguments=[
-                        '-configuration_directory', os.path.join(pkg_bringup, 'config'),
-                        '-configuration_basename', 'limo1_2d.lua'
-                    ],
-                    remappings=[
-                        ('scan', '/limo1/scan'),
-                        ('imu',  '/limo1/imu'),
-                        ('map',  '/map'),      # publish global map
-                    ]
-                ),
-                Node(
-                    package='cartographer_ros',
-                    executable='cartographer_occupancy_grid_node',
-                    name='occupancy_grid_node',
-                    output='screen',
-                    parameters=[{'use_sim_time': True}],
-                    remappings=[('map', '/map')]
-                )
-            ])
-        ]
-    )
-
     # --- Launch everything ---
     return LaunchDescription([
         gz_sim,
         spawner,
         bridge_limo1,
         bridge_limo2,
-        carto_limo1
     ])
