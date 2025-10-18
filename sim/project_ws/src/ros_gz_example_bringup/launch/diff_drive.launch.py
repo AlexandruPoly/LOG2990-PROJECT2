@@ -1,65 +1,127 @@
+# Copyright 2022 Open Source Robotics Foundation, Inc.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 import os
+
 from ament_index_python.packages import get_package_share_directory
+
 from launch import LaunchDescription
-from launch.actions import IncludeLaunchDescription, GroupAction, TimerAction, ExecuteProcess
+from launch.actions import DeclareLaunchArgument, TimerAction
+from launch.actions import IncludeLaunchDescription, ExecuteProcess
+from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch.substitutions import PathJoinSubstitution
-from launch_ros.actions import Node, PushRosNamespace
+from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
+
+from launch_ros.actions import Node
+
 
 def generate_launch_description():
-    pkg_bringup = get_package_share_directory('ros_gz_example_bringup')
-    pkg_gazebo  = get_package_share_directory('ros_gz_example_gazebo')
-    pkg_ros_gz  = get_package_share_directory('ros_gz_sim')
+    # Configure ROS nodes for launch
 
-    # --- Gazebo world launch ---
+    # Setup project paths
+    pkg_project_bringup = get_package_share_directory('ros_gz_example_bringup')
+    pkg_project_gazebo = get_package_share_directory('ros_gz_example_gazebo')
+    pkg_ros_gz_sim = get_package_share_directory('ros_gz_sim')
+
+    # Setup to launch the simulator and Gazebo world
     gz_sim = IncludeLaunchDescription(
-        PythonLaunchDescriptionSource(os.path.join(pkg_ros_gz, 'launch', 'gz_sim.launch.py')),
-        launch_arguments={
-            'gz_args': PathJoinSubstitution([pkg_gazebo, 'worlds', 'diff_drive.sdf'])
-        }.items(),
+        PythonLaunchDescriptionSource(
+            os.path.join(pkg_ros_gz_sim, 'launch', 'gz_sim.launch.py')),
+        launch_arguments={'gz_args': PathJoinSubstitution([
+            pkg_project_gazebo,
+            'worlds',
+            'diff_drive.sdf'
+        ])}.items(),
     )
 
-    # --- Spawn random scene ---
-    spawner = TimerAction(
-        period=1.0,
+    # Execute the random spawn script to spawn robots and walls
+    # Use TimerAction to delay spawn until Gazebo is fully initialized
+    spawn_random = TimerAction(
+        period=2.0,
         actions=[
             ExecuteProcess(
-                cmd=[
-                    'python3',
-                    os.path.join(pkg_gazebo, 'worlds', 'spawn_random_scene.py')
-                ],
+                cmd=['python3', os.path.join(pkg_project_gazebo, 'worlds', 'spawn_random_scene.py')],
                 output='screen'
             )
         ]
     )
 
-    # --- Gazebo <-> ROS bridges ---
-    bridge_limo1 = Node(
+    # Bridge ROS topics and Gazebo messages for both robots
+    bridge = Node(
         package='ros_gz_bridge',
         executable='parameter_bridge',
-        name='bridge_limo1',
-        output='screen',
         parameters=[{
-            'config_file': os.path.join(pkg_bringup, 'config', 'ros_gz_example_bridge_limo1.yaml'),
+            'config_file': os.path.join(pkg_project_bringup, 'config', 'ros_gz_two_limos_bridge.yaml'),
+            'qos_overrides./limo1/tf_static.publisher.durability': 'transient_local',
+            'qos_overrides./limo2/tf_static.publisher.durability': 'transient_local',
             'qos_overrides./tf_static.publisher.durability': 'transient_local',
         }],
+        output='screen'
     )
 
-    bridge_limo2 = Node(
-        package='ros_gz_bridge',
-        executable='parameter_bridge',
-        name='bridge_limo2',
-        output='screen',
-        parameters=[{
-            'config_file': os.path.join(pkg_bringup, 'config', 'ros_gz_example_bridge_limo2.yaml'),
-            'qos_overrides./tf_static.publisher.durability': 'transient_local',
-        }],
+    # TF relay for LIMO1 - republish /limo1/tf to /tf
+    tf_relay_limo1 = Node(
+        package='topic_tools',
+        executable='relay',
+        name='tf_relay_limo1',
+        arguments=['/limo1/tf', '/tf'],
+        output='screen'
     )
 
-    # --- Launch everything ---
+    # TF relay for LIMO2 - republish /limo2/tf to /tf
+    tf_relay_limo2 = Node(
+        package='topic_tools',
+        executable='relay',
+        name='tf_relay_limo2',
+        arguments=['/limo2/tf', '/tf'],
+        output='screen'
+    )
+
+    # TF static relay for LIMO1 - republish /limo1/tf_static to /tf_static with correct QoS
+    tf_static_relay_limo1 = Node(
+        package='ros_gz_example_bringup',
+        executable='tf_static_relay.py',
+        name='tf_static_relay_limo1',
+        arguments=['/limo1/tf_static', '/tf_static'],
+        output='screen'
+    )
+
+    # TF static relay for LIMO2 - republish /limo2/tf_static to /tf_static with correct QoS
+    tf_static_relay_limo2 = Node(
+        package='ros_gz_example_bringup',
+        executable='tf_static_relay.py',
+        name='tf_static_relay_limo2',
+        arguments=['/limo2/tf_static', '/tf_static'],
+        output='screen'
+    )
+
+    # Visualize in RViz
+    # rviz = Node(
+    #    package='rviz2',
+    #    executable='rviz2',
+    #    arguments=['-d', os.path.join(pkg_project_bringup, 'config', 'limo_diff_drive.rviz')],
+    #    condition=IfCondition(LaunchConfiguration('rviz'))
+    # )
+
     return LaunchDescription([
         gz_sim,
-        spawner,
-        bridge_limo1,
-        bridge_limo2,
+        # DeclareLaunchArgument('rviz', default_value='true', description='Open RViz.'),
+        spawn_random,
+        bridge,
+        tf_relay_limo1,
+        tf_relay_limo2,
+        tf_static_relay_limo1,
+        tf_static_relay_limo2,
+        # rviz
     ])
