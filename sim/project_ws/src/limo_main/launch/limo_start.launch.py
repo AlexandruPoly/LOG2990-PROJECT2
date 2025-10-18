@@ -71,6 +71,20 @@ def launch_setup(context, *args, **kwargs):
         parameters=[{'use_sim_time': True}]
     )
     
+    # Include Navigation2 stack avec le namespace approprié
+    navigation_launch = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(
+            os.path.join(pkg_limo_main, 'launch', 'navigation.launch.py')
+        ),
+        launch_arguments={
+            'namespace': namespace,
+            'use_sim_time': 'true',
+            'autostart': 'true',
+            'params_file': os.path.join(pkg_limo_main, 'config', 'nav2_multirobot_params.yaml'),
+            'use_composition': 'False',
+            'use_respawn': 'False',
+        }.items()
+    )
     
     return [
         limo_dispatch_node,
@@ -78,6 +92,7 @@ def launch_setup(context, *args, **kwargs):
         limo_mission_node,
         cartographer_node,
         occupancy_grid_node,
+        navigation_launch,
     ]
 
 def generate_launch_description() -> LaunchDescription:
