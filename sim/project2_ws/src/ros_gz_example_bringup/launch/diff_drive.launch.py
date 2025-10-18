@@ -17,7 +17,7 @@ import os
 from ament_index_python.packages import get_package_share_directory
 
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument
+from launch.actions import DeclareLaunchArgument, TimerAction
 from launch.actions import IncludeLaunchDescription, ExecuteProcess
 from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
@@ -32,17 +32,7 @@ def generate_launch_description():
     # Setup project paths
     pkg_project_bringup = get_package_share_directory('ros_gz_example_bringup')
     pkg_project_gazebo = get_package_share_directory('ros_gz_example_gazebo')
-    pkg_project_description = get_package_share_directory('ros_gz_example_description')
     pkg_ros_gz_sim = get_package_share_directory('ros_gz_sim')
-
-    # Load the SDF files for both robots
-    sdf_file_limo1 = os.path.join(pkg_project_description, 'models', 'limo1_diff_drive', 'model.sdf')
-    with open(sdf_file_limo1, 'r') as infp:
-        robot_desc_limo1 = infp.read()
-
-    sdf_file_limo2 = os.path.join(pkg_project_description, 'models', 'limo2_diff_drive', 'model.sdf')
-    with open(sdf_file_limo2, 'r') as infp:
-        robot_desc_limo2 = infp.read()
 
     # Setup to launch the simulator and Gazebo world
     gz_sim = IncludeLaunchDescription(
@@ -55,32 +45,16 @@ def generate_launch_description():
         ])}.items(),
     )
 
-    # Spawn LIMO1 at position (0, 0, 0) directly from SDF file
-    spawn_limo1 = Node(
-        package='ros_gz_sim',
-        executable='create',
-        arguments=[
-            '-name', 'limo1',
-            '-file', sdf_file_limo1,
-            '-x', '0.0',
-            '-y', '0.0',
-            '-z', '0.1',
-        ],
-        output='screen',
-    )
-
-    # Spawn LIMO2 at position (2, 0, 0) - 2 mètres à droite du premier
-    spawn_limo2 = Node(
-        package='ros_gz_sim',
-        executable='create',
-        arguments=[
-            '-name', 'limo2',
-            '-file', sdf_file_limo2,
-            '-x', '2.0',
-            '-y', '0.0',
-            '-z', '0.1',
-        ],
-        output='screen',
+    # Execute the random spawn script to spawn robots and walls
+    # Use TimerAction to delay spawn until Gazebo is fully initialized
+    spawn_random = TimerAction(
+        period=2.0,
+        actions=[
+            ExecuteProcess(
+                cmd=['python3', os.path.join(pkg_project_gazebo, 'worlds', 'spawn_random_scene.py')],
+                output='screen'
+            )
+        ]
     )
 
     # Bridge ROS topics and Gazebo messages for both robots
@@ -143,8 +117,7 @@ def generate_launch_description():
     return LaunchDescription([
         gz_sim,
         # DeclareLaunchArgument('rviz', default_value='true', description='Open RViz.'),
-        spawn_limo1,
-        spawn_limo2,
+        spawn_random,
         bridge,
         tf_relay_limo1,
         tf_relay_limo2,
