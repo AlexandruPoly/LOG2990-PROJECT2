@@ -83,44 +83,14 @@ def generate_launch_description():
         output='screen',
     )
 
-    # Robot state publisher for LIMO1 - without namespace to avoid TF issues
-    robot_state_publisher_limo1 = Node(
-        package='robot_state_publisher',
-        executable='robot_state_publisher',
-        name='robot_state_publisher_limo1',
-        output='both',
-        parameters=[
-            {'use_sim_time': True},
-            {'robot_description': robot_desc_limo1},
-            {'frame_prefix': 'limo1/'},
-        ],
-        remappings=[
-            ('/joint_states', '/limo1/joint_states'),
-        ]
-    )
-
-    # Robot state publisher for LIMO2 - without namespace to avoid TF issues
-    robot_state_publisher_limo2 = Node(
-        package='robot_state_publisher',
-        executable='robot_state_publisher',
-        name='robot_state_publisher_limo2',
-        output='both',
-        parameters=[
-            {'use_sim_time': True},
-            {'robot_description': robot_desc_limo2},
-            {'frame_prefix': 'limo2/'},
-        ],
-        remappings=[
-            ('/joint_states', '/limo2/joint_states'),
-        ]
-    )
-
     # Bridge ROS topics and Gazebo messages for both robots
     bridge = Node(
         package='ros_gz_bridge',
         executable='parameter_bridge',
         parameters=[{
             'config_file': os.path.join(pkg_project_bringup, 'config', 'ros_gz_two_limos_bridge.yaml'),
+            'qos_overrides./limo1/tf_static.publisher.durability': 'transient_local',
+            'qos_overrides./limo2/tf_static.publisher.durability': 'transient_local',
             'qos_overrides./tf_static.publisher.durability': 'transient_local',
         }],
         output='screen'
@@ -144,19 +114,19 @@ def generate_launch_description():
         output='screen'
     )
 
-    # TF static relay for LIMO1 - republish /limo1/tf_static to /tf_static
+    # TF static relay for LIMO1 - republish /limo1/tf_static to /tf_static with correct QoS
     tf_static_relay_limo1 = Node(
-        package='topic_tools',
-        executable='relay',
+        package='ros_gz_example_bringup',
+        executable='tf_static_relay.py',
         name='tf_static_relay_limo1',
         arguments=['/limo1/tf_static', '/tf_static'],
         output='screen'
     )
 
-    # TF static relay for LIMO2 - republish /limo2/tf_static to /tf_static
+    # TF static relay for LIMO2 - republish /limo2/tf_static to /tf_static with correct QoS
     tf_static_relay_limo2 = Node(
-        package='topic_tools',
-        executable='relay',
+        package='ros_gz_example_bringup',
+        executable='tf_static_relay.py',
         name='tf_static_relay_limo2',
         arguments=['/limo2/tf_static', '/tf_static'],
         output='screen'
@@ -176,8 +146,6 @@ def generate_launch_description():
         spawn_limo1,
         spawn_limo2,
         bridge,
-        robot_state_publisher_limo1,
-        robot_state_publisher_limo2,
         tf_relay_limo1,
         tf_relay_limo2,
         tf_static_relay_limo1,
