@@ -55,6 +55,7 @@
       </link>
     </model>
 
+    <!-- Original limo model commented out - now using limo1 and limo2 spawned via launch file
     <model name="limo">
       <self_collide>true</self_collide>
       <pose>0 0 0.35 0 0 0</pose>
@@ -62,5 +63,6 @@
         <uri>package://ros_gz_example_description/models/limo_diff_drive</uri>
       </include>
     </model>
+    -->
   </world>
 </sdf>
