@@ -70,41 +70,8 @@ def generate_launch_description():
         output='screen'
     )
 
-    # TF relay for LIMO1 - republish /limo1/tf to /tf
-    tf_relay_limo1 = Node(
-        package='topic_tools',
-        executable='relay',
-        name='tf_relay_limo1',
-        arguments=['/limo1/tf', '/tf'],
-        output='screen'
-    )
-
-    # TF relay for LIMO2 - republish /limo2/tf to /tf
-    tf_relay_limo2 = Node(
-        package='topic_tools',
-        executable='relay',
-        name='tf_relay_limo2',
-        arguments=['/limo2/tf', '/tf'],
-        output='screen'
-    )
-
-    # TF static relay for LIMO1 - republish /limo1/tf_static to /tf_static with correct QoS
-    tf_static_relay_limo1 = Node(
-        package='ros_gz_example_bringup',
-        executable='tf_static_relay.py',
-        name='tf_static_relay_limo1',
-        arguments=['/limo1/tf_static', '/tf_static'],
-        output='screen'
-    )
-
-    # TF static relay for LIMO2 - republish /limo2/tf_static to /tf_static with correct QoS
-    tf_static_relay_limo2 = Node(
-        package='ros_gz_example_bringup',
-        executable='tf_static_relay.py',
-        name='tf_static_relay_limo2',
-        arguments=['/limo2/tf_static', '/tf_static'],
-        output='screen'
-    )
+    # TF relays are no longer needed - each robot publishes to /limoX/tf
+    # Nav2 now listens on the namespacé topics directly
 
     # Visualize in RViz
     # rviz = Node(
@@ -119,9 +86,6 @@ def generate_launch_description():
         # DeclareLaunchArgument('rviz', default_value='true', description='Open RViz.'),
         spawn_random,
         bridge,
-        tf_relay_limo1,
-        tf_relay_limo2,
-        tf_static_relay_limo1,
-        tf_static_relay_limo2,
+        # TF relays removed - robots now use namespacé TF topics
         # rviz
     ])

@@ -58,6 +58,8 @@ def launch_setup(context, *args, **kwargs):
             ('scan', f'/{namespace}/scan'),
             ('imu',  f'/{namespace}/imu'),
             ('odom', f'/{namespace}/odom'),
+            ('/tf', 'tf'),
+            ('/tf_static', 'tf_static'),
         ]
     )
     
