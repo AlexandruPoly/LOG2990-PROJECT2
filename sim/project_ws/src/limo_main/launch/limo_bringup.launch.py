@@ -26,14 +26,14 @@ def generate_launch_description() -> LaunchDescription:
     
     odom_frame_arg = DeclareLaunchArgument(
         'odom_frame', 
-        default_value='odom',
+        default_value='limo1/odom',
         description='Odometry frame id'
     )
     odom_frame = LaunchConfiguration('odom_frame')
     
     base_frame_arg = DeclareLaunchArgument(
         'base_frame', 
-        default_value='base_link',
+        default_value='limo1/base_link',
         description='Base link frame id'
     )
     base_frame = LaunchConfiguration('base_frame')
@@ -70,7 +70,7 @@ def generate_launch_description() -> LaunchDescription:
         name='static_tf_pub_laser',
         namespace=namespace,
         arguments=[
-            '0', '0', '0.02', '0', '0', '0', '1', 'base_link', 'laser_frame'
+            '0', '0', '0.02', '0', '0', '0', '1', 'limo1/base_link', 'limo1/laser_frame'
         ],
     )
     
