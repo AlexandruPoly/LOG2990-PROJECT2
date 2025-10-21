@@ -1,0 +1,92 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://ros.org/wiki/xacro">
+    
+    <!-- Paramètres du robot -->
+    <xacro:property name="wheelbase" value="0.2"/>
+    <xacro:property name="track" value="0.13"/>
+    <xacro:property name="wheel_vertical_offset" value="-0.10"/>
+    
+    <!-- Namespace parameter -->
+    <xacro:arg name="namespace" default="limo1"/>
+    <xacro:property name="ns" value="$(arg namespace)"/>
+    
+    <!-- Base link (root = namespace) -->
+    <link name="${ns}"/>
+    
+    <!-- Base footprint -->
+    <link name="${ns}/base_footprint"/>
+    
+    <joint name="base_footprint_joint" type="fixed">
+        <parent link="${ns}"/>
+        <child link="${ns}/base_footprint"/>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+    </joint>
+    
+    <!-- Capteur laser -->
+    <link name="${ns}/base_footprint/laser_sensor"/>
+    
+    <joint name="laser_sensor_joint" type="fixed">
+        <parent link="${ns}/base_footprint"/>
+        <child link="${ns}/base_footprint/laser_sensor"/>
+        <origin xyz="0.103 0 -0.034" rpy="0 0 0"/>
+    </joint>
+    
+    <!-- Capteur IMU -->
+    <link name="${ns}/base_footprint/imu_sensor"/>
+    
+    <joint name="imu_sensor_joint" type="fixed">
+        <parent link="${ns}/base_footprint"/>
+        <child link="${ns}/base_footprint/imu_sensor"/>
+        <origin xyz="0.0 0 -0.1" rpy="0 0 0"/>
+    </joint>
+    
+    <!-- Caméra -->
+    <link name="${ns}/base_footprint/sensor_camera"/>
+    
+    <joint name="sensor_camera_joint" type="fixed">
+        <parent link="${ns}/base_footprint"/>
+        <child link="${ns}/base_footprint/sensor_camera"/>
+        <origin xyz="0.084 0 0.3" rpy="0 0 0"/>
+    </joint>
+    
+    <!-- Roue avant gauche -->
+    <link name="${ns}/front_left_wheel_link"/>
+    
+    <joint name="front_left_wheel_joint" type="continuous">
+        <parent link="${ns}"/>
+        <child link="${ns}/front_left_wheel_link"/>
+        <origin xyz="${wheelbase/2} ${track/2} ${wheel_vertical_offset}" rpy="0 0 0"/>
+        <axis xyz="0 1 0"/>
+    </joint>
+    
+    <!-- Roue avant droite -->
+    <link name="${ns}/front_right_wheel_link"/>
+    
+    <joint name="front_right_wheel_joint" type="continuous">
+        <parent link="${ns}"/>
+        <child link="${ns}/front_right_wheel_link"/>
+        <origin xyz="${wheelbase/2} ${-track/2} ${wheel_vertical_offset}" rpy="3.14159 0 0"/>
+        <axis xyz="0 -1 0"/>
+    </joint>
+    
+    <!-- Roue arrière gauche -->
+    <link name="${ns}/rear_left_wheel_link"/>
+    
+    <joint name="rear_left_wheel_joint" type="continuous">
+        <parent link="${ns}"/>
+        <child link="${ns}/rear_left_wheel_link"/>
+        <origin xyz="${-wheelbase/2} ${track/2} ${wheel_vertical_offset}" rpy="0 0 0"/>
+        <axis xyz="0 1 0"/>
+    </joint>
+    
+    <!-- Roue arrière droite -->
+    <link name="${ns}/rear_right_wheel_link"/>
+    
+    <joint name="rear_right_wheel_joint" type="continuous">
+        <parent link="${ns}"/>
+        <child link="${ns}/rear_right_wheel_link"/>
+        <origin xyz="${-wheelbase/2} ${-track/2} ${wheel_vertical_offset}" rpy="3.14159 0 0"/>
+        <axis xyz="0 -1 0"/>
+    </joint>
+    
+</robot>
