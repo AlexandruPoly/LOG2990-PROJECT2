@@ -54,7 +54,7 @@ def generate_launch_description() -> LaunchDescription:
     )
     
     robot_description = ParameterValue(
-        Command(['xacro ', urdf_file]),
+        Command(['xacro ', urdf_file, ' namespace:=', namespace]),
         value_type=str
     )
     
@@ -65,10 +65,7 @@ def generate_launch_description() -> LaunchDescription:
         name='robot_state_publisher',
         namespace=namespace,
         output='screen',
-        parameters=[{
-            'robot_description': robot_description,
-            'frame_prefix': [namespace, '/'],
-        }],
+        parameters=[{'robot_description': robot_description}],
     )
     
     # Joint state publisher - publie les états des joints (roues)
@@ -108,7 +105,7 @@ def generate_launch_description() -> LaunchDescription:
         parameters=[{
             'port_name': port,                
             'odom_frame': [namespace, '/odom'],
-            'base_frame': [namespace, '/base_link'],
+            'base_frame': namespace,  # Utilise juste le namespace comme base_frame (limo1)
             'pub_odom_tf': pub_odom_tf,
             'use_mcnamu': False
         }],
