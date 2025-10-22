@@ -63,6 +63,7 @@ def generate_launch_description() -> LaunchDescription:
         ]
     )
     
+    
     # Static TF publisher for laser frame
     tf_laser_node = Node(
         package='tf2_ros',
@@ -74,6 +75,18 @@ def generate_launch_description() -> LaunchDescription:
             [namespace, '/base_link'],
             [namespace, '/laser_frame']
         ],
+    )
+
+    # TF2 relay to republish all TF under namespace
+    tf2_relay_node = Node(
+        package='tf2_ros',
+        executable='tf2_echo',
+        name='tf2_relay',
+        namespace=namespace,
+        output='screen',
+        parameters=[{
+            'use_sim_time': False,
+        }]
     )
     
     limo_base_node = Node(
@@ -122,6 +135,7 @@ def generate_launch_description() -> LaunchDescription:
         pub_odom_tf_arg,
         ydlidar_node,
         tf_laser_node,
+        tf2_relay_node,
         limo_base_node,
         limo_start,
     ])
