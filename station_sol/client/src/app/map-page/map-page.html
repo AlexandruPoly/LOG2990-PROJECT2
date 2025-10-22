@@ -35,8 +35,10 @@
   [height]="infosH"
   [hideable]="true"
   icon="android"
-  [title]="(robot1Title$ | async) ?? 'Infos robot 1'"
-></app-moveable>
+  [title]="'Robot 1'"
+>
+  {{ (robot1Title | async) ?? 'Infos robot 1' }}
+</app-moveable>
 
 <app-moveable
   [initialX]="5"
@@ -45,5 +47,7 @@
   [height]="infosH"
   [hideable]="true"
   icon="android"
-  [title]="(robot2Title$ | async) ?? 'Infos robot 2'"
-></app-moveable>
+  [title]="'Robot 2'"
+>
+  {{ (robot2Title | async) ?? 'Infos robot 2' }}
+</app-moveable>

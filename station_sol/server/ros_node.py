@@ -32,9 +32,11 @@ class ServerNode(Node):
                 state = data.get('state', 'unknown')
                 self.robot_states[rid] = state
 
-                payload = {"type": "status_update", "robot_id": rid, "state": state}
+                # Créer un payload simple avec uniquement robot_id et state
+                payload = {"robot_id": rid, "state": state}
                 self.get_logger().info(f"[status] {rid} → {state}")
 
+                # Envoyer le payload via WebSocket
                 asyncio.get_running_loop().create_task(manager_ws.broadcast(payload))
 
             except Exception as e:

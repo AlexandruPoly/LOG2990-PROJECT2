@@ -20,9 +20,13 @@ export class RobotStatusWsService {
     this.ws.onmessage = (event) => {
       this.zone.run(() => {
         const payload = JSON.parse(event.data);
-        if (payload.type === 'status_update') {
+        if (payload.robot_id && payload.state) {
+          console.log('Received robot status:', payload);
           const current = { ...this.robots$.value };
-          current[payload.robot_id] = payload;
+          current[payload.robot_id] = {
+            robot_id: payload.robot_id,
+            state: payload.state as 'waiting' | 'in_action' | 'stopped'
+          };
           this.robots$.next(current);
         }
       });

@@ -9,7 +9,7 @@ import { DatePipe } from '@angular/common';
 import { RobotStatusWsService } from '../services/status/ws.service';
 import { Observable } from 'rxjs';
 import { map, startWith } from 'rxjs/operators';
-import { AsyncPipe } from '@angular/common';            // 👈 add this
+import { AsyncPipe } from '@angular/common';
 
 @Component({
   selector: 'app-map-page',
@@ -17,27 +17,37 @@ import { AsyncPipe } from '@angular/common';            // 👈 add this
   imports: [RouterModule, MoveableComponent, ControlBarComponent, DatePipe, AsyncPipe],
   templateUrl: './map-page.html',
   styleUrl: './map-page.scss',
-  standalone: true,
 })
 export class MapPage implements OnInit {
-  constructor(private statusWs: RobotStatusWsService) {}
+  constructor(private statusWs: RobotStatusWsService, private logsService: LogsService) {}
 
-  robot1Title$!: Observable<string>;
-  robot2Title$!: Observable<string>;
+  robot1Title!: Observable<string>;
+  robot2Title!: Observable<string>;
+
+  logs: LogMessage[] = [];
+  private sub?: Subscription;
 
   ngOnInit() {
     // open WS
     this.statusWs.connect();
 
     // build titles from live status
-    this.robot1Title$ = this.statusWs.robot$('limo1').pipe(
+    this.robot1Title = this.statusWs.robot$('limo1').pipe(
       map(r => `Infos robot 1 — ${this.translate(r?.state)}`),
       startWith('Infos robot 1 — Waiting...')
     );
-    this.robot2Title$ = this.statusWs.robot$('limo2').pipe(
+    this.robot2Title = this.statusWs.robot$('limo2').pipe(
       map(r => `Infos robot 2 — ${this.translate(r?.state)}`),
       startWith('Infos robot 2 — Waiting...')
     );
+
+    // subscribe to logs
+    this.sub = this.logsService.connect().subscribe({
+      next: (log) => {
+        this.logs.push(log);
+        if (this.logs.length > 20) this.logs.shift();
+      }
+    });
   }
 
   private translate(state?: string): string {
@@ -47,19 +57,6 @@ export class MapPage implements OnInit {
       case 'stopped': return 'Arrêté';
       default: return '…';
     }
-  }
-  constructor(private logsService: LogsService) {}
-
-  logs: LogMessage[] = [];
-  private sub?: Subscription;
-
-  ngOnInit() {
-    this.sub = this.logsService.connect().subscribe({
-      next: (log) => {
-        this.logs.push(log);
-        if (this.logs.length > 20) this.logs.shift();
-      }
-    });
   }
 
   ngOnDestroy(): void {

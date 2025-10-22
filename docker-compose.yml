@@ -13,15 +13,6 @@ x-server-common: &server-common
     - ros_ws_install:/opt/limo_ws_install:ro
 
 services:
-  client:
-    image: node:20.19.0-alpine
-    working_dir: /app
-    command: sh -c "npm install && npm run start -- --host 0.0.0.0 --port 4200"
-    ports: ["4200:4200"]
-    volumes:
-      - ./station_sol/client:/app
-      - /app/node_modules
-
   # ---- Server pour la SIM (ports exposés, pas de host network)
   server_sim:
     <<: *server-common
