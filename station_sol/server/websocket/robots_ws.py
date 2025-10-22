@@ -3,7 +3,7 @@ from websocket.manager_ws import register, unregister
 
 router = APIRouter()
 
-@router.websocket("/ws/status")
+@router.websocket("/ws/robots")
 async def websocket_status(websocket: WebSocket):
     await websocket.accept()
     await register(websocket)

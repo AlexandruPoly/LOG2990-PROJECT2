@@ -37,7 +37,7 @@
   icon="android"
   [title]="'Robot 1'"
 >
-  {{ (robot1Title | async) ?? 'Infos robot 1' }}
+  {{ robots[0]?.robot_id + ' — ' + robots[0]?.state }}
 </app-moveable>
 
 <app-moveable
@@ -49,5 +49,5 @@
   icon="android"
   [title]="'Robot 2'"
 >
-  {{ (robot2Title | async) ?? 'Infos robot 2' }}
+  {{ robots[1]?.robot_id + ' — ' + robots[1]?.state }}
 </app-moveable>

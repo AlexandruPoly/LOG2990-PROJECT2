@@ -1,6 +1,6 @@
 import { Timestamp } from "rxjs";
 
 export interface Robot {
-  nom: string;
-  etat: 'Attente' | 'En mission';
+  robot_id: string;
+  state: 'waiting' | 'in_action' | 'stopped';
 }

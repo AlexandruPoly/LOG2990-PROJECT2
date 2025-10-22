@@ -5,6 +5,7 @@ from routes.robots import router as robots_router
 from routes.logs import router as logs_router
 from routes.missions import router as missions_router
 from websocket.logs_ws import router as logs_ws_router
+from websocket.robots_ws import router as robots_ws_router
 from fastapi.middleware.cors import CORSMiddleware
 import asyncio
 from ros_manager import RosManager
@@ -54,3 +55,5 @@ app.include_router(robots_router, prefix="/robots")
 app.include_router(logs_router, prefix="/logs")
 app.include_router(missions_router, prefix="/missions")
 app.include_router(logs_ws_router)
+app.include_router(robots_ws_router)
+

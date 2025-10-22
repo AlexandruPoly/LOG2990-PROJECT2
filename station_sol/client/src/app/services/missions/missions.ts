@@ -11,7 +11,7 @@ export class Missions {
       id: 1,
       time: new Date(),
       duration: 5,
-      robots: [{ nom: 'Robot1', etat: 'Attente' }],
+      robots: [{ robot_id: 'Robot1', state: 'waiting' }],
       distance: 100,
       logs: 'Mission 1 logs'
     },
@@ -19,7 +19,7 @@ export class Missions {
       id: 2,
       time: new Date(),
       duration: 10,
-      robots: [{ nom: 'Robot2', etat: 'Attente' }],
+      robots: [{ robot_id: 'Robot2', state: 'in_action' }],
       distance: 200,
       logs: 'Mission 2 logs'
     },
@@ -48,5 +48,4 @@ export class Missions {
       this.missionList[index] = updatedMission;
     }
   }
-
 }

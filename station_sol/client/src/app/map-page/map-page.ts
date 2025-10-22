@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { MoveableComponent } from './moveable/moveable';
 import { ControlBarComponent } from './control-bar/control-bar';
@@ -6,10 +6,9 @@ import { LogMessage } from '@app/models/log.model';
 import { Subscription } from 'rxjs';
 import { LogsService } from '@app/services/logs/logs';
 import { DatePipe } from '@angular/common';
-import { RobotStatusWsService } from '../services/status/ws.service';
-import { Observable } from 'rxjs';
-import { map, startWith } from 'rxjs/operators';
+import { RobotsService } from '@app/services/robots/robots';
 import { AsyncPipe } from '@angular/common';
+import { Robot } from '@app/models/robot.model';
 
 @Component({
   selector: 'app-map-page',
@@ -18,49 +17,37 @@ import { AsyncPipe } from '@angular/common';
   templateUrl: './map-page.html',
   styleUrl: './map-page.scss',
 })
-export class MapPage implements OnInit {
-  constructor(private statusWs: RobotStatusWsService, private logsService: LogsService) {}
-
-  robot1Title!: Observable<string>;
-  robot2Title!: Observable<string>;
-
+export class MapPage implements OnInit, OnDestroy {
+  constructor(private robotsService: RobotsService, private logsService: LogsService) {}
+  private sub: Subscription = new Subscription();
   logs: LogMessage[] = [];
-  private sub?: Subscription;
+  robots: Robot[] = [];
 
   ngOnInit() {
-    // open WS
-    this.statusWs.connect();
-
-    // build titles from live status
-    this.robot1Title = this.statusWs.robot$('limo1').pipe(
-      map(r => `Infos robot 1 — ${this.translate(r?.state)}`),
-      startWith('Infos robot 1 — Waiting...')
-    );
-    this.robot2Title = this.statusWs.robot$('limo2').pipe(
-      map(r => `Infos robot 2 — ${this.translate(r?.state)}`),
-      startWith('Infos robot 2 — Waiting...')
-    );
-
-    // subscribe to logs
-    this.sub = this.logsService.connect().subscribe({
+    // subscribe to logs and robots
+    const logsSub = this.logsService.connect().subscribe({
       next: (log) => {
         this.logs.push(log);
         if (this.logs.length > 20) this.logs.shift();
       }
     });
-  }
 
-  private translate(state?: string): string {
-    switch (state) {
-      case 'waiting': return 'En attente';
-      case 'in_action': return 'En mission';
-      case 'stopped': return 'Arrêté';
-      default: return '…';
-    }
+    const robotsSub = this.robotsService.connect().subscribe({
+      next: (robot) => {
+        if (robot.robot_id === 'limo_1') {
+          this.robots[0] = robot;
+        } else if (robot.robot_id === 'limo_2') {
+          this.robots[1] = robot;
+        }
+      }
+    });
+
+    this.sub.add(logsSub);
+    this.sub.add(robotsSub);
   }
 
   ngOnDestroy(): void {
-    this.sub?.unsubscribe();
+    this.sub.unsubscribe();
   }
 
   onHideableToggle(direction: 'left' | 'right' | 'reset', moveable: MoveableComponent) {

@@ -34,7 +34,9 @@ class ServerNode(Node):
 
                 # Créer un payload simple avec uniquement robot_id et state
                 payload = {"robot_id": rid, "state": state}
-                self.get_logger().info(f"[status] {rid} → {state}")
+                # self.get_logger().info(f"[status] {rid} → {state}")
+                print(f"[BROADCAST] Sending payload: {payload}", flush=True)
+
 
                 # Envoyer le payload via WebSocket
                 asyncio.get_running_loop().create_task(manager_ws.broadcast(payload))
