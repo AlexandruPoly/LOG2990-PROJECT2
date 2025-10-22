@@ -21,7 +21,11 @@ def launch_setup(context, *args, **kwargs):
         namespace=namespace,
         parameters=[{
             'namespace': namespace
-        }]
+        }],
+        remappings=[
+            ('/tf', 'tf'),
+            ('/tf_static', 'tf_static'),
+        ]
     )
 
     limo_identify_node = Node(
@@ -29,7 +33,11 @@ def launch_setup(context, *args, **kwargs):
         executable='identify_node',
         namespace=namespace,
         output='screen',
-        name='identify_node'
+        name='identify_node',
+        remappings=[
+            ('/tf', 'tf'),
+            ('/tf_static', 'tf_static'),
+        ]
     )
 
     limo_mission_node = Node(
@@ -37,7 +45,11 @@ def launch_setup(context, *args, **kwargs):
         executable='mission_node',
         namespace=namespace,
         output='screen',
-        name='mission_node'
+        name='mission_node',
+        remappings=[
+            ('/tf', 'tf'),
+            ('/tf_static', 'tf_static'),
+        ]
     )
     
     # Cartographer pour ce robot - dans son namespace
@@ -55,9 +67,9 @@ def launch_setup(context, *args, **kwargs):
             '-configuration_basename', lua_file
         ],
         remappings=[
-            ('scan', f'/{namespace}/scan'),
-            ('imu',  f'/{namespace}/imu'),
-            ('odom', f'/{namespace}/odom'),
+            ('scan', 'scan'),
+            ('imu',  'imu'),
+            ('odom', 'odom'),
             ('/tf', 'tf'),
             ('/tf_static', 'tf_static'),
         ]
@@ -70,7 +82,11 @@ def launch_setup(context, *args, **kwargs):
         name='occupancy_grid_node',
         namespace=namespace,
         output='screen',
-        parameters=[{'use_sim_time': True}]
+        parameters=[{'use_sim_time': True}],
+        remappings=[
+            ('/tf', 'tf'),
+            ('/tf_static', 'tf_static'),
+        ]
     )
     
     # Include Navigation2 stack avec le namespace approprié
