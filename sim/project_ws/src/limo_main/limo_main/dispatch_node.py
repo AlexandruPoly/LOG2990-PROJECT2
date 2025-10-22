@@ -17,11 +17,28 @@ class DispatchNode(Node):
             String, '/commands', self.command_callback, 10
         )
 
+        
+
         self.identify_pub = self.create_publisher(String, 'identify', 10)
         self.start_mission_pub = self.create_publisher(String, 'start_mission', 10)
         self.stop_mission_pub = self.create_publisher(String, 'stop_mission', 10)
 
         self.get_logger().info(f"[{self.robot_id}] DispatchNode ready (ns={self.get_namespace()})")
+
+
+        # Publisher d'état (absolu → identique pour tous)
+        self.status_pub = self.create_publisher(String, '/fleet/status', 10)
+
+        # État courant
+        self.state = 'waiting'
+        self.publish_state(self.state)
+
+    def publish_state(self, state: str):
+        self.state = state
+        msg = String()
+        msg.data = json.dumps({"robot_id": self.robot_id, "state": state})
+        self.status_pub.publish(msg)
+        self.get_logger().info(f"[{self.robot_id}] state → {state}")
 
     def command_callback(self, msg: String):
         try:
@@ -35,12 +52,15 @@ class DispatchNode(Node):
                 if command == 'IDENTIFY':
                     self.identify_pub.publish(String(data='start'))
                     self.get_logger().info("Published identify start command")
+                    self.publish_state('in_action')
                 elif command == 'START_MISSION':
                     self.start_mission_pub.publish(String(data='start'))
                     self.get_logger().info("Published start mission command")
+                    self.publish_state('in_mission')
                 elif command == 'STOP_MISSION':
                     self.stop_mission_pub.publish(String(data='stop'))
                     self.get_logger().info("Published stop mission command")
+                    self.publish_state('waiting')
         except Exception as e:
             self.get_logger().error(f"Failed to parse command: {e}")
 

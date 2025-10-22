@@ -1,5 +1,6 @@
 <h1>Carte</h1>
 <a routerLink="/history">Voir l'historique des missions</a>
+
 <app-moveable
   [initialX]="rightX - controlsW - 5"
   [initialY]="bottomY - controlsH - 5"
@@ -9,6 +10,7 @@
 >
   <app-control-bar></app-control-bar>
 </app-moveable>
+
 <app-moveable
   [initialX]="rightX - logsW - 5"
   [initialY]="5"
@@ -33,8 +35,9 @@
   [height]="infosH"
   [hideable]="true"
   icon="android"
-  title="Infos robot 1"
+  [title]="(robot1Title$ | async) ?? 'Infos robot 1'"
 ></app-moveable>
+
 <app-moveable
   [initialX]="5"
   [initialY]="bottomY - infosH - 5"
@@ -42,5 +45,5 @@
   [height]="infosH"
   [hideable]="true"
   icon="android"
-  title="Infos robot 2"
+  [title]="(robot2Title$ | async) ?? 'Infos robot 2'"
 ></app-moveable>
