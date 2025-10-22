@@ -45,3 +45,9 @@ docker compose down
   * Modifier du code Angular → le client se recharge automatiquement.
   * Modifier du code FastAPI → le serveur redémarre automatiquement grâce à `--reload`.
 
+
+  # (une fois par session X)
+xhost +local:root
+docker compose --profile sim up
+
+

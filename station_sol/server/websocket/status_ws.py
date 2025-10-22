@@ -9,7 +9,6 @@ async def websocket_status(websocket: WebSocket):
     await register(websocket)
     try:
         while True:
-            # Le client n'envoie rien, on garde la connexion ouverte
             await websocket.receive_text()
     except Exception:
         pass

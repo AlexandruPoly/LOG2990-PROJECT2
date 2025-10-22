@@ -12,7 +12,7 @@ class RosManager:
         if name is None:
             node = node_cls(*args, **kwargs)
         else:
-            node = node_cls(*args, **kwargs)  # name is usually passed inside node constructor if needed
+            node = node_cls(*args, **kwargs)  
         self.nodes[node.get_name()] = node
         return node
 
