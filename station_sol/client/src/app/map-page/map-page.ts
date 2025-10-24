@@ -7,21 +7,22 @@ import { Subscription } from 'rxjs';
 import { LogsService } from '@app/services/logs/logs';
 import { DatePipe } from '@angular/common';
 import { RobotsService } from '@app/services/robots/robots';
-import { AsyncPipe } from '@angular/common';
 import { Robot } from '@app/models/robot.model';
 
 @Component({
   selector: 'app-map-page',
   standalone: true,
-  imports: [RouterModule, MoveableComponent, ControlBarComponent, DatePipe, AsyncPipe],
+  imports: [RouterModule, MoveableComponent, ControlBarComponent, DatePipe],
   templateUrl: './map-page.html',
   styleUrl: './map-page.scss',
 })
 export class MapPage implements OnInit, OnDestroy {
-  constructor(private robotsService: RobotsService, private logsService: LogsService) {}
   private sub: Subscription = new Subscription();
   logs: LogMessage[] = [];
   robots: Robot[] = [];
+  constructor(private robotsService: RobotsService, private logsService: LogsService) {
+    this.robots = this.robotsService.robots;
+  }
 
   ngOnInit() {
     // subscribe to logs and robots

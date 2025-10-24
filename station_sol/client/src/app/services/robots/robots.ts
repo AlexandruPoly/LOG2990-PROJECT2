@@ -8,6 +8,7 @@ import { webSocket, WebSocketSubject } from 'rxjs/webSocket';
 export class RobotsService implements OnDestroy {
   private socket$: WebSocketSubject<Robot> | null = null;
   private readonly WS_URL = 'ws://localhost:8000/ws/robots';
+  robots: Robot[] = [];
 
   constructor() {
     console.log('[RobotsService] initialized');
@@ -25,7 +26,14 @@ export class RobotsService implements OnDestroy {
 
     return this.socket$.pipe(
       tap({
-        next: robot => console.log('[RobotsService] Received robot:', robot),
+        next: robot => {
+          console.log('[RobotsService] Received robot:', robot);
+          if (robot.robot_id == "limo1") {
+            this.robots[0] = robot;
+          } else if (robot.robot_id == "limo2") {
+            this.robots[1] = robot;
+          }
+        },
         error: err => console.error('[RobotsService] WebSocket error:', err),
         complete: () => console.log('[RobotsService] WebSocket closed'),
       }),
