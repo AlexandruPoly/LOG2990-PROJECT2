@@ -1,11 +1,14 @@
 import { Injectable } from '@angular/core';
 import { Mission } from '@app/models/mission.model';
+import { Requests } from '../requests/requests.service';
 
 @Injectable({
   providedIn: 'root'
 })
 
 export class Missions {
+  constructor(private requests: Requests) {}
+
   private missionList: Mission[] = [
     {
       id: 1,
@@ -29,8 +32,20 @@ export class Missions {
     const randomIndex = Math.floor(Math.random() * this.missionList.length);
     return this.missionList[randomIndex];
   }
-  
-  get Missions(): Mission[] {
+
+  loadMissions(): void {
+      this.requests.get('missions').subscribe({
+        next: (response) => {
+          console.log('Missions retrieved:', response);
+          this.missionList = response as Mission[];
+        },
+        error: (error) => {
+          console.error('Error getting missions:', error);
+        }
+      });
+  }
+
+  get missions(): Mission[] {
     return this.missionList;
   }
 

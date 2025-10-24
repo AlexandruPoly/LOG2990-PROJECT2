@@ -16,9 +16,11 @@ export class HistoryPage {
     console.log(mission.logs);
   }
 
-  constructor(private missionsService: Missions) {}
+  constructor(private missionsService: Missions) {
+    this.missionsService.loadMissions();
+  }
 
   get missions() {
-    return this.missionsService.Missions;
+    return this.missionsService.missions;
   }
 }
