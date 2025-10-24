@@ -39,7 +39,7 @@ class ServerNode(Node):
 
 
                 # Envoyer le payload via WebSocket
-                asyncio.get_running_loop().create_task(manager_ws.broadcast(payload))
+                asyncio.get_running_loop().create_task(manager_ws.send_robot(payload))
 
             except Exception as e:
                 self.get_logger().error(f"Failed to parse status: {e}")

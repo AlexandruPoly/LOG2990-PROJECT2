@@ -6,11 +6,11 @@ router = APIRouter()
 @router.websocket("/ws/robots")
 async def websocket_status(websocket: WebSocket):
     await websocket.accept()
-    await register(websocket)
+    await register(websocket, "robots")
     try:
         while True:
             await websocket.receive_text()
     except Exception:
         pass
     finally:
-        await unregister(websocket)
+        await unregister(websocket, "robots")
