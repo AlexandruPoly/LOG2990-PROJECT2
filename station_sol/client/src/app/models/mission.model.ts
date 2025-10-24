@@ -1,10 +1,2 @@
-import { Robot } from "./robot.model";
-
-export interface Mission {
-    id: number;
-    time: Date;
-    duration: number; // in minutes
-    robots: Robot[];
-    distance: number; // in meters
-    logs: string;
-}
+import type { components } from "../../types/api";
+export type Mission = components["schemas"]["MissionRead"];
