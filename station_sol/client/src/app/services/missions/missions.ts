@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Mission } from '@app/models/mission.model';
+import { Mission } from '../../models/mission.model';
 
 @Injectable({
   providedIn: 'root'
