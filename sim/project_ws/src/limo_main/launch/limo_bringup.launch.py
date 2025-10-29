@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, Command
 from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch_ros.actions import Node, LifecycleNode
@@ -77,6 +77,21 @@ def generate_launch_description() -> LaunchDescription:
         remappings=[
             ('/scan', 'scan'),
         ]
+    )
+
+    limo_xacro_path = PathJoinSubstitution([
+        FindPackageShare('limo_description'),
+        'urdf',
+        'limo_xacro.xacro'
+    ])
+
+    robot_state_publisher_node = Node(
+        package='robot_state_publisher',
+        executable='robot_state_publisher',
+        output='screen',
+        parameters=[{
+            'robot_description': Command(['xacro ', limo_xacro_path])
+        }]
     )
     
     limo_base_node = Node(
