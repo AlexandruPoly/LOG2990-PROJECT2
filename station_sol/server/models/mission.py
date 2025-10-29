@@ -1,6 +1,7 @@
 from sqlalchemy import Column, Integer, String, Boolean, TIMESTAMP
 from datetime import datetime
 from models.base import Base
+from utils.sqlalchemy_to_pydantic import sqlalchemy_to_pydantic
 
 class Mission(Base):
     __tablename__ = 'missions'
@@ -17,3 +18,5 @@ class Mission(Base):
         if self.end_time and self.start_time:
             return (self.end_time - self.start_time).total_seconds()
         return None
+
+MissionModel = sqlalchemy_to_pydantic(Mission)

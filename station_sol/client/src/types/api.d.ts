@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+    "/robots/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get State */
+        get: operations["get_state_robots__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/robots/start": {
         parameters: {
             query?: never;
@@ -98,25 +115,20 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
-        /** MissionRead */
-        MissionRead: {
+        /** MissionSchema */
+        MissionSchema: {
             /** Id */
             id: number;
-            /**
-             * Start Time
-             * Format: date-time
-             */
-            start_time: string;
+            /** Start Time */
+            start_time: string | null;
             /** End Time */
-            end_time?: string | null;
+            end_time: string | null;
             /** Robots */
-            robots?: string | null;
+            robots: string | null;
             /** Distance */
-            distance?: number | null;
+            distance: number | null;
             /** Is Simulation */
-            is_simulation?: boolean | null;
-            /** Duration */
-            duration?: number | null;
+            is_simulation: boolean | null;
         };
         /** MultiRobotRequest */
         MultiRobotRequest: {
@@ -141,6 +153,37 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    get_state_robots__get: {
+        parameters: {
+            query: {
+                robot_id: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     start_robots_start_post: {
         parameters: {
             query?: never;
@@ -288,7 +331,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["MissionRead"][];
+                    "application/json": components["schemas"]["MissionSchema"][];
                 };
             };
             /** @description Validation Error */
