@@ -54,7 +54,6 @@ def generate_launch_description() -> LaunchDescription:
             'port_name': port,                
             'odom_frame': [namespace, '/odom'],
             'base_frame': [namespace, '/base_link'],
-            'pub_odom_tf': pub_odom_tf,
             'use_mcnamu': False
         }],
         remappings=[
