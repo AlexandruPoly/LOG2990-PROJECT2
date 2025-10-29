@@ -17,7 +17,10 @@ class DispatchNode(Node):
             String, '/commands', self.command_callback, 10
         )
 
-        
+        # Listen for identify completion
+        self.done_sub = self.create_subscription(
+            String, 'done', self.on_done, 10
+        )
 
         self.identify_pub = self.create_publisher(String, 'identify', 10)
         self.start_mission_pub = self.create_publisher(String, 'start_mission', 10)
@@ -63,6 +66,11 @@ class DispatchNode(Node):
                     self.publish_state('waiting')
         except Exception as e:
             self.get_logger().error(f"Failed to parse command: {e}")
+
+    def on_done(self, msg: String):
+        # When identify finishes, revert state to waiting
+        self.get_logger().info("Sequence completed, reverting state to 'waiting'")
+        self.publish_state('waiting')
 
 def main(args=None):
     rclpy.init(args=args)

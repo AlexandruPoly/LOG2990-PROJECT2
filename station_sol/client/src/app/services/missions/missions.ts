@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
-import { Mission } from '@app/models/mission.model';
+import { Mission, ApiMission } from '@app/models/mission.model';
+import { Robot } from '@app/models/robot.model';
 import { Requests } from '../requests/requests.service';
 
 @Injectable({
@@ -12,19 +13,23 @@ export class Missions {
   private missionList: Mission[] = [
     {
       id: 1,
-      time: new Date(),
-      duration: 5,
-      robots: [{ robot_id: 'Robot1', state: 'waiting' }],
+      start_time: new Date().toISOString(),
+      end_time: null,
       distance: 100,
-      logs: 'Mission 1 logs'
+      is_simulation: true,
+      robots: [{ robot_id: 'limo1', state: 'waiting' }],
+      duration: 5,
+      logs: 'Mission 1 logs',
     },
     {
       id: 2,
-      time: new Date(),
-      duration: 10,
-      robots: [{ robot_id: 'Robot2', state: 'in_action' }],
+      start_time: new Date().toISOString(),
+      end_time: null,
       distance: 200,
-      logs: 'Mission 2 logs'
+      is_simulation: false,
+      robots: [{ robot_id: 'limo2', state: 'in_action' }],
+      duration: 10,
+      logs: 'Mission 2 logs',
     },
   ];
 
@@ -34,15 +39,32 @@ export class Missions {
   }
 
   loadMissions(): void {
-      this.requests.get('missions').subscribe({
-        next: (response) => {
-          console.log('Missions retrieved:', response);
-          this.missionList = response as Mission[];
-        },
-        error: (error) => {
-          console.error('Error getting missions:', error);
-        }
-      });
+    this.requests.get<ApiMission[]>('missions').subscribe({
+      next: (response) => {
+        console.log('Missions retrieved:', response);
+        // Transform API missions (robots as CSV string) into UI missions (robots as Robot[])
+        this.missionList = (response || []).map((m) => {
+          const csv = (m as any).robot_ids ?? (m as any).robots; // support both field names
+          const robots: Robot[] = (csv ? String(csv).split(',') : [])
+            .map((id) => id.trim())
+            .filter((id) => id.length > 0)
+            .map((id) => ({ robot_id: id, state: 'waiting' as const }));
+
+          const mission: Mission = {
+            id: m.id,
+            start_time: m.start_time,
+            end_time: m.end_time,
+            distance: m.distance,
+            is_simulation: m.is_simulation,
+            robots,
+          };
+          return mission;
+        });
+      },
+      error: (error) => {
+        console.error('Error getting missions:', error);
+      }
+    });
   }
 
   get missions(): Mission[] {

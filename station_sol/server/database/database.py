@@ -46,7 +46,7 @@ def read_db():
     missions = session.query(Mission).all()
     print("[DB] Current missions:", flush=True)
     for mission in missions:
-        print(mission.id, mission.timestamp, mission.robots)
+        print(mission.id, mission.start_time, mission.robot_ids)
     print("-----", flush=True)
 
     session.close()

@@ -35,9 +35,9 @@ export class MapPage implements OnInit, OnDestroy {
 
     const robotsSub = this.robotsService.connect().subscribe({
       next: (robot) => {
-        if (robot.robot_id === 'limo_1') {
+        if (robot.robot_id === 'limo1') {
           this.robots[0] = robot;
-        } else if (robot.robot_id === 'limo_2') {
+        } else if (robot.robot_id === 'limo2') {
           this.robots[1] = robot;
         }
       }

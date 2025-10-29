@@ -123,8 +123,8 @@ export interface components {
             start_time: string | null;
             /** End Time */
             end_time: string | null;
-            /** Robots */
-            robots: string | null;
+            /** Robot Ids */
+            robot_ids: string | null;
             /** Distance */
             distance: number | null;
             /** Is Simulation */

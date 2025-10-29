@@ -28,9 +28,9 @@ export class RobotsService implements OnDestroy {
       tap({
         next: robot => {
           console.log('[RobotsService] Received robot:', robot);
-          if (robot.robot_id == "limo1") {
+          if (robot.robot_id === 'limo1') {
             this.robots[0] = robot;
-          } else if (robot.robot_id == "limo2") {
+          } else if (robot.robot_id === 'limo2') {
             this.robots[1] = robot;
           }
         },

@@ -10,16 +10,32 @@ router = APIRouter()
 class MultiRobotRequest(BaseModel):
     robot_ids: list[str]  # use strings like "limo1", "limo2" or just "all"
 
+def _normalize_robot_id(rid: str) -> str:
+    """Normalize incoming robot identifiers.
+    - Keep special keyword 'all' as-is
+    - Lowercase
+    - Remove underscores
+    """
+    if not isinstance(rid, str):
+        return rid
+    r = rid.strip()
+    if r.lower() == "all":
+        return "all"
+    return r.replace("_", "").lower()
+
 def process_command(req: MultiRobotRequest, command: str, request: Request):
     # read_db()  # for debugging
-    if "all" in req.robot_ids:
+    # Normalize IDs first so we never publish limo_1 etc.
+    robot_ids = [_normalize_robot_id(r) for r in req.robot_ids]
+
+    if "all" in robot_ids:
         server_node = request.app.state.server_node
         server_node.send_command(target="all", command=command)
     else:
-        for rid in req.robot_ids:
+        for rid in robot_ids:
             server_node = request.app.state.server_node
             server_node.send_command(target=rid, command=command)
-    return {"status": "sent", "targets": req.robot_ids, "command": command}
+    return {"status": "sent", "targets": robot_ids, "command": command}
 
 def get_db():
     db = SessionLocal()
@@ -30,19 +46,22 @@ def get_db():
 
 @router.get("/")
 def get_state(robot_id: int, db=Depends(get_db)):
-    return  db.query(Robot).filter(Robot.id == robot_id).first()
+    return  db.query(Robot).filter(Robot.robot_id == robot_id).first()
 
 @router.post("/start")
 def start(req: MultiRobotRequest, request: Request):
     # 1) persist mission in DB
-    mission = Mission( robots=",".join(req.robot_ids) , distance=0 )
+    # Store normalized robot ids in the mission record
+    norm_ids = [_normalize_robot_id(r) for r in req.robot_ids]
+    mission = Mission( robot_ids=",".join(norm_ids) , distance=0 )
     add_res = add_mission_db(mission)
     if not add_res.get("ok"):
         return {"status": "error", "detail": add_res.get("error")}
     mission_id = add_res.get("mission_id")
 
     # 2) send ROS command
-    resp = process_command(req, "START_MISSION", request)
+    # Reuse normalized ids for command dispatch
+    resp = process_command(MultiRobotRequest(robot_ids=norm_ids), "START_MISSION", request)
     resp["mission_id"] = mission_id
     return resp
 
