@@ -56,9 +56,9 @@ def generate_launch_description():
     #              https://github.com/ros2/launch_ros/issues/56
     # NO TF remapping - Nav2 will listen on global /tf and /tf_static
     # since TF relays publish all robot frames there
-    #remappings = []
-    remappings = [('/tf', 'tf'),
-                  ('/tf_static', 'tf_static')]
+    remappings = []
+    #remappings = [('/tf', 'tf'),
+    #              ('/tf_static', 'tf_static')]
 
     # Create our own temporary YAML files that include substitutions
     param_substitutions = {
