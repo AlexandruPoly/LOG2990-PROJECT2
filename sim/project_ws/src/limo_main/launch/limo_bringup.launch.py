@@ -102,8 +102,11 @@ def generate_launch_description() -> LaunchDescription:
         description_share = get_package_share_directory('limo_ros2')
 
     xacro_file = os.path.join(description_share, 'urdf', 'limo_xacro.xacro')
-    # Use the `xacro` CLI to process the file when the launch executes.
-    robot_description_config = Command(['xacro ', xacro_file])
+    try:
+        import xacro as _xacro  # type: ignore
+        robot_description_config = _xacro.process_file(xacro_file).toxml()
+    except Exception:
+        robot_description_config = Command(['python3', '-m', 'xacro', xacro_file])
 
     robot_state_publisher_node = Node(
         package='robot_state_publisher',
