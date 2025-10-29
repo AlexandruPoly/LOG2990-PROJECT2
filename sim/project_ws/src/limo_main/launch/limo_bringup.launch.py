@@ -23,6 +23,42 @@ def generate_launch_description() -> LaunchDescription:
         description='Port série du robot'
     )
     port = LaunchConfiguration('port')
+    
+    # TF frame arguments
+    odom_frame_arg = DeclareLaunchArgument(
+        'odom_frame', 
+        default_value='odom',
+        description='Odometry frame id'
+    )
+    odom_frame = LaunchConfiguration('odom_frame')
+    
+    base_frame_arg = DeclareLaunchArgument(
+        'base_frame', 
+        default_value='base_link',
+        description='Base link frame id'
+    )
+    base_frame = LaunchConfiguration('base_frame')
+    
+    odom_topic_arg = DeclareLaunchArgument(
+        'odom_topic_name', 
+        default_value='odom',
+        description='Odometry topic name'
+    )
+    odom_topic = LaunchConfiguration('odom_topic_name')
+    
+    pub_odom_tf_arg = DeclareLaunchArgument(
+        'pub_odom_tf', 
+        default_value='True',
+        description='Publish odom to base_link transform'
+    )
+    pub_odom_tf = LaunchConfiguration('pub_odom_tf')
+    
+    control_rate_arg = DeclareLaunchArgument(
+        'control_rate', 
+        default_value='50',
+        description='Control loop update rate'
+    )
+    control_rate = LaunchConfiguration('control_rate')
 
     
     # YDLidar configuration
@@ -52,8 +88,11 @@ def generate_launch_description() -> LaunchDescription:
         emulate_tty=True,
         parameters=[{
             'port_name': port,                
-            'odom_frame': [namespace, '/odom'],
-            'base_frame': [namespace, '/base_link'],
+            'odom_frame': [namespace, '/', odom_frame],
+            'base_frame': [namespace, '/', base_frame],
+            'odom_topic_name': odom_topic,
+            'pub_odom_tf': pub_odom_tf,
+            'control_rate': control_rate,
             'use_mcnamu': False
         }],
         remappings=[
@@ -81,6 +120,11 @@ def generate_launch_description() -> LaunchDescription:
     return LaunchDescription([
         namespace_arg,
         port_arg,
+        odom_frame_arg,
+        base_frame_arg,
+        odom_topic_arg,
+        pub_odom_tf_arg,
+        control_rate_arg,
         ydlidar_node,
         limo_base_node,
         limo_start,
