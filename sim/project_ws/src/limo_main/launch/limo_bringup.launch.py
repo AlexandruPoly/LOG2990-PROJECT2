@@ -106,7 +106,9 @@ def generate_launch_description() -> LaunchDescription:
         import xacro as _xacro  # type: ignore
         robot_description_config = _xacro.process_file(xacro_file).toxml()
     except Exception:
-        robot_description_config = Command(['python3', '-m', 'xacro', xacro_file])
+        # Ensure tokens include spaces so concatenation produces a valid
+        # command string like: "python3 -m xacro /path/to/file"
+        robot_description_config = Command(['python3 ', '-m ', 'xacro ', xacro_file])
 
     robot_state_publisher_node = Node(
         package='robot_state_publisher',
