@@ -21,11 +21,7 @@ def launch_setup(context, *args, **kwargs):
         namespace=namespace,
         parameters=[{
             'namespace': namespace
-        }],
-        remappings=[
-            ('/tf', 'tf'),
-            ('/tf_static', 'tf_static'),
-        ]
+        }]
     )
 
     limo_identify_node = Node(
@@ -33,11 +29,7 @@ def launch_setup(context, *args, **kwargs):
         executable='identify_node',
         namespace=namespace,
         output='screen',
-        name='identify_node',
-        remappings=[
-            ('/tf', 'tf'),
-            ('/tf_static', 'tf_static'),
-        ]
+        name='identify_node'
     )
 
     limo_mission_node = Node(
@@ -45,11 +37,7 @@ def launch_setup(context, *args, **kwargs):
         executable='mission_node',
         namespace=namespace,
         output='screen',
-        name='mission_node',
-        remappings=[
-            ('/tf', 'tf'),
-            ('/tf_static', 'tf_static'),
-        ]
+        name='mission_node'
     )
     
     # Cartographer pour ce robot - dans son namespace
@@ -69,9 +57,7 @@ def launch_setup(context, *args, **kwargs):
         remappings=[
             ('scan', 'scan'),
             ('imu',  'imu'),
-            ('odom', 'odom'),
-            ('/tf', 'tf'),
-            ('/tf_static', 'tf_static'),
+            ('odom', 'odom')
         ]
     )
     
@@ -82,11 +68,7 @@ def launch_setup(context, *args, **kwargs):
         name='occupancy_grid_node',
         namespace=namespace,
         output='screen',
-        parameters=[{'use_sim_time': True}],
-        remappings=[
-            ('/tf', 'tf'),
-            ('/tf_static', 'tf_static'),
-        ]
+        parameters=[{'use_sim_time': True}]
     )
     
     # Include Navigation2 stack avec le namespace approprié
