@@ -45,6 +45,29 @@ def generate_launch_description() -> LaunchDescription:
     )
     pub_odom_tf = LaunchConfiguration('pub_odom_tf')
     
+    # Robot description
+    limo_description_share_dir = get_package_share_directory('limo_description')
+    urdf_file = os.path.join(limo_description_share_dir, 'urdf', 'limo_four_diff.xacro')
+    
+    # Process xacro file with namespace prefix
+    robot_description = Command([
+        'xacro ', urdf_file,
+        ' prefix:=', namespace, '/'
+    ])
+    
+    # Robot State Publisher - publishes TF for robot with namespace prefix
+    robot_state_publisher_node = Node(
+        package='robot_state_publisher',
+        executable='robot_state_publisher',
+        name='robot_state_publisher',
+        namespace=namespace,
+        output='screen',
+        parameters=[{
+            'robot_description': robot_description,
+            'frame_prefix': [namespace, '/']
+        }]
+    )
+    
     # YDLidar configuration
     ydlidar_share_dir = get_package_share_directory('ydlidar_ros2_driver')
     ydlidar_params_file = os.path.join(ydlidar_share_dir, 'params', 'ydlidar.yaml')
@@ -60,11 +83,8 @@ def generate_launch_description() -> LaunchDescription:
         parameters=[ydlidar_params_file],
         remappings=[
             ('/scan', 'scan'),
-            ('/tf', 'tf'),
-            ('/tf_static', 'tf_static'),
         ]
     )
-    
     
     limo_base_node = Node(
         package='limo_base',
@@ -85,43 +105,7 @@ def generate_launch_description() -> LaunchDescription:
             ('/cmd_vel', 'cmd_vel'),
             ('/limo_status', 'limo_status'),
             ('/imu', 'imu'),
-            ('/tf', 'tf'),
-            ('/tf_static', 'tf_static'),
         ]
-    )
-
-    # robot_description (xacro -> URDF) and robot_state_publisher
-    # Find the xacro file in the description package and prepare a command
-    # substitution so robot_state_publisher gets the full URDF string at
-    # launch-time. This avoids requiring the python `xacro` module to be
-    # importable in the environment running this script.
-    try:
-        description_share = get_package_share_directory('limo_description')
-    except Exception:
-        # fallback: sometimes package path differs
-        description_share = get_package_share_directory('limo_ros2')
-
-    xacro_file = os.path.join(description_share, 'urdf', 'limo_xacro.xacro')
-    try:
-        import xacro as _xacro  # type: ignore
-        robot_description_config = _xacro.process_file(xacro_file).toxml()
-    except Exception:
-        # Ensure tokens include spaces so concatenation produces a valid
-        # command string like: "python3 -m xacro /path/to/file"
-        robot_description_config = Command(['python3 ', '-m ', 'xacro ', xacro_file])
-
-    robot_state_publisher_node = Node(
-        package='robot_state_publisher',
-        executable='robot_state_publisher',
-        name='robot_state_publisher',
-        namespace=namespace,
-        output='screen',
-        parameters=[{
-            'robot_description': robot_description_config,
-            # prepend namespace as a frame prefix so the robot frames
-            # live under the namespace (e.g. "limo1/base_link").
-            'frame_prefix': [namespace, '/']
-        }]
     )
 
     # Lancer votre code personnel
@@ -144,8 +128,8 @@ def generate_launch_description() -> LaunchDescription:
         odom_frame_arg,
         base_frame_arg,
         pub_odom_tf_arg,
-        ydlidar_node,
         robot_state_publisher_node,
+        ydlidar_node,
         limo_base_node,
         limo_start,
     ])
