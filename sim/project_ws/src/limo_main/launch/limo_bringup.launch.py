@@ -134,6 +134,7 @@ def generate_launch_description() -> LaunchDescription:
     
     return LaunchDescription([
         namespace_arg,
+        robot_state_publisher_node,
         port_arg,
         odom_frame_arg,
         base_frame_arg,
