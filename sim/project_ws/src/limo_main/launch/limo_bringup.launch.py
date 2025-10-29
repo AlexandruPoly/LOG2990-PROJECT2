@@ -82,9 +82,6 @@ def generate_launch_description() -> LaunchDescription:
     return LaunchDescription([
         namespace_arg,
         port_arg,
-        odom_frame_arg,
-        base_frame_arg,
-        pub_odom_tf_arg,
         ydlidar_node,
         limo_base_node,
         limo_start,
