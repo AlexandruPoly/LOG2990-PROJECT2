@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
-from launch.substitutions import LaunchConfiguration, PathJoinSubstitution, Command
+from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch_ros.actions import Node, LifecycleNode
 from launch_ros.substitutions import FindPackageShare
@@ -45,29 +45,6 @@ def generate_launch_description() -> LaunchDescription:
     )
     pub_odom_tf = LaunchConfiguration('pub_odom_tf')
     
-    # Robot description
-    limo_description_share_dir = get_package_share_directory('limo_description')
-    urdf_file = os.path.join(limo_description_share_dir, 'urdf', 'limo_four_diff.xacro')
-    
-    # Process xacro file with namespace prefix using Command
-    robot_description = Command([
-        'ros2 run xacro xacro ', urdf_file,
-        ' prefix:=', namespace, '/'
-    ])
-    
-    # Robot State Publisher - publishes TF for robot with namespace prefix
-    robot_state_publisher_node = Node(
-        package='robot_state_publisher',
-        executable='robot_state_publisher',
-        name='robot_state_publisher',
-        namespace=namespace,
-        output='screen',
-        parameters=[{
-            'robot_description': robot_description,
-            'frame_prefix': [namespace, '/']
-        }]
-    )
-    
     # YDLidar configuration
     ydlidar_share_dir = get_package_share_directory('ydlidar_ros2_driver')
     ydlidar_params_file = os.path.join(ydlidar_share_dir, 'params', 'ydlidar.yaml')
@@ -104,7 +81,7 @@ def generate_launch_description() -> LaunchDescription:
             ('/odom', 'odom'),
             ('/cmd_vel', 'cmd_vel'),
             ('/limo_status', 'limo_status'),
-            ('/imu', 'imu'),
+            ('/imu', 'imu')
         ]
     )
 
@@ -128,8 +105,8 @@ def generate_launch_description() -> LaunchDescription:
         odom_frame_arg,
         base_frame_arg,
         pub_odom_tf_arg,
-        robot_state_publisher_node,
         ydlidar_node,
+        tf_laser_node,
         limo_base_node,
         limo_start,
     ])
