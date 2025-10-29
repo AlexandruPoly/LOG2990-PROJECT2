@@ -106,7 +106,6 @@ def generate_launch_description() -> LaunchDescription:
         base_frame_arg,
         pub_odom_tf_arg,
         ydlidar_node,
-        tf_laser_node,
         limo_base_node,
         limo_start,
     ])
