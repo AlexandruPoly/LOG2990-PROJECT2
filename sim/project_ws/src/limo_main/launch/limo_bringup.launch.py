@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
-from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
+from launch.substitutions import LaunchConfiguration, PathJoinSubstitution, Command
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch_ros.actions import Node, LifecycleNode
 from launch_ros.substitutions import FindPackageShare
 from ament_index_python.packages import get_package_share_directory
 import os
-import xacro
 
 def generate_launch_description() -> LaunchDescription:
     # Arguments
@@ -50,12 +49,11 @@ def generate_launch_description() -> LaunchDescription:
     limo_description_share_dir = get_package_share_directory('limo_description')
     urdf_file = os.path.join(limo_description_share_dir, 'urdf', 'limo_four_diff.xacro')
     
-    # Process xacro file with namespace prefix
-    robot_description_config = xacro.process_file(
-        urdf_file,
-        mappings={'prefix': [namespace, '/']}
-    )
-    robot_description = robot_description_config.toxml()
+    # Process xacro file with namespace prefix using Command
+    robot_description = Command([
+        'ros2 run xacro xacro ', urdf_file,
+        ' prefix:=', namespace, '/'
+    ])
     
     # Robot State Publisher - publishes TF for robot with namespace prefix
     robot_state_publisher_node = Node(
