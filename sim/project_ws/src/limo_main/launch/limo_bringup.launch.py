@@ -96,7 +96,6 @@ def launch_setup(context, *args, **kwargs):
         package='robot_state_publisher',
         executable='robot_state_publisher',
         output='screen',
-        namespace=namespace,
         parameters=[{
             'robot_description': robot_description,
             'frame_prefix': f'{namespace}/'
@@ -115,7 +114,7 @@ def launch_setup(context, *args, **kwargs):
             'odom_frame': f'{namespace}/{odom_frame}',
             'base_frame': f'{namespace}/base_footprint',
             'odom_topic_name': 'odom',
-            'pub_odom_tf': True,  # Doit publier odom -> base_footprint
+            'pub_odom_tf': True,
             'control_rate': int(control_rate),
             'use_mcnamu': False
         }],
