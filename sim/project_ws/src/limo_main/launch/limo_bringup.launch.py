@@ -115,7 +115,7 @@ def launch_setup(context, *args, **kwargs):
             'odom_frame': f'{namespace}/{odom_frame}',
             'base_frame': f'{namespace}/base_footprint',
             'odom_topic_name': 'odom',
-            'pub_odom_tf': pub_odom_tf_val,
+            'pub_odom_tf': True,  # Doit publier odom -> base_footprint
             'control_rate': int(control_rate),
             'use_mcnamu': False
         }],
