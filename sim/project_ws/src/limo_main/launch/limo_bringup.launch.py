@@ -7,6 +7,7 @@ from launch_ros.actions import Node, LifecycleNode
 from launch_ros.substitutions import FindPackageShare
 from ament_index_python.packages import get_package_share_directory
 import os
+import xacro
 
 def generate_launch_description() -> LaunchDescription:
     # Arguments
@@ -83,22 +84,23 @@ def launch_setup(context, *args, **kwargs):
     )
 
     limo_description_share = get_package_share_directory('limo_description')
-    urdf_file = os.path.join(limo_description_share, 'urdf', 'limo_base.urdf')
+    xacro_file = os.path.join(limo_description_share, 'urdf', 'limo_multirobot.xacro')
+    robot_description_config = xacro.process_file(xacro_file)
+    robot_description = robot_description_config.toxml()
     
-    with open(urdf_file, 'r') as f:
-        robot_description = f.read()
+
+    robot_description = robot_description.replace('name="base_footprint"', f'name="base_footprint"')
+    robot_description = robot_description.replace('link="base_footprint"', f'link="base_footprint"')
 
     robot_state_publisher_node = Node(
         package='robot_state_publisher',
         executable='robot_state_publisher',
         output='screen',
-        namespace=namespace,
         parameters=[{
             'robot_description': robot_description,
             'frame_prefix': f'{namespace}/'
         }]
     )
-
     
     limo_base_node = Node(
         package='limo_base',
