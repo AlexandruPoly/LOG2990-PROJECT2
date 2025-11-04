@@ -97,9 +97,21 @@ def launch_setup(context, *args, **kwargs):
         package='robot_state_publisher',
         executable='robot_state_publisher',
         output='screen',
+        namespace=namespace,
         parameters=[{
             'robot_description': robot_description,
             'frame_prefix': f'{namespace}/'
+        }]
+    )
+    
+    # Joint state publisher pour publier les états des roues
+    joint_state_publisher_node = Node(
+        package='joint_state_publisher',
+        executable='joint_state_publisher',
+        name='joint_state_publisher',
+        namespace=namespace,
+        parameters=[{
+            'robot_description': robot_description,
         }]
     )
     
@@ -154,6 +166,7 @@ def launch_setup(context, *args, **kwargs):
     
     return [
         robot_state_publisher_node,
+        joint_state_publisher_node,
         ydlidar_node,
         limo_base_node,
         imu_frame_publisher,
