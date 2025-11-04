@@ -74,8 +74,9 @@
         <origin xyz="0.084 0 0.45" rpy="0 0 0"/>
     </xacro:limo_depth_camera>
     
+    <!-- IMU must be colocated with base_footprint for Cartographer -->
     <xacro:limo_imu parent_prefix="base_footprint" frame_prefix="imu_sensor">
-        <origin xyz="0.0 0 0.05" rpy="0 0 0"/>
+        <origin xyz="0.0 0 0.0" rpy="0 0 0"/>
     </xacro:limo_imu>
 
     <!-- Wheels attached to base_footprint -->
