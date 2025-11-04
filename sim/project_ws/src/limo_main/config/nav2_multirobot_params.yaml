@@ -134,15 +134,15 @@ controller_server:
       xy_goal_tolerance: 0.25
       yaw_goal_tolerance: 0.25
     
-    # DWB parameters - Ajusté pour LIMO
+    # DWB parameters - Ajusté pour LIMO avec meilleur évitement d'obstacles
     FollowPath:
       plugin: "dwb_core::DWBLocalPlanner"
       debug_trajectory_details: True
-      min_vel_x: 0.0
+      min_vel_x: -0.22  # Permettre la marche arrière
       min_vel_y: 0.0
       max_vel_x: 0.22  # Vitesse maximale LIMO
       max_vel_y: 0.0
-      max_vel_theta: 1.0
+      max_vel_theta: 2.0  # Augmenté pour permettre plus de rotation
       min_speed_xy: 0.0
       max_speed_xy: 0.22
       min_speed_theta: 0.0
@@ -153,18 +153,18 @@ controller_server:
       decel_lim_y: 0.0
       decel_lim_theta: -3.2
       vx_samples: 20
-      vy_samples: 5
-      vtheta_samples: 20
-      sim_time: 1.7
+      vy_samples: 0
+      vtheta_samples: 40  # Augmenté pour plus d'échantillons de rotation
+      sim_time: 2.5  # Augmenté pour simuler plus loin dans le futur
       linear_granularity: 0.05
       angular_granularity: 0.025
       transform_tolerance: 0.2
       xy_goal_tolerance: 0.25
       trans_stopped_velocity: 0.25
-      short_circuit_trajectory_evaluation: True
+      short_circuit_trajectory_evaluation: False  # Évaluer toutes les trajectoires
       stateful: True
       critics: ["RotateToGoal", "Oscillation", "BaseObstacle", "GoalAlign", "PathAlign", "PathDist", "GoalDist"]
-      BaseObstacle.scale: 0.02
+      BaseObstacle.scale: 1.0  # Augmenté pour éviter plus fortement les obstacles
       PathAlign.scale: 32.0
       PathAlign.forward_point_distance: 0.1
       GoalAlign.scale: 24.0
@@ -304,7 +304,7 @@ planner_server:
     GridBased:
       plugin: "nav2_navfn_planner/NavfnPlanner"
       tolerance: 0.5
-      use_astar: false
+      use_astar: true  # Utiliser A* pour de meilleurs chemins
       allow_unknown: true
 
 smoother_server:
