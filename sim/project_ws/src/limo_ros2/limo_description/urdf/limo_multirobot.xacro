@@ -23,18 +23,18 @@
     <xacro:property name="wheel_length" value="0.045" />
     <xacro:property name="wheel_radius" value="0.045" />
     
-    <!-- Base link at ground level - will become just the namespace (e.g., limo2) -->
-    <link name="base_link"/>
+    <!-- Base footprint - sera renommé avec le namespace -->
+    <link name="base_footprint"/>
 
-    <!-- Base footprint as child of base_link (elevated body) -->
-    <joint name="base_footprint_joint" type="fixed">
-        <parent link="base_link"/>
-        <child link="base_footprint"/>
+    <!-- Base link as child of base_footprint -->
+    <joint name="base_joint" type="fixed">
+        <parent link="base_footprint"/>
+        <child link="base_link"/>
         <origin xyz="0.0 0.0 0.15" rpy="0 0 0"/>
     </joint>
     
-    <!-- Base footprint (robot body) -->
-    <link name="base_footprint">
+    <!-- Base link -->
+    <link name="base_link">
         <visual>
             <origin xyz="0 0 -0.15" rpy="0 0 1.57" />
             <geometry>
@@ -61,38 +61,38 @@
 
     <joint name="inertial_joint" type="fixed">
         <origin xyz="0 0 0" rpy="0 0 0" />
-        <parent link="base_footprint" />
+        <parent link="base_link" />
         <child link="inertial_link" />
     </joint>
 
-    <!-- Sensors attached to base_link (ground level) for cleaner TF tree -->
-    <xacro:limo_laser parent_prefix="base_link" frame_prefix="laser_sensor">
+    <!-- Sensors attached to base_footprint for cleaner TF tree -->
+    <xacro:limo_laser parent_prefix="base_footprint" frame_prefix="laser_sensor">
         <origin xyz="0.103 0 0.116" rpy="0 0 0"/>
     </xacro:limo_laser>
 
-    <xacro:limo_depth_camera parent_prefix="base_link" frame_prefix="camera_sensor">
+    <xacro:limo_depth_camera parent_prefix="base_footprint" frame_prefix="camera_sensor">
         <origin xyz="0.084 0 0.45" rpy="0 0 0"/>
     </xacro:limo_depth_camera>
     
-    <!-- IMU must be colocated with base_link (ground level) for Cartographer -->
-    <xacro:limo_imu parent_prefix="base_link" frame_prefix="imu_sensor">
+    <!-- IMU must be colocated with base_footprint for Cartographer -->
+    <xacro:limo_imu parent_prefix="base_footprint" frame_prefix="imu_sensor">
         <origin xyz="0.0 0 0.0" rpy="0 0 0"/>
     </xacro:limo_imu>
 
-    <!-- Wheels attached to base_link (ground level) -->
-    <xacro:limo_wheel parent_prefix="base_link" wheel_prefix="front_left" reflect="1">
+    <!-- Wheels attached to base_footprint -->
+    <xacro:limo_wheel parent_prefix="base_footprint" wheel_prefix="front_left" reflect="1">
         <origin xyz="${wheelbase/2} ${track/2} ${wheel_vertical_offset + 0.15}" rpy="0 0  0" />
     </xacro:limo_wheel>
 
-    <xacro:limo_wheel parent_prefix="base_link" wheel_prefix="front_right" reflect="-1">
+    <xacro:limo_wheel parent_prefix="base_footprint" wheel_prefix="front_right" reflect="-1">
         <origin xyz="${wheelbase/2} ${-track/2} ${wheel_vertical_offset + 0.15}" rpy="${M_PI} 0 0" />
     </xacro:limo_wheel>
 
-    <xacro:limo_wheel parent_prefix="base_link" wheel_prefix="rear_left" reflect="1">
+    <xacro:limo_wheel parent_prefix="base_footprint" wheel_prefix="rear_left" reflect="1">
         <origin xyz="${-wheelbase/2} ${track/2} ${wheel_vertical_offset + 0.15}" rpy="0 0 0" />
     </xacro:limo_wheel>
 
-    <xacro:limo_wheel parent_prefix="base_link" wheel_prefix="rear_right" reflect="-1">
+    <xacro:limo_wheel parent_prefix="base_footprint" wheel_prefix="rear_right" reflect="-1">
         <origin xyz="${-wheelbase/2} ${-track/2} ${wheel_vertical_offset + 0.15}" rpy="${M_PI} 0 0" />
     </xacro:limo_wheel>
 

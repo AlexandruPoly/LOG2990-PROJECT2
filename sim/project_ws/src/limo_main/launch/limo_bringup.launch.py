@@ -113,9 +113,9 @@ def launch_setup(context, *args, **kwargs):
         parameters=[{
             'port_name': port,                
             'odom_frame': f'{namespace}/{odom_frame}',
-            'base_frame': f'{namespace}',  # base_link est maintenant au sol, devient juste namespace
+            'base_frame': f'{namespace}/base_footprint',
             'odom_topic_name': 'odom',
-            'pub_odom_tf': True,  # Doit publier odom -> base_link (namespace)
+            'pub_odom_tf': True,  # Doit publier odom -> base_footprint
             'control_rate': int(control_rate),
             'use_mcnamu': False
         }],
