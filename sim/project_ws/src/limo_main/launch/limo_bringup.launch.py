@@ -80,15 +80,9 @@ def generate_launch_description() -> LaunchDescription:
         ]
     )
 
-    limo_xacro_path = PathJoinSubstitution([
-        FindPackageShare('limo_description'),
-        'urdf',
-        'limo_xacro.xacro'
-    ])
-    
-    # Traiter le fichier xacro pour générer la description du robot
+
     limo_description_share = get_package_share_directory('limo_description')
-    xacro_file = os.path.join(limo_description_share, 'urdf', 'limo_xacro.xacro')
+    xacro_file = os.path.join(limo_description_share, 'urdf', 'limo_four_diff.xacro')
     robot_description_config = xacro.process_file(xacro_file)
     robot_description = robot_description_config.toxml()
 
