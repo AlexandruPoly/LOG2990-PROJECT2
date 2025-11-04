@@ -187,7 +187,7 @@ local_costmap:
       width: 3
       height: 3
       resolution: 0.05
-      robot_radius: 0.1
+      footprint: "[[0.175, 0.11], [0.175, -0.11], [-0.175, -0.11], [-0.175, 0.11]]"
       plugins: ["obstacle_layer", "voxel_layer", "inflation_layer"]
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
@@ -236,7 +236,7 @@ global_costmap:
       global_frame: $(var namespace)/map
       robot_base_frame: $(var namespace)/base_footprint
       use_sim_time: True
-      robot_radius: 0.1  # Rayon du robot LIMO
+      footprint: "[[0.175, 0.11], [0.175, -0.11], [-0.175, -0.11], [-0.175, 0.11]]"
       resolution: 0.05
       track_unknown_space: true
       plugins: ["static_layer", "obstacle_layer", "voxel_layer", "inflation_layer"]
