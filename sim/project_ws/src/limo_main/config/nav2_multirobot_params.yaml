@@ -263,6 +263,7 @@ global_costmap:
         z_voxels: 16
         max_obstacle_height: 2.0
         mark_threshold: 0
+        unknown_threshold: 15
         observation_sources: scan
         scan:
           topic: scan
@@ -277,6 +278,10 @@ global_costmap:
       static_layer:
         plugin: "nav2_costmap_2d::StaticLayer"
         map_subscribe_transient_local: True
+        trinary_costmap: False
+        unknown_cost_value: 255
+        lethal_cost_threshold: 100
+        use_maximum: False
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
         cost_scaling_factor: 5.0
@@ -292,7 +297,7 @@ map_saver:
   ros__parameters:
     use_sim_time: True
     save_map_timeout: 5.0
-    free_thresh_default: 0.25
+    free_thresh_default: 0.196
     occupied_thresh_default: 0.65
     map_subscribe_transient_local: True
 
