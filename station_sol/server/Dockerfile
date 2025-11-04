@@ -4,6 +4,7 @@ ENV DEBIAN_FRONTEND=noninteractive TZ=Etc/UTC LANG=C.UTF-8
 # Base
 RUN apt-get update && apt-get install -y --no-install-recommends \
     lsb-release wget curl gnupg git python3 python3-pip ca-certificates \
+    openssh-client sshpass avahi-utils libnss-mdns \
  && rm -rf /var/lib/apt/lists/*
 
 # Dépôt ROS 2 Humble
@@ -24,7 +25,7 @@ RUN pip3 install --no-cache-dir -r requirements.txt
 
 # Code serveur + script de démarrage
 COPY . .
-RUN chmod +x /app/start.sh
+RUN chmod +x /app/start.sh /app/connect-and-start.sh
 
 # Option: rendre la CLI ROS dispo en shell interactif
 RUN echo "source /opt/ros/humble/setup.bash" >> /root/.bashrc
