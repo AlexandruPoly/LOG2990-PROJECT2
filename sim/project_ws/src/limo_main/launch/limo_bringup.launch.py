@@ -83,21 +83,11 @@ def launch_setup(context, *args, **kwargs):
         ]
     )
 
-    limo_description_share = get_package_share_directory('limo_description')
-    xacro_file = os.path.join(limo_description_share, 'urdf', 'limo_multirobot.xacro')
-    robot_description_config = xacro.process_file(xacro_file)
-    robot_description = robot_description_config.toxml()
-    
-
-    robot_description = robot_description.replace('name="base_footprint"', f'name="base_footprint"')
-    robot_description = robot_description.replace('link="base_footprint"', f'link="base_footprint"')
-
     robot_state_publisher_node = Node(
         package='robot_state_publisher',
         executable='robot_state_publisher',
         output='screen',
         parameters=[{
-            'robot_description': robot_description,
             'frame_prefix': f'{namespace}/'
         }]
     )
