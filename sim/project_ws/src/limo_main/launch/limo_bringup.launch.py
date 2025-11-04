@@ -108,7 +108,7 @@ def generate_launch_description() -> LaunchDescription:
             'odom_frame': [namespace, '/', odom_frame],
             'base_frame': [namespace, '/base_footprint'],
             'odom_topic_name': odom_topic,
-            'pub_odom_tf': pub_odom_tf,
+            'pub_odom_tf': False,  # Le robot_state_publisher gère déjà les TF
             'control_rate': control_rate,
             'use_mcnamu': False
         }],
@@ -118,6 +118,14 @@ def generate_launch_description() -> LaunchDescription:
             ('/limo_status', 'limo_status'),
             ('/imu', 'imu')
         ]
+    )
+    
+    # Static transform pour remapper imu_link vers le bon namespace
+    imu_frame_remap = Node(
+        package='tf2_ros',
+        executable='static_transform_publisher',
+        name='imu_frame_remap',
+        arguments=['0', '0', '0', '0', '0', '0', [namespace, '/imu_link'], 'imu_link']
     )
 
     # Lancer votre code personnel
@@ -145,5 +153,6 @@ def generate_launch_description() -> LaunchDescription:
         control_rate_arg,
         ydlidar_node,
         limo_base_node,
+        imu_frame_remap,
         limo_start,
     ])
