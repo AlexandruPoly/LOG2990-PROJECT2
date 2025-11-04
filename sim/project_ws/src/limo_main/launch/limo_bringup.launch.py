@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
-from launch.substitutions import LaunchConfiguration, PathJoinSubstitution, Command
+from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch_ros.actions import Node, LifecycleNode
 from launch_ros.substitutions import FindPackageShare
 from ament_index_python.packages import get_package_share_directory
 import os
+import xacro
 
 def generate_launch_description() -> LaunchDescription:
     # Arguments
@@ -84,13 +85,19 @@ def generate_launch_description() -> LaunchDescription:
         'urdf',
         'limo_xacro.xacro'
     ])
+    
+    # Traiter le fichier xacro pour générer la description du robot
+    limo_description_share = get_package_share_directory('limo_description')
+    xacro_file = os.path.join(limo_description_share, 'urdf', 'limo_xacro.xacro')
+    robot_description_config = xacro.process_file(xacro_file)
+    robot_description = robot_description_config.toxml()
 
     robot_state_publisher_node = Node(
         package='robot_state_publisher',
         executable='robot_state_publisher',
         output='screen',
         parameters=[{
-            'robot_description': Command(['xacro ', limo_xacro_path])
+            'robot_description': robot_description
         }]
     )
     
