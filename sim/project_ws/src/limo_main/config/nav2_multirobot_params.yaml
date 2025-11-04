@@ -187,12 +187,12 @@ local_costmap:
       width: 3
       height: 3
       resolution: 0.05
-      footprint: "[[0.175, 0.11], [0.175, -0.11], [-0.175, -0.11], [-0.175, 0.11]]"
+      footprint: "[[0.25, 0.15], [0.25, -0.15], [-0.25, -0.15], [-0.25, 0.15]]"
       plugins: ["obstacle_layer", "voxel_layer", "inflation_layer"]
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
-        cost_scaling_factor: 1.0
-        inflation_radius: 0.55
+        cost_scaling_factor: 3.0
+        inflation_radius: 0.8
       obstacle_layer:
         plugin: "nav2_costmap_2d::ObstacleLayer"
         enabled: True
@@ -236,7 +236,7 @@ global_costmap:
       global_frame: $(var namespace)/map
       robot_base_frame: $(var namespace)/base_footprint
       use_sim_time: True
-      footprint: "[[0.175, 0.11], [0.175, -0.11], [-0.175, -0.11], [-0.175, 0.11]]"
+      footprint: "[[0.25, 0.15], [0.25, -0.15], [-0.25, -0.15], [-0.25, 0.15]]"
       resolution: 0.05
       track_unknown_space: true
       plugins: ["static_layer", "obstacle_layer", "voxel_layer", "inflation_layer"]
@@ -279,8 +279,8 @@ global_costmap:
         map_subscribe_transient_local: True
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
-        cost_scaling_factor: 3.0
-        inflation_radius: 0.55
+        cost_scaling_factor: 5.0
+        inflation_radius: 0.8
       always_send_full_costmap: True
 
 map_server:
