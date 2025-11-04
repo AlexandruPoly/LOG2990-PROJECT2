@@ -126,6 +126,21 @@ def launch_setup(context, *args, **kwargs):
             ('/imu', 'imu')
         ]
     )
+    
+    # Transformations statiques pour lier les frame_id hardcodés aux frames TF
+    imu_frame_publisher = Node(
+        package='tf2_ros',
+        executable='static_transform_publisher',
+        name='imu_frame_publisher',
+        arguments=['0', '0', '0', '0', '0', '0', f'{namespace}/imu_sensor_link', 'imu_link']
+    )
+    
+    laser_frame_publisher = Node(
+        package='tf2_ros',
+        executable='static_transform_publisher',
+        name='laser_frame_publisher',
+        arguments=['0', '0', '0', '0', '0', '0', f'{namespace}/laser_sensor_link', 'laser_frame']
+    )
 
     # Lancer votre code personnel
     limo_start = IncludeLaunchDescription(
@@ -141,5 +156,7 @@ def launch_setup(context, *args, **kwargs):
         robot_state_publisher_node,
         ydlidar_node,
         limo_base_node,
+        imu_frame_publisher,
+        laser_frame_publisher,
         limo_start,
     ]
