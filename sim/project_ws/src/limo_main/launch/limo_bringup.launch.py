@@ -91,7 +91,8 @@ def generate_launch_description() -> LaunchDescription:
         executable='robot_state_publisher',
         output='screen',
         parameters=[{
-            'robot_description': robot_description
+            'robot_description': robot_description,
+            'frame_prefix': [namespace, '/']
         }]
     )
     
@@ -105,7 +106,7 @@ def generate_launch_description() -> LaunchDescription:
         parameters=[{
             'port_name': port,                
             'odom_frame': [namespace, '/', odom_frame],
-            'base_frame': [namespace, '/', base_frame],
+            'base_frame': [namespace, '/base_footprint'],
             'odom_topic_name': odom_topic,
             'pub_odom_tf': pub_odom_tf,
             'control_rate': control_rate,
