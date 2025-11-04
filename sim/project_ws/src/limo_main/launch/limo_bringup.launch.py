@@ -83,13 +83,12 @@ def launch_setup(context, *args, **kwargs):
         ]
     )
 
-    # Robot description avec remplacement de base_footprint par le namespace
     limo_description_share = get_package_share_directory('limo_description')
     xacro_file = os.path.join(limo_description_share, 'urdf', 'limo_multirobot.xacro')
     robot_description_config = xacro.process_file(xacro_file)
     robot_description = robot_description_config.toxml()
     
-    # Remplacer base_footprint par juste le namespace (sans préfixe)
+
     robot_description = robot_description.replace('name="base_footprint"', f'name="base_footprint"')
     robot_description = robot_description.replace('link="base_footprint"', f'link="base_footprint"')
 
@@ -101,17 +100,6 @@ def launch_setup(context, *args, **kwargs):
         parameters=[{
             'robot_description': robot_description,
             'frame_prefix': f'{namespace}/'
-        }]
-    )
-    
-    # Joint state publisher pour publier les états des roues
-    joint_state_publisher_node = Node(
-        package='joint_state_publisher',
-        executable='joint_state_publisher',
-        name='joint_state_publisher',
-        namespace=namespace,
-        parameters=[{
-            'robot_description': robot_description,
         }]
     )
     
@@ -139,7 +127,6 @@ def launch_setup(context, *args, **kwargs):
         ]
     )
     
-    # Transformations statiques pour lier les frame_id hardcodés aux frames TF
     imu_frame_publisher = Node(
         package='tf2_ros',
         executable='static_transform_publisher',
@@ -166,7 +153,6 @@ def launch_setup(context, *args, **kwargs):
     
     return [
         robot_state_publisher_node,
-        joint_state_publisher_node,
         ydlidar_node,
         limo_base_node,
         imu_frame_publisher,
