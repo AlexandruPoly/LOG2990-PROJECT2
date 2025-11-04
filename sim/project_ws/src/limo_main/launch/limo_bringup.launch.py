@@ -82,14 +82,23 @@ def launch_setup(context, *args, **kwargs):
         ]
     )
 
+    limo_description_share = get_package_share_directory('limo_description')
+    urdf_file = os.path.join(limo_description_share, 'urdf', 'limo_base.urdf')
+    
+    with open(urdf_file, 'r') as f:
+        robot_description = f.read()
+
     robot_state_publisher_node = Node(
         package='robot_state_publisher',
         executable='robot_state_publisher',
         output='screen',
+        namespace=namespace,
         parameters=[{
+            'robot_description': robot_description,
             'frame_prefix': f'{namespace}/'
         }]
     )
+
     
     limo_base_node = Node(
         package='limo_base',
