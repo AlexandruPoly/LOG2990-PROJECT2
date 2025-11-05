@@ -2,7 +2,7 @@
 import os
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, OpaqueFunction, IncludeLaunchDescription
+from launch.actions import DeclareLaunchArgument, OpaqueFunction, IncludeLaunchDescription, TimerAction
 from launch.substitutions import LaunchConfiguration
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch_ros.actions import Node
@@ -89,8 +89,15 @@ def launch_setup(context, *args, **kwargs):
         limo_dispatch_node,
         limo_identify_node,
         limo_mission_node,
-        cartographer_node,
-        occupancy_grid_node,
+        # Retarder Cartographer de 3 secondes pour s'assurer que les TF sont prêtes
+        TimerAction(
+            period=3.0,
+            actions=[cartographer_node]
+        ),
+        TimerAction(
+            period=3.5,
+            actions=[occupancy_grid_node]
+        ),
         navigation_launch,
     ]
 
