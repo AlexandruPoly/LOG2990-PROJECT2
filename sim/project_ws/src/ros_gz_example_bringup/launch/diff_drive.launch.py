@@ -63,9 +63,7 @@ def generate_launch_description():
         executable='parameter_bridge',
         parameters=[{
             'config_file': os.path.join(pkg_project_bringup, 'config', 'ros_gz_two_limos_bridge.yaml'),
-            'qos_overrides./limo1/tf_static.publisher.durability': 'transient_local',
-            'qos_overrides./limo2/tf_static.publisher.durability': 'transient_local',
-            'qos_overrides./tf_static.publisher.durability': 'transient_local',
+            'qos_overrides./tf_static.publisher.durability': 'transient_local'
         }],
         output='screen'
     )
