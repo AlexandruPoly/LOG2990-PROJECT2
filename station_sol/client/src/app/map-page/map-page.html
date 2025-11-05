@@ -12,15 +12,22 @@
 </app-moveable>
 
 <app-moveable
-  [initialX]="rightX - infosW - 5"
+  [initialX]="rightX - logsW - 5"
   [initialY]="5"
   [width]="logsW"
   [height]="logsH"
   [hideable]="true"
   icon="description"
   title="Logs"
-></app-moveable>
-
+>
+  <div class="logs">
+    @for(log of logs; track log) {
+      <pre>{{
+        '[' + (log.timestamp | date:'mediumTime') + ']' + '[' + log.level + ']' + log.node + '\n  ' +
+        log.message + '\n' }}</pre>
+    }
+  </div>
+</app-moveable>
 <app-moveable
   [initialX]="5"
   [initialY]="5"
@@ -28,8 +35,10 @@
   [height]="infosH"
   [hideable]="true"
   icon="android"
-  [title]="(robot1Title$ | async) ?? 'Infos robot 1'"
-></app-moveable>
+  [title]="'Robot 1'"
+>
+  {{ robots[0] ? (robots[0].robot_id + ' — ' + robots[0].state) : '' }}
+</app-moveable>
 
 <app-moveable
   [initialX]="5"
@@ -38,5 +47,7 @@
   [height]="infosH"
   [hideable]="true"
   icon="android"
-  [title]="(robot2Title$ | async) ?? 'Infos robot 2'"
-></app-moveable>
+  [title]="'Robot 2'"
+>
+  {{ robots[1] ? (robots[1].robot_id + ' — ' + robots[1].state) : '' }}
+</app-moveable>

@@ -1,7 +1,7 @@
 import { Injectable, OnDestroy } from '@angular/core';
 import { webSocket, WebSocketSubject } from 'rxjs/webSocket';
 import { Observable, retry, tap } from 'rxjs';
-import { LogMessage } from '../../interfaces/log-message';
+import { LogMessage } from '@app/models/log.model';
 
 @Injectable({ providedIn: 'root' })
 export class LogsService implements OnDestroy {

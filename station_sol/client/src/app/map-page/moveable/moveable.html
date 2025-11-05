@@ -16,14 +16,7 @@
   </div>
 
     <div class="drag-content">
-      <ng-content>
-        <div *ngFor="let log of logs" class="log-entry">
-          <span class="time">[{{ log.timestamp | date:'mediumTime' }}]</span>
-          <span class="level">[{{ log.level }}]</span>
-          <span class="node">{{ log.node }}:</span>
-          <span class="message">{{ log.message }}</span>
-        </div>
-      </ng-content>
+      <ng-content></ng-content>
     </div>
     @if (hideable) { 
       <button 
