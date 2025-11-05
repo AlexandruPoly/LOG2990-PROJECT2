@@ -77,7 +77,10 @@ def launch_setup(context, *args, **kwargs):
         output='screen',
         emulate_tty=True,
         namespace=namespace,
-        parameters=[ydlidar_params_file],
+        parameters=[
+            ydlidar_params_file,
+            {'frame_id': f'{namespace}/laser_frame'}
+        ],
         remappings=[
             ('/scan', 'scan'),
         ]
@@ -130,14 +133,14 @@ def launch_setup(context, *args, **kwargs):
         package='tf2_ros',
         executable='static_transform_publisher',
         name='imu_frame_publisher',
-        arguments=['0', '0', '0', '0', '0', '0', f'{namespace}/imu_sensor_link', 'imu_link']
+        arguments=['0', '0', '0', '0', '0', '0', f'{namespace}/imu_sensor_link', f'{namespace}/imu_link']
     )
     
     laser_frame_publisher = Node(
         package='tf2_ros',
         executable='static_transform_publisher',
         name='laser_frame_publisher',
-        arguments=['0', '0', '0', '0', '0', '0', f'{namespace}/laser_sensor_link', 'laser_frame']
+        arguments=['0', '0', '0', '0', '0', '0', f'{namespace}/laser_sensor_link', f'{namespace}/laser_frame']
     )
 
     # Lancer votre code personnel
