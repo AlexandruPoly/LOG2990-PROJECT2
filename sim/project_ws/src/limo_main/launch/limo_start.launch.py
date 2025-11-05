@@ -8,7 +8,6 @@ from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch_ros.actions import Node
 
 def launch_setup(context, *args, **kwargs):
-    pkg_bringup = get_package_share_directory('ros_gz_example_bringup')
     pkg_limo_main = get_package_share_directory('limo_main')
     namespace = LaunchConfiguration('namespace').perform(context)
 
@@ -51,7 +50,7 @@ def launch_setup(context, *args, **kwargs):
         output='screen',
         parameters=[{'use_sim_time': True}],
         arguments=[
-            '-configuration_directory', os.path.join(pkg_bringup, 'config'),
+            '-configuration_directory', os.path.join(pkg_limo_main, 'config'),
             '-configuration_basename', lua_file
         ],
         remappings=[
