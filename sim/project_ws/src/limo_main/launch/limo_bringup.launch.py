@@ -77,7 +77,10 @@ def launch_setup(context, *args, **kwargs):
         output='screen',
         emulate_tty=True,
         namespace=namespace,
-        parameters=[ydlidar_params_file],
+        parameters=[
+            ydlidar_params_file,
+            {'frame_id': f'{namespace}/laser_frame'}  # Override avec le namespace
+        ],
         remappings=[
             ('/scan', 'scan'),
         ]
