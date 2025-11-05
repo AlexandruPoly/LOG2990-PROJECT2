@@ -26,6 +26,24 @@ docker compose up --build
 * **Backend FastAPI** : [http://localhost:8000](http://localhost:8000)
 * **Docs API (Swagger)** : [http://localhost:8000/docs](http://localhost:8000/docs)
 
+### Accès sur le réseau local (mDNS)
+
+Le frontend est aussi exposé en HTTP sur le port 80 et annoncé en mDNS sous le nom `uvrobotics.local`.
+
+- URL: [http://uvrobotics.local](http://uvrobotics.local)
+- Le client utilise automatiquement `window.location.hostname` pour contacter l’API et les WebSockets sur `:8000`.
+
+Pré-requis mDNS côté appareil:
+
+- iOS/macOS: support natif (.local) — Safari recommandé.
+- Windows: installer Bonjour (Apple Bonjour Print Services) pour résoudre `.local`.
+- Linux: avahi-daemon et un résolveur mDNS.
+- Android: certains navigateurs ne résolvent pas `.local` (Firefox fonctionne souvent mieux). Sinon utilisez l’IP du host.
+
+Si `.local` ne marche pas:
+
+- Utilisez l’IP de la machine: `http://<IP_HOST>` (ex: `http://192.168.x.x`).
+
 ---
 
 ## 🛑 Arrêter le projet
