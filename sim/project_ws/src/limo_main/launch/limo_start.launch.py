@@ -48,7 +48,7 @@ def launch_setup(context, *args, **kwargs):
         name='cartographer_node',
         namespace=namespace,
         output='screen',
-        parameters=[{'use_sim_time': True}],
+        parameters=[{'use_sim_time': False}],
         arguments=[
             '-configuration_directory', os.path.join(pkg_limo_main, 'config'),
             '-configuration_basename', lua_file
@@ -67,7 +67,7 @@ def launch_setup(context, *args, **kwargs):
         name='occupancy_grid_node',
         namespace=namespace,
         output='screen',
-        parameters=[{'use_sim_time': True}]
+        parameters=[{'use_sim_time': False}]
     )
     
     # Include Navigation2 stack avec le namespace approprié
@@ -77,7 +77,7 @@ def launch_setup(context, *args, **kwargs):
         ),
         launch_arguments={
             'namespace': namespace,
-            'use_sim_time': 'true',
+            'use_sim_time': 'false',
             'autostart': 'true',
             'params_file': os.path.join(pkg_limo_main, 'config', 'nav2_multirobot_params.yaml'),
             'use_composition': 'False',
