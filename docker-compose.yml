@@ -1,27 +1,132 @@
+# Pas de "version:" (obsolète)
+
+x-server-common: &server-common
+  build:
+    context: ./station_sol/server
+    dockerfile: Dockerfile
+  working_dir: /app
+  command: ["/app/start.sh"]
+  environment:
+    - ROS_DOMAIN_ID=169
+    - ROS_LOCALHOST_ONLY=0
+    - RMW_IMPLEMENTATION=rmw_fastrtps_cpp
+  volumes:
+    - ./station_sol/server:/app
+    # le serveur lit l'install de la sim (topics/nodes) si besoin
+    - ros_ws_install:/ws/install:ro
+
 services:
   client:
     image: node:20.19.0-alpine
     working_dir: /app
-    command: sh -c "./start.sh"
-    ports:
-      - "4200:4200"
-    depends_on:
-      - server
+    command: sh -c "npm install && npm run start -- --host 0.0.0.0 --port 4200"
+    ports: ["4200:4200"]
     volumes:
       - ./station_sol/client:/app
       - /app/node_modules
-  server:
-    build:
-      context: ./station_sol/server
-      dockerfile: Dockerfile
-    container_name: server
-    command: ["/app/start.sh"]
-    ports:
-      - "8000:8000"
+    profiles: ["sim","vnc","labo"]
+
+  # ---- Server pour SIM/VNC (ports mappés - port 8000)
+  server_sim:
+    <<: *server-common
+    container_name: server_sim
+    ports: ["8000:8000"]
+    depends_on:
+      sim_vnc:
+        condition: service_healthy
+    profiles: ["sim","vnc"]
+
+  # ---- Server pour LABO (port 8001 pour éviter conflits)
+  server_labo:
+    <<: *server-common
+    container_name: server_labo
+    ports: ["8001:8000"]
+    command: ["/app/connect-and-start.sh"]
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     environment:
       - ROS_DOMAIN_ID=169
       - ROS_LOCALHOST_ONLY=0
+      - RMW_IMPLEMENTATION=rmw_fastrtps_cpp
+      - ROBOT_SSH_HOST=${ROBOT_SSH_HOST:-lmXXXX.local}
+      - ROBOT_SSH_PORT=${ROBOT_SSH_PORT:-22}
+      - ROBOT_SSH_USER=${ROBOT_SSH_USER:-equipe102}
+      - ROBOT_SSH_PASS=${ROBOT_SSH_PASS:-h2025!}
     volumes:
       - ./station_sol/server:/app
-    # network_mode: "host"
+      - ros_ws_install:/ws/install:ro
+      - ~/.ssh:/root/.ssh:ro  # SSH keys pour connexion au robot
+      - /run/systemd/resolve/stub-resolv.conf:/etc/resolv.conf:ro
+      - /var/run/dbus:/var/run/dbus:ro
+      - /var/run/avahi-daemon/socket:/var/run/avahi-daemon/socket:ro
+    profiles: ["labo"]
 
+  # ---- Interactive SSH to Robot
+  robot_ssh_connect:
+    build:
+      context: ./station_sol/server
+      dockerfile: Dockerfile
+    container_name: robot_ssh_interactive
+    network_mode: host
+    stdin_open: true
+    tty: true
+    command: >
+      bash -c '
+      ROBOT_HOST=$${ROBOT_SSH_HOST:-lm1326.local};
+      ROBOT_USER=$${ROBOT_SSH_USER:-equipe102};
+      ROBOT_PORT=$${ROBOT_SSH_PORT:-22};
+      echo "🤖 Connecting to robot at $$ROBOT_USER@$$ROBOT_HOST...";
+      exec ssh -o StrictHostKeyChecking=no -p $$ROBOT_PORT $$ROBOT_USER@$$ROBOT_HOST
+      '
+    environment:
+      - ROBOT_SSH_HOST=${ROBOT_SSH_HOST:-lm1326.local}
+      - ROBOT_SSH_PORT=${ROBOT_SSH_PORT:-22}
+      - ROBOT_SSH_USER=${ROBOT_SSH_USER:-equipe102}
+    volumes:
+      - ~/.ssh:/root/.ssh:ro
+      - /run/systemd/resolve/stub-resolv.conf:/etc/resolv.conf:ro
+      - /var/run/dbus:/var/run/dbus:ro
+      - /var/run/avahi-daemon/socket:/var/run/avahi-daemon/socket:ro
+    profiles: ["robot-connect"]
+
+  # ---- SSH Gateway to Robot (optional tunnel/proxy)
+  robot_ssh:
+    image: alpine:latest
+    container_name: robot_ssh_gateway
+    network_mode: host
+    command: sh -c "apk add --no-cache openssh-client && tail -f /dev/null"
+    environment:
+      - ROBOT_SSH_HOST=${ROBOT_SSH_HOST:-lmXXXX.local}
+      - ROBOT_SSH_PORT=${ROBOT_SSH_PORT:-22}
+      - ROBOT_SSH_USER=${ROBOT_SSH_USER:-equipe102}
+    volumes:
+      - ~/.ssh:/root/.ssh:ro
+    profiles: ["labo","robot"]
+
+  # ---- Simulation avec noVNC (GUI dans le navigateur)
+  sim_vnc:
+    build:
+      context: ./sim/project_ws
+      dockerfile: Dockerfile
+    container_name: ros_gz_sim_vnc
+    environment:
+      - ROS_DOMAIN_ID=169
+      - ROS_LOCALHOST_ONLY=0
+      - RMW_IMPLEMENTATION=rmw_fastrtps_cpp
+      - DISPLAY=:1          # X virtuel interne
+    volumes:
+      - ./sim/project_ws/src:/ws/src:ro
+      - ros_ws_install:/ws/install
+    ports:
+      - "6080:6080"         # noVNC → http://localhost:6080
+      - "5900:5900"         # VNC natif (optionnel)
+    healthcheck:
+      test: ["CMD-SHELL", "[ -f /ws/install/setup.sh ]"]
+      interval: 5s
+      timeout: 2s
+      retries: 40
+    command: ["/usr/local/bin/start-vnc.sh"]
+    profiles: ["vnc","sim"]
+
+volumes:
+  ros_ws_install:
