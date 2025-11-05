@@ -79,7 +79,8 @@ def launch_setup(context, *args, **kwargs):
         namespace=namespace,
         parameters=[
             ydlidar_params_file,
-            {'frame_id': f'{namespace}/laser_frame'}  # Override avec le namespace
+            {'frame_id': f'{namespace}/laser_frame'}, # Override avec le namespace
+            {'scan_qos': 'RELIABLE'}  # Override avec le namespace
         ],
         remappings=[
             ('/scan', 'scan'),

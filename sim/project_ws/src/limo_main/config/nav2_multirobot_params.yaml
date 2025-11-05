@@ -41,7 +41,7 @@ amcl:
     z_max: 0.05
     z_rand: 0.5
     z_short: 0.05
-    scan_topic: scan
+    scan_topic: /$(var namespace)/scan  # Topic absolu avec namespace explicite
     # QoS pour le scan laser
     scan_topic_qos_profile: SENSOR_DATA
 
@@ -201,7 +201,7 @@ local_costmap:
         enabled: True
         observation_sources: scan
         scan:
-          topic: scan
+          topic: /$(var namespace)/scan  # Topic absolu avec namespace explicite
           max_obstacle_height: 2.0
           clearing: True
           marking: True
@@ -256,7 +256,7 @@ global_costmap:
         enabled: True
         observation_sources: scan
         scan:
-          topic: scan
+          topic: /$(var namespace)/scan  # Topic absolu avec namespace explicite
           max_obstacle_height: 2.0
           clearing: True
           marking: True
@@ -279,7 +279,7 @@ global_costmap:
         unknown_threshold: 15
         observation_sources: scan
         scan:
-          topic: scan
+          topic: /$(var namespace)/scan  # Topic absolu avec namespace explicite
           max_obstacle_height: 2.0
           clearing: True
           marking: True
@@ -417,7 +417,7 @@ collision_monitor:
     observation_sources: ["scan"]
     scan:
       type: "scan"
-      topic: "scan"
+      topic: /$(var namespace)/scan  # Topic absolu avec namespace explicite
       min_height: 0.05
       max_height: 2.0
       enabled: True
