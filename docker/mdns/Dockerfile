@@ -8,18 +8,12 @@ ENV DEBIAN_FRONTEND=noninteractive \
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
-        avahi-daemon \
         avahi-utils \
-        dbus \
         iproute2 \
         tini \
-    && rm -rf /var/lib/apt/lists/* \
-    && mkdir -p /etc/avahi/services /run/dbus
+    && rm -rf /var/lib/apt/lists/*
 
-# Copy static service template
-COPY uvrobotics.service /etc/avahi/services/uvrobotics.service
-
-# Entrypoint script to start dbus and avahi-daemon
+# Entrypoint script to publish mDNS via host avahi-daemon over D-Bus
 COPY entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
 

@@ -37,8 +37,9 @@ services:
     build:
       context: ./docker/mdns
     network_mode: host
-    cap_add:
-      - NET_RAW
+    # Use host avahi-daemon via D-Bus; no special caps needed
+    volumes:
+      - /var/run/dbus/system_bus_socket:/var/run/dbus/system_bus_socket
     restart: unless-stopped
     environment:
       - HOST_NAME=uvrobotics

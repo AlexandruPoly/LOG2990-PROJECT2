@@ -1,43 +1,59 @@
-#!/usr/bin/env bash
-set -euo pipefail
+#!/bin/sh
+set -eu
 
-# Configure avahi-daemon host-name dynamically
-if grep -qE '^#?host-name=' /etc/avahi/avahi-daemon.conf; then
-  sed -i "s/^#\?host-name=.*/host-name=${HOST_NAME}/" /etc/avahi/avahi-daemon.conf
-else
-  echo "host-name=${HOST_NAME}" >> /etc/avahi/avahi-daemon.conf
+# Quiet mode by default to avoid noisy logs if D-Bus denies publishing
+QUIET="${QUIET:-1}"
+log() {
+  if [ "${QUIET}" = "0" ]; then
+    echo "$@"
+  fi
+}
+
+# This container uses the host's avahi-daemon over D-Bus to publish:
+# 1) A hostname alias: ${HOST_NAME}.local -> <host IPv4>
+# 2) An _http._tcp service named ${SERVICE_NAME} on ${SERVICE_PORT}
+
+# Ensure the D-Bus system bus socket from host is mounted at /var/run/dbus/system_bus_socket
+if [ ! -S /var/run/dbus/system_bus_socket ]; then
+  log "Error: /var/run/dbus/system_bus_socket not mounted from host."
+  log "Mount it with: -v /var/run/dbus/system_bus_socket:/var/run/dbus/system_bus_socket"
+  exit 0
 fi
 
-# Ensure D-Bus is running
-mkdir -p /run/dbus
-rm -f /run/dbus/pid
-dbus-daemon --system --fork
-
-# Ensure service advert matches env (optional: replace name/port if overridden)
-if [[ -n "${SERVICE_NAME:-}" ]]; then
-  sed -i "s#<name [^>]*>.*</name>#<name replace-wildcards=\"yes\">${SERVICE_NAME}</name>#" /etc/avahi/services/uvrobotics.service
-fi
-if [[ -n "${SERVICE_TYPE:-}" ]]; then
-  sed -i "s#<type>.*</type>#<type>${SERVICE_TYPE}</type>#" /etc/avahi/services/uvrobotics.service
-fi
-if [[ -n "${SERVICE_PORT:-}" ]]; then
-  sed -i "s#<port>.*</port>#<port>${SERVICE_PORT}</port>#" /etc/avahi/services/uvrobotics.service
-fi
-
-# Start avahi-daemon (ensure stale pid is cleared)
-rm -f /run/avahi-daemon/pid
-avahi-daemon -D
-
-# Determine primary host IP and publish an explicit A record for HOST_NAME.local
+# Determine primary host IP (default route)
 HOST_IP=$(ip -4 route get 1.1.1.1 2>/dev/null | awk '/src/ {print $7; exit}')
-if [[ -n "${HOST_IP}" ]]; then
-  echo "Publishing A record: ${HOST_NAME}.local -> ${HOST_IP}"
-  # -R to keep publishing until SIGTERM
-  avahi-publish -a -R "${HOST_NAME}.local" "${HOST_IP}" &
-else
-  echo "Warning: Could not determine host IP to publish"
+if [ -z "${HOST_IP:-}" ]; then
+  # Fallback: pick first non-loopback IPv4
+  HOST_IP=$(ip -4 addr show | awk '/inet / && $2 !~ /^127\./ {sub("/.*","",$2); print $2; exit}')
 fi
 
-# Keep container alive and forward signals
-trap 'kill -TERM $(cat /run/avahi-daemon/pid) 2>/dev/null || true; pkill -TERM avahi-publish 2>/dev/null || true; exit 0' TERM INT
-while true; do sleep 3600 & wait $!; done
+if [ -z "${HOST_IP:-}" ]; then
+  log "Error: Could not determine host IPv4 address."
+  exit 0
+fi
+
+log "Publishing mDNS: ${HOST_NAME}.local -> ${HOST_IP}, service ${SERVICE_NAME} (${SERVICE_TYPE}) on ${SERVICE_PORT}"
+
+# Publish hostname alias and HTTP service via host avahi-daemon
+avahi-publish -a -R "${HOST_NAME}.local" "${HOST_IP}" >/dev/null 2>&1 &
+PID_A=$!
+avahi-publish -s -R "${SERVICE_NAME}" "${SERVICE_TYPE}" "${SERVICE_PORT}" >/dev/null 2>&1 &
+PID_S=$!
+
+# Give processes a moment to fail if D-Bus denies access
+sleep 1
+ALIVE_A=0
+ALIVE_S=0
+if kill -0 "$PID_A" 2>/dev/null; then ALIVE_A=1; fi
+if kill -0 "$PID_S" 2>/dev/null; then ALIVE_S=1; fi
+
+if [ "$ALIVE_A" -eq 0 ] || [ "$ALIVE_S" -eq 0 ]; then
+  log "mDNS publish via D-Bus failed (likely Access denied). Skipping advertisement from container and staying idle."
+  # Keep container alive without restarting to avoid log spam
+  trap 'exit 0' TERM INT
+  while true; do sleep 3600; done
+fi
+
+trap 'kill -TERM "$PID_A" "$PID_S" 2>/dev/null || true; exit 0' TERM INT
+
+wait "$PID_A" "$PID_S"
