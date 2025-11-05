@@ -5,11 +5,11 @@
 amcl:
   ros__parameters:
     use_sim_time: True
-    alpha1: 0.2
-    alpha2: 0.2
-    alpha3: 0.2
-    alpha4: 0.2
-    alpha5: 0.2
+    alpha1: 0.05  # Réduit le bruit du modèle de mouvement
+    alpha2: 0.05
+    alpha3: 0.05
+    alpha4: 0.05
+    alpha5: 0.05
     base_frame_id: "$(var namespace)/base_footprint"
     beam_skip_distance: 0.5
     beam_skip_error_threshold: 0.9
@@ -22,26 +22,29 @@ amcl:
     laser_min_range: -1.0
     laser_model_type: "likelihood_field"
     max_beams: 60
-    max_particles: 2000
-    min_particles: 500
+    max_particles: 1000  # Réduit pour plus de stabilité
+    min_particles: 200
     odom_frame_id: "$(var namespace)/odom"
-    pf_err: 0.05
+    pf_err: 0.01  # Plus strict pour éviter le drift
     pf_z: 0.99
-    recovery_alpha_fast: 0.0
-    recovery_alpha_slow: 0.0
-    resample_interval: 1
+    recovery_alpha_fast: 0.001  # Active la récupération progressive
+    recovery_alpha_slow: 0.0001
+    resample_interval: 2  # Moins fréquent pour plus de stabilité
     robot_model_type: "nav2_amcl::DifferentialMotionModel"
     save_pose_rate: 0.5
     sigma_hit: 0.2
     tf_broadcast: true
-    transform_tolerance: 1.0
-    update_min_a: 0.2
-    update_min_d: 0.25
-    z_hit: 0.5
+    transform_tolerance: 0.5  # Plus strict
+    update_min_a: 0.1  # Met à jour plus fréquemment en rotation
+    update_min_d: 0.15  # Met à jour plus fréquemment en translation
+    z_hit: 0.8  # Augmenté pour faire plus confiance au laser
     z_max: 0.05
-    z_rand: 0.5
+    z_rand: 0.1  # Réduit le bruit aléatoire
     z_short: 0.05
     scan_topic: /$(var namespace)/scan
+    set_initial_pose: true
+    always_reset_initial_pose: false
+    first_map_only: false
 
 bt_navigator:
   ros__parameters:
@@ -124,15 +127,15 @@ controller_server:
     # Progress checker parameters
     progress_checker:
       plugin: "nav2_controller::SimpleProgressChecker"
-      required_movement_radius: 0.5
-      movement_time_allowance: 10.0
+      required_movement_radius: 0.3  # Réduit pour détecter plus tôt si coincé
+      movement_time_allowance: 15.0  # Plus de temps pour sortir d'un coin
     
     # Goal checker parameters
     general_goal_checker:
       stateful: True
       plugin: "nav2_controller::SimpleGoalChecker"
-      xy_goal_tolerance: 0.25
-      yaw_goal_tolerance: 0.25
+      xy_goal_tolerance: 0.15  # Plus strict
+      yaw_goal_tolerance: 0.2  # Plus strict
     
     # DWB parameters - Ajusté pour LIMO avec meilleur évitement d'obstacles
     FollowPath:
@@ -158,9 +161,9 @@ controller_server:
       sim_time: 2.5  # Augmenté pour simuler plus loin dans le futur
       linear_granularity: 0.05
       angular_granularity: 0.025
-      transform_tolerance: 0.2
-      xy_goal_tolerance: 0.25
-      trans_stopped_velocity: 0.25
+      transform_tolerance: 0.5  # Plus strict pour éviter le drift
+      xy_goal_tolerance: 0.15
+      trans_stopped_velocity: 0.1  # Réduit pour mieux détecter l'arrêt
       short_circuit_trajectory_evaluation: False  # Évaluer toutes les trajectoires
       stateful: True
       critics: ["RotateToGoal", "Oscillation", "BaseObstacle", "GoalAlign", "PathAlign", "PathDist", "GoalDist"]
@@ -187,12 +190,12 @@ local_costmap:
       width: 5
       height: 5
       resolution: 0.05
-      robot_radius: 0.22
+      robot_radius: 0.15
       plugins: ["voxel_layer", "inflation_layer"]
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
         cost_scaling_factor: 3.0
-        inflation_radius: 0.35
+        inflation_radius: 0.25
       voxel_layer:
         plugin: "nav2_costmap_2d::VoxelLayer"
         enabled: True
@@ -223,7 +226,7 @@ global_costmap:
       global_frame: $(var namespace)/map
       robot_base_frame: $(var namespace)/base_footprint
       use_sim_time: True
-      robot_radius: 0.22
+      robot_radius: 0.15
       resolution: 0.05
       track_unknown_space: true
       plugins: ["static_layer", "obstacle_layer", "voxel_layer", "inflation_layer"]
@@ -272,7 +275,7 @@ global_costmap:
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
         cost_scaling_factor: 5.0
-        inflation_radius: 0.40
+        inflation_radius: 0.30
       always_send_full_costmap: True
 
 map_server:
