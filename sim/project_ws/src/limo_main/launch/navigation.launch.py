@@ -68,7 +68,7 @@ def generate_launch_description():
     configured_params = ParameterFile(
         RewrittenYaml(
             source_file=params_file,
-            root_key='',  # Pas de clé racine, $(var namespace) fonctionne quand même
+            root_key='',  # Changé de namespace à '' car pas de clé racine dans le YAML
             param_rewrites=param_substitutions,
             convert_types=True),
         allow_substs=True)
