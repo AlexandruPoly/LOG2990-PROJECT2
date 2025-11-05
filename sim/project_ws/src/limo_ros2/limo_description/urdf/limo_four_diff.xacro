@@ -9,9 +9,9 @@
     <xacro:property name="M_PI" value="3.14159"/>
 
     <!-- Vehicle Geometries -->
-    <xacro:property name="base_x_size" value="0.50" />
-    <xacro:property name="base_y_size" value="0.40" />
-    <xacro:property name="base_z_size" value="0.30" />
+    <xacro:property name="base_x_size" value="0.13" />
+    <xacro:property name="base_y_size" value="0.12" />
+    <xacro:property name="base_z_size" value="0.1" />
   
     <xacro:property name="wheelbase" value="0.2"/>
     <xacro:property name="track" value="0.13"/>
