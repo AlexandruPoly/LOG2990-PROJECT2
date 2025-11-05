@@ -89,15 +89,8 @@ def launch_setup(context, *args, **kwargs):
         limo_dispatch_node,
         limo_identify_node,
         limo_mission_node,
-        # Retarder Cartographer de 3 secondes pour s'assurer que les TF sont prêtes
-        TimerAction(
-            period=3.0,
-            actions=[cartographer_node]
-        ),
-        TimerAction(
-            period=3.5,
-            actions=[occupancy_grid_node]
-        ),
+        cartographer_node,
+        occupancy_grid_node,
         navigation_launch,
     ]
 
