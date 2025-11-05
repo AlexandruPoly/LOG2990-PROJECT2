@@ -38,13 +38,7 @@ TRAJECTORY_BUILDER_2D.use_imu_data = true
 TRAJECTORY_BUILDER_2D.use_online_correlative_scan_matching = true
 TRAJECTORY_BUILDER_2D.motion_filter.max_angle_radians = math.rad(0.1)
 
--- Résolution de la carte (plus petit = plus précis)
-TRAJECTORY_BUILDER_2D.submaps.grid_options_2d.resolution = 0.025  -- 2.5cm par pixel (au lieu de 5cm par défaut)
-
 POSE_GRAPH.constraint_builder.min_score = 0.7
 POSE_GRAPH.constraint_builder.global_localization_min_score = 0.7
-
--- Résolution de l'occupancy grid final
-POSE_GRAPH.optimization_problem.ceres_solver_options.max_num_iterations = 50
 
 return options
