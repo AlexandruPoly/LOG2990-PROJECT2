@@ -26,7 +26,7 @@ services:
       - /app/node_modules
     profiles: ["sim","vnc","labo"]
 
-  # ---- Server pour SIM/VNC (ports mappés)
+  # ---- Server pour SIM/VNC (ports mappés - port 8000)
   server_sim:
     <<: *server-common
     container_name: server_sim
@@ -36,11 +36,11 @@ services:
         condition: service_healthy
     profiles: ["sim","vnc"]
 
-  # ---- Server pour LABO (réseau host, pas de VNC)
+  # ---- Server pour LABO (port 8001 pour éviter conflits)
   server_labo:
     <<: *server-common
     container_name: server_labo
-    network_mode: host
+    ports: ["8001:8000"]
     command: ["/app/connect-and-start.sh"]
     extra_hosts:
       - "host.docker.internal:host-gateway"
