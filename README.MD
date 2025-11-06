@@ -11,6 +11,14 @@
 
 Depuis la racine du projet (`INF3995/`) :
 
+```bash
+docker compose up --build
+```
+
+* **--build** : reconstruit les images si nécessaire (ex. après modification des Dockerfile).
+* Les logs des services (client + server) s’affichent dans le terminal.
+
+
 ### 1. Profil **labo** – Configurer la connexion
 
 ```bash
@@ -41,10 +49,10 @@ Lancer le profil labo :
 ```bash
 docker compose --profile labo up -d
 
-# Vérifier les journaux pour confirmer la connexion
+# Vérifier les journaux pour confirmer la connexion 
 docker compose logs server_labo
 
-# Arrêter le profil
+# Arrêter le profil faites `Ctrl+C` puis
 docker compose --profile labo down
 ```
 
@@ -59,7 +67,7 @@ docker compose --profile vnc up -d
 # Vérifier si le client est bien démarré (attendre quelques secondes)
 docker compose logs client --tail=20 2>&1 | tail -15
 
-# Arrêter la simulation
+# Arrêter la simulation faites `Ctrl+C`puis
 docker compose --profile vnc down
 ```
 
@@ -74,5 +82,25 @@ docker compose --profile vnc down
 | Accès sans VNC viewer       | [http://localhost:6080](http://localhost:6080)           |
 | Backend FastAPI             | [http://localhost:8000](http://localhost:8000)           |
 | Documentation API (Swagger) | [http://localhost:8000/docs](http://localhost:8000/docs) |
+
+---
+
+### Accès sur le réseau local (mDNS)
+
+Le frontend est aussi exposé en HTTP sur le port 80 et annoncé en mDNS sous le nom `uvrobotics.local`.
+
+- URL: [http://uvrobotics.local](http://uvrobotics.local)
+- Le client utilise automatiquement `window.location.hostname` pour contacter l’API et les WebSockets sur `:8000`.
+
+Pré-requis mDNS côté appareil:
+
+- iOS/macOS: support natif (.local) — Safari recommandé.
+- Windows: installer Bonjour (Apple Bonjour Print Services) pour résoudre `.local`.
+- Linux: avahi-daemon et un résolveur mDNS.
+- Android: certains navigateurs ne résolvent pas `.local` (Firefox fonctionne souvent mieux). Sinon utilisez l’IP du host.
+
+Si `.local` ne marche pas:
+
+- Utilisez l’IP de la machine: `http://<IP_HOST>` (ex: `http://192.168.x.x`).
 
 ---

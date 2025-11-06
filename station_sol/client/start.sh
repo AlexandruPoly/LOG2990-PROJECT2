@@ -1,10 +1,9 @@
 #!/bin/sh
 set -e
 
-# Wait for the backend to be available
-echo "⏳ Waiting for backend (server:8000)..."
-until nc -z server_sim 8000; do
-  echo "⏳ Backend not available yet, retrying..."
+# Wait for the backend on the host to be available (access via host.docker.internal)
+echo "⏳ Waiting for backend (host.docker.internal:8000)..."
+until wget -q -O /dev/null http://host.docker.internal:8000/openapi.json; do
   sleep 1
 done
 
@@ -22,9 +21,9 @@ else
   echo "✅ node_modules present."
 fi
 
-# Generate TypeScript types from FastAPI OpenAPI spec
+# Generate TypeScript types from FastAPI OpenAPI spec (use host.docker.internal)
 echo "⚙️ Generating API types..."
-npx openapi-typescript http://server_sim:8000/openapi.json -o src/types/api.d.ts
+npx openapi-typescript http://host.docker.internal:8000/openapi.json -o src/types/api.d.ts
 
 # Start the frontend
 echo "🚀 Starting frontend..."

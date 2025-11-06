@@ -46,7 +46,7 @@ app = FastAPI(lifespan=lifespan)
 app.add_middleware(
     CORSMiddleware,
     # Development: allow all origins and headers/methods (no credentials)
-    allow_origins=["http://localhost:4200"],
+    allow_origins=["*"],
     allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
