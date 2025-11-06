@@ -6,7 +6,7 @@ import { LogMessage } from '@app/models/log.model';
 @Injectable({ providedIn: 'root' })
 export class LogsService implements OnDestroy {
   private socket$: WebSocketSubject<LogMessage> | null = null;
-  private readonly WS_URL = 'ws://localhost:8000/ws/logs';
+  private readonly WS_URL = `ws://${window.location.hostname || 'localhost'}:8000/ws/logs`;
 
   constructor() {
     console.log('[LogsService] initialized');

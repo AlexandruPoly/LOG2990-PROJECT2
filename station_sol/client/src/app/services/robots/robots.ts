@@ -7,7 +7,7 @@ import { webSocket, WebSocketSubject } from 'rxjs/webSocket';
 @Injectable({ providedIn: 'root' })
 export class RobotsService implements OnDestroy {
   private socket$: WebSocketSubject<Robot> | null = null;
-  private readonly WS_URL = 'ws://localhost:8000/ws/robots';
+  private readonly WS_URL = `ws://${window.location.hostname || 'localhost'}:8000/ws/robots`;
   robots: Robot[] = [];
 
   constructor() {
