@@ -187,8 +187,8 @@ local_costmap:
       robot_base_frame: $(var namespace)/base_footprint
       use_sim_time: True
       rolling_window: true
-      width: 5
-      height: 5
+      width: 3  # Réduit de 5 à 3 mètres
+      height: 3  # Réduit de 5 à 3 mètres
       resolution: 0.05
       robot_radius: 0.15
       plugins: ["voxel_layer", "inflation_layer"]
@@ -204,7 +204,7 @@ local_costmap:
         z_resolution: 0.05
         z_voxels: 16
         max_obstacle_height: 2.0
-        mark_threshold: 0
+        mark_threshold: 2  # Augmenté de 0 à 2 pour réduire les faux positifs
         observation_sources: scan
         scan:
           topic: /$(var namespace)/scan
@@ -214,7 +214,7 @@ local_costmap:
           data_type: "LaserScan"
           raytrace_max_range: 3.0
           raytrace_min_range: 0.0
-          obstacle_max_range: 2.5
+          obstacle_max_range: 2.0  # Réduit de 2.5 à 2.0 mètres
           obstacle_min_range: 0.0
       always_send_full_costmap: True
 
