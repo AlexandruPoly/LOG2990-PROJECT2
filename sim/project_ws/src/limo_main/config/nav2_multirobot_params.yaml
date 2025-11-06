@@ -187,36 +187,35 @@ local_costmap:
       robot_base_frame: $(var namespace)/base_footprint
       use_sim_time: True
       rolling_window: true
-      width: 6  # Un peu plus grand pour buffer
+      width: 6
       height: 6
-      resolution: 0.025  # RÉDUIT: Plus haute résolution (2.5cm vs 5cm)
+      resolution: 0.05
       robot_radius: 0.15
-      transform_tolerance: 1.0  # AUGMENTÉ: Tolère les retards de TF
-      plugins: ["voxel_layer", "inflation_layer"]
+      transform_tolerance: 1.0
+      plugins: ["obstacle_layer", "inflation_layer"]
+      obstacle_layer:
+        plugin: "nav2_costmap_2d::ObstacleLayer"
+        enabled: True
+        observation_sources: scan
+        max_obstacle_height: 2.0
+        combination_method: 1
+        scan:
+          topic: /$(var namespace)/scan
+          sensor_frame: ""
+          data_type: "LaserScan"
+          min_obstacle_height: 0.0
+          max_obstacle_height: 2.0
+          inf_is_valid: false
+          clearing: True
+          marking: True
+          obstacle_max_range: 2.5
+          obstacle_min_range: 0.0
+          raytrace_max_range: 3.0
+          raytrace_min_range: 0.0
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
         cost_scaling_factor: 3.0
-        inflation_radius: 0.15  # Réduit pour moins de marge de sécurité
-      voxel_layer:
-        plugin: "nav2_costmap_2d::VoxelLayer"
-        enabled: True
-        publish_voxel_map: True
-        origin_z: 0.0
-        z_resolution: 0.05
-        z_voxels: 16
-        max_obstacle_height: 2.0
-        mark_threshold: 0  # 0 = marque immédiatement (meilleur pour détection)
-        observation_sources: scan
-        scan:
-          topic: /$(var namespace)/scan
-          max_obstacle_height: 2.0
-          clearing: True
-          marking: True
-          data_type: "LaserScan"
-          raytrace_max_range: 3.0
-          raytrace_min_range: 0.0
-          obstacle_max_range: 2.5  # Augmenté pour mieux voir les obstacles
-          obstacle_min_range: 0.15  # Ignore les lectures trop proches (bruit)
+        inflation_radius: 0.15
       always_send_full_costmap: True
 
 global_costmap:
@@ -228,7 +227,7 @@ global_costmap:
       robot_base_frame: $(var namespace)/base_footprint
       use_sim_time: True
       robot_radius: 0.15
-      resolution: 0.025  # RÉDUIT: Même résolution que local pour cohérence
+      resolution: 0.05
       track_unknown_space: true
       transform_tolerance: 1.0  # AUGMENTÉ: Tolère les retards de TF
       plugins: ["static_layer", "inflation_layer"]
