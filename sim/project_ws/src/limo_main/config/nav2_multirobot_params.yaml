@@ -4,12 +4,12 @@
 
 amcl:
   ros__parameters:
-    use_sim_time: True
-    alpha1: 0.2
-    alpha2: 0.2
-    alpha3: 0.2
-    alpha4: 0.2
-    alpha5: 0.2
+    use_sim_time: False
+    alpha1: 0.05  # Réduit le bruit du modèle de mouvement
+    alpha2: 0.05
+    alpha3: 0.05
+    alpha4: 0.05
+    alpha5: 0.05
     base_frame_id: "$(var namespace)/base_footprint"
     beam_skip_distance: 0.5
     beam_skip_error_threshold: 0.9
@@ -22,30 +22,33 @@ amcl:
     laser_min_range: -1.0
     laser_model_type: "likelihood_field"
     max_beams: 60
-    max_particles: 2000
-    min_particles: 500
+    max_particles: 1000  # Réduit pour plus de stabilité
+    min_particles: 200
     odom_frame_id: "$(var namespace)/odom"
-    pf_err: 0.05
+    pf_err: 0.01  # Plus strict pour éviter le drift
     pf_z: 0.99
-    recovery_alpha_fast: 0.0
-    recovery_alpha_slow: 0.0
-    resample_interval: 1
+    recovery_alpha_fast: 0.001  # Active la récupération progressive
+    recovery_alpha_slow: 0.0001
+    resample_interval: 2  # Moins fréquent pour plus de stabilité
     robot_model_type: "nav2_amcl::DifferentialMotionModel"
     save_pose_rate: 0.5
     sigma_hit: 0.2
     tf_broadcast: true
-    transform_tolerance: 1.0
-    update_min_a: 0.2
-    update_min_d: 0.25
-    z_hit: 0.5
+    transform_tolerance: 0.5  # Plus strict
+    update_min_a: 0.1  # Met à jour plus fréquemment en rotation
+    update_min_d: 0.15  # Met à jour plus fréquemment en translation
+    z_hit: 0.8  # Augmenté pour faire plus confiance au laser
     z_max: 0.05
-    z_rand: 0.5
+    z_rand: 0.1  # Réduit le bruit aléatoire
     z_short: 0.05
-    scan_topic: scan
+    scan_topic: /$(var namespace)/scan
+    set_initial_pose: true
+    always_reset_initial_pose: false
+    first_map_only: false
 
 bt_navigator:
   ros__parameters:
-    use_sim_time: True
+    use_sim_time: False
     global_frame: $(var namespace)/map
     robot_base_frame: $(var namespace)/base_footprint
     odom_topic: odom
@@ -103,20 +106,20 @@ bt_navigator:
 
 bt_navigator_navigate_through_poses_rclcpp_node:
   ros__parameters:
-    use_sim_time: True
+    use_sim_time: False
 
 bt_navigator_navigate_to_pose_rclcpp_node:
   ros__parameters:
-    use_sim_time: True
+    use_sim_time: False
 
 controller_server:
   ros__parameters:
-    use_sim_time: True
+    use_sim_time: False
     controller_frequency: 20.0
     min_x_velocity_threshold: 0.001
     min_y_velocity_threshold: 0.5
     min_theta_velocity_threshold: 0.001
-    failure_tolerance: 0.3
+    failure_tolerance: 0.5  # Plus tolérant pour éviter abandons prématurés
     progress_checker_plugin: "progress_checker"
     goal_checker_plugins: ["general_goal_checker"]
     controller_plugins: ["FollowPath"]
@@ -124,27 +127,27 @@ controller_server:
     # Progress checker parameters
     progress_checker:
       plugin: "nav2_controller::SimpleProgressChecker"
-      required_movement_radius: 0.5
-      movement_time_allowance: 10.0
+      required_movement_radius: 0.5  # Plus tolérant pour éviter faux positifs
+      movement_time_allowance: 30.0  # Beaucoup plus de temps avant d'abandonner
     
     # Goal checker parameters
     general_goal_checker:
       stateful: True
       plugin: "nav2_controller::SimpleGoalChecker"
-      xy_goal_tolerance: 0.25
-      yaw_goal_tolerance: 0.25
+      xy_goal_tolerance: 0.15  # Plus strict
+      yaw_goal_tolerance: 0.2  # Plus strict
     
-    # DWB parameters - Ajusté pour LIMO avec meilleur évitement d'obstacles
+    # DWB parameters - Configuration optimale pour LIMO
     FollowPath:
       plugin: "dwb_core::DWBLocalPlanner"
       debug_trajectory_details: True
-      min_vel_x: 0.0  # Pas de marche arrière
+      min_vel_x: -0.08  # Réduit - marche arrière seulement en dernier recours
       min_vel_y: 0.0
-      max_vel_x: 0.22  # Vitesse maximale LIMO
+      max_vel_x: 0.35  # Augmenté pour aller plus vite
       max_vel_y: 0.0
-      max_vel_theta: 2.0  # Augmenté pour permettre plus de rotation
+      max_vel_theta: 2.0  # Augmenté pour tourner plus vite
       min_speed_xy: 0.0
-      max_speed_xy: 0.22
+      max_speed_xy: 0.35  # Augmenté pour aller plus vite
       min_speed_theta: 0.0
       acc_lim_x: 2.5
       acc_lim_y: 0.0
@@ -154,17 +157,17 @@ controller_server:
       decel_lim_theta: -3.2
       vx_samples: 20
       vy_samples: 0
-      vtheta_samples: 40  # Augmenté pour plus d'échantillons de rotation
-      sim_time: 2.5  # Augmenté pour simuler plus loin dans le futur
+      vtheta_samples: 40  # Plus d'échantillons pour trouver des solutions
+      sim_time: 1.7
       linear_granularity: 0.05
       angular_granularity: 0.025
       transform_tolerance: 0.2
       xy_goal_tolerance: 0.25
       trans_stopped_velocity: 0.25
-      short_circuit_trajectory_evaluation: False  # Évaluer toutes les trajectoires
+      short_circuit_trajectory_evaluation: True
       stateful: True
-      critics: ["RotateToGoal", "Oscillation", "BaseObstacle", "GoalAlign", "PathAlign", "PathDist", "GoalDist"]
-      BaseObstacle.scale: 1.0  # Augmenté pour éviter plus fortement les obstacles
+      critics: ["RotateToGoal", "Oscillation", "BaseObstacle", "GoalAlign", "PathAlign", "PathDist", "GoalDist", "PreferForward"]
+      BaseObstacle.scale: 0.02
       PathAlign.scale: 32.0
       PathAlign.forward_point_distance: 0.1
       GoalAlign.scale: 24.0
@@ -174,6 +177,8 @@ controller_server:
       RotateToGoal.scale: 32.0
       RotateToGoal.slowing_factor: 5.0
       RotateToGoal.lookahead_time: -1.0
+      PreferForward.scale: 50.0  # Pénalise fortement la marche arrière
+      PreferForward.penalty: 10.0  # Grande pénalité pour vitesse négative
 
 local_costmap:
   local_costmap:
@@ -182,27 +187,17 @@ local_costmap:
       publish_frequency: 2.0
       global_frame: $(var namespace)/odom
       robot_base_frame: $(var namespace)/base_footprint
-      use_sim_time: True
+      use_sim_time: False
       rolling_window: true
       width: 3
       height: 3
       resolution: 0.05
-      robot_radius: 0.35
-      plugins: ["obstacle_layer", "voxel_layer", "inflation_layer"]
+      robot_radius: 0.15
+      plugins: ["voxel_layer", "inflation_layer"]
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
         cost_scaling_factor: 3.0
-        inflation_radius: 1.0
-      obstacle_layer:
-        plugin: "nav2_costmap_2d::ObstacleLayer"
-        enabled: True
-        observation_sources: scan
-        scan:
-          topic: scan
-          max_obstacle_height: 2.0
-          clearing: True
-          marking: True
-          data_type: "LaserScan"
+        inflation_radius: 0.18
       voxel_layer:
         plugin: "nav2_costmap_2d::VoxelLayer"
         enabled: True
@@ -214,7 +209,7 @@ local_costmap:
         mark_threshold: 0
         observation_sources: scan
         scan:
-          topic: scan
+          topic: /$(var namespace)/scan
           max_obstacle_height: 2.0
           clearing: True
           marking: True
@@ -223,9 +218,6 @@ local_costmap:
           raytrace_min_range: 0.0
           obstacle_max_range: 2.5
           obstacle_min_range: 0.0
-      static_layer:
-        plugin: "nav2_costmap_2d::StaticLayer"
-        map_subscribe_transient_local: True
       always_send_full_costmap: True
 
 global_costmap:
@@ -235,25 +227,11 @@ global_costmap:
       publish_frequency: 1.0
       global_frame: $(var namespace)/map
       robot_base_frame: $(var namespace)/base_footprint
-      use_sim_time: True
-      robot_radius: 0.35
+      use_sim_time: False
+      robot_radius: 0.15
       resolution: 0.05
       track_unknown_space: true
-      plugins: ["static_layer", "obstacle_layer", "voxel_layer", "inflation_layer"]
-      obstacle_layer:
-        plugin: "nav2_costmap_2d::ObstacleLayer"
-        enabled: True
-        observation_sources: scan
-        scan:
-          topic: scan
-          max_obstacle_height: 2.0
-          clearing: True
-          marking: True
-          data_type: "LaserScan"
-          raytrace_max_range: 3.0
-          raytrace_min_range: 0.0
-          obstacle_max_range: 2.5
-          obstacle_min_range: 0.0
+      plugins: ["static_layer", "voxel_layer", "inflation_layer"]
       voxel_layer:
         plugin: "nav2_costmap_2d::VoxelLayer"
         enabled: True
@@ -263,10 +241,9 @@ global_costmap:
         z_voxels: 16
         max_obstacle_height: 2.0
         mark_threshold: 0
-        unknown_threshold: 15
         observation_sources: scan
         scan:
-          topic: scan
+          topic: /$(var namespace)/scan
           max_obstacle_height: 2.0
           clearing: True
           marking: True
@@ -278,24 +255,20 @@ global_costmap:
       static_layer:
         plugin: "nav2_costmap_2d::StaticLayer"
         map_subscribe_transient_local: True
-        trinary_costmap: False
-        unknown_cost_value: 255
-        lethal_cost_threshold: 100
-        use_maximum: False
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
-        cost_scaling_factor: 5.0
-        inflation_radius: 1.0
+        cost_scaling_factor: 3.0
+        inflation_radius: 0.15
       always_send_full_costmap: True
 
 map_server:
   ros__parameters:
-    use_sim_time: True
+    use_sim_time: False
     yaml_filename: ""
 
 map_saver:
   ros__parameters:
-    use_sim_time: True
+    use_sim_time: False
     save_map_timeout: 5.0
     free_thresh_default: 0.196
     occupied_thresh_default: 0.65
@@ -304,7 +277,7 @@ map_saver:
 planner_server:
   ros__parameters:
     expected_planner_frequency: 20.0
-    use_sim_time: True
+    use_sim_time: False
     planner_plugins: ["GridBased"]
     GridBased:
       plugin: "nav2_navfn_planner/NavfnPlanner"
@@ -314,7 +287,7 @@ planner_server:
 
 smoother_server:
   ros__parameters:
-    use_sim_time: True
+    use_sim_time: False
     smoother_plugins: ["simple_smoother"]
     simple_smoother:
       plugin: "nav2_smoother::SimpleSmoother"
@@ -341,7 +314,7 @@ behavior_server:
     global_frame: $(var namespace)/odom
     robot_base_frame: $(var namespace)/base_footprint
     transform_tolerance: 0.1
-    use_sim_time: true
+    use_sim_time: False
     simulate_ahead_time: 2.0
     max_rotational_vel: 1.5
     min_rotational_vel: 0.4
@@ -349,11 +322,11 @@ behavior_server:
 
 robot_state_publisher:
   ros__parameters:
-    use_sim_time: True
+    use_sim_time: False
 
 waypoint_follower:
   ros__parameters:
-    use_sim_time: True
+    use_sim_time: False
     loop_rate: 20
     stop_on_failure: false
     waypoint_task_executor_plugin: "wait_at_waypoint"
@@ -364,12 +337,12 @@ waypoint_follower:
 
 velocity_smoother:
   ros__parameters:
-    use_sim_time: True
+    use_sim_time: False
     smoothing_frequency: 20.0
     scale_velocities: False
     feedback: "OPEN_LOOP"
-    max_velocity: [0.5, 0.0, 1.5]
-    min_velocity: [-0.5, 0.0, -1.5]
+    max_velocity: [0.35, 0.0, 2.0]
+    min_velocity: [-0.35, 0.0, -2.0]
     max_accel: [2.5, 0.0, 3.2]
     max_decel: [-2.5, 0.0, -3.2]
     odom_topic: "odom"
@@ -379,7 +352,7 @@ velocity_smoother:
 
 collision_monitor:
   ros__parameters:
-    use_sim_time: True
+    use_sim_time: False
     base_frame_id: "$(var namespace)/base_footprint"
     odom_frame_id: "$(var namespace)/odom"
     cmd_vel_in_topic: "cmd_vel_nav"
@@ -402,7 +375,7 @@ collision_monitor:
     observation_sources: ["scan"]
     scan:
       type: "scan"
-      topic: "scan"
+      topic: /$(var namespace)/scan
       min_height: 0.05
       max_height: 2.0
       enabled: True
