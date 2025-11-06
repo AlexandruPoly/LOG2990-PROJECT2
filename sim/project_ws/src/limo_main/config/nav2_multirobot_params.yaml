@@ -141,7 +141,7 @@ controller_server:
     FollowPath:
       plugin: "dwb_core::DWBLocalPlanner"
       debug_trajectory_details: True
-      min_vel_x: -0.15  # Augmenté pour mieux reculer
+      min_vel_x: -0.08  # Réduit - marche arrière seulement en dernier recours
       min_vel_y: 0.0
       max_vel_x: 0.35  # Augmenté pour aller plus vite
       max_vel_y: 0.0
@@ -166,8 +166,8 @@ controller_server:
       trans_stopped_velocity: 0.25
       short_circuit_trajectory_evaluation: True
       stateful: True
-      critics: ["RotateToGoal", "Oscillation", "BaseObstacle", "GoalAlign", "PathAlign", "PathDist", "GoalDist"]
-      BaseObstacle.scale: 0.01  # Très réduit pour être moins bloqué
+      critics: ["RotateToGoal", "Oscillation", "BaseObstacle", "GoalAlign", "PathAlign", "PathDist", "GoalDist", "PreferForward"]
+      BaseObstacle.scale: 0.02
       PathAlign.scale: 32.0
       PathAlign.forward_point_distance: 0.1
       GoalAlign.scale: 24.0
@@ -177,6 +177,8 @@ controller_server:
       RotateToGoal.scale: 32.0
       RotateToGoal.slowing_factor: 5.0
       RotateToGoal.lookahead_time: -1.0
+      PreferForward.scale: 50.0  # Pénalise fortement la marche arrière
+      PreferForward.penalty: 10.0  # Grande pénalité pour vitesse négative
 
 local_costmap:
   local_costmap:
