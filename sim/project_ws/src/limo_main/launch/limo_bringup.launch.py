@@ -128,12 +128,13 @@ def launch_setup(context, *args, **kwargs):
         arguments=['0', '0', '0', '0', '0', '0', f'{namespace}/imu_sensor_link', f'{namespace}/imu_link']
     )
     
-    # TF pour le laser - override celui du ydlidar_launch.py qui n'a pas de namespace
+    # TF pour le laser - connecte laser_sensor_link (URDF) à laser_frame (attendu par ydlidar)
     laser_frame_publisher = Node(
         package='tf2_ros',
         executable='static_transform_publisher',
         name='laser_frame_publisher',
-        arguments=['0', '0', '0.02', '0', '0', '0', '1', f'{namespace}/base_link', f'{namespace}/laser_frame']
+        namespace=namespace,
+        arguments=['0', '0', '0', '0', '0', '0', '1', f'{namespace}/laser_sensor_link', f'{namespace}/laser_frame']
     )
 
     # Lancer votre code personnel
