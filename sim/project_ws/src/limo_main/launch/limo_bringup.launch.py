@@ -140,7 +140,7 @@ def launch_setup(context, *args, **kwargs):
         package='tf2_ros',
         executable='static_transform_publisher',
         name='laser_frame_publisher',
-        arguments=['0', '0', '0', '0', '0', '0', f'{namespace}/laser_sensor_link', f'{namespace}/laser_frame']
+        arguments=['0', '0', '0.02', '0', '0', '1', f'{namespace}/laser_sensor_link', f'{namespace}/laser_frame']
     )
 
     # Lancer votre code personnel
