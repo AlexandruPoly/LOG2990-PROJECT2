@@ -119,7 +119,7 @@ controller_server:
     min_x_velocity_threshold: 0.001
     min_y_velocity_threshold: 0.5
     min_theta_velocity_threshold: 0.001
-    failure_tolerance: 0.3
+    failure_tolerance: 0.5  # Plus tolérant pour éviter abandons prématurés
     progress_checker_plugin: "progress_checker"
     goal_checker_plugins: ["general_goal_checker"]
     controller_plugins: ["FollowPath"]
@@ -127,8 +127,8 @@ controller_server:
     # Progress checker parameters
     progress_checker:
       plugin: "nav2_controller::SimpleProgressChecker"
-      required_movement_radius: 0.3  # Réduit pour détecter plus tôt si coincé
-      movement_time_allowance: 15.0  # Plus de temps pour sortir d'un coin
+      required_movement_radius: 0.5  # Plus tolérant pour éviter faux positifs
+      movement_time_allowance: 30.0  # Beaucoup plus de temps avant d'abandonner
     
     # Goal checker parameters
     general_goal_checker:
@@ -141,7 +141,7 @@ controller_server:
     FollowPath:
       plugin: "dwb_core::DWBLocalPlanner"
       debug_trajectory_details: True
-      min_vel_x: 0.0  # Pas de marche arrière
+      min_vel_x: -0.1  # Permet un peu de marche arrière pour se dégager
       min_vel_y: 0.0
       max_vel_x: 0.22  # Vitesse maximale LIMO
       max_vel_y: 0.0
@@ -158,16 +158,16 @@ controller_server:
       vx_samples: 20
       vy_samples: 0
       vtheta_samples: 40  # Augmenté pour plus d'échantillons de rotation
-      sim_time: 2.5  # Augmenté pour simuler plus loin dans le futur
+      sim_time: 2.0  # Réduit pour réactivité
       linear_granularity: 0.05
       angular_granularity: 0.025
-      transform_tolerance: 0.5  # Plus strict pour éviter le drift
+      transform_tolerance: 1.0  # Plus tolérant pour éviter rejets de plan
       xy_goal_tolerance: 0.15
       trans_stopped_velocity: 0.1  # Réduit pour mieux détecter l'arrêt
       short_circuit_trajectory_evaluation: False  # Évaluer toutes les trajectoires
       stateful: True
       critics: ["RotateToGoal", "Oscillation", "BaseObstacle", "GoalAlign", "PathAlign", "PathDist", "GoalDist"]
-      BaseObstacle.scale: 1.0  # Augmenté pour éviter plus fortement les obstacles
+      BaseObstacle.scale: 0.5  # Réduit pour ne pas être trop restrictif
       PathAlign.scale: 32.0
       PathAlign.forward_point_distance: 0.1
       GoalAlign.scale: 24.0
@@ -187,10 +187,11 @@ local_costmap:
       robot_base_frame: $(var namespace)/base_footprint
       use_sim_time: True
       rolling_window: true
-      width: 3  # Réduit de 5 à 3 mètres
-      height: 3  # Réduit de 5 à 3 mètres
+      width: 4  # Augmenté à 4m pour éviter "out of bounds"
+      height: 4  # Augmenté à 4m pour éviter "out of bounds"
       resolution: 0.05
       robot_radius: 0.15
+      transform_tolerance: 0.5  # CRITIQUE: Empêche le costmap de sauter
       plugins: ["voxel_layer", "inflation_layer"]
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
@@ -204,7 +205,7 @@ local_costmap:
         z_resolution: 0.05
         z_voxels: 16
         max_obstacle_height: 2.0
-        mark_threshold: 1  # Augmenté de 0 à 2 pour réduire les faux positifs
+        mark_threshold: 0  # 0 = marque immédiatement (meilleur pour détection)
         observation_sources: scan
         scan:
           topic: /$(var namespace)/scan
@@ -214,8 +215,8 @@ local_costmap:
           data_type: "LaserScan"
           raytrace_max_range: 3.0
           raytrace_min_range: 0.0
-          obstacle_max_range: 2.0  # Réduit de 2.5 à 2.0 mètres
-          obstacle_min_range: 0.0
+          obstacle_max_range: 2.5  # Augmenté pour mieux voir les obstacles
+          obstacle_min_range: 0.15  # Ignore les lectures trop proches (bruit)
       always_send_full_costmap: True
 
 global_costmap:
@@ -229,6 +230,7 @@ global_costmap:
       robot_radius: 0.15
       resolution: 0.05
       track_unknown_space: true
+      transform_tolerance: 0.5  # CRITIQUE: Empêche le costmap de sauter
       plugins: ["static_layer", "obstacle_layer", "voxel_layer", "inflation_layer"]
       obstacle_layer:
         plugin: "nav2_costmap_2d::ObstacleLayer"
