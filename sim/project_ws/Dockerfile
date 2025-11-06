@@ -112,11 +112,26 @@ RUN cat >/usr/local/bin/start-vnc.sh <<'EOF' && \
 #!/usr/bin/env bash
 set -e
 export DISPLAY=${DISPLAY:-:1}
+XSOCK="/tmp/.X11-unix/X${DISPLAY#:}"
 
 # 1) X virtuel + WM + VNC + noVNC
 Xvfb ${DISPLAY} -screen 0 1920x1080x24 &
+# attendre que le serveur X soit prêt
+for i in $(seq 1 50); do
+    if [ -S "$XSOCK" ]; then break; fi
+    sleep 0.2
+done
+
 fluxbox &
+
+# démarrer x11vnc après disponibilité du display
 x11vnc -display ${DISPLAY} -forever -shared -nopw -rfbport 5900 -quiet &
+# attendre que le port VNC réponde avant de lancer websockify
+for i in $(seq 1 50); do
+    (exec 3<>/dev/tcp/127.0.0.1/5900) >/dev/null 2>&1 && break
+    sleep 0.2
+done
+
 websockify --web=/usr/share/novnc/ 6080 localhost:5900 &
 
 # 2) Build + launch ROS 2
