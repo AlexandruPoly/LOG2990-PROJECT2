@@ -98,13 +98,13 @@ def launch_setup(context, *args, **kwargs):
                    '--frame-id', f'{namespace}/base_footprint', '--child-frame-id', f'{namespace}/base_link']
     )
     
-    # base_footprint -> laser_sensor_link
-    laser_sensor_publisher = Node(
+    # base_footprint -> laser_frame (position directe du laser)
+    laser_frame_publisher = Node(
         package='tf2_ros',
         executable='static_transform_publisher',
-        name='laser_sensor_publisher',
-        arguments=['--x', '0', '--y', '0', '--z', '0', '--qx', '0', '--qy', '0', '--qz', '0', '--qw', '1',
-                   '--frame-id', f'{namespace}/base_footprint', '--child-frame-id', f'{namespace}/laser_sensor_link']
+        name='laser_frame_publisher',
+        arguments=['--x', '0.103', '--y', '0', '--z', '0.116', '--qx', '0', '--qy', '0', '--qz', '0', '--qw', '1',
+                   '--frame-id', f'{namespace}/base_footprint', '--child-frame-id', f'{namespace}/laser_frame']
     )
     
     # base_footprint -> camera_sensor_link
@@ -116,13 +116,13 @@ def launch_setup(context, *args, **kwargs):
                    '--frame-id', f'{namespace}/base_footprint', '--child-frame-id', f'{namespace}/camera_sensor_link']
     )
     
-    # base_footprint -> imu_sensor_link
-    imu_sensor_publisher = Node(
+    # base_footprint -> imu_link (position directe de l'IMU)
+    imu_link_publisher = Node(
         package='tf2_ros',
         executable='static_transform_publisher',
-        name='imu_sensor_publisher',
+        name='imu_link_publisher',
         arguments=['--x', '0', '--y', '0', '--z', '0.05', '--qx', '0', '--qy', '0', '--qz', '0', '--qw', '1',
-                   '--frame-id', f'{namespace}/base_footprint', '--child-frame-id', f'{namespace}/imu_sensor_link']
+                   '--frame-id', f'{namespace}/base_footprint', '--child-frame-id', f'{namespace}/imu_link']
     )
     
     limo_base_node = Node(
@@ -148,24 +148,6 @@ def launch_setup(context, *args, **kwargs):
             ('/imu', 'imu')
         ]
     )
-    
-    imu_frame_publisher = Node(
-        package='tf2_ros',
-        executable='static_transform_publisher',
-        name='imu_frame_publisher',
-        arguments=['--x', '0', '--y', '0', '--z', '0', '--qx', '0', '--qy', '0', '--qz', '0', '--qw', '1',
-                   '--frame-id', f'{namespace}/imu_sensor_link', '--child-frame-id', f'{namespace}/imu_link']
-    )
-    
-    # TF pour le laser - connecte laser_sensor_link (URDF) à laser_frame (attendu par ydlidar)
-    laser_frame_publisher = Node(
-        package='tf2_ros',
-        executable='static_transform_publisher',
-        name='laser_frame_publisher',
-        namespace=namespace,
-        arguments=['--x', '0', '--y', '0', '--z', '0', '--qx', '0', '--qy', '0', '--qz', '0', '--qw', '1',
-                   '--frame-id', f'{namespace}/laser_sensor_link', '--child-frame-id', f'{namespace}/laser_frame']
-    )
 
     # Lancer votre code personnel
     limo_start = IncludeLaunchDescription(
@@ -179,12 +161,10 @@ def launch_setup(context, *args, **kwargs):
     
     return [
         base_link_publisher,
-        laser_sensor_publisher,
-        camera_sensor_publisher,
-        imu_sensor_publisher,
-        limo_base_node,
-        imu_frame_publisher,
         laser_frame_publisher,
+        camera_sensor_publisher,
+        imu_link_publisher,
+        limo_base_node,
         limo_start,
         params_declare,
         driver_node,
