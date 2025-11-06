@@ -31,8 +31,6 @@ services:
       timeout: 3s
       retries: 10
       start_period: 20s
-    depends_on:
-      - server
     volumes:
       - ./station_sol/client:/app
       - /app/node_modules
@@ -140,10 +138,6 @@ services:
     command: ["/usr/local/bin/start-vnc.sh"]
     profiles: ["vnc","sim"]
 
-volumes:
-  ros_ws_install:
-      - ./station_sol/server:/app
-    # network_mode: "host"
   mdns:
     build:
       context: ./docker/mdns
@@ -161,3 +155,5 @@ volumes:
       client:
         condition: service_healthy
 
+volumes:
+  ros_ws_install:
