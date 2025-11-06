@@ -108,9 +108,9 @@ def main():
     yaw1 = random.uniform(-math.pi, math.pi)  
     yaw2 = random.uniform(-math.pi, math.pi)
 
-    # Spawn robots
-    run_create_file(limo1_sdf, x=x1, y=y1, z=ROBOT_Z, yaw=yaw1)
-    run_create_file(limo2_sdf, x=x2, y=y2, z=ROBOT_Z, yaw=yaw2)
+    # Spawn robots with explicit names
+    run_create_file(limo1_sdf, x=x1, y=y1, z=ROBOT_Z, yaw=yaw1, name='limo1')
+    run_create_file(limo2_sdf, x=x2, y=y2, z=ROBOT_Z, yaw=yaw2, name='limo2')
 
     # Keep these centers as "occupied" so walls won't overlap robots
     placed_centers = [(x1, y1), (x2, y2)]

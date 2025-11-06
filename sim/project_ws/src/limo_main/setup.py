@@ -14,6 +14,8 @@ setup(
         ('share/' + package_name, ['package.xml']),
 
         (os.path.join('share', package_name, 'launch'), glob('launch/*.launch.py')),
+        (os.path.join('share', package_name, 'config'), glob('config/*.yaml')),
+        (os.path.join('share', package_name, 'config'), glob('config/*.lua')),
     ],
     install_requires=['setuptools'],
     zip_safe=True,
@@ -29,6 +31,7 @@ setup(
             'mission_node = limo_main.mission_utils.mission_node:main',
             'identification = limo_main.mission_utils.identification:main',
             'dispatch_node = limo_main.dispatch_node:main',
+            'obstacle_detector = limo_main.obstacle_detector:main',
         ],
     },
 )
