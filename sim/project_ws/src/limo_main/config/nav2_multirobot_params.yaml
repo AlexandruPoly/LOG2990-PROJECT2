@@ -21,25 +21,25 @@ amcl:
     laser_max_range: 100.0
     laser_min_range: -1.0
     laser_model_type: "likelihood_field"
-    max_beams: 60
-    max_particles: 1000  # Réduit pour plus de stabilité
-    min_particles: 200
+    max_beams: 120  # AUGMENTÉ: Plus de rayons = meilleur matching
+    max_particles: 1500  # AUGMENTÉ: Plus de particules pour robustesse
+    min_particles: 300  # AUGMENTÉ proportionnellement
     odom_frame_id: "$(var namespace)/odom"
-    pf_err: 0.01  # Plus strict pour éviter le drift
+    pf_err: 0.01
     pf_z: 0.99
-    recovery_alpha_fast: 0.001  # Active la récupération progressive
+    recovery_alpha_fast: 0.001
     recovery_alpha_slow: 0.0001
-    resample_interval: 2  # Moins fréquent pour plus de stabilité
+    resample_interval: 2
     robot_model_type: "nav2_amcl::DifferentialMotionModel"
     save_pose_rate: 0.5
-    sigma_hit: 0.2
+    sigma_hit: 0.15  # RÉDUIT: Plus strict sur le matching
     tf_broadcast: true
-    transform_tolerance: 0.5  # Plus strict
-    update_min_a: 0.1  # Met à jour plus fréquemment en rotation
-    update_min_d: 0.15  # Met à jour plus fréquemment en translation
-    z_hit: 0.8  # Augmenté pour faire plus confiance au laser
+    transform_tolerance: 0.5
+    update_min_a: 0.1
+    update_min_d: 0.15
+    z_hit: 0.85  # AUGMENTÉ: Encore plus de confiance au laser
     z_max: 0.05
-    z_rand: 0.1  # Réduit le bruit aléatoire
+    z_rand: 0.05  # RÉDUIT: Moins de bruit aléatoire
     z_short: 0.05
     scan_topic: /$(var namespace)/scan
     set_initial_pose: true
@@ -187,11 +187,12 @@ local_costmap:
       robot_base_frame: $(var namespace)/base_footprint
       use_sim_time: True
       rolling_window: true
-      width: 4  # Augmenté à 4m pour éviter "out of bounds"
-      height: 4  # Augmenté à 4m pour éviter "out of bounds"
+      width: 4
+      height: 4
       resolution: 0.05
       robot_radius: 0.15
-      transform_tolerance: 0.5  # CRITIQUE: Empêche le costmap de sauter
+      transform_tolerance: 0.5
+      footprint_padding: 0.01  # Petit padding pour éviter collisions
       plugins: ["voxel_layer", "inflation_layer"]
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
@@ -205,7 +206,9 @@ local_costmap:
         z_resolution: 0.05
         z_voxels: 16
         max_obstacle_height: 2.0
-        mark_threshold: 0  # 0 = marque immédiatement (meilleur pour détection)
+        mark_threshold: 2  # CRITIQUE: Requiert 2+ observations avant de marquer (filtre bruit)
+        unknown_threshold: 10  # Cellules deviennent "unknown" après 10 raytraces sans obstacle
+        combination_method: 1  # 1=max, empêche oscillations
         observation_sources: scan
         scan:
           topic: /$(var namespace)/scan
@@ -215,8 +218,10 @@ local_costmap:
           data_type: "LaserScan"
           raytrace_max_range: 3.0
           raytrace_min_range: 0.0
-          obstacle_max_range: 2.5  # Augmenté pour mieux voir les obstacles
-          obstacle_min_range: 0.15  # Ignore les lectures trop proches (bruit)
+          obstacle_max_range: 2.5
+          obstacle_min_range: 0.15
+          inf_is_valid: false  # IMPORTANT: Ignore les lectures infinies (bruit)
+          clearing_on_max_range: true  # Nettoie quand le laser atteint max_range
       always_send_full_costmap: True
 
 global_costmap:
@@ -230,12 +235,16 @@ global_costmap:
       robot_radius: 0.15
       resolution: 0.05
       track_unknown_space: true
-      transform_tolerance: 0.5  # CRITIQUE: Empêche le costmap de sauter
+      transform_tolerance: 0.5
+      footprint_padding: 0.01
       plugins: ["static_layer", "obstacle_layer", "voxel_layer", "inflation_layer"]
       obstacle_layer:
         plugin: "nav2_costmap_2d::ObstacleLayer"
         enabled: True
         observation_sources: scan
+        footprint_clearing_enabled: true  # Nettoie sous le robot
+        max_obstacle_height: 2.0
+        combination_method: 1  # 1=max pour stabilité
         scan:
           topic: /$(var namespace)/scan
           max_obstacle_height: 2.0
@@ -245,7 +254,9 @@ global_costmap:
           raytrace_max_range: 3.0
           raytrace_min_range: 0.0
           obstacle_max_range: 2.5
-          obstacle_min_range: 0.0
+          obstacle_min_range: 0.15
+          inf_is_valid: false
+          clearing_on_max_range: true
       voxel_layer:
         plugin: "nav2_costmap_2d::VoxelLayer"
         enabled: True
@@ -254,8 +265,9 @@ global_costmap:
         z_resolution: 0.05
         z_voxels: 16
         max_obstacle_height: 2.0
-        mark_threshold: 0
-        unknown_threshold: 15
+        mark_threshold: 2  # CRITIQUE: Filtre le bruit avec 2+ observations
+        unknown_threshold: 10  # Decay progressif des cellules
+        combination_method: 1  # Stabilité
         observation_sources: scan
         scan:
           topic: /$(var namespace)/scan
@@ -266,7 +278,9 @@ global_costmap:
           raytrace_max_range: 3.0
           raytrace_min_range: 0.0
           obstacle_max_range: 2.5
-          obstacle_min_range: 0.0
+          obstacle_min_range: 0.15
+          inf_is_valid: false
+          clearing_on_max_range: true
       static_layer:
         plugin: "nav2_costmap_2d::StaticLayer"
         map_subscribe_transient_local: True
