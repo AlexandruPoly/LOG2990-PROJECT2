@@ -196,7 +196,7 @@ local_costmap:
       obstacle_layer:
         plugin: "nav2_costmap_2d::ObstacleLayer"
         enabled: True
-        observation_sources: scan
+        observation_sources: scan point_cloud
         max_obstacle_height: 2.0
         combination_method: 1
         scan:
@@ -212,6 +212,16 @@ local_costmap:
           obstacle_min_range: 0.0
           raytrace_max_range: 3.0
           raytrace_min_range: 0.0
+        point_cloud:
+          topic: /$(var namespace)/scan_matched_points2
+          sensor_frame: ""
+          data_type: "PointCloud2"
+          min_obstacle_height: 0.0
+          max_obstacle_height: 2.0
+          clearing: False
+          marking: True
+          obstacle_max_range: 3.0
+          obstacle_min_range: 0.0
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
         cost_scaling_factor: 3.0
