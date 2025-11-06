@@ -4,7 +4,7 @@
 
 amcl:
   ros__parameters:
-    use_sim_time: True
+    use_sim_time: False
     alpha1: 0.05  # Réduit le bruit du modèle de mouvement
     alpha2: 0.05
     alpha3: 0.05
@@ -48,7 +48,7 @@ amcl:
 
 bt_navigator:
   ros__parameters:
-    use_sim_time: True
+    use_sim_time: False
     global_frame: $(var namespace)/map
     robot_base_frame: $(var namespace)/base_footprint
     odom_topic: odom
@@ -106,15 +106,15 @@ bt_navigator:
 
 bt_navigator_navigate_through_poses_rclcpp_node:
   ros__parameters:
-    use_sim_time: True
+    use_sim_time: False
 
 bt_navigator_navigate_to_pose_rclcpp_node:
   ros__parameters:
-    use_sim_time: True
+    use_sim_time: False
 
 controller_server:
   ros__parameters:
-    use_sim_time: True
+    use_sim_time: False
     controller_frequency: 20.0
     min_x_velocity_threshold: 0.001
     min_y_velocity_threshold: 0.5
@@ -185,7 +185,7 @@ local_costmap:
       publish_frequency: 2.0
       global_frame: $(var namespace)/odom
       robot_base_frame: $(var namespace)/base_footprint
-      use_sim_time: True
+      use_sim_time: False
       rolling_window: true
       width: 4  # Augmenté à 4m pour éviter "out of bounds"
       height: 4  # Augmenté à 4m pour éviter "out of bounds"
@@ -226,7 +226,7 @@ global_costmap:
       publish_frequency: 1.0
       global_frame: $(var namespace)/map
       robot_base_frame: $(var namespace)/base_footprint
-      use_sim_time: True
+      use_sim_time: False
       robot_radius: 0.15
       resolution: 0.05
       track_unknown_space: true
@@ -282,12 +282,12 @@ global_costmap:
 
 map_server:
   ros__parameters:
-    use_sim_time: True
+    use_sim_time: False
     yaml_filename: ""
 
 map_saver:
   ros__parameters:
-    use_sim_time: True
+    use_sim_time: False
     save_map_timeout: 5.0
     free_thresh_default: 0.196
     occupied_thresh_default: 0.65
@@ -296,7 +296,7 @@ map_saver:
 planner_server:
   ros__parameters:
     expected_planner_frequency: 20.0
-    use_sim_time: True
+    use_sim_time: False
     planner_plugins: ["GridBased"]
     GridBased:
       plugin: "nav2_navfn_planner/NavfnPlanner"
@@ -306,7 +306,7 @@ planner_server:
 
 smoother_server:
   ros__parameters:
-    use_sim_time: True
+    use_sim_time: False
     smoother_plugins: ["simple_smoother"]
     simple_smoother:
       plugin: "nav2_smoother::SimpleSmoother"
@@ -333,7 +333,7 @@ behavior_server:
     global_frame: $(var namespace)/odom
     robot_base_frame: $(var namespace)/base_footprint
     transform_tolerance: 0.1
-    use_sim_time: true
+    use_sim_time: False
     simulate_ahead_time: 2.0
     max_rotational_vel: 1.5
     min_rotational_vel: 0.4
@@ -341,11 +341,11 @@ behavior_server:
 
 robot_state_publisher:
   ros__parameters:
-    use_sim_time: True
+    use_sim_time: False
 
 waypoint_follower:
   ros__parameters:
-    use_sim_time: True
+    use_sim_time: False
     loop_rate: 20
     stop_on_failure: false
     waypoint_task_executor_plugin: "wait_at_waypoint"
@@ -356,7 +356,7 @@ waypoint_follower:
 
 velocity_smoother:
   ros__parameters:
-    use_sim_time: True
+    use_sim_time: False
     smoothing_frequency: 20.0
     scale_velocities: False
     feedback: "OPEN_LOOP"
@@ -371,7 +371,7 @@ velocity_smoother:
 
 collision_monitor:
   ros__parameters:
-    use_sim_time: True
+    use_sim_time: False
     base_frame_id: "$(var namespace)/base_footprint"
     odom_frame_id: "$(var namespace)/odom"
     cmd_vel_in_topic: "cmd_vel_nav"
