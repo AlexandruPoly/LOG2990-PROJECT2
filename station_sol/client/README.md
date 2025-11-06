@@ -38,11 +38,33 @@ This will compile your project and store the build artifacts in the `dist/` dire
 
 ## Running unit tests
 
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
+We use Karma + Jasmine with a fast headless setup and a concise spec reporter.
+
+- One-shot, headless (CI-friendly):
 
 ```bash
-ng test
+npm run test
 ```
+
+- Watch mode during development (re-runs on file save):
+
+```bash
+npm run test:watch
+```
+
+- Headless with coverage summary (useful in CI):
+
+```bash
+npm run test:ci
+```
+
+If you prefer a visible browser for debugging, you can run:
+
+```bash
+npm run test:debug
+```
+
+Test output is formatted by karma-spec-reporter for quick scanning of pass/fail results.
 
 ## Running end-to-end tests
 

@@ -1,16 +1,21 @@
 import { TestBed } from '@angular/core/testing';
+import { LogsService } from './logs';
+// Note: webSocket is not easily mockable in ES modules without extra tooling;
+// we cover creation and safe disconnect behavior here.
 
-import { Logs } from './logs';
-
-describe('Logs', () => {
-  let service: Logs;
+describe('LogsService', () => {
+  let service: LogsService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({});
-    service = TestBed.inject(Logs);
+    service = TestBed.inject(LogsService);
   });
 
   it('should be created', () => {
     expect(service).toBeTruthy();
+  });
+
+  it('disconnect without connect should not throw', () => {
+    expect(() => service.disconnect()).not.toThrow();
   });
 });
