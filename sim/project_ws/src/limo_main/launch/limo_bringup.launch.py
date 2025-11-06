@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, OpaqueFunction
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, OpaqueFunction, GroupAction
 from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch_ros.actions import Node, LifecycleNode
+from launch_ros.actions import Node, LifecycleNode, PushRosNamespace
 from launch_ros.substitutions import FindPackageShare
 from ament_index_python.packages import get_package_share_directory
 import os
@@ -65,26 +65,18 @@ def launch_setup(context, *args, **kwargs):
     pub_odom_tf_val = LaunchConfiguration('pub_odom_tf').perform(context)
     control_rate = LaunchConfiguration('control_rate').perform(context)
 
-    # YDLidar configuration
-    ydlidar_share_dir = get_package_share_directory('ydlidar_ros2_driver')
-    ydlidar_params_file = os.path.join(ydlidar_share_dir, 'params', 'ydlidar.yaml')
-    
-    # YDLidar driver node
-    ydlidar_node = LifecycleNode(
-        package='ydlidar_ros2_driver',
-        executable='ydlidar_ros2_driver_node',
-        name='ydlidar_ros2_driver_node',
-        output='screen',
-        emulate_tty=True,
-        namespace=namespace,
-        parameters=[
-            ydlidar_params_file,
-            {'frame_id': f'{namespace}/laser_frame'}  # Override avec le namespace
-        ],
-        remappings=[
-            ('/scan', 'scan'),
-        ]
-    )
+    # YDLidar launch avec namespace via GroupAction
+    ydlidar_with_namespace = GroupAction([
+        PushRosNamespace(namespace),
+        IncludeLaunchDescription(
+            PythonLaunchDescriptionSource(
+                os.path.join(get_package_share_directory('ydlidar_ros2_driver'), 'launch', 'ydlidar_launch.py')
+            ),
+            launch_arguments={
+                'params_file': os.path.join(get_package_share_directory('ydlidar_ros2_driver'), 'params', 'ydlidar.yaml'),
+            }.items()
+        )
+    ])
 
     limo_description_share = get_package_share_directory('limo_description')
     xacro_file = os.path.join(limo_description_share, 'urdf', 'limo_multirobot.xacro')
@@ -135,13 +127,6 @@ def launch_setup(context, *args, **kwargs):
         name='imu_frame_publisher',
         arguments=['0', '0', '0', '0', '0', '0', f'{namespace}/imu_sensor_link', f'{namespace}/imu_link']
     )
-    
-    laser_frame_publisher = Node(
-        package='tf2_ros',
-        executable='static_transform_publisher',
-        name='laser_frame_publisher',
-        arguments=['0', '0', '0', '0', '0', '0', f'{namespace}/laser_sensor_link', f'{namespace}/laser_frame']
-    )
 
     # Lancer votre code personnel
     limo_start = IncludeLaunchDescription(
@@ -155,9 +140,8 @@ def launch_setup(context, *args, **kwargs):
     
     return [
         robot_state_publisher_node,
-        ydlidar_node,
+        ydlidar_with_namespace,
         limo_base_node,
         imu_frame_publisher,
-        laser_frame_publisher,
         limo_start,
     ]
