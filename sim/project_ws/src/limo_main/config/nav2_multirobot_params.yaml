@@ -34,10 +34,10 @@ amcl:
     save_pose_rate: 0.5
     sigma_hit: 0.2
     tf_broadcast: true
-    transform_tolerance: 0.5  # Plus strict
-    update_min_a: 0.1  # Met à jour plus fréquemment en rotation
-    update_min_d: 0.15  # Met à jour plus fréquemment en translation
-    z_hit: 0.8  # Augmenté pour faire plus confiance au laser
+    transform_tolerance: 1.0
+    update_min_a: 0.2
+    update_min_d: 0.25
+    z_hit: 0.8
     z_max: 0.05
     z_rand: 0.1  # Réduit le bruit aléatoire
     z_short: 0.05
@@ -161,7 +161,7 @@ controller_server:
       sim_time: 2.0  # Réduit pour réactivité
       linear_granularity: 0.05
       angular_granularity: 0.025
-      transform_tolerance: 1.0  # Plus tolérant pour éviter rejets de plan
+      transform_tolerance: 2.0  # AUGMENTÉ: Plus tolérant aux retards TF
       xy_goal_tolerance: 0.15
       trans_stopped_velocity: 0.1  # Réduit pour mieux détecter l'arrêt
       short_circuit_trajectory_evaluation: False  # Évaluer toutes les trajectoires
@@ -187,11 +187,11 @@ local_costmap:
       robot_base_frame: $(var namespace)/base_footprint
       use_sim_time: True
       rolling_window: true
-      width: 4  # Augmenté à 4m pour éviter "out of bounds"
-      height: 4  # Augmenté à 4m pour éviter "out of bounds"
+      width: 6  # Un peu plus grand pour buffer
+      height: 6
       resolution: 0.05
       robot_radius: 0.15
-      transform_tolerance: 0.5  # CRITIQUE: Empêche le costmap de sauter
+      transform_tolerance: 1.0  # AUGMENTÉ: Tolère les retards de TF
       plugins: ["voxel_layer", "inflation_layer"]
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
@@ -230,7 +230,7 @@ global_costmap:
       robot_radius: 0.15
       resolution: 0.05
       track_unknown_space: true
-      transform_tolerance: 0.5
+      transform_tolerance: 1.0  # AUGMENTÉ: Tolère les retards de TF
       plugins: ["static_layer", "inflation_layer"]
       static_layer:
         plugin: "nav2_costmap_2d::StaticLayer"
