@@ -181,18 +181,22 @@ controller_server:
 local_costmap:
   local_costmap:
     ros__parameters:
-      update_frequency: 10.0  # Plus rapide pour suivre le scan
-      publish_frequency: 5.0
+      update_frequency: 5.0
+      publish_frequency: 2.0
       global_frame: $(var namespace)/odom
       robot_base_frame: $(var namespace)/base_footprint
       use_sim_time: True
       rolling_window: true
-      width: 4
-      height: 4
+      width: 4  # Augmenté à 4m pour éviter "out of bounds"
+      height: 4  # Augmenté à 4m pour éviter "out of bounds"
       resolution: 0.05
       robot_radius: 0.15
-      transform_tolerance: 0.5
+      transform_tolerance: 0.5  # CRITIQUE: Empêche le costmap de sauter
       plugins: ["voxel_layer", "inflation_layer"]
+      inflation_layer:
+        plugin: "nav2_costmap_2d::InflationLayer"
+        cost_scaling_factor: 3.0
+        inflation_radius: 0.25
       voxel_layer:
         plugin: "nav2_costmap_2d::VoxelLayer"
         enabled: True
@@ -201,36 +205,24 @@ local_costmap:
         z_resolution: 0.05
         z_voxels: 16
         max_obstacle_height: 2.0
-        mark_threshold: 0  # Marque immédiatement
-        unknown_threshold: 15
-        combination_method: 1  # Max = plus conservateur
+        mark_threshold: 0  # 0 = marque immédiatement (meilleur pour détection)
         observation_sources: scan
         scan:
           topic: /$(var namespace)/scan
-          sensor_frame: ""  # Auto-detect
-          observation_persistence: 0.0  # PAS de mémoire = suit exactement le scan
-          expected_update_rate: 0.0  # Pas de timeout
-          data_type: "LaserScan"
-          min_obstacle_height: 0.0
           max_obstacle_height: 2.0
-          obstacle_range: 2.5
-          raytrace_range: 3.0
           clearing: True
           marking: True
-          inf_is_valid: false  # Ignore les inf (fantômes)
-      inflation_layer:
-        plugin: "nav2_costmap_2d::InflationLayer"
-        enabled: true
-        cost_scaling_factor: 3.0
-        inflation_radius: 0.25
-        inflate_unknown: false  # Ne gonfle pas l'inconnu
-        inflate_around_unknown: false
+          data_type: "LaserScan"
+          raytrace_max_range: 3.0
+          raytrace_min_range: 0.0
+          obstacle_max_range: 2.5  # Augmenté pour mieux voir les obstacles
+          obstacle_min_range: 0.15  # Ignore les lectures trop proches (bruit)
       always_send_full_costmap: True
 
 global_costmap:
   global_costmap:
     ros__parameters:
-      update_frequency: 2.0  # Plus rapide pour mieux suivre
+      update_frequency: 1.0
       publish_frequency: 1.0
       global_frame: $(var namespace)/map
       robot_base_frame: $(var namespace)/base_footprint
@@ -238,16 +230,22 @@ global_costmap:
       robot_radius: 0.15
       resolution: 0.05
       track_unknown_space: true
-      transform_tolerance: 0.5
-      plugins: ["static_layer", "voxel_layer", "inflation_layer"]  # Retiré obstacle_layer (doublon)
-      static_layer:
-        plugin: "nav2_costmap_2d::StaticLayer"
-        enabled: true
-        map_subscribe_transient_local: True
-        trinary_costmap: false
-        unknown_cost_value: 255
-        lethal_cost_threshold: 100
-        use_maximum: false
+      transform_tolerance: 0.5  # CRITIQUE: Empêche le costmap de sauter
+      plugins: ["static_layer", "obstacle_layer", "voxel_layer", "inflation_layer"]
+      obstacle_layer:
+        plugin: "nav2_costmap_2d::ObstacleLayer"
+        enabled: True
+        observation_sources: scan
+        scan:
+          topic: /$(var namespace)/scan
+          max_obstacle_height: 2.0
+          clearing: True
+          marking: True
+          data_type: "LaserScan"
+          raytrace_max_range: 3.0
+          raytrace_min_range: 0.0
+          obstacle_max_range: 2.5
+          obstacle_min_range: 0.0
       voxel_layer:
         plugin: "nav2_costmap_2d::VoxelLayer"
         enabled: True
@@ -258,28 +256,28 @@ global_costmap:
         max_obstacle_height: 2.0
         mark_threshold: 0
         unknown_threshold: 15
-        combination_method: 1
         observation_sources: scan
         scan:
           topic: /$(var namespace)/scan
-          sensor_frame: ""
-          observation_persistence: 0.0  # PAS de mémoire = précision max
-          expected_update_rate: 0.0
-          data_type: "LaserScan"
-          min_obstacle_height: 0.0
           max_obstacle_height: 2.0
-          obstacle_range: 2.5
-          raytrace_range: 3.0
           clearing: True
           marking: True
-          inf_is_valid: false
+          data_type: "LaserScan"
+          raytrace_max_range: 3.0
+          raytrace_min_range: 0.0
+          obstacle_max_range: 2.5
+          obstacle_min_range: 0.0
+      static_layer:
+        plugin: "nav2_costmap_2d::StaticLayer"
+        map_subscribe_transient_local: True
+        trinary_costmap: False
+        unknown_cost_value: 255
+        lethal_cost_threshold: 100
+        use_maximum: False
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
-        enabled: true
         cost_scaling_factor: 5.0
         inflation_radius: 0.30
-        inflate_unknown: false
-        inflate_around_unknown: false
       always_send_full_costmap: True
 
 map_server:
