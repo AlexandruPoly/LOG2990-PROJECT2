@@ -1,5 +1,6 @@
 from rclpy.node import Node
 from nav_msgs.msg import OccupancyGrid
+from rclpy.qos import QoSProfile, ReliabilityPolicy, DurabilityPolicy, HistoryPolicy
 import numpy as np
 import asyncio
 from websocket import manager_ws 
@@ -11,10 +12,17 @@ class MapNode(Node):
         super().__init__('map_node')
         self.loop = asyncio.get_event_loop()
 
+        qos = QoSProfile(
+            reliability=ReliabilityPolicy.RELIABLE,
+            durability=DurabilityPolicy.TRANSIENT_LOCAL,
+            history=HistoryPolicy.KEEP_LAST,
+            depth=10
+        )
+
         self.sub_robot1 = self.create_subscription(
-            OccupancyGrid, '/limo1/map', self.map_callback_limo1, 10)
+            OccupancyGrid, '/limo1/map', self.map_callback_limo1, qos)
         self.sub_robot2 = self.create_subscription(
-            OccupancyGrid, '/limo2/map', self.map_callback_limo2, 10)
+            OccupancyGrid, '/limo2/map', self.map_callback_limo2, qos)
 
         self.map_data = {"limo1": None, "limo2": None}
 
