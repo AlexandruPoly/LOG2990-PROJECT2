@@ -36,6 +36,19 @@ def add_log_db(log : Log):
     finally:
         session.close()
 
+def add_map_db(map : Map):
+    session = SessionLocal()
+    try:
+        map.id_mission = current_mission_id
+        session.add(map)
+        session.commit()
+        return {"ok": True, "map_id": map.id}
+    except Exception as e:
+        session.rollback()
+        return {"ok": False, "error": str(e)}
+    finally:
+        session.close()
+
 def read_db():
     session = SessionLocal()
     logs = session.query(Log).all()
