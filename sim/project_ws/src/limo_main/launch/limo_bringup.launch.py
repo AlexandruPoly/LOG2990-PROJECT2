@@ -94,7 +94,8 @@ def launch_setup(context, *args, **kwargs):
         package='tf2_ros',
         executable='static_transform_publisher',
         name='base_link_publisher',
-        arguments=['0', '0', '0.15', '0', '0', '0', '1', f'{namespace}/base_footprint', f'{namespace}/base_link']
+        arguments=['--x', '0', '--y', '0', '--z', '0.15', '--qx', '0', '--qy', '0', '--qz', '0', '--qw', '1',
+                   '--frame-id', f'{namespace}/base_footprint', '--child-frame-id', f'{namespace}/base_link']
     )
     
     # base_footprint -> laser_sensor_link
@@ -102,7 +103,8 @@ def launch_setup(context, *args, **kwargs):
         package='tf2_ros',
         executable='static_transform_publisher',
         name='laser_sensor_publisher',
-        arguments=['0.103', '0', '0.116', '0', '0', '0', '1', f'{namespace}/base_footprint', f'{namespace}/laser_sensor_link']
+        arguments=['--x', '0', '--y', '0', '--z', '0', '--qx', '0', '--qy', '0', '--qz', '0', '--qw', '1',
+                   '--frame-id', f'{namespace}/base_footprint', '--child-frame-id', f'{namespace}/laser_sensor_link']
     )
     
     # base_footprint -> camera_sensor_link
@@ -110,7 +112,8 @@ def launch_setup(context, *args, **kwargs):
         package='tf2_ros',
         executable='static_transform_publisher',
         name='camera_sensor_publisher',
-        arguments=['0.084', '0', '0.45', '0', '0', '0', '1', f'{namespace}/base_footprint', f'{namespace}/camera_sensor_link']
+        arguments=['--x', '0.084', '--y', '0', '--z', '0.45', '--qx', '0', '--qy', '0', '--qz', '0', '--qw', '1',
+                   '--frame-id', f'{namespace}/base_footprint', '--child-frame-id', f'{namespace}/camera_sensor_link']
     )
     
     # base_footprint -> imu_sensor_link
@@ -118,7 +121,8 @@ def launch_setup(context, *args, **kwargs):
         package='tf2_ros',
         executable='static_transform_publisher',
         name='imu_sensor_publisher',
-        arguments=['0', '0', '0.05', '0', '0', '0', '1', f'{namespace}/base_footprint', f'{namespace}/imu_sensor_link']
+        arguments=['--x', '0', '--y', '0', '--z', '0.05', '--qx', '0', '--qy', '0', '--qz', '0', '--qw', '1',
+                   '--frame-id', f'{namespace}/base_footprint', '--child-frame-id', f'{namespace}/imu_sensor_link']
     )
     
     limo_base_node = Node(
@@ -149,7 +153,8 @@ def launch_setup(context, *args, **kwargs):
         package='tf2_ros',
         executable='static_transform_publisher',
         name='imu_frame_publisher',
-        arguments=['0', '0', '0', '0', '0', '0', f'{namespace}/imu_sensor_link', f'{namespace}/imu_link']
+        arguments=['--x', '0', '--y', '0', '--z', '0', '--qx', '0', '--qy', '0', '--qz', '0', '--qw', '1',
+                   '--frame-id', f'{namespace}/imu_sensor_link', '--child-frame-id', f'{namespace}/imu_link']
     )
     
     # TF pour le laser - connecte laser_sensor_link (URDF) à laser_frame (attendu par ydlidar)
@@ -158,7 +163,8 @@ def launch_setup(context, *args, **kwargs):
         executable='static_transform_publisher',
         name='laser_frame_publisher',
         namespace=namespace,
-        arguments=['0', '0', '0', '0', '0', '0', '1', f'{namespace}/laser_sensor_link', f'{namespace}/laser_frame']
+        arguments=['--x', '0', '--y', '0', '--z', '0', '--qx', '0', '--qy', '0', '--qz', '0', '--qw', '1',
+                   '--frame-id', f'{namespace}/laser_sensor_link', '--child-frame-id', f'{namespace}/laser_frame']
     )
 
     # Lancer votre code personnel
