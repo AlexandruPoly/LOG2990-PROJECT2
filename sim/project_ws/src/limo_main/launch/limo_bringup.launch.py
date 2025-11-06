@@ -88,23 +88,37 @@ def launch_setup(context, *args, **kwargs):
                                 ]
                                 )
 
-    limo_description_share = get_package_share_directory('limo_description')
-    xacro_file = os.path.join(limo_description_share, 'urdf', 'limo_multirobot.xacro')
-    robot_description_config = xacro.process_file(xacro_file)
-    robot_description = robot_description_config.toxml()
+    # TF statiques pour remplacer le robot_state_publisher
+    # base_footprint -> base_link
+    base_link_publisher = Node(
+        package='tf2_ros',
+        executable='static_transform_publisher',
+        name='base_link_publisher',
+        arguments=['0', '0', '0.15', '0', '0', '0', '1', f'{namespace}/base_footprint', f'{namespace}/base_link']
+    )
     
-
-    robot_description = robot_description.replace('name="base_footprint"', f'name="base_footprint"')
-    robot_description = robot_description.replace('link="base_footprint"', f'link="base_footprint"')
-
-    robot_state_publisher_node = Node(
-        package='robot_state_publisher',
-        executable='robot_state_publisher',
-        output='screen',
-        parameters=[{
-            'robot_description': robot_description,
-            'frame_prefix': f'{namespace}/'
-        }]
+    # base_footprint -> laser_sensor_link
+    laser_sensor_publisher = Node(
+        package='tf2_ros',
+        executable='static_transform_publisher',
+        name='laser_sensor_publisher',
+        arguments=['0.103', '0', '0.116', '0', '0', '0', '1', f'{namespace}/base_footprint', f'{namespace}/laser_sensor_link']
+    )
+    
+    # base_footprint -> camera_sensor_link
+    camera_sensor_publisher = Node(
+        package='tf2_ros',
+        executable='static_transform_publisher',
+        name='camera_sensor_publisher',
+        arguments=['0.084', '0', '0.45', '0', '0', '0', '1', f'{namespace}/base_footprint', f'{namespace}/camera_sensor_link']
+    )
+    
+    # base_footprint -> imu_sensor_link
+    imu_sensor_publisher = Node(
+        package='tf2_ros',
+        executable='static_transform_publisher',
+        name='imu_sensor_publisher',
+        arguments=['0', '0', '0.05', '0', '0', '0', '1', f'{namespace}/base_footprint', f'{namespace}/imu_sensor_link']
     )
     
     limo_base_node = Node(
@@ -158,7 +172,10 @@ def launch_setup(context, *args, **kwargs):
     )
     
     return [
-        robot_state_publisher_node,
+        base_link_publisher,
+        laser_sensor_publisher,
+        camera_sensor_publisher,
+        imu_sensor_publisher,
         limo_base_node,
         imu_frame_publisher,
         laser_frame_publisher,
