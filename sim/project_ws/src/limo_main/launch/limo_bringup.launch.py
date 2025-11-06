@@ -65,18 +65,28 @@ def launch_setup(context, *args, **kwargs):
     pub_odom_tf_val = LaunchConfiguration('pub_odom_tf').perform(context)
     control_rate = LaunchConfiguration('control_rate').perform(context)
 
-    # YDLidar launch avec namespace via GroupAction
-    ydlidar_with_namespace = GroupAction([
-        PushRosNamespace(namespace),
-        IncludeLaunchDescription(
-            PythonLaunchDescriptionSource(
-                os.path.join(get_package_share_directory('ydlidar_ros2_driver'), 'launch', 'ydlidar_launch.py')
-            ),
-            launch_arguments={
-                'params_file': os.path.join(get_package_share_directory('ydlidar_ros2_driver'), 'params', 'ydlidar.yaml'),
-            }.items()
-        )
-    ])
+    share_dir = get_package_share_directory('ydlidar_ros2_driver')
+    parameter_file = LaunchConfiguration('params_file')
+
+    params_declare = DeclareLaunchArgument('params_file',
+                                           default_value=os.path.join(
+                                               share_dir, 'params', 'ydlidar.yaml'),
+                                           description='FPath to the ROS2 parameters file to use.')
+
+    driver_node = LifecycleNode(package='ydlidar_ros2_driver',
+                                executable='ydlidar_ros2_driver_node',
+                                name='ydlidar_ros2_driver_node',
+                                output='screen',
+                                emulate_tty=True,
+                                parameters=[
+                                    parameter_file,
+                                    {'frame_id': f'{namespace}/laser_frame'}
+                                ],
+                                namespace=namespace,
+                                remappings=[
+                                    ('scan', 'scan')
+                                ]
+                                )
 
     limo_description_share = get_package_share_directory('limo_description')
     xacro_file = os.path.join(limo_description_share, 'urdf', 'limo_multirobot.xacro')
@@ -149,9 +159,10 @@ def launch_setup(context, *args, **kwargs):
     
     return [
         robot_state_publisher_node,
-        ydlidar_with_namespace,
         limo_base_node,
         imu_frame_publisher,
         laser_frame_publisher,
         limo_start,
+        params_declare,
+        driver_node,
     ]
