@@ -18,13 +18,7 @@
   icon="description"
   title="Logs"
 >
-  <div class="logs">
-    @for(log of logs; track log) {
-      <pre>{{
-        '[' + (log.timestamp | date:'mediumTime') + ']' + '[' + log.level + ']' + log.node + '\n  ' +
-        log.message + '\n' }}</pre>
-    }
-  </div>
+  <app-log-viewer [logs]="logs" [maxItems]="20" title="Logs en direct"></app-log-viewer>
 </app-moveable>
 <app-moveable
   [initialX]="5"

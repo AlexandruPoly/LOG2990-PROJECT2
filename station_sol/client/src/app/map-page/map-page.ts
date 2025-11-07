@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { MoveableComponent } from "./moveable/moveable";
+import { LogViewerComponent } from "../log-viewer/log-viewer";
 import { ControlBarComponent } from './control-bar/control-bar';
 import { LogMessage } from '@app/models/log.model';
 import { Subscription } from 'rxjs';
@@ -9,7 +10,7 @@ import { DatePipe } from '@angular/common';
 
 @Component({
   selector: 'app-map-page',
-  imports: [RouterModule, MoveableComponent, ControlBarComponent, DatePipe],
+  imports: [RouterModule, MoveableComponent, ControlBarComponent, LogViewerComponent],
   templateUrl: './map-page.html',
   styleUrl: './map-page.scss',
   standalone: true

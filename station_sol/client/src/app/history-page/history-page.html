@@ -36,3 +36,14 @@
     }
   </tbody>
 </table>
+
+  @if (selectedMission) {
+    <div class="mission-logs-panel">
+      <app-log-viewer
+        [logs]="selectedMission.logs"
+        [closable]="true"
+        title="Logs mission {{ selectedMission.id }}"
+        (closed)="closeLogs()">
+      </app-log-viewer>
+    </div>
+  }
