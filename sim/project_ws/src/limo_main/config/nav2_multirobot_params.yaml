@@ -141,20 +141,20 @@ controller_server:
     FollowPath:
       plugin: "dwb_core::DWBLocalPlanner"
       debug_trajectory_details: True
-      min_vel_x: -0.15  # Augmenté pour mieux reculer
+      min_vel_x: 0.0  # Désactivé la marche arrière
       min_vel_y: 0.0
-      max_vel_x: 0.35  # Augmenté pour aller plus vite
+      max_vel_x: 0.2  # Réduit pour aller moins vite
       max_vel_y: 0.0
-      max_vel_theta: 2.0  # Augmenté pour tourner plus vite
+      max_vel_theta: 1.0  # Réduit pour tourner moins vite
       min_speed_xy: 0.0
-      max_speed_xy: 0.35  # Augmenté pour aller plus vite
+      max_speed_xy: 0.2  # Réduit pour aller moins vite
       min_speed_theta: 0.0
-      acc_lim_x: 2.5
+      acc_lim_x: 1.5  # Réduit l'accélération
       acc_lim_y: 0.0
-      acc_lim_theta: 3.2
-      decel_lim_x: -2.5
+      acc_lim_theta: 2.0  # Réduit l'accélération angulaire
+      decel_lim_x: -1.5  # Réduit la décélération
       decel_lim_y: 0.0
-      decel_lim_theta: -3.2
+      decel_lim_theta: -2.0
       vx_samples: 20
       vy_samples: 0
       vtheta_samples: 40  # Plus d'échantillons pour trouver des solutions
@@ -312,9 +312,9 @@ behavior_server:
     transform_tolerance: 0.1
     use_sim_time: False
     simulate_ahead_time: 2.0
-    max_rotational_vel: 1.5
-    min_rotational_vel: 0.4
-    rotational_acc_lim: 3.2
+    max_rotational_vel: 1.0  # Réduit vitesse de rotation
+    min_rotational_vel: 0.2  # Réduit vitesse de rotation min
+    rotational_acc_lim: 2.0  # Réduit accélération de rotation
 
 robot_state_publisher:
   ros__parameters:
@@ -337,10 +337,10 @@ velocity_smoother:
     smoothing_frequency: 20.0
     scale_velocities: False
     feedback: "OPEN_LOOP"
-    max_velocity: [0.35, 0.0, 2.0]
-    min_velocity: [-0.35, 0.0, -2.0]
-    max_accel: [2.5, 0.0, 3.2]
-    max_decel: [-2.5, 0.0, -3.2]
+    max_velocity: [0.2, 0.0, 1.0]  # Réduit vitesse max
+    min_velocity: [0.0, 0.0, -1.0]  # Pas de marche arrière
+    max_accel: [1.5, 0.0, 2.0]  # Réduit accélération
+    max_decel: [-1.5, 0.0, -2.0]  # Réduit décélération
     odom_topic: "odom"
     odom_duration: 0.1
     deadband_velocity: [0.0, 0.0, 0.0]
