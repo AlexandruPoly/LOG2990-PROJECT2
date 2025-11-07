@@ -5,6 +5,7 @@ from typing import Dict, Set
 connections: Dict[str, Set[WebSocket]] = {
     "logs": set(),
     "robots": set(),
+    "maps": set(),
 }
 
 async def register(ws: WebSocket, channel: str):
@@ -38,3 +39,6 @@ async def send_logs(payload):
 
 async def send_robot(payload):
     await broadcast("robots", payload)
+
+async def send_maps(payload):
+    await broadcast("maps", payload)

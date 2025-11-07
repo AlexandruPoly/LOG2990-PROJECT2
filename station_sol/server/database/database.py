@@ -2,6 +2,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from models.mission import Mission
 from models.log import Log
+from models.map import Map
 
 DB_FILE = "robotdb.db"
 engine = create_engine(f"sqlite:///{DB_FILE}", echo=False)
@@ -47,6 +48,12 @@ def read_db():
     print("[DB] Current missions:", flush=True)
     for mission in missions:
         print(mission.id, mission.start_time, mission.robot_ids)
+    print("-----", flush=True)
+
+    maps = session.query(Map).all()
+    print("[DB] Current maps:", flush=True)
+    for map in maps:
+        print(map.id, map.type, map.robot, map.width, map.height)
     print("-----", flush=True)
 
     session.close()

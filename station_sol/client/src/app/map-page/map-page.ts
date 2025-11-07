@@ -4,9 +4,9 @@ import { MoveableComponent } from './moveable/moveable';
 import { ControlBarComponent } from './control-bar/control-bar';
 import { LogMessage } from '@app/models/log.model';
 import { Subscription } from 'rxjs';
-import { LogsService } from '@app/services/logs/logs';
+import { LogsSocketService } from '@app/services/websocket/logs-socket.service';
+import { RobotsSocketService } from '@app/services/websocket/robots-socket.service';
 import { DatePipe } from '@angular/common';
-import { RobotsService } from '@app/services/robots/robots';
 import { Robot } from '@app/models/robot.model';
 
 @Component({
@@ -20,31 +20,34 @@ export class MapPage implements OnInit, OnDestroy {
   private sub: Subscription = new Subscription();
   logs: LogMessage[] = [];
   robots: Robot[] = [];
-  constructor(private robotsService: RobotsService, private logsService: LogsService) {
-    this.robots = this.robotsService.robots;
-  }
+
+  constructor(
+    private robotsSocket: RobotsSocketService, 
+    private logsSocket: LogsSocketService,
+  ) 
+  {}
 
   ngOnInit() {
-    // subscribe to logs and robots
-    const logsSub = this.logsService.connect().subscribe({
-      next: (log) => {
-        this.logs.push(log);
-        if (this.logs.length > 20) this.logs.shift();
-      }
-    });
-
-    const robotsSub = this.robotsService.connect().subscribe({
-      next: (robot) => {
-        if (robot.robot_id === 'limo1') {
-          this.robots[0] = robot;
-        } else if (robot.robot_id === 'limo2') {
-          this.robots[1] = robot;
+    this.sub.add(
+      this.logsSocket.connect().subscribe({
+        next: (log) => {
+          this.logs.push(log);
+          if (this.logs.length > 20) this.logs.shift();
         }
-      }
-    });
+      })
+    );
 
-    this.sub.add(logsSub);
-    this.sub.add(robotsSub);
+    this.sub.add(
+      this.robotsSocket.connect().subscribe({
+        next: (robot) => {
+          if (robot.robot_id === 'limo1') {
+            this.robots[0] = robot;
+          } else if (robot.robot_id === 'limo2') {
+            this.robots[1] = robot;
+          }
+        }
+      })
+    );
   }
 
   ngOnDestroy(): void {

@@ -106,6 +106,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/maps/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Maps */
+        get: operations["get_maps_maps__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -115,20 +132,43 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /** MapSchema */
+        MapSchema: {
+            /** Id */
+            id: number;
+            /** Id Mission */
+            id_mission?: number | null;
+            /** Type */
+            type?: string | null;
+            /** Robot */
+            robot?: string | null;
+            /** Width */
+            width?: number | null;
+            /** Height */
+            height?: number | null;
+            /** Resolution */
+            resolution?: number | null;
+            /** Origin X */
+            origin_x?: number | null;
+            /** Origin Y */
+            origin_y?: number | null;
+            /** Data */
+            data?: number[] | null;
+        };
         /** MissionSchema */
         MissionSchema: {
             /** Id */
             id: number;
             /** Start Time */
-            start_time: string | null;
+            start_time?: string | null;
             /** End Time */
-            end_time: string | null;
+            end_time?: string | null;
             /** Robot Ids */
-            robot_ids: string | null;
+            robot_ids?: string | null;
             /** Distance */
-            distance: number | null;
+            distance?: number | null;
             /** Is Simulation */
-            is_simulation: boolean | null;
+            is_simulation?: boolean | null;
         };
         /** MultiRobotRequest */
         MultiRobotRequest: {
@@ -332,6 +372,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MissionSchema"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_maps_maps__get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MapSchema"][];
                 };
             };
             /** @description Validation Error */
