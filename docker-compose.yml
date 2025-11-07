@@ -71,6 +71,22 @@ services:
       - /var/run/avahi-daemon/socket:/var/run/avahi-daemon/socket:ro
     profiles: ["labo"]
 
+  foxglove_bridge:
+    build:
+      context: ./station_sol/server
+      dockerfile: Dockerfile.foxglove
+    container_name: foxglove_bridge
+    network_mode: host
+    environment:
+      - ROS_DOMAIN_ID=169
+      - ROS_LOCALHOST_ONLY=0
+    volumes:
+      - ./station_sol/server/ros_ws/install:/ws/install:ro
+    depends_on:
+      - server_sim
+    profiles: ["sim","vnc","labo"]
+
+
   # ---- Interactive SSH to Robot
   robot_ssh_connect:
     build:

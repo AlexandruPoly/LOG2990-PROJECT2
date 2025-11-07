@@ -1,0 +1,17 @@
+FROM ros:humble-ros-base
+
+# Installer Foxglove bridge
+RUN apt-get update && apt-get install -y \
+    ros-humble-foxglove-bridge \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /ws
+
+COPY ./ros_ws/install /ws/install
+
+# CMD avec bash -c : tout doit être sur une seule ligne ou utiliser \ pour continuer
+CMD bash -c " \
+    source /opt/ros/humble/setup.bash && \
+    if [ -f /ws/install/setup.bash ]; then source /ws/install/setup.bash; fi && \
+    ros2 launch foxglove_bridge foxglove_bridge_launch.xml port:=8765 address:=0.0.0.0 \
+"
