@@ -5,7 +5,6 @@
     <pose>0 0 0 0 0 0</pose> <!-- overridden by the spawn command -->
     <include merge="true">
       <uri>package://ros_gz_example_description/models/limo2_diff_drive</uri>
-      <name>limo2</name>
     </include>
   </model>
 </sdf>
