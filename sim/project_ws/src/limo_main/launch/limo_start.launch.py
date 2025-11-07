@@ -10,6 +10,7 @@ from launch_ros.actions import Node
 def launch_setup(context, *args, **kwargs):
     pkg_limo_main = get_package_share_directory('limo_main')
     namespace = LaunchConfiguration('namespace').perform(context)
+    use_sim = LaunchConfiguration('use_sim').perform(context) == 'true'
 
     # Nœuds personnels
     limo_dispatch_node = Node(
@@ -40,7 +41,7 @@ def launch_setup(context, *args, **kwargs):
     )
     
     # Cartographer pour ce robot - dans son namespace
-    lua_file = f'{namespace}_2d.lua'
+    lua_file = f'{namespace}_2d_sim.lua' if use_sim else f'{namespace}_2d.lua'
     
     cartographer_node = Node(
         package='cartographer_ros',
@@ -48,7 +49,7 @@ def launch_setup(context, *args, **kwargs):
         name='cartographer_node',
         namespace=namespace,
         output='screen',
-        parameters=[{'use_sim_time': False}],
+        parameters=[{'use_sim_time': use_sim}],
         arguments=[
             '-configuration_directory', os.path.join(pkg_limo_main, 'config'),
             '-configuration_basename', lua_file
@@ -67,7 +68,7 @@ def launch_setup(context, *args, **kwargs):
         name='occupancy_grid_node',
         namespace=namespace,
         output='screen',
-        parameters=[{'use_sim_time': False}]
+        parameters=[{'use_sim_time': use_sim}]
     )
     
     # Include Navigation2 stack avec le namespace approprié
@@ -77,7 +78,7 @@ def launch_setup(context, *args, **kwargs):
         ),
         launch_arguments={
             'namespace': namespace,
-            'use_sim_time': 'false',
+            'use_sim_time': 'true' if use_sim else 'false',
             'autostart': 'true',
             'params_file': os.path.join(pkg_limo_main, 'config', 'nav2_multirobot_params.yaml'),
             'use_composition': 'False',
@@ -101,8 +102,15 @@ def generate_launch_description() -> LaunchDescription:
         description='Namespace for this robot instance'
     )
     
+    use_sim_arg = DeclareLaunchArgument(
+        'use_sim',
+        default_value='false',
+        description='Use simulation time (true for simulation, false for real robot)'
+    )
+    
     return LaunchDescription([
         namespace_arg,
+        use_sim_arg,
         OpaqueFunction(function=launch_setup)
     ])
     

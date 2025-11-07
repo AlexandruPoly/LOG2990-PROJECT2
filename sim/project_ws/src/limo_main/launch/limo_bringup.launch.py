@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, OpaqueFunction
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, OpaqueFunction, GroupAction
 from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch_ros.actions import Node, LifecycleNode
+from launch_ros.actions import Node, LifecycleNode, PushRosNamespace
 from launch_ros.substitutions import FindPackageShare
 from ament_index_python.packages import get_package_share_directory
 import os
@@ -65,44 +65,64 @@ def launch_setup(context, *args, **kwargs):
     pub_odom_tf_val = LaunchConfiguration('pub_odom_tf').perform(context)
     control_rate = LaunchConfiguration('control_rate').perform(context)
 
-    # YDLidar configuration
-    ydlidar_share_dir = get_package_share_directory('ydlidar_ros2_driver')
-    ydlidar_params_file = os.path.join(ydlidar_share_dir, 'params', 'ydlidar.yaml')
-    
-    # YDLidar driver node
-    ydlidar_node = LifecycleNode(
-        package='ydlidar_ros2_driver',
-        executable='ydlidar_ros2_driver_node',
-        name='ydlidar_ros2_driver_node',
-        output='screen',
-        emulate_tty=True,
-        namespace=namespace,
-        parameters=[
-            ydlidar_params_file,
-            {'frame_id': f'{namespace}/laser_frame'}  # Override avec le namespace
-        ],
-        remappings=[
-            ('/scan', 'scan'),
-        ]
+    share_dir = get_package_share_directory('ydlidar_ros2_driver')
+    parameter_file = LaunchConfiguration('params_file')
+
+    params_declare = DeclareLaunchArgument('params_file',
+                                           default_value=os.path.join(
+                                               share_dir, 'params', 'ydlidar.yaml'),
+                                           description='FPath to the ROS2 parameters file to use.')
+
+    driver_node = LifecycleNode(package='ydlidar_ros2_driver',
+                                executable='ydlidar_ros2_driver_node',
+                                name='ydlidar_ros2_driver_node',
+                                output='screen',
+                                emulate_tty=True,
+                                parameters=[
+                                    parameter_file,
+                                    {'frame_id': f'{namespace}/laser_frame'}
+                                ],
+                                namespace=namespace,
+                                remappings=[
+                                    ('scan', 'scan')
+                                ]
+                                )
+
+    # TF statiques pour remplacer le robot_state_publisher
+    # base_footprint -> base_link
+    base_link_publisher = Node(
+        package='tf2_ros',
+        executable='static_transform_publisher',
+        name='base_link_publisher',
+        arguments=['--x', '0', '--y', '0', '--z', '0.15', '--qx', '0', '--qy', '0', '--qz', '0', '--qw', '1',
+                   '--frame-id', f'{namespace}/base_footprint', '--child-frame-id', f'{namespace}/base_link']
     )
-
-    limo_description_share = get_package_share_directory('limo_description')
-    xacro_file = os.path.join(limo_description_share, 'urdf', 'limo_multirobot.xacro')
-    robot_description_config = xacro.process_file(xacro_file)
-    robot_description = robot_description_config.toxml()
     
-
-    robot_description = robot_description.replace('name="base_footprint"', f'name="base_footprint"')
-    robot_description = robot_description.replace('link="base_footprint"', f'link="base_footprint"')
-
-    robot_state_publisher_node = Node(
-        package='robot_state_publisher',
-        executable='robot_state_publisher',
-        output='screen',
-        parameters=[{
-            'robot_description': robot_description,
-            'frame_prefix': f'{namespace}/'
-        }]
+    # base_footprint -> laser_frame (position directe du laser)
+    laser_frame_publisher = Node(
+        package='tf2_ros',
+        executable='static_transform_publisher',
+        name='laser_frame_publisher',
+        arguments=['--x', '0.103', '--y', '0', '--z', '0.116', '--qx', '0', '--qy', '0', '--qz', '0', '--qw', '1',
+                   '--frame-id', f'{namespace}/base_footprint', '--child-frame-id', f'{namespace}/laser_frame']
+    )
+    
+    # base_footprint -> camera_sensor_link
+    camera_sensor_publisher = Node(
+        package='tf2_ros',
+        executable='static_transform_publisher',
+        name='camera_sensor_publisher',
+        arguments=['--x', '0.084', '--y', '0', '--z', '0.45', '--qx', '0', '--qy', '0', '--qz', '0', '--qw', '1',
+                   '--frame-id', f'{namespace}/base_footprint', '--child-frame-id', f'{namespace}/camera_sensor_link']
+    )
+    
+    # base_footprint -> imu_link (position directe de l'IMU)
+    imu_link_publisher = Node(
+        package='tf2_ros',
+        executable='static_transform_publisher',
+        name='imu_link_publisher',
+        arguments=['--x', '0', '--y', '0', '--z', '0.05', '--qx', '0', '--qy', '0', '--qz', '0', '--qw', '1',
+                   '--frame-id', f'{namespace}/base_footprint', '--child-frame-id', f'{namespace}/imu_link']
     )
     
     limo_base_node = Node(
@@ -117,7 +137,7 @@ def launch_setup(context, *args, **kwargs):
             'odom_frame': f'{namespace}/{odom_frame}',
             'base_frame': f'{namespace}/base_footprint',
             'odom_topic_name': 'odom',
-            'pub_odom_tf': True,
+            'pub_odom_tf': False,  # Désactivé - laisse Cartographer gérer la TF
             'control_rate': int(control_rate),
             'use_mcnamu': False
         }],
@@ -127,20 +147,6 @@ def launch_setup(context, *args, **kwargs):
             ('/limo_status', 'limo_status'),
             ('/imu', 'imu')
         ]
-    )
-    
-    imu_frame_publisher = Node(
-        package='tf2_ros',
-        executable='static_transform_publisher',
-        name='imu_frame_publisher',
-        arguments=['0', '0', '0', '0', '0', '0', f'{namespace}/imu_sensor_link', f'{namespace}/imu_link']
-    )
-    
-    laser_frame_publisher = Node(
-        package='tf2_ros',
-        executable='static_transform_publisher',
-        name='laser_frame_publisher',
-        arguments=['0', '0', '0', '0', '0', '0', f'{namespace}/laser_sensor_link', f'{namespace}/laser_frame']
     )
 
     # Lancer votre code personnel
@@ -154,10 +160,12 @@ def launch_setup(context, *args, **kwargs):
     )
     
     return [
-        robot_state_publisher_node,
-        ydlidar_node,
-        limo_base_node,
-        imu_frame_publisher,
+        base_link_publisher,
         laser_frame_publisher,
+        camera_sensor_publisher,
+        imu_link_publisher,
+        limo_base_node,
         limo_start,
+        params_declare,
+        driver_node,
     ]
