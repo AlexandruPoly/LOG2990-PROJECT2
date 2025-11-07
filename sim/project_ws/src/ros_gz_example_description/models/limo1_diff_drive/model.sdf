@@ -117,12 +117,14 @@
                 <always_on>true</always_on>
                 <update_rate>8</update_rate>
                 <visualize>true</visualize>
+                <gz_frame_id>limo1/base_footprint</gz_frame_id>
                 <pose relative_to="imu_link">0 0 0 0 0 0</pose>
             </sensor>
             <sensor name='laser_sensor' type='gpu_lidar'>
                 <topic>/limo1/scan</topic>
                 <visualize>false</visualize>
                 <update_rate>8</update_rate>
+                <gz_frame_id>limo1/base_footprint</gz_frame_id>
                 <ray>
                     <scan>
                         <horizontal>
@@ -407,7 +409,7 @@
         
         <plugin filename="ignition-gazebo-odometry-publisher-system" name="ignition::gazebo::systems::OdometryPublisher">
             <odom_frame>limo1/odom</odom_frame>
-            <robot_base_frame>limo1</robot_base_frame>
+            <robot_base_frame>limo1/base_footprint</robot_base_frame>
             <odom_topic>limo1/odom</odom_topic>
             <odom_publish_frequency>8</odom_publish_frequency>
         </plugin>

@@ -35,6 +35,7 @@ def generate_launch_description() -> LaunchDescription:
                 ),
                 launch_arguments={
                     'namespace': 'limo1',
+                    'use_sim': 'true',
                 }.items()
             )
         ]
@@ -54,6 +55,7 @@ def generate_launch_description() -> LaunchDescription:
                 ),
                 launch_arguments={
                     'namespace': 'limo2',
+                    'use_sim': 'true',
                 }.items()
             )
         ]
