@@ -27,11 +27,12 @@ class MapNode(Node):
         self.map_data = {"limo1": None, "limo2": None}
 
     def map_callback_limo1(self, msg):
-        print("[MAP_NODE] 🟢 Callback limo1/map triggered!", flush=True)
+        self.get_logger().info(f"[MAP_NODE] 🟢 Callback limo1/map triggered!")
         self.map_data["limo1"] = msg
         self.send_map_update("limo1", msg)
 
     def map_callback_limo2(self, msg):
+        self.get_logger().info(f"[MAP_NODE] 🟢 Callback limo2/map triggered!")
         self.map_data["limo2"] = msg
         self.send_map_update("limo2", msg)
 
@@ -52,11 +53,7 @@ class MapNode(Node):
             data=arr_normalized.tolist()
         )
 
-        try:
-            add_map_db(map_entry)
-            print(f"[MAP_NODE] ✅ Added map for {robot} to DB", flush=True)
-        except Exception as e:
-            print(f"[MAP_NODE] ❌ Error adding map to DB: {e}", flush=True)
+        add_map_db(map_entry)
 
         payload = {
             "type": "map_update",

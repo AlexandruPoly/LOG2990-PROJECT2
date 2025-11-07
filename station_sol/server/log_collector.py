@@ -21,6 +21,13 @@ LEVEL_MAP = {
     ROSLog.FATAL: "FATAL",
 }
 
+UNFOLLOWED_NODES = [
+    "limo1.local_costmap.local_costmap",
+    "limo1.global_costmap.global_costmap",
+    "limo2.local_costmap.local_costmap",
+    "limo2.global_costmap.global_costmap",
+]
+
 class LogCollector(Node):
     def __init__(self, loop: asyncio.AbstractEventLoop = None):
         super().__init__("log_collector")
@@ -48,4 +55,5 @@ class LogCollector(Node):
             "message": log_entry.message,
         }
 
-        asyncio.run_coroutine_threadsafe(send_logs(payload), self.loop)
+        if payload["node"] not in UNFOLLOWED_NODES:
+            asyncio.run_coroutine_threadsafe(send_logs(payload), self.loop)
