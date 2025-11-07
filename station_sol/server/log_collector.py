@@ -51,7 +51,7 @@ class LogCollector(Node):
             message=msg.msg,
         )
 
-        #add_log_db(log_entry)
+        add_log_db(log_entry)
 
         payload = {
             "timestamp": log_entry.timestamp.isoformat(),
