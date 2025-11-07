@@ -32,6 +32,7 @@ setup(
             'identification = limo_main.mission_utils.identification:main',
             'dispatch_node = limo_main.dispatch_node:main',
             'obstacle_detector = limo_main.obstacle_detector:main',
+            'sensor_logger = limo_main.sensor_logger_node:main',
         ],
     },
 )
