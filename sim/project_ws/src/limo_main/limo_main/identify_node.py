@@ -7,6 +7,7 @@ class IdentifyNode(Node):
     def __init__(self):
         super().__init__('identify_node')
         self.publisher_ = self.create_publisher(Twist, 'cmd_vel', 10)
+        self.done_pub = self.create_publisher(String, 'done', 10)
 
         # Abonné à "identify"
         self.subscription = self.create_subscription(
@@ -37,6 +38,11 @@ class IdentifyNode(Node):
             self.done = True
             self.timer.cancel()
             self.get_logger().info('Identification rotation finished.')
+            # Notify completion so the dispatcher can revert state to 'waiting'
+            try:
+                self.done_pub.publish(String(data='done'))
+            except Exception as e:
+                self.get_logger().warn(f'Failed to publish identify_done: {e}')
 
 def main(args=None):
     rclpy.init(args=args)

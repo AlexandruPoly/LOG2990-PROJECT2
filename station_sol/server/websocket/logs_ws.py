@@ -6,11 +6,11 @@ router = APIRouter()
 @router.websocket("/ws/logs")
 async def websocket_logs(websocket: WebSocket):
     await websocket.accept()
-    await register(websocket)
+    await register(websocket, "logs")
     try:
         while True:
             await websocket.receive_text()
     except Exception:
         pass
     finally:
-        await unregister(websocket)
+        await unregister(websocket, "logs")
