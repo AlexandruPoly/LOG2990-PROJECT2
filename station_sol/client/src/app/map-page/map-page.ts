@@ -14,7 +14,6 @@ import { Robot } from '@app/models/robot.model';
   selector: 'app-map-page',
   imports: [RouterModule, MoveableComponent, ControlBarComponent, LogViewerComponent],
   standalone: true,
-  imports: [RouterModule, MoveableComponent, ControlBarComponent, DatePipe],
   templateUrl: './map-page.html',
   styleUrl: './map-page.scss',
 })
@@ -34,7 +33,7 @@ export class MapPage implements OnInit, OnDestroy {
       this.logsSocket.connect().subscribe({
         next: (log) => {
           this.logs.push(log);
-          if (this.logs.length > 20) this.logs.shift();
+          // if (this.logs.length > 20) this.logs.shift();
         }
       })
     );

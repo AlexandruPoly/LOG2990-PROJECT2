@@ -1,49 +1,56 @@
-<h1>Historique des missions</h1>
-<a routerLink="/">Retour à la carte</a>
+<div class="history-layout">
+  <div class="left">
+    <h1>Historique des missions</h1>
+    <a routerLink="/">Retour à la carte</a>
 
-<table class="missions-table">
-  <thead>
-    <tr>
-      <th>ID</th>
-      <th>Date</th>
-      <th>Durée (min)</th>
-      <th>Distance (m)</th>
-      <th>Robots impliqués</th>
-      <th>Voir Logs</th>
-    </tr>
-  </thead>
+    <table class="missions-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Date</th>
+          <th>Durée (min)</th>
+          <th>Distance (m)</th>
+          <th>Robots impliqués</th>
+          <th>Voir Logs</th>
+        </tr>
+      </thead>
 
-  <tbody>
-    @for (mission of missions; track $index) {
-      <tr>
-        <td>{{ mission.id }}</td>
-        <td>{{ mission.end_time }}</td>
-        <td>{{ mission.start_time }}</td> <!-- Replace with actual duration calculation -->
-        <td>{{ mission.distance }}</td>
-        <td>
-          <ul>
-            @for (robot of mission.robots; track $index) {
-              <li>{{ robot.robot_id }} — {{ robot.robot_id }}</li>
-            }
-          </ul>
-        </td>
-        <td class="actions">
-          <button (click)="openLogs(mission)" title="Ouvrir les logs" class="log-button">
-            <mat-icon>description</mat-icon>
-          </button>
-        </td>
-      </tr>
+      <tbody>
+        @for (mission of missions; track $index) {
+          <tr>
+            <td>{{ mission.id }}</td>
+            <td>{{ mission.end_time }}</td>
+            <td>{{ mission.start_time }}</td> <!-- Replace with actual duration calculation -->
+            <td>{{ mission.distance }}</td>
+            <td>
+              <ul>
+                @for (robot of mission.robots; track $index) {
+                  <li>{{ robot.robot_id }} — {{ robot.robot_id }}</li>
+                }
+              </ul>
+            </td>
+            <td class="actions">
+              <button (click)="openLogs(mission)" title="Ouvrir les logs" class="log-button">
+                <mat-icon>description</mat-icon>
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="right">
+    @if (selectedMission) {
+      <div class="mission-logs-panel">
+        <app-log-viewer
+          [logs]="selectedMission.logs"
+          [closable]="true"
+          title="Logs mission {{ selectedMission.id }}"
+          (closed)="closeLogs()"
+          theme="light">
+        </app-log-viewer>
+      </div>
     }
-  </tbody>
-</table>
-
-  @if (selectedMission) {
-    <div class="mission-logs-panel">
-      <app-log-viewer
-        [logs]="selectedMission.logs"
-        [closable]="true"
-        title="Logs mission {{ selectedMission.id }}"
-        (closed)="closeLogs()">
-      </app-log-viewer>
-    </div>
-  }
+  </div>
+</div>

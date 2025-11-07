@@ -17,6 +17,7 @@ export class HistoryPage {
 
   openLogs(mission: Mission) {
     this.selectedMission = mission;
+    this.missionsService.getMissionLogs(mission.id);
   }
 
   closeLogs() {

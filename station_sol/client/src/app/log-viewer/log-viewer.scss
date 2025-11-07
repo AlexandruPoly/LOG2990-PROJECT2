@@ -47,3 +47,16 @@
     }
   }
 }
+
+/* Light theme modifier */
+.log-viewer.light {
+  .header {
+    background: #f5f5f5;
+    color: #222;
+    border-bottom: 1px solid #e2e2e2;
+  }
+  .content {
+    background: #ffffff;
+    color: #222;
+  }
+}

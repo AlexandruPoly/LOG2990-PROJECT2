@@ -1,15 +1,17 @@
-<div class="log-viewer">
-  <div class="header">
-    <div class="title">
-      <mat-icon aria-hidden="true">description</mat-icon>
-      <span>{{ title }}</span>
+<div class="log-viewer" [class.light]="theme === 'light'">
+  @if (showHeader) {
+    <div class="header">
+      <div class="title">
+        <mat-icon aria-hidden="true">description</mat-icon>
+        <span>{{ title }}</span>
+      </div>
+      @if (closable) {
+        <button mat-icon-button aria-label="Fermer" (click)="onClose()">
+          <mat-icon>close</mat-icon>
+        </button>
+      }
     </div>
-    @if (closable) {
-      <button mat-icon-button aria-label="Fermer" (click)="onClose()">
-        <mat-icon>close</mat-icon>
-      </button>
-    }
-  </div>
+  }
 
   <div class="content">
     @if (!isArray) {

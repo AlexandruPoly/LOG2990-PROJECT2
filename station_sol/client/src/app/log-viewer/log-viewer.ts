@@ -13,7 +13,7 @@ import { MatButtonModule } from '@angular/material/button';
 })
 export class LogViewerComponent {
   /** Logs can be either an array of structured LogMessage or a plain string */
-  @Input() logs: LogMessage[] | string | null = null;
+  @Input() logs: LogMessage[] | string | null | undefined = null;
   /** Optional title for header */
   @Input() title: string = 'Logs';
   /** Show timestamps if present in structured logs */
@@ -22,6 +22,10 @@ export class LogViewerComponent {
   @Input() maxItems = 0;
   /** Allow closing when embedded outside moveable */
   @Input() closable = false;
+  /** Show the built-in header (title + close). Can be hidden to embed in custom containers */
+  @Input() showHeader = true;
+  /** Visual theme: dark (default) or light */
+  @Input() theme: 'dark' | 'light' = 'light';
   @Output() closed = new EventEmitter<void>();
 
   get isArray(): boolean { return Array.isArray(this.logs); }
