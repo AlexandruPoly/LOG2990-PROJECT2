@@ -42,9 +42,11 @@ def add_map_db(map : Map):
         map.id_mission = current_mission_id
         session.add(map)
         session.commit()
+        print(f"[DB] Added map id {map.id} for mission {current_mission_id}", flush=True)
         return {"ok": True, "map_id": map.id}
     except Exception as e:
         session.rollback()
+        print("[DB ERROR] Failed to add map:", e, flush=True)
         return {"ok": False, "error": str(e)}
     finally:
         session.close()

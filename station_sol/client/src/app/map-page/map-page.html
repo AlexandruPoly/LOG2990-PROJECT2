@@ -1,7 +1,9 @@
 <h1>Carte</h1>
 <a routerLink="/history">Voir l'historique des missions</a>
 
-<div class="map-limo"></div>
+<div class="map-limo">
+  <canvas id="mapCanvasLimo1" width="400" height="400"></canvas>
+</div>
 
 <app-moveable
   [initialX]="rightX - controlsW - 5"

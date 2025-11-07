@@ -5,6 +5,7 @@ from rcl_interfaces.msg import Log as ROSLog
 from models.log import Log
 from database.database import add_log_db
 from websocket.manager_ws import send_logs
+import websocket.manager_ws as manager_ws
 import asyncio
 
 logging.basicConfig(
@@ -26,6 +27,10 @@ UNFOLLOWED_NODES = [
     "limo1.global_costmap.global_costmap",
     "limo2.local_costmap.local_costmap",
     "limo2.global_costmap.global_costmap",
+    "limo1.planner_server",
+    "limo2.planner_server",
+    "limo1.controller_server",
+    "limo2.controller_server",
 ]
 
 class LogCollector(Node):
@@ -46,7 +51,7 @@ class LogCollector(Node):
             message=msg.msg,
         )
 
-        add_log_db(log_entry)
+        #add_log_db(log_entry)
 
         payload = {
             "timestamp": log_entry.timestamp.isoformat(),
@@ -56,4 +61,5 @@ class LogCollector(Node):
         }
 
         if payload["node"] not in UNFOLLOWED_NODES:
+            print(f"active log connections : {manager_ws.get_active_connections('logs')}", flush=True)
             asyncio.run_coroutine_threadsafe(send_logs(payload), self.loop)

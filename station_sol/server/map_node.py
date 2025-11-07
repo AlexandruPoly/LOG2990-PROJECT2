@@ -44,7 +44,7 @@ class MapNode(Node):
         arr_normalized = np.uint8((arr + 1) * 127.5)  # map -1/0/100 → 0–255 roughly
 
         map_entry = Map(
-            robot_id=robot,
+            robot=robot,
             width=msg.info.width,
             height=msg.info.height,
             resolution=msg.info.resolution,

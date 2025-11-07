@@ -12,6 +12,7 @@ async def register(ws: WebSocket, channel: str):
     if channel not in connections:
         connections[channel] = set()
     connections[channel].add(ws)
+    #print(f"connections: {connections}", flush=True)
     print(f"[WS] Client connected to '{channel}', total: {len(connections[channel])}", flush=True)
 
 async def unregister(ws: WebSocket, channel: str):
@@ -21,13 +22,15 @@ async def unregister(ws: WebSocket, channel: str):
 
 async def broadcast(channel: str, payload):
     """Envoie à tous les clients d'un canal donné."""
+    #print(f"[BROADCAST] channel connections: {connections}", flush=True)
     if not connections.get(channel):
         print(f"[BROADCAST] No active connections in '{channel}'", flush=True)
         return
 
-    print(f"[BROADCAST] Sending to '{channel}': {payload}", flush=True)
+    #print(f"[BROADCAST] Sending to '{channel}': {payload}", flush=True)
     for ws in connections[channel].copy():
         try:
+            #print(f"[BROADCAST] Payload to send: {payload}", flush=True)
             await ws.send_json(payload)
         except Exception as e:
             print(f"[BROADCAST ERROR] {channel}: {e}", flush=True)
@@ -42,3 +45,6 @@ async def send_robot(payload):
 
 async def send_maps(payload):
     await broadcast("maps", payload)
+
+def get_active_connections(channel: str) -> int:
+    return len(connections.get(channel, []))
