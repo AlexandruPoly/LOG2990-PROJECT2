@@ -412,6 +412,7 @@
             <robot_base_frame>limo1/base_footprint</robot_base_frame>
             <odom_topic>limo1/odom</odom_topic>
             <odom_publish_frequency>8</odom_publish_frequency>
+            <odom_publish_tf>false</odom_publish_tf>
         </plugin>
     </model>
 </sdf>
