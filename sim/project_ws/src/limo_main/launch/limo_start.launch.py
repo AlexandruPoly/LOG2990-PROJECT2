@@ -85,6 +85,16 @@ def launch_setup(context, *args, **kwargs):
             'use_respawn': 'False',
         }.items()
     )
+
+    sensor_logger_node = Node(
+        package='limo_main',
+        executable='sensor_logger',
+        name='sensor_logger_node',
+        output='screen',
+        parameters=[{
+            'namespace': namespace
+        }]
+    )
     
     return [
         limo_dispatch_node,
@@ -93,6 +103,7 @@ def launch_setup(context, *args, **kwargs):
         cartographer_node,
         occupancy_grid_node,
         navigation_launch,
+        sensor_logger_node
     ]
 
 def generate_launch_description() -> LaunchDescription:
