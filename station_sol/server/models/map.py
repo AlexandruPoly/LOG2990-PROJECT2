@@ -17,4 +17,4 @@ class Map(Base):
     origin_y = Column(Float)
     data = Column(JSON)
 
-MapModel = sqlalchemy_to_pydantic(Map, json_type_overrides={'data': list[int]})
+MapModel = sqlalchemy_to_pydantic(Map, json_type_overrides={'data': list[list[int]]})

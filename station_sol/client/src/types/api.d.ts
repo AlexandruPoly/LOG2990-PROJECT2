@@ -153,7 +153,7 @@ export interface components {
             /** Origin Y */
             origin_y?: number | null;
             /** Data */
-            data?: number[] | null;
+            data?: number[][] | null;
         };
         /** MissionSchema */
         MissionSchema: {
