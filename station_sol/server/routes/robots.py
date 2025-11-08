@@ -1,7 +1,7 @@
 from datetime import datetime
 from fastapi import APIRouter, Request, Depends
 from pydantic import BaseModel
-from database.database import SessionLocal, add_mission_db, read_db
+from database.database import get_db, add_mission_db
 from models.mission import Mission
 from models.robots import Robot
 
@@ -24,7 +24,6 @@ def _normalize_robot_id(rid: str) -> str:
     return r.replace("_", "").lower()
 
 def process_command(req: MultiRobotRequest, command: str, request: Request):
-    # read_db()  # for debugging
     # Normalize IDs first so we never publish limo_1 etc.
     robot_ids = [_normalize_robot_id(r) for r in req.robot_ids]
 
@@ -36,13 +35,6 @@ def process_command(req: MultiRobotRequest, command: str, request: Request):
             server_node = request.app.state.server_node
             server_node.send_command(target=rid, command=command)
     return {"status": "sent", "targets": robot_ids, "command": command}
-
-def get_db():
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
 
 @router.get("/")
 def get_state(robot_id: int, db=Depends(get_db)):

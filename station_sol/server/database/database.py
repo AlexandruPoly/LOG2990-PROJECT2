@@ -4,10 +4,17 @@ from models.mission import Mission
 from models.log import Log
 from models.map import Map
 
-DB_FILE = "robotdb.db"
+DB_FILE = "database/UVRobotics.db"
 engine = create_engine(f"sqlite:///{DB_FILE}", echo=False)
 SessionLocal = sessionmaker(bind=engine)
 current_mission_id = None
+
+def get_db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
 
 def add_mission_db(mission : Mission):
     session = SessionLocal()
@@ -42,33 +49,9 @@ def add_map_db(map : Map):
         map.id_mission = current_mission_id
         session.add(map)
         session.commit()
-        print(f"[DB] Added map id {map.id} for mission {current_mission_id}", flush=True)
         return {"ok": True, "map_id": map.id}
     except Exception as e:
         session.rollback()
-        print("[DB ERROR] Failed to add map:", e, flush=True)
         return {"ok": False, "error": str(e)}
     finally:
         session.close()
-
-def read_db():
-    session = SessionLocal()
-    logs = session.query(Log).all()
-    print("[DB] Current logs:", flush=True)
-    for log in logs:
-        print(log.id, log.level, log.node, log.message)
-    print("-----", flush=True)
-
-    missions = session.query(Mission).all()
-    print("[DB] Current missions:", flush=True)
-    for mission in missions:
-        print(mission.id, mission.start_time, mission.robot_ids)
-    print("-----", flush=True)
-
-    maps = session.query(Map).all()
-    print("[DB] Current maps:", flush=True)
-    for map in maps:
-        print(map.id, map.type, map.robot, map.width, map.height)
-    print("-----", flush=True)
-
-    session.close()
