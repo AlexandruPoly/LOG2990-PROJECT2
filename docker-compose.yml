@@ -71,22 +71,6 @@ services:
       - /var/run/avahi-daemon/socket:/var/run/avahi-daemon/socket:ro
     profiles: ["labo"]
 
-#  foxglove_bridge:
- #   build:
-  #    context: ./station_sol/server
-   #   dockerfile: Dockerfile.foxglove
-#    container_name: foxglove_bridge
- #   network_mode: host
-  #  environment:
-   #   - ROS_DOMAIN_ID=169
-    #  - ROS_LOCALHOST_ONLY=0
- #   volumes:
-  #    - ./station_sol/server/ros_ws/install:/ws/install:ro
-   # depends_on:
-    #  - server_sim
-   # profiles: ["sim","vnc","labo"]
-
-
   # ---- Interactive SSH to Robot
   robot_ssh_connect:
     build:
@@ -154,22 +138,22 @@ services:
     command: ["/usr/local/bin/start-vnc.sh"]
     profiles: ["vnc","sim"]
 
-#  mdns:
-#    build:
- #     context: ./docker/mdns
-  #  network_mode: host
-    # Use host avahi-daemon via D-Bus; no special caps needed
-   # volumes:
-    #  - /var/run/dbus/system_bus_socket:/var/run/dbus/system_bus_socket
-   # restart: unless-stopped
-    #environment:
-     # - HOST_NAME=uvrobotics
-      #- SERVICE_NAME=UVRobotics
- #     - SERVICE_TYPE=_http._tcp
-  #    - SERVICE_PORT=80
-   # depends_on:
-    #  client:
-     #   condition: service_healthy
+  mdns:
+    build:
+      context: ./docker/mdns
+    network_mode: host
+     Use host avahi-daemon via D-Bus; no special caps needed
+    volumes:
+      - /var/run/dbus/system_bus_socket:/var/run/dbus/system_bus_socket
+    restart: unless-stopped
+    environment:
+      - HOST_NAME=uvrobotics
+      - SERVICE_NAME=UVRobotics
+      - SERVICE_TYPE=_http._tcp
+      - SERVICE_PORT=80
+    depends_on:
+      client:
+        condition: service_healthy
 
 volumes:
   ros_ws_install:
