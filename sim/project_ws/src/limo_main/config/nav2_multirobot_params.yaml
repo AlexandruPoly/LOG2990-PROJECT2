@@ -134,8 +134,8 @@ controller_server:
     general_goal_checker:
       stateful: True
       plugin: "nav2_controller::SimpleGoalChecker"
-      xy_goal_tolerance: 0.15  # Plus strict
-      yaw_goal_tolerance: 0.2  # Plus strict
+      xy_goal_tolerance: 0.25  # Tolérance raisonnable pour position
+      yaw_goal_tolerance: 0.5  # Tolérance augmentée pour éviter de tourner indéfiniment (~28°)
     
     # DWB parameters - Configuration optimale pour LIMO
     FollowPath:
@@ -190,12 +190,12 @@ local_costmap:
       width: 3
       height: 3
       resolution: 0.05
-      robot_radius: 0.15
+      robot_radius: 0.20  # Augmenté pour éviter les petits espaces
       plugins: ["voxel_layer", "inflation_layer"]
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
-        cost_scaling_factor: 3.0
-        inflation_radius: 0.18
+        cost_scaling_factor: 5.0  # Augmenté pour plus d'inflation
+        inflation_radius: 0.35  # Augmenté pour bloquer les petits espaces
       voxel_layer:
         plugin: "nav2_costmap_2d::VoxelLayer"
         enabled: True
@@ -222,39 +222,28 @@ local_costmap:
 global_costmap:
   global_costmap:
     ros__parameters:
-      update_frequency: 1.0
+      update_frequency: 2.0  # Augmenté pour suivre Cartographer
       publish_frequency: 1.0
       global_frame: $(var namespace)/map
       robot_base_frame: $(var namespace)/base_footprint
       use_sim_time: False
-      robot_radius: 0.15
+      robot_radius: 0.20
       resolution: 0.05
       track_unknown_space: true
-      plugins: ["static_layer", "obstacle_layer", "inflation_layer"]
-      obstacle_layer:
-        plugin: "nav2_costmap_2d::ObstacleLayer"
-        enabled: True
-        observation_sources: scan
-        scan:
-          topic: /$(var namespace)/scan
-          max_obstacle_height: 2.0
-          clearing: True
-          marking: True
-          data_type: "LaserScan"
-          reliability: best_effort
-          raytrace_max_range: 3.0
-          raytrace_min_range: 0.0
-          obstacle_max_range: 2.5
-          obstacle_min_range: 0.0
+      rolling_window: false  # Utilise toute la carte
+      width: 50  # Carte large pour exploration
+      height: 50
+      plugins: ["static_layer", "inflation_layer"]  # Retiré obstacle_layer
       static_layer:
         plugin: "nav2_costmap_2d::StaticLayer"
         enabled: True
+        subscribe_to_updates: true  # Écoute les mises à jour de Cartographer
         map_subscribe_transient_local: True
         map_topic: /$(var namespace)/map
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
-        cost_scaling_factor: 3.0
-        inflation_radius: 0.15
+        cost_scaling_factor: 5.0
+        inflation_radius: 0.35
       always_send_full_costmap: True
 
 map_server:
@@ -341,7 +330,7 @@ velocity_smoother:
     min_velocity: [0.0, 0.0, -1.0]  # Pas de marche arrière
     max_accel: [1.5, 0.0, 2.0]  # Réduit accélération
     max_decel: [-1.5, 0.0, -2.0]  # Réduit décélération
-    odom_topic: "odom"
+    odom_topic: "$(var namespace)/odom"
     odom_duration: 0.1
     deadband_velocity: [0.0, 0.0, 0.0]
     velocity_timeout: 1.0
