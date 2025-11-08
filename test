@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Shortcut to run Angular unit tests from repo root
+# Usage:
+#   ./test [-- <extra args to ng test>]
+
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+"$DIR/run" test "$@"

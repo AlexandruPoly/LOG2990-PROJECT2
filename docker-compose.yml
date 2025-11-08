@@ -138,9 +138,11 @@ services:
     command: ["/usr/local/bin/start-vnc.sh"]
     profiles: ["vnc","sim"]
 
+  # ---- mDNS announcer to expose http://uvrobotics.local
   mdns:
     build:
       context: ./docker/mdns
+    container_name: mdns_announcer
     network_mode: host
     # Use host avahi-daemon via D-Bus; no special caps needed
     volumes:
@@ -154,6 +156,7 @@ services:
     depends_on:
       client:
         condition: service_healthy
+    profiles: ["sim","vnc","labo"]
 
 volumes:
   ros_ws_install:

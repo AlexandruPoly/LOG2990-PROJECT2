@@ -1,0 +1,14 @@
+[Unit]
+Description=Publish uvrobotics.local A record via Avahi (mDNS)
+After=network-online.target avahi-daemon.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+Environment="NAMES=uvrobotics.local"
+Restart=always
+RestartSec=5
+ExecStart=/usr/bin/env bash /home/alexandru/Bureau/INF3995/INF3995-102/scripts/mdns-publisher.sh
+
+[Install]
+WantedBy=multi-user.target
