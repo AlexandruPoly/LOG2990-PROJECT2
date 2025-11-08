@@ -184,7 +184,7 @@ controller_server:
 local_costmap:
   local_costmap:
     ros__parameters:
-      update_frequency: 5.0
+      update_frequency: 20.0
       publish_frequency: 2.0
       global_frame: $(var namespace)/odom
       robot_base_frame: $(var namespace)/base_footprint
@@ -227,7 +227,7 @@ local_costmap:
 global_costmap:
   global_costmap:
     ros__parameters:
-      update_frequency: 1.0
+      update_frequency: 15.0
       publish_frequency: 1.0
       global_frame: $(var namespace)/map
       robot_base_frame: $(var namespace)/base_footprint
