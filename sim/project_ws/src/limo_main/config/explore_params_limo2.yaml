@@ -15,4 +15,4 @@
     gain_scale: 2.0  # Augmenté: favorise encore plus les grandes frontières
     
     transform_tolerance: 0.3
-    min_frontier_size: 0.75  # Augmenté: ignore les petites frontières
+    min_frontier_size: 0.50  # Augmenté: ignore les petites frontières
