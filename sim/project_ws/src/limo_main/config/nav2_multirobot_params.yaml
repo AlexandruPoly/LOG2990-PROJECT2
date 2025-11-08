@@ -145,10 +145,17 @@ controller_server:
       min_vel_y: 0.0
       max_vel_x: 0.2  # Réduit pour aller moins vite
       max_vel_y: 0.0
-      max_vel_theta: 0.6  # RÉDUIT pour tourner plus lentement (au lieu de 1.0)
+      max_vel_theta: 0.8  # Vitesse de rotation acceptable
       min_speed_xy: 0.0
       max_speed_xy: 0.2  # Réduit pour aller moins vite
       min_speed_theta: 0.0
+      # Force rotation sur place pour grands angles
+      min_theta_velocity_threshold: 0.001
+      min_x_velocity_threshold: 0.001
+      # Si vitesse angulaire > 0.4 rad/s, vitesse linéaire doit être < 0.05 m/s (quasi arrêt)
+      max_vel_x_reverse_ratio: 0.0
+      prune_plan: true
+      prune_distance: 1.0
       acc_lim_x: 1.0  # Réduit pour accélérer plus doucement
       acc_lim_y: 0.0
       acc_lim_theta: 1.5  # Réduit pour tourner plus progressivement
@@ -166,18 +173,18 @@ controller_server:
       trans_stopped_velocity: 0.25
       short_circuit_trajectory_evaluation: True
       stateful: True
-      critics: ["RotateToGoal", "Oscillation", "BaseObstacle", "GoalAlign", "PathAlign", "PathDist", "GoalDist", "Twirling"]
-      BaseObstacle.scale: 0.02  # Augmenté pour VRAIMENT éviter les obstacles
-      Twirling.scale: 10.0  # Pénalise les rotations rapides - force à ralentir en tournant
-      PathAlign.scale: 32.0
-      PathAlign.forward_point_distance: 0.1
-      GoalAlign.scale: 24.0
-      GoalAlign.forward_point_distance: 0.1
-      PathDist.scale: 32.0
-      GoalDist.scale: 24.0
-      RotateToGoal.scale: 32.0
-      RotateToGoal.slowing_factor: 5.0
+      critics: ["RotateToGoal", "Oscillation", "BaseObstacle", "GoalAlign", "PathAlign", "PathDist", "GoalDist"]
+      BaseObstacle.scale: 0.02
+      RotateToGoal.scale: 40.0  # Augmenté pour favoriser rotation sur place
+      RotateToGoal.slowing_factor: 3.0  # Réduit pour ralentir plus tôt
       RotateToGoal.lookahead_time: -1.0
+      PathAlign.scale: 20.0  # Réduit pour être moins strict sur l'alignement
+      PathAlign.forward_point_distance: 0.1
+      GoalAlign.scale: 20.0  # Réduit aussi
+      GoalAlign.scale: 20.0  # Réduit aussi
+      GoalAlign.forward_point_distance: 0.1
+      PathDist.scale: 24.0  # Réduit
+      GoalDist.scale: 20.0  # Réduit
 
 local_costmap:
   local_costmap:
