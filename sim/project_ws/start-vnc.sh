@@ -40,9 +40,9 @@ echo "✅ VNC services started (noVNC on port 6080)"
 cd /ws
 source /opt/ros/humble/setup.sh
 
-# Only rebuild if workspace doesn't exist or src has changed
-if [ ! -f "/ws/install/setup.sh" ]; then
-    echo "🔧 Building ROS 2 workspace (first run)..."
+# Only rebuild if workspace doesn't exist or key packages are missing
+if [ ! -f "/ws/install/setup.sh" ] || [ ! -d "/ws/install/limo_main" ]; then
+    echo "🔧 Building ROS 2 workspace (first run or incomplete build)..."
     rosdep update || true
     rosdep install --from-paths src --ignore-src -r -i -y --rosdistro humble || true
     colcon build --cmake-args -DBUILD_TESTING=ON --symlink-install
