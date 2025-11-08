@@ -8,7 +8,7 @@
     
     visualize: true
     planner_frequency: 0.2
-    progress_timeout: 45.0
+    progress_timeout: 50.0
     
     potential_scale: 1.0  # Réduit: favorise les frontières plus éloignées
     orientation_scale: 0.0
