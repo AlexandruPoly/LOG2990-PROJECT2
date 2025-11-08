@@ -25,8 +25,13 @@ def launch_setup(context, *args, **kwargs):
     namespace = LaunchConfiguration('namespace').perform(context)
     use_sim_time = LaunchConfiguration('use_sim_time').perform(context) == 'true'
     
-    # Choisir le fichier de configuration selon le namespace
-    config_file = os.path.join(pkg_limo_main, 'config', f'explore_params_{namespace}.yaml')
+    # --- Construction du nom de fichier attendu ---
+    base_filename = f"explore_params_{namespace}"
+    if use_sim_time:
+        base_filename += "_sim"
+
+    config_file = os.path.join(pkg_limo_main, 'config', base_filename + ".yaml")
+    print(f"[INFO] Recherche du fichier de configuration: {config_file}")
     
     # Fallback vers le fichier générique si le fichier spécifique n'existe pas
     if not os.path.exists(config_file):
