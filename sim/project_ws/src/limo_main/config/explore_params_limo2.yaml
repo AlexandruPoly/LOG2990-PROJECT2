@@ -3,8 +3,8 @@
     robot_base_frame: limo2/base_footprint
     return_to_init: false
     
-    costmap_topic: limo2/global_costmap/costmap
-    costmap_updates_topic: limo2/global_costmap/costmap_updates
+    costmap_topic: global_costmap/costmap
+    costmap_updates_topic: global_costmap/costmap_updates
     
     visualize: true
     planner_frequency: 0.2
