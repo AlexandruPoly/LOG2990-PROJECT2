@@ -145,46 +145,43 @@ controller_server:
       min_vel_y: 0.0
       max_vel_x: 0.2  # Réduit pour aller moins vite
       max_vel_y: 0.0
-      max_vel_theta: 0.8  # Vitesse de rotation acceptable
+      max_vel_theta: 1.0  # Vitesse de rotation
       min_speed_xy: 0.0
       max_speed_xy: 0.2  # Réduit pour aller moins vite
       min_speed_theta: 0.0
-      # Force rotation sur place pour grands angles
+      # INTERDIRE tourner en avançant
       min_theta_velocity_threshold: 0.001
       min_x_velocity_threshold: 0.001
-      # Si vitesse angulaire > 0.4 rad/s, vitesse linéaire doit être < 0.05 m/s (quasi arrêt)
-      max_vel_x_reverse_ratio: 0.0
-      prune_plan: true
-      prune_distance: 1.0
-      acc_lim_x: 1.0  # Réduit pour accélérer plus doucement
-      acc_lim_y: 0.0
-      acc_lim_theta: 1.5  # Réduit pour tourner plus progressivement
-      decel_lim_x: -1.5  # Réduit la décélération
-      decel_lim_y: 0.0
-      decel_lim_theta: -2.0
       vx_samples: 20
       vy_samples: 0
-      vtheta_samples: 40  # Plus d'échantillons pour trouver des solutions
-      sim_time: 2.5  # Augmenté pour anticiper plus loin pendant les virages (0.2m/s × 2.5s = 50cm)
+      vtheta_samples: 40  # Plus d'échantillons pour rotation sur place
+      # vtheta_samples négatif force rotation sur place quand angle > seuil
+      # En mettant sim_time court, on favorise arrêt-rotation-avance
+      sim_time: 1.5  # Court pour favoriser segments courts
       linear_granularity: 0.05
       angular_granularity: 0.025
+      acc_lim_x: 1.0
+      acc_lim_y: 0.0
+      acc_lim_theta: 2.0
+      decel_lim_x: -1.5
+      decel_lim_y: 0.0
+      decel_lim_theta: -2.0
       transform_tolerance: 0.2
       xy_goal_tolerance: 0.25
       trans_stopped_velocity: 0.25
       short_circuit_trajectory_evaluation: True
       stateful: True
-      critics: ["RotateToGoal", "Oscillation", "BaseObstacle", "GoalAlign", "PathAlign", "PathDist", "GoalDist"]
+      # CLEF: limiter drastiquement les trajectoires qui combinent rotation ET translation
+      critics: ["RotateToGoal", "Oscillation", "BaseObstacle", "PathAlign", "PathDist", "GoalDist"]
       BaseObstacle.scale: 0.02
-      RotateToGoal.scale: 40.0  # Augmenté pour favoriser rotation sur place
-      RotateToGoal.slowing_factor: 3.0  # Réduit pour ralentir plus tôt
+      # RotateToGoal très élevé = force rotation AVANT mouvement
+      RotateToGoal.scale: 100.0  # TRÈS AUGMENTÉ - rotation sur place obligatoire
+      RotateToGoal.slowing_factor: 2.0
       RotateToGoal.lookahead_time: -1.0
-      PathAlign.scale: 20.0  # Réduit pour être moins strict sur l'alignement
+      PathAlign.scale: 10.0  # Réduit - moins important que rotation
       PathAlign.forward_point_distance: 0.1
-      GoalAlign.scale: 20.0  # Réduit aussi
-      GoalAlign.scale: 20.0  # Réduit aussi
-      GoalAlign.forward_point_distance: 0.1
-      PathDist.scale: 24.0  # Réduit
-      GoalDist.scale: 20.0  # Réduit
+      PathDist.scale: 20.0
+      GoalDist.scale: 15.0
 
 local_costmap:
   local_costmap:
