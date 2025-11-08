@@ -144,7 +144,7 @@ services:
       context: ./docker/mdns
     container_name: mdns_announcer
     network_mode: host
-     Use host avahi-daemon via D-Bus; no special caps needed
+    # Use host avahi-daemon via D-Bus; no special caps needed
     volumes:
       - /var/run/dbus/system_bus_socket:/var/run/dbus/system_bus_socket
     restart: unless-stopped
