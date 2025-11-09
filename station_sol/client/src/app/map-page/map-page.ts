@@ -67,6 +67,19 @@ export class MapPage implements OnInit, OnDestroy {
     this.sub.unsubscribe();
   }
 
+
+  // Translate robot state to French (client)
+  translateState(state: string): string {
+    const translations: { [key: string]: string } = {
+      'waiting': 'En attente',
+      'identification': 'S\'identifie',
+      'in_mission': 'En mission',
+      'stopped': 'Arrêté'
+    };
+    return translations[state] || state;
+  }
+
+
   onHideableToggle(direction: 'left' | 'right' | 'reset', moveable: MoveableComponent) {
     const distance = moveable.width * 0.8;
     let newX = moveable['x']();

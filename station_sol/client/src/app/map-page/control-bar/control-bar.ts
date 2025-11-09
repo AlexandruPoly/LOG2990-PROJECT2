@@ -1,8 +1,10 @@
-import { Component } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { MatButtonModule } from '@angular/material/button';
 import {MatIconModule} from '@angular/material/icon';
 import { Requests } from "@app/services/requests/requests.service";
+import { RobotsService } from '@app/services/robots/robots';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-control-bar',
@@ -12,10 +14,37 @@ import { Requests } from "@app/services/requests/requests.service";
   styleUrls: ['./control-bar.scss']
 })
 
-export class ControlBarComponent {
-  constructor(private requests: Requests) {}
+export class ControlBarComponent implements OnInit, OnDestroy {
+  constructor(
+    private requests: Requests,
+    private robotsService: RobotsService
+  ) {}
 
   isRunning = false;
+  private robotSubscription?: Subscription;
+
+  ngOnInit() {
+    //state du bouton start/finish mission based on robot states
+    this.robotSubscription = this.robotsService.connect().subscribe({
+      next: (robot) => {
+        if (robot.state === 'in_mission' || robot.state === 'in_action') {
+          this.isRunning = true;
+        } else if (robot.state === 'waiting') {
+          const allWaiting = this.robotsService.robots.every(r => r.state === 'waiting');
+          if (allWaiting) {
+            this.isRunning = false;
+          }
+        }
+      },
+      error: (error) => {
+        console.error('Error receiving robot status:', error);
+      }
+    });
+  }
+
+  ngOnDestroy() {
+    this.robotSubscription?.unsubscribe();
+  }
 
   toggleStartFinishMission() {
     this.isRunning = !this.isRunning;
