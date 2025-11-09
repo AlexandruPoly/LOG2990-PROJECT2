@@ -64,7 +64,7 @@ async def send_logs(payload):
 
 
 async def send_robot(payload):
-    await broadcast("robots", payload)
+    await broadcast("robots", payload, RobotStatus)
 
 
 async def send_maps(payload):

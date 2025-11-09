@@ -18,3 +18,6 @@ class MapPayload(BaseModel):
     origin_y: float
     data: List[List[int]]
 
+class RobotStatus(BaseModel):
+    robot_id: str
+    state: str
