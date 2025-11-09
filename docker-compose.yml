@@ -1,25 +1,111 @@
+x-server-common: &server-common
+  build:
+    context: ./station_sol/server
+    dockerfile: Dockerfile
+  working_dir: /app
+  command: ["/app/start.sh"]
+  environment:
+    - ROS_DOMAIN_ID=169
+    - ROS_LOCALHOST_ONLY=0
+    - RMW_IMPLEMENTATION=rmw_fastrtps_cpp
+  volumes:
+    - ./station_sol/server:/app
+    - ros_ws_install:/ws/install:ro
 
 services:
   client:
     image: node:20.19.0-alpine
     working_dir: /app
     command: sh -c "npm install && npm run start -- --host 0.0.0.0 --port 4200"
-    ports:
-      - "4200:4200"
+    ports: ["4200:4200"]
     volumes:
       - ./station_sol/client:/app
       - /app/node_modules
-  server:
-    build:
-      context: ./station_sol/server
-      dockerfile: Dockerfile
-    container_name: server
-    command: ["/app/start.sh"]
-    ports:
-      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:4200"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+    profiles: ["sim","vnc","labo"]
+
+  # ---- Server pour SIM/VNC (ports mappés - port 8000)
+  server_sim:
+    <<: *server-common
+    container_name: server_sim
+    ports: ["8000:8000"]
+    depends_on:
+      sim_vnc:
+        condition: service_healthy
+    profiles: ["sim","vnc"]
+
+  # ---- Server pour LABO (port 8001 pour éviter conflits)
+  server_labo:
+    <<: *server-common
+    container_name: server_labo
+    network_mode: host
+    command: ["/app/connect-and-start.sh"]
     environment:
       - ROS_DOMAIN_ID=169
       - ROS_LOCALHOST_ONLY=0
+      - RMW_IMPLEMENTATION=rmw_fastrtps_cpp
+      - ROBOT_SSH_HOST=${ROBOT_SSH_HOST:-lmXXXX.local}
+      - ROBOT_SSH_PORT=${ROBOT_SSH_PORT:-22}
+      - ROBOT_SSH_USER=${ROBOT_SSH_USER:-equipe102}
+      - ROBOT_SSH_PASS=${ROBOT_SSH_PASS:-h2025!}
     volumes:
       - ./station_sol/server:/app
-    # network_mode: "host"
+      - ros_ws_install:/ws/install:ro
+      - ~/.ssh:/root/.ssh:ro  # SSH keys pour connexion au robot
+      - /etc/resolv.conf:/etc/resolv.conf:ro  # Use host DNS resolution
+      - /var/run/dbus:/var/run/dbus:ro
+      - /var/run/avahi-daemon/socket:/var/run/avahi-daemon/socket:ro
+    profiles: ["labo"]
+
+  # ---- Simulation avec noVNC (GUI dans le navigateur)
+  sim_vnc:
+    build:
+      context: ./sim/project_ws
+      dockerfile: Dockerfile
+    container_name: ros_gz_sim_vnc
+    environment:
+      - ROS_DOMAIN_ID=169
+      - ROS_LOCALHOST_ONLY=0
+      - RMW_IMPLEMENTATION=rmw_fastrtps_cpp
+      - DISPLAY=:1          # X virtuel interne
+    volumes:
+      - ./sim/project_ws/src:/ws/src:ro
+      - ros_ws_install:/ws/install
+    ports:
+      - "6080:6080"         # noVNC → http://localhost:6080
+      - "5900:5900"         # VNC natif (optionnel)
+    healthcheck:
+      test: ["CMD-SHELL", "[ -f /ws/install/setup.sh ]"]
+      interval: 5s
+      timeout: 2s
+      retries: 40
+    command: ["/usr/local/bin/start-vnc.sh"]
+    profiles: ["vnc","sim"]
+
+  # ---- mDNS announcer to expose http://uvrobotics.local
+  mdns:
+    build:
+      context: ./docker/mdns
+    container_name: mdns_announcer
+    network_mode: host
+    # Use host avahi-daemon via D-Bus; no special caps needed
+    volumes:
+      - /var/run/dbus/system_bus_socket:/var/run/dbus/system_bus_socket
+    restart: unless-stopped
+    environment:
+      - HOST_NAME=uvrobotics
+      - SERVICE_NAME=UVRobotics
+      - SERVICE_TYPE=_http._tcp
+      - SERVICE_PORT=80
+    depends_on:
+      client:
+        condition: service_healthy
+    profiles: ["sim","vnc","labo"]
+
+volumes:
+  ros_ws_install:

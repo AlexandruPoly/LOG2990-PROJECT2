@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Simple command router for this monorepo
+# Usage:
+#   ./run test [-- <extra args to ng test>]
+#   ./run test:watch
+#   ./run test:ci
+#   ./run test:debug
+
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+CLIENT_DIR="$ROOT_DIR/station_sol/client"
+
+CMD="${1:-}"
+if [[ -z "$CMD" ]]; then
+  echo "Usage: $0 <command> [args...]"
+  echo "Commands: test | test:watch | test:ci | test:debug"
+  exit 1
+fi
+shift || true
+
+case "$CMD" in
+  test)
+    # If extra args are provided, bypass defaults and call base script
+    if [[ $# -gt 0 ]]; then
+      npm run test:base --prefix "$CLIENT_DIR" -- "$@"
+    else
+      npm run test --prefix "$CLIENT_DIR"
+    fi
+    ;;
+  test:watch)
+    npm run test:watch --prefix "$CLIENT_DIR" -- "$@"
+    ;;
+  test:ci)
+    npm run test:ci --prefix "$CLIENT_DIR" -- "$@"
+    ;;
+  test:debug)
+    npm run test:debug --prefix "$CLIENT_DIR" -- "$@"
+    ;;
+  *)
+    echo "Unknown command: $CMD"
+    echo "Commands: test | test:watch | test:ci | test:debug"
+    exit 1
+    ;;
+ esac

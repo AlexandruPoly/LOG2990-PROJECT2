@@ -2,10 +2,10 @@ import logging
 from datetime import datetime
 from rclpy.node import Node
 from rcl_interfaces.msg import Log as ROSLog
-from sqlalchemy.orm import Session
 from models.log import Log
-from database.database import SessionLocal
-from websocket.manager_ws import broadcast
+from database.database import add_log_db
+from websocket.manager_ws import send_logs
+import websocket.manager_ws as manager_ws
 import asyncio
 
 logging.basicConfig(
@@ -22,6 +22,17 @@ LEVEL_MAP = {
     ROSLog.FATAL: "FATAL",
 }
 
+UNFOLLOWED_NODES = [
+    "limo1.local_costmap.local_costmap",
+    "limo1.global_costmap.global_costmap",
+    "limo2.local_costmap.local_costmap",
+    "limo2.global_costmap.global_costmap",
+    "limo1.planner_server",
+    "limo2.planner_server",
+    "limo1.controller_server",
+    "limo2.controller_server",
+]
+
 class LogCollector(Node):
     def __init__(self, loop: asyncio.AbstractEventLoop = None):
         super().__init__("log_collector")
@@ -33,28 +44,22 @@ class LogCollector(Node):
 
     def listener_callback(self, msg: ROSLog):
         print(f"[ROSLOG] {msg.name}: {msg.msg}", flush=True)
-        db: Session = SessionLocal()
         log_entry = Log(
             timestamp=datetime.fromtimestamp(msg.stamp.sec + msg.stamp.nanosec * 1e-9),
             level=LEVEL_MAP.get(msg.level, str(msg.level)),
             node=msg.name,
             message=msg.msg,
         )
-        try:
-            db.add(log_entry)
-            db.commit()
 
-            payload = {
-                "timestamp": log_entry.timestamp.isoformat(),
-                "level": log_entry.level,
-                "node": log_entry.node,
-                "message": log_entry.message,
-            }
+        add_log_db(log_entry)
 
-            asyncio.run_coroutine_threadsafe(broadcast(payload), self.loop)
+        payload = {
+            "timestamp": log_entry.timestamp.isoformat(),
+            "level": log_entry.level,
+            "node": log_entry.node,
+            "message": log_entry.message,
+        }
 
-        except Exception as e:
-            db.rollback()
-            print(f"[DB ERROR] Insert failed: {e}", flush=True)
-        finally:
-            db.close()
+        if payload["node"] not in UNFOLLOWED_NODES:
+            print(f"active log connections : {manager_ws.get_active_connections('logs')}", flush=True)
+            asyncio.run_coroutine_threadsafe(send_logs(payload), self.loop)

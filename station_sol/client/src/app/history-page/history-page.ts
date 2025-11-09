@@ -13,12 +13,14 @@ import { Mission } from '@app/models/mission.model';
   
 export class HistoryPage {
   openLogs(mission: Mission) {
-    console.log(mission.logs);
+    console.log(mission);
   }
 
-  constructor(private missionsService: Missions) {}
+  constructor(private missionsService: Missions) {
+    this.missionsService.loadMissions();
+  }
 
   get missions() {
-    return this.missionsService.Missions;
+    return this.missionsService.missions;
   }
 }

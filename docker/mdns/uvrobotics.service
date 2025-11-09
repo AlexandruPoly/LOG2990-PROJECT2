@@ -1,0 +1,16 @@
+<?xml version="1.0" standalone='no'?><!--*-nxml-*-->
+<!DOCTYPE service-group SYSTEM "avahi-service.dtd">
+<service-group>
+  <name replace-wildcards="yes">UVRobotics</name>
+  <service>
+    <type>_http._tcp</type>
+    <port>80</port>
+  </service>
+  <!-- Optional TXT records for discoverability -->
+  <!--
+  <service>
+    <type>_services._dns-sd._udp</type>
+  </service>
+  -->
+  <!-- Add <txt-record>key=value</txt-record> lines if needed -->
+</service-group>
