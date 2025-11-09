@@ -8,7 +8,7 @@ options = {
   tracking_frame = "limo1/base_footprint",
   published_frame = "limo1/base_footprint",
   odom_frame = "limo1/odom",
-  provide_odom_frame = true,  -- Cartographer publie odom -> base_footprint
+  provide_odom_frame = true,
   publish_frame_projected_to_2d = true,
   use_odometry = true,
   use_nav_sat = false,
@@ -18,7 +18,7 @@ options = {
   num_subdivisions_per_laser_scan = 1,
   num_point_clouds = 0,
   publish_tracked_pose = true,
-  lookup_transform_timeout_sec = 1.0,  -- Augmenté pour la simulation
+  lookup_transform_timeout_sec = 1.0,
   submap_publish_period_sec = 0.3,
   pose_publish_period_sec = 5e-3,
   trajectory_publish_period_sec = 30e-3,
@@ -31,14 +31,18 @@ options = {
 
 MAP_BUILDER.use_trajectory_builder_2d = true
 
-TRAJECTORY_BUILDER_2D.min_range = 0.1
-TRAJECTORY_BUILDER_2D.max_range = 8
-TRAJECTORY_BUILDER_2D.missing_data_ray_length = 0.1
+TRAJECTORY_BUILDER_2D.min_range = 0.15
+TRAJECTORY_BUILDER_2D.max_range = 6.0
+TRAJECTORY_BUILDER_2D.missing_data_ray_length = 5.0
 TRAJECTORY_BUILDER_2D.use_imu_data = true
 TRAJECTORY_BUILDER_2D.use_online_correlative_scan_matching = true
-TRAJECTORY_BUILDER_2D.motion_filter.max_angle_radians = math.rad(0.1)
+TRAJECTORY_BUILDER_2D.motion_filter.max_angle_radians = math.rad(0.5)
 
-POSE_GRAPH.constraint_builder.min_score = 0.7
-POSE_GRAPH.constraint_builder.global_localization_min_score = 0.7
+POSE_GRAPH.constraint_builder.min_score = 0.70
+POSE_GRAPH.constraint_builder.global_localization_min_score = 0.75
+
+POSE_GRAPH.constraint_builder.global_localization_min_score = 0.65
+POSE_GRAPH.optimization_problem.huber_scale = 1e2
+POSE_GRAPH.optimize_every_n_nodes = 90
 
 return options

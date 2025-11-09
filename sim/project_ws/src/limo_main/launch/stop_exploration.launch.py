@@ -18,7 +18,6 @@ def generate_launch_description():
         description='Namespace du robot'
     )
     
-    # Publier false sur le topic resume pour arrêter l'exploration
     stop_exploration_cmd = ExecuteProcess(
         cmd=[
             'ros2', 'topic', 'pub', '--once',

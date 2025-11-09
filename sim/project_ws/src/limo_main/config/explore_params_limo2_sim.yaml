@@ -1,38 +1,14 @@
 /**:
   ros__parameters:
-    # Frame de base du robot limo2
     robot_base_frame: limo2/base_footprint
-    
-    # Options de comportement
-    return_to_init: false  # Le robot retourne à sa position initiale après exploration
-    
-    # Topics de costmap - IMPORTANT: Utilise la GLOBAL costmap de Cartographer
-    # La global costmap contient la carte SLAM complète avec les zones inconnues
-    # La local costmap est pour l'évitement d'obstacles uniquement
+    return_to_init: false
     costmap_topic: global_costmap/costmap
     costmap_updates_topic: global_costmap/costmap_updates
-    
-    # Visualisation des frontières d'exploration
     visualize: true
-    
-    # Fréquence de planification (Hz)
-    # Plus élevé avec Cartographer car la carte change fréquemment
     planner_frequency: 0.02
-    
-    # Timeout pour détecter si le robot ne progresse plus (secondes)
-    # Plus long car Cartographer peut mettre du temps à construire la carte
     progress_timeout: 120.0
-    
-    # Échelles pour le calcul du gain des frontières
-    # Ajusté pour Cartographer qui a des zones d'incertitude graduelles
-    potential_scale: 3.5      # Distance à la frontière (réduit pour favoriser l'exploration rapide)
-    orientation_scale: 0.0    # Importance de l'orientation (0 = pas important)
-    gain_scale: 1.0           # Taille de la frontière (augmenté pour favoriser les grandes zones)
-    
-    # Tolérance pour les transformations TF
-    # Plus strict car Cartographer fournit des TF précis
+    potential_scale: 3.5
+    orientation_scale: 0.0
+    gain_scale: 1.0
     transform_tolerance: 0.1
-    
-    # Taille minimale d'une frontière pour être considérée (mètres)
-    # Légèrement réduit car Cartographer peut avoir des frontières fragmentées
     min_frontier_size: 0.001

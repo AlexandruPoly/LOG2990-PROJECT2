@@ -88,8 +88,6 @@ def launch_setup(context, *args, **kwargs):
                                 ]
                                 )
 
-    # TF statiques pour remplacer le robot_state_publisher
-    # base_footprint -> base_link
     base_link_publisher = Node(
         package='tf2_ros',
         executable='static_transform_publisher',
@@ -98,7 +96,6 @@ def launch_setup(context, *args, **kwargs):
                    '--frame-id', f'{namespace}/base_footprint', '--child-frame-id', f'{namespace}/base_link']
     )
     
-    # base_footprint -> laser_frame (position directe du laser)
     laser_frame_publisher = Node(
         package='tf2_ros',
         executable='static_transform_publisher',
@@ -107,7 +104,6 @@ def launch_setup(context, *args, **kwargs):
                    '--frame-id', f'{namespace}/base_footprint', '--child-frame-id', f'{namespace}/laser_frame']
     )
     
-    # base_footprint -> camera_sensor_link
     camera_sensor_publisher = Node(
         package='tf2_ros',
         executable='static_transform_publisher',
@@ -116,7 +112,6 @@ def launch_setup(context, *args, **kwargs):
                    '--frame-id', f'{namespace}/base_footprint', '--child-frame-id', f'{namespace}/camera_sensor_link']
     )
     
-    # base_footprint -> imu_link (position directe de l'IMU)
     imu_link_publisher = Node(
         package='tf2_ros',
         executable='static_transform_publisher',
@@ -137,7 +132,7 @@ def launch_setup(context, *args, **kwargs):
             'odom_frame': f'{namespace}/{odom_frame}',
             'base_frame': f'{namespace}/base_footprint',
             'odom_topic_name': 'odom',
-            'pub_odom_tf': False,  # Désactivé - laisse Cartographer gérer la TF
+            'pub_odom_tf': False,
             'control_rate': int(control_rate),
             'use_mcnamu': False
         }],
@@ -149,7 +144,6 @@ def launch_setup(context, *args, **kwargs):
         ]
     )
 
-    # Lancer votre code personnel
     limo_start = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             os.path.join(get_package_share_directory('limo_main'), 'launch', 'limo_start.launch.py')

@@ -12,17 +12,13 @@ from launch_ros.actions import Node
 
 
 def generate_launch_description():
-    # Récupérer le répertoire du package
     pkg_limo_main = get_package_share_directory('limo_main')
     
-    # Arguments de lancement
     namespace = LaunchConfiguration('namespace')
     use_sim_time = LaunchConfiguration('use_sim_time')
-    
-    # Fichier de paramètres
+
     config_file = os.path.join(pkg_limo_main, 'config', 'explore_params.yaml')
     
-    # Déclarations des arguments
     declare_namespace_arg = DeclareLaunchArgument(
         'namespace',
         default_value='limo1',
@@ -35,14 +31,6 @@ def generate_launch_description():
         description='Utiliser le temps de simulation (true pour Gazebo)'
     )
     
-    # Nœud d'exploration m-explore
-    # IMPORTANT pour Cartographer:
-    # - Utilise global_costmap qui reçoit la carte de Cartographer
-    # - track_unknown_space doit être true dans global_costmap config
-    # - Les remappings de /tf et /tf_static sont commentés car vous utilisez
-    #   déjà un système global de TF avec les frame prefixes
-    # - Cartographer publie des valeurs probabilistes (0-100) qui sont converties
-    #   par Nav2 en FREE_SPACE/NO_INFORMATION/LETHAL pour la détection de frontières
     explore_node = Node(
         package='explore_lite',
         executable='explore',
@@ -56,12 +44,7 @@ def generate_launch_description():
                 'namespace': namespace
             }
         ],
-        # Pas de remapping de /tf et /tf_static car ils sont déjà globaux
-        # avec les frame IDs préfixés par namespace (ex: limo1/base_footprint)
         remappings=[
-            # La costmap utilisée DOIT être global_costmap (défini dans explore_params.yaml)
-            # car elle contient toute la carte Cartographer avec les zones inconnues
-            # La local_costmap ne convient PAS car elle est rolling window sans zones inconnues étendues
         ]
     )
     
