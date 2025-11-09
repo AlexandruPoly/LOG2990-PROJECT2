@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { Mission, ApiMission } from '@app/models/mission.model';
 import { Robot } from '@app/models/robot.model';
 import { Requests } from '../requests/requests.service';
+import { LogMessage } from '@app/models/log.model';
 
 @Injectable({
   providedIn: 'root'
@@ -19,7 +20,7 @@ export class Missions {
       is_simulation: true,
       robots: [{ robot_id: 'limo1', state: 'waiting' }],
       duration: 5,
-      logs: 'Mission 1 logs',
+      logs: ['Mission 1 logs'] as unknown as LogMessage[],
     },
     {
       id: 2,
@@ -29,7 +30,7 @@ export class Missions {
       is_simulation: false,
       robots: [{ robot_id: 'limo2', state: 'in_action' }],
       duration: 10,
-      logs: 'Mission 2 logs',
+      logs: ['Mission 2 logs'] as unknown as LogMessage[],
     },
   ];
 
@@ -67,6 +68,22 @@ export class Missions {
     });
   }
 
+  getMissionLogs(missionId: number): LogMessage[] {
+    const mission = this.missionList.find(m => m.id === missionId);
+    this.requests.get<LogMessage[]>(`logs/${missionId}`).subscribe({
+      next: (logs) => {
+        console.log(`Logs for mission ${missionId} retrieved:`, logs);
+        if (mission) {
+          mission.logs = logs;
+        }
+      },
+      error: (error) => {
+        console.error(`Error getting logs for mission ${missionId}:`, error);
+      }
+    });
+    return mission?.logs ?? [];
+  }
+
   get missions(): Mission[] {
     return this.missionList;
   }
@@ -84,5 +101,9 @@ export class Missions {
     if (index !== -1) {
       this.missionList[index] = updatedMission;
     }
+  }
+
+  ngOnInit() {
+    this.loadMissions();
   }
 }

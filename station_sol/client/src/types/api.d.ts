@@ -79,8 +79,31 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get Logs */
+        /**
+         * Get Logs
+         * @description Return the latest logs limited by the supplied value (default 50).
+         */
         get: operations["get_logs_logs__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/logs/{mission_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Logs For Mission
+         * @description Return logs for a specific mission id.
+         */
+        get: operations["get_logs_for_mission_logs__mission_id__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -131,6 +154,21 @@ export interface components {
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** LogSchema */
+        LogSchema: {
+            /** Id */
+            id: number;
+            /** Id Mission */
+            id_mission?: number | null;
+            /** Timestamp */
+            timestamp?: string | null;
+            /** Level */
+            level?: string | null;
+            /** Node */
+            node?: string | null;
+            /** Message */
+            message?: string | null;
         };
         /** MapSchema */
         MapSchema: {
@@ -340,7 +378,38 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": components["schemas"]["LogSchema"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_logs_for_mission_logs__mission_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mission_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LogSchema"][];
                 };
             };
             /** @description Validation Error */
