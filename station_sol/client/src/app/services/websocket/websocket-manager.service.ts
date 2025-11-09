@@ -20,7 +20,7 @@ export class WebSocketManagerService implements OnDestroy {
     return this.sockets[path].pipe(
       retry({ delay: 3000 }),
       tap({
-        next: msg => console.log(`[WS ${path}] Received:`, msg),
+        next: () => {},
         error: err => console.error(`[WS ${path}] Error:`, err),
         complete: () => console.log(`[WS ${path}] Closed`)
       })

@@ -9,6 +9,7 @@ import { LogsSocketService } from '@app/services/websocket/logs-socket.service';
 import { RobotsSocketService } from '@app/services/websocket/robots-socket.service';
 import { DatePipe } from '@angular/common';
 import { Robot } from '@app/models/robot.model';
+import { MapsSocketService } from '@app/services/websocket/maps-socket.service';
 
 @Component({
   selector: 'app-map-page',
@@ -25,6 +26,7 @@ export class MapPage implements OnInit, OnDestroy {
   constructor(
     private robotsSocket: RobotsSocketService, 
     private logsSocket: LogsSocketService,
+    private mapsSocket: MapsSocketService,
   ) 
   {}
 
@@ -45,6 +47,17 @@ export class MapPage implements OnInit, OnDestroy {
             this.robots[0] = robot;
           } else if (robot.robot_id === 'limo2') {
             this.robots[1] = robot;
+          }
+        }
+      })
+    );
+
+    this.sub.add(
+      this.mapsSocket.connect().subscribe({
+        next: (map) => {
+          if (map.robot === 'limo1') {
+            console.log('Map received for limo1', map);
+            this.renderMap(map, 'mapCanvasLimo1');
           }
         }
       })
@@ -73,4 +86,31 @@ export class MapPage implements OnInit, OnDestroy {
 
   get rightX() { return window.innerWidth; }
   get bottomY() { return window.innerHeight; }
+
+  renderMap(map: any, canvasId: string) {
+    const canvas = document.getElementById(canvasId) as HTMLCanvasElement;
+    if (!canvas) return;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const { width, height, data } = map;
+
+    // Create ImageData for display
+    const imgData = ctx.createImageData(width, height);
+    let idx = 0;
+
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const value = data[y][x]; // grayscale
+        imgData.data[idx++] = value; // R
+        imgData.data[idx++] = value; // G
+        imgData.data[idx++] = value; // B
+        imgData.data[idx++] = 255;   // Alpha
+      }
+    }
+
+    // Draw the map (flip vertically to match ROS convention)
+    ctx.putImageData(imgData, 0, 0);
+  }
 }

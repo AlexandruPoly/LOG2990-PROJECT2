@@ -7,26 +7,26 @@ from ament_index_python.packages import get_package_share_directory
 WORLD_NAME = "demo"
 
 # Arena geometry
-ARENA_HALF = 5.0           # inner half-size (±5m) inside the outer box
-MARGIN     = 0.6           # stay away from outer walls
+ARENA_HALF = 2.5           # inner half-size (±5m) inside the outer box
+MARGIN     = 0.35           # stay away from outer walls
 
 # Walls
 NUM_WALLS  = 3
 WALL_YAWS  = (0.0, 1.5708) # 0: X-aligned, 1.5708: Y-aligned
 W_HEIGHT   = 1.2
 W_THICK    = 0.2
-MIN_LEN    = 1.0
-MAX_LEN    = 6.0
+MIN_LEN    = 0.6
+MAX_LEN    = 2.4
 
 # Robots
-ROBOT_MIN_SEP          = 1.2   # min distance between the two robots
+ROBOT_MIN_SEP          = 0.8  # min distance between the two robots
 ROBOT_Z                = 0.35
 ROBOT_FIRST_MAX_TRIES  = 200
 ROBOT_SECOND_MAX_TRIES = 500
 
 # Placement attempts / clearances
 WALL_PLACE_MAX_TRIES   = 80
-WALL_CENTER_CLEARANCE  = 1.0   # min dist between wall centers & (robots + other walls)
+WALL_CENTER_CLEARANCE  = 0.7   # min dist between wall centers & (robots + other walls)
 
 # Misc
 STARTUP_DELAY_SEC      = 1.0   # let gz server come up
@@ -108,9 +108,9 @@ def main():
     yaw1 = random.uniform(-math.pi, math.pi)  
     yaw2 = random.uniform(-math.pi, math.pi)
 
-    # Spawn robots
-    run_create_file(limo1_sdf, x=x1, y=y1, z=ROBOT_Z, yaw=yaw1)
-    run_create_file(limo2_sdf, x=x2, y=y2, z=ROBOT_Z, yaw=yaw2)
+    # Spawn robots with explicit names
+    run_create_file(limo1_sdf, x=x1, y=y1, z=ROBOT_Z, yaw=yaw1, name='limo1')
+    run_create_file(limo2_sdf, x=x2, y=y2, z=ROBOT_Z, yaw=yaw2, name='limo2')
 
     # Keep these centers as "occupied" so walls won't overlap robots
     placed_centers = [(x1, y1), (x2, y2)]

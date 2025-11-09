@@ -32,3 +32,15 @@ h1 {
   white-space: pre; /* Wraps long lines */
   word-break: break-word; /* Breaks long words */
 }
+
+.map-limo {
+  width: 400px;
+  height: 400px;
+  background-color: limegreen;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  border: 4px solid #0a0;
+  box-shadow: 0 0 15px rgba(0, 255, 0, 0.5);
+}

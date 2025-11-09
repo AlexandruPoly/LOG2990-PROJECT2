@@ -13,5 +13,5 @@ def get_db():
         db.close()
 
 @router.get("/", response_model=list[MapModel])
-def get_maps(limit: int = 50, db: Session = Depends(get_db)):
+def get_maps(limit: int = 1, db: Session = Depends(get_db)):
     return db.query(Map).order_by(Map.id.desc()).limit(limit).all()

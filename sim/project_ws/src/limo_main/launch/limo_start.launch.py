@@ -1,19 +1,18 @@
 #!/usr/bin/env python3
+import os
+from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument
+from launch.actions import DeclareLaunchArgument, OpaqueFunction, IncludeLaunchDescription, TimerAction
 from launch.substitutions import LaunchConfiguration
+from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch_ros.actions import Node
 
-def generate_launch_description() -> LaunchDescription:
-    # Arguments
-    namespace_arg = DeclareLaunchArgument(
-        'namespace', 
-        default_value='limo1', 
-        description='Namespace for this robot instance'
-    )
-    namespace = LaunchConfiguration('namespace')
+def launch_setup(context, *args, **kwargs):
+    pkg_limo_main = get_package_share_directory('limo_main')
+    namespace = LaunchConfiguration('namespace').perform(context)
+    use_sim = LaunchConfiguration('use_sim').perform(context) == 'true'
 
-    # Vos nœuds personnels
+    # Nœuds personnels
     limo_dispatch_node = Node(
         package='limo_main',
         executable='dispatch_node',
@@ -41,10 +40,88 @@ def generate_launch_description() -> LaunchDescription:
         name='mission_node'
     )
     
-    return LaunchDescription([
-        namespace_arg,
+    # Cartographer pour ce robot - dans son namespace
+    lua_file = f'{namespace}_2d_sim.lua' if use_sim else f'{namespace}_2d.lua'
+    
+    cartographer_node = Node(
+        package='cartographer_ros',
+        executable='cartographer_node',
+        name='cartographer_node',
+        namespace=namespace,
+        output='screen',
+        parameters=[{'use_sim_time': use_sim}],
+        arguments=[
+            '-configuration_directory', os.path.join(pkg_limo_main, 'config'),
+            '-configuration_basename', lua_file
+        ],
+        remappings=[
+            ('scan', 'scan'),
+            ('imu',  'imu'),
+            ('odom', 'odom')
+        ]
+    )
+    
+    # Occupancy grid node pour convertir submaps -> map dans le namespace
+    occupancy_grid_node = Node(
+        package='cartographer_ros',
+        executable='cartographer_occupancy_grid_node',
+        name='occupancy_grid_node',
+        namespace=namespace,
+        output='screen',
+        parameters=[{'use_sim_time': use_sim}]
+    )
+    
+    # Include Navigation2 stack avec le namespace approprié
+    navigation_launch = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(
+            os.path.join(pkg_limo_main, 'launch', 'navigation.launch.py')
+        ),
+        launch_arguments={
+            'namespace': namespace,
+            'use_sim_time': 'true' if use_sim else 'false',
+            'autostart': 'true',
+            'params_file': os.path.join(pkg_limo_main, 'config', 'nav2_multirobot_params.yaml'),
+            'use_composition': 'False',
+            'use_respawn': 'False',
+        }.items()
+    )
+
+    sensor_logger_node = Node(
+        package='limo_main',
+        executable='sensor_logger',
+        name='sensor_logger_node',
+        output='screen',
+        parameters=[{
+            'namespace': namespace
+        }]
+    )
+    
+    return [
         limo_dispatch_node,
         limo_identify_node,
         limo_mission_node,
+        cartographer_node,
+        occupancy_grid_node,
+        navigation_launch,
+        sensor_logger_node
+    ]
+
+def generate_launch_description() -> LaunchDescription:
+    namespace_arg = DeclareLaunchArgument(
+        'namespace', 
+        default_value='limo1', 
+        description='Namespace for this robot instance'
+    )
+    
+    use_sim_arg = DeclareLaunchArgument(
+        'use_sim',
+        default_value='false',
+        description='Use simulation time (true for simulation, false for real robot)'
+    )
+    
+    return LaunchDescription([
+        namespace_arg,
+        use_sim_arg,
+        OpaqueFunction(function=launch_setup)
     ])
     

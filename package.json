@@ -1,4 +1,11 @@
 {
+  "private": true,
+  "scripts": {
+    "test": "npm run test --prefix station_sol/client",
+    "test:watch": "npm run test:watch --prefix station_sol/client",
+    "test:ci": "npm run test:ci --prefix station_sol/client",
+    "test:debug": "npm run test:debug --prefix station_sol/client"
+  },
   "dependencies": {
     "@angular/platform-browser": "^20.3.2",
     "@angular/router": "^20.3.5",

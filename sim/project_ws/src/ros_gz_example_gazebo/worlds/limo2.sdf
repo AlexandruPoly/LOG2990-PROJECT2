@@ -4,8 +4,7 @@
     <self_collide>true</self_collide>
     <pose>0 0 0 0 0 0</pose> <!-- overridden by the spawn command -->
     <include merge="true">
-      <uri>package://ros_gz_example_description/models/limo_diff_drive</uri>
-      <name>limo2</name>
+      <uri>package://ros_gz_example_description/models/limo2_diff_drive</uri>
     </include>
   </model>
 </sdf>
