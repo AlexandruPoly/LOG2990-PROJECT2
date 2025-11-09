@@ -66,52 +66,11 @@ services:
       - ./station_sol/server:/app
       - ros_ws_install:/ws/install:ro
       - ~/.ssh:/root/.ssh:ro  # SSH keys pour connexion au robot
-      - /run/systemd/resolve/stub-resolv.conf:/etc/resolv.conf:ro
+      # - /run/systemd/resolve/stub-resolv.conf:/etc/resolv.conf:ro
+      - /etc/resolv.conf:/etc/resolv.conf:ro  # Use host DNS resolution
       - /var/run/dbus:/var/run/dbus:ro
       - /var/run/avahi-daemon/socket:/var/run/avahi-daemon/socket:ro
     profiles: ["labo"]
-
-  # ---- Interactive SSH to Robot
-  robot_ssh_connect:
-    build:
-      context: ./station_sol/server
-      dockerfile: Dockerfile
-    container_name: robot_ssh_interactive
-    network_mode: host
-    stdin_open: true
-    tty: true
-    command: >
-      bash -c '
-      ROBOT_HOST=$${ROBOT_SSH_HOST:-lm1326.local};
-      ROBOT_USER=$${ROBOT_SSH_USER:-equipe102};
-      ROBOT_PORT=$${ROBOT_SSH_PORT:-22};
-      echo "🤖 Connecting to robot at $$ROBOT_USER@$$ROBOT_HOST...";
-      exec ssh -o StrictHostKeyChecking=no -p $$ROBOT_PORT $$ROBOT_USER@$$ROBOT_HOST
-      '
-    environment:
-      - ROBOT_SSH_HOST=${ROBOT_SSH_HOST:-lm1326.local}
-      - ROBOT_SSH_PORT=${ROBOT_SSH_PORT:-22}
-      - ROBOT_SSH_USER=${ROBOT_SSH_USER:-equipe102}
-    volumes:
-      - ~/.ssh:/root/.ssh:ro
-      - /run/systemd/resolve/stub-resolv.conf:/etc/resolv.conf:ro
-      - /var/run/dbus:/var/run/dbus:ro
-      - /var/run/avahi-daemon/socket:/var/run/avahi-daemon/socket:ro
-    profiles: ["robot-connect"]
-
-  # ---- SSH Gateway to Robot (optional tunnel/proxy)
-  robot_ssh:
-    image: alpine:latest
-    container_name: robot_ssh_gateway
-    network_mode: host
-    command: sh -c "apk add --no-cache openssh-client && tail -f /dev/null"
-    environment:
-      - ROBOT_SSH_HOST=${ROBOT_SSH_HOST:-lmXXXX.local}
-      - ROBOT_SSH_PORT=${ROBOT_SSH_PORT:-22}
-      - ROBOT_SSH_USER=${ROBOT_SSH_USER:-equipe102}
-    volumes:
-      - ~/.ssh:/root/.ssh:ro
-    profiles: ["labo","robot"]
 
   # ---- Simulation avec noVNC (GUI dans le navigateur)
   sim_vnc:

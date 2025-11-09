@@ -7,6 +7,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     openssh-client sshpass avahi-utils libnss-mdns \
  && rm -rf /var/lib/apt/lists/*
 
+# Configure NSS to use mDNS for .local domains
+RUN sed -i 's/hosts:.*/hosts:          files mdns4_minimal [NOTFOUND=return] dns mdns4/' /etc/nsswitch.conf
+
 # Dépôt ROS 2 Humble
 RUN apt-get update && apt-get install -y --no-install-recommends software-properties-common && \
     curl -sSL https://raw.githubusercontent.com/ros/rosdistro/master/ros.key \
@@ -29,3 +32,5 @@ RUN chmod +x /app/start.sh /app/connect-and-start.sh
 
 # Option: rendre la CLI ROS dispo en shell interactif
 RUN echo "source /opt/ros/humble/setup.bash" >> /root/.bashrc
+
+# ENTRYPOINT ["/app/start.sh"]

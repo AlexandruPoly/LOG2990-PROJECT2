@@ -78,42 +78,8 @@ RUN apt-get update && apt-get install -y ros-humble-cartographer ros-humble-cart
 # --- SLAM Toolbox ---
 RUN apt-get update && apt-get install -y ros-humble-slam-toolbox && rm -rf /var/lib/apt/lists/*
 
-# Script d'entrée: X virtuel + VNC + build + launch
-RUN cat >/usr/local/bin/start-vnc.sh <<'EOF' && \
-    chmod +x /usr/local/bin/start-vnc.sh
-#!/usr/bin/env bash
-set -e
-export DISPLAY=${DISPLAY:-:1}
-XSOCK="/tmp/.X11-unix/X${DISPLAY#:}"
+# Copy the fixed start-vnc.sh script
+COPY start-vnc.sh /usr/local/bin/start-vnc.sh
+RUN chmod +x /usr/local/bin/start-vnc.sh
 
-# 1) X virtuel + WM + VNC + noVNC
-Xvfb ${DISPLAY} -screen 0 1920x1080x24 &
-# attendre que le serveur X soit prêt
-for i in $(seq 1 50); do
-    if [ -S "$XSOCK" ]; then break; fi
-    sleep 0.2
-done
-
-fluxbox &
-
-# démarrer x11vnc après disponibilité du display
-x11vnc -display ${DISPLAY} -forever -shared -nopw -rfbport 5900 -quiet &
-# attendre que le port VNC réponde avant de lancer websockify
-for i in $(seq 1 50); do
-    (exec 3<>/dev/tcp/127.0.0.1/5900) >/dev/null 2>&1 && break
-    sleep 0.2
-done
-
-websockify --web=/usr/share/novnc/ 6080 localhost:5900 &
-
-# 2) Build + launch ROS 2
-source /opt/ros/humble/setup.sh
-cd /ws
-rosdep init || true; rosdep update || true
-rosdep install --from-paths src --ignore-src -r -i -y --rosdistro humble || true
-colcon build --cmake-args -DBUILD_TESTING=ON --symlink-install || true
-source /ws/install/setup.sh
-
-# 3) Lance la sim (GUI dans l'écran virtuel)
-exec ros2 launch limo_main limo_sim_dev.launch.py
-EOF
+WORKDIR /ws
