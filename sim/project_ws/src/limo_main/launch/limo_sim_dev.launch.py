@@ -8,9 +8,6 @@ from launch_ros.substitutions import FindPackageShare
 
 
 def generate_launch_description() -> LaunchDescription:
-    # Arguments
-    
-    # 1) Lancer la simulation Gazebo diff_drive
     gz_diff_drive = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             PathJoinSubstitution([
@@ -21,7 +18,6 @@ def generate_launch_description() -> LaunchDescription:
         )
     )
 
-    # 2) Lancer votre code personnel pour limo1 (avec délai)
     limo_start_1 = TimerAction(
         period=3.0,
         actions=[
@@ -41,7 +37,6 @@ def generate_launch_description() -> LaunchDescription:
         ]
     )
 
-    # 3) Lancer votre code personnel pour limo2 (avec délai)
     limo_start_2 = TimerAction(
         period=3.0,
         actions=[
