@@ -12,7 +12,6 @@ def launch_setup(context, *args, **kwargs):
     namespace = LaunchConfiguration('namespace').perform(context)
     use_sim = LaunchConfiguration('use_sim').perform(context) == 'true'
 
-    # Nœuds personnels
     limo_dispatch_node = Node(
         package='limo_main',
         executable='dispatch_node',
@@ -37,10 +36,12 @@ def launch_setup(context, *args, **kwargs):
         executable='mission_node',
         namespace=namespace,
         output='screen',
-        name='mission_node'
+        name='mission_node',
+        parameters=[{
+            'use_sim_time': use_sim
+        }]
     )
     
-    # Cartographer pour ce robot - dans son namespace
     lua_file = f'{namespace}_2d_sim.lua' if use_sim else f'{namespace}_2d.lua'
     
     cartographer_node = Node(
@@ -61,7 +62,6 @@ def launch_setup(context, *args, **kwargs):
         ]
     )
     
-    # Occupancy grid node pour convertir submaps -> map dans le namespace
     occupancy_grid_node = Node(
         package='cartographer_ros',
         executable='cartographer_occupancy_grid_node',
@@ -71,7 +71,6 @@ def launch_setup(context, *args, **kwargs):
         parameters=[{'use_sim_time': use_sim}]
     )
     
-    # Include Navigation2 stack avec le namespace approprié
     navigation_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             os.path.join(pkg_limo_main, 'launch', 'navigation.launch.py')

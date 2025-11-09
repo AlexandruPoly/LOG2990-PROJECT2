@@ -1,6 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { RouterModule } from '@angular/router';
-import { MoveableComponent } from './moveable/moveable';
+import { MoveableComponent } from "./moveable/moveable";
+import { LogViewerComponent } from "../log-viewer/log-viewer";
 import { ControlBarComponent } from './control-bar/control-bar';
 import { LogMessage } from '@app/models/log.model';
 import { Subscription } from 'rxjs';
@@ -12,8 +13,8 @@ import { MapsSocketService } from '@app/services/websocket/maps-socket.service';
 
 @Component({
   selector: 'app-map-page',
+  imports: [RouterModule, MoveableComponent, ControlBarComponent, LogViewerComponent],
   standalone: true,
-  imports: [RouterModule, MoveableComponent, ControlBarComponent, DatePipe],
   templateUrl: './map-page.html',
   styleUrl: './map-page.scss',
 })
@@ -34,7 +35,7 @@ export class MapPage implements OnInit, OnDestroy {
       this.logsSocket.connect().subscribe({
         next: (log) => {
           this.logs.push(log);
-          if (this.logs.length > 20) this.logs.shift();
+          // if (this.logs.length > 20) this.logs.shift();
         }
       })
     );

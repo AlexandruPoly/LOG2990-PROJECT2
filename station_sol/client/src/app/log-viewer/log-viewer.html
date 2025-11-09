@@ -1,0 +1,32 @@
+<div class="log-viewer" [class.light]="theme === 'light'">
+  @if (showHeader) {
+    <div class="header">
+      <div class="title">
+        <mat-icon aria-hidden="true">description</mat-icon>
+        <span>{{ title }}</span>
+      </div>
+      @if (closable) {
+        <button mat-icon-button aria-label="Fermer" (click)="onClose()">
+          <mat-icon>close</mat-icon>
+        </button>
+      }
+    </div>
+  }
+
+  <div class="content">
+    @if (!isArray) {
+      <pre class="plain">{{ logs }}</pre>
+    } @else {
+      <ul class="structured">
+        @for (log of trimmedLogs; track $index) {
+          <li>
+            <pre>
+[{{ showTimestamp ? (log.timestamp | date:'mediumTime') : '' }}][{{ log.level }}]{{ log.node ? '[' + log.node + ']' : '' }}
+  {{ log.message }}
+            </pre>
+          </li>
+        }
+      </ul>
+    }
+  </div>
+</div>

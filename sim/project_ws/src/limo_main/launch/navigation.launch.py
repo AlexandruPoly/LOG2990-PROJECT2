@@ -59,7 +59,6 @@ def generate_launch_description():
     #remappings = [('/tf', 'tf'),
     #              ('/tf_static', 'tf_static')]
 
-    # Create our own temporary YAML files that include substitutions
     param_substitutions = {
         'use_sim_time': use_sim_time,
         'autostart': autostart,
