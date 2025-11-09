@@ -37,7 +37,10 @@ def launch_setup(context, *args, **kwargs):
         executable='mission_node',
         namespace=namespace,
         output='screen',
-        name='mission_node'
+        name='mission_node',
+        parameters=[{
+            'use_sim_time': use_sim
+        }]
     )
     
     # Cartographer pour ce robot - dans son namespace

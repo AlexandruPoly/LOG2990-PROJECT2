@@ -12,6 +12,8 @@ class MissionNode(Node):
     def __init__(self):
         super().__init__('mission_node')
 
+        self.use_sim_time = self.get_parameter('use_sim_time').get_parameter_value().bool_value
+
         # écoute start et stop sur les deux topics
         self.sub_start = self.create_subscription(
             String, 'start_mission', self.start_cb, 10
@@ -20,18 +22,15 @@ class MissionNode(Node):
             String, 'stop_mission', self.stop_cb, 10
         )
 
-        self.active = False
+        self.exploration_process = None
         self.get_logger().info(f'MissionNode initialized in namespace: {self.get_namespace()}')
-
 
     def start_cb(self, msg: String):
         data = msg.data.strip().lower()
         if data == 'start':
-            if(self.active):
+            if self.exploration_process is not None:
                 self.get_logger().info('Mission already active, ignoring start command')
                 return
-
-            self.active = True
 
             try:
                 pkg_dir = get_package_share_directory('limo_main')
@@ -43,6 +42,11 @@ class MissionNode(Node):
                 
                 if namespace:
                     cmd.extend(['namespace:=' + namespace])
+
+                if self.use_sim_time:
+                    cmd.extend(['use_sim_time:=true'])
+                else:
+                    cmd.extend(['use_sim_time:=false'])
                 
                 self.exploration_process = subprocess.Popen(
                             cmd,
@@ -61,7 +65,7 @@ class MissionNode(Node):
     def stop_cb(self, msg: String):
         data = msg.data.strip().lower()
         if data == 'stop':
-            if not self.active:
+            if self.exploration_process is None:
                 self.get_logger().info('Mission not active, ignoring stop command')
                 return
             try:
@@ -89,7 +93,8 @@ class MissionNode(Node):
                     self.get_logger().warn('Forcing kill')
                     os.killpg(os.getpgid(self.exploration_process.pid), signal.SIGKILL)
 
-                self.active = False
+                self.exploration_process = None
+                self.get_logger().info('Exploration STOPPED')
 
             except Exception as e:
                 self.get_logger().error(f'Failed to stop exploration: {str(e)}')
@@ -98,7 +103,7 @@ class MissionNode(Node):
                         os.killpg(os.getpgid(self.exploration_process.pid), signal.SIGKILL)
                     except:
                         pass
-                    self.active = False
+                    self.exploration_process = None
         
 def main(args=None):
     rclpy.init(args=args)
