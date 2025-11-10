@@ -37,21 +37,95 @@ fi
 echo "✅ VNC services started (noVNC on port 6080)"
 
 # 5) ROS 2 workspace setup
-cd /ws
+# Resolve workspace directory: prefer /ws (in container), fallback to script dir or CWD if they look like a colcon workspace
+WS_DIR_DEFAULT="/ws"
+if [ -d "${WS_DIR_DEFAULT}" ]; then
+    WS_DIR="${WS_DIR_DEFAULT}"
+else
+    SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+    if [ -d "${SCRIPT_DIR}/src" ] || [ -f "${SCRIPT_DIR}/install/setup.sh" ]; then
+        WS_DIR="${SCRIPT_DIR}"
+    elif [ -d "./src" ] || [ -f "./install/setup.sh" ]; then
+        WS_DIR="$(pwd)"
+    else
+        echo "❌ ERROR: Could not locate ROS 2 workspace. Tried: ${WS_DIR_DEFAULT}, ${SCRIPT_DIR}, $(pwd)"
+        exit 1
+    fi
+fi
+
+cd "${WS_DIR}"
 source /opt/ros/humble/setup.sh
 
-# Only rebuild if workspace doesn't exist or key packages are missing
-if [ ! -f "/ws/install/setup.sh" ] || [ ! -d "/ws/install/limo_main" ]; then
-    echo "🔧 Building ROS 2 workspace (first run or incomplete build)..."
+need_rebuild=false
+
+# Conditions to trigger a rebuild:
+#  - install/setup.sh missing
+#  - known package footprints missing in install
+#  - broken symlinks (likely from previous --symlink-install without build volume)
+if [ ! -f "${WS_DIR}/install/setup.sh" ]; then
+    need_rebuild=true
+else
+    # Check for broken symlinks which indicate stale install
+    if find "${WS_DIR}/install" -xtype l -mindepth 1 -print -quit 2>/dev/null | grep -q .; then
+        echo "ℹ️ Detected broken symlinks in install → rebuild needed"
+        need_rebuild=true
+    else
+        # Check a set of expected packages if present in src
+        expected_pkgs=(limo_car limo_description limo_msgs limo_base limo_main \
+                       ros_gz_example_application ros_gz_example_bringup \
+                       ros_gz_example_description ros_gz_example_gazebo \
+                       ydlidar_ros2_driver)
+        for pkg in "${expected_pkgs[@]}"; do
+            if [ -d "${WS_DIR}/src" ] && find "${WS_DIR}/src" -name package.xml -exec grep -l ">${pkg}<" {} + >/dev/null 2>&1; then
+                if [ ! -d "${WS_DIR}/install/${pkg}/share/${pkg}" ]; then
+                    echo "ℹ️ Missing install for package '${pkg}' → rebuild needed"
+                    need_rebuild=true
+                    break
+                fi
+            fi
+        done
+    fi
+fi
+
+# Additional integrity checks: count packages vs installed share dirs, local_setup.sh presence
+if [ "$need_rebuild" = false ]; then
+    if [ -d "${WS_DIR}/src" ]; then
+        pkg_xml_count=$(grep -Rl "<package>" "${WS_DIR}/src"/ 2>/dev/null | wc -l || echo 0)
+        share_pkg_count=$(find "${WS_DIR}/install" -maxdepth 3 -type f -name package.xml 2>/dev/null | wc -l || echo 0)
+        if [ "$pkg_xml_count" -gt 0 ] && [ "$share_pkg_count" -lt "$pkg_xml_count" ]; then
+            echo "ℹ️ Package count mismatch (src=$pkg_xml_count install=$share_pkg_count) → rebuild needed"
+            need_rebuild=true
+        fi
+    fi
+fi
+
+if [ "$need_rebuild" = false ]; then
+    # Verify local_setup.sh exists for a sample of expected packages
+    critical_pkgs=(limo_main limo_car limo_description limo_msgs limo_base)
+    for cpkg in "${critical_pkgs[@]}"; do
+        if [ -d "${WS_DIR}/src" ] && find "${WS_DIR}/src" -name package.xml -exec grep -l ">${cpkg}<" {} + >/dev/null 2>&1; then
+            if [ ! -f "${WS_DIR}/install/${cpkg}/share/${cpkg}/local_setup.sh" ]; then
+                echo "ℹ️ Missing local_setup.sh for ${cpkg} → rebuild needed"
+                need_rebuild=true
+                break
+            fi
+        fi
+    done
+fi
+
+if [ "$need_rebuild" = true ] || [ "${FORCE_REBUILD_WS:-}" = "1" ]; then
+    echo "🔧 Building ROS 2 workspace (clean build)..."
     rosdep update || true
     rosdep install --from-paths src --ignore-src -r -i -y --rosdistro humble || true
-    colcon build --cmake-args -DBUILD_TESTING=ON --symlink-install
+    # Full clean to avoid residue
+    rm -rf "${WS_DIR}/build" "${WS_DIR}/log" "${WS_DIR}/install" 2>/dev/null || true
+    colcon build --cmake-args -DBUILD_TESTING=ON
     echo "✅ Workspace built successfully"
 else
     echo "✅ Using pre-built workspace"
 fi
 
-source /ws/install/setup.sh
+source "${WS_DIR}/install/setup.sh"
 
 # 6) Launch ROS 2 in background (NOT exec)
 echo "🤖 Starting ROS 2 simulation..."
