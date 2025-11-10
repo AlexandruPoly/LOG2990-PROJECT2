@@ -1,18 +1,11 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
-from database.database import SessionLocal
+from database.database import get_db
 from models.log import Log, LogModel
 
 router = APIRouter()
 
-def get_db():
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
-
-@router.get("/", response_model=list[LogModel])
+@router.get("/")
 def get_logs(limit: int = 50, db: Session = Depends(get_db)):
     """Return the latest logs limited by the supplied value (default 50)."""
     return db.query(Log).order_by(Log.timestamp.desc()).limit(limit).all()
