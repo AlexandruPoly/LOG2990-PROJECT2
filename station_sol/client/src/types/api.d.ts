@@ -378,7 +378,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["LogSchema"][];
+                    "application/json": unknown;
                 };
             };
             /** @description Validation Error */
