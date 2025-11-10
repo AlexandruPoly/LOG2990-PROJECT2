@@ -1,4 +1,5 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { MoveableComponent } from "./moveable/moveable";
 import { LogViewerComponent } from "../log-viewer/log-viewer";
@@ -7,13 +8,14 @@ import { LogMessage } from '@app/models/log.model';
 import { Subscription } from 'rxjs';
 import { LogsSocketService } from '@app/services/websocket/logs-socket.service';
 import { RobotsSocketService } from '@app/services/websocket/robots-socket.service';
+import { PresenceSocketService } from '@app/services/websocket/presence-socket.service';
 import { DatePipe } from '@angular/common';
 import { Robot } from '@app/models/robot.model';
 import { MapsSocketService } from '@app/services/websocket/maps-socket.service';
 
 @Component({
   selector: 'app-map-page',
-  imports: [RouterModule, MoveableComponent, ControlBarComponent, LogViewerComponent],
+  imports: [CommonModule, RouterModule, MoveableComponent, ControlBarComponent, LogViewerComponent],
   standalone: true,
   templateUrl: './map-page.html',
   styleUrl: './map-page.scss',
@@ -22,11 +24,13 @@ export class MapPage implements OnInit, OnDestroy {
   private sub: Subscription = new Subscription();
   logs: LogMessage[] = [];
   robots: Robot[] = [];
+  isPrimary = false;
 
   constructor(
     private robotsSocket: RobotsSocketService, 
     private logsSocket: LogsSocketService,
     private mapsSocket: MapsSocketService,
+    private presenceSocket: PresenceSocketService,
   ) 
   {}
 
@@ -36,6 +40,15 @@ export class MapPage implements OnInit, OnDestroy {
         next: (log) => {
           this.logs.push(log);
           // if (this.logs.length > 20) this.logs.shift();
+        }
+      })
+    );
+
+    // Track if this client is the primary controller
+    this.sub.add(
+      this.presenceSocket.connect().subscribe({
+        next: (isPrimary) => {
+          this.isPrimary = isPrimary;
         }
       })
     );

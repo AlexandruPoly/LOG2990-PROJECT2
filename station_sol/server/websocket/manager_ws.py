@@ -10,7 +10,11 @@ connections: Dict[str, Set[WebSocket]] = {
     "logs": set(),
     "robots": set(),
     "maps": set(),
+    "presence": set(),
 }
+
+# Keep an ordered list to determine the "first" UI client
+presence_order: list[WebSocket] = []
 
 
 async def register(ws: WebSocket, channel: str):
@@ -22,6 +26,14 @@ async def register(ws: WebSocket, channel: str):
 async def unregister(ws: WebSocket, channel: str):
     if channel in connections and ws in connections[channel]:
         connections[channel].remove(ws)
+
+    if channel == "presence":
+        # remove from order if present
+        try:
+            presence_order.remove(ws)
+        except ValueError:
+            pass
+        await _update_presence_roles()
 
 
 async def broadcast(channel: str, payload):
@@ -73,3 +85,22 @@ async def send_maps(payload):
 
 def get_active_connections(channel: str) -> int:
     return len(connections.get(channel, []))
+
+
+async def register_presence(ws: WebSocket):
+    # add to set and ordered list
+    connections.setdefault("presence", set()).add(ws)
+    if ws not in presence_order:
+        presence_order.append(ws)
+    await _update_presence_roles()
+
+
+async def _update_presence_roles():
+    # First in order is primary; others are not
+    for idx, ws in enumerate(presence_order.copy()):
+        try:
+            await ws.send_json({"type": "role", "primary": idx == 0})
+        except Exception as e:
+            print(f"[PRESENCE ERROR] {e}", flush=True)
+            # Drop dead sockets
+            await unregister(ws, "presence")

@@ -5,15 +5,17 @@
   <canvas id="mapCanvasLimo1" width="400" height="400"></canvas>
 </div>
 
-<app-moveable
+@if (isPrimary) {
+  <app-moveable
   [initialX]="rightX - controlsW - 5"
   [initialY]="bottomY - controlsH - 5"
   [width]="controlsW"
   [height]="controlsH"
   title="Contrôles"
->
-  <app-control-bar></app-control-bar>
-</app-moveable>
+  >
+    <app-control-bar></app-control-bar>
+  </app-moveable>
+}
 
 <app-moveable
   [initialX]="rightX - logsW - 5"
