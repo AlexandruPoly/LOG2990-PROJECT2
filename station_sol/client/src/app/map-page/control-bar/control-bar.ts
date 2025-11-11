@@ -5,6 +5,7 @@ import {MatIconModule} from '@angular/material/icon';
 import { Requests } from "@app/services/requests/requests.service";
 import { RobotsService } from '@app/services/robots/robots';
 import { Subscription } from 'rxjs';
+import { RobotState } from '@app/models/robot.model';
 
 @Component({
   selector: 'app-control-bar',
@@ -27,10 +28,10 @@ export class ControlBarComponent implements OnInit, OnDestroy {
     //state du bouton start/finish mission based on robot states
     this.robotSubscription = this.robotsService.connect().subscribe({
       next: (robot) => {
-        if (robot.state === 'in_mission' || robot.state === 'in_action') {
+        if (robot.state === RobotState.InMission || robot.state === RobotState.InAction) {
           this.isRunning = true;
-        } else if (robot.state === 'waiting') {
-          const allWaiting = this.robotsService.robots.every(r => r.state === 'waiting');
+        } else if (robot.state === RobotState.Waiting) {
+          const allWaiting = this.robotsService.robots.every(r => r.state === RobotState.Waiting);
           if (allWaiting) {
             this.isRunning = false;
           }

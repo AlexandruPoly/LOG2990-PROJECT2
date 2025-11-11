@@ -1,10 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import { Missions } from './missions';
+import { MissionsService } from './missions';
 import { Requests } from '../requests/requests.service';
 import { of, throwError } from 'rxjs';
 
-describe('Missions service', () => {
-  let service: Missions;
+describe('MissionsService', () => {
+  let service: MissionsService;
   let requestsSpy: jasmine.SpyObj<Requests>;
 
   beforeEach(() => {
@@ -12,7 +12,7 @@ describe('Missions service', () => {
     TestBed.configureTestingModule({
       providers: [{ provide: Requests, useValue: requestsSpy }],
     });
-    service = TestBed.inject(Missions);
+    service = TestBed.inject(MissionsService);
   });
 
   it('should be created', () => {

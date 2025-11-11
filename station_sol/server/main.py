@@ -1,19 +1,25 @@
-from fastapi import FastAPI
+import asyncio
 from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
 from routes.robots import router as robots_router
 from routes.logs import router as logs_router
 from routes.missions import router as missions_router
 from routes.maps import router as maps_router
-from websocket.logs_ws import router as logs_ws_router
-from websocket.robots_ws import router as robots_ws_router
-from websocket.maps_ws import router as maps_ws_router
-from fastapi.middleware.cors import CORSMiddleware
-import asyncio
+from websocket.routes_ws import (
+    logs_ws_router,
+    robots_ws_router,
+    maps_ws_router,
+    presence_ws_router,
+)
 from ros_manager import RosManager
 from ros_node import ServerNode
 from log_collector import LogCollector
 from map_node import MapNode
 from database.setup_db import setup_database
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -39,7 +45,7 @@ async def lifespan(app: FastAPI):
     # run ROS spin loop in background
     app.state.spin_task = asyncio.create_task(spin_loop())
     yield
-    
+
 
 app = FastAPI(lifespan=lifespan)
 
@@ -59,4 +65,5 @@ app.include_router(maps_router, prefix="/maps")
 app.include_router(logs_ws_router)
 app.include_router(robots_ws_router)
 app.include_router(maps_ws_router)
+app.include_router(presence_ws_router)
 

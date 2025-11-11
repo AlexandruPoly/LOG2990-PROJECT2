@@ -1,4 +1,5 @@
 import type { components } from "../../types/api";
+import { LogMessage } from "./log.model";
 import type { Robot } from "./robot.model";
 
 // API type from OpenAPI (server): components["schemas"]["MissionSchema"]
@@ -16,5 +17,5 @@ export interface Mission {
 	// optional extra fields used by UI demos
 	time?: Date;
 	duration?: number;
-	logs?: string;
+	logs?: LogMessage[];
 }

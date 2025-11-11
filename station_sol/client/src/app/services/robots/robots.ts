@@ -2,29 +2,19 @@ import { Injectable, NgZone, OnDestroy } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { map, retry, tap } from 'rxjs/operators';
 import { Robot } from '@app/models/robot.model';
-import { webSocket, WebSocketSubject } from 'rxjs/webSocket';
+import { WebSocketManagerService } from '@app/services/websocket/websocket-manager.service';
 
 @Injectable({ providedIn: 'root' })
 export class RobotsService implements OnDestroy {
-  private socket$: WebSocketSubject<Robot> | null = null;
-  private readonly WS_URL = 'ws://localhost:8000/ws/robots';
   robots: Robot[] = [];
 
-  constructor() {
+  constructor(private wsManager: WebSocketManagerService) {
     console.log('[RobotsService] initialized');
   }
 
   /** Connect and return observable stream of robots */
   connect(): Observable<Robot> {
-    if (!this.socket$ || this.socket$.closed) {
-      console.log('[RobotsService] connecting to', this.WS_URL);
-      this.socket$ = webSocket<Robot>({
-        url: this.WS_URL,
-        deserializer: e => JSON.parse(e.data),
-      });
-    }
-
-    return this.socket$.pipe(
+    return this.wsManager.connect<Robot>('robots').pipe(
       tap({
         next: robot => {
           console.log('[RobotsService] Received robot:', robot);
@@ -36,16 +26,12 @@ export class RobotsService implements OnDestroy {
         },
         error: err => console.error('[RobotsService] WebSocket error:', err),
         complete: () => console.log('[RobotsService] WebSocket closed'),
-      }),
-      retry({ delay: 3000 }) // auto-reconnect every 3 s if connection drops
+      })
     );
   }
 
   /** Optional method to close socket manually */
-  disconnect(): void {
-    this.socket$?.complete();
-    this.socket$ = null;
-  }
+  disconnect(): void { /* handled by manager per-path */ }
 
   ngOnDestroy(): void {
     this.disconnect();

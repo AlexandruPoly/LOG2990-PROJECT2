@@ -5,15 +5,17 @@
   <canvas id="mapCanvasLimo1" width="400" height="400"></canvas>
 </div>
 
-<app-moveable
+@if (isPrimary) {
+  <app-moveable
   [initialX]="rightX - controlsW - 5"
   [initialY]="bottomY - controlsH - 5"
   [width]="controlsW"
   [height]="controlsH"
   title="Contrôles"
->
-  <app-control-bar></app-control-bar>
-</app-moveable>
+  >
+    <app-control-bar></app-control-bar>
+  </app-moveable>
+}
 
 <app-moveable
   [initialX]="rightX - logsW - 5"
@@ -24,13 +26,7 @@
   icon="description"
   title="Logs"
 >
-  <div class="logs">
-    @for(log of logs; track log) {
-      <pre>{{
-        '[' + (log.timestamp | date:'mediumTime') + ']' + '[' + log.level + ']' + log.node + '\n  ' +
-        log.message + '\n' }}</pre>
-    }
-  </div>
+  <app-log-viewer [logs]="logs" title="Logs en direct" [showHeader]="false"></app-log-viewer>
 </app-moveable>
 <app-moveable
   [initialX]="5"
@@ -41,7 +37,7 @@
   icon="android"
   [title]="'Robot 1'"
 >
-  {{ robots[1] ? (robots[1].robot_id + ' — ' + translateState(robots[0].state)) : '' }}
+  {{ robots[0] ? (robots[0].robot_id + ' — ' + (robots[0].state | robotState)) : '' }}
 </app-moveable>
 
 <app-moveable
@@ -53,5 +49,5 @@
   icon="android"
   [title]="'Robot 2'"
 >
-  {{ robots[1] ? (robots[1].robot_id + ' — ' + translateState(robots[1].state)) : '' }}
+  {{ robots[1] ? (robots[1].robot_id + ' — ' + (robots[1].state | robotState)) : '' }}
 </app-moveable>
