@@ -1,7 +1,6 @@
 from pydantic import create_model
-from typing import Type, Optional, Any, get_origin
+from typing import Type, Optional, Any
 from sqlalchemy.types import JSON
-from sqlalchemy.dialects.postgresql import ARRAY
 
 def sqlalchemy_to_pydantic(model: Type, exclude=None, json_type_overrides=None):
     """

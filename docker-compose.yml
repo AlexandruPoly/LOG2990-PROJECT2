@@ -12,6 +12,7 @@ x-server-common: &server-common
     - RMW_IMPLEMENTATION=rmw_fastrtps_cpp
   volumes:
     - ./station_sol/server:/app
+    - ./station_sol/shared_types:/shared_types
     # le serveur lit l'install de la sim (topics/nodes) si besoin
     - ros_ws_install:/ws/install:ro
 
@@ -33,6 +34,7 @@ services:
       start_period: 20s
     volumes:
       - ./station_sol/client:/app
+      - ./station_sol/shared_types:/tmp/shared_types:ro
       - /app/node_modules
     profiles: ["sim","vnc","labo"]
 

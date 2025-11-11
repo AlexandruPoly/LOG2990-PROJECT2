@@ -21,6 +21,11 @@ else
   echo "✅ node_modules present."
 fi
 
+# Copying shared websocket types
+echo "📦 Copying shared TypeScript types..."
+mkdir -p src/types
+cp -f /tmp/shared_types/*.d.ts src/types/
+
 # Generate TypeScript types from FastAPI OpenAPI spec (use host.docker.internal)
 echo "⚙️ Generating API types..."
 npx openapi-typescript http://host.docker.internal:8000/openapi.json -o src/types/api.d.ts

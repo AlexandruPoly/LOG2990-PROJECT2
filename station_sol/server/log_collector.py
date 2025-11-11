@@ -11,7 +11,7 @@ import asyncio
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s [%(threadName)s] %(message)s",
-    handlers=[logging.StreamHandler()]
+    handlers=[logging.StreamHandler()],
 )
 
 LEVEL_MAP = {
@@ -32,6 +32,7 @@ UNFOLLOWED_NODES = [
     "limo1.controller_server",
     "limo2.controller_server",
 ]
+
 
 class LogCollector(Node):
     def __init__(self, loop: asyncio.AbstractEventLoop = None):
@@ -61,5 +62,8 @@ class LogCollector(Node):
         }
 
         if payload["node"] not in UNFOLLOWED_NODES:
-            print(f"active log connections : {manager_ws.get_active_connections('logs')}", flush=True)
+            print(
+                f"active log connections : {manager_ws.get_active_connections('logs')}",
+                flush=True,
+            )
             asyncio.run_coroutine_threadsafe(send_logs(payload), self.loop)

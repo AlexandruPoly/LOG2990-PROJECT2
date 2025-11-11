@@ -1,6 +1,6 @@
 from fastapi import WebSocket
 from typing import Dict, Set, Type
-from pydantic import BaseModel, ValidationError
+from pydantic import BaseModel
 
 from websocket.schemas import RobotStatus, LogMessage, MapPayload
 from datetime import datetime
@@ -64,7 +64,7 @@ async def send_logs(payload):
 
 
 async def send_robot(payload):
-    await broadcast("robots", payload, RobotStatus)
+    await broadcast_validated("robots", payload, RobotStatus)
 
 
 async def send_maps(payload):

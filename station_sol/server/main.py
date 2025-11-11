@@ -13,22 +13,28 @@ from log_collector import LogCollector
 from map_node import MapNode
 from database.setup_db import setup_database
 
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     print("[INIT] Starting up systems... ⏳", flush=True)
     setup_database()
 
     ros_manager = RosManager()
-    log_collector: LogCollector = ros_manager.create_node(node_cls=LogCollector, name="log_collector")
-    server_node: ServerNode = ros_manager.create_node(node_cls=ServerNode, name="server_node")
+    log_collector: LogCollector = ros_manager.create_node(
+        node_cls=LogCollector, name="log_collector"
+    )
+    server_node: ServerNode = ros_manager.create_node(
+        node_cls=ServerNode, name="server_node"
+    )
     map_node: MapNode = ros_manager.create_node(node_cls=MapNode, name="map_node")
 
     app.state.ros_manager = ros_manager
     app.state.log_collector = log_collector
     app.state.server_node = server_node
     app.state.map_node = map_node
-    
+
     print("[INIT] All systems up ✅", flush=True)
+
     async def spin_loop():
         while True:
             ros_manager.spin_once(0.05)
@@ -37,7 +43,7 @@ async def lifespan(app: FastAPI):
     # run ROS spin loop in background
     app.state.spin_task = asyncio.create_task(spin_loop())
     yield
-    
+
 
 app = FastAPI(lifespan=lifespan)
 
@@ -57,4 +63,3 @@ app.include_router(maps_router, prefix="/maps")
 app.include_router(logs_ws_router)
 app.include_router(robots_ws_router)
 app.include_router(maps_ws_router)
-

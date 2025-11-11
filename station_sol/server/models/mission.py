@@ -2,7 +2,6 @@ from sqlalchemy import Column, Integer, String, Boolean, TIMESTAMP
 from datetime import datetime
 from models.base import Base
 from utils.sqlalchemy_to_pydantic import sqlalchemy_to_pydantic
-from sqlalchemy.orm import relationship
 
 
 class Mission(Base):
