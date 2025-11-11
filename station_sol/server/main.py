@@ -33,7 +33,9 @@ async def lifespan(app: FastAPI):
     server_node: ServerNode = ros_manager.create_node(
         node_cls=ServerNode, name="server_node"
     )
-    map_node: MapNode = ros_manager.create_node(node_cls=MapNode, name="map_node")
+    map_node: MapNode = ros_manager.create_node(
+        node_cls=MapNode, name="map_node"
+    )
 
     app.state.ros_manager = ros_manager
     app.state.log_collector = log_collector
@@ -71,4 +73,3 @@ app.include_router(logs_ws_router)
 app.include_router(robots_ws_router)
 app.include_router(maps_ws_router)
 app.include_router(presence_ws_router)
-

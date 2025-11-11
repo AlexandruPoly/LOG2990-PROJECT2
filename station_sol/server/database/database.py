@@ -19,6 +19,7 @@ def get_db():
     finally:
         db.close()
 
+
 def add_mission_db(mission: Mission):
     session = SessionLocal()
     global current_mission_id

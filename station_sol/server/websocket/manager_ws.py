@@ -53,7 +53,8 @@ async def broadcast_validated(channel: str, payload, model: Type[BaseModel]):
     try:
         validated = model.model_validate(payload)
     except Exception as e:
-        print(f"[BROADCAST VALIDATION ERROR] channel={channel} exception={e}", flush=True)
+        print(f"[BROADCAST VALIDATION ERROR] channel={channel} exception={e}",
+              flush=True)
         return
 
     out = validated.model_dump()

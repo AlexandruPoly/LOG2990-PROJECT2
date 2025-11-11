@@ -3,9 +3,10 @@ from nav_msgs.msg import OccupancyGrid
 from rclpy.qos import QoSProfile, ReliabilityPolicy, DurabilityPolicy, HistoryPolicy
 import numpy as np
 import asyncio
-from websocket import manager_ws 
+from websocket import manager_ws
 from models.map import Map
 from database.database import add_map_db
+
 
 class MapNode(Node):
     def __init__(self):

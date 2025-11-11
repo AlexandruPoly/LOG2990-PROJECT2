@@ -21,4 +21,5 @@ class Mission(Base):
             return (self.end_time - self.start_time).total_seconds()
         return None
 
+
 MissionModel = sqlalchemy_to_pydantic(Mission)

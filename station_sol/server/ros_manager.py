@@ -2,17 +2,20 @@ import rclpy
 from rclpy.node import Node
 from typing import Dict, Type
 
+
 class RosManager:
     def __init__(self):
         rclpy.init()
         self.nodes: Dict[str, Node] = {}
 
-    def create_node(self, node_cls: Type[Node], name: str = None, *args, **kwargs) -> Node:
+    def create_node(self, node_cls: Type[Node],
+                    name: str = None, *args, **kwargs
+                    ) -> Node:
         """Create a node of the given class and store it in the manager."""
         if name is None:
             node = node_cls(*args, **kwargs)
         else:
-            node = node_cls(*args, **kwargs)  
+            node = node_cls(*args, **kwargs)
         self.nodes[node.get_name()] = node
         return node
 

@@ -9,15 +9,16 @@ maps_ws_router = make_simple_ws_router("/ws/maps", "maps")
 # Presence router: tells each UI client if it's the primary (first connected)
 presence_ws_router = APIRouter()
 
+
 @presence_ws_router.websocket("/ws/presence")
 async def presence_ws(websocket: WebSocket):
-	await websocket.accept()
-	try:
-		await register_presence(websocket)
-		while True:
-			# We don't expect client messages; keep the socket alive
-			await websocket.receive_text()
-	except Exception:
-		pass
-	finally:
-		await unregister(websocket, "presence")
+    await websocket.accept()
+    try:
+        await register_presence(websocket)
+        while True:
+            # We don't expect client messages; keep the socket alive
+            await websocket.receive_text()
+    except Exception:
+        pass
+    finally:
+        await unregister(websocket, "presence")
