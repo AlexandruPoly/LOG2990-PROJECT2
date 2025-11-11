@@ -1,12 +1,11 @@
 import rclpy
 from rclpy.node import Node
 from std_msgs.msg import String
-from geometry_msgs.msg import Twist
 import subprocess
 import os
 import signal
 from ament_index_python.packages import get_package_share_directory
-import time
+
 
 class MissionNode(Node):
     def __init__(self):
@@ -34,12 +33,9 @@ class MissionNode(Node):
 
             try:
                 pkg_dir = get_package_share_directory('limo_main')
-                launch_file = os.path.join(pkg_dir, 'launch', 'start_exploration.launch.py')
-                    
-                namespace = self.get_namespace().strip('/')
-                        
-                cmd = ['ros2', 'launch', launch_file]
-                
+                launch_file = os.path.join(pkg_dir, 'launch', 'start_exploration.launch.py')  
+                namespace = self.get_namespace().strip('/')       
+                cmd = ['ros2', 'launch', launch_file]    
                 if namespace:
                     cmd.extend(['namespace:=' + namespace])
 
@@ -47,14 +43,9 @@ class MissionNode(Node):
                     cmd.extend(['use_sim_time:=true'])
                 else:
                     cmd.extend(['use_sim_time:=false'])
-                
-                self.exploration_process = subprocess.Popen(
-                            cmd,
-                            preexec_fn=os.setsid
-                        )
+                self.exploration_process = subprocess.Popen(cmd, preexec_fn=os.setsid)
 
                 self.get_logger().info('Exploration STARTED')
-
             except Exception as e:
                 self.get_logger().error(f'Failed to start exploration: {str(e)}')
                 self.exploration_process = None
@@ -67,15 +58,11 @@ class MissionNode(Node):
                 return
             try:
                 pkg_dir = get_package_share_directory('limo_main')
-                launch_file = os.path.join(pkg_dir, 'launch', 'stop_exploration.launch.py')
-                    
-                namespace = self.get_namespace().strip('/')
-                        
+                launch_file = os.path.join(pkg_dir, 'launch', 'stop_exploration.launch.py')  
+                namespace = self.get_namespace().strip('/')        
                 cmd = ['ros2', 'launch', launch_file]
-                
                 if namespace:
                     cmd.extend(['namespace:=' + namespace])
-                
                 subprocess.run(cmd, timeout=5)
 
                 self.get_logger().info('Terminating exploration processes')
@@ -93,18 +80,17 @@ class MissionNode(Node):
             except Exception as e:
                 self.get_logger().error(f'Failed to stop exploration: {str(e)}')
                 if self.exploration_process:
-                    try:
-                        os.killpg(os.getpgid(self.exploration_process.pid), signal.SIGKILL)
-                    except:
-                        pass
+                    os.killpg(os.getpgid(self.exploration_process.pid), signal.SIGKILL)
                     self.exploration_process = None
-        
+
+
 def main(args=None):
     rclpy.init(args=args)
     node = MissionNode()
     rclpy.spin(node)
     node.destroy_node()
     rclpy.shutdown()
+
 
 if __name__ == '__main__':
     main()

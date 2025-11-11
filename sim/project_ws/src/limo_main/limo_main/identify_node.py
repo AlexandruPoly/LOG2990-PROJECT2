@@ -3,6 +3,7 @@ from rclpy.node import Node
 from std_msgs.msg import String
 from geometry_msgs.msg import Twist
 
+
 class IdentifyNode(Node):
     def __init__(self):
         super().__init__('identify_node')
@@ -44,11 +45,14 @@ class IdentifyNode(Node):
             except Exception as e:
                 self.get_logger().warn(f'Failed to publish identify_done: {e}')
 
+
 def main(args=None):
     rclpy.init(args=args)
     node = IdentifyNode()
     rclpy.spin(node)
     node.destroy_node()
     rclpy.shutdown()
+
+
 if __name__ == '__main__':
     main()

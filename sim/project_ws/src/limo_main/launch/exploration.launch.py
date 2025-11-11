@@ -13,24 +13,20 @@ from launch_ros.actions import Node
 
 def generate_launch_description():
     pkg_limo_main = get_package_share_directory('limo_main')
-    
     namespace = LaunchConfiguration('namespace')
     use_sim_time = LaunchConfiguration('use_sim_time')
 
     config_file = os.path.join(pkg_limo_main, 'config', 'explore_params.yaml')
-    
     declare_namespace_arg = DeclareLaunchArgument(
         'namespace',
         default_value='limo1',
         description='Namespace du robot (ex: limo1, limo2)'
     )
-    
     declare_use_sim_time_arg = DeclareLaunchArgument(
         'use_sim_time',
         default_value='false',
         description='Utiliser le temps de simulation (true pour Gazebo)'
     )
-    
     explore_node = Node(
         package='explore_lite',
         executable='explore',
@@ -47,7 +43,6 @@ def generate_launch_description():
         remappings=[
         ]
     )
-    
     return LaunchDescription([
         declare_namespace_arg,
         declare_use_sim_time_arg,

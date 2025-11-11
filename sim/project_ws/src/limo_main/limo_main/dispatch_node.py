@@ -4,12 +4,14 @@ import rclpy
 from rclpy.node import Node
 from std_msgs.msg import String
 
+
 class RobotState:
     """Robot state definitions"""
     WAITING = 'waiting'
     IDENTIFYING = 'identification'
     IN_MISSION = 'in_mission'
     STOPPED = 'stopped'
+
 
 class RobotCommand:
     """Robot command definitions"""
@@ -35,6 +37,7 @@ class RobotCommand:
 # ```
 # -----------------------------------------------------------------------------
 
+
 class DispatchNode(Node):
 
     VALID_TRANSITIONS = {
@@ -43,14 +46,12 @@ class DispatchNode(Node):
         RobotState.IN_MISSION: [RobotState.WAITING, RobotState.STOPPED],
         RobotState.STOPPED: [RobotState.WAITING]
     }
-    
+
     def __init__(self):
         """Initialize the Dispatch Node"""
         super().__init__('dispatch_node')
-        
         # Get robot ID from parameter or namespace
         self.robot_id = self._initialize_robot_id()
-        
         # Create subscriptions
         self.subscription = self.create_subscription(
             String, '/commands', self.command_callback, 10
@@ -58,26 +59,21 @@ class DispatchNode(Node):
         self.done_sub = self.create_subscription(
             String, 'done', self.on_done, 10
         )
-        
         # Create publishers for commands
         self.identify_pub = self.create_publisher(String, 'identify', 10)
         self.start_mission_pub = self.create_publisher(String, 'start_mission', 10)
         self.stop_mission_pub = self.create_publisher(String, 'stop_mission', 10)
-        
         # Create publisher for status updates
         self.status_pub = self.create_publisher(String, '/fleet/status', 10)
-        
         # Initialize state
         self.state = RobotState.WAITING
-        
         # Timer to publish status every second
         self.timer = self.create_timer(1.0, self.timer_callback)
-        
         self.get_logger().info(
             f"[{self.robot_id}] DispatchNode ready (ns={self.get_namespace()}, state={self.state})"
         )
         self.publish_state(self.state)
-    
+
     def _initialize_robot_id(self) -> str:
         self.declare_parameter('robot_id', '')
         rid = self.get_parameter('robot_id').get_parameter_value().string_value
@@ -88,7 +84,7 @@ class DispatchNode(Node):
 
     def _is_valid_transition(self, new_state: str) -> bool:
         return new_state in self.VALID_TRANSITIONS.get(self.state, [])
-    
+
     def publish_state(self, state: str) -> None:
         # Validate transition (but allow initial state setting)
         if self.state != state and not self._is_valid_transition(state):
@@ -96,7 +92,6 @@ class DispatchNode(Node):
                 f"[{self.robot_id}] Invalid state transition: {self.state} → {state}"
             )
             return
-        
         self.state = state
         msg = String()
         msg.data = json.dumps({"robot_id": self.robot_id, "state": state})
@@ -113,17 +108,13 @@ class DispatchNode(Node):
             data = json.loads(msg.data)
             target = data.get('target', '')
             command = data.get('command', '')
-            
             if not target or not command:
                 self.get_logger().warn("Received command with missing target or command")
                 return
-            
             # Check if command is for this robot
             if target not in ('all', self.robot_id):
                 return
-            
             self.get_logger().info(f"[{self.robot_id}] Executing {command}")
-            
             # Route command to appropriate handler
             if command == RobotCommand.IDENTIFY:
                 self._handle_identify()
@@ -132,8 +123,7 @@ class DispatchNode(Node):
             elif command == RobotCommand.STOP_MISSION:
                 self._handle_stop_mission()
             else:
-                self.get_logger().warn(f"Unknown command: {command}")
-                
+                self.get_logger().warn(f"Unknown command: {command}") 
         except json.JSONDecodeError as e:
             self.get_logger().error(f"Failed to parse command JSON: {e}")
         except Exception as e:
@@ -158,10 +148,10 @@ class DispatchNode(Node):
         self.get_logger().info(f"[{self.robot_id}] Action completed, returning to waiting state")
         self.publish_state(RobotState.WAITING)
 
+
 def main(args: Optional[list] = None) -> None:
     rclpy.init(args=args)
     node = DispatchNode()
-    
     try:
         rclpy.spin(node)
     except KeyboardInterrupt:
@@ -169,6 +159,7 @@ def main(args: Optional[list] = None) -> None:
     finally:
         node.destroy_node()
         rclpy.shutdown()
+
 
 if __name__ == '__main__':
     main()

@@ -7,6 +7,7 @@ from sensor_msgs.msg import LaserScan
 from nav_msgs.msg import Odometry
 from geometry_msgs.msg import Twist
 
+
 def lidar_qos():
     return QoSProfile(
         depth=10,
@@ -15,6 +16,7 @@ def lidar_qos():
         durability=QoSDurabilityPolicy.VOLATILE,
     )
 
+
 def reliable_qos():
     return QoSProfile(
         depth=10,
@@ -22,6 +24,7 @@ def reliable_qos():
         history=QoSHistoryPolicy.KEEP_LAST,
         durability=QoSDurabilityPolicy.VOLATILE,
     )
+
 
 class SensorLoggerNode(Node):
     def __init__(self):
@@ -49,8 +52,8 @@ class SensorLoggerNode(Node):
 
         # subs
         self.create_subscription(LaserScan, self.scan_topic, self.on_scan, lidar_qos())
-        self.create_subscription(Odometry,  self.odom_topic, self.on_odom, reliable_qos())
-        self.create_subscription(Twist,     self.cmd_vel_topic, self.on_cmd_vel, reliable_qos())
+        self.create_subscription(Odometry, self.odom_topic, self.on_odom, reliable_qos())
+        self.create_subscription(Twist, self.cmd_vel_topic, self.on_cmd_vel, reliable_qos())
 
         # timer 1 Hz -> un seul callback qui appelle les 3 loggers
         self.create_timer(1.0, self.emit_logs)
@@ -115,12 +118,14 @@ class SensorLoggerNode(Node):
             f"angular=({ang.x:.2f},{ang.y:.2f},{ang.z:.2f})"
         )
 
+
 def main(args=None):
     rclpy.init(args=args)
     node = SensorLoggerNode()
     rclpy.spin(node)
     node.destroy_node()
     rclpy.shutdown()
+
 
 if __name__ == '__main__':
     main()
