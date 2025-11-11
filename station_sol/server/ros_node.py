@@ -1,8 +1,11 @@
 import asyncio
 import json
+
 from rclpy.node import Node
 from std_msgs.msg import String
-from websocket import manager_ws 
+
+from websocket import manager_ws
+
 
 class ServerNode(Node):
     def __init__(self):
@@ -17,7 +20,6 @@ class ServerNode(Node):
 
         self.robot_states = {}
 
-
     def send_command(self, target: str, command: str):
         """Publish a JSON command to /commands."""
         msg = String()
@@ -26,17 +28,18 @@ class ServerNode(Node):
         self.get_logger().info(f"Published {command} to {target}")
 
     def status_callback(self, msg: String):
-            try:
-                data = json.loads(msg.data)
-                rid = data.get('robot_id', 'unknown')
-                state = data.get('state', 'unknown')
-                self.robot_states[rid] = state
+        try:
+            data = json.loads(msg.data)
+            rid = data.get('robot_id', 'unknown')
+            state = data.get('state', 'unknown')
+            self.robot_states[rid] = state
 
-                # Créer un payload simple avec uniquement robot_id et state
-                payload = {"robot_id": rid, "state": state}
+            # Créer un payload simple avec uniquement robot_id et state
+            payload = {"robot_id": rid, "state": state}
 
-                # Envoyer le payload via WebSocket
-                asyncio.get_running_loop().create_task(manager_ws.send_robot(payload))
+            # Envoyer le payload via WebSocket
+            loop = asyncio.get_running_loop()
+            loop.create_task(manager_ws.send_robot(payload))
 
-            except Exception as e:
-                self.get_logger().error(f"Failed to parse status: {e}")
+        except Exception as e:
+            self.get_logger().error(f"Failed to parse status: {e}")

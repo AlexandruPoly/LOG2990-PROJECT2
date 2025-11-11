@@ -102,5 +102,64 @@ Pré-requis mDNS côté appareil:
 Si `.local` ne marche pas:
 
 - Utilisez l’IP de la machine: `http://<IP_HOST>` (ex: `http://192.168.x.x`).
+---
+
+## Conventions de codage
+
+Afin d’assurer la cohérence et la lisibilité du code entre les différentes composantes du projet, les conventions suivantes sont adoptées :
+
+### Python (Backend – FastAPI)
+
+* **Guide officiel :** [PEP 8 – Style Guide for Python Code](https://peps.python.org/pep-0008/)
+* **Docstrings :** [PEP 257 – Docstring Conventions](https://peps.python.org/pep-0257/)
+* **Formatage automatique :** [`black`](https://black.readthedocs.io/en/stable/)
+* **Linter :** [`flake8`](https://flake8.pycqa.org/en/latest/)
+* **Typage statique :** [`mypy`](http://mypy-lang.org/)
+
+**Principes clés :**
+
+* Indentation de **4 espaces**, pas de tabulations.
+* Nommage :
+
+  * `snake_case` pour fonctions, variables, fichiers.
+  * `PascalCase` pour classes.
+  * `UPPER_SNAKE_CASE` pour constantes.
+* Longueur de ligne maximale : **79 caractères**.
+* Docstrings au format Google.
+* Type hints obligatoires pour toutes les fonctions publiques.
 
 ---
+
+### Angular / TypeScript (Frontend)
+
+* **Guide officiel :** [Angular Style Guide](https://angular.io/guide/styleguide)
+* **TypeScript Handbook :** [TypeScript Docs](https://www.typescriptlang.org/docs/handbook/declaration-files/do-s-and-don-ts.html)
+* **Formatage :** [`Prettier`](https://prettier.io/)
+* **Linting :** [`ESLint`](https://eslint.org/)
+
+**Principes clés :**
+
+* `PascalCase` pour classes, interfaces, enums.
+* `camelCase` pour fonctions, variables et propriétés.
+* `snake_case` pour champs d’API backend.
+* Un composant par fichier (`.ts`, `.html`, `.scss`).
+* Imports organisés par ordre logique (Angular core → externes → internes).
+
+---
+
+### HTML / SCSS
+
+* **HTML Style Guide :** [Google HTML/CSS Style Guide](https://google.github.io/styleguide/htmlcssguide.html)
+* **SCSS :** indentation de 2 espaces, classes en `kebab-case`.
+* Séparation stricte du contenu (`.html`) et du style (`.scss`).
+
+---
+
+### Docker
+
+* **Référence :** [Dockerfile Best Practices](https://docs.docker.com/develop/develop-images/dockerfile_best-practices/)
+* Une image = une responsabilité.
+* Les variables sensibles (ex. mots de passe) sont toujours définies dans `.env` et jamais dans le Dockerfile.
+
+---
+

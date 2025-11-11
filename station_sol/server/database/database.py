@@ -1,13 +1,16 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
+
 from models.mission import Mission
 from models.log import Log
 from models.map import Map
+
 
 DB_FILE = "database/UVRobotics.db"
 engine = create_engine(f"sqlite:///{DB_FILE}", echo=False)
 SessionLocal = sessionmaker(bind=engine)
 current_mission_id = None
+
 
 def get_db():
     db = SessionLocal()
@@ -16,7 +19,7 @@ def get_db():
     finally:
         db.close()
 
-def add_mission_db(mission : Mission):
+def add_mission_db(mission: Mission):
     session = SessionLocal()
     global current_mission_id
     try:
@@ -30,7 +33,8 @@ def add_mission_db(mission : Mission):
     finally:
         session.close()
 
-def add_log_db(log : Log):
+
+def add_log_db(log: Log):
     session = SessionLocal()
     try:
         log.id_mission = current_mission_id
@@ -43,7 +47,8 @@ def add_log_db(log : Log):
     finally:
         session.close()
 
-def add_map_db(map : Map):
+
+def add_map_db(map: Map):
     session = SessionLocal()
     try:
         map.id_mission = current_mission_id

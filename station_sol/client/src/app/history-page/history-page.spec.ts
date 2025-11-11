@@ -1,21 +1,21 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { HistoryPage } from './history-page';
-import { Missions } from '@app/services/missions/missions';
+import { HistoryPageComponent } from './history-page';
+import { MissionsService } from '@app/services/missions/missions';
 import { provideRouter } from '@angular/router';
 
-describe('HistoryPage', () => {
-  let component: HistoryPage;
-  let fixture: ComponentFixture<HistoryPage>;
-  let missionsSpy: jasmine.SpyObj<Missions>;
+describe('HistoryPageComponent', () => {
+  let component: HistoryPageComponent;
+  let fixture: ComponentFixture<HistoryPageComponent>;
+  let missionsSpy: jasmine.SpyObj<MissionsService>;
 
   beforeEach(async () => {
-    missionsSpy = jasmine.createSpyObj<Missions>('Missions', ['loadMissions'], { missions: [] });
+    missionsSpy = jasmine.createSpyObj<MissionsService>('MissionsService', ['loadMissions'], { missions: [] });
     await TestBed.configureTestingModule({
-      imports: [HistoryPage],
-      providers: [{ provide: Missions, useValue: missionsSpy }, provideRouter([])],
+      imports: [HistoryPageComponent],
+      providers: [{ provide: MissionsService, useValue: missionsSpy }, provideRouter([])],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(HistoryPage);
+    fixture = TestBed.createComponent(HistoryPageComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

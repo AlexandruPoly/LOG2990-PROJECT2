@@ -1,17 +1,20 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MapPage } from './map-page';
+import { MapPageComponent } from './map-page';
 import { Subject } from 'rxjs';
-import { LogsService } from '@app/services/logs/logs';
-import { RobotsService } from '@app/services/robots/robots';
+import { LogsSocketService } from '@app/services/websocket/logs-socket.service';
+import { RobotsSocketService } from '@app/services/websocket/robots-socket.service';
+import { MapsSocketService } from '@app/services/websocket/maps-socket.service';
+import { PresenceSocketService } from '@app/services/websocket/presence-socket.service';
 import type { LogMessage } from '@app/models/log.model';
 import type { Robot } from '@app/models/robot.model';
+import { RobotState } from '@app/models/robot.model';
 import { provideRouter } from '@angular/router';
 import { Requests } from '@app/services/requests/requests.service';
 import { provideHttpClient } from '@angular/common/http';
 
-describe('MapPage', () => {
-  let component: MapPage;
-  let fixture: ComponentFixture<MapPage>;
+describe('MapPageComponent', () => {
+  let component: MapPageComponent;
+  let fixture: ComponentFixture<MapPageComponent>;
   let logs$: Subject<LogMessage>;
   let robots$: Subject<Robot>;
 
@@ -19,21 +22,25 @@ describe('MapPage', () => {
     logs$ = new Subject<LogMessage>();
     robots$ = new Subject<Robot>();
 
-    const logsSvc = { connect: () => logs$.asObservable() } as Partial<LogsService>;
-    const robotsSvc = { connect: () => robots$.asObservable(), robots: [] as Robot[] } as Partial<RobotsService> as RobotsService;
+    const logsSocketSvc = { connect: () => logs$.asObservable() };
+    const robotsSocketSvc = { connect: () => robots$.asObservable() };
+    const mapsSocketSvc = { connect: () => new Subject().asObservable() };
+    const presenceSocketSvc = { connect: () => new Subject<boolean>().asObservable() };
 
     await TestBed.configureTestingModule({
-      imports: [MapPage],
+      imports: [MapPageComponent],
       providers: [
-        { provide: LogsService, useValue: logsSvc },
-        { provide: RobotsService, useValue: robotsSvc },
+        { provide: LogsSocketService, useValue: logsSocketSvc },
+        { provide: RobotsSocketService, useValue: robotsSocketSvc },
+        { provide: MapsSocketService, useValue: mapsSocketSvc },
+        { provide: PresenceSocketService, useValue: presenceSocketSvc },
         { provide: Requests, useValue: { get: () => new Subject(), post: () => new Subject(), put: () => new Subject(), delete: () => new Subject() } },
         provideRouter([]),
         provideHttpClient(),
       ],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(MapPage);
+    fixture = TestBed.createComponent(MapPageComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
@@ -51,8 +58,8 @@ describe('MapPage', () => {
   });
 
   it('should update robots array by id', () => {
-    robots$.next({ robot_id: 'limo1', state: 'waiting' });
-    robots$.next({ robot_id: 'limo2', state: 'in_action' });
+  robots$.next({ robot_id: 'limo1', state: RobotState.Waiting });
+  robots$.next({ robot_id: 'limo2', state: RobotState.InAction });
     expect(component.robots[0].robot_id).toBe('limo1');
     expect(component.robots[1].robot_id).toBe('limo2');
   });
