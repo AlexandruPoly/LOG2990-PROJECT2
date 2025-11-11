@@ -468,10 +468,17 @@ void LimoDriver::twistCmdCallback(const geometry_msgs::msg::Twist::SharedPtr msg
 void LimoDriver::publishIMUData(double stamp) {
     sensor_msgs::msg::Imu imu_msg;
 
-    geometry_msgs::msg::TransformStamped t;  
+    geometry_msgs::msg::TransformStamped t;
+
+    std::string imu_frame_id = "imu_link";
+    size_t slash_pos = base_frame_.find('/');
+    if (slash_pos != std::string::npos) {
+        std::string namespace_prefix = base_frame_.substr(0, slash_pos);
+        imu_frame_id = namespace_prefix + "/imu_link";
+    }
     
     imu_msg.header.stamp = rclcpp::Time(RCL_S_TO_NS(stamp));
-    imu_msg.header.frame_id = "imu_link";
+    imu_msg.header.frame_id = imu_frame_id;
 
     imu_msg.linear_acceleration.x = imu_data_.accel_x;
     imu_msg.linear_acceleration.y = imu_data_.accel_y;
@@ -522,7 +529,7 @@ void LimoDriver::publishIMUData(double stamp) {
     rclcpp::Time now = this->get_clock()->now();
     imu_tf.header.stamp = now;
     imu_tf.header.frame_id = base_frame_;
-    imu_tf.child_frame_id = "imu_link";
+    imu_tf.child_frame_id = imu_frame_id;
 
     imu_tf.transform.translation.x = 0.0;
     imu_tf.transform.translation.y = 0.0;

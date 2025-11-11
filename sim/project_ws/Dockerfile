@@ -40,7 +40,7 @@ RUN set -eux; apt-get update; \
   elif apt-cache show gz-sim7 >/dev/null 2>&1; then \
       apt-get install -y --no-install-recommends gz-sim7 gz-gui7 gz-tools; \
   else \
-      echo '❌ Aucun paquet GUI/Sim Gazebo détecté (OSRF jammy)'; exit 1; \
+      echo 'Aucun paquet GUI/Sim Gazebo détecté (OSRF jammy)'; exit 1; \
   fi; \
   rm -rf /var/lib/apt/lists/*
 
@@ -56,7 +56,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 # --- Installation du YDLidar SDK ---
 RUN set -e && \
-    echo "📦 Installation du YDLidar SDK..." && \
+    echo "Installing YDLidar SDK..." && \
     apt-get update && apt-get install -y --no-install-recommends git cmake build-essential && \
     cd /tmp && \
     rm -rf YDLidar-SDK && \
@@ -67,7 +67,7 @@ RUN set -e && \
     make -j$(nproc) && \
     make install && \
     rm -rf /var/lib/apt/lists/* /tmp/YDLidar-SDK && \
-    echo "✅ YDLidar SDK installé avec succès."
+    echo "YDLidar SDK installed successfully."
 
 # --- Nav2 ---
 RUN apt-get update && apt-get install -y ros-humble-navigation2 ros-humble-nav2-bringup && rm -rf /var/lib/apt/lists/*
