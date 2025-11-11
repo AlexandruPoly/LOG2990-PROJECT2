@@ -1,13 +1,17 @@
 from fastapi import APIRouter, Request, Depends
 from pydantic import BaseModel
+
 from database.database import get_db, add_mission_db
 from models.mission import Mission
 from models.robots import Robot
 
+
 router = APIRouter()
 
+
 class MultiRobotRequest(BaseModel):
-    robot_ids: list[str]  # use strings like "limo1", "limo2" or just "all"
+    robot_ids: list[str]
+
 
 def _normalize_robot_id(rid: str) -> str:
     """Normalize incoming robot identifiers.
@@ -22,6 +26,7 @@ def _normalize_robot_id(rid: str) -> str:
         return "all"
     return r.replace("_", "").lower()
 
+
 def process_command(req: MultiRobotRequest, command: str, request: Request):
     # Normalize IDs first so we never publish limo_1 etc.
     robot_ids = [_normalize_robot_id(r) for r in req.robot_ids]
@@ -35,16 +40,18 @@ def process_command(req: MultiRobotRequest, command: str, request: Request):
             server_node.send_command(target=rid, command=command)
     return {"status": "sent", "targets": robot_ids, "command": command}
 
+
 @router.get("/")
 def get_state(robot_id: int, db=Depends(get_db)):
-    return  db.query(Robot).filter(Robot.robot_id == robot_id).first()
+    return db.query(Robot).filter(Robot.robot_id == robot_id).first()
+
 
 @router.post("/start")
 def start(req: MultiRobotRequest, request: Request):
     # 1) persist mission in DB
     # Store normalized robot ids in the mission record
     norm_ids = [_normalize_robot_id(r) for r in req.robot_ids]
-    mission = Mission( robot_ids=",".join(norm_ids) , distance=0 )
+    mission = Mission(robot_ids=",".join(norm_ids), distance=0)
     add_res = add_mission_db(mission)
     if not add_res.get("ok"):
         return {"status": "error", "detail": add_res.get("error")}
@@ -52,7 +59,8 @@ def start(req: MultiRobotRequest, request: Request):
 
     # 2) send ROS command
     # Reuse normalized ids for command dispatch
-    resp = process_command(MultiRobotRequest(robot_ids=norm_ids), "START_MISSION", request)
+    norm_req = MultiRobotRequest(robot_ids=norm_ids)
+    resp = process_command(norm_req, "START_MISSION", request)
     resp["mission_id"] = mission_id
     return resp
 

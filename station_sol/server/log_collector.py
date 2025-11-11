@@ -1,12 +1,15 @@
+import asyncio
 import logging
 from datetime import datetime
+
 from rclpy.node import Node
 from rcl_interfaces.msg import Log as ROSLog
+
 from models.log import Log
 from database.database import add_log_db
 from websocket.manager_ws import send_logs
 import websocket.manager_ws as manager_ws
-import asyncio
+
 
 logging.basicConfig(
     level=logging.INFO,
@@ -62,8 +65,6 @@ class LogCollector(Node):
         }
 
         if payload["node"] not in UNFOLLOWED_NODES:
-            print(
-                f"active log connections : {manager_ws.get_active_connections('logs')}",
-                flush=True,
-            )
+            active = manager_ws.get_active_connections('logs')
+            print(f"active log connections : {active}", flush=True)
             asyncio.run_coroutine_threadsafe(send_logs(payload), self.loop)

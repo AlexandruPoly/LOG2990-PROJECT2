@@ -1,4 +1,5 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { MoveableComponent } from "./moveable/moveable";
 import { LogViewerComponent } from "../log-viewer/log-viewer";
@@ -7,26 +8,37 @@ import { LogMessage } from '@app/models/log.model';
 import { Subscription } from 'rxjs';
 import { LogsSocketService } from '@app/services/websocket/logs-socket.service';
 import { RobotsSocketService } from '@app/services/websocket/robots-socket.service';
+import { PresenceSocketService } from '@app/services/websocket/presence-socket.service';
 import { DatePipe } from '@angular/common';
 import { Robot } from '@app/models/robot.model';
 import { MapsSocketService } from '@app/services/websocket/maps-socket.service';
+import { RobotStatePipe } from '@app/pipes/robot-state.pipe';
 
 @Component({
   selector: 'app-map-page',
-  imports: [RouterModule, MoveableComponent, ControlBarComponent, LogViewerComponent],
   standalone: true,
   templateUrl: './map-page.html',
   styleUrl: './map-page.scss',
+  imports: [
+    CommonModule,
+    RouterModule,
+    MoveableComponent,
+    ControlBarComponent,
+    LogViewerComponent,
+    RobotStatePipe
+  ],
 })
-export class MapPage implements OnInit, OnDestroy {
+export class MapPageComponent implements OnInit, OnDestroy {
   private sub: Subscription = new Subscription();
   logs: LogMessage[] = [];
   robots: Robot[] = [];
+  isPrimary = false;
 
   constructor(
     private robotsSocket: RobotsSocketService, 
     private logsSocket: LogsSocketService,
     private mapsSocket: MapsSocketService,
+    private presenceSocket: PresenceSocketService,
   ) 
   {}
 
@@ -36,6 +48,15 @@ export class MapPage implements OnInit, OnDestroy {
         next: (log) => {
           this.logs.push(log);
           // if (this.logs.length > 20) this.logs.shift();
+        }
+      })
+    );
+
+    // Track if this client is the primary controller
+    this.sub.add(
+      this.presenceSocket.connect().subscribe({
+        next: (isPrimary) => {
+          this.isPrimary = isPrimary;
         }
       })
     );
@@ -67,19 +88,6 @@ export class MapPage implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.sub.unsubscribe();
   }
-
-
-  // Translate robot state to French (client)
-  translateState(state: string): string {
-    const translations: { [key: string]: string } = {
-      'waiting': 'En attente',
-      'identification': 'S\'identifie',
-      'in_mission': 'En mission',
-      'stopped': 'Arrêté'
-    };
-    return translations[state] || state;
-  }
-
 
   onHideableToggle(direction: 'left' | 'right' | 'reset', moveable: MoveableComponent) {
     const distance = moveable.width * 0.8;
