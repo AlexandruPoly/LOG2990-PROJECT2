@@ -19,7 +19,7 @@ export class WebSocketManagerService implements OnDestroy {
     const proto = isHttps ? 'wss' : 'ws';
     const host = window.location.hostname || 'localhost';
 
-    // Always connect to backend WebSocket server on port 8000
+    // Both server_labo (host mode) and server_sim use port 8000
     const port = '8000';
 
     return `${proto}://${host}:${port}/ws`;

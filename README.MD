@@ -112,9 +112,6 @@ Afin d’assurer la cohérence et la lisibilité du code entre les différentes 
 
 * **Guide officiel :** [PEP 8 – Style Guide for Python Code](https://peps.python.org/pep-0008/)
 * **Docstrings :** [PEP 257 – Docstring Conventions](https://peps.python.org/pep-0257/)
-* **Formatage automatique :** [`black`](https://black.readthedocs.io/en/stable/)
-* **Linter :** [`flake8`](https://flake8.pycqa.org/en/latest/)
-* **Typage statique :** [`mypy`](http://mypy-lang.org/)
 
 **Principes clés :**
 
@@ -134,8 +131,6 @@ Afin d’assurer la cohérence et la lisibilité du code entre les différentes 
 
 * **Guide officiel :** [Angular Style Guide](https://angular.io/guide/styleguide)
 * **TypeScript Handbook :** [TypeScript Docs](https://www.typescriptlang.org/docs/handbook/declaration-files/do-s-and-don-ts.html)
-* **Formatage :** [`Prettier`](https://prettier.io/)
-* **Linting :** [`ESLint`](https://eslint.org/)
 
 **Principes clés :**
 

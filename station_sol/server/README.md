@@ -1,4 +1,4 @@
-## 🤖 Robot Server (FastAPI + SQLite)
+## Robot Server (FastAPI + SQLite)
 
 This project is a simple backend in python for managing and controlling robots.  
 It is built with **FastAPI**, **SQLAlchemy**, and **SQLite**.  
@@ -6,17 +6,17 @@ On startup, the database is reset and seeded with dummy robots.
 
 ---
 
-## 📦 Installation
+## Installation
 
 Install dependencies:
 
 ```bash
 pip install fastapi uvicorn sqlalchemy
-````
+```
 
 ---
 
-## 🚀 Running the server
+## Running the server
 
 From the server root, run:
 
@@ -29,7 +29,7 @@ uvicorn main:app --reload
 
 ---
 
-## 🛠 Development Notes
+## Development Notes
 
 * The SQLite database file `robotdb.db` is **deleted at each startup** → fresh DB every run.
 * Dummy robots are inserted at startup in `db_seed.py`.
