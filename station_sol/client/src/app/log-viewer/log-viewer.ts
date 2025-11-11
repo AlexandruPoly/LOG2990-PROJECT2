@@ -9,7 +9,7 @@ import { MatButtonModule } from '@angular/material/button';
   standalone: true,
   imports: [CommonModule, DatePipe, MatIconModule, MatButtonModule],
   templateUrl: './log-viewer.html',
-  styleUrls: ['./log-viewer.scss']
+  styleUrls: ['./log-viewer.scss'],
 })
 export class LogViewerComponent {
   /** Logs can be either an array of structured LogMessage or a plain string */
@@ -28,13 +28,19 @@ export class LogViewerComponent {
   @Input() theme: 'dark' | 'light' = 'light';
   @Output() closed = new EventEmitter<void>();
 
-  get isArray(): boolean { return Array.isArray(this.logs); }
-  get logArray(): LogMessage[] { return (Array.isArray(this.logs) ? this.logs as LogMessage[] : []); }
+  get isArray(): boolean {
+    return Array.isArray(this.logs);
+  }
+  get logArray(): LogMessage[] {
+    return Array.isArray(this.logs) ? (this.logs as LogMessage[]) : [];
+  }
   get trimmedLogs(): LogMessage[] {
     if (!this.maxItems || this.maxItems <= 0) return this.logArray;
     const len = this.logArray.length;
     return len <= this.maxItems ? this.logArray : this.logArray.slice(len - this.maxItems);
   }
 
-  onClose() { this.closed.emit(); }
+  onClose() {
+    this.closed.emit();
+  }
 }

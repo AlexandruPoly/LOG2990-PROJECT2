@@ -1,15 +1,14 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
-import { MoveableComponent } from "./moveable/moveable";
-import { LogViewerComponent } from "../log-viewer/log-viewer";
+import { MoveableComponent } from './moveable/moveable';
+import { LogViewerComponent } from '../log-viewer/log-viewer';
 import { ControlBarComponent } from './control-bar/control-bar';
 import { LogMessage } from '@app/models/log.model';
 import { Subscription } from 'rxjs';
 import { LogsSocketService } from '@app/services/websocket/logs-socket.service';
 import { RobotsSocketService } from '@app/services/websocket/robots-socket.service';
 import { PresenceSocketService } from '@app/services/websocket/presence-socket.service';
-import { DatePipe } from '@angular/common';
 import { Robot } from '@app/models/robot.model';
 import { MapsSocketService } from '@app/services/websocket/maps-socket.service';
 import { RobotStatePipe } from '@app/pipes/robot-state.pipe';
@@ -25,7 +24,7 @@ import { RobotStatePipe } from '@app/pipes/robot-state.pipe';
     MoveableComponent,
     ControlBarComponent,
     LogViewerComponent,
-    RobotStatePipe
+    RobotStatePipe,
   ],
 })
 export class MapPageComponent implements OnInit, OnDestroy {
@@ -35,12 +34,11 @@ export class MapPageComponent implements OnInit, OnDestroy {
   isPrimary = false;
 
   constructor(
-    private robotsSocket: RobotsSocketService, 
+    private robotsSocket: RobotsSocketService,
     private logsSocket: LogsSocketService,
     private mapsSocket: MapsSocketService,
     private presenceSocket: PresenceSocketService,
-  ) 
-  {}
+  ) {}
 
   ngOnInit() {
     this.sub.add(
@@ -48,8 +46,8 @@ export class MapPageComponent implements OnInit, OnDestroy {
         next: (log) => {
           this.logs.push(log);
           // if (this.logs.length > 20) this.logs.shift();
-        }
-      })
+        },
+      }),
     );
 
     // Track if this client is the primary controller
@@ -57,8 +55,8 @@ export class MapPageComponent implements OnInit, OnDestroy {
       this.presenceSocket.connect().subscribe({
         next: (isPrimary) => {
           this.isPrimary = isPrimary;
-        }
-      })
+        },
+      }),
     );
 
     this.sub.add(
@@ -69,8 +67,8 @@ export class MapPageComponent implements OnInit, OnDestroy {
           } else if (robot.robot_id === 'limo2') {
             this.robots[1] = robot;
           }
-        }
-      })
+        },
+      }),
     );
 
     this.sub.add(
@@ -80,8 +78,8 @@ export class MapPageComponent implements OnInit, OnDestroy {
             console.log('Map received for limo1', map);
             this.renderMap(map, 'mapCanvasLimo1');
           }
-        }
-      })
+        },
+      }),
     );
   }
 
@@ -105,8 +103,12 @@ export class MapPageComponent implements OnInit, OnDestroy {
   logsW = 300;
   logsH = 600;
 
-  get rightX() { return window.innerWidth; }
-  get bottomY() { return window.innerHeight; }
+  get rightX() {
+    return window.innerWidth;
+  }
+  get bottomY() {
+    return window.innerHeight;
+  }
 
   renderMap(map: any, canvasId: string) {
     const canvas = document.getElementById(canvasId) as HTMLCanvasElement;
@@ -127,7 +129,7 @@ export class MapPageComponent implements OnInit, OnDestroy {
         imgData.data[idx++] = value; // R
         imgData.data[idx++] = value; // G
         imgData.data[idx++] = value; // B
-        imgData.data[idx++] = 255;   // Alpha
+        imgData.data[idx++] = 255; // Alpha
       }
     }
 

@@ -14,7 +14,7 @@ import websocket.manager_ws as manager_ws
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s [%(threadName)s] %(message)s",
-    handlers=[logging.StreamHandler()]
+    handlers=[logging.StreamHandler()],
 )
 
 LEVEL_MAP = {

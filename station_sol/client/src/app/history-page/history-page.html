@@ -20,7 +20,8 @@
           <tr>
             <td>{{ mission.id }}</td>
             <td>{{ mission.end_time }}</td>
-            <td>{{ mission.start_time }}</td> <!-- Replace with actual duration calculation -->
+            <td>{{ mission.start_time }}</td>
+            <!-- Replace with actual duration calculation -->
             <td>{{ mission.distance }}</td>
             <td>
               <ul>
@@ -48,7 +49,8 @@
           [closable]="true"
           title="Logs mission {{ selectedMission.id }}"
           (closed)="closeLogs()"
-          theme="light">
+          theme="light"
+        >
         </app-log-viewer>
       </div>
     }

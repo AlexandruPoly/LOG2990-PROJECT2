@@ -9,7 +9,9 @@ describe('HistoryPageComponent', () => {
   let missionsSpy: jasmine.SpyObj<MissionsService>;
 
   beforeEach(async () => {
-    missionsSpy = jasmine.createSpyObj<MissionsService>('MissionsService', ['loadMissions'], { missions: [] });
+    missionsSpy = jasmine.createSpyObj<MissionsService>('MissionsService', ['loadMissions'], {
+      missions: [],
+    });
     await TestBed.configureTestingModule({
       imports: [HistoryPageComponent],
       providers: [{ provide: MissionsService, useValue: missionsSpy }, provideRouter([])],
@@ -29,7 +31,9 @@ describe('HistoryPageComponent', () => {
   });
 
   it('getter missions should proxy service data', () => {
-    (Object.getOwnPropertyDescriptor(missionsSpy, 'missions')!.get as any).and.returnValue([{ id: 1 }]);
+    (Object.getOwnPropertyDescriptor(missionsSpy, 'missions')!.get as any).and.returnValue([
+      { id: 1 },
+    ]);
     expect(component.missions.length).toBe(1);
   });
 });

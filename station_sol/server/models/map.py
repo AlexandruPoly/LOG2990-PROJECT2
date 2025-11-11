@@ -3,8 +3,9 @@ from models.base import Base
 from sqlalchemy import ForeignKey
 from utils.sqlalchemy_to_pydantic import sqlalchemy_to_pydantic
 
+
 class Map(Base):
-    __tablename__ = 'maps'
+    __tablename__ = "maps"
 
     id = Column(Integer, primary_key=True, index=True)
     id_mission = Column(Integer, ForeignKey("missions.id"))
@@ -17,4 +18,6 @@ class Map(Base):
     origin_y = Column(Float)
     data = Column(JSON)
 
-MapModel = sqlalchemy_to_pydantic(Map, json_type_overrides={'data': list[list[int]]})
+
+MapModel = sqlalchemy_to_pydantic(
+    Map, json_type_overrides={"data": list[list[int]]})

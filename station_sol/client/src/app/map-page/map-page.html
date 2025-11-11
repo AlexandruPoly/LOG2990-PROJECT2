@@ -7,11 +7,11 @@
 
 @if (isPrimary) {
   <app-moveable
-  [initialX]="rightX - controlsW - 5"
-  [initialY]="bottomY - controlsH - 5"
-  [width]="controlsW"
-  [height]="controlsH"
-  title="Contrôles"
+    [initialX]="rightX - controlsW - 5"
+    [initialY]="bottomY - controlsH - 5"
+    [width]="controlsW"
+    [height]="controlsH"
+    title="Contrôles"
   >
     <app-control-bar></app-control-bar>
   </app-moveable>
@@ -37,7 +37,7 @@
   icon="android"
   [title]="'Robot 1'"
 >
-  {{ robots[0] ? (robots[0].robot_id + ' — ' + (robots[0].state | robotState)) : '' }}
+  {{ robots[0] ? robots[0].robot_id + ' — ' + (robots[0].state | robotState) : '' }}
 </app-moveable>
 
 <app-moveable
@@ -49,5 +49,5 @@
   icon="android"
   [title]="'Robot 2'"
 >
-  {{ robots[1] ? (robots[1].robot_id + ' — ' + (robots[1].state | robotState)) : '' }}
+  {{ robots[1] ? robots[1].robot_id + ' — ' + (robots[1].state | robotState) : '' }}
 </app-moveable>

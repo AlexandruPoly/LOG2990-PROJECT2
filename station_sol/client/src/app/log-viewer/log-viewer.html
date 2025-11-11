@@ -21,7 +21,9 @@
         @for (log of trimmedLogs; track $index) {
           <li>
             <pre>
-[{{ showTimestamp ? (log.timestamp | date:'mediumTime') : '' }}][{{ log.level }}]{{ log.node ? '[' + log.node + ']' : '' }}
+[{{ showTimestamp ? (log.timestamp | date: 'mediumTime') : '' }}][{{ log.level }}]{{
+                log.node ? '[' + log.node + ']' : ''
+              }}
   {{ log.message }}
             </pre>
           </li>

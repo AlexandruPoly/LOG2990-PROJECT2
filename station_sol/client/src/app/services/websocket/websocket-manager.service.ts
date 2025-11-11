@@ -31,8 +31,12 @@ export class WebSocketManagerService implements OnDestroy {
       const url = `${this.WS_BASE_URL}/${clean}`.replace(/(?<!:)\/+/g, '/');
       this.sockets[path] = webSocket<T>({
         url,
-        deserializer: e => {
-          try { return JSON.parse(e.data); } catch { return e.data; }
+        deserializer: (e) => {
+          try {
+            return JSON.parse(e.data);
+          } catch {
+            return e.data;
+          }
         },
       });
     }
@@ -40,9 +44,9 @@ export class WebSocketManagerService implements OnDestroy {
       retry({ delay: 3000 }),
       tap({
         next: () => {},
-        error: err => console.error(`[WS ${path}] Error:`, err),
-        complete: () => console.log(`[WS ${path}] Closed`)
-      })
+        error: (err) => console.error(`[WS ${path}] Error:`, err),
+        complete: () => console.log(`[WS ${path}] Closed`),
+      }),
     );
   }
 
@@ -52,6 +56,6 @@ export class WebSocketManagerService implements OnDestroy {
   }
 
   ngOnDestroy() {
-    Object.keys(this.sockets).forEach(path => this.disconnect(path));
+    Object.keys(this.sockets).forEach((path) => this.disconnect(path));
   }
 }

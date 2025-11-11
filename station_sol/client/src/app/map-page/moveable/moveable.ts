@@ -1,4 +1,12 @@
-import { Component, EventEmitter, Input, Output, signal, ElementRef, Inject, computed } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  Output,
+  signal,
+  ElementRef,
+  computed,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
@@ -8,9 +16,8 @@ import { MatButtonModule } from '@angular/material/button';
   standalone: true,
   imports: [CommonModule, MatIconModule, MatButtonModule],
   templateUrl: './moveable.html',
-  styleUrls: ['./moveable.scss']
+  styleUrls: ['./moveable.scss'],
 })
-
 export class MoveableComponent {
   /** User visible title */
   @Input() title = 'Box';
@@ -36,22 +43,27 @@ export class MoveableComponent {
   closedIcon = '';
   toggledX = this.initialX;
 
-  transform = computed(() => `translate(${this.x()}px, ${this.y()}px)`);  // helper getter functions for template binding
-  
+  transform = computed(() => `translate(${this.x()}px, ${this.y()}px)`); // helper getter functions for template binding
+
   private pointerId: number | null = null;
   private startOffsetX = 0;
   private startOffsetY = 0;
-  
+
   constructor(private host: ElementRef<HTMLElement>) {}
 
   ngOnInit() {
     this.x.set(this.initialX);
     this.y.set(this.initialY);
-    this.closedIcon = this.buttonSide=='left' ? 'keyboard_double_arrow_right' : 'keyboard_double_arrow_left';
+    this.closedIcon =
+      this.buttonSide == 'left' ? 'keyboard_double_arrow_right' : 'keyboard_double_arrow_left';
   }
-  
-  getTransform() { return this.transform(); }
-  getIsDragging() { return this.isDragging(); }
+
+  getTransform() {
+    return this.transform();
+  }
+  getIsDragging() {
+    return this.isDragging();
+  }
 
   onPointerDown(ev: PointerEvent) {
     // only start drag on primary button/touch
@@ -106,7 +118,8 @@ export class MoveableComponent {
       this.x.set(newX);
       this.y.set(newY);
       this.moved.emit({ x: this.x(), y: this.y() });
-      this.closedIcon = this.buttonSide=='left' ? 'keyboard_double_arrow_right' : 'keyboard_double_arrow_left';
+      this.closedIcon =
+        this.buttonSide == 'left' ? 'keyboard_double_arrow_right' : 'keyboard_double_arrow_left';
     }
   }
 
@@ -116,7 +129,9 @@ export class MoveableComponent {
     this.isDragging.set(false);
     try {
       (ev.target as Element).releasePointerCapture?.(ev.pointerId);
-    } catch { /* ignore */ }
+    } catch {
+      /* ignore */
+    }
   }
 
   toggle() {
@@ -137,14 +152,12 @@ export class MoveableComponent {
         this.x.set(screenWidth);
         this.state = 'hidden-right';
       }
-
     } else {
       // show at last position
       this.x.set(this.toggledX);
       this.state = 'visible';
     }
   }
-
 
   get isHidden() {
     return this.state !== 'visible';
@@ -157,5 +170,4 @@ export class MoveableComponent {
     // if component is closer to left edge → button on right
     return x + this.width / 2 < screenWidth / 2 ? 'right' : 'left';
   }
-
 }

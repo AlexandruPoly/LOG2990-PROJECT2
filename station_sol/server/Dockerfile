@@ -7,6 +7,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     openssh-client sshpass avahi-utils libnss-mdns \
  && rm -rf /var/lib/apt/lists/*
 
+ # Node.js + json-schema-to-typescript
+RUN apt-get update && apt-get install -y curl \
+ && curl -fsSL https://deb.nodesource.com/setup_20.x | bash - \
+ && apt-get install -y nodejs \
+ && npm install -g json-schema-to-typescript
+ 
 # Configure NSS to use mDNS for .local domains
 RUN sed -i 's/hosts:.*/hosts:          files mdns4_minimal [NOTFOUND=return] dns mdns4/' /etc/nsswitch.conf
 
@@ -28,7 +34,7 @@ RUN pip3 install --no-cache-dir -r requirements.txt
 
 # Code serveur + script de démarrage
 COPY . .
-RUN chmod +x /app/start.sh /app/connect-and-start.sh
+RUN chmod +x /app/start.sh /app/connect-and-start.sh /app/gen_ws_types.sh
 
 # Option: rendre la CLI ROS dispo en shell interactif
 RUN echo "source /opt/ros/humble/setup.bash" >> /root/.bashrc

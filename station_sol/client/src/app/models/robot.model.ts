@@ -1,11 +1,9 @@
-import { Timestamp } from "rxjs";
-
 export enum RobotState {
   Waiting = 'waiting',
   InMission = 'in_mission',
   Stopped = 'stopped',
   Identification = 'identification',
-  InAction = 'in_action'
+  InAction = 'in_action',
 }
 
 export interface Robot {

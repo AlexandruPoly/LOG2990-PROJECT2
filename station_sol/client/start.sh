@@ -38,6 +38,11 @@ else
   echo "node_modules present."
 fi
 
+# Copying shared websocket types
+echo "📦 Copying shared TypeScript types..."
+mkdir -p src/types
+cp -f /tmp/shared_types/*.d.ts src/types/
+
 # Generate TypeScript types from FastAPI OpenAPI spec
 echo "Generating API types from ${BACKEND_URL}..."
 npx openapi-typescript ${BACKEND_URL}/openapi.json -o src/types/api.d.ts

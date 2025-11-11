@@ -27,16 +27,23 @@ async def lifespan(app: FastAPI):
     setup_database()
 
     ros_manager = RosManager()
-    log_collector: LogCollector = ros_manager.create_node(node_cls=LogCollector, name="log_collector")
-    server_node: ServerNode = ros_manager.create_node(node_cls=ServerNode, name="server_node")
-    map_node: MapNode = ros_manager.create_node(node_cls=MapNode, name="map_node")
+    log_collector: LogCollector = ros_manager.create_node(
+        node_cls=LogCollector, name="log_collector"
+    )
+    server_node: ServerNode = ros_manager.create_node(
+        node_cls=ServerNode, name="server_node"
+    )
+    map_node: MapNode = ros_manager.create_node(
+        node_cls=MapNode, name="map_node"
+    )
 
     app.state.ros_manager = ros_manager
     app.state.log_collector = log_collector
     app.state.server_node = server_node
     app.state.map_node = map_node
-    
+
     print("[INIT] All systems up", flush=True)
+
     async def spin_loop():
         while True:
             ros_manager.spin_once(0.05)
@@ -66,4 +73,3 @@ app.include_router(logs_ws_router)
 app.include_router(robots_ws_router)
 app.include_router(maps_ws_router)
 app.include_router(presence_ws_router)
-

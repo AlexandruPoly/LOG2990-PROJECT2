@@ -1,0 +1,40 @@
+stages:
+  - lint
+
+
+flake8:
+  stage: lint
+  image: python:3.11
+  before_script:
+    - pip install flake8
+  script:
+    - flake8 .
+  allow_failure: false
+  rules:
+    - when: always
+
+
+eslint_client:
+  stage: lint
+  image: node:20
+  before_script:
+    - cd station_sol/client
+    - npm ci
+  script:
+    - npx eslint .
+  allow_failure: false
+  rules:
+    - when: always
+
+
+prettier_client:
+  stage: lint
+  image: node:20
+  before_script:
+    - cd station_sol/client
+    - npm ci
+  script:
+    - npx prettier .
+  allow_failure: false
+  rules:
+    - when: always

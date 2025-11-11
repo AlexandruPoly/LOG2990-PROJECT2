@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { MissionsService } from '@app/services/missions/missions';
-import { MatIconModule } from "@angular/material/icon";
+import { MatIconModule } from '@angular/material/icon';
 import { LogViewerComponent } from '../log-viewer/log-viewer';
 import { Mission } from '@app/models/mission.model';
 
