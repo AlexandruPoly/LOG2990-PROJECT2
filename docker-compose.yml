@@ -50,7 +50,7 @@ services:
   server_labo:
     <<: *server-common
     container_name: server_labo
-    ports: ["8001:8000"]
+    network_mode: host  # Required for ROS2 DDS discovery with physical robots
     command: ["/app/connect-and-start.sh"]
     extra_hosts:
       - "host.docker.internal:host-gateway"

@@ -1,11 +1,28 @@
 #!/bin/sh
 set -e
 
-# Wait for the backend on the host to be available (access via host.docker.internal)
-echo "⏳ Waiting for backend (host.docker.internal:8000)..."
-until wget -q -O /dev/null http://host.docker.internal:8000/openapi.json; do
-  sleep 1
-done
+# Determine backend URL based on which server is available
+BACKEND_URL=""
+# Try host.docker.internal first (for server_labo in host network mode)
+if wget -q -O /dev/null --timeout=2 http://host.docker.internal:8000/openapi.json 2>/dev/null; then
+  BACKEND_URL="http://host.docker.internal:8000"
+  echo "✅ Found server on host network (labo mode)"
+# Try server_sim in bridge network
+elif wget -q -O /dev/null --timeout=2 http://server_sim:8000/openapi.json 2>/dev/null; then
+  BACKEND_URL="http://server_sim:8000"
+  echo "✅ Found server_sim"
+else
+  echo "⏳ Waiting for backend (host:8000 or server_sim:8000)..."
+  until wget -q -O /dev/null http://host.docker.internal:8000/openapi.json 2>/dev/null || wget -q -O /dev/null http://server_sim:8000/openapi.json 2>/dev/null; do
+    sleep 1
+  done
+  # Check again which one is available
+  if wget -q -O /dev/null --timeout=2 http://host.docker.internal:8000/openapi.json 2>/dev/null; then
+    BACKEND_URL="http://host.docker.internal:8000"
+  else
+    BACKEND_URL="http://server_sim:8000"
+  fi
+fi
 
 # Ensure Node dependencies are installed (Angular CLI lives in devDependencies)
 echo "📦 Ensuring node modules are installed..."
@@ -21,9 +38,9 @@ else
   echo "✅ node_modules present."
 fi
 
-# Generate TypeScript types from FastAPI OpenAPI spec (use host.docker.internal)
-echo "⚙️ Generating API types..."
-npx openapi-typescript http://host.docker.internal:8000/openapi.json -o src/types/api.d.ts
+# Generate TypeScript types from FastAPI OpenAPI spec
+echo "⚙️ Generating API types from ${BACKEND_URL}..."
+npx openapi-typescript ${BACKEND_URL}/openapi.json -o src/types/api.d.ts
 
 # Start the frontend
 echo "🚀 Starting frontend..."
