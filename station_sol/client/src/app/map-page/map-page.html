@@ -37,7 +37,7 @@
   icon="android"
   [title]="'Robot 1'"
 >
-  {{ robots[1] ? (robots[1].robot_id + ' — ' + translateState(robots[0].state)) : '' }}
+  {{ robots[0] ? (robots[0].robot_id + ' — ' + (robots[0].state | robotState)) : '' }}
 </app-moveable>
 
 <app-moveable
@@ -49,5 +49,5 @@
   icon="android"
   [title]="'Robot 2'"
 >
-  {{ robots[1] ? (robots[1].robot_id + ' — ' + translateState(robots[1].state)) : '' }}
+  {{ robots[1] ? (robots[1].robot_id + ' — ' + (robots[1].state | robotState)) : '' }}
 </app-moveable>
