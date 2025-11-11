@@ -1,12 +1,12 @@
 <div
-      class="drag-box"
-      role="group"
-      [attr.aria-grabbed]="isDragging()"
-      [style.transform]="transform()"
-      [style.width.px]="width"
-      [style.height.px]="height"
-      (pointerdown)="onPointerDown($event)"
-      >
+  class="drag-box"
+  role="group"
+  [attr.aria-grabbed]="isDragging()"
+  [style.transform]="transform()"
+  [style.width.px]="width"
+  [style.height.px]="height"
+  (pointerdown)="onPointerDown($event)"
+>
   <mat-icon class="drag-icon">drag_handle</mat-icon>
   <div class="drag-handle" (pointerdown)="$event.stopPropagation(); onPointerDown($event)">
     <ng-content select="[drag-handle]">
@@ -15,16 +15,17 @@
     </ng-content>
   </div>
 
-    <div class="drag-content">
-      <ng-content></ng-content>
-    </div>
-    @if (hideable) { 
-      <button 
-        class="floating-btn" 
-        [class.left]="buttonSide === 'left'"
-        [class.right]="buttonSide === 'right'"
-        (click)="toggle()">
-        <mat-icon>{{ state=="visible" ? closedIcon : icon }}</mat-icon>
-      </button>
-    }
+  <div class="drag-content">
+    <ng-content></ng-content>
+  </div>
+  @if (hideable) {
+    <button
+      class="floating-btn"
+      [class.left]="buttonSide === 'left'"
+      [class.right]="buttonSide === 'right'"
+      (click)="toggle()"
+    >
+      <mat-icon>{{ state == 'visible' ? closedIcon : icon }}</mat-icon>
+    </button>
+  }
 </div>

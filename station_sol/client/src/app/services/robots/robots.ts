@@ -1,6 +1,6 @@
-import { Injectable, NgZone, OnDestroy } from '@angular/core';
-import { BehaviorSubject, Observable } from 'rxjs';
-import { map, retry, tap } from 'rxjs/operators';
+import { Injectable, OnDestroy } from '@angular/core';
+import { Observable } from 'rxjs';
+import { tap } from 'rxjs/operators';
 import { Robot } from '@app/models/robot.model';
 import { WebSocketManagerService } from '@app/services/websocket/websocket-manager.service';
 
@@ -16,7 +16,7 @@ export class RobotsService implements OnDestroy {
   connect(): Observable<Robot> {
     return this.wsManager.connect<Robot>('robots').pipe(
       tap({
-        next: robot => {
+        next: (robot) => {
           console.log('[RobotsService] Received robot:', robot);
           if (robot.robot_id === 'limo1') {
             this.robots[0] = robot;
@@ -24,17 +24,18 @@ export class RobotsService implements OnDestroy {
             this.robots[1] = robot;
           }
         },
-        error: err => console.error('[RobotsService] WebSocket error:', err),
+        error: (err) => console.error('[RobotsService] WebSocket error:', err),
         complete: () => console.log('[RobotsService] WebSocket closed'),
-      })
+      }),
     );
   }
 
   /** Optional method to close socket manually */
-  disconnect(): void { /* handled by manager per-path */ }
+  disconnect(): void {
+    /* handled by manager per-path */
+  }
 
   ngOnDestroy(): void {
     this.disconnect();
   }
 }
-

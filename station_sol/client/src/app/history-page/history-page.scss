@@ -7,14 +7,16 @@
   padding: 1.5rem;
 }
 
-.left h1 { margin-top: 0; }
+.left h1 {
+  margin-top: 0;
+}
 
 /* Missions table */
 .missions-table {
   width: 100%;
   user-select: none;
   touch-action: none;
-  box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
   background: white;
   border-radius: 8px;
   overflow: hidden;
@@ -39,7 +41,7 @@
   text-transform: uppercase;
   letter-spacing: 0.5px;
   font-weight: bold;
-  font-size: 0.85rem; 
+  font-size: 0.85rem;
 }
 
 .missions-table tbody tr:last-child td:first-child {
@@ -85,11 +87,13 @@
   transition: color 0.2s;
 }
 
-.log-button:hover { color: #1d4ed8; }
+.log-button:hover {
+  color: #1d4ed8;
+}
 
 /* Right side logs panel */
 .mission-logs-panel {
-  box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
   background: #ffffff;
   border-radius: 8px;
   display: flex;
@@ -101,7 +105,8 @@
 
 /* Force the log viewer inside to adapt to fixed size */
 .mission-logs-panel app-log-viewer,
-.mission-logs-panel .log-viewer { /* inner root class */
+.mission-logs-panel .log-viewer {
+  /* inner root class */
   display: flex;
   flex: 1 1 auto;
   min-height: 0; /* allow flex children to shrink for scrolling */
@@ -123,5 +128,7 @@
   .history-layout {
     grid-template-columns: 1fr; /* stack on small screens */
   }
-  .mission-logs-panel { height: 400px; }
+  .mission-logs-panel {
+    height: 400px;
+  }
 }

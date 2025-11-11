@@ -21,8 +21,22 @@ describe('MissionsService', () => {
 
   it('loadMissions should transform API robots CSV into Robot[]', () => {
     const api = [
-      { id: 1, start_time: 's', end_time: null, distance: 1, is_simulation: true, robots: 'limo1, limo2' },
-      { id: 2, start_time: 's2', end_time: null, distance: 2, is_simulation: false, robot_ids: 'limo3' },
+      {
+        id: 1,
+        start_time: 's',
+        end_time: null,
+        distance: 1,
+        is_simulation: true,
+        robots: 'limo1, limo2',
+      },
+      {
+        id: 2,
+        start_time: 's2',
+        end_time: null,
+        distance: 2,
+        is_simulation: false,
+        robot_ids: 'limo3',
+      },
     ] as any[];
     requestsSpy.get.and.returnValue(of(api));
 
@@ -44,14 +58,21 @@ describe('MissionsService', () => {
 
   it('add/remove/update mission should mutate list', () => {
     const initialLen = service.missions.length;
-    const m = { id: 42, start_time: null, end_time: null, distance: null, is_simulation: null, robots: [] };
+    const m = {
+      id: 42,
+      start_time: null,
+      end_time: null,
+      distance: null,
+      is_simulation: null,
+      robots: [],
+    };
     service.addMission(m);
     expect(service.missions.length).toBe(initialLen + 1);
 
     service.updateMission({ ...m, distance: 10 });
-    expect(service.missions.find(x => x.id === 42)?.distance).toBe(10);
+    expect(service.missions.find((x) => x.id === 42)?.distance).toBe(10);
 
     service.removeMission(42);
-    expect(service.missions.find(x => x.id === 42)).toBeUndefined();
+    expect(service.missions.find((x) => x.id === 42)).toBeUndefined();
   });
 });

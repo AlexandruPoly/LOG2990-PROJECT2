@@ -8,23 +8,24 @@ $custom-typography: (
   regular-weight: 400,
 );
 
-$theme: mat.define-theme((
-  color: (
-    theme-type: light,
-    primary: mat.$blue-palette,
-    tertiary: mat.$rose-palette,
-  ),
-  typography: $custom-typography,
-));
+$theme: mat.define-theme(
+  (
+    color: (
+      theme-type: light,
+      primary: mat.$blue-palette,
+      tertiary: mat.$rose-palette,
+    ),
+    typography: $custom-typography,
+  )
+);
 
 @include mat.all-component-themes($theme);
 
-html, body {
+html,
+body {
   margin: 0;
   padding: 0;
   height: 100%;
   width: 100%;
   font-family: 'Arial', sans-serif;
 }
-
-

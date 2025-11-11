@@ -12,14 +12,16 @@ interface PresenceMessage {
 @Injectable({ providedIn: 'root' })
 export class PresenceSocketService {
   private readonly _isPrimary$ = new BehaviorSubject<boolean>(false);
-  readonly isPrimary$: Observable<boolean> = this._isPrimary$.asObservable().pipe(distinctUntilChanged());
+  readonly isPrimary$: Observable<boolean> = this._isPrimary$
+    .asObservable()
+    .pipe(distinctUntilChanged());
 
   constructor(private wsManager: WebSocketManagerService) {}
 
   connect(): Observable<boolean> {
     return this.wsManager.connect<PresenceMessage>('presence').pipe(
-      map((msg) => msg?.type === 'role' ? !!msg.primary : false),
-      tap((isPrimary) => this._isPrimary$.next(isPrimary))
+      map((msg) => (msg?.type === 'role' ? !!msg.primary : false)),
+      tap((isPrimary) => this._isPrimary$.next(isPrimary)),
     );
   }
 }

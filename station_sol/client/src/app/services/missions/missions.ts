@@ -5,7 +5,7 @@ import { Requests } from '../requests/requests.service';
 import { LogMessage } from '@app/models/log.model';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class MissionsService {
   constructor(private requests: Requests) {}
@@ -17,7 +17,7 @@ export class MissionsService {
       end_time: null,
       distance: 100,
       is_simulation: true,
-  robots: [{ robot_id: 'limo1', state: RobotState.Waiting }],
+      robots: [{ robot_id: 'limo1', state: RobotState.Waiting }],
       duration: 5,
       logs: ['Mission 1 logs'] as unknown as LogMessage[],
     },
@@ -27,7 +27,7 @@ export class MissionsService {
       end_time: null,
       distance: 200,
       is_simulation: false,
-  robots: [{ robot_id: 'limo2', state: RobotState.InAction }],
+      robots: [{ robot_id: 'limo2', state: RobotState.InAction }],
       duration: 10,
       logs: ['Mission 2 logs'] as unknown as LogMessage[],
     },
@@ -63,12 +63,12 @@ export class MissionsService {
       },
       error: (error) => {
         console.error('Error getting missions:', error);
-      }
+      },
     });
   }
 
   getMissionLogs(missionId: number): LogMessage[] {
-    const mission = this.missionList.find(m => m.id === missionId);
+    const mission = this.missionList.find((m) => m.id === missionId);
     this.requests.get<LogMessage[]>(`logs/${missionId}`).subscribe({
       next: (logs) => {
         console.log(`Logs for mission ${missionId} retrieved:`, logs);
@@ -78,7 +78,7 @@ export class MissionsService {
       },
       error: (error) => {
         console.error(`Error getting logs for mission ${missionId}:`, error);
-      }
+      },
     });
     return mission?.logs ?? [];
   }
@@ -92,11 +92,11 @@ export class MissionsService {
   }
 
   removeMission(missionId: number): void {
-    this.missionList = this.missionList.filter(mission => mission.id !== missionId);
+    this.missionList = this.missionList.filter((mission) => mission.id !== missionId);
   }
 
   updateMission(updatedMission: Mission): void {
-    const index = this.missionList.findIndex(mission => mission.id === updatedMission.id);
+    const index = this.missionList.findIndex((mission) => mission.id === updatedMission.id);
     if (index !== -1) {
       this.missionList[index] = updatedMission;
     }

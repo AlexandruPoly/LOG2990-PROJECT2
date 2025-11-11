@@ -22,14 +22,14 @@ describe('Requests service', () => {
 
   it('should GET with correct URL', () => {
     service.get<any>('missions').subscribe();
-  const req = httpMock.expectOne((r) => /http:\/\/.*:8000\/missions/.test(r.url));
+    const req = httpMock.expectOne((r) => /http:\/\/.*:8000\/missions/.test(r.url));
     expect(req.request.method).toBe('GET');
     req.flush({});
   });
 
   it('should POST with correct URL and body', () => {
     service.post<any>('robots/start', { robot_ids: ['all'] }).subscribe();
-  const req = httpMock.expectOne((r) => /http:\/\/.*:8000\/robots\/start/.test(r.url));
+    const req = httpMock.expectOne((r) => /http:\/\/.*:8000\/robots\/start/.test(r.url));
     expect(req.request.method).toBe('POST');
     expect(req.request.body).toEqual({ robot_ids: ['all'] });
     req.flush({});
@@ -37,7 +37,7 @@ describe('Requests service', () => {
 
   it('should PUT with correct URL and body', () => {
     service.put<any>('missions/1', { a: 1 }).subscribe();
-  const req = httpMock.expectOne((r) => /http:\/\/.*:8000\/missions\/1/.test(r.url));
+    const req = httpMock.expectOne((r) => /http:\/\/.*:8000\/missions\/1/.test(r.url));
     expect(req.request.method).toBe('PUT');
     expect(req.request.body).toEqual({ a: 1 });
     req.flush({});
@@ -45,7 +45,7 @@ describe('Requests service', () => {
 
   it('should DELETE with correct URL', () => {
     service.delete<any>('missions/1').subscribe();
-  const req = httpMock.expectOne((r) => /http:\/\/.*:8000\/missions\/1/.test(r.url));
+    const req = httpMock.expectOne((r) => /http:\/\/.*:8000\/missions\/1/.test(r.url));
     expect(req.request.method).toBe('DELETE');
     req.flush({});
   });

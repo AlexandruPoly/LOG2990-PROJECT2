@@ -34,7 +34,15 @@ describe('MapPageComponent', () => {
         { provide: RobotsSocketService, useValue: robotsSocketSvc },
         { provide: MapsSocketService, useValue: mapsSocketSvc },
         { provide: PresenceSocketService, useValue: presenceSocketSvc },
-        { provide: Requests, useValue: { get: () => new Subject(), post: () => new Subject(), put: () => new Subject(), delete: () => new Subject() } },
+        {
+          provide: Requests,
+          useValue: {
+            get: () => new Subject(),
+            post: () => new Subject(),
+            put: () => new Subject(),
+            delete: () => new Subject(),
+          },
+        },
         provideRouter([]),
         provideHttpClient(),
       ],
@@ -58,8 +66,8 @@ describe('MapPageComponent', () => {
   });
 
   it('should update robots array by id', () => {
-  robots$.next({ robot_id: 'limo1', state: RobotState.Waiting });
-  robots$.next({ robot_id: 'limo2', state: RobotState.InAction });
+    robots$.next({ robot_id: 'limo1', state: RobotState.Waiting });
+    robots$.next({ robot_id: 'limo2', state: RobotState.InAction });
     expect(component.robots[0].robot_id).toBe('limo1');
     expect(component.robots[1].robot_id).toBe('limo2');
   });
