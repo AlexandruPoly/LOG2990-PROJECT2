@@ -50,12 +50,9 @@ class MissionNode(Node):
                 
                 self.exploration_process = subprocess.Popen(
                             cmd,
-                            stdout=subprocess.PIPE,
-                            stderr=subprocess.PIPE,
                             preexec_fn=os.setsid
                         )
 
-                self.get_logger().info(f'Executing command: {" ".join(cmd)}')
                 self.get_logger().info('Exploration STARTED')
 
             except Exception as e:
@@ -81,9 +78,6 @@ class MissionNode(Node):
                 
                 subprocess.run(cmd, timeout=5)
 
-                self.get_logger().info(f'Executing command: {" ".join(cmd)}')
-                self.get_logger().info('Exploration stopped')
-
                 self.get_logger().info('Terminating exploration processes')
                 os.killpg(os.getpgid(self.exploration_process.pid), signal.SIGTERM)
 
@@ -94,7 +88,7 @@ class MissionNode(Node):
                     os.killpg(os.getpgid(self.exploration_process.pid), signal.SIGKILL)
 
                 self.exploration_process = None
-                self.get_logger().info('Exploration STOPPED')
+                self.get_logger().info('Exploration processes terminated')
 
             except Exception as e:
                 self.get_logger().error(f'Failed to stop exploration: {str(e)}')
