@@ -2,10 +2,11 @@
 import os
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, OpaqueFunction, IncludeLaunchDescription, TimerAction
+from launch.actions import DeclareLaunchArgument, OpaqueFunction, IncludeLaunchDescription
 from launch.substitutions import LaunchConfiguration
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch_ros.actions import Node
+
 
 def launch_setup(context, *args, **kwargs):
     pkg_limo_main = get_package_share_directory('limo_main')
@@ -57,7 +58,7 @@ def launch_setup(context, *args, **kwargs):
         ],
         remappings=[
             ('scan', 'scan'),
-            ('imu',  'imu'),
+            ('imu', 'imu'),
             ('odom', 'odom')
         ]
     )
@@ -105,6 +106,7 @@ def launch_setup(context, *args, **kwargs):
         sensor_logger_node
     ]
 
+
 def generate_launch_description() -> LaunchDescription:
     namespace_arg = DeclareLaunchArgument(
         'namespace', 
@@ -123,4 +125,3 @@ def generate_launch_description() -> LaunchDescription:
         use_sim_arg,
         OpaqueFunction(function=launch_setup)
     ])
-    

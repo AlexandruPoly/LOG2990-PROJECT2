@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, OpaqueFunction, GroupAction
-from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, OpaqueFunction
+from launch.substitutions import LaunchConfiguration
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch_ros.actions import Node, LifecycleNode, PushRosNamespace
-from launch_ros.substitutions import FindPackageShare
+from launch_ros.actions import Node, LifecycleNode
 from ament_index_python.packages import get_package_share_directory
 import os
 
@@ -12,41 +11,40 @@ import os
 def generate_launch_description() -> LaunchDescription:
     # Arguments
     namespace_arg = DeclareLaunchArgument(
-        'namespace', 
-        default_value='limo1', 
+        'namespace',
+        default_value='limo1',
         description='Namespace for this robot instance'
     )
     port_arg = DeclareLaunchArgument(
-        'port', 
-        default_value='ttyTHS1', 
+        'port',
+        default_value='ttyTHS1',
         description='Port série du robot'
     )
     odom_frame_arg = DeclareLaunchArgument(
-        'odom_frame', 
+        'odom_frame',
         default_value='odom',
         description='Odometry frame id'
     )
     base_frame_arg = DeclareLaunchArgument(
-        'base_frame', 
+        'base_frame',
         default_value='base_link',
         description='Base link frame id'
     )
     odom_topic_arg = DeclareLaunchArgument(
-        'odom_topic_name', 
+        'odom_topic_name',
         default_value='odom',
         description='Odometry topic name'
     )
     pub_odom_tf_arg = DeclareLaunchArgument(
-        'pub_odom_tf', 
+        'pub_odom_tf',
         default_value='True',
         description='Publish odom to base_link transform'
     )
     control_rate_arg = DeclareLaunchArgument(
-        'control_rate', 
+        'control_rate',
         default_value='50',
         description='Control loop update rate'
     )
-    
     return LaunchDescription([
         namespace_arg,
         port_arg,
@@ -58,11 +56,11 @@ def generate_launch_description() -> LaunchDescription:
         OpaqueFunction(function=launch_setup)
     ])
 
+
 def launch_setup(context, *args, **kwargs):
     namespace = LaunchConfiguration('namespace').perform(context)
     port = LaunchConfiguration('port').perform(context)
     odom_frame = LaunchConfiguration('odom_frame').perform(context)
-    pub_odom_tf_val = LaunchConfiguration('pub_odom_tf').perform(context)
     control_rate = LaunchConfiguration('control_rate').perform(context)
 
     share_dir = get_package_share_directory('ydlidar_ros2_driver')
@@ -70,7 +68,9 @@ def launch_setup(context, *args, **kwargs):
 
     params_declare = DeclareLaunchArgument('params_file',
                                            default_value=os.path.join(
-                                               share_dir, 'params', 'ydlidar.yaml'),
+                                               share_dir,
+                                               'params',
+                                               'ydlidar.yaml'),
                                            description='FPath to the ROS2 parameters file to use.')
 
     driver_node = LifecycleNode(package='ydlidar_ros2_driver',
@@ -95,7 +95,6 @@ def launch_setup(context, *args, **kwargs):
         arguments=['--x', '0', '--y', '0', '--z', '0.15', '--qx', '0', '--qy', '0', '--qz', '0', '--qw', '1',
                    '--frame-id', f'{namespace}/base_footprint', '--child-frame-id', f'{namespace}/base_link']
     )
-    
     laser_frame_publisher = Node(
         package='tf2_ros',
         executable='static_transform_publisher',
@@ -103,7 +102,6 @@ def launch_setup(context, *args, **kwargs):
         arguments=['--x', '0.103', '--y', '0', '--z', '0.116', '--qx', '0', '--qy', '0', '--qz', '0', '--qw', '1',
                    '--frame-id', f'{namespace}/base_footprint', '--child-frame-id', f'{namespace}/laser_frame']
     )
-    
     camera_sensor_publisher = Node(
         package='tf2_ros',
         executable='static_transform_publisher',
@@ -111,7 +109,6 @@ def launch_setup(context, *args, **kwargs):
         arguments=['--x', '0.084', '--y', '0', '--z', '0.45', '--qx', '0', '--qy', '0', '--qz', '0', '--qw', '1',
                    '--frame-id', f'{namespace}/base_footprint', '--child-frame-id', f'{namespace}/camera_sensor_link']
     )
-    
     imu_link_publisher = Node(
         package='tf2_ros',
         executable='static_transform_publisher',
@@ -119,7 +116,6 @@ def launch_setup(context, *args, **kwargs):
         arguments=['--x', '0', '--y', '0', '--z', '0.05', '--qx', '0', '--qy', '0', '--qz', '0', '--qw', '1',
                    '--frame-id', f'{namespace}/base_footprint', '--child-frame-id', f'{namespace}/imu_link']
     )
-    
     limo_base_node = Node(
         package='limo_base',
         executable='limo_base',
@@ -152,7 +148,6 @@ def launch_setup(context, *args, **kwargs):
             'namespace': namespace,
         }.items()
     )
-    
     return [
         base_link_publisher,
         laser_frame_publisher,

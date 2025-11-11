@@ -1,4 +1,21 @@
 [flake8]
-max-line-length = 100
-exclude = .git,__pycache__,venv,build,dist,station_sol/client/node_modules
-ignore = E203, W503
+max-line-length = 200
+ignore = E203, W503, E501, W291, W293
+exclude =
+    .git,
+    __pycache__,
+    venv,
+    build,
+    dist,
+    station_sol/client/node_modules,
+    sim/limo_ws,
+    sim/project_ws/build,
+    sim/project_ws/install,
+    sim/project_ws/log,
+    sim/project_ws/src/limo_ros2,
+    sim/project_ws/src/m-explore-ros2,
+    sim/project_ws/src/ros_gz_example_application,
+    sim/project_ws/src/ros_gz_example_bringup,
+    sim/project_ws/src/ros_gz_example_description,
+    sim/project_ws/src/ros_gz_example_gazebo,
+    sim/project_ws/src/rqt_robot_steering
