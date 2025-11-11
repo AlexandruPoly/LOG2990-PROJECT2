@@ -5,13 +5,13 @@
 /* Do not modify it by hand - just update the pydantic models and then re-run the script
 */
 
-export interface LogMessage {
+export interface WsLogMessage {
   level: string;
   node: string;
   message: string;
   timestamp: string;
 }
-export interface MapPayload {
+export interface WsMapUpdate {
   type: "map_update";
   robot: string;
   width: number;
@@ -21,7 +21,7 @@ export interface MapPayload {
   origin_y: number;
   data: number[][];
 }
-export interface RobotStatus {
+export interface WsRobotStatus {
   robot_id: string;
   state: string;
 }

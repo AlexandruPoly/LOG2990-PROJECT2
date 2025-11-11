@@ -1,6 +1,11 @@
 from rclpy.node import Node
 from nav_msgs.msg import OccupancyGrid
-from rclpy.qos import QoSProfile, ReliabilityPolicy, DurabilityPolicy, HistoryPolicy
+from rclpy.qos import (
+    QoSProfile,
+    ReliabilityPolicy,
+    DurabilityPolicy,
+    HistoryPolicy
+)
 import numpy as np
 import asyncio
 from websocket import manager_ws
@@ -37,10 +42,11 @@ class MapNode(Node):
 
     def send_map_update(self, robot, msg):
         # Convert to numpy array
-        arr = np.array(msg.data, dtype=np.int8).reshape(msg.info.height, msg.info.width)
+        arr = np.array(msg.data, dtype=np.int8)
+        arr = arr.reshape(msg.info.height, msg.info.width)
 
-        # Normalize and encode as base64 PNG (optional)
-        arr_normalized = np.uint8((arr + 1) * 127.5)  # map -1/0/100 → 0–255 roughly
+        # Normalize values to 0-255
+        arr_normalized = np.uint8((arr + 1) * 127.5)
 
         map_entry = Map(
             robot=robot,
@@ -65,4 +71,5 @@ class MapNode(Node):
             "data": arr_normalized.tolist()  # or base64 string for image
         }
 
-        asyncio.run_coroutine_threadsafe(manager_ws.send_maps(payload), self.loop)
+        asyncio.run_coroutine_threadsafe(manager_ws.send_maps(payload),
+                                         self.loop)
