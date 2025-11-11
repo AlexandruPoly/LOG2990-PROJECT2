@@ -2,7 +2,7 @@ from fastapi import WebSocket
 from typing import Dict, Set, Type
 from pydantic import BaseModel
 
-from websocket.schemas import RobotStatus, LogMessage, MapPayload
+from websocket.schemas import WsRobotStatus, WsLogMessage, WsMapUpdate
 from datetime import datetime
 from typing import Any
 
@@ -73,15 +73,15 @@ async def broadcast_validated(channel: str, payload, model: Type[BaseModel]):
 
 
 async def send_logs(payload):
-    await broadcast_validated("logs", payload, LogMessage)
+    await broadcast_validated("logs", payload, WsLogMessage)
 
 
 async def send_robot(payload):
-    await broadcast_validated("robots", payload, RobotStatus)
+    await broadcast_validated("robots", payload, WsRobotStatus)
 
 
 async def send_maps(payload):
-    await broadcast_validated("maps", payload, MapPayload)
+    await broadcast_validated("maps", payload, WsMapUpdate)
 
 
 def get_active_connections(channel: str) -> int:

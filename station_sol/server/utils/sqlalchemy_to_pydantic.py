@@ -3,7 +3,8 @@ from typing import Type, Optional, Any
 from sqlalchemy.types import JSON
 
 
-def sqlalchemy_to_pydantic(model: Type, exclude=None, json_type_overrides=None):
+def sqlalchemy_to_pydantic(model: Type, exclude=None,
+                           json_type_overrides=None):
     """
     Crée un modèle Pydantic à partir d'un modèle SQLAlchemy.
 

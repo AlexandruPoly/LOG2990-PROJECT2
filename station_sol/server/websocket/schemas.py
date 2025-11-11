@@ -3,14 +3,14 @@ from typing import List, Literal
 from datetime import datetime
 
 
-class LogMessage(BaseModel):
+class WsLogMessage(BaseModel):
     level: str
     node: str
     message: str
     timestamp: datetime
 
 
-class MapPayload(BaseModel):
+class WsMapUpdate(BaseModel):
     type: Literal["map_update"]
     robot: str
     width: int
@@ -21,6 +21,6 @@ class MapPayload(BaseModel):
     data: List[List[int]]
 
 
-class RobotStatus(BaseModel):
+class WsRobotStatus(BaseModel):
     robot_id: str
     state: str
