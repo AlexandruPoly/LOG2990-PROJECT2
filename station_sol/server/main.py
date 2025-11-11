@@ -23,7 +23,7 @@ from database.setup_db import setup_database
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    print("[INIT] Starting up systems... ⏳", flush=True)
+    print("[INIT] Starting up systems...", flush=True)
     setup_database()
 
     ros_manager = RosManager()
@@ -36,7 +36,7 @@ async def lifespan(app: FastAPI):
     app.state.server_node = server_node
     app.state.map_node = map_node
     
-    print("[INIT] All systems up ✅", flush=True)
+    print("[INIT] All systems up", flush=True)
     async def spin_loop():
         while True:
             ros_manager.spin_once(0.05)
