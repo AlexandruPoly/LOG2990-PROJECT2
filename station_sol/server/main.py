@@ -41,8 +41,9 @@ async def lifespan(app: FastAPI):
     app.state.log_collector = log_collector
     app.state.server_node = server_node
     app.state.map_node = map_node
-    
+
     print("[INIT] All systems up", flush=True)
+
     async def spin_loop():
         while True:
             ros_manager.spin_once(0.05)
