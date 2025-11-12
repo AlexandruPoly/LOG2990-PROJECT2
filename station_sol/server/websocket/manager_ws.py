@@ -13,7 +13,6 @@ connections: Dict[str, Set[WebSocket]] = {
     "presence": set(),
 }
 
-# Keep an ordered list to determine the "first" UI client
 presence_order: list[WebSocket] = []
 
 
@@ -28,7 +27,6 @@ async def unregister(ws: WebSocket, channel: str):
         connections[channel].remove(ws)
 
     if channel == "presence":
-        # remove from order if present
         try:
             presence_order.remove(ws)
         except ValueError:
