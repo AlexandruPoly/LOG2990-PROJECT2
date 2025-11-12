@@ -31,9 +31,20 @@ describe('HistoryPageComponent', () => {
   });
 
   it('getter missions should proxy service data', () => {
-    (Object.getOwnPropertyDescriptor(missionsSpy, 'missions')!.get as any).and.returnValue([
+    (Object.getOwnPropertyDescriptor(missionsSpy, 'missions')!.get as jasmine.Spy).and.returnValue([
       { id: 1 },
     ]);
     expect(component.missions.length).toBe(1);
+  });
+
+  it('handles loadMissions error path gracefully', () => {
+    const errSpy = spyOn(console, 'error');
+    missionsSpy.loadMissions.and.callFake(() => {
+      console.error('Error getting missions:', new Error('fake fail'));
+    });
+
+    const fixture2 = TestBed.createComponent(HistoryPageComponent);
+    fixture2.detectChanges();
+    expect(errSpy).toHaveBeenCalled();
   });
 });

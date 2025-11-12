@@ -6,26 +6,22 @@ import { Observable } from 'rxjs';
   providedIn: 'root',
 })
 export class Requests {
-  private baseUrl = `http://${window.location.hostname || 'localhost'}:8000`; // URL backend
+  private baseUrl = `http://${window.location.hostname || 'localhost'}:8000`;
 
   constructor(private http: HttpClient) {}
 
-  // GET
   get<T>(endpoint: string): Observable<T> {
     return this.http.get<T>(`${this.baseUrl}/${endpoint}`);
   }
 
-  // POST
-  post<T>(endpoint: string, data: any): Observable<T> {
-    return this.http.post<T>(`${this.baseUrl}/${endpoint}`, data);
+  post<TResponse, TBody = unknown>(endpoint: string, data: TBody): Observable<TResponse> {
+    return this.http.post<TResponse>(`${this.baseUrl}/${endpoint}`, data);
   }
 
-  // PUT
-  put<T>(endpoint: string, data: any): Observable<T> {
-    return this.http.put<T>(`${this.baseUrl}/${endpoint}`, data);
+  put<TResponse, TBody = unknown>(endpoint: string, data: TBody): Observable<TResponse> {
+    return this.http.put<TResponse>(`${this.baseUrl}/${endpoint}`, data);
   }
 
-  // DELETE
   delete<T>(endpoint: string): Observable<T> {
     return this.http.delete<T>(`${this.baseUrl}/${endpoint}`);
   }

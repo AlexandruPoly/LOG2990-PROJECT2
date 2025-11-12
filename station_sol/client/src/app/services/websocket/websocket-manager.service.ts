@@ -1,12 +1,11 @@
-// core/websocket/websocket-manager.service.ts
 import { Injectable, OnDestroy } from '@angular/core';
+import { Observable } from 'rxjs';
+import { retry, tap } from 'rxjs/operators';
 import { webSocket, WebSocketSubject } from 'rxjs/webSocket';
-import { retry } from 'rxjs';
-import { Observable, tap } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class WebSocketManagerService implements OnDestroy {
-  private sockets: { [key: string]: WebSocketSubject<any> } = {};
+  private sockets: Record<string, WebSocketSubject<unknown>> = {};
 
   private readonly WS_BASE_URL: string;
 
@@ -19,7 +18,6 @@ export class WebSocketManagerService implements OnDestroy {
     const proto = isHttps ? 'wss' : 'ws';
     const host = window.location.hostname || 'localhost';
 
-    // Both server_labo (host mode) and server_sim use port 8000
     const port = '8000';
 
     return `${proto}://${host}:${port}/ws`;
@@ -31,16 +29,13 @@ export class WebSocketManagerService implements OnDestroy {
       const url = `${this.WS_BASE_URL}/${clean}`.replace(/(?<!:)\/+/g, '/');
       this.sockets[path] = webSocket<T>({
         url,
-        deserializer: (e) => {
-          try {
-            return JSON.parse(e.data);
-          } catch {
-            return e.data;
-          }
-        },
-      });
+        deserializer: (e) => this.parseMessage<T>(e.data),
+      }) as WebSocketSubject<unknown>;
     }
-    return this.sockets[path].pipe(
+
+    const socket = this.sockets[path] as WebSocketSubject<T>;
+
+    return socket.pipe(
       retry({ delay: 3000 }),
       tap({
         next: () => {},
@@ -53,6 +48,14 @@ export class WebSocketManagerService implements OnDestroy {
   disconnect(path: string) {
     this.sockets[path]?.complete();
     delete this.sockets[path];
+  }
+
+  private parseMessage<T>(data: string): T {
+    try {
+      return JSON.parse(data) as T;
+    } catch {
+      return data as unknown as T;
+    }
   }
 
   ngOnDestroy() {

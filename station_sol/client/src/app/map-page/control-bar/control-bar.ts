@@ -24,7 +24,6 @@ export class ControlBarComponent implements OnInit, OnDestroy {
   private robotSubscription?: Subscription;
 
   ngOnInit() {
-    //state du bouton start/finish mission based on robot states
     this.robotSubscription = this.robotsService.connect().subscribe({
       next: (robot) => {
         if (robot.state === RobotState.InMission || robot.state === RobotState.InAction) {
@@ -49,7 +48,6 @@ export class ControlBarComponent implements OnInit, OnDestroy {
   toggleStartFinishMission() {
     this.isRunning = !this.isRunning;
     if (this.isRunning) {
-      // Start the mission
       this.requests.post('robots/start', { robot_ids: ['all'] }).subscribe({
         next: (response) => {
           console.log('Mission started:', response);
@@ -60,7 +58,6 @@ export class ControlBarComponent implements OnInit, OnDestroy {
         },
       });
     } else {
-      // Stop the mission
       this.requests.post('robots/stop', { robot_ids: ['all'] }).subscribe({
         next: (response) => {
           console.log('Mission finished:', response);
