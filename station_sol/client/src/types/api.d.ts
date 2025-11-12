@@ -79,10 +79,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Get Logs
-         * @description Return the latest logs limited by the supplied value (default 50).
-         */
+        /** Get Logs */
         get: operations["get_logs_logs__get"];
         put?: never;
         post?: never;
@@ -99,10 +96,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Get Logs For Mission
-         * @description Return logs for a specific mission id.
-         */
+        /** Get Logs For Mission */
         get: operations["get_logs_for_mission_logs__mission_id__get"];
         put?: never;
         post?: never;

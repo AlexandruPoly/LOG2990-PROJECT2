@@ -14,10 +14,10 @@ from websocket.routes_ws import (
     maps_ws_router,
     presence_ws_router,
 )
-from ros_manager import RosManager
-from ros_node import ServerNode
-from log_collector import LogCollector
-from map_node import MapNode
+from ros.ros_manager import RosManager
+from ros.server_dispatcher import ServerDispatcher
+from ros.log_collector import LogCollector
+from ros.map_manager import MapManager
 from database.setup_db import setup_database
 
 
@@ -30,11 +30,11 @@ async def lifespan(app: FastAPI):
     log_collector: LogCollector = ros_manager.create_node(
         node_cls=LogCollector, name="log_collector"
     )
-    server_node: ServerNode = ros_manager.create_node(
-        node_cls=ServerNode, name="server_node"
+    server_node: ServerDispatcher = ros_manager.create_node(
+        node_cls=ServerDispatcher, name="server_dispatcher"
     )
-    map_node: MapNode = ros_manager.create_node(
-        node_cls=MapNode, name="map_node"
+    map_node: MapManager = ros_manager.create_node(
+        node_cls=MapManager, name="map_manager"
     )
 
     app.state.ros_manager = ros_manager
@@ -47,9 +47,8 @@ async def lifespan(app: FastAPI):
     async def spin_loop():
         while True:
             ros_manager.spin_once(0.05)
-            await asyncio.sleep(0.01)  # avoid blocking the event loop
+            await asyncio.sleep(0.01)
 
-    # run ROS spin loop in background
     app.state.spin_task = asyncio.create_task(spin_loop())
     yield
 
@@ -58,7 +57,6 @@ app = FastAPI(lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
-    # Development: allow all origins and headers/methods (no credentials)
     allow_origins=["*"],
     allow_credentials=False,
     allow_methods=["*"],
