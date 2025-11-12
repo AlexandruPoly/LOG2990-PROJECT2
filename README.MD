@@ -9,7 +9,7 @@
 
 ## Démarrage du projet
 
-Depuis la racine du projet (`INF3995/`) :
+Depuis la racine du projet (`INF3995-102/`) :
 
 ```bash
 docker compose up --build
@@ -103,6 +103,48 @@ Si `.local` ne marche pas:
 
 - Utilisez l’IP de la machine: `http://<IP_HOST>` (ex: `http://192.168.x.x`).
 ---
+##  Outils de tests et linting
+
+Afin de maintenir une qualité de code élevée, le projet inclut plusieurs outils de tests, de vérification de style et de formatage.
+
+### Client (Angular / TypeScript)
+
+Depuis le répertoire `station_sol/client/` :
+
+#### Tests unitaires
+
+Lancer la suite de tests (frameworks **Jasmine** et **Karma**) :
+
+```bash
+npm run test
+``` 
+
+#### Lint (ESLint)
+
+Analyse statique du code TypeScript selon les règles du projet :
+```bash
+npm run lint
+```
+
+#### Formatage (Prettier)
+
+Formate automatiquement le code selon les conventions définies :
+```bash
+npm run format
+```
+
+### Backend (Python / FastAPI)
+
+Depuis la racine du projet :
+
+#### Lint (Flake8)
+
+Vérifie la conformité du code Python avec la [PEP 8](https://peps.python.org/pep-0008/) :
+```bash
+flake8 .
+``` 
+
+----------
 
 ## Conventions de codage
 

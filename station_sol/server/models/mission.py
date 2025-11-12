@@ -10,7 +10,6 @@ class Mission(Base):
     id = Column(Integer, primary_key=True, index=True)
     start_time = Column(TIMESTAMP, default=lambda: datetime.now())
     end_time = Column(TIMESTAMP, nullable=True)
-    # store robot ids as CSV string to keep schema simple
     robot_ids = Column(String)
     distance = Column(Integer)
     is_simulation = Column(Boolean, nullable=True)

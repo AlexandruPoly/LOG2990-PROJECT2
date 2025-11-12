@@ -16,7 +16,7 @@ RUN apt-get update && apt-get install -y curl \
 # Configure NSS to use mDNS for .local domains
 RUN sed -i 's/hosts:.*/hosts:          files mdns4_minimal [NOTFOUND=return] dns mdns4/' /etc/nsswitch.conf
 
-# Dépôt ROS 2 Humble
+# ROS2 Humble
 RUN apt-get update && apt-get install -y --no-install-recommends software-properties-common && \
     curl -sSL https://raw.githubusercontent.com/ros/rosdistro/master/ros.key \
        -o /usr/share/keyrings/ros-archive-keyring.gpg && \
@@ -27,16 +27,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends software-proper
       ros-humble-ros-base \
     && rm -rf /var/lib/apt/lists/*
 
-# Dépendances Python du serveur
+# Python dependencies
 WORKDIR /app
 COPY requirements.txt .
 RUN pip3 install --no-cache-dir -r requirements.txt
 
-# Code serveur + script de démarrage
+# Server app + scripts
 COPY . .
 RUN chmod +x /app/start.sh /app/connect-and-start.sh /app/gen_ws_types.sh
 
-# Option: rendre la CLI ROS dispo en shell interactif
+# ROS setup in bashrc
 RUN echo "source /opt/ros/humble/setup.bash" >> /root/.bashrc
-
-# ENTRYPOINT ["/app/start.sh"]
