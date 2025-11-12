@@ -7,9 +7,9 @@ from std_msgs.msg import String
 from websocket import manager_ws
 
 
-class ServerNode(Node):
+class ServerDispatcher(Node):
     def __init__(self):
-        super().__init__('server_node')
+        super().__init__('server_dispatcher')
         # Publisher is created immediately, no extra node/thread needed
         self.publisher = self.create_publisher(String, "/commands", 10)
 
@@ -21,7 +21,6 @@ class ServerNode(Node):
         self.robot_states = {}
 
     def send_command(self, target: str, command: str):
-        """Publish a JSON command to /commands."""
         msg = String()
         msg.data = json.dumps({"target": target, "command": command})
         self.publisher.publish(msg)
@@ -34,10 +33,8 @@ class ServerNode(Node):
             state = data.get('state', 'unknown')
             self.robot_states[rid] = state
 
-            # Créer un payload simple avec uniquement robot_id et state
             payload = {"robot_id": rid, "state": state}
 
-            # Envoyer le payload via WebSocket
             loop = asyncio.get_running_loop()
             loop.create_task(manager_ws.send_robot(payload))
 

@@ -13,9 +13,9 @@ from models.map import Map
 from database.database import add_map_db
 
 
-class MapNode(Node):
+class MapManager(Node):
     def __init__(self):
-        super().__init__('map_node')
+        super().__init__('map_manager')
         self.loop = asyncio.get_event_loop()
 
         qos = QoSProfile(
@@ -41,11 +41,9 @@ class MapNode(Node):
         self.send_map_update("limo2", msg)
 
     def send_map_update(self, robot, msg):
-        # Convert to numpy array
         arr = np.array(msg.data, dtype=np.int8)
         arr = arr.reshape(msg.info.height, msg.info.width)
 
-        # Normalize values to 0-255
         arr_normalized = np.uint8((arr + 1) * 127.5)
 
         map_entry = Map(
@@ -68,7 +66,7 @@ class MapNode(Node):
             "resolution": msg.info.resolution,
             "origin_x": msg.info.origin.position.x,
             "origin_y": msg.info.origin.position.y,
-            "data": arr_normalized.tolist()  # or base64 string for image
+            "data": arr_normalized.tolist()
         }
 
         asyncio.run_coroutine_threadsafe(manager_ws.send_maps(payload),

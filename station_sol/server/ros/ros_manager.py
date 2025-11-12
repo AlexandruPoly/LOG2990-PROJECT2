@@ -11,7 +11,7 @@ class RosManager:
     def create_node(self, node_cls: Type[Node],
                     name: str = None, *args, **kwargs
                     ) -> Node:
-        """Create a node of the given class and store it in the manager."""
+
         if name is None:
             node = node_cls(*args, **kwargs)
         else:

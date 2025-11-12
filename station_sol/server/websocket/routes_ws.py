@@ -6,7 +6,6 @@ logs_ws_router = make_simple_ws_router("/ws/logs", "logs")
 robots_ws_router = make_simple_ws_router("/ws/robots", "robots")
 maps_ws_router = make_simple_ws_router("/ws/maps", "maps")
 
-# Presence router: tells each UI client if it's the primary (first connected)
 presence_ws_router = APIRouter()
 
 
@@ -16,7 +15,6 @@ async def presence_ws(websocket: WebSocket):
     try:
         await register_presence(websocket)
         while True:
-            # We don't expect client messages; keep the socket alive
             await websocket.receive_text()
     except Exception:
         pass

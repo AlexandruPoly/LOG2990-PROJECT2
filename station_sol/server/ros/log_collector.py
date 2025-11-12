@@ -1,5 +1,4 @@
 import asyncio
-import logging
 from datetime import datetime
 
 from rclpy.node import Node
@@ -8,21 +7,13 @@ from rcl_interfaces.msg import Log as ROSLog
 from models.log import Log
 from database.database import add_log_db
 from websocket.manager_ws import send_logs
-import websocket.manager_ws as manager_ws
-
-
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s [%(threadName)s] %(message)s",
-    handlers=[logging.StreamHandler()],
-)
 
 LEVEL_MAP = {
-    ROSLog.DEBUG: "DEBUG",
-    ROSLog.INFO: "INFO",
-    ROSLog.WARN: "WARN",
-    ROSLog.ERROR: "ERROR",
-    ROSLog.FATAL: "FATAL",
+    10: "DEBUG",
+    20: "INFO",
+    30: "WARN",
+    40: "ERROR",
+    50: "FATAL",
 }
 
 UNFOLLOWED_NODES = [
@@ -40,7 +31,6 @@ UNFOLLOWED_NODES = [
 class LogCollector(Node):
     def __init__(self, loop: asyncio.AbstractEventLoop = None):
         super().__init__("log_collector")
-        print("[LogCollector] Initialized")
         self.loop = loop or asyncio.get_event_loop()
         self.subscription = self.create_subscription(
             ROSLog, "/rosout", self.listener_callback, 10
@@ -67,6 +57,4 @@ class LogCollector(Node):
         }
 
         if payload["node"] not in UNFOLLOWED_NODES:
-            active = manager_ws.get_active_connections('logs')
-            print(f"active log connections : {active}", flush=True)
             asyncio.run_coroutine_threadsafe(send_logs(payload), self.loop)
