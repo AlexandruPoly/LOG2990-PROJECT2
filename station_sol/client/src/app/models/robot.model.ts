@@ -7,7 +7,7 @@ export enum RobotState {
 }
 
 export interface Robot {
-  // Note: WS payloads send string ids (e.g., "limo1", "limo2")
+  
   robot_id: string;
   state: RobotState;
 }

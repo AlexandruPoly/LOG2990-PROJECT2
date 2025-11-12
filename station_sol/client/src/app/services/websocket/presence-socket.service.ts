@@ -6,7 +6,7 @@ import { WebSocketManagerService } from './websocket-manager.service';
 interface PresenceMessage {
   type: string;
   primary?: boolean;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 @Injectable({ providedIn: 'root' })

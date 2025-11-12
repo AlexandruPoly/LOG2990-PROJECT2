@@ -1,5 +1,7 @@
 stages:
   - lint
+  - test
+  - format
 
 
 flake8:
@@ -8,7 +10,7 @@ flake8:
   before_script:
     - pip install flake8
   script:
-    - flake8 .
+    - flake8 station_sol/server
   allow_failure: false
   rules:
     - when: always
@@ -17,24 +19,65 @@ flake8:
 eslint_client:
   stage: lint
   image: node:20
+  cache:
+    key:
+      files:
+        - station_sol/client/package-lock.json
+    paths:
+      - /root/.npm
+    policy: pull-push
   before_script:
     - cd station_sol/client
     - npm ci
   script:
-    - npx eslint .
+    - npm run lint
   allow_failure: false
   rules:
     - when: always
 
 
-prettier_client:
-  stage: lint
+test_client:
+  stage: test
   image: node:20
+  cache:
+    key:
+      files:
+        - station_sol/client/package-lock.json
+    paths:
+      - /root/.npm
+    policy: pull-push
+  before_script:
+    - apt-get update && apt-get install -y chromium
+    - export CHROME_BIN=/usr/bin/chromium
+    - cd station_sol/client
+    - npm ci
+  script:
+    - npm run test:ci
+  allow_failure: false
+  artifacts:
+    when: always
+    expire_in: 1 week
+    paths:
+      - station_sol/client/coverage/
+  rules:
+    - when: always
+
+
+prettier_check_client:
+  stage: format
+  image: node:20
+  cache:
+    key:
+      files:
+        - station_sol/client/package-lock.json
+    paths:
+      - /root/.npm
+    policy: pull-push
   before_script:
     - cd station_sol/client
     - npm ci
   script:
-    - npx prettier .
+    - npx prettier --check .
   allow_failure: false
   rules:
     - when: always

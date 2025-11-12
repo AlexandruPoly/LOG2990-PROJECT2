@@ -12,6 +12,7 @@ import { PresenceSocketService } from '@app/services/websocket/presence-socket.s
 import { Robot } from '@app/models/robot.model';
 import { MapsSocketService } from '@app/services/websocket/maps-socket.service';
 import { RobotStatePipe } from '@app/pipes/robot-state.pipe';
+import { Map } from '@app/models/map.model';
 
 @Component({
   selector: 'app-map-page',
@@ -45,12 +46,10 @@ export class MapPageComponent implements OnInit, OnDestroy {
       this.logsSocket.connect().subscribe({
         next: (log) => {
           this.logs.push(log);
-          // if (this.logs.length > 20) this.logs.shift();
         },
       }),
     );
 
-    // Track if this client is the primary controller
     this.sub.add(
       this.presenceSocket.connect().subscribe({
         next: (isPrimary) => {
@@ -110,7 +109,7 @@ export class MapPageComponent implements OnInit, OnDestroy {
     return window.innerHeight;
   }
 
-  renderMap(map: any, canvasId: string) {
+  renderMap(map: Map, canvasId: string) {
     const canvas = document.getElementById(canvasId) as HTMLCanvasElement;
     if (!canvas) return;
 
@@ -119,21 +118,22 @@ export class MapPageComponent implements OnInit, OnDestroy {
 
     const { width, height, data } = map;
 
-    // Create ImageData for display
+    if (typeof width !== 'number' || typeof height !== 'number') return;
+    if (!data) return;
+
     const imgData = ctx.createImageData(width, height);
     let idx = 0;
 
     for (let y = 0; y < height; y++) {
       for (let x = 0; x < width; x++) {
-        const value = data[y][x]; // grayscale
-        imgData.data[idx++] = value; // R
-        imgData.data[idx++] = value; // G
-        imgData.data[idx++] = value; // B
-        imgData.data[idx++] = 255; // Alpha
+        const value = data[y][x]; 
+        imgData.data[idx++] = value; 
+        imgData.data[idx++] = value; 
+        imgData.data[idx++] = value; 
+        imgData.data[idx++] = 255; 
       }
     }
 
-    // Draw the map (flip vertically to match ROS convention)
     ctx.putImageData(imgData, 0, 0);
   }
 }

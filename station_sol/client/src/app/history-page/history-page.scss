@@ -1,7 +1,7 @@
-/* Page layout */
+
 .history-layout {
   display: grid;
-  grid-template-columns: 1fr 320px; /* left fluid, right fixed (similar to logsW=300 + padding) */
+  grid-template-columns: 1fr 320px; 
   gap: 1.5rem;
   align-items: start;
   padding: 1.5rem;
@@ -11,7 +11,7 @@
   margin-top: 0;
 }
 
-/* Missions table */
+
 .missions-table {
   width: 100%;
   user-select: none;
@@ -28,8 +28,8 @@
 .missions-table th,
 .missions-table td {
   border: 1px solid #c2edfe;
-  padding: 0.5rem 0.75rem; /* réduit l'espacement */
-  text-align: center; /* plus équilibré visuellement */
+  padding: 0.5rem 0.75rem; 
+  text-align: center; 
   vertical-align: middle;
 }
 
@@ -91,28 +91,28 @@
   color: #1d4ed8;
 }
 
-/* Right side logs panel */
+
 .mission-logs-panel {
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
   background: #ffffff;
   border-radius: 8px;
   display: flex;
   flex-direction: column;
-  height: 90vh; /* fixed height similar to map page logs */
+  height: 90vh; 
   width: 100%;
-  overflow: hidden; /* clip header rounding */
+  overflow: hidden; 
 }
 
-/* Force the log viewer inside to adapt to fixed size */
+
 .mission-logs-panel app-log-viewer,
 .mission-logs-panel .log-viewer {
-  /* inner root class */
+  
   display: flex;
   flex: 1 1 auto;
-  min-height: 0; /* allow flex children to shrink for scrolling */
+  min-height: 0; 
 }
 
-/* Light theme override for log viewer content (optional) */
+
 .mission-logs-panel .log-viewer .header {
   background: #f5f5f5;
   color: #222;
@@ -126,7 +126,7 @@
 
 @media (max-width: 1100px) {
   .history-layout {
-    grid-template-columns: 1fr; /* stack on small screens */
+    grid-template-columns: 1fr; 
   }
   .mission-logs-panel {
     height: 400px;

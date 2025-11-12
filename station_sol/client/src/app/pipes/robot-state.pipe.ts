@@ -1,13 +1,7 @@
 import { Pipe, PipeTransform } from '@angular/core';
 import { RobotState } from '@app/models/robot.model';
 
-/**
- * Transforms robot state enum values to French translations
- *
- * @example
- * {{ robot.state | robotState }}
- * // Output: "En attente" for RobotState.Waiting
- */
+
 @Pipe({
   name: 'robotState',
   standalone: true,
@@ -22,7 +16,7 @@ export class RobotStatePipe implements PipeTransform {
   };
 
   transform(state: RobotState | string): string {
-    // Handle both enum and string values
+    
     const robotState = state as RobotState;
     return this.translations[robotState] || (state as string);
   }

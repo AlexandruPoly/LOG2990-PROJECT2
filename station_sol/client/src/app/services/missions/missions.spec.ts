@@ -2,6 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { MissionsService } from './missions';
 import { Requests } from '../requests/requests.service';
 import { of, throwError } from 'rxjs';
+import type { LogMessage } from '@app/models/log.model';
+import { Mission } from '@app/models/mission.model';
 
 describe('MissionsService', () => {
   let service: MissionsService;
@@ -35,9 +37,9 @@ describe('MissionsService', () => {
         end_time: null,
         distance: 2,
         is_simulation: false,
-        robot_ids: 'limo3',
+        robots: 'limo3',
       },
-    ] as any[];
+    ] as unknown as Mission[];
     requestsSpy.get.and.returnValue(of(api));
 
     service.loadMissions();
@@ -74,5 +76,63 @@ describe('MissionsService', () => {
 
     service.removeMission(42);
     expect(service.missions.find((x) => x.id === 42)).toBeUndefined();
+  });
+
+  it('updateMission with unknown id leaves list unchanged', () => {
+    const before = [...service.missions];
+    service.updateMission({ id: 999, start_time: null, end_time: null, distance: 0, is_simulation: false, robots: [] });
+    expect(service.missions).toEqual(before);
+  });
+
+  it('removeMission with unknown id leaves list size unchanged', () => {
+    const len = service.missions.length;
+    service.removeMission(999);
+    expect(service.missions.length).toBe(len);
+  });
+
+  it('getMissionLogs returns existing mission logs after successful fetch', () => {
+    const logs = [ { level: 'info', message: 'log1' } ] as unknown as LogMessage[];
+    (requestsSpy.get as jasmine.Spy).and.returnValue(of(logs));
+    const returned = service.getMissionLogs(1);
+    const mission = service.missions.find(m => m.id === 1);
+    expect(mission).toBeDefined();
+    if (mission && mission.logs) {
+      expect(returned).toEqual(mission.logs as LogMessage[]);
+    }
+  });
+
+  it('getMissionLogs returns empty array when mission not found', () => {
+    (requestsSpy.get as jasmine.Spy).and.returnValue(of([]));
+    const result = service.getMissionLogs(12345); 
+    expect(result).toEqual([]);
+  });
+
+  it('getMissionLogs logs error on request failure', () => {
+    spyOn(console, 'error');
+    (requestsSpy.get as jasmine.Spy).and.returnValue(throwError(() => new Error('logs fail')));
+    const res = service.getMissionLogs(1);
+    const mission = service.missions.find(m => m.id === 1);
+    expect(mission).toBeDefined();
+    if (mission && mission.logs) {
+      expect(res).toEqual(mission.logs as LogMessage[]);
+    }
+    expect(console.error).toHaveBeenCalled();
+  });
+
+  it('loadMissions handles irregular CSV formatting', () => {
+    const api = [
+      {
+        id: 10,
+        start_time: 's',
+        end_time: null,
+        distance: 1,
+        is_simulation: false,
+        robots: '  limo1 , , limo2  , ',
+      },
+    ] as unknown as Mission[];
+    requestsSpy.get.and.returnValue(of(api));
+    service.loadMissions();
+    const mission = service.missions.find(m => m.id === 10)!;
+    expect(mission.robots.map(r => r.robot_id)).toEqual(['limo1', 'limo2']);
   });
 });

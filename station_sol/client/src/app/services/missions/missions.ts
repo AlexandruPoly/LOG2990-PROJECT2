@@ -42,9 +42,9 @@ export class MissionsService {
     this.requests.get<ApiMission[]>('missions').subscribe({
       next: (response) => {
         console.log('Missions retrieved:', response);
-        // Transform API missions (robots as CSV string) into UI missions (robots as Robot[])
+        
         this.missionList = (response || []).map((m) => {
-          const csv = (m as any).robot_ids ?? (m as any).robots; // support both field names
+          const csv = (m as Mission).robots ?? (m as Mission).robots; 
           const robots: Robot[] = (csv ? String(csv).split(',') : [])
             .map((id) => id.trim())
             .filter((id) => id.length > 0)
