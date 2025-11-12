@@ -9,7 +9,7 @@
     "test:base": "ng test",
     "test": "npm run test:base -- --watch=false --browsers=ChromeHeadless",
     "test:watch": "ng test",
-  "test:ci": "ng test --configuration ci",
+  "test:ci": "ng test --configuration ci --watch=false",
     "test:debug": "ng test --watch --browsers=Chrome",
     "lint": "eslint . --ext .ts",
     "lint:fix": "eslint . --ext .ts --fix",

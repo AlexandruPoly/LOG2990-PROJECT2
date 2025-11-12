@@ -90,7 +90,8 @@
           },
           "configurations": {
             "ci": {
-              "codeCoverage": true
+              "codeCoverage": true,
+              "watch": false
             }
           }
         }
