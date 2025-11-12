@@ -117,7 +117,7 @@ describe('MapPageComponent', () => {
   });
 
   it('renderMap returns early when canvas or context missing', () => {
-  const spy = spyOn(component as MapPageComponent, 'renderMap').and.callThrough();
+    const spy = spyOn(component as MapPageComponent, 'renderMap').and.callThrough();
 
     component.renderMap(
       { robot: 'limo1', width: 1, height: 1, data: [[0]] } as unknown as Map,
@@ -127,7 +127,7 @@ describe('MapPageComponent', () => {
 
     const canvas = document.createElement('canvas');
     canvas.id = 'mapCanvasNoCtx';
-  (canvas as HTMLCanvasElement & { getContext: () => null }).getContext = () => null;
+    (canvas as HTMLCanvasElement & { getContext: () => null }).getContext = () => null;
     document.body.appendChild(canvas);
     component.renderMap(
       { robot: 'limo1', width: 1, height: 1, data: [[0]] } as unknown as Map,
@@ -188,21 +188,33 @@ describe('MapPageComponent', () => {
   });
 
   it('onHideableToggle adjusts x based on direction', () => {
-  interface FakeMoveable { width: number; x: (() => number) & { set: (v: number) => void } }
-  const fakeMoveable: FakeMoveable = {
+    interface FakeMoveable {
+      width: number;
+      x: (() => number) & { set: (v: number) => void };
+    }
+    const fakeMoveable: FakeMoveable = {
       width: 100,
       x: (() => {
         let value = 200;
-  const f = (() => value) as (() => number) & { set: (v: number) => void };
+        const f = (() => value) as (() => number) & { set: (v: number) => void };
         f.set = (v: number) => (value = v);
         return f;
       })(),
     };
-  component.onHideableToggle('left', fakeMoveable as unknown as import('./moveable/moveable').MoveableComponent);
+    component.onHideableToggle(
+      'left',
+      fakeMoveable as unknown as import('./moveable/moveable').MoveableComponent,
+    );
     expect(fakeMoveable.x()).toBe(200 - 80);
-  component.onHideableToggle('right', fakeMoveable as unknown as import('./moveable/moveable').MoveableComponent);
+    component.onHideableToggle(
+      'right',
+      fakeMoveable as unknown as import('./moveable/moveable').MoveableComponent,
+    );
     expect(fakeMoveable.x()).toBe(200 - 80 + 80);
-  component.onHideableToggle('reset', fakeMoveable as unknown as import('./moveable/moveable').MoveableComponent);
+    component.onHideableToggle(
+      'reset',
+      fakeMoveable as unknown as import('./moveable/moveable').MoveableComponent,
+    );
     expect(fakeMoveable.x()).toBe(5);
   });
 

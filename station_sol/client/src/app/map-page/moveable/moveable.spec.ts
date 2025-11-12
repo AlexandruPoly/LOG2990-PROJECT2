@@ -54,7 +54,9 @@ describe('Moveable', () => {
 
   it('onPointerDown returns early on non-primary button', () => {
     component.ngOnInit();
-  component.onPointerDown(new PointerEvent('pointerdown', { button: 1, pointerId: 3 }) as PointerEvent);
+    component.onPointerDown(
+      new PointerEvent('pointerdown', { button: 1, pointerId: 3 }) as PointerEvent,
+    );
     expect(component.getIsDragging()).toBeFalse();
   });
 
@@ -62,9 +64,12 @@ describe('Moveable', () => {
     component.ngOnInit();
     const dragEl = document.createElement('div');
     dragEl.className = 'drag-box';
-  (dragEl as HTMLElement & { setPointerCapture: (id: number) => void }).setPointerCapture = () => {};
-  (component as unknown as { host: { nativeElement: HTMLElement } }).host.nativeElement.appendChild(dragEl);
-  const ev = new PointerEvent('pointerdown', { button: 0, pointerId: 5 });
+    (dragEl as HTMLElement & { setPointerCapture: (id: number) => void }).setPointerCapture =
+      () => {};
+    (
+      component as unknown as { host: { nativeElement: HTMLElement } }
+    ).host.nativeElement.appendChild(dragEl);
+    const ev = new PointerEvent('pointerdown', { button: 0, pointerId: 5 });
     Object.defineProperty(ev, 'target', { value: dragEl });
     component.onPointerDown(ev as PointerEvent);
     expect(component.getIsDragging()).toBeTrue();
@@ -72,8 +77,10 @@ describe('Moveable', () => {
 
   it('onPointerDown returns early if already dragging', () => {
     component.ngOnInit();
-  (component as unknown as { pointerId: number | null }).pointerId = 123;
-  component.onPointerDown(new PointerEvent('pointerdown', { button: 0, pointerId: 123 }) as PointerEvent);
+    (component as unknown as { pointerId: number | null }).pointerId = 123;
+    component.onPointerDown(
+      new PointerEvent('pointerdown', { button: 0, pointerId: 123 }) as PointerEvent,
+    );
     expect(component.getIsDragging()).toBeFalse();
   });
 
@@ -82,7 +89,9 @@ describe('Moveable', () => {
 
     const dragEl = document.createElement('div');
     dragEl.className = 'drag-box';
-  (component as unknown as { host: { nativeElement: HTMLElement } }).host.nativeElement.appendChild(dragEl);
+    (
+      component as unknown as { host: { nativeElement: HTMLElement } }
+    ).host.nativeElement.appendChild(dragEl);
 
     const startEvent = new PointerEvent('pointerdown', {
       clientX: component.initialX + 5,
@@ -122,9 +131,9 @@ describe('Moveable', () => {
     component.clampToWindow = false;
     component.ngOnInit();
 
-  (component as unknown as { pointerId: number | null }).pointerId = 99;
-  (component as unknown as { startOffsetX: number }).startOffsetX = 0;
-  (component as unknown as { startOffsetY: number }).startOffsetY = 0;
+    (component as unknown as { pointerId: number | null }).pointerId = 99;
+    (component as unknown as { startOffsetX: number }).startOffsetX = 0;
+    (component as unknown as { startOffsetY: number }).startOffsetY = 0;
 
     component.onPointerMove({
       pointerId: 99,
@@ -143,9 +152,9 @@ describe('Moveable', () => {
 
   it('onPointerMove does nothing when hidden', () => {
     component.ngOnInit();
-  (component as unknown as { pointerId: number | null }).pointerId = 7;
-  (component as unknown as { startOffsetX: number }).startOffsetX = 0;
-  (component as unknown as { startOffsetY: number }).startOffsetY = 0;
+    (component as unknown as { pointerId: number | null }).pointerId = 7;
+    (component as unknown as { startOffsetX: number }).startOffsetX = 0;
+    (component as unknown as { startOffsetY: number }).startOffsetY = 0;
     component.state = 'hidden-left';
     const movedSpy = spyOn(component.moved, 'emit');
     const before = component.getTransform();
