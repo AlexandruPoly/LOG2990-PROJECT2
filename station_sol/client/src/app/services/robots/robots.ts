@@ -12,7 +12,6 @@ export class RobotsService implements OnDestroy {
     console.log('[RobotsService] initialized');
   }
 
-  
   connect(): Observable<Robot> {
     return this.wsManager.connect<Robot>('robots').pipe(
       tap({
@@ -29,10 +28,7 @@ export class RobotsService implements OnDestroy {
     );
   }
 
-  
-  disconnect(): void {
-    
-  }
+  disconnect(): void {}
 
   ngOnDestroy(): void {
     this.disconnect();

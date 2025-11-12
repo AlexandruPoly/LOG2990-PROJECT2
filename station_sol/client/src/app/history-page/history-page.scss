@@ -1,7 +1,6 @@
-
 .history-layout {
   display: grid;
-  grid-template-columns: 1fr 320px; 
+  grid-template-columns: 1fr 320px;
   gap: 1.5rem;
   align-items: start;
   padding: 1.5rem;
@@ -10,7 +9,6 @@
 .left h1 {
   margin-top: 0;
 }
-
 
 .missions-table {
   width: 100%;
@@ -28,8 +26,8 @@
 .missions-table th,
 .missions-table td {
   border: 1px solid #c2edfe;
-  padding: 0.5rem 0.75rem; 
-  text-align: center; 
+  padding: 0.5rem 0.75rem;
+  text-align: center;
   vertical-align: middle;
 }
 
@@ -91,27 +89,23 @@
   color: #1d4ed8;
 }
 
-
 .mission-logs-panel {
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
   background: #ffffff;
   border-radius: 8px;
   display: flex;
   flex-direction: column;
-  height: 90vh; 
+  height: 90vh;
   width: 100%;
-  overflow: hidden; 
+  overflow: hidden;
 }
-
 
 .mission-logs-panel app-log-viewer,
 .mission-logs-panel .log-viewer {
-  
   display: flex;
   flex: 1 1 auto;
-  min-height: 0; 
+  min-height: 0;
 }
-
 
 .mission-logs-panel .log-viewer .header {
   background: #f5f5f5;
@@ -126,7 +120,7 @@
 
 @media (max-width: 1100px) {
   .history-layout {
-    grid-template-columns: 1fr; 
+    grid-template-columns: 1fr;
   }
   .mission-logs-panel {
     height: 400px;

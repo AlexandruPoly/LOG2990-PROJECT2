@@ -12,19 +12,18 @@ import { MatButtonModule } from '@angular/material/button';
   styleUrls: ['./log-viewer.scss'],
 })
 export class LogViewerComponent {
-  
   @Input() logs: LogMessage[] | string | null | undefined = null;
-  
+
   @Input() title: string = 'Logs';
-  
+
   @Input() showTimestamp = true;
-  
+
   @Input() maxItems = 0;
-  
+
   @Input() closable = false;
-  
+
   @Input() showHeader = true;
-  
+
   @Input() theme: 'dark' | 'light' = 'light';
   @Output() closed = new EventEmitter<void>();
 

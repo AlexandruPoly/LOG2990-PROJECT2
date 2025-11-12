@@ -1,11 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { LogViewerComponent } from './log-viewer';
 import { By } from '@angular/platform-browser';
+import type { LogMessage } from '@app/models/log.model';
 
-const sampleLogs = [
-  { timestamp: new Date('2025-01-01T10:00:00Z'), level: 'info', node: 'r1', message: 'hello' },
-  { timestamp: new Date('2025-01-01T10:00:01Z'), level: 'warn', node: 'r2', message: 'warned' },
-  { timestamp: new Date('2025-01-01T10:00:02Z'), level: 'error', node: '', message: 'oops' },
+const sampleLogs: LogMessage[] = [
+  { timestamp: '2025-01-01T10:00:00Z', level: 'info', node: 'r1', message: 'hello' },
+  { timestamp: '2025-01-01T10:00:01Z', level: 'warn', node: 'r2', message: 'warned' },
+  { timestamp: '2025-01-01T10:00:02Z', level: 'error', node: '', message: 'oops' },
 ];
 
 describe('LogViewerComponent', () => {
@@ -27,7 +28,7 @@ describe('LogViewerComponent', () => {
   });
 
   it('renders structured logs list when logs is array', () => {
-    component.logs = sampleLogs as any;
+    component.logs = sampleLogs;
     component.showHeader = false;
     fixture.detectChanges();
     const items = fixture.debugElement.queryAll(By.css('ul.structured li'));
@@ -39,28 +40,28 @@ describe('LogViewerComponent', () => {
   });
 
   it('respects maxItems by trimming from the start', () => {
-    component.logs = sampleLogs as any;
+    component.logs = sampleLogs;
     component.maxItems = 2;
     component.showHeader = false;
     fixture.detectChanges();
     const texts = fixture.debugElement
       .queryAll(By.css('ul.structured li'))
-      .map((li) => (li.nativeElement.textContent as string));
+      .map((li) => li.nativeElement.textContent as string);
     expect(texts.length).toBe(2);
     expect(texts.join(' ')).toContain('warned');
     expect(texts.join(' ')).toContain('oops');
-    
+
     expect(texts.join(' ')).not.toContain('hello');
   });
 
   it('hides timestamp when showTimestamp is false', () => {
-    component.logs = sampleLogs as any;
+    component.logs = sampleLogs;
     component.showTimestamp = false;
     component.showHeader = false;
     fixture.detectChanges();
     const content = fixture.debugElement.queryAll(By.css('ul.structured li pre'))[0].nativeElement
       .textContent as string;
-    
+
     expect(content).toMatch(/\[\]\[info\]/);
   });
 
@@ -73,7 +74,8 @@ describe('LogViewerComponent', () => {
     component.closed.subscribe(closedSpy);
     fixture.detectChanges();
 
-    const headerTitle = fixture.debugElement.query(By.css('.header .title span')).nativeElement as HTMLElement;
+    const headerTitle = fixture.debugElement.query(By.css('.header .title span'))
+      .nativeElement as HTMLElement;
     expect(headerTitle.textContent?.trim()).toBe('My Logs');
 
     const closeBtn = fixture.debugElement.query(By.css('.header button'));
@@ -82,7 +84,7 @@ describe('LogViewerComponent', () => {
   });
 
   it('applies theme class for light mode', () => {
-    component.logs = [] as any;
+    component.logs = [] as LogMessage[];
     component.theme = 'light';
     component.showHeader = false;
     fixture.detectChanges();

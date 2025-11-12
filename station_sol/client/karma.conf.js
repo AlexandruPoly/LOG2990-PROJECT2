@@ -2,6 +2,8 @@
 // Uses ChromeHeadless by default and spec reporter for concise results
 
 module.exports = function (config) {
+  const isCI = !!process.env.CI;
+
   config.set({
     basePath: '',
     frameworks: ['jasmine', '@angular-devkit/build-angular'],
@@ -28,8 +30,20 @@ module.exports = function (config) {
       dir: require('path').join(__dirname, './coverage'),
       reporters: [{ type: 'html' }, { type: 'text-summary' }],
     },
-    browsers: ['ChromeHeadless'],
-    singleRun: false,
-    restartOnFileChange: true,
+    // Custom launcher for GitLab CI/root environments where Chrome must run without sandbox
+    customLaunchers: {
+      ChromeHeadlessCI: {
+        base: 'ChromeHeadless',
+        flags: [
+          '--no-sandbox',
+          '--disable-setuid-sandbox',
+          '--disable-gpu',
+          '--disable-dev-shm-usage', // mitigate /dev/shm size issues in containers
+        ],
+      },
+    },
+    browsers: [isCI ? 'ChromeHeadlessCI' : 'ChromeHeadless'],
+    singleRun: isCI ? true : false,
+    restartOnFileChange: !isCI,
   });
 };

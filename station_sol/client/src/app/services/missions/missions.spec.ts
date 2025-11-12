@@ -80,7 +80,14 @@ describe('MissionsService', () => {
 
   it('updateMission with unknown id leaves list unchanged', () => {
     const before = [...service.missions];
-    service.updateMission({ id: 999, start_time: null, end_time: null, distance: 0, is_simulation: false, robots: [] });
+    service.updateMission({
+      id: 999,
+      start_time: null,
+      end_time: null,
+      distance: 0,
+      is_simulation: false,
+      robots: [],
+    });
     expect(service.missions).toEqual(before);
   });
 
@@ -91,10 +98,10 @@ describe('MissionsService', () => {
   });
 
   it('getMissionLogs returns existing mission logs after successful fetch', () => {
-    const logs = [ { level: 'info', message: 'log1' } ] as unknown as LogMessage[];
+    const logs = [{ level: 'info', message: 'log1' }] as unknown as LogMessage[];
     (requestsSpy.get as jasmine.Spy).and.returnValue(of(logs));
     const returned = service.getMissionLogs(1);
-    const mission = service.missions.find(m => m.id === 1);
+    const mission = service.missions.find((m) => m.id === 1);
     expect(mission).toBeDefined();
     if (mission && mission.logs) {
       expect(returned).toEqual(mission.logs as LogMessage[]);
@@ -103,7 +110,7 @@ describe('MissionsService', () => {
 
   it('getMissionLogs returns empty array when mission not found', () => {
     (requestsSpy.get as jasmine.Spy).and.returnValue(of([]));
-    const result = service.getMissionLogs(12345); 
+    const result = service.getMissionLogs(12345);
     expect(result).toEqual([]);
   });
 
@@ -111,7 +118,7 @@ describe('MissionsService', () => {
     spyOn(console, 'error');
     (requestsSpy.get as jasmine.Spy).and.returnValue(throwError(() => new Error('logs fail')));
     const res = service.getMissionLogs(1);
-    const mission = service.missions.find(m => m.id === 1);
+    const mission = service.missions.find((m) => m.id === 1);
     expect(mission).toBeDefined();
     if (mission && mission.logs) {
       expect(res).toEqual(mission.logs as LogMessage[]);
@@ -132,7 +139,7 @@ describe('MissionsService', () => {
     ] as unknown as Mission[];
     requestsSpy.get.and.returnValue(of(api));
     service.loadMissions();
-    const mission = service.missions.find(m => m.id === 10)!;
-    expect(mission.robots.map(r => r.robot_id)).toEqual(['limo1', 'limo2']);
+    const mission = service.missions.find((m) => m.id === 10)!;
+    expect(mission.robots.map((r) => r.robot_id)).toEqual(['limo1', 'limo2']);
   });
 });

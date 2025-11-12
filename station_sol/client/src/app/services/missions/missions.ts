@@ -42,9 +42,9 @@ export class MissionsService {
     this.requests.get<ApiMission[]>('missions').subscribe({
       next: (response) => {
         console.log('Missions retrieved:', response);
-        
+
         this.missionList = (response || []).map((m) => {
-          const csv = (m as Mission).robots ?? (m as Mission).robots; 
+          const csv = (m as Mission).robots ?? (m as Mission).robots;
           const robots: Robot[] = (csv ? String(csv).split(',') : [])
             .map((id) => id.trim())
             .filter((id) => id.length > 0)

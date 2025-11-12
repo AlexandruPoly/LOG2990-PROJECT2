@@ -19,23 +19,20 @@ import { MatButtonModule } from '@angular/material/button';
   styleUrls: ['./moveable.scss'],
 })
 export class MoveableComponent {
-  
   @Input() title = 'Box';
-  
+
   @Input() width = 300;
   @Input() height = 180;
-  
+
   @Input() initialX = 40;
   @Input() initialY = 80;
-  
+
   @Input() clampToWindow = true;
   @Input() hideable = false;
   @Input() icon = 'close';
 
-  
   @Output() moved = new EventEmitter<{ x: number; y: number }>();
 
-  
   private x = signal(this.initialX);
   private y = signal(this.initialY);
   isDragging = signal(false);
@@ -43,7 +40,7 @@ export class MoveableComponent {
   closedIcon = '';
   toggledX = this.initialX;
 
-  transform = computed(() => `translate(${this.x()}px, ${this.y()}px)`); 
+  transform = computed(() => `translate(${this.x()}px, ${this.y()}px)`);
 
   private pointerId: number | null = null;
   private startOffsetX = 0;
@@ -66,24 +63,20 @@ export class MoveableComponent {
   }
 
   onPointerDown(ev: PointerEvent) {
-    
-    if (this.pointerId !== null) return; 
+    if (this.pointerId !== null) return;
     if (ev.button && ev.button !== 0) return;
 
     const el = (this.host.nativeElement as HTMLElement).querySelector('.drag-box') as HTMLElement;
     if (!el) return;
 
-    
     (ev.target as Element).setPointerCapture?.(ev.pointerId);
     this.pointerId = ev.pointerId;
     this.isDragging.set(true);
 
-    
     const rect = el.getBoundingClientRect();
     this.startOffsetX = ev.clientX - rect.left;
     this.startOffsetY = ev.clientY - rect.top;
 
-    
     const onMove = (e: PointerEvent) => this.onPointerMove(e);
     const onUp = (e: PointerEvent) => {
       this.onPointerUp(e);
@@ -130,30 +123,27 @@ export class MoveableComponent {
     try {
       (ev.target as Element).releasePointerCapture?.(ev.pointerId);
     } catch {
-      
+      void 0;
     }
   }
 
   toggle() {
-    const distance = this.width; 
+    const distance = this.width;
 
     if (this.state === 'visible') {
-      this.toggledX = this.x(); 
+      this.toggledX = this.x();
 
       const screenWidth = window.innerWidth;
       const centerX = this.x() + this.width / 2;
 
       if (centerX < screenWidth / 2) {
-        
         this.x.set(-distance);
         this.state = 'hidden-left';
       } else {
-        
         this.x.set(screenWidth);
         this.state = 'hidden-right';
       }
     } else {
-      
       this.x.set(this.toggledX);
       this.state = 'visible';
     }
@@ -164,10 +154,9 @@ export class MoveableComponent {
   }
 
   get buttonSide(): 'left' | 'right' {
-    const x = this.x(); 
+    const x = this.x();
     const screenWidth = window.innerWidth;
 
-    
     return x + this.width / 2 < screenWidth / 2 ? 'right' : 'left';
   }
 }

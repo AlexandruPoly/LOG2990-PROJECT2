@@ -10,10 +10,7 @@ describe('PresenceSocketService', () => {
   beforeEach(() => {
     wsSpy = jasmine.createSpyObj<WebSocketManagerService>('WebSocketManagerService', ['connect']);
     TestBed.configureTestingModule({
-      providers: [
-        PresenceSocketService,
-        { provide: WebSocketManagerService, useValue: wsSpy },
-      ],
+      providers: [PresenceSocketService, { provide: WebSocketManagerService, useValue: wsSpy }],
     });
     service = TestBed.inject(PresenceSocketService);
   });
@@ -36,21 +33,21 @@ describe('PresenceSocketService', () => {
 
   it('emits only on changes thanks to distinctUntilChanged', (done) => {
     const stream = new Subject<{ type: string; primary?: boolean }>();
-    wsSpy.connect.and.returnValue(stream as unknown as ReturnType<WebSocketManagerService['connect']>);
+    wsSpy.connect.and.returnValue(
+      stream as unknown as ReturnType<WebSocketManagerService['connect']>,
+    );
 
     const received: boolean[] = [];
-    
+
     service.connect().subscribe();
     service.isPrimary$.subscribe((v) => received.push(v));
 
-    
-    stream.next({ type: 'role', primary: true }); 
-    stream.next({ type: 'role', primary: true }); 
-    stream.next({ type: 'role', primary: false }); 
-    stream.next({ type: 'role', primary: false }); 
+    stream.next({ type: 'role', primary: true });
+    stream.next({ type: 'role', primary: true });
+    stream.next({ type: 'role', primary: false });
+    stream.next({ type: 'role', primary: false });
 
     setTimeout(() => {
-      
       expect(received).toEqual([false, true, false]);
       done();
     }, 0);

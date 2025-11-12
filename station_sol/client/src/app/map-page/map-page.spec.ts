@@ -22,15 +22,15 @@ describe('MapPageComponent', () => {
   let presence$: Subject<boolean>;
 
   beforeEach(async () => {
-  logs$ = new Subject<LogMessage>();
-  robots$ = new Subject<Robot>();
-  maps$ = new Subject<Map>();
-  presence$ = new Subject<boolean>();
+    logs$ = new Subject<LogMessage>();
+    robots$ = new Subject<Robot>();
+    maps$ = new Subject<Map>();
+    presence$ = new Subject<boolean>();
 
-  const logsSocketSvc = { connect: () => logs$.asObservable() };
-  const robotsSocketSvc = { connect: () => robots$.asObservable() };
-  const mapsSocketSvc = { connect: () => maps$.asObservable() };
-  const presenceSocketSvc = { connect: () => presence$.asObservable() };
+    const logsSocketSvc = { connect: () => logs$.asObservable() };
+    const robotsSocketSvc = { connect: () => robots$.asObservable() };
+    const mapsSocketSvc = { connect: () => maps$.asObservable() };
+    const presenceSocketSvc = { connect: () => presence$.asObservable() };
 
     await TestBed.configureTestingModule({
       imports: [MapPageComponent],
@@ -71,8 +71,8 @@ describe('MapPageComponent', () => {
 
   it('pushes logs into logs array', () => {
     expect(component.logs.length).toBe(0);
-  
-  logs$.next({ level: 'info', message: 'hello', timestamp: Date.now() } as unknown as LogMessage);
+
+    logs$.next({ level: 'info', message: 'hello', timestamp: Date.now() } as unknown as LogMessage);
     expect(component.logs.length).toBe(1);
   });
 
@@ -86,31 +86,53 @@ describe('MapPageComponent', () => {
 
   it('calls renderMap for limo1 map data', () => {
     const spy = spyOn(component, 'renderMap').and.callThrough();
-    
+
     const canvas = document.createElement('canvas');
     canvas.id = 'mapCanvasLimo1';
     document.body.appendChild(canvas);
-    maps$.next({ robot: 'limo1', width: 2, height: 2, data: [ [0, 255], [128, 64] ] } as unknown as Map);
+    maps$.next({
+      robot: 'limo1',
+      width: 2,
+      height: 2,
+      data: [
+        [0, 255],
+        [128, 64],
+      ],
+    } as unknown as Map);
     expect(spy).toHaveBeenCalled();
   });
 
   it('does not call renderMap for non-limo1 maps', () => {
     const spy = spyOn(component, 'renderMap');
-    maps$.next({ robot: 'limo2', width: 2, height: 2, data: [ [0, 255], [128, 64] ] } as unknown as Map);
+    maps$.next({
+      robot: 'limo2',
+      width: 2,
+      height: 2,
+      data: [
+        [0, 255],
+        [128, 64],
+      ],
+    } as unknown as Map);
     expect(spy).not.toHaveBeenCalled();
   });
 
   it('renderMap returns early when canvas or context missing', () => {
-    const spy = spyOn(component as any, 'renderMap').and.callThrough();
-    
-    component.renderMap({ robot: 'limo1', width: 1, height: 1, data: [[0]] } as unknown as Map, 'missingId');
+  const spy = spyOn(component as MapPageComponent, 'renderMap').and.callThrough();
+
+    component.renderMap(
+      { robot: 'limo1', width: 1, height: 1, data: [[0]] } as unknown as Map,
+      'missingId',
+    );
     expect(spy).toHaveBeenCalled();
-    
+
     const canvas = document.createElement('canvas');
     canvas.id = 'mapCanvasNoCtx';
-    (canvas as any).getContext = () => null;
+  (canvas as HTMLCanvasElement & { getContext: () => null }).getContext = () => null;
     document.body.appendChild(canvas);
-    component.renderMap({ robot: 'limo1', width: 1, height: 1, data: [[0]] } as unknown as Map, 'mapCanvasNoCtx');
+    component.renderMap(
+      { robot: 'limo1', width: 1, height: 1, data: [[0]] } as unknown as Map,
+      'mapCanvasNoCtx',
+    );
     expect(spy).toHaveBeenCalledTimes(2);
   });
 
@@ -119,10 +141,29 @@ describe('MapPageComponent', () => {
     const canvas = document.createElement('canvas');
     canvas.id = 'mapCanvasLimo1Bad';
     document.body.appendChild(canvas);
-    
-    component.renderMap({ robot: 'limo1', width: 'x' as unknown as number, height: 2, data: [[0,0],[0,0]] } as unknown as Map, 'mapCanvasLimo1Bad');
-    
-    component.renderMap({ robot: 'limo1', width: 2, height: 2, data: null as unknown as number[][] } as unknown as Map, 'mapCanvasLimo1Bad');
+
+    component.renderMap(
+      {
+        robot: 'limo1',
+        width: 'x' as unknown as number,
+        height: 2,
+        data: [
+          [0, 0],
+          [0, 0],
+        ],
+      } as unknown as Map,
+      'mapCanvasLimo1Bad',
+    );
+
+    component.renderMap(
+      {
+        robot: 'limo1',
+        width: 2,
+        height: 2,
+        data: null as unknown as number[][],
+      } as unknown as Map,
+      'mapCanvasLimo1Bad',
+    );
     expect(spy.calls.count()).toBe(2);
   });
 
@@ -131,26 +172,37 @@ describe('MapPageComponent', () => {
     canvas.id = 'mapCanvasLimo1Good';
     document.body.appendChild(canvas);
     const ctxSpy = spyOn(canvas, 'getContext').and.callThrough();
-    component.renderMap({ robot: 'limo1', width: 2, height: 2, data: [[10,20],[30,40]] } as unknown as Map, 'mapCanvasLimo1Good');
+    component.renderMap(
+      {
+        robot: 'limo1',
+        width: 2,
+        height: 2,
+        data: [
+          [10, 20],
+          [30, 40],
+        ],
+      } as unknown as Map,
+      'mapCanvasLimo1Good',
+    );
     expect(ctxSpy).toHaveBeenCalledWith('2d');
   });
 
   it('onHideableToggle adjusts x based on direction', () => {
-    
-    const fakeMoveable: any = {
+  interface FakeMoveable { width: number; x: (() => number) & { set: (v: number) => void } }
+  const fakeMoveable: FakeMoveable = {
       width: 100,
       x: (() => {
         let value = 200;
-        const f: any = () => value;
+  const f = (() => value) as (() => number) & { set: (v: number) => void };
         f.set = (v: number) => (value = v);
         return f;
       })(),
     };
-    component.onHideableToggle('left', fakeMoveable);
+  component.onHideableToggle('left', fakeMoveable as unknown as import('./moveable/moveable').MoveableComponent);
     expect(fakeMoveable.x()).toBe(200 - 80);
-    component.onHideableToggle('right', fakeMoveable);
+  component.onHideableToggle('right', fakeMoveable as unknown as import('./moveable/moveable').MoveableComponent);
     expect(fakeMoveable.x()).toBe(200 - 80 + 80);
-    component.onHideableToggle('reset', fakeMoveable);
+  component.onHideableToggle('reset', fakeMoveable as unknown as import('./moveable/moveable').MoveableComponent);
     expect(fakeMoveable.x()).toBe(5);
   });
 
@@ -158,10 +210,14 @@ describe('MapPageComponent', () => {
     component.ngOnDestroy();
     const prevLogs = component.logs.length;
     const prevRobots = component.robots.slice();
-  logs$.next({ level: 'warn', message: 'after destroy', timestamp: Date.now() } as unknown as LogMessage);
+    logs$.next({
+      level: 'warn',
+      message: 'after destroy',
+      timestamp: Date.now(),
+    } as unknown as LogMessage);
     robots$.next({ robot_id: 'limo1', state: RobotState.InAction });
-    expect(component.logs.length).toBe(prevLogs); 
-    expect(component.robots).toEqual(prevRobots); 
+    expect(component.logs.length).toBe(prevLogs);
+    expect(component.robots).toEqual(prevRobots);
   });
 
   it('after ngOnDestroy, presence and maps emissions have no effect', () => {

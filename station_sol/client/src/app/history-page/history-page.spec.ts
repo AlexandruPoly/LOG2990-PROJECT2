@@ -2,7 +2,6 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HistoryPageComponent } from './history-page';
 import { MissionsService } from '@app/services/missions/missions';
 import { provideRouter } from '@angular/router';
-import { throwError } from 'rxjs';
 
 describe('HistoryPageComponent', () => {
   let component: HistoryPageComponent;
@@ -41,10 +40,9 @@ describe('HistoryPageComponent', () => {
   it('handles loadMissions error path gracefully', () => {
     const errSpy = spyOn(console, 'error');
     missionsSpy.loadMissions.and.callFake(() => {
-      
       console.error('Error getting missions:', new Error('fake fail'));
     });
-    
+
     const fixture2 = TestBed.createComponent(HistoryPageComponent);
     fixture2.detectChanges();
     expect(errSpy).toHaveBeenCalled();

@@ -1,4 +1,3 @@
-
 import { Injectable, OnDestroy } from '@angular/core';
 import { Observable } from 'rxjs';
 import { retry, tap } from 'rxjs/operators';
@@ -19,7 +18,6 @@ export class WebSocketManagerService implements OnDestroy {
     const proto = isHttps ? 'wss' : 'ws';
     const host = window.location.hostname || 'localhost';
 
-    
     const port = '8000';
 
     return `${proto}://${host}:${port}/ws`;
@@ -31,7 +29,7 @@ export class WebSocketManagerService implements OnDestroy {
       const url = `${this.WS_BASE_URL}/${clean}`.replace(/(?<!:)\/+/g, '/');
       this.sockets[path] = webSocket<T>({
         url,
-  deserializer: (e) => this.parseMessage<T>(e.data),
+        deserializer: (e) => this.parseMessage<T>(e.data),
       }) as WebSocketSubject<unknown>;
     }
 
@@ -52,13 +50,10 @@ export class WebSocketManagerService implements OnDestroy {
     delete this.sockets[path];
   }
 
-  
-  
   private parseMessage<T>(data: string): T {
     try {
       return JSON.parse(data) as T;
     } catch {
-      
       return data as unknown as T;
     }
   }

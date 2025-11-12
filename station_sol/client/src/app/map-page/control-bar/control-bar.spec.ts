@@ -52,12 +52,14 @@ describe('ControlBar', () => {
   });
 
   it('stop mission error keeps isRunning true (branch reaffirmation)', () => {
-    
-    requestsSpy.post.and.returnValues(of({}), throwError(() => new Error('stop fail')));
-    component.toggleStartFinishMission(); 
+    requestsSpy.post.and.returnValues(
+      of({}),
+      throwError(() => new Error('stop fail')),
+    );
+    component.toggleStartFinishMission();
     expect(component.isRunning).toBeTrue();
-    component.toggleStartFinishMission(); 
-    expect(component.isRunning).toBeTrue(); 
+    component.toggleStartFinishMission();
+    expect(component.isRunning).toBeTrue();
   });
 
   it('should revert isRunning on API error when starting', () => {
@@ -68,14 +70,16 @@ describe('ControlBar', () => {
   });
 
   it('should cover stop mission error path', () => {
-    
-    requestsSpy.post.and.returnValues(of({}), throwError(() => new Error('finish fail')));
-    
+    requestsSpy.post.and.returnValues(
+      of({}),
+      throwError(() => new Error('finish fail')),
+    );
+
     component.toggleStartFinishMission();
     expect(component.isRunning).toBeTrue();
-    
+
     component.toggleStartFinishMission();
-    expect(component.isRunning).toBeTrue(); 
+    expect(component.isRunning).toBeTrue();
     expect(requestsSpy.post.calls.count()).toBe(2);
   });
 
@@ -103,7 +107,7 @@ describe('ControlBar', () => {
   it('robot stream error logs and leaves isRunning unchanged', () => {
     component.isRunning = true;
     const errSpy = spyOn(console, 'error');
-    
+
     robotsSubject.error(new Error('ws robot error'));
     expect(errSpy).toHaveBeenCalled();
     expect(component.isRunning).toBeTrue();
@@ -119,18 +123,18 @@ describe('ControlBar', () => {
   });
 
   it('sets isRunning false when all robots become Waiting', () => {
-    component.isRunning = true; 
-    
+    component.isRunning = true;
+
     robotsServiceMock.robots = [
       { robot_id: 'limo1', state: RobotState.InMission },
       { robot_id: 'limo2', state: RobotState.InAction },
     ];
 
-    const robotsSubjectLocal = robotsSubject; 
-    
+    const robotsSubjectLocal = robotsSubject;
+
     robotsServiceMock.robots[0].state = RobotState.Waiting;
     robotsSubjectLocal.next(robotsServiceMock.robots[0]);
-    expect(component.isRunning).toBeTrue(); 
+    expect(component.isRunning).toBeTrue();
     robotsServiceMock.robots[1].state = RobotState.Waiting;
     robotsSubjectLocal.next(robotsServiceMock.robots[1]);
     expect(component.isRunning).toBeFalse();
@@ -138,9 +142,9 @@ describe('ControlBar', () => {
 
   it('double rapid toggle returns to initial state correctly', () => {
     requestsSpy.post.and.returnValue(of({}));
-    const initial = component.isRunning; 
-    component.toggleStartFinishMission(); 
-    component.toggleStartFinishMission(); 
+    const initial = component.isRunning;
+    component.toggleStartFinishMission();
+    component.toggleStartFinishMission();
     expect(component.isRunning).toBe(initial);
   });
 });

@@ -1,8 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { HttpClient, HttpRequest } from '@angular/common/http';
+import { HttpRequest } from '@angular/common/http';
 import { Requests } from './requests.service';
-import { throwError } from 'rxjs';
 
 describe('Requests service', () => {
   let service: Requests;
@@ -24,14 +23,18 @@ describe('Requests service', () => {
 
   it('should GET with correct URL', () => {
     service.get<void>('missions').subscribe();
-    const req = httpMock.expectOne((r: HttpRequest<unknown>) => /http:\/\/.*:8000\/missions/.test(r.url));
+    const req = httpMock.expectOne((r: HttpRequest<unknown>) =>
+      /http:\/\/.*:8000\/missions/.test(r.url),
+    );
     expect(req.request.method).toBe('GET');
     req.flush({});
   });
 
   it('should POST with correct URL and body', () => {
     service.post<void>('robots/start', { robot_ids: ['all'] }).subscribe();
-    const req = httpMock.expectOne((r: HttpRequest<unknown>) => /http:\/\/.*:8000\/robots\/start/.test(r.url));
+    const req = httpMock.expectOne((r: HttpRequest<unknown>) =>
+      /http:\/\/.*:8000\/robots\/start/.test(r.url),
+    );
     expect(req.request.method).toBe('POST');
     expect(req.request.body).toEqual({ robot_ids: ['all'] });
     req.flush({});
@@ -39,7 +42,9 @@ describe('Requests service', () => {
 
   it('should PUT with correct URL and body', () => {
     service.put<void>('missions/1', { a: 1 }).subscribe();
-    const req = httpMock.expectOne((r: HttpRequest<unknown>) => /http:\/\/.*:8000\/missions\/1/.test(r.url));
+    const req = httpMock.expectOne((r: HttpRequest<unknown>) =>
+      /http:\/\/.*:8000\/missions\/1/.test(r.url),
+    );
     expect(req.request.method).toBe('PUT');
     expect(req.request.body).toEqual({ a: 1 });
     req.flush({});
@@ -47,7 +52,9 @@ describe('Requests service', () => {
 
   it('should DELETE with correct URL', () => {
     service.delete<void>('missions/1').subscribe();
-    const req = httpMock.expectOne((r: HttpRequest<unknown>) => /http:\/\/.*:8000\/missions\/1/.test(r.url));
+    const req = httpMock.expectOne((r: HttpRequest<unknown>) =>
+      /http:\/\/.*:8000\/missions\/1/.test(r.url),
+    );
     expect(req.request.method).toBe('DELETE');
     req.flush({});
   });
@@ -58,9 +65,11 @@ describe('Requests service', () => {
       error: (e) => {
         expect(e).toBeTruthy();
         done();
-      }
+      },
     });
-    const req = httpMock.expectOne((r: HttpRequest<unknown>) => /http:\/\/.*:8000\/robots\/start/.test(r.url));
+    const req = httpMock.expectOne((r: HttpRequest<unknown>) =>
+      /http:\/\/.*:8000\/robots\/start/.test(r.url),
+    );
     req.flush({ message: 'fail' }, { status: 500, statusText: 'Server Error' });
   });
 
@@ -70,12 +79,11 @@ describe('Requests service', () => {
       error: (e) => {
         expect(e.status).toBe(404);
         done();
-      }
+      },
     });
-    const req = httpMock.expectOne((r: HttpRequest<unknown>) => /http:\/\/.*:8000\/missions/.test(r.url));
+    const req = httpMock.expectOne((r: HttpRequest<unknown>) =>
+      /http:\/\/.*:8000\/missions/.test(r.url),
+    );
     req.flush({ message: 'not found' }, { status: 404, statusText: 'Not Found' });
   });
-
-  
-  
 });

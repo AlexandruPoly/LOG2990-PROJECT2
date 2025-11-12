@@ -126,11 +126,11 @@ export class MapPageComponent implements OnInit, OnDestroy {
 
     for (let y = 0; y < height; y++) {
       for (let x = 0; x < width; x++) {
-        const value = data[y][x]; 
-        imgData.data[idx++] = value; 
-        imgData.data[idx++] = value; 
-        imgData.data[idx++] = value; 
-        imgData.data[idx++] = 255; 
+        const value = data[y][x];
+        imgData.data[idx++] = value;
+        imgData.data[idx++] = value;
+        imgData.data[idx++] = value;
+        imgData.data[idx++] = 255;
       }
     }
 

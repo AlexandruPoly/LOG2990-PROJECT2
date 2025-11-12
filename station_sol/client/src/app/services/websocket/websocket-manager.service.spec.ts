@@ -2,8 +2,6 @@ import { WebSocketManagerService } from './websocket-manager.service';
 import { WebSocketSubject } from 'rxjs/webSocket';
 import { of, defer, throwError } from 'rxjs';
 
-
-
 type ManagerPrivate = { WS_BASE_URL: string; sockets: Record<string, WebSocketSubject<unknown>> };
 
 describe('WebSocketManagerService', () => {
@@ -18,16 +16,14 @@ describe('WebSocketManagerService', () => {
     expect(baseUrl).toMatch(/^ws(s)?:\/\/.+:8000\/ws$/);
   });
 
-  
-  
-
   it('connect returns socket observable when cached', (done) => {
     const mockSubject: Partial<WebSocketSubject<{ value: number }>> = {
       closed: false,
       pipe: () => of({ value: 1 }),
       complete: () => {},
     };
-  (service as unknown as ManagerPrivate).sockets['presence'] = mockSubject as WebSocketSubject<unknown>;
+    (service as unknown as ManagerPrivate).sockets['presence'] =
+      mockSubject as WebSocketSubject<unknown>;
     service.connect<{ value: number }>('presence').subscribe((v) => {
       expect(v.value).toBe(1);
       done();
@@ -36,8 +32,12 @@ describe('WebSocketManagerService', () => {
 
   it('disconnect completes and removes socket', () => {
     const completeSpy = jasmine.createSpy('complete');
-    const mockSubject: Partial<WebSocketSubject<unknown>> = { closed: false, complete: completeSpy };
-    (service as unknown as ManagerPrivate).sockets['presence'] = mockSubject as WebSocketSubject<unknown>;
+    const mockSubject: Partial<WebSocketSubject<unknown>> = {
+      closed: false,
+      complete: completeSpy,
+    };
+    (service as unknown as ManagerPrivate).sockets['presence'] =
+      mockSubject as WebSocketSubject<unknown>;
 
     service.disconnect('presence');
 
@@ -77,14 +77,17 @@ describe('WebSocketManagerService', () => {
     expect(socket1).toBeDefined();
     const second = service.connect<{ v: number }>('presence');
     const socket2 = (service as unknown as ManagerPrivate).sockets['presence'];
-    expect(socket2).toBe(socket1); 
-    
+    expect(socket2).toBe(socket1);
+
     expect(first).not.toBe(second);
   });
 
   it('disconnect calls complete even if socket is already closed', () => {
     const completeSpy = jasmine.createSpy('complete');
-    (service as unknown as ManagerPrivate).sockets['closed'] = { closed: true, complete: completeSpy } as unknown as WebSocketSubject<unknown>;
+    (service as unknown as ManagerPrivate).sockets['closed'] = {
+      closed: true,
+      complete: completeSpy,
+    } as unknown as WebSocketSubject<unknown>;
     service.disconnect('closed');
     expect(completeSpy).toHaveBeenCalled();
     expect((service as unknown as ManagerPrivate).sockets['closed']).toBeUndefined();
@@ -111,19 +114,21 @@ describe('WebSocketManagerService', () => {
     const source$ = defer(sourceFactory);
     const errorSpy = spyOn(console, 'error');
 
+    const fakePipe = (...ops: Array<(src: unknown) => unknown>): unknown =>
+      ops.reduce<unknown>((acc, op) => op(acc), source$ as unknown);
     const mockSubject: Partial<WebSocketSubject<{ ok: boolean }>> = {
       closed: false,
-      
-      pipe: (...ops: any[]) => ops.reduce((acc, op) => op(acc), source$),
+      pipe: fakePipe as WebSocketSubject<{ ok: boolean }>['pipe'],
       complete: () => {},
     };
-    (service as unknown as ManagerPrivate).sockets['retry-path'] = mockSubject as WebSocketSubject<unknown>;
+    (service as unknown as ManagerPrivate).sockets['retry-path'] =
+      mockSubject as WebSocketSubject<unknown>;
 
     service.connect<{ ok: boolean }>('retry-path').subscribe({
       next: (v) => {
         expect(v.ok).toBeTrue();
-        expect(attempts).toBe(2); 
-        expect(errorSpy).not.toHaveBeenCalled(); 
+        expect(attempts).toBe(2);
+        expect(errorSpy).not.toHaveBeenCalled();
         done();
       },
       error: (e) => {
@@ -132,5 +137,4 @@ describe('WebSocketManagerService', () => {
       },
     });
   });
-
 });

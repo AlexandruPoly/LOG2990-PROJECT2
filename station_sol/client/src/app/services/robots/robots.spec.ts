@@ -53,7 +53,7 @@ describe('RobotsService', () => {
     service.connect().subscribe({ error: () => {} });
     ws.subj.error(new Error('ws boom'));
     expect(errorSpy).toHaveBeenCalled();
-    expect(service.robots.length).toBe(0); 
+    expect(service.robots.length).toBe(0);
   });
 
   it('logs completion on stream complete', () => {
@@ -64,7 +64,6 @@ describe('RobotsService', () => {
   });
 
   it('ngOnDestroy triggers disconnect without error', () => {
-    
     const connectSpy = spyOn(service, 'connect').and.callThrough();
     service.connect().subscribe();
     service.ngOnDestroy();
