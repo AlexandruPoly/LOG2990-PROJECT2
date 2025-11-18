@@ -235,9 +235,14 @@ export class MapPageComponent implements OnInit, OnDestroy {
     const imgData = tempCtx.createImageData(width, height);
     let idx = 0;
 
+    // ROS OccupancyGrid: origin at bottom-left, Y-axis up
+    // Canvas: origin at top-left, Y-axis down
+    // We need to flip Y when rendering
     for (let y = 0; y < height; y++) {
       for (let x = 0; x < width; x++) {
-        const value = data[y][x];
+        // Flip Y: read from bottom row of data array, write to top row of canvas
+        const dataY = height - 1 - y;
+        const value = data[dataY][x];
         imgData.data[idx++] = value;
         imgData.data[idx++] = value;
         imgData.data[idx++] = value;
