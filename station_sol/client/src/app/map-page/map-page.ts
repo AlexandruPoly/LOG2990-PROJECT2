@@ -43,7 +43,7 @@ export class MapPageComponent implements OnInit, OnDestroy {
     private logsSocket: LogsSocketService,
     private mapsSocket: MapsSocketService,
     private presenceSocket: PresenceSocketService,
-    private robotsPoseSocket: RobotsPoseSocketService
+    private robotsPoseSocket: RobotsPoseSocketService,
   ) {}
 
   ngOnInit() {
@@ -112,7 +112,6 @@ export class MapPageComponent implements OnInit, OnDestroy {
     }
   }
 
-
   renderMap(map: WsMapUpdate, canvasId: string): CanvasRenderingContext2D | null {
     const canvas = document.getElementById(canvasId) as HTMLCanvasElement;
     if (!canvas) return null;
@@ -142,12 +141,7 @@ export class MapPageComponent implements OnInit, OnDestroy {
     return ctx;
   }
 
-
-  renderRobot(
-    ctx: CanvasRenderingContext2D,
-    map: WsMapUpdate,
-    pose: WsRobotPose
-  ) {
+  renderRobot(ctx: CanvasRenderingContext2D, map: WsMapUpdate, pose: WsRobotPose) {
     const { x, y, yaw } = pose;
     const { origin_x, origin_y, resolution, height } = map;
 
@@ -173,7 +167,6 @@ export class MapPageComponent implements OnInit, OnDestroy {
     ctx.restore();
   }
 
-  
   onHideableToggle(direction: 'left' | 'right' | 'reset', moveable: MoveableComponent) {
     const distance = moveable.width * 0.8;
     let newX = moveable['x']();
