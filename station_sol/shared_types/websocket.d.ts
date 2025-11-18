@@ -21,6 +21,12 @@ export interface WsMapUpdate {
   origin_y: number;
   data: number[][];
 }
+export interface WsRobotPose {
+  robot: string;
+  x: number;
+  y: number;
+  yaw: number;
+}
 export interface WsRobotStatus {
   robot_id: string;
   state: string;
