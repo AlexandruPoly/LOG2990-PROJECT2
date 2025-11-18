@@ -11,20 +11,20 @@ import { RobotState } from '@app/models/robot.model';
 import { provideRouter } from '@angular/router';
 import { Requests } from '@app/services/requests/requests.service';
 import { provideHttpClient } from '@angular/common/http';
-import type { Map } from '@app/models/map.model';
+import type { WsMapUpdate } from 'types/websocket';
 
 describe('MapPageComponent', () => {
   let component: MapPageComponent;
   let fixture: ComponentFixture<MapPageComponent>;
   let logs$: Subject<LogMessage>;
   let robots$: Subject<Robot>;
-  let maps$: Subject<Map>;
+  let maps$: Subject<WsMapUpdate>;
   let presence$: Subject<boolean>;
 
   beforeEach(async () => {
     logs$ = new Subject<LogMessage>();
     robots$ = new Subject<Robot>();
-    maps$ = new Subject<Map>();
+    maps$ = new Subject<WsMapUpdate>();
     presence$ = new Subject<boolean>();
 
     const logsSocketSvc = { connect: () => logs$.asObservable() };
@@ -98,7 +98,7 @@ describe('MapPageComponent', () => {
         [0, 255],
         [128, 64],
       ],
-    } as unknown as Map);
+    } as unknown as WsMapUpdate);
     expect(spy).toHaveBeenCalled();
   });
 
@@ -112,7 +112,7 @@ describe('MapPageComponent', () => {
         [0, 255],
         [128, 64],
       ],
-    } as unknown as Map);
+    } as unknown as WsMapUpdate);
     expect(spy).not.toHaveBeenCalled();
   });
 
@@ -120,7 +120,7 @@ describe('MapPageComponent', () => {
     const spy = spyOn(component as MapPageComponent, 'renderMap').and.callThrough();
 
     component.renderMap(
-      { robot: 'limo1', width: 1, height: 1, data: [[0]] } as unknown as Map,
+      { robot: 'limo1', width: 1, height: 1, data: [[0]] } as unknown as WsMapUpdate,
       'missingId',
     );
     expect(spy).toHaveBeenCalled();
@@ -130,7 +130,7 @@ describe('MapPageComponent', () => {
     (canvas as HTMLCanvasElement & { getContext: () => null }).getContext = () => null;
     document.body.appendChild(canvas);
     component.renderMap(
-      { robot: 'limo1', width: 1, height: 1, data: [[0]] } as unknown as Map,
+      { robot: 'limo1', width: 1, height: 1, data: [[0]] } as unknown as WsMapUpdate,
       'mapCanvasNoCtx',
     );
     expect(spy).toHaveBeenCalledTimes(2);
@@ -151,7 +151,7 @@ describe('MapPageComponent', () => {
           [0, 0],
           [0, 0],
         ],
-      } as unknown as Map,
+      } as unknown as WsMapUpdate,
       'mapCanvasLimo1Bad',
     );
 
@@ -161,7 +161,7 @@ describe('MapPageComponent', () => {
         width: 2,
         height: 2,
         data: null as unknown as number[][],
-      } as unknown as Map,
+      } as unknown as WsMapUpdate,
       'mapCanvasLimo1Bad',
     );
     expect(spy.calls.count()).toBe(2);
@@ -181,7 +181,7 @@ describe('MapPageComponent', () => {
           [10, 20],
           [30, 40],
         ],
-      } as unknown as Map,
+      } as unknown as WsMapUpdate,
       'mapCanvasLimo1Good',
     );
     expect(ctxSpy).toHaveBeenCalledWith('2d');
@@ -237,7 +237,7 @@ describe('MapPageComponent', () => {
     component.ngOnDestroy();
     const prevPrimary = component.isPrimary;
     presence$.next(!prevPrimary);
-    maps$.next({ robot: 'limo1', width: 1, height: 1, data: [[0]] } as unknown as Map);
+    maps$.next({ robot: 'limo1', width: 1, height: 1, data: [[0]] } as unknown as WsMapUpdate);
     expect(component.isPrimary).toBe(prevPrimary);
     expect(spy).not.toHaveBeenCalled();
   });
