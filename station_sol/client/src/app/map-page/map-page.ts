@@ -68,12 +68,7 @@ export class MapPageComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   onCanvasClick(event: MouseEvent) {
-    const rect = this.canvasRef.nativeElement.getBoundingClientRect();
-    const pixelX = event.clientX - rect.left;
-    const pixelY = event.clientY - rect.top;
-
-    const robot = this.mapManager.getRobotAtPixel(pixelX, pixelY);
-    if (robot) this.mapManager.selectRobot(robot);
+    this.mapManager.handleCanvasClick(event);
   }
 
   controlsW = 600;
