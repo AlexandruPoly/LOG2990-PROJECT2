@@ -1,5 +1,7 @@
 from rclpy.node import Node
 from nav_msgs.msg import OccupancyGrid
+import math
+from geometry_msgs.msg import PoseStamped
 from rclpy.qos import (
     QoSProfile,
     ReliabilityPolicy,
@@ -18,17 +20,33 @@ class MapManager(Node):
         super().__init__('map_manager')
         self.loop = asyncio.get_event_loop()
 
-        qos = QoSProfile(
+        qos_map = QoSProfile(
             reliability=ReliabilityPolicy.RELIABLE,
             durability=DurabilityPolicy.TRANSIENT_LOCAL,
             history=HistoryPolicy.KEEP_LAST,
             depth=10
         )
 
+        qos_pose = QoSProfile(
+            reliability=ReliabilityPolicy.BEST_EFFORT,
+            durability=DurabilityPolicy.VOLATILE,
+            history=HistoryPolicy.KEEP_LAST,
+            depth=5
+        )
+
+        # --- MAP SUBS ---
         self.sub_robot1 = self.create_subscription(
-            OccupancyGrid, '/limo1/map', self.map_callback_limo1, qos)
+            OccupancyGrid, '/limo1/map', self.map_callback_limo1, qos_map)
+
         self.sub_robot2 = self.create_subscription(
-            OccupancyGrid, '/limo2/map', self.map_callback_limo2, qos)
+            OccupancyGrid, '/limo2/map', self.map_callback_limo2, qos_map)
+
+        # --- ROBOT POSE SUBS ---
+        self.pose1 = self.create_subscription(
+            PoseStamped, '/limo1/tracked_pose', self.pose_callback_limo1, qos_pose)
+
+        self.pose2 = self.create_subscription(
+            PoseStamped, '/limo2/tracked_pose', self.pose_callback_limo2, qos_pose)
 
         self.map_data = {"limo1": None, "limo2": None}
 
@@ -71,3 +89,29 @@ class MapManager(Node):
 
         asyncio.run_coroutine_threadsafe(manager_ws.send_maps(payload),
                                          self.loop)
+
+    def pose_callback_limo1(self, msg: PoseStamped):
+        self.send_pose_update("limo1", msg)
+
+    def pose_callback_limo2(self, msg: PoseStamped):
+        self.send_pose_update("limo2", msg)
+
+    def send_pose_update(self, robot, msg: PoseStamped):
+        x = msg.pose.position.x
+        y = msg.pose.position.y
+
+        # Convert quaternion to yaw
+        q = msg.pose.orientation
+        yaw = math.atan2(
+            2.0 * (q.w * q.z + q.x * q.y),
+            1.0 - 2.0 * (q.y * q.y + q.z * q.z)
+        )
+
+        payload = {
+            "robot": robot,
+            "x": x,
+            "y": y,
+            "yaw": yaw
+        }
+
+        asyncio.run_coroutine_threadsafe(manager_ws.send_robot_pose(payload), self.loop)

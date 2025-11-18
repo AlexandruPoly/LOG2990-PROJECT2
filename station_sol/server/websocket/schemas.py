@@ -24,3 +24,10 @@ class WsMapUpdate(BaseModel):
 class WsRobotStatus(BaseModel):
     robot_id: str
     state: str
+
+
+class WsRobotPose(BaseModel):
+    robot: str
+    x: float
+    y: float
+    yaw: float
