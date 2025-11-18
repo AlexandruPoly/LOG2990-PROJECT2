@@ -1,11 +1,11 @@
 import rclpy
 from rclpy.node import Node
-from std_msgs.msg import String
+from std_msgs.msg import String, Bool
 import subprocess
 import os
 import signal
 from ament_index_python.packages import get_package_share_directory
-
+import time
 
 class MissionNode(Node):
     def __init__(self):
@@ -19,6 +19,9 @@ class MissionNode(Node):
         )
         self.sub_stop = self.create_subscription(
             String, 'stop_mission', self.stop_cb, 10
+        )
+        self.explore_resume_pub = self.create_publisher(
+            Bool, 'explore/resume', 10
         )
 
         self.exploration_process = None
@@ -57,32 +60,37 @@ class MissionNode(Node):
                 self.get_logger().info('Mission not active, ignoring stop command')
                 return
             try:
-                pkg_dir = get_package_share_directory('limo_main')
-                launch_file = os.path.join(pkg_dir, 'launch', 'stop_exploration.launch.py')  
-                namespace = self.get_namespace().strip('/')        
-                cmd = ['ros2', 'launch', launch_file]
-                if namespace:
-                    cmd.extend(['namespace:=' + namespace])
-                subprocess.run(cmd, timeout=5)
+                stop_msg = Bool()
+                stop_msg.data = False
+                
+                self.explore_resume_pub.publish(stop_msg)
+                time.sleep(0.1)
+                
+                self.get_logger().info('Published stop command to explore/resume')
+
+                time.sleep(1.0)
 
                 self.get_logger().info('Terminating exploration processes')
                 os.killpg(os.getpgid(self.exploration_process.pid), signal.SIGTERM)
 
                 try:
                     self.exploration_process.wait(timeout=5)
+                    self.get_logger().info('Exploration processes terminated gracefully')
                 except subprocess.TimeoutExpired:
                     self.get_logger().warn('Forcing kill')
                     os.killpg(os.getpgid(self.exploration_process.pid), signal.SIGKILL)
 
                 self.exploration_process = None
-                self.get_logger().info('Exploration processes terminated')
+                self.get_logger().info('Mission stopped, ready for new mission')
 
             except Exception as e:
                 self.get_logger().error(f'Failed to stop exploration: {str(e)}')
                 if self.exploration_process:
-                    os.killpg(os.getpgid(self.exploration_process.pid), signal.SIGKILL)
+                    try:
+                        os.killpg(os.getpgid(self.exploration_process.pid), signal.SIGKILL)
+                    except:
+                        pass
                     self.exploration_process = None
-
 
 def main(args=None):
     rclpy.init(args=args)
