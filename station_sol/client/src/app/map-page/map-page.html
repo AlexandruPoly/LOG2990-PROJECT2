@@ -2,7 +2,13 @@
 <a routerLink="/history">Voir l'historique des missions</a>
 
 <div class="map-limo">
-  <canvas id="mapCanvasLimo1" width="400" height="400"></canvas>
+  <canvas
+    #mapCanvas
+    id="mapCanvas"
+    width="400"
+    height="400"
+    (click)="onCanvasClick($event)"
+></canvas>
 </div>
 
 @if (isPrimary) {
