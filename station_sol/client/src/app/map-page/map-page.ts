@@ -8,11 +8,12 @@ import { LogMessage } from '@app/models/log.model';
 import { Subscription } from 'rxjs';
 import { LogsSocketService } from '@app/services/websocket/logs-socket.service';
 import { RobotsSocketService } from '@app/services/websocket/robots-socket.service';
+import { RobotsPoseSocketService } from '@app/services/websocket/robots-pose-socket.service';
 import { PresenceSocketService } from '@app/services/websocket/presence-socket.service';
 import { Robot } from '@app/models/robot.model';
 import { MapsSocketService } from '@app/services/websocket/maps-socket.service';
 import { RobotStatePipe } from '@app/pipes/robot-state.pipe';
-import { Map } from '@app/models/map.model';
+import { WsMapUpdate, WsRobotPose } from 'types/websocket';
 
 @Component({
   selector: 'app-map-page',
@@ -34,27 +35,29 @@ export class MapPageComponent implements OnInit, OnDestroy {
   robots: Robot[] = [];
   isPrimary = false;
 
+  latestMapLimo1: WsMapUpdate | null = null;
+  latestPoseLimo1: WsRobotPose | null = null;
+  latestMapLimo2: WsMapUpdate | null = null;
+  latestPoseLimo2: WsRobotPose | null = null;
+
   constructor(
     private robotsSocket: RobotsSocketService,
     private logsSocket: LogsSocketService,
     private mapsSocket: MapsSocketService,
     private presenceSocket: PresenceSocketService,
+    private robotsPoseSocket: RobotsPoseSocketService,
   ) {}
 
   ngOnInit() {
     this.sub.add(
       this.logsSocket.connect().subscribe({
-        next: (log) => {
-          this.logs.push(log);
-        },
+        next: (log) => this.logs.push(log),
       }),
     );
 
     this.sub.add(
       this.presenceSocket.connect().subscribe({
-        next: (isPrimary) => {
-          this.isPrimary = isPrimary;
-        },
+        next: (isPrimary) => (this.isPrimary = isPrimary),
       }),
     );
 
@@ -73,10 +76,26 @@ export class MapPageComponent implements OnInit, OnDestroy {
     this.sub.add(
       this.mapsSocket.connect().subscribe({
         next: (map) => {
-          if (map.robot === 'limo2') {
-            console.log('Map received for limo2', map);
-            this.currentMap = map; // Store the map for coordinate transformation
-            this.renderMap(map, 'mapCanvasLimo1');
+          if (map.robot === 'limo1') {
+            this.latestMapLimo1 = map;
+            this.drawMapAndRobotLimo1();
+          } else if (map.robot === 'limo2') {
+            this.latestMapLimo2 = map;
+            this.drawMapAndRobotLimo2();
+          }
+        },
+      }),
+    );
+
+    this.sub.add(
+      this.robotsPoseSocket.connect().subscribe({
+        next: (robotPose) => {
+          if (robotPose.robot === 'limo1') {
+            this.latestPoseLimo1 = robotPose;
+            this.drawMapAndRobotLimo1();
+          } else if (robotPose.robot === 'limo2') {
+            this.latestPoseLimo2 = robotPose;
+            this.drawMapAndRobotLimo2();
           }
         },
       }),
@@ -193,7 +212,7 @@ export class MapPageComponent implements OnInit, OnDestroy {
     return window.innerHeight;
   }
 
-  renderMap(map: Map, canvasId: string) {
+  renderMap(map: any, canvasId: string) {
     const canvas = document.getElementById(canvasId) as HTMLCanvasElement;
     if (!canvas) return;
 
@@ -245,5 +264,80 @@ export class MapPageComponent implements OnInit, OnDestroy {
 
     // Draw scaled image
     ctx.drawImage(tempCanvas, offsetX, offsetY, scaledWidth, scaledHeight);
+  }
+
+  drawMapAndRobotLimo1() {
+    if (!this.latestMapLimo1) return;
+    
+    // Store the map for click-to-navigate
+    this.currentMap = this.latestMapLimo1;
+    
+    // Render the map
+    this.renderMap(this.latestMapLimo1, 'mapCanvasLimo1');
+
+    // Draw robot position if available
+    if (this.latestPoseLimo1) {
+      this.drawRobotOnCanvas('mapCanvasLimo1', this.latestMapLimo1, this.latestPoseLimo1);
+    }
+  }
+
+  drawMapAndRobotLimo2() {
+    if (!this.latestMapLimo2) return;
+    
+    // Store the map for click-to-navigate (use limo2's map)
+    this.currentMap = this.latestMapLimo2;
+    
+    // Render the map on the same canvas (replace limo1)
+    this.renderMap(this.latestMapLimo2, 'mapCanvasLimo1');
+
+    // Draw robot position if available
+    if (this.latestPoseLimo2) {
+      this.drawRobotOnCanvas('mapCanvasLimo1', this.latestMapLimo2, this.latestPoseLimo2);
+    }
+  }
+
+  drawRobotOnCanvas(canvasId: string, mapData: WsMapUpdate, robotPose: WsRobotPose) {
+    const canvas = document.getElementById(canvasId) as HTMLCanvasElement;
+    if (!canvas) return;
+    
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const { width, height, resolution, origin_x, origin_y } = mapData;
+    const { x, y, yaw } = robotPose;
+
+    // Convert robot world coordinates to map pixel coordinates
+    const mapX = (x - origin_x) / resolution;
+    const mapY = height - (y - origin_y) / resolution; // Flip Y
+
+    // Scale to canvas coordinates
+    const scaleX = canvas.width / width;
+    const scaleY = canvas.height / height;
+    const scale = Math.min(scaleX, scaleY);
+    const scaledWidth = width * scale;
+    const scaledHeight = height * scale;
+    const offsetX = (canvas.width - scaledWidth) / 2;
+    const offsetY = (canvas.height - scaledHeight) / 2;
+
+    const canvasX = offsetX + mapX * scale;
+    const canvasY = offsetY + mapY * scale;
+
+    // Draw robot as a circle with direction indicator
+    ctx.fillStyle = '#00ff00';
+    ctx.beginPath();
+    ctx.arc(canvasX, canvasY, 5, 0, 2 * Math.PI);
+    ctx.fill();
+
+    // Draw direction arrow
+    ctx.strokeStyle = '#00ff00';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(canvasX, canvasY);
+    const arrowLength = 15;
+    ctx.lineTo(
+      canvasX + arrowLength * Math.cos(-yaw), // Negative because canvas Y is flipped
+      canvasY + arrowLength * Math.sin(-yaw)
+    );
+    ctx.stroke();
   }
 }
