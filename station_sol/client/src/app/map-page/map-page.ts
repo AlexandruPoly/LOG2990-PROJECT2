@@ -76,6 +76,7 @@ export class MapPageComponent implements OnInit, OnDestroy {
     this.sub.add(
       this.mapsSocket.connect().subscribe({
         next: (map) => {
+          console.log('Received map for:', map.robot);
           if (map.robot === 'limo1') {
             this.latestMapLimo1 = map;
             this.drawMapAndRobotLimo1();
