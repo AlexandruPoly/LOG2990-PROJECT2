@@ -73,17 +73,101 @@ export class MapPageComponent implements OnInit, OnDestroy {
     this.sub.add(
       this.mapsSocket.connect().subscribe({
         next: (map) => {
-          if (map.robot === 'limo1') {
-            console.log('Map received for limo1', map);
+          if (map.robot === 'limo2') {
+            console.log('Map received for limo2', map);
+            this.currentMap = map; // Store the map for coordinate transformation
             this.renderMap(map, 'mapCanvasLimo1');
           }
         },
       }),
     );
+
+    // Setup click handler for goal pose
+    this.setupMapClickHandler();
   }
 
   ngOnDestroy(): void {
     this.sub.unsubscribe();
+  }
+
+  private currentMap: any = null;
+
+  private setupMapClickHandler() {
+    const canvas = document.getElementById('mapCanvasLimo1') as HTMLCanvasElement;
+    if (!canvas) return;
+
+    canvas.addEventListener('click', (event) => {
+      if (!this.currentMap) {
+        console.warn('No map data available yet');
+        return;
+      }
+
+      const rect = canvas.getBoundingClientRect();
+      const clickX = event.clientX - rect.left;
+      const clickY = event.clientY - rect.top;
+
+      // Transform canvas coordinates to map coordinates
+      const { width, height, resolution, origin_x, origin_y } = this.currentMap;
+
+      // Calculate scaling
+      const scaleX = canvas.width / width;
+      const scaleY = canvas.height / height;
+      const scale = Math.min(scaleX, scaleY);
+      const scaledWidth = width * scale;
+      const scaledHeight = height * scale;
+      const offsetX = (canvas.width - scaledWidth) / 2;
+      const offsetY = (canvas.height - scaledHeight) / 2;
+
+      // Check if click is within the scaled image bounds
+      if (clickX < offsetX || clickX > offsetX + scaledWidth ||
+          clickY < offsetY || clickY > offsetY + scaledHeight) {
+        console.warn('Click outside map bounds');
+        return;
+      }
+
+      // Convert click to scaled map coordinates (pixels in original map)
+      const mapX = (clickX - offsetX) / scale;
+      const mapY = (clickY - offsetY) / scale;
+
+      // Convert to ROS2 world coordinates
+      // In ROS OccupancyGrid: origin is at bottom-left, X right, Y up
+      // In canvas rendering: we draw data[y][x], so y=0 is TOP of canvas
+      // Therefore we need to flip Y when converting to world coords
+      const worldX = origin_x + mapX * resolution;
+      const worldY = origin_y + (height - mapY) * resolution;
+
+      console.log(`Canvas click: (${clickX.toFixed(0)}, ${clickY.toFixed(0)})`);
+      console.log(`Map pixel: (${mapX.toFixed(1)}, ${mapY.toFixed(1)}) of ${width}x${height}`);
+      console.log(`World coords: (${worldX.toFixed(3)}, ${worldY.toFixed(3)})`);
+      console.log(`Map origin: (${origin_x.toFixed(3)}, ${origin_y.toFixed(3)}), resolution: ${resolution}`);
+
+      this.sendGoalPose(worldX, worldY);
+    });
+  }
+
+  private sendGoalPose(x: number, y: number) {
+    const apiUrl = this.getApiBaseUrl();
+    fetch(`${apiUrl}/robots/goal_pose`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        robot_id: 'limo2', // Send to limo2 (the map being displayed)
+        x: x,
+        y: y,
+        theta: 0.0 // Default orientation
+      })
+    })
+    .then(response => response.json())
+    .then(data => console.log('Goal pose sent:', data))
+    .catch(error => console.error('Error sending goal pose:', error));
+  }
+
+  private getApiBaseUrl(): string {
+    const isHttps = window.location.protocol === 'https:';
+    const proto = isHttps ? 'https' : 'http';
+    const host = window.location.hostname || 'localhost';
+    const port = '8000';
+    return `${proto}://${host}:${port}`;
   }
 
   onHideableToggle(direction: 'left' | 'right' | 'reset', moveable: MoveableComponent) {
@@ -121,7 +205,14 @@ export class MapPageComponent implements OnInit, OnDestroy {
     if (typeof width !== 'number' || typeof height !== 'number') return;
     if (!data) return;
 
-    const imgData = ctx.createImageData(width, height);
+    // Create temporary canvas with original map size
+    const tempCanvas = document.createElement('canvas');
+    tempCanvas.width = width;
+    tempCanvas.height = height;
+    const tempCtx = tempCanvas.getContext('2d');
+    if (!tempCtx) return;
+
+    const imgData = tempCtx.createImageData(width, height);
     let idx = 0;
 
     for (let y = 0; y < height; y++) {
@@ -134,6 +225,25 @@ export class MapPageComponent implements OnInit, OnDestroy {
       }
     }
 
-    ctx.putImageData(imgData, 0, 0);
+    tempCtx.putImageData(imgData, 0, 0);
+
+    // Clear main canvas
+    ctx.fillStyle = '#1a1a1a';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Calculate scaling to fit canvas while maintaining aspect ratio
+    const scaleX = canvas.width / width;
+    const scaleY = canvas.height / height;
+    const scale = Math.min(scaleX, scaleY);
+
+    const scaledWidth = width * scale;
+    const scaledHeight = height * scale;
+
+    // Center the image
+    const offsetX = (canvas.width - scaledWidth) / 2;
+    const offsetY = (canvas.height - scaledHeight) / 2;
+
+    // Draw scaled image
+    ctx.drawImage(tempCanvas, offsetX, offsetY, scaledWidth, scaledHeight);
   }
 }
