@@ -7,6 +7,7 @@ import signal
 from ament_index_python.packages import get_package_share_directory
 import time
 
+
 class MissionNode(Node):
     def __init__(self):
         super().__init__('mission_node')
@@ -88,9 +89,10 @@ class MissionNode(Node):
                 if self.exploration_process:
                     try:
                         os.killpg(os.getpgid(self.exploration_process.pid), signal.SIGKILL)
-                    except:
-                        pass
+                    except Exception as e2:
+                        self.get_logger().error(f'Failed to force kill exploration process: {e2}')
                     self.exploration_process = None
+
 
 def main(args=None):
     rclpy.init(args=args)

@@ -5,7 +5,6 @@ import math
 from rclpy.node import Node
 from rclpy.action import ActionClient
 from std_msgs.msg import String
-from geometry_msgs.msg import PoseStamped
 from nav2_msgs.action import NavigateToPose
 
 from websocket import manager_ws
@@ -122,7 +121,6 @@ class ServerDispatcher(Node):
         )
 
     def _nav_result_callback(self, robot_id: str, future):
-        result = future.result().result
         status = future.result().status
         
         if status == 4:  # SUCCEEDED
