@@ -32,6 +32,7 @@ export class MapPageComponent implements OnInit, AfterViewInit, OnDestroy {
   logs: LogMessage[] = [];
   robots: Robot[] = [];
   isPrimary = false;
+  clickMode = 'select';
 
   @ViewChild('mapCanvas') canvasRef!: ElementRef<HTMLCanvasElement>;
 
@@ -69,6 +70,11 @@ export class MapPageComponent implements OnInit, AfterViewInit, OnDestroy {
 
   onCanvasClick(event: MouseEvent) {
     this.mapManager.handleCanvasClick(event);
+  }
+
+  setClickMode(mode: 'select' | 'geofence' | 'trajectory') {
+    this.mapManager.changeClickMode(mode);
+    this.clickMode = mode;
   }
 
   controlsW = 600;

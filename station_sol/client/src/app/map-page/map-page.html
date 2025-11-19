@@ -1,6 +1,11 @@
 <h1>Carte</h1>
 <a routerLink="/history">Voir l'historique des missions</a>
 
+<button (click)="setClickMode('select')" [disabled]="clickMode === 'select'">Mode Sélection</button>
+<button (click)="setClickMode('geofence')" [disabled]="clickMode === 'geofence'">Mode Géorepérage</button>
+<button (click)="setClickMode('trajectory')" [disabled]="clickMode === 'trajectory'">Mode Trajectoire</button>
+<h2>Mode actuel : {{ clickMode | titlecase }}</h2>
+
 <div class="map-limo">
   <canvas
     #mapCanvas

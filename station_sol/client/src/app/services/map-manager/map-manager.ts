@@ -31,6 +31,8 @@ export class MapManagerService {
 
   private fenceDraftStart: { x: number; y: number } | null = null;
 
+  public clickMode: 'select' | 'geofence' | 'trajectory' = 'select';
+
   constructor(
     private mapsSocket: MapsSocketService,
     private posesSocket: RobotsPoseSocketService
@@ -58,7 +60,16 @@ export class MapManagerService {
     );
   }
 
+  changeClickMode(mode: 'select' | 'geofence' | 'trajectory') {
+    if (this.clickMode === mode) return;
+    if (this.clickMode === 'geofence') {
+      this.fenceDraftStart = null;
+    }
+    this.clickMode = mode;
+  }
+
   handleGeofencePoint(x: number, y: number) {
+    if (this.clickMode !== 'geofence') return;
     // First click = start draft
     if (!this.fenceDraftStart) {
       this.fenceDraftStart = { x: x, y: y };
