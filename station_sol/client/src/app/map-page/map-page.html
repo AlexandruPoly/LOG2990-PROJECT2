@@ -2,13 +2,19 @@
 <a routerLink="/history">Voir l'historique des missions</a>
 
 <button (click)="setClickMode('select')" [disabled]="clickMode === 'select'">Mode Sélection</button>
-<button (click)="setClickMode('geofence')" [disabled]="clickMode === 'geofence'">Mode Géorepérage</button>
-<button (click)="setClickMode('trajectory')" [disabled]="clickMode === 'trajectory'">Mode Trajectoire</button>
+<button (click)="setClickMode('geofence')" [disabled]="clickMode === 'geofence'">
+  Mode Géorepérage
+</button>
+<button (click)="setClickMode('trajectory')" [disabled]="clickMode === 'trajectory'">
+  Mode Trajectoire
+</button>
 <h2>Mode actuel : {{ clickMode | titlecase }}</h2>
 <label>
-  <input type="checkbox" 
-         [checked]="mapManager.debugMode" 
-         (change)="mapManager.debugMode = $any($event.target).checked">
+  <input
+    type="checkbox"
+    [checked]="mapManager.debugMode"
+    (change)="mapManager.debugMode = $any($event.target).checked"
+  />
   Debug Mode
 </label>
 
@@ -19,7 +25,7 @@
     width="600"
     height="600"
     (click)="onCanvasClick($event)"
-></canvas>
+  ></canvas>
 </div>
 
 @if (isPrimary) {

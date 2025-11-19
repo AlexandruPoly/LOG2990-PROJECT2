@@ -5,8 +5,16 @@ import { WsMapUpdate, WsRobotPose } from 'types/websocket';
 import { Subscription } from 'rxjs';
 
 // Interfaces claires pour le typage
-interface Point { x: number; y: number; }
-interface Geofence { x1: number; y1: number; x2: number; y2: number; }
+interface Point {
+  x: number;
+  y: number;
+}
+interface Geofence {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+}
 
 @Injectable({ providedIn: 'root' })
 export class MapManagerService {
@@ -33,9 +41,9 @@ export class MapManagerService {
 
   // Interactive States
   targetGoal: (Point & { theta: number }) | null = null;
-  
+
   // IMPORTANT: On stocke le Geofence en COORDONNÉES MONDE (mètres) pour qu'il reste collé à la carte si on zoom/resize
-  geofenceWorld: Geofence | null = null; 
+  geofenceWorld: Geofence | null = null;
   private fenceDraftStartPixels: Point | null = null; // Temporaire pendant le clic
 
   public clickMode: 'select' | 'geofence' | 'trajectory' = 'select';
@@ -43,17 +51,17 @@ export class MapManagerService {
 
   // Config
   private readonly COLORS = {
-    limo1: "#3498db",
-    limo2: "#e67e22",
-    goal: "#2ecc71",
-    highlight: "#f1c40f",
-    geofence: "#ff0000"
+    limo1: '#3498db',
+    limo2: '#e67e22',
+    goal: '#2ecc71',
+    highlight: '#f1c40f',
+    geofence: '#ff0000',
   };
   private readonly HIT_RADIUS_PX = 20;
 
   constructor(
     private mapsSocket: MapsSocketService,
-    private posesSocket: RobotsPoseSocketService
+    private posesSocket: RobotsPoseSocketService,
   ) {
     this.initializeWebsocketSubscriptions();
   }
@@ -63,15 +71,19 @@ export class MapManagerService {
   }
 
   private initializeWebsocketSubscriptions() {
-    this.sub.add(this.mapsSocket.connect().subscribe(map => {
-      this.updateMap(map); // Met à jour les données ET l'offscreen canvas
-      this.draw();
-    }));
+    this.sub.add(
+      this.mapsSocket.connect().subscribe((map) => {
+        this.updateMap(map); // Met à jour les données ET l'offscreen canvas
+        this.draw();
+      }),
+    );
 
-    this.sub.add(this.posesSocket.connect().subscribe(pose => {
-      this.updatePose(pose);
-      this.draw(); // On redessine juste, sans recalculer les pixels de la map
-    }));
+    this.sub.add(
+      this.posesSocket.connect().subscribe((pose) => {
+        this.updatePose(pose);
+        this.draw(); // On redessine juste, sans recalculer les pixels de la map
+      }),
+    );
   }
 
   // --- CORE: COORDINATE TRANSFORMS ---
@@ -90,7 +102,7 @@ export class MapManagerService {
     // 2. Map Grid -> Canvas Screen
     return {
       x: offsetX + mapPx * scale,
-      y: offsetY + mapPy * scale
+      y: offsetY + mapPy * scale,
     };
   }
 
@@ -101,8 +113,12 @@ export class MapManagerService {
     const map = this.map;
 
     // Check bounds
-    if (px < offsetX || px > offsetX + map.width * scale ||
-        py < offsetY || py > offsetY + map.height * scale) {
+    if (
+      px < offsetX ||
+      px > offsetX + map.width * scale ||
+      py < offsetY ||
+      py > offsetY + map.height * scale
+    ) {
       return null;
     }
 
@@ -120,9 +136,9 @@ export class MapManagerService {
   // --- LOGIC: UPDATES ---
 
   updateMap(map: WsMapUpdate) {
-    if (map.robot === "limo2") return;
+    if (map.robot === 'limo2') return;
     this.map = map;
-    
+
     // PERFORMANCE: On génère l'image de la carte UNE SEULE FOIS ici
     this.generateOffscreenMap(map);
   }
@@ -135,9 +151,9 @@ export class MapManagerService {
       this.startPoses[pose.robot] = { x: pose.x, y: pose.y };
       console.log(`Start position captured for ${pose.robot}:`, this.startPoses[pose.robot]);
     }
-    
+
     // Optimization: Only draw if we are not dragging/calculating something heavy
-    this.draw(); 
+    this.draw();
   }
 
   // --- RENDERING ---
@@ -149,10 +165,10 @@ export class MapManagerService {
     }
     this.offscreenCanvas.width = map.width;
     this.offscreenCanvas.height = map.height;
-    
+
     const ctx = this.offscreenCanvas.getContext('2d')!;
     const imgData = ctx.createImageData(map.width, map.height);
-    
+
     // Remplissage des pixels (Lourd en CPU, fait seulement ici)
     let idx = 0;
     for (let y = 0; y < map.height; y++) {
@@ -184,17 +200,23 @@ export class MapManagerService {
     const scale = Math.min(canvasW / mapW, canvasH / mapH);
     const scaledW = mapW * scale;
     const scaledH = mapH * scale;
-    
+
     this.transform = {
       scale,
       offsetX: (canvasW - scaledW) / 2,
-      offsetY: (canvasH - scaledH) / 2
+      offsetY: (canvasH - scaledH) / 2,
     };
 
     ctx.imageSmoothingEnabled = false;
     // Dessin ultra-rapide de l'image pré-générée
-    ctx.drawImage(this.offscreenCanvas, this.transform.offsetX, this.transform.offsetY, scaledW, scaledH);
-    
+    ctx.drawImage(
+      this.offscreenCanvas,
+      this.transform.offsetX,
+      this.transform.offsetY,
+      scaledW,
+      scaledH,
+    );
+
     return ctx;
   }
 
@@ -206,7 +228,7 @@ export class MapManagerService {
       const screen = this.worldToCanvas(pos.x, pos.y);
       if (!screen) return;
 
-      const color = this.COLORS[robot as keyof typeof this.COLORS] || "#aaaaaa";
+      const color = this.COLORS[robot as keyof typeof this.COLORS] || '#aaaaaa';
 
       ctx.save();
       ctx.translate(screen.x, screen.y);
@@ -215,17 +237,17 @@ export class MapManagerService {
       ctx.strokeStyle = color;
       ctx.lineWidth = 1;
       ctx.setLineDash([3, 3]); // Dashed line to indicate "ghost/past" state
-      
+
       ctx.beginPath();
       ctx.arc(0, 0, 6, 0, 2 * Math.PI); // 6px radius
       ctx.stroke();
 
       // Optional: Add a small text letter "S"
       ctx.fillStyle = color;
-      ctx.font = "8px Arial";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText("S", 0, 0);
+      ctx.font = '8px Arial';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('S', 0, 0);
 
       ctx.restore();
     });
@@ -239,8 +261,8 @@ export class MapManagerService {
     ctx.translate(screenPos.x, screenPos.y);
     ctx.rotate(-pose.yaw);
 
-    const color = this.COLORS[pose.robot as keyof typeof this.COLORS] || "#aaaaaa";
-    
+    const color = this.COLORS[pose.robot as keyof typeof this.COLORS] || '#aaaaaa';
+
     ctx.fillStyle = color;
     ctx.beginPath();
     ctx.moveTo(12, 0);
@@ -266,10 +288,20 @@ export class MapManagerService {
     ctx.fillStyle = this.COLORS.goal;
     ctx.lineWidth = 2;
 
-    ctx.beginPath(); ctx.arc(0, 0, 8, 0, 2 * Math.PI); ctx.stroke(); // Cercle
-    ctx.beginPath(); ctx.arc(0, 0, 2, 0, 2 * Math.PI); ctx.fill();   // Point
-    ctx.beginPath(); ctx.moveTo(-4, 0); ctx.lineTo(4, 0); ctx.stroke(); // Croix H
-    ctx.beginPath(); ctx.moveTo(0, -4); ctx.lineTo(0, 4); ctx.stroke(); // Croix V
+    ctx.beginPath();
+    ctx.arc(0, 0, 8, 0, 2 * Math.PI);
+    ctx.stroke(); // Cercle
+    ctx.beginPath();
+    ctx.arc(0, 0, 2, 0, 2 * Math.PI);
+    ctx.fill(); // Point
+    ctx.beginPath();
+    ctx.moveTo(-4, 0);
+    ctx.lineTo(4, 0);
+    ctx.stroke(); // Croix H
+    ctx.beginPath();
+    ctx.moveTo(0, -4);
+    ctx.lineTo(0, 4);
+    ctx.stroke(); // Croix V
 
     ctx.restore();
   }
@@ -280,7 +312,7 @@ export class MapManagerService {
     // Convertir les coins Monde -> Écran pour le dessin
     const p1 = this.worldToCanvas(this.geofenceWorld.x1, this.geofenceWorld.y1);
     const p2 = this.worldToCanvas(this.geofenceWorld.x2, this.geofenceWorld.y2);
-    
+
     if (!p1 || !p2) return;
 
     const x = Math.min(p1.x, p2.x);
@@ -304,7 +336,7 @@ export class MapManagerService {
     this.renderStartPoses(ctx);
 
     // Robots
-    Object.values(this.poses).forEach(pose => {
+    Object.values(this.poses).forEach((pose) => {
       if (pose) this.renderRobot(ctx, pose);
     });
 
@@ -313,10 +345,10 @@ export class MapManagerService {
 
     // Geofence
     this.renderGeofence(ctx);
-    
+
     // Check Alert (Example)
-    if (this.poses["limo1"] && this.isRobotOutsideGeofence('limo1')) {
-        console.warn('Limo1 out of bounds!');
+    if (this.poses['limo1'] && this.isRobotOutsideGeofence('limo1')) {
+      console.warn('Limo1 out of bounds!');
     }
   }
 
@@ -327,7 +359,6 @@ export class MapManagerService {
     const rect = this.canvas.getBoundingClientRect();
     const px = event.clientX - rect.left;
     const py = event.clientY - rect.top;
-
 
     // --- DEBUG HOOK ---
     if (this.debugMode) {
@@ -348,19 +379,24 @@ export class MapManagerService {
         this.fenceDraftStartPixels = { x: px, y: py };
       } else {
         // Deuxième clic : on convertit tout en MONDE immédiatement
-        const startWorld = this.canvasClickToWorld(this.fenceDraftStartPixels.x, this.fenceDraftStartPixels.y);
+        const startWorld = this.canvasClickToWorld(
+          this.fenceDraftStartPixels.x,
+          this.fenceDraftStartPixels.y,
+        );
         const endWorld = this.canvasClickToWorld(px, py);
 
         if (startWorld && endWorld) {
           this.geofenceWorld = {
-            x1: startWorld.x, y1: startWorld.y,
-            x2: endWorld.x,   y2: endWorld.y
+            x1: startWorld.x,
+            y1: startWorld.y,
+            x2: endWorld.x,
+            y2: endWorld.y,
           };
         }
         this.fenceDraftStartPixels = null;
         this.draw();
       }
-    } 
+    }
     // 3. Trajectory Logic
     else if (this.clickMode === 'trajectory') {
       const worldPos = this.canvasClickToWorld(px, py);
@@ -380,7 +416,7 @@ export class MapManagerService {
 
       const dx = px - screenPos.x;
       const dy = py - screenPos.y;
-      if (dx*dx + dy*dy <= this.HIT_RADIUS_PX * this.HIT_RADIUS_PX) return name;
+      if (dx * dx + dy * dy <= this.HIT_RADIUS_PX * this.HIT_RADIUS_PX) return name;
     }
     return null;
   }
@@ -388,7 +424,7 @@ export class MapManagerService {
   // --- LOGIC HELPERS ---
 
   selectRobot(robot: string | null) {
-    this.selectedRobot = (this.selectedRobot === robot) ? null : robot;
+    this.selectedRobot = this.selectedRobot === robot ? null : robot;
     this.draw();
   }
 
@@ -403,7 +439,7 @@ export class MapManagerService {
     const minY = Math.min(this.geofenceWorld.y1, this.geofenceWorld.y2);
     const maxY = Math.max(this.geofenceWorld.y1, this.geofenceWorld.y2);
 
-    return (pose.x < minX || pose.x > maxX || pose.y < minY || pose.y > maxY);
+    return pose.x < minX || pose.x > maxX || pose.y < minY || pose.y > maxY;
   }
 
   // --- API ---
@@ -420,12 +456,12 @@ export class MapManagerService {
         robot_id: robotId,
         x: x,
         y: y,
-        theta: theta
-      })
+        theta: theta,
+      }),
     })
-    .then(response => response.json())
-    .then(data => console.log('Goal pose sent successfully:', data))
-    .catch(error => console.error('Error sending goal pose:', error));
+      .then((response) => response.json())
+      .then((data) => console.log('Goal pose sent successfully:', data))
+      .catch((error) => console.error('Error sending goal pose:', error));
   }
 
   private getApiBaseUrl(): string {
@@ -438,7 +474,7 @@ export class MapManagerService {
 
   private logClickDebugInfo(screenX: number, screenY: number) {
     if (!this.map) {
-      console.warn("Debug: No map loaded.");
+      console.warn('Debug: No map loaded.');
       return;
     }
 
@@ -459,23 +495,31 @@ export class MapManagerService {
     const worldY = origin_y + (height - mapPy) * resolution;
 
     // 3. Get Data Value (0-100, -1, or 255 depending on format)
-    let pixelValue = "N/A";
+    let pixelValue = 'N/A';
     if (isInside) {
       // In 1D array flat map: data[y][x] or data[y * width + x]
       // Assuming your type WsMapUpdate has data as number[][] based on previous code:
-      pixelValue = data[mapPy] ? data[mapPy][mapPx]?.toString() : "Undefined";
+      pixelValue = data[mapPy] ? data[mapPy][mapPx]?.toString() : 'Undefined';
     }
 
     // 4. Pretty Print
     console.group(`📍 Click Debug (${Math.round(screenX)}, ${Math.round(screenY)})`);
-    console.log(`%c Screen (Canvas):`, 'color: #3498db', `x=${screenX.toFixed(0)}, y=${screenY.toFixed(0)}`);
-    
+    console.log(
+      `%c Screen (Canvas):`,
+      'color: #3498db',
+      `x=${screenX.toFixed(0)}, y=${screenY.toFixed(0)}`,
+    );
+
     if (isInside) {
-        console.log(`%c Map Grid (Idx):`, 'color: #e67e22',  `x=${mapPx}, y=${mapPy}`);
-        console.log(`%c Map Value:`,      'color: #e74c3c',  `${pixelValue} (0=Free, 100=Occupied)`);
-        console.log(`%c World (Meters):`, 'color: #2ecc71',  `x=${worldX.toFixed(4)}, y=${worldY.toFixed(4)}`);
+      console.log(`%c Map Grid (Idx):`, 'color: #e67e22', `x=${mapPx}, y=${mapPy}`);
+      console.log(`%c Map Value:`, 'color: #e74c3c', `${pixelValue} (0=Free, 100=Occupied)`);
+      console.log(
+        `%c World (Meters):`,
+        'color: #2ecc71',
+        `x=${worldX.toFixed(4)}, y=${worldY.toFixed(4)}`,
+      );
     } else {
-        console.log(`%c OUT OF BOUNDS`, 'color: red; font-weight: bold');
+      console.log(`%c OUT OF BOUNDS`, 'color: red; font-weight: bold');
     }
     console.groupEnd();
   }

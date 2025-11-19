@@ -44,19 +44,17 @@ export class MapPageComponent implements OnInit, AfterViewInit, OnDestroy {
   ) {}
 
   ngOnInit() {
+    this.sub.add(this.logsSocket.connect().subscribe((log) => this.logs.push(log)));
+
     this.sub.add(
-      this.logsSocket.connect().subscribe(log => this.logs.push(log))
+      this.presenceSocket.connect().subscribe((isPrimary) => (this.isPrimary = isPrimary)),
     );
 
     this.sub.add(
-      this.presenceSocket.connect().subscribe(isPrimary => this.isPrimary = isPrimary)
-    );
-
-    this.sub.add(
-      this.robotsSocket.connect().subscribe(robot => {
+      this.robotsSocket.connect().subscribe((robot) => {
         if (robot.robot_id === 'limo1') this.robots[0] = robot;
         else if (robot.robot_id === 'limo2') this.robots[1] = robot;
-      })
+      }),
     );
   }
 
@@ -93,6 +91,10 @@ export class MapPageComponent implements OnInit, AfterViewInit, OnDestroy {
   logsW = 300;
   logsH = 600;
 
-  get rightX() { return window.innerWidth; }
-  get bottomY() { return window.innerHeight; }
+  get rightX() {
+    return window.innerWidth;
+  }
+  get bottomY() {
+    return window.innerHeight;
+  }
 }

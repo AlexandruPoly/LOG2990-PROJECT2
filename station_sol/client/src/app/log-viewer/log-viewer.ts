@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, ElementRef, ViewChild, AfterViewChecked } from '@angular/core';
+import { Component, Input, Output, EventEmitter, ElementRef, ViewChild } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { LogMessage } from '@app/models/log.model';
 import { MatIconModule } from '@angular/material/icon';
@@ -49,8 +49,8 @@ export class LogViewerComponent {
       try {
         const el = this.logContent.nativeElement;
         el.scrollTop = el.scrollHeight;
-      } catch (e) {
-        // ignore
+      } catch (err) {
+        console.error('Failed to auto-scroll log viewer:', err);
       }
       this._lastLogCount = currentCount;
     }
