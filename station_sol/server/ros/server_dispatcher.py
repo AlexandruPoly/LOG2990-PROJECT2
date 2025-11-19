@@ -1,8 +1,11 @@
 import asyncio
 import json
+import math
 
 from rclpy.node import Node
+from rclpy.action import ActionClient
 from std_msgs.msg import String
+from nav2_msgs.action import NavigateToPose
 
 from websocket import manager_ws
 
@@ -17,6 +20,9 @@ class ServerDispatcher(Node):
         self.status_sub = self.create_subscription(
             String, '/fleet/status', self.status_callback, 10
         )
+
+        # Nav2 action clients for each robot
+        self.nav_clients = {}
 
         self.robot_states = {}
 
@@ -40,3 +46,88 @@ class ServerDispatcher(Node):
 
         except Exception as e:
             self.get_logger().error(f"Failed to parse status: {e}")
+
+    def publish_goal_pose(self, robot_id: str, x: float, y: float, theta: float) -> bool:
+        try:
+            # Create action client for this robot if it doesn't exist
+            action_name = f"/{robot_id}/navigate_to_pose"
+            if robot_id not in self.nav_clients:
+                self.nav_clients[robot_id] = ActionClient(
+                    self, NavigateToPose, action_name
+                )
+                self.get_logger().info(f"Created Nav2 action client for {action_name}")
+
+            # Create the goal message
+            goal_msg = NavigateToPose.Goal()
+            goal_msg.pose.header.stamp = self.get_clock().now().to_msg()
+            # Use namespaced frame_id (e.g., "limo2/map")
+            goal_msg.pose.header.frame_id = f"{robot_id}/map"
+            goal_msg.pose.pose.position.x = x
+            goal_msg.pose.pose.position.y = y
+            goal_msg.pose.pose.position.z = 0.0
+
+            # Convert theta to quaternion (simple 2D rotation around Z-axis)
+            goal_msg.pose.pose.orientation.x = 0.0
+            goal_msg.pose.pose.orientation.y = 0.0
+            goal_msg.pose.pose.orientation.z = math.sin(theta / 2.0)
+            goal_msg.pose.pose.orientation.w = math.cos(theta / 2.0)
+
+            # Wait for the action server (with timeout)
+            client = self.nav_clients[robot_id]
+            if not client.wait_for_server(timeout_sec=2.0):
+                self.get_logger().warn(
+                    f"Nav2 action server {action_name} not available"
+                )
+                return False
+
+            # Send the goal asynchronously with callback
+            send_goal_future = client.send_goal_async(
+                goal_msg,
+                feedback_callback=lambda feedback: self._nav_feedback_callback(robot_id, feedback)
+            )
+            send_goal_future.add_done_callback(
+                lambda future: self._nav_response_callback(robot_id, future)
+            )
+            
+            self.get_logger().info(
+                f"Sent navigation goal to {action_name}: x={x:.3f}, y={y:.3f}, theta={theta:.3f}, frame={robot_id}/map"
+            )
+            return True
+
+        except Exception as e:
+            self.get_logger().error(f"Failed to send navigation goal: {e}")
+            return False
+
+    def _nav_feedback_callback(self, robot_id: str, feedback_msg):
+        # Log navigation feedback (distance remaining, etc.)
+        feedback = feedback_msg.feedback
+        if hasattr(feedback, 'distance_remaining'):
+            self.get_logger().info(
+                f"[{robot_id}] Navigation progress: {feedback.distance_remaining:.2f}m remaining"
+            )
+
+    def _nav_response_callback(self, robot_id: str, future):
+        goal_handle = future.result()
+        if not goal_handle.accepted:
+            self.get_logger().warn(f"[{robot_id}] Navigation goal was rejected")
+            return
+
+        self.get_logger().info(f"[{robot_id}] Navigation goal accepted")
+
+        # Get the result
+        result_future = goal_handle.get_result_async()
+        result_future.add_done_callback(
+            lambda future: self._nav_result_callback(robot_id, future)
+        )
+
+    def _nav_result_callback(self, robot_id: str, future):
+        status = future.result().status
+        
+        if status == 4:  # SUCCEEDED
+            self.get_logger().info(f"[{robot_id}] Navigation SUCCEEDED!")
+        elif status == 5:  # CANCELED
+            self.get_logger().warn(f"[{robot_id}] Navigation was CANCELED")
+        elif status == 6:  # ABORTED
+            self.get_logger().error(f"[{robot_id}] Navigation ABORTED (goal unreachable or failed)")
+        else:
+            self.get_logger().warn(f"[{robot_id}] Navigation ended with status: {status}")

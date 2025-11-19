@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, AfterViewInit, ViewChild, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { MoveableComponent } from './moveable/moveable';
@@ -8,12 +8,10 @@ import { LogMessage } from '@app/models/log.model';
 import { Subscription } from 'rxjs';
 import { LogsSocketService } from '@app/services/websocket/logs-socket.service';
 import { RobotsSocketService } from '@app/services/websocket/robots-socket.service';
-import { RobotsPoseSocketService } from '@app/services/websocket/robots-pose-socket.service';
 import { PresenceSocketService } from '@app/services/websocket/presence-socket.service';
 import { Robot } from '@app/models/robot.model';
-import { MapsSocketService } from '@app/services/websocket/maps-socket.service';
 import { RobotStatePipe } from '@app/pipes/robot-state.pipe';
-import { WsMapUpdate, WsRobotPose } from 'types/websocket';
+import { MapManagerService } from '@app/services/map-manager/map-manager';
 
 @Component({
   selector: 'app-map-page',
@@ -29,142 +27,52 @@ import { WsMapUpdate, WsRobotPose } from 'types/websocket';
     RobotStatePipe,
   ],
 })
-export class MapPageComponent implements OnInit, OnDestroy {
+export class MapPageComponent implements OnInit, AfterViewInit, OnDestroy {
   private sub: Subscription = new Subscription();
   logs: LogMessage[] = [];
   robots: Robot[] = [];
   isPrimary = false;
+  clickMode = 'select';
 
-  latestMapLimo1: WsMapUpdate | null = null;
-  latestPoseLimo1: WsRobotPose | null = null;
+  @ViewChild('mapCanvas') canvasRef!: ElementRef<HTMLCanvasElement>;
 
   constructor(
     private robotsSocket: RobotsSocketService,
     private logsSocket: LogsSocketService,
-    private mapsSocket: MapsSocketService,
     private presenceSocket: PresenceSocketService,
-    private robotsPoseSocket: RobotsPoseSocketService,
+    public mapManager: MapManagerService,
   ) {}
 
   ngOnInit() {
+    this.sub.add(this.logsSocket.connect().subscribe((log) => this.logs.push(log)));
+
     this.sub.add(
-      this.logsSocket.connect().subscribe({
-        next: (log) => this.logs.push(log),
-      }),
+      this.presenceSocket.connect().subscribe((isPrimary) => (this.isPrimary = isPrimary)),
     );
 
     this.sub.add(
-      this.presenceSocket.connect().subscribe({
-        next: (isPrimary) => (this.isPrimary = isPrimary),
+      this.robotsSocket.connect().subscribe((robot) => {
+        if (robot.robot_id === 'limo1') this.robots[0] = robot;
+        else if (robot.robot_id === 'limo2') this.robots[1] = robot;
       }),
     );
+  }
 
-    this.sub.add(
-      this.robotsSocket.connect().subscribe({
-        next: (robot) => {
-          if (robot.robot_id === 'limo1') {
-            this.robots[0] = robot;
-          } else if (robot.robot_id === 'limo2') {
-            this.robots[1] = robot;
-          }
-        },
-      }),
-    );
-
-    this.sub.add(
-      this.mapsSocket.connect().subscribe({
-        next: (map) => {
-          if (map.robot === 'limo1') {
-            this.latestMapLimo1 = map;
-            this.drawMapAndRobot();
-          }
-        },
-      }),
-    );
-
-    this.sub.add(
-      this.robotsPoseSocket.connect().subscribe({
-        next: (robotPose) => {
-          if (robotPose.robot === 'limo1') {
-            this.latestPoseLimo1 = robotPose;
-            this.drawMapAndRobot();
-          }
-        },
-      }),
-    );
+  ngAfterViewInit() {
+    this.mapManager.registerCanvas(this.canvasRef.nativeElement);
   }
 
   ngOnDestroy(): void {
     this.sub.unsubscribe();
   }
 
-  drawMapAndRobot() {
-    const map = this.latestMapLimo1;
-    const pose = this.latestPoseLimo1;
-
-    if (!map) return;
-
-    const ctx = this.renderMap(map, 'mapCanvasLimo1');
-    if (!ctx) return;
-
-    if (pose) {
-      this.renderRobot(ctx, map, pose);
-    }
+  onCanvasClick(event: MouseEvent) {
+    this.mapManager.handleCanvasClick(event);
   }
 
-  renderMap(map: WsMapUpdate, canvasId: string): CanvasRenderingContext2D | null {
-    const canvas = document.getElementById(canvasId) as HTMLCanvasElement;
-    if (!canvas) return null;
-
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return null;
-
-    const { width, height, data } = map;
-
-    if (typeof width !== 'number' || typeof height !== 'number') return null;
-    if (!data) return null;
-
-    const imgData = ctx.createImageData(width, height);
-    let idx = 0;
-
-    for (let y = 0; y < height; y++) {
-      for (let x = 0; x < width; x++) {
-        const value = data[y][x];
-        imgData.data[idx++] = value;
-        imgData.data[idx++] = value;
-        imgData.data[idx++] = value;
-        imgData.data[idx++] = 255;
-      }
-    }
-
-    ctx.putImageData(imgData, 0, 0);
-    return ctx;
-  }
-
-  renderRobot(ctx: CanvasRenderingContext2D, map: WsMapUpdate, pose: WsRobotPose) {
-    const { x, y, yaw } = pose;
-    const { origin_x, origin_y, resolution, height } = map;
-
-    // Convert world → pixel
-    const pixelX = (x - origin_x) / resolution;
-    const pixelY = height - (y - origin_y) / resolution;
-
-    const robotSize = 10;
-
-    ctx.save();
-    ctx.translate(pixelX, pixelY);
-    ctx.rotate(-yaw);
-
-    ctx.beginPath();
-    ctx.moveTo(robotSize, 0);
-    ctx.lineTo(-robotSize, robotSize / 2);
-    ctx.lineTo(-robotSize, -robotSize / 2);
-    ctx.closePath();
-
-    ctx.fillStyle = 'red';
-    ctx.fill();
-
-    ctx.restore();
+  setClickMode(mode: 'select' | 'geofence' | 'trajectory') {
+    this.mapManager.setClickMode(mode);
+    this.clickMode = mode;
   }
 
   onHideableToggle(direction: 'left' | 'right' | 'reset', moveable: MoveableComponent) {

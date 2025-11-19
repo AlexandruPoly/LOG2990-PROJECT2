@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, ElementRef, ViewChild } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { LogMessage } from '@app/models/log.model';
 import { MatIconModule } from '@angular/material/icon';
@@ -27,6 +27,9 @@ export class LogViewerComponent {
   @Input() theme: 'dark' | 'light' = 'light';
   @Output() closed = new EventEmitter<void>();
 
+  @ViewChild('logContent') private logContent?: ElementRef<HTMLElement>;
+  private _lastLogCount = 0;
+
   get isArray(): boolean {
     return Array.isArray(this.logs);
   }
@@ -37,6 +40,20 @@ export class LogViewerComponent {
     if (!this.maxItems || this.maxItems <= 0) return this.logArray;
     const len = this.logArray.length;
     return len <= this.maxItems ? this.logArray : this.logArray.slice(len - this.maxItems);
+  }
+
+  ngAfterViewChecked(): void {
+    // Auto-scroll to bottom when new logs arrive
+    const currentCount = this.trimmedLogs.length;
+    if (this.logContent && currentCount !== this._lastLogCount) {
+      try {
+        const el = this.logContent.nativeElement;
+        el.scrollTop = el.scrollHeight;
+      } catch (err) {
+        console.error('Failed to auto-scroll log viewer:', err);
+      }
+      this._lastLogCount = currentCount;
+    }
   }
 
   onClose() {
