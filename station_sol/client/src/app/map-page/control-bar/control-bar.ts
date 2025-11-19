@@ -20,7 +20,7 @@ export class ControlBarComponent implements OnInit, OnDestroy {
     private requests: Requests,
     private robotsService: RobotsService,
   ) {}
-
+  
   isRunning = false;
   private robotSubscription?: Subscription;
   @Input() selectedRobotId: string | null = null;
@@ -72,6 +72,9 @@ export class ControlBarComponent implements OnInit, OnDestroy {
     }
   }
   
+  returnToBase() {
+  throw new Error('Method not implemented.');
+  }
   identify() {
     const targetId = this.selectedRobotId ?? 'limo1';
     this.requests.post('robots/identify', { robot_ids: [targetId] }).subscribe({

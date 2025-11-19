@@ -1,5 +1,15 @@
 <h1>Carte</h1>
-<a routerLink="/history">Voir l'historique des missions</a>
+<a
+  routerLink="/history"
+  class="history-button"
+  mat-raised-button
+  color="primary"
+  aria-label="Voir l'historique des missions"
+  [style.height.px]="controlsH + 5"
+>
+  <mat-icon aria-hidden="true">history</mat-icon>
+  <span>Historique des missions</span>
+</a>
 
 <div class="map-limo">
   <canvas id="mapCanvasLimo1" width="400" height="400"></canvas>
@@ -23,14 +33,15 @@
   [width]="logsW"
   [height]="logsH"
   [hideable]="true"
+  [disableHover]="true"
   icon="description"
   title="Logs"
 >
   <app-log-viewer [logs]="logs" title="Logs en direct" [showHeader]="false"></app-log-viewer>
 </app-moveable>
 <app-moveable
-  [initialX]="5"
-  [initialY]="5"
+  [initialX]="25"
+  [initialY]="65"
   [width]="infosW"
   [height]="infosH"
   [hideable]="true"
@@ -43,8 +54,8 @@
 </app-moveable>
 
 <app-moveable
-  [initialX]="5"
-  [initialY]="bottomY - infosH - 5"
+  [initialX]="25"
+  [initialY]="infosH + 100"
   [width]="infosW"
   [height]="infosH"
   [hideable]="true"

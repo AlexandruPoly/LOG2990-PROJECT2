@@ -45,3 +45,46 @@ h1 {
   border: 4px solid #0a0;
   box-shadow: 0 0 15px rgba(0, 255, 0, 0.5);
 }
+
+.history-button {
+  position: fixed;
+  left: 5px;
+  bottom: 5px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 1rem; 
+  min-height: 0;   
+  font-weight: 600;
+  font-size: 1.05rem; 
+  letter-spacing: 0.3px;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  text-decoration: none;
+  z-index: 1200;
+  transition: box-shadow 0.2s ease, transform 0.15s ease;
+  overflow: visible;
+}
+.history-button .mat-button-wrapper {
+  display: inline-flex;
+  align-items: center;
+  height: 100%;
+}
+.history-button mat-icon {
+  width: 24px;
+  height: 24px;
+  font-size: 24px;
+  line-height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.history-button:hover {
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+  transform: translateY(-2px);
+}
+.history-button:active {
+  transform: translateY(0);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+}

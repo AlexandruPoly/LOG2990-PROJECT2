@@ -8,21 +8,21 @@ $custom-typography: (
   regular-weight: 400,
 );
 
-// Définir le thème Material
 $theme: mat.define-theme(
   (
     color: (
       theme-type: light,
       primary: mat.$blue-palette,
-      tertiary: mat.$rose-palette,
+      tertiary: mat.$orange-palette,
     ),
     typography: $custom-typography,
   )
 );
 
 // Couleurs globales de sélection de robot dérivées du thème
-$robot-selected-limo1-color: mat.get-theme-color($theme, primary);
-$robot-selected-limo2-color: mat.get-theme-color($theme, tertiary);
+$robot-selected-limo1-color: #76adff;
+// Couleur personnalisée, orange plus clair, pour Limo2
+$robot-selected-limo2-color: #ffae58;
 
 @include mat.all-component-themes($theme);
 
@@ -41,17 +41,3 @@ body {
   font-family: 'Arial', sans-serif;
 }
 
-/* Expose robot selection colors as CSS variables for templates/ngStyle usage */
-:root {
-  --robot-selected-limo1-color: #{$robot-selected-limo1-color};
-  --robot-selected-limo2-color: #{$robot-selected-limo2-color};
-}
-
-html,
-body {
-  margin: 0;
-  padding: 0;
-  height: 100%;
-  width: 100%;
-  font-family: 'Arial', sans-serif;
-}

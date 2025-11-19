@@ -2,6 +2,8 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { MoveableComponent } from './moveable/moveable';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
 import { LogViewerComponent } from '../log-viewer/log-viewer';
 import { ControlBarComponent } from './control-bar/control-bar';
 import { LogMessage } from '@app/models/log.model';
@@ -26,7 +28,9 @@ import { WsMapUpdate, WsRobotPose } from 'types/websocket';
     MoveableComponent,
     ControlBarComponent,
     LogViewerComponent,
-    RobotStatePipe
+    RobotStatePipe,
+    MatButtonModule,
+    MatIconModule
 ],
 })
 export class MapPageComponent implements OnInit, OnDestroy {
@@ -183,7 +187,7 @@ export class MapPageComponent implements OnInit, OnDestroy {
   controlsW = 800;
   controlsH = 40;
   infosW = 300;
-  infosH = 400;
+  infosH = 300;
   logsW = 300;
   logsH = 600;
 

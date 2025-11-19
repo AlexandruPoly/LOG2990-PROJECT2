@@ -10,28 +10,7 @@ import { LogMessage } from '@app/models/log.model';
 export class MissionsService {
   constructor(private requests: Requests) {}
 
-  private missionList: Mission[] = [
-    {
-      id: 1,
-      start_time: new Date().toISOString(),
-      end_time: null,
-      distance: 100,
-      is_simulation: true,
-      robots: [{ robot_id: 'limo1', state: RobotState.Waiting }],
-      duration: 5,
-      logs: ['Mission 1 logs'] as unknown as LogMessage[],
-    },
-    {
-      id: 2,
-      start_time: new Date().toISOString(),
-      end_time: null,
-      distance: 200,
-      is_simulation: false,
-      robots: [{ robot_id: 'limo2', state: RobotState.InAction }],
-      duration: 10,
-      logs: ['Mission 2 logs'] as unknown as LogMessage[],
-    },
-  ];
+  private missionList: Mission[] = [];
 
   getRandomMission(): Mission {
     const randomIndex = Math.floor(Math.random() * this.missionList.length);

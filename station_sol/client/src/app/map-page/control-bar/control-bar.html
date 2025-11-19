@@ -8,6 +8,14 @@
         <mat-icon>{{ isRunning ? 'stop' : 'play_arrow' }}</mat-icon>
       </button>
       <span>{{ isRunning ? 'Arrêter' : 'Démarrer' }}</span>
+      <span>la mission</span>
+    </div>
+    <div class="control-button">
+      <button matFab color="primary" (click)="returnToBase()">
+        <mat-icon>home</mat-icon>
+      </button>
+      <span>Retour</span>
+      <span>à la base</span>
     </div>
     <div class="control-button">
       <button
@@ -21,7 +29,17 @@
               : ''
         }"
       >
-        <mat-icon>refresh</mat-icon>
+        <mat-icon
+          [ngStyle]="{
+            color: selectedRobotId === 'limo1'
+              ? 'var(--robot-selected-limo2-color)'
+              : selectedRobotId === 'limo2'
+                ? 'var(--robot-selected-limo1-color)'
+                : ''
+          }"
+        >
+          refresh
+        </mat-icon>
       </button>
       <span>Identifier</span>
     </div>
@@ -37,7 +55,17 @@
               : ''
         }"
       >
-        <mat-icon>groups</mat-icon>
+        <mat-icon
+          [ngStyle]="{
+            color: selectedRobotId === 'limo1'
+              ? 'var(--robot-selected-limo2-color)'
+              : selectedRobotId === 'limo2'
+                ? 'var(--robot-selected-limo1-color)'
+                : ''
+          }"
+        >
+          groups
+        </mat-icon>
       </button>
       <span>Réunir</span>
     </div>
