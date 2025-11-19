@@ -8,6 +8,7 @@ $custom-typography: (
   regular-weight: 400,
 );
 
+// Définir le thème Material
 $theme: mat.define-theme(
   (
     color: (
@@ -19,7 +20,32 @@ $theme: mat.define-theme(
   )
 );
 
+// Couleurs globales de sélection de robot dérivées du thème
+$robot-selected-limo1-color: mat.get-theme-color($theme, primary);
+$robot-selected-limo2-color: mat.get-theme-color($theme, tertiary);
+
 @include mat.all-component-themes($theme);
+
+/* Expose robot selection colors as CSS variables for templates/ngStyle usage */
+:root {
+  --robot-selected-limo1-color: #{$robot-selected-limo1-color};
+  --robot-selected-limo2-color: #{$robot-selected-limo2-color};
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  width: 100%;
+  font-family: 'Arial', sans-serif;
+}
+
+/* Expose robot selection colors as CSS variables for templates/ngStyle usage */
+:root {
+  --robot-selected-limo1-color: #{$robot-selected-limo1-color};
+  --robot-selected-limo2-color: #{$robot-selected-limo2-color};
+}
 
 html,
 body {

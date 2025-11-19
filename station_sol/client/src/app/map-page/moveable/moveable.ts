@@ -30,6 +30,7 @@ export class MoveableComponent {
   @Input() clampToWindow = true;
   @Input() hideable = false;
   @Input() icon = 'close';
+  @Input() highlightColor?: string;
 
   @Output() moved = new EventEmitter<{ x: number; y: number }>();
 

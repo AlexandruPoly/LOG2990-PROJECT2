@@ -26,14 +26,15 @@ import { WsMapUpdate, WsRobotPose } from 'types/websocket';
     MoveableComponent,
     ControlBarComponent,
     LogViewerComponent,
-    RobotStatePipe,
-  ],
+    RobotStatePipe
+],
 })
 export class MapPageComponent implements OnInit, OnDestroy {
   private sub: Subscription = new Subscription();
   logs: LogMessage[] = [];
   robots: Robot[] = [];
   isPrimary = false;
+  selectedRobotId: string | null = null;
 
   latestMapLimo1: WsMapUpdate | null = null;
   latestPoseLimo1: WsRobotPose | null = null;
@@ -66,6 +67,9 @@ export class MapPageComponent implements OnInit, OnDestroy {
             this.robots[0] = robot;
           } else if (robot.robot_id === 'limo2') {
             this.robots[1] = robot;
+          }
+          if (!this.selectedRobotId) {
+            this.selectedRobotId = robot.robot_id;
           }
         },
       }),
@@ -176,7 +180,7 @@ export class MapPageComponent implements OnInit, OnDestroy {
     moveable['x'].set(newX);
   }
 
-  controlsW = 600;
+  controlsW = 800;
   controlsH = 40;
   infosW = 300;
   infosH = 400;
@@ -188,5 +192,9 @@ export class MapPageComponent implements OnInit, OnDestroy {
   }
   get bottomY() {
     return window.innerHeight;
+  }
+
+  selectRobot(robotId: string) {
+    this.selectedRobotId = robotId;
   }
 }

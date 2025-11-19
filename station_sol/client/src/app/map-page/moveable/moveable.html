@@ -8,7 +8,11 @@
   (pointerdown)="onPointerDown($event)"
 >
   <mat-icon class="drag-icon">drag_handle</mat-icon>
-  <div class="drag-handle" (pointerdown)="$event.stopPropagation(); onPointerDown($event)">
+  <div
+    class="drag-handle"
+    (pointerdown)="$event.stopPropagation(); onPointerDown($event)"
+    [style.box-shadow]="highlightColor ? 'inset 0 -4px 0 ' + highlightColor : ''"
+  >
     <ng-content select="[drag-handle]">
       <div class="title">{{ title }}</div>
     </ng-content>

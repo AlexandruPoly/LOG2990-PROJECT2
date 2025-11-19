@@ -1,4 +1,5 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, Input } from '@angular/core';
+import { NgStyle } from '@angular/common';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -10,7 +11,7 @@ import { RobotState } from '@app/models/robot.model';
 @Component({
   selector: 'app-control-bar',
   standalone: true,
-  imports: [MatExpansionModule, MatButtonModule, MatIconModule],
+  imports: [MatExpansionModule, MatButtonModule, MatIconModule, NgStyle],
   templateUrl: './control-bar.html',
   styleUrls: ['./control-bar.scss'],
 })
@@ -22,7 +23,8 @@ export class ControlBarComponent implements OnInit, OnDestroy {
 
   isRunning = false;
   private robotSubscription?: Subscription;
-
+  @Input() selectedRobotId: string | null = null;
+  
   ngOnInit() {
     this.robotSubscription = this.robotsService.connect().subscribe({
       next: (robot) => {
@@ -40,11 +42,11 @@ export class ControlBarComponent implements OnInit, OnDestroy {
       },
     });
   }
-
+  
   ngOnDestroy() {
     this.robotSubscription?.unsubscribe();
   }
-
+  
   toggleStartFinishMission() {
     this.isRunning = !this.isRunning;
     if (this.isRunning) {
@@ -69,9 +71,22 @@ export class ControlBarComponent implements OnInit, OnDestroy {
       });
     }
   }
-
-  identify_1() {
-    this.requests.post('robots/identify', { robot_ids: ['limo1'] }).subscribe({
+  
+  identify() {
+    const targetId = this.selectedRobotId ?? 'limo1';
+    this.requests.post('robots/identify', { robot_ids: [targetId] }).subscribe({
+      next: (response) => {
+        console.log('Identify command sent:', response);
+      },
+      error: (error) => {
+        console.error('Error sending identify command:', error);
+      },
+    });
+  }
+  
+  identify_2() {
+    const targetId = this.selectedRobotId ?? 'limo2';
+    this.requests.post('robots/identify', { robot_ids: [targetId] }).subscribe({
       next: (response) => {
         console.log('Identify command sent:', response);
       },
@@ -81,13 +96,14 @@ export class ControlBarComponent implements OnInit, OnDestroy {
     });
   }
 
-  identify_2() {
-    this.requests.post('robots/identify', { robot_ids: ['limo2'] }).subscribe({
+  p2p() {
+    const targetId = this.selectedRobotId ?? 'all';
+    this.requests.post('missions/p2p', { robot_ids: [targetId] }).subscribe({
       next: (response) => {
-        console.log('Identify command sent:', response);
+        console.log('P2P command sent:', response);
       },
       error: (error) => {
-        console.error('Error sending identify command:', error);
+        console.error('Error sending P2P command:', error);
       },
     });
   }
