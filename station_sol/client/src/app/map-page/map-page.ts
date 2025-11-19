@@ -73,7 +73,7 @@ export class MapPageComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   setClickMode(mode: 'select' | 'geofence' | 'trajectory') {
-    this.mapManager.changeClickMode(mode);
+    this.mapManager.setClickMode(mode);
     this.clickMode = mode;
   }
 

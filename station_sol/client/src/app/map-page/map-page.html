@@ -5,6 +5,12 @@
 <button (click)="setClickMode('geofence')" [disabled]="clickMode === 'geofence'">Mode Géorepérage</button>
 <button (click)="setClickMode('trajectory')" [disabled]="clickMode === 'trajectory'">Mode Trajectoire</button>
 <h2>Mode actuel : {{ clickMode | titlecase }}</h2>
+<label>
+  <input type="checkbox" 
+         [checked]="mapManager.debugMode" 
+         (change)="mapManager.debugMode = $any($event.target).checked">
+  Debug Mode
+</label>
 
 <div class="map-limo">
   <canvas

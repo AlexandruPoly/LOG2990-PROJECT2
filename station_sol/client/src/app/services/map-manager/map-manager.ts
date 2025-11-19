@@ -4,36 +4,52 @@ import { RobotsPoseSocketService } from '@app/services/websocket/robots-pose-soc
 import { WsMapUpdate, WsRobotPose } from 'types/websocket';
 import { Subscription } from 'rxjs';
 
+// Interfaces claires pour le typage
+interface Point { x: number; y: number; }
+interface Geofence { x1: number; y1: number; x2: number; y2: number; }
+
 @Injectable({ providedIn: 'root' })
 export class MapManagerService {
   private sub = new Subscription();
   private canvas: HTMLCanvasElement | null = null;
 
+  public debugMode: boolean = false; // Active les logs de debug au clic
+
+  // --- OPTIMIZATION: Offscreen Canvas ---
+  // On stocke l'image de la map ici pour ne pas la recalculer à chaque frame
+  private offscreenCanvas: HTMLCanvasElement | null = null;
+
   map: WsMapUpdate | null = null;
-  poses: Record<string, WsRobotPose | null> = {
+  poses: Record<string, WsRobotPose | null> = { limo1: null, limo2: null };
+
+  // Store start positions (World Coordinates)
+  startPoses: Record<string, { x: number; y: number } | null> = {
     limo1: null,
     limo2: null,
   };
 
-  // --- VISUALIZATION STATE ---
+  // Transformation state
   private transform = { scale: 1, offsetX: 0, offsetY: 0 };
 
-  // 1. On stocke le but actuel pour l'afficher
-  targetGoal: { x: number; y: number; theta: number } | null = null; 
-
-  private robotColors: Record<string, string> = {
-    limo1: "#3498db",
-    limo2: "#e67e22",
-  };
-  private goalColor = "#2ecc71"; // Vert pour le goal
-  private highlightColor = "#f1c40f";
-  private geofenceColor = "#ff0000";
-
-  private selectedRobot: string | null = null;
-  geofence: { x1: number; y1: number; x2: number; y2: number } | null = null;
-  private fenceDraftStart: { x: number; y: number } | null = null;
+  // Interactive States
+  targetGoal: (Point & { theta: number }) | null = null;
+  
+  // IMPORTANT: On stocke le Geofence en COORDONNÉES MONDE (mètres) pour qu'il reste collé à la carte si on zoom/resize
+  geofenceWorld: Geofence | null = null; 
+  private fenceDraftStartPixels: Point | null = null; // Temporaire pendant le clic
 
   public clickMode: 'select' | 'geofence' | 'trajectory' = 'select';
+  private selectedRobot: string | null = null;
+
+  // Config
+  private readonly COLORS = {
+    limo1: "#3498db",
+    limo2: "#e67e22",
+    goal: "#2ecc71",
+    highlight: "#f1c40f",
+    geofence: "#ff0000"
+  };
+  private readonly HIT_RADIUS_PX = 20;
 
   constructor(
     private mapsSocket: MapsSocketService,
@@ -48,24 +64,349 @@ export class MapManagerService {
 
   private initializeWebsocketSubscriptions() {
     this.sub.add(this.mapsSocket.connect().subscribe(map => {
-      this.updateMap(map);
+      this.updateMap(map); // Met à jour les données ET l'offscreen canvas
       this.draw();
     }));
+
     this.sub.add(this.posesSocket.connect().subscribe(pose => {
       this.updatePose(pose);
-      this.draw();
+      this.draw(); // On redessine juste, sans recalculer les pixels de la map
     }));
   }
 
-  changeClickMode(mode: 'select' | 'geofence' | 'trajectory') {
-    if (this.clickMode === mode) return;
-    if (this.clickMode === 'geofence') this.fenceDraftStart = null;
-    this.clickMode = mode;
+  // --- CORE: COORDINATE TRANSFORMS ---
+  // Ces deux fonctions remplacent tous les calculs dispersés
+
+  /** Convertit Monde (mètres, ROS) -> Canvas (pixels écran) */
+  private worldToCanvas(wx: number, wy: number): Point | null {
+    if (!this.map) return null;
+    const { origin_x, origin_y, resolution, height } = this.map;
+    const { scale, offsetX, offsetY } = this.transform;
+
+    // 1. World -> Map Grid (ROS convention: Y flipped relative to image data often, but here map logic seems standard)
+    const mapPx = (wx - origin_x) / resolution;
+    const mapPy = height - (wy - origin_y) / resolution; // Flip Y
+
+    // 2. Map Grid -> Canvas Screen
+    return {
+      x: offsetX + mapPx * scale,
+      y: offsetY + mapPy * scale
+    };
   }
 
-  // --- API & LOGIC ---
+  /** Convertit Canvas (pixels écran) -> Monde (mètres, ROS) */
+  canvasClickToWorld(px: number, py: number): Point | null {
+    if (!this.map || !this.canvas) return null;
+    const { scale, offsetX, offsetY } = this.transform;
+    const map = this.map;
 
-  // 2. Envoi de la commande (réintégration du code de ton ami)
+    // Check bounds
+    if (px < offsetX || px > offsetX + map.width * scale ||
+        py < offsetY || py > offsetY + map.height * scale) {
+      return null;
+    }
+
+    // 1. Canvas -> Map Pixel
+    const mapPx = (px - offsetX) / scale;
+    const mapPy = (py - offsetY) / scale;
+
+    // 2. Map Pixel -> World
+    const worldX = map.origin_x + mapPx * map.resolution;
+    const worldY = map.origin_y + (map.height - mapPy) * map.resolution;
+
+    return { x: worldX, y: worldY };
+  }
+
+  // --- LOGIC: UPDATES ---
+
+  updateMap(map: WsMapUpdate) {
+    if (map.robot === "limo2") return;
+    this.map = map;
+    
+    // PERFORMANCE: On génère l'image de la carte UNE SEULE FOIS ici
+    this.generateOffscreenMap(map);
+  }
+
+  updatePose(pose: WsRobotPose) {
+    this.poses[pose.robot] = pose;
+
+    // NEW: Capture the very first pose as the "Start" point
+    if (!this.startPoses[pose.robot]) {
+      this.startPoses[pose.robot] = { x: pose.x, y: pose.y };
+      console.log(`Start position captured for ${pose.robot}:`, this.startPoses[pose.robot]);
+    }
+    
+    // Optimization: Only draw if we are not dragging/calculating something heavy
+    this.draw(); 
+  }
+
+  // --- RENDERING ---
+
+  private generateOffscreenMap(map: WsMapUpdate) {
+    // Création ou réutilisation du canvas hors écran
+    if (!this.offscreenCanvas) {
+      this.offscreenCanvas = document.createElement('canvas');
+    }
+    this.offscreenCanvas.width = map.width;
+    this.offscreenCanvas.height = map.height;
+    
+    const ctx = this.offscreenCanvas.getContext('2d')!;
+    const imgData = ctx.createImageData(map.width, map.height);
+    
+    // Remplissage des pixels (Lourd en CPU, fait seulement ici)
+    let idx = 0;
+    for (let y = 0; y < map.height; y++) {
+      for (let x = 0; x < map.width; x++) {
+        const v = map.data[map.height - 1 - y][x];
+        imgData.data[idx++] = v; // R
+        imgData.data[idx++] = v; // G
+        imgData.data[idx++] = v; // B
+        imgData.data[idx++] = 255; // Alpha
+      }
+    }
+    ctx.putImageData(imgData, 0, 0);
+  }
+
+  renderMap(): CanvasRenderingContext2D | null {
+    if (!this.canvas || !this.map || !this.offscreenCanvas) return null;
+    const ctx = this.canvas.getContext('2d');
+    if (!ctx) return null;
+
+    const canvasW = this.canvas.width;
+    const canvasH = this.canvas.height;
+
+    // Clear screen
+    ctx.clearRect(0, 0, canvasW, canvasH);
+
+    // Recalcul du scaling (au cas où la fenêtre a changé de taille)
+    const mapW = this.map.width;
+    const mapH = this.map.height;
+    const scale = Math.min(canvasW / mapW, canvasH / mapH);
+    const scaledW = mapW * scale;
+    const scaledH = mapH * scale;
+    
+    this.transform = {
+      scale,
+      offsetX: (canvasW - scaledW) / 2,
+      offsetY: (canvasH - scaledH) / 2
+    };
+
+    ctx.imageSmoothingEnabled = false;
+    // Dessin ultra-rapide de l'image pré-générée
+    ctx.drawImage(this.offscreenCanvas, this.transform.offsetX, this.transform.offsetY, scaledW, scaledH);
+    
+    return ctx;
+  }
+
+  renderStartPoses(ctx: CanvasRenderingContext2D) {
+    Object.entries(this.startPoses).forEach(([robot, pos]) => {
+      if (!pos) return;
+
+      // Use our helper to get screen coordinates
+      const screen = this.worldToCanvas(pos.x, pos.y);
+      if (!screen) return;
+
+      const color = this.COLORS[robot as keyof typeof this.COLORS] || "#aaaaaa";
+
+      ctx.save();
+      ctx.translate(screen.x, screen.y);
+
+      // visual style: Dashed circle with "S" inside
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1;
+      ctx.setLineDash([3, 3]); // Dashed line to indicate "ghost/past" state
+      
+      ctx.beginPath();
+      ctx.arc(0, 0, 6, 0, 2 * Math.PI); // 6px radius
+      ctx.stroke();
+
+      // Optional: Add a small text letter "S"
+      ctx.fillStyle = color;
+      ctx.font = "8px Arial";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("S", 0, 0);
+
+      ctx.restore();
+    });
+  }
+
+  renderRobot(ctx: CanvasRenderingContext2D, pose: WsRobotPose) {
+    const screenPos = this.worldToCanvas(pose.x, pose.y);
+    if (!screenPos) return;
+
+    ctx.save();
+    ctx.translate(screenPos.x, screenPos.y);
+    ctx.rotate(-pose.yaw);
+
+    const color = this.COLORS[pose.robot as keyof typeof this.COLORS] || "#aaaaaa";
+    
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(12, 0);
+    ctx.lineTo(-10, 6);
+    ctx.lineTo(-10, -6);
+    ctx.fill();
+
+    if (this.selectedRobot === pose.robot) {
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = this.COLORS.highlight;
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  renderGoal(ctx: CanvasRenderingContext2D, goal: Point) {
+    const screenPos = this.worldToCanvas(goal.x, goal.y);
+    if (!screenPos) return;
+
+    ctx.save();
+    ctx.translate(screenPos.x, screenPos.y);
+    ctx.strokeStyle = this.COLORS.goal;
+    ctx.fillStyle = this.COLORS.goal;
+    ctx.lineWidth = 2;
+
+    ctx.beginPath(); ctx.arc(0, 0, 8, 0, 2 * Math.PI); ctx.stroke(); // Cercle
+    ctx.beginPath(); ctx.arc(0, 0, 2, 0, 2 * Math.PI); ctx.fill();   // Point
+    ctx.beginPath(); ctx.moveTo(-4, 0); ctx.lineTo(4, 0); ctx.stroke(); // Croix H
+    ctx.beginPath(); ctx.moveTo(0, -4); ctx.lineTo(0, 4); ctx.stroke(); // Croix V
+
+    ctx.restore();
+  }
+
+  renderGeofence(ctx: CanvasRenderingContext2D) {
+    if (!this.geofenceWorld) return;
+
+    // Convertir les coins Monde -> Écran pour le dessin
+    const p1 = this.worldToCanvas(this.geofenceWorld.x1, this.geofenceWorld.y1);
+    const p2 = this.worldToCanvas(this.geofenceWorld.x2, this.geofenceWorld.y2);
+    
+    if (!p1 || !p2) return;
+
+    const x = Math.min(p1.x, p2.x);
+    const y = Math.min(p1.y, p2.y);
+    const w = Math.abs(p2.x - p1.x);
+    const h = Math.abs(p2.y - p1.y);
+
+    ctx.save();
+    ctx.strokeStyle = this.COLORS.geofence;
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 4]);
+    ctx.strokeRect(x, y, w, h);
+    ctx.restore();
+  }
+
+  draw() {
+    const ctx = this.renderMap();
+    if (!ctx) return;
+
+    // Start Positions
+    this.renderStartPoses(ctx);
+
+    // Robots
+    Object.values(this.poses).forEach(pose => {
+      if (pose) this.renderRobot(ctx, pose);
+    });
+
+    // Goal
+    if (this.targetGoal) this.renderGoal(ctx, this.targetGoal);
+
+    // Geofence
+    this.renderGeofence(ctx);
+    
+    // Check Alert (Example)
+    if (this.poses["limo1"] && this.isRobotOutsideGeofence('limo1')) {
+        console.warn('Limo1 out of bounds!');
+    }
+  }
+
+  // --- INTERACTIONS ---
+
+  handleCanvasClick(event: MouseEvent) {
+    if (!this.canvas) return;
+    const rect = this.canvas.getBoundingClientRect();
+    const px = event.clientX - rect.left;
+    const py = event.clientY - rect.top;
+
+
+    // --- DEBUG HOOK ---
+    if (this.debugMode) {
+      this.logClickDebugInfo(px, py);
+    }
+
+    // 1. Check Robot Click (Hit test en pixels)
+    const robot = this.getRobotAtPixel(px, py);
+    if (robot) {
+      this.selectRobot(robot);
+      return;
+    }
+
+    // 2. Geofence Logic
+    if (this.clickMode === 'geofence') {
+      if (!this.fenceDraftStartPixels) {
+        // Premier clic : on stocke les pixels temporairement
+        this.fenceDraftStartPixels = { x: px, y: py };
+      } else {
+        // Deuxième clic : on convertit tout en MONDE immédiatement
+        const startWorld = this.canvasClickToWorld(this.fenceDraftStartPixels.x, this.fenceDraftStartPixels.y);
+        const endWorld = this.canvasClickToWorld(px, py);
+
+        if (startWorld && endWorld) {
+          this.geofenceWorld = {
+            x1: startWorld.x, y1: startWorld.y,
+            x2: endWorld.x,   y2: endWorld.y
+          };
+        }
+        this.fenceDraftStartPixels = null;
+        this.draw();
+      }
+    } 
+    // 3. Trajectory Logic
+    else if (this.clickMode === 'trajectory') {
+      const worldPos = this.canvasClickToWorld(px, py);
+      if (worldPos) {
+        this.targetGoal = { ...worldPos, theta: 0.0 };
+        this.sendGoalPose(worldPos.x, worldPos.y);
+        this.draw();
+      }
+    }
+  }
+
+  getRobotAtPixel(px: number, py: number): string | null {
+    for (const [name, pose] of Object.entries(this.poses)) {
+      if (!pose) continue;
+      const screenPos = this.worldToCanvas(pose.x, pose.y);
+      if (!screenPos) continue;
+
+      const dx = px - screenPos.x;
+      const dy = py - screenPos.y;
+      if (dx*dx + dy*dy <= this.HIT_RADIUS_PX * this.HIT_RADIUS_PX) return name;
+    }
+    return null;
+  }
+
+  // --- LOGIC HELPERS ---
+
+  selectRobot(robot: string | null) {
+    this.selectedRobot = (this.selectedRobot === robot) ? null : robot;
+    this.draw();
+  }
+
+  isRobotOutsideGeofence(robot: string): boolean {
+    if (!this.geofenceWorld) return false;
+    const pose = this.poses[robot];
+    if (!pose) return false;
+
+    // Comparaison facile : tout le monde est en METRES maintenant
+    const minX = Math.min(this.geofenceWorld.x1, this.geofenceWorld.x2);
+    const maxX = Math.max(this.geofenceWorld.x1, this.geofenceWorld.x2);
+    const minY = Math.min(this.geofenceWorld.y1, this.geofenceWorld.y2);
+    const maxY = Math.max(this.geofenceWorld.y1, this.geofenceWorld.y2);
+
+    return (pose.x < minX || pose.x > maxX || pose.y < minY || pose.y > maxY);
+  }
+
+  // --- API ---
   private sendGoalPose(x: number, y: number, theta: number = 0.0) {
     const robotId = this.selectedRobot || 'limo1'; // Par défaut limo1 ou celui sélectionné
     const apiUrl = this.getApiBaseUrl();
@@ -88,256 +429,54 @@ export class MapManagerService {
   }
 
   private getApiBaseUrl(): string {
-    const isHttps = window.location.protocol === 'https:';
-    const proto = isHttps ? 'https' : 'http';
-    const host = window.location.hostname || 'localhost';
-    const port = '8000'; 
-    return `${proto}://${host}:${port}`;
+    return `${window.location.protocol}//${window.location.hostname || 'localhost'}:8000`;
   }
 
-  // --- RENDERING ---
-
-  renderMap(map: WsMapUpdate): CanvasRenderingContext2D | null {
-    if (!this.canvas) return null;
-    const ctx = this.canvas.getContext('2d');
-    if (!ctx) return null;
-
-    const { width: mapW, height: mapH, data } = map;
-    const canvasW = this.canvas.width;
-    const canvasH = this.canvas.height;
-
-    // Texture generation (simplified for brevity, keep your optimization)
-    const tempCanvas = document.createElement('canvas');
-    tempCanvas.width = mapW;
-    tempCanvas.height = mapH;
-    const tempCtx = tempCanvas.getContext('2d')!;
-    const imgData = tempCtx.createImageData(mapW, mapH);
-    let idx = 0;
-    for (let y = 0; y < mapH; y++) {
-      for (let x = 0; x < mapW; x++) {
-        const v = data[y][x];
-        imgData.data[idx++] = v; imgData.data[idx++] = v; imgData.data[idx++] = v; imgData.data[idx++] = 255;
-      }
-    }
-    tempCtx.putImageData(imgData, 0, 0);
-    ctx.clearRect(0, 0, canvasW, canvasH);
-
-    // Scaling logic
-    const scaleX = canvasW / mapW;
-    const scaleY = canvasH / mapH;
-    const scale = Math.min(scaleX, scaleY);
-    const scaledWidth = mapW * scale;
-    const scaledHeight = mapH * scale;
-    const offsetX = (canvasW - scaledWidth) / 2;
-    const offsetY = (canvasH - scaledHeight) / 2;
-
-    this.transform = { scale, offsetX, offsetY };
-
-    ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(tempCanvas, offsetX, offsetY, scaledWidth, scaledHeight);
-    return ctx;
+  setClickMode(mode: 'select' | 'geofence' | 'trajectory') {
+    this.clickMode = mode;
   }
 
-  renderRobot(ctx: CanvasRenderingContext2D, map: WsMapUpdate, pose: WsRobotPose) {
-    const { x, y, yaw } = pose;
-    const { origin_x, origin_y, resolution, height } = map;
-    const { scale, offsetX, offsetY } = this.transform;
-
-    const mapPx = (x - origin_x) / resolution;
-    const mapPy = height - (y - origin_y) / resolution;
-    const canvasX = offsetX + mapPx * scale;
-    const canvasY = offsetY + mapPy * scale;
-
-    ctx.save();
-    ctx.translate(canvasX, canvasY);
-    ctx.rotate(-yaw);
-
-    const baseColor = this.robotColors[pose.robot] || "#aaaaaa";
-    const isSelected = this.selectedRobot === pose.robot;
-
-    ctx.fillStyle = baseColor;
-    ctx.beginPath();
-    ctx.moveTo(12, 0);
-    ctx.lineTo(-10, 6);
-    ctx.lineTo(-10, -6);
-    ctx.closePath();
-    ctx.fill();
-
-    if (isSelected) {
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = this.highlightColor;
-      ctx.stroke();
-    }
-    ctx.restore();
-  }
-
-  // 3. Nouvelle méthode pour dessiner la cible (Goal)
-  renderGoal(ctx: CanvasRenderingContext2D, map: WsMapUpdate, goal: {x: number, y: number}) {
-    const { origin_x, origin_y, resolution, height } = map;
-    const { scale, offsetX, offsetY } = this.transform;
-
-    // Conversion Monde -> Canvas (exactement comme le robot)
-    const mapPx = (goal.x - origin_x) / resolution;
-    const mapPy = height - (goal.y - origin_y) / resolution;
-    const canvasX = offsetX + mapPx * scale;
-    const canvasY = offsetY + mapPy * scale;
-
-    ctx.save();
-    ctx.translate(canvasX, canvasY);
-
-    // Dessin d'une cible (Cercle + Croix)
-    ctx.strokeStyle = this.goalColor;
-    ctx.lineWidth = 2;
-    
-    // Cercle
-    ctx.beginPath();
-    ctx.arc(0, 0, 8, 0, 2 * Math.PI);
-    ctx.stroke();
-
-    // Croix intérieure
-    ctx.beginPath();
-    ctx.moveTo(-4, 0); ctx.lineTo(4, 0);
-    ctx.moveTo(0, -4); ctx.lineTo(0, 4);
-    ctx.stroke();
-
-    // Petit point central
-    ctx.fillStyle = this.goalColor;
-    ctx.beginPath();
-    ctx.arc(0, 0, 2, 0, 2 * Math.PI);
-    ctx.fill();
-
-    ctx.restore();
-  }
-
-  renderGeofence(ctx: CanvasRenderingContext2D, fence: any) {
-     // (Même code que précédemment pour le geofence...)
-     const p1 = { x: fence.x1, y: fence.y1 };
-     const p2 = { x: fence.x2, y: fence.y2 };
-     const x = Math.min(p1.x, p2.x);
-     const y = Math.min(p1.y, p2.y);
-     const w = Math.abs(p2.x - p1.x);
-     const h = Math.abs(p2.y - p1.y);
-     ctx.save();
-     ctx.strokeStyle = this.geofenceColor;
-     ctx.lineWidth = 2;
-     ctx.setLineDash([6, 4]);
-     ctx.strokeRect(x, y, w, h);
-     ctx.restore();
-  }
-
-  draw() {
-    if (!this.map) return;
-    const ctx = this.renderMap(this.map);
-    if (!ctx) return;
-
-    const poseLimo1 = this.poses["limo1"];
-    const poseLimo2 = this.poses["limo2"];
-    if (poseLimo1) this.renderRobot(ctx, this.map, poseLimo1);
-    if (poseLimo2) this.renderRobot(ctx, this.map, poseLimo2);
-
-    // Affichage du Goal s'il existe
-    if (this.targetGoal) {
-      this.renderGoal(ctx, this.map, this.targetGoal);
-    }
-
-    if (this.geofence) {
-      this.renderGeofence(ctx, this.geofence);
-    }
-  }
-
-  // --- INTERACTIONS ---
-
-  canvasClickToWorld(px: number, py: number): { x: number, y: number } | null {
-    if (!this.map || !this.canvas) return null;
-    const { scale, offsetX, offsetY } = this.transform;
-    const map = this.map;
-
-    if (px < offsetX || px > offsetX + map.width * scale ||
-        py < offsetY || py > offsetY + map.height * scale) {
-      return null;
-    }
-
-    const mapPx = (px - offsetX) / scale;
-    const mapPy = (py - offsetY) / scale;
-
-    const worldX = map.origin_x + mapPx * map.resolution;
-    const worldY = map.origin_y + (map.height - mapPy) * map.resolution;
-
-    return { x: worldX, y: worldY };
-  }
-
-  getRobotAtPixel(px: number, py: number): string | null {
-     // (Même code que précédemment...)
-     if (!this.map) return null;
-     const { origin_x, origin_y, resolution, height } = this.map;
-     const { scale, offsetX, offsetY } = this.transform;
-     const hitRadius = 20;
-     for (const robotName in this.poses) {
-       const pose = this.poses[robotName];
-       if (!pose) continue;
-       const rx = offsetX + ((pose.x - origin_x) / resolution) * scale;
-       const ry = offsetY + ((height - (pose.y - origin_y) / resolution) * scale);
-       const dx = px - rx;
-       const dy = py - ry;
-       if (dx * dx + dy * dy <= hitRadius * hitRadius) return robotName;
-     }
-     return null;
-  }
-
-  handleCanvasClick(event: MouseEvent) {
-    if (!this.canvas) return;
-    const rect = this.canvas.getBoundingClientRect();
-    const px = event.clientX - rect.left;
-    const py = event.clientY - rect.top;
-
-    // 1. Sélection Robot
-    const robot = this.getRobotAtPixel(px, py);
-    if (robot) {
-      this.selectRobot(robot);
+  private logClickDebugInfo(screenX: number, screenY: number) {
+    if (!this.map) {
+      console.warn("Debug: No map loaded.");
       return;
     }
-    
-    // 2. Gestion Geofence
-    if (this.clickMode === 'geofence') {
-      this.handleGeofencePoint(px, py);
-    } 
-    // 3. Gestion Trajectory (Goal)
-    else if (this.clickMode === 'trajectory') {
-      const worldPos = this.canvasClickToWorld(px, py);
-      
-      if (worldPos) {
-        // A. Stocker la position pour le dessin
-        this.targetGoal = { x: worldPos.x, y: worldPos.y, theta: 0.0 };
-        
-        // B. Envoyer la commande API
-        this.sendGoalPose(worldPos.x, worldPos.y, 0.0);
-        
-        // C. Redessiner tout de suite pour voir le marker
-        this.draw();
-      }
+
+    const { scale, offsetX, offsetY } = this.transform;
+    const { width, height, resolution, origin_x, origin_y, data } = this.map;
+
+    // 1. Screen -> Map Pixel (Grid Coordinates)
+    // We subtract the offset and divide by scale to get back to original image pixels
+    const mapPx = Math.floor((screenX - offsetX) / scale);
+    const mapPy = Math.floor((screenY - offsetY) / scale);
+
+    // Check if inside map bounds
+    const isInside = mapPx >= 0 && mapPx < width && mapPy >= 0 && mapPy < height;
+
+    // 2. Map Pixel -> World Coordinates (Meters)
+    // Remember ROS Y-flip: The visual "top" is y=0, but physically y=height is "top"
+    const worldX = origin_x + mapPx * resolution;
+    const worldY = origin_y + (height - mapPy) * resolution;
+
+    // 3. Get Data Value (0-100, -1, or 255 depending on format)
+    let pixelValue = "N/A";
+    if (isInside) {
+      // In 1D array flat map: data[y][x] or data[y * width + x]
+      // Assuming your type WsMapUpdate has data as number[][] based on previous code:
+      pixelValue = data[mapPy] ? data[mapPy][mapPx]?.toString() : "Undefined";
     }
-  }
+
+    // 4. Pretty Print
+    console.group(`📍 Click Debug (${Math.round(screenX)}, ${Math.round(screenY)})`);
+    console.log(`%c Screen (Canvas):`, 'color: #3498db', `x=${screenX.toFixed(0)}, y=${screenY.toFixed(0)}`);
     
-  // Autres méthodes (updateMap, updatePose...) restent identiques
-  updateMap(map: WsMapUpdate) {
-    if (map.robot === "limo2") return;
-    this.map = map;
-  }
-  updatePose(pose: WsRobotPose) {
-    this.poses[pose.robot] = pose;
-  }
-  selectRobot(robot: string | null) {
-    this.selectedRobot = (this.selectedRobot === robot) ? null : robot;
-    this.draw();
-  }
-  handleGeofencePoint(x: number, y: number) {
-    if (this.clickMode !== 'geofence') return;
-    if (!this.fenceDraftStart) {
-      this.fenceDraftStart = { x: x, y: y };
-      return;
+    if (isInside) {
+        console.log(`%c Map Grid (Idx):`, 'color: #e67e22',  `x=${mapPx}, y=${mapPy}`);
+        console.log(`%c Map Value:`,      'color: #e74c3c',  `${pixelValue} (0=Free, 100=Occupied)`);
+        console.log(`%c World (Meters):`, 'color: #2ecc71',  `x=${worldX.toFixed(4)}, y=${worldY.toFixed(4)}`);
+    } else {
+        console.log(`%c OUT OF BOUNDS`, 'color: red; font-weight: bold');
     }
-    this.geofence = { x1: this.fenceDraftStart.x, y1: this.fenceDraftStart.y, x2: x, y2: y };
-    this.fenceDraftStart = null;
-    this.draw();
+    console.groupEnd();
   }
 }
