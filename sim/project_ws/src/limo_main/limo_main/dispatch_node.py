@@ -18,6 +18,7 @@ class RobotCommand:
     IDENTIFY = 'IDENTIFY'
     START_MISSION = 'START_MISSION'
     STOP_MISSION = 'STOP_MISSION'
+    SEND_GOAL_POSE = 'SEND_GOAL_POSE'
 
 # MACHINE À ÉTATS (Mermaid)
 # -----------------------------------------------------------------------------
@@ -84,7 +85,7 @@ class DispatchNode(Node):
 
     def _is_valid_transition(self, new_state: str) -> bool:
         return new_state in self.VALID_TRANSITIONS.get(self.state, [])
-
+    
     def publish_state(self, state: str) -> None:
         # Validate transition (but allow initial state setting)
         if self.state != state and not self._is_valid_transition(state):
@@ -122,6 +123,11 @@ class DispatchNode(Node):
                 self._handle_start_mission()
             elif command == RobotCommand.STOP_MISSION:
                 self._handle_stop_mission()
+            elif command == RobotCommand.SEND_GOAL_POSE:
+                x = data.get('x', 0.0)
+                y = data.get('y', 0.0)
+                theta = data.get('theta', 0.0)
+                self._handle_sendGoalPose(x, y, theta)
             else:
                 self.get_logger().warn(f"Unknown command: {command}") 
         except json.JSONDecodeError as e:
@@ -143,6 +149,11 @@ class DispatchNode(Node):
         self.stop_mission_pub.publish(String(data='stop'))
         self.publish_state(RobotState.STOPPED)
         self.get_logger().info(f"[{self.robot_id}] Stopped mission")
+    
+    def _handle_sendGoalPose(self, x: float, y: float, theta: float) -> None:
+        # Placeholder for future implementation
+        self.get_logger().info(f"[{self.robot_id}] Received goal pose: x={x}, y={y}, theta={theta}")
+        self.publish_state(RobotState.IN_MISSION)
 
     def on_done(self, msg: String) -> None:
         self.get_logger().info(f"[{self.robot_id}] Action completed, returning to waiting state")

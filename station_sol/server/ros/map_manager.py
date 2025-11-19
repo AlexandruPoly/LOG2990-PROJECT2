@@ -62,7 +62,13 @@ class MapManager(Node):
         arr = np.array(msg.data, dtype=np.int8)
         arr = arr.reshape(msg.info.height, msg.info.width)
 
-        arr_normalized = np.uint8((arr + 1) * 127.5)
+        # ROS OccupancyGrid: -1=unknown, 0=free, 100=occupied
+        # Convert to grayscale: 0=occupied(black), 255=free(white), 127=unknown(gray)
+        # Invert so that occupied cells are black (like RViz)
+        arr_normalized = np.zeros_like(arr, dtype=np.uint8)
+        arr_normalized[arr == -1] = 127  # unknown -> gray
+        arr_normalized[arr == 0] = 255   # free -> white
+        arr_normalized[arr > 0] = np.maximum(0, 255 - arr[arr > 0] * 2.55).astype(np.uint8)  # occupied -> black
 
         map_entry = Map(
             robot=robot,

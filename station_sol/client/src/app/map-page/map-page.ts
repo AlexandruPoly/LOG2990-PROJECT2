@@ -77,6 +77,15 @@ export class MapPageComponent implements OnInit, AfterViewInit, OnDestroy {
     this.clickMode = mode;
   }
 
+  onHideableToggle(direction: 'left' | 'right' | 'reset', moveable: MoveableComponent) {
+    const distance = moveable.width * 0.8;
+    let newX = moveable['x']();
+    if (direction === 'left') newX -= distance;
+    else if (direction === 'right') newX += distance;
+    else newX = 5;
+    moveable['x'].set(newX);
+  }
+
   controlsW = 600;
   controlsH = 40;
   infosW = 300;

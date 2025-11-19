@@ -1,10 +1,8 @@
 from fastapi import WebSocket
-from typing import Dict, Set, Type
+from typing import Dict, Set, Type, Any
 from pydantic import BaseModel
-
 from websocket.schemas import WsRobotStatus, WsLogMessage, WsMapUpdate, WsRobotPose
 from datetime import datetime
-from typing import Any
 
 connections: Dict[str, Set[WebSocket]] = {
     "logs": set(),
@@ -37,7 +35,7 @@ async def unregister(ws: WebSocket, channel: str):
 
 async def broadcast(channel: str, payload):
     if not connections.get(channel):
-        print(f"[BROADCAST] No active connections in '{channel}'", flush=True)
+        # No active connections — keep silent to avoid log spam
         return
 
     for ws in connections[channel].copy():
