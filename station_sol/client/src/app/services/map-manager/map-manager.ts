@@ -338,22 +338,53 @@ export class MapManagerService {
 
     ctx.save();
     
-    // Draw lines connecting waypoints
-    ctx.strokeStyle = '#9b59b6'; // Purple
-    ctx.lineWidth = 2;
-    ctx.setLineDash([]);
+    // Get selected robot position (or default to limo1)
+    const robotId = this.selectedRobot || 'limo1';
+    const robotPose = this.poses[robotId];
     
+    // Draw line from robot to first waypoint and between waypoints
+    ctx.strokeStyle = '#9b59b6'; // Purple
+    ctx.lineWidth = 3;
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    
+    // Start from robot position if available
+    if (robotPose) {
+      const robotScreen = this.worldToCanvas(robotPose.x, robotPose.y);
+      if (robotScreen) {
+        ctx.moveTo(robotScreen.x, robotScreen.y);
+        
+        // Draw dashed line from robot to first waypoint
+        if (this.trajectoryWaypoints.length > 0) {
+          const firstWp = this.trajectoryWaypoints[0];
+          const firstScreen = this.worldToCanvas(firstWp.x, firstWp.y);
+          if (firstScreen) {
+            ctx.save();
+            ctx.strokeStyle = '#9b59b6';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([5, 5]);
+            ctx.beginPath();
+            ctx.moveTo(robotScreen.x, robotScreen.y);
+            ctx.lineTo(firstScreen.x, firstScreen.y);
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+      }
+    }
+    
+    // Draw solid lines between waypoints
+    ctx.setLineDash([]);
+    ctx.beginPath();
     for (let i = 0; i < this.trajectoryWaypoints.length; i++) {
       const wp = this.trajectoryWaypoints[i];
       const screenPos = this.worldToCanvas(wp.x, wp.y);
       if (!screenPos) continue;
 
-      // Draw line from previous waypoint
-      if (i > 0) {
-        ctx.lineTo(screenPos.x, screenPos.y);
-      } else {
-        ctx.beginPath();
+      if (i === 0) {
         ctx.moveTo(screenPos.x, screenPos.y);
+      } else {
+        ctx.lineTo(screenPos.x, screenPos.y);
       }
     }
     ctx.stroke();
@@ -366,7 +397,7 @@ export class MapManagerService {
       // Waypoint circle
       ctx.fillStyle = '#9b59b6';
       ctx.beginPath();
-      ctx.arc(screenPos.x, screenPos.y, 6, 0, 2 * Math.PI);
+      ctx.arc(screenPos.x, screenPos.y, 8, 0, 2 * Math.PI);
       ctx.fill();
 
       // White border
@@ -376,7 +407,7 @@ export class MapManagerService {
 
       // Waypoint number
       ctx.fillStyle = '#fff';
-      ctx.font = 'bold 10px Arial';
+      ctx.font = 'bold 12px Arial';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText((index + 1).toString(), screenPos.x, screenPos.y);

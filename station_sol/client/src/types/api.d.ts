@@ -89,6 +89,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/robots/trajectory": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send Trajectory */
+        post: operations["send_trajectory_robots_trajectory_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/logs/": {
         parameters: {
             query?: never;
@@ -238,6 +255,13 @@ export interface components {
             /** Robot Ids */
             robot_ids: string[];
         };
+        /** TrajectoryRequest */
+        TrajectoryRequest: {
+            /** Robot Id */
+            robot_id: string;
+            /** Waypoints */
+            waypoints: components["schemas"]["Waypoint"][];
+        };
         /** ValidationError */
         ValidationError: {
             /** Location */
@@ -246,6 +270,18 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
+        };
+        /** Waypoint */
+        Waypoint: {
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
+            /**
+             * Theta
+             * @default 0
+             */
+            theta: number;
         };
     };
     responses: never;
@@ -396,6 +432,39 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["GoalPoseRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    send_trajectory_robots_trajectory_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TrajectoryRequest"];
             };
         };
         responses: {

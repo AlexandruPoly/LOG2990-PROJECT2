@@ -115,7 +115,6 @@ def send_trajectory(req: TrajectoryRequest, request: Request):
     # Convert waypoints to list of dicts
     waypoints_data = [{"x": wp.x, "y": wp.y, "theta": wp.theta} for wp in req.waypoints]
     
-    # Send trajectory via ROS2
     success = server_node.send_trajectory(robot_id, waypoints_data)
     
     if success:

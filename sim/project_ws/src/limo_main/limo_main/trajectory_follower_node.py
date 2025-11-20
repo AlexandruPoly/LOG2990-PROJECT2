@@ -10,14 +10,12 @@ from std_msgs.msg import String
 from nav2_msgs.action import NavigateToPose
 from geometry_msgs.msg import PoseStamped
 
-
+# à changer
 class TrajectoryFollowerNode(Node):
-    """Node that follows a trajectory of waypoints sequentially"""
     
     def __init__(self):
         super().__init__('trajectory_follower_node')
         
-        # Subscribe to trajectory commands
         self.trajectory_sub = self.create_subscription(
             String, 'follow_trajectory', self.trajectory_callback, 10
         )
@@ -36,13 +34,20 @@ class TrajectoryFollowerNode(Node):
         self.get_logger().info(f'TrajectoryFollowerNode initialized in namespace: {self.get_namespace()}')
     
     def trajectory_callback(self, msg: String):
-        """Receive trajectory waypoints and start following"""
         try:
             self.waypoints = json.loads(msg.data)
             self.current_waypoint_index = 0
             self.is_following = True
             
-            self.get_logger().info(f'Received trajectory with {len(self.waypoints)} waypoints')
+            self.get_logger().info(
+                f'━━━ Starting trajectory with {len(self.waypoints)} waypoints ━━━'
+            )
+            
+            # Log 
+            for i, wp in enumerate(self.waypoints):
+                self.get_logger().info(
+                    f'  Waypoint {i+1}: x={wp["x"]:.2f}m, y={wp["y"]:.2f}m, θ={wp.get("theta", 0.0):.2f}rad'
+                )
             
             # Start following the trajectory
             if self.waypoints:
@@ -118,29 +123,33 @@ class TrajectoryFollowerNode(Node):
     def _goal_result_callback(self, future):
         """Handle waypoint completion"""
         status = future.result().status
+        waypoint = self.waypoints[self.current_waypoint_index]
         
         if status == 4:  # SUCCEEDED
             self.get_logger().info(
-                f'Reached waypoint {self.current_waypoint_index + 1}/{len(self.waypoints)}'
+                f'✓ Reached waypoint {self.current_waypoint_index + 1}/{len(self.waypoints)} '
+                f'at x={waypoint["x"]:.2f}, y={waypoint["y"]:.2f}'
             )
             # Move to next waypoint
             self.current_waypoint_index += 1
             self._send_next_waypoint()
             
-        elif status == 5:  # CANCELED
-            self.get_logger().warn('Navigation was canceled, stopping trajectory')
+        elif status == 5:  # CANCELED (always cancelling)
+            self.get_logger().warn('✗ Navigation was canceled, stopping trajectory')
             self._finish_trajectory()
             
         elif status == 6:  # ABORTED
             self.get_logger().error(
-                f'Waypoint {self.current_waypoint_index + 1} navigation aborted, trying next'
+                f'✗ Waypoint {self.current_waypoint_index + 1}/{len(self.waypoints)} ABORTED '
+                f'(x={waypoint["x"]:.2f}, y={waypoint["y"]:.2f}) - Goal may be unreachable or blocked. '
+                f'Skipping to next waypoint...'
             )
             # Try next waypoint
             self.current_waypoint_index += 1
             self._send_next_waypoint()
             
         else:
-            self.get_logger().warn(f'Navigation ended with status: {status}')
+            self.get_logger().warn(f'✗ Navigation ended with unknown status: {status}')
             self._finish_trajectory()
     
     def _finish_trajectory(self):
@@ -148,10 +157,12 @@ class TrajectoryFollowerNode(Node):
         self.is_following = False
         
         if self.current_waypoint_index >= len(self.waypoints):
-            self.get_logger().info('Trajectory completed successfully!')
-        else:
             self.get_logger().info(
-                f'Trajectory finished at waypoint {self.current_waypoint_index}/{len(self.waypoints)}'
+                f'━━━ ✓ Trajectory completed! Reached all {len(self.waypoints)} waypoints ━━━'
+            )
+        else:
+            self.get_logger().warn(
+                f'━━━ Trajectory stopped at waypoint {self.current_waypoint_index}/{len(self.waypoints)} ━━━'
             )
         
         # Publish done signal
