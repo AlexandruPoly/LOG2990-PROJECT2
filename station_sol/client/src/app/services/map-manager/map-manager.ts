@@ -136,7 +136,7 @@ export class MapManagerService {
   // --- LOGIC: UPDATES ---
 
   updateMap(map: WsMapUpdate) {
-    if (map.robot === 'limo2') return;
+    if (map.robot === 'limo2') return; // Changer  pour limo2/limo1
     this.map = map;
 
     // PERFORMANCE: On génère l'image de la carte UNE SEULE FOIS ici
