@@ -56,7 +56,7 @@ export class TrajectoryService {
     return this.waypoints.length;
   }
 
-  sendTrajectory(): Promise<any> {
+  sendTrajectory(): Promise<unknown> {
     if (!this.selectedRobotId) {
       return Promise.reject('No robot selected');
     }
@@ -84,7 +84,7 @@ export class TrajectoryService {
     });
   }
 
-  returnToBase(robotId: string): Promise<any> {
+  returnToBase(robotId: string): Promise<unknown> {
     const payload = {
       robot_id: robotId,
     };
