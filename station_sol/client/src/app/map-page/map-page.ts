@@ -46,7 +46,12 @@ export class MapPageComponent implements OnInit, AfterViewInit, OnDestroy {
   ngOnInit() {
     this.sub.add(this.logsSocket.connect().subscribe((log) => this.logs.push(log)));
 
-    this.sub.add(this.presenceSocket.connect().subscribe((isPrimary) => (this.isPrimary = this.isPrimary)));
+    this.sub.add(
+      // Update primary status from presence stream
+      this.presenceSocket.connect().subscribe((_isPrimary) => {
+        this.isPrimary = _isPrimary;
+      }),
+    );
 
     this.sub.add(
       this.robotsSocket.connect().subscribe((robot) => {
