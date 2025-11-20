@@ -48,7 +48,7 @@ export class MapManagerService {
   private fenceDraftStartPixels: Point | null = null; // Temporaire pendant le clic
 
   public clickMode: 'select' | 'geofence' | 'trajectory' = 'select';
-  
+
   // Trajectory waypoints in world coordinates
   trajectoryWaypoints: Waypoint[] = [];
   private selectedRobot: string | null = null;
@@ -337,23 +337,23 @@ export class MapManagerService {
     if (this.trajectoryWaypoints.length === 0) return;
 
     ctx.save();
-    
+
     // Get selected robot position (or default to limo1)
     const robotId = this.selectedRobot || 'limo1';
     const robotPose = this.poses[robotId];
-    
+
     // Draw line from robot to first waypoint and between waypoints
     ctx.strokeStyle = '#9b59b6'; // Purple
     ctx.lineWidth = 3;
     ctx.setLineDash([]);
     ctx.beginPath();
-    
+
     // Start from robot position if available
     if (robotPose) {
       const robotScreen = this.worldToCanvas(robotPose.x, robotPose.y);
       if (robotScreen) {
         ctx.moveTo(robotScreen.x, robotScreen.y);
-        
+
         // Draw dashed line from robot to first waypoint
         if (this.trajectoryWaypoints.length > 0) {
           const firstWp = this.trajectoryWaypoints[0];
@@ -372,7 +372,7 @@ export class MapManagerService {
         }
       }
     }
-    
+
     // Draw solid lines between waypoints
     ctx.setLineDash([]);
     ctx.beginPath();
@@ -495,7 +495,9 @@ export class MapManagerService {
         // Add waypoint to trajectory
         this.trajectoryWaypoints.push({ x: worldPos.x, y: worldPos.y, theta: 0.0 });
         this.trajectoryService.addWaypoint(worldPos.x, worldPos.y, 0.0);
-        console.log(`Added waypoint ${this.trajectoryWaypoints.length}: x=${worldPos.x.toFixed(2)}, y=${worldPos.y.toFixed(2)}`);
+        console.log(
+          `Added waypoint ${this.trajectoryWaypoints.length}: x=${worldPos.x.toFixed(2)}, y=${worldPos.y.toFixed(2)}`,
+        );
         this.draw();
       }
     }

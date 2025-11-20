@@ -111,12 +111,14 @@ export class ControlBarComponent implements OnInit, OnDestroy {
     this.trajectoryService.sendTrajectory().then(
       (response) => {
         console.log('Trajectory sent successfully:', response);
-        alert(`Trajectoire envoyée au robot ${selectedRobot} avec ${this.getWaypointCount()} waypoints !`);
+        alert(
+          `Trajectoire envoyée au robot ${selectedRobot} avec ${this.getWaypointCount()} waypoints !`,
+        );
       },
       (error) => {
         console.error('Error sending trajectory:', error);
         alert(`Erreur lors de l'envoi de la trajectoire: ${error}`);
-      }
+      },
     );
   }
 
@@ -129,7 +131,7 @@ export class ControlBarComponent implements OnInit, OnDestroy {
 
   returnToBase() {
     const selectedRobot = this.mapManager['selectedRobot'] || 'limo1';
-    
+
     this.trajectoryService.returnToBase(selectedRobot).then(
       (response) => {
         console.log('Return to base command sent successfully:', response);
@@ -138,7 +140,7 @@ export class ControlBarComponent implements OnInit, OnDestroy {
       (error) => {
         console.error('Error sending return to base command:', error);
         alert(`Erreur lors du retour à la base: ${error}`);
-      }
+      },
     );
   }
 
@@ -149,7 +151,7 @@ export class ControlBarComponent implements OnInit, OnDestroy {
       },
       error: (error) => {
         console.error('Error stopping robots:', error);
-        alert('Erreur lors de l\'arrêt des robots');
+        alert("Erreur lors de l'arrêt des robots");
       },
     });
   }

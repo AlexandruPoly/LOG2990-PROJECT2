@@ -79,15 +79,15 @@ describe('MapPageComponent', () => {
   // it('updates isPrimary from presence stream', () => {
   //   // Initial value is true (changed from false)
   //   expect(component.isPrimary).toBeTrue();
-    
+
   //   // When presence stream emits true, isPrimary should stay true
   //   presence$.next(true);
   //   expect(component.isPrimary).toBeTrue();
-    
+
   //   // When presence stream emits false, isPrimary should become false
   //   presence$.next(false);
   //   expect(component.isPrimary).toBeFalse();
-    
+
   //   // When presence stream emits true again, isPrimary should become true
   //   presence$.next(true);
   //   expect(component.isPrimary).toBeTrue();
