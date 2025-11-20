@@ -3,8 +3,21 @@
 
 echo "[connect-and-start] Starting server with robot connection..."
 
+# Setup signal handler to cleanup robots on container stop
+cleanup() {
+    echo "[connect-and-start] Container stopping, cleaning up robots..."
+    /app/cleanup-robots.sh
+    exit 0
+}
+trap cleanup SIGTERM SIGINT
+
 # Source ROS environment
 source /opt/ros/humble/setup.bash
+
+# First, cleanup any existing robot processes from previous runs
+echo "[connect-and-start] Cleaning up any processes from previous runs..."
+/app/cleanup-robots.sh
+sleep 2
 
 # Robot enable flags
 ENABLE_ROBOT_1=${ENABLE_ROBOT_1:-0}
@@ -52,11 +65,36 @@ SSHEOF
     sshpass -p "${ROBOT_PASS}" ssh -F ~/.ssh.tmp/config -fN ${ROBOT_HOST} 2>/dev/null || true
     echo "✓ Persistent SSH connection established for ${ROBOT_ID}"
     
-    # Kill any existing ROS processes for this robot
+    # Kill any existing ROS processes for this robot (more aggressive cleanup)
     echo "Cleaning up any existing ${ROBOT_ID} processes..."
     sshpass -p "${ROBOT_PASS}" ssh -F ~/.ssh.tmp/config ${ROBOT_HOST} \
-        "pkill -9 -f ros2 2>/dev/null || true; pkill -9 -f limo_base 2>/dev/null || true; pkill -9 -f ydlidar 2>/dev/null || true"
-    sleep 3
+        "pkill -9 -f ros2 2>/dev/null || true; \
+         pkill -9 -f limo_base 2>/dev/null || true; \
+         pkill -9 -f ydlidar 2>/dev/null || true; \
+         pkill -9 -f limo_main 2>/dev/null || true; \
+         pkill -9 -f limo_car 2>/dev/null || true; \
+         pkill -9 -f cartographer 2>/dev/null || true; \
+         pkill -9 -f nav2 2>/dev/null || true; \
+         pkill -9 -f python3 2>/dev/null || true; \
+         killall -9 ros2 2>/dev/null || true; \
+         killall -9 bash 2>/dev/null || true"
+    
+    # Wait and verify processes are killed
+    echo "Waiting for processes to terminate..."
+    sleep 5
+    
+    # Check if any ROS processes are still running
+    REMAINING=$(sshpass -p "${ROBOT_PASS}" ssh -F ~/.ssh.tmp/config ${ROBOT_HOST} \
+        "ps aux | grep -E 'ros2|limo_|ydlidar|cartographer|nav2' | grep -v grep | wc -l" || echo "0")
+    
+    if [ "$REMAINING" -gt "0" ]; then
+        echo "⚠ Warning: $REMAINING ROS processes still running on ${ROBOT_ID}, forcing cleanup..."
+        sshpass -p "${ROBOT_PASS}" ssh -F ~/.ssh.tmp/config ${ROBOT_HOST} \
+            "killall -9 -w ros2 limo_base ydlidar_ros2_driver_node 2>/dev/null || true"
+        sleep 3
+    else
+        echo "✓ All processes cleaned successfully"
+    fi
     
     # Clean and build the workspace
     echo "Cleaning and building ${ROBOT_ID} workspace..."

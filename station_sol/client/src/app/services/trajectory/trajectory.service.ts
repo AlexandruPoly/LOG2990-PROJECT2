@@ -83,4 +83,23 @@ export class TrajectoryService {
       });
     });
   }
+
+  returnToBase(robotId: string): Promise<any> {
+    const payload = {
+      robot_id: robotId,
+    };
+
+    return new Promise((resolve, reject) => {
+      this.requests.post('robots/return_to_base', payload).subscribe({
+        next: (response) => {
+          console.log('Return to base command sent successfully:', response);
+          resolve(response);
+        },
+        error: (error) => {
+          console.error('Error sending return to base command:', error);
+          reject(error);
+        },
+      });
+    });
+  }
 }

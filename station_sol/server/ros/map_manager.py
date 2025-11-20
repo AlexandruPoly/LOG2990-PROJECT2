@@ -16,9 +16,11 @@ from database.database import add_map_db
 
 
 class MapManager(Node):
-    def __init__(self):
+    def __init__(self, server_dispatcher=None):
         super().__init__('map_manager')
         self.loop = asyncio.get_event_loop()
+        self.server_dispatcher = server_dispatcher
+        self.start_positions_recorded = set()  # Track which robots have start position recorded
 
         qos_map = QoSProfile(
             reliability=ReliabilityPolicy.RELIABLE,
@@ -112,6 +114,12 @@ class MapManager(Node):
             2.0 * (q.w * q.z + q.x * q.y),
             1.0 - 2.0 * (q.y * q.y + q.z * q.z)
         )
+
+        # Record start position if this is the first pose received for this robot
+        if robot not in self.start_positions_recorded:
+            if self.server_dispatcher is not None:
+                self.server_dispatcher.set_start_position(robot, x, y, yaw)
+                self.start_positions_recorded.add(robot)
 
         payload = {
             "robot": robot,

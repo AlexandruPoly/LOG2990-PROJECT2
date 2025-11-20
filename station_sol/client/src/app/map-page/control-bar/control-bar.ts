@@ -126,4 +126,31 @@ export class ControlBarComponent implements OnInit, OnDestroy {
     this.mapManager.draw();
     console.log('Trajectory cleared');
   }
+
+  returnToBase() {
+    const selectedRobot = this.mapManager['selectedRobot'] || 'limo1';
+    
+    this.trajectoryService.returnToBase(selectedRobot).then(
+      (response) => {
+        console.log('Return to base command sent successfully:', response);
+        alert(`Robot ${selectedRobot} retourne à la base !`);
+      },
+      (error) => {
+        console.error('Error sending return to base command:', error);
+        alert(`Erreur lors du retour à la base: ${error}`);
+      }
+    );
+  }
+
+  stopAll() {
+    this.requests.post('robots/stop', { robot_ids: ['all'] }).subscribe({
+      next: (response) => {
+        console.log('Stop all command sent:', response);
+      },
+      error: (error) => {
+        console.error('Error stopping robots:', error);
+        alert('Erreur lors de l\'arrêt des robots');
+      },
+    });
+  }
 }

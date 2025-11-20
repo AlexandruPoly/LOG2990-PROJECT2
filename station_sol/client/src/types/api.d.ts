@@ -106,6 +106,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/robots/return_to_base": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Return To Base */
+        post: operations["return_to_base_robots_return_to_base_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/logs/": {
         parameters: {
             query?: never;
@@ -254,6 +271,11 @@ export interface components {
         MultiRobotRequest: {
             /** Robot Ids */
             robot_ids: string[];
+        };
+        /** ReturnToBaseRequest */
+        ReturnToBaseRequest: {
+            /** Robot Id */
+            robot_id: string;
         };
         /** TrajectoryRequest */
         TrajectoryRequest: {
@@ -465,6 +487,39 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["TrajectoryRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    return_to_base_robots_return_to_base_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReturnToBaseRequest"];
             };
         };
         responses: {

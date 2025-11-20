@@ -25,6 +25,9 @@ class ServerDispatcher(Node):
         self.nav_clients = {}
 
         self.robot_states = {}
+        
+        # Store start positions for each robot
+        self.start_positions = {}
 
     def send_command(self, target: str, command: str):
         msg = String()
@@ -146,3 +149,12 @@ class ServerDispatcher(Node):
         except Exception as e:
             self.get_logger().error(f"Failed to send trajectory: {e}")
             return False
+
+    def set_start_position(self, robot_id: str, x: float, y: float, theta: float = 0.0):
+        """Store the start position for a robot"""
+        self.start_positions[robot_id] = {"x": x, "y": y, "theta": theta}
+        self.get_logger().info(f"Stored start position for {robot_id}: x={x:.3f}, y={y:.3f}, theta={theta:.3f}")
+
+    def get_start_position(self, robot_id: str) -> dict | None:
+        """Get the start position for a robot"""
+        return self.start_positions.get(robot_id)

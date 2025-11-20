@@ -126,3 +126,36 @@ def send_trajectory(req: TrajectoryRequest, request: Request):
         }
     else:
         return {"status": "error", "detail": "Failed to send trajectory"}
+
+
+class ReturnToBaseRequest(BaseModel):
+    robot_id: str
+
+
+@router.post("/return_to_base")
+def return_to_base(req: ReturnToBaseRequest, request: Request):
+    robot_id = _normalize_robot_id(req.robot_id)
+    server_node = request.app.state.server_node
+    
+    # Get start position from map manager
+    start_pos = server_node.get_start_position(robot_id)
+    
+    if start_pos is None:
+        return {"status": "error", "detail": f"No start position recorded for {robot_id}"}
+    
+    # Send goal pose to start position
+    success = server_node.publish_goal_pose(
+        robot_id, 
+        start_pos['x'], 
+        start_pos['y'], 
+        start_pos.get('theta', 0.0)
+    )
+    
+    if success:
+        return {
+            "status": "sent",
+            "robot_id": robot_id,
+            "start_position": start_pos
+        }
+    else:
+        return {"status": "error", "detail": "Failed to publish return to base goal"}
