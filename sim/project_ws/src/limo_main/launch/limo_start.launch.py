@@ -43,6 +43,17 @@ def launch_setup(context, *args, **kwargs):
         }]
     )
     
+    limo_trajectory_follower_node = Node(
+        package='limo_main',
+        executable='trajectory_follower_node',
+        namespace=namespace,
+        output='screen',
+        name='trajectory_follower_node',
+        parameters=[{
+            'use_sim_time': use_sim
+        }]
+    )
+    
     lua_file = f'{namespace}_2d_sim.lua' if use_sim else f'{namespace}_2d.lua'
     
     cartographer_node = Node(
@@ -100,6 +111,7 @@ def launch_setup(context, *args, **kwargs):
         limo_dispatch_node,
         limo_identify_node,
         limo_mission_node,
+        limo_trajectory_follower_node,
         cartographer_node,
         occupancy_grid_node,
         navigation_launch,

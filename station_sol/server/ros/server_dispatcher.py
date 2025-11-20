@@ -131,3 +131,19 @@ class ServerDispatcher(Node):
             self.get_logger().error(f"[{robot_id}] Navigation ABORTED (goal unreachable or failed)")
         else:
             self.get_logger().warn(f"[{robot_id}] Navigation ended with status: {status}")
+
+    def send_trajectory(self, robot_id: str, waypoints: list[dict]) -> bool:
+        """Send a trajectory (list of waypoints) to a robot"""
+        try:
+            msg = String()
+            msg.data = json.dumps({
+                "target": robot_id,
+                "command": "FOLLOW_TRAJECTORY",
+                "waypoints": waypoints
+            })
+            self.publisher.publish(msg)
+            self.get_logger().info(f"Published trajectory with {len(waypoints)} waypoints to {robot_id}")
+            return True
+        except Exception as e:
+            self.get_logger().error(f"Failed to send trajectory: {e}")
+            return False

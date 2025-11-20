@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { MapsSocketService } from '@app/services/websocket/maps-socket.service';
 import { RobotsPoseSocketService } from '@app/services/websocket/robots-pose-socket.service';
+import { TrajectoryService, Waypoint } from '@app/services/trajectory/trajectory.service';
 import { WsMapUpdate, WsRobotPose } from 'types/websocket';
 import { Subscription } from 'rxjs';
 
@@ -47,6 +48,9 @@ export class MapManagerService {
   private fenceDraftStartPixels: Point | null = null; // Temporaire pendant le clic
 
   public clickMode: 'select' | 'geofence' | 'trajectory' = 'select';
+  
+  // Trajectory waypoints in world coordinates
+  trajectoryWaypoints: Waypoint[] = [];
   private selectedRobot: string | null = null;
 
   // Config
@@ -62,6 +66,7 @@ export class MapManagerService {
   constructor(
     private mapsSocket: MapsSocketService,
     private posesSocket: RobotsPoseSocketService,
+    private trajectoryService: TrajectoryService,
   ) {
     this.initializeWebsocketSubscriptions();
   }
@@ -328,6 +333,58 @@ export class MapManagerService {
     ctx.restore();
   }
 
+  renderTrajectory(ctx: CanvasRenderingContext2D) {
+    if (this.trajectoryWaypoints.length === 0) return;
+
+    ctx.save();
+    
+    // Draw lines connecting waypoints
+    ctx.strokeStyle = '#9b59b6'; // Purple
+    ctx.lineWidth = 2;
+    ctx.setLineDash([]);
+    
+    for (let i = 0; i < this.trajectoryWaypoints.length; i++) {
+      const wp = this.trajectoryWaypoints[i];
+      const screenPos = this.worldToCanvas(wp.x, wp.y);
+      if (!screenPos) continue;
+
+      // Draw line from previous waypoint
+      if (i > 0) {
+        ctx.lineTo(screenPos.x, screenPos.y);
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(screenPos.x, screenPos.y);
+      }
+    }
+    ctx.stroke();
+
+    // Draw waypoint markers
+    this.trajectoryWaypoints.forEach((wp, index) => {
+      const screenPos = this.worldToCanvas(wp.x, wp.y);
+      if (!screenPos) return;
+
+      // Waypoint circle
+      ctx.fillStyle = '#9b59b6';
+      ctx.beginPath();
+      ctx.arc(screenPos.x, screenPos.y, 6, 0, 2 * Math.PI);
+      ctx.fill();
+
+      // White border
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Waypoint number
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 10px Arial';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText((index + 1).toString(), screenPos.x, screenPos.y);
+    });
+
+    ctx.restore();
+  }
+
   draw() {
     const ctx = this.renderMap();
     if (!ctx) return;
@@ -345,6 +402,9 @@ export class MapManagerService {
 
     // Geofence
     this.renderGeofence(ctx);
+
+    // Trajectory waypoints
+    this.renderTrajectory(ctx);
 
     // Check Alert (Example)
     if (this.poses['limo1'] && this.isRobotOutsideGeofence('limo1')) {
@@ -401,8 +461,10 @@ export class MapManagerService {
     else if (this.clickMode === 'trajectory') {
       const worldPos = this.canvasClickToWorld(px, py);
       if (worldPos) {
-        this.targetGoal = { ...worldPos, theta: 0.0 };
-        this.sendGoalPose(worldPos.x, worldPos.y);
+        // Add waypoint to trajectory
+        this.trajectoryWaypoints.push({ x: worldPos.x, y: worldPos.y, theta: 0.0 });
+        this.trajectoryService.addWaypoint(worldPos.x, worldPos.y, 0.0);
+        console.log(`Added waypoint ${this.trajectoryWaypoints.length}: x=${worldPos.x.toFixed(2)}, y=${worldPos.y.toFixed(2)}`);
         this.draw();
       }
     }
@@ -469,7 +531,14 @@ export class MapManagerService {
   }
 
   setClickMode(mode: 'select' | 'geofence' | 'trajectory') {
+    // Clear trajectory when leaving trajectory mode
+    if (this.clickMode === 'trajectory' && mode !== 'trajectory') {
+      this.trajectoryWaypoints = [];
+      this.trajectoryService.clearWaypoints();
+    }
     this.clickMode = mode;
+    this.trajectoryService.setTrajectoryMode(mode === 'trajectory');
+    this.draw();
   }
 
   private logClickDebugInfo(screenX: number, screenY: number) {

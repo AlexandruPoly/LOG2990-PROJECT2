@@ -21,5 +21,17 @@
       </button>
       <span>Identifier 2</span>
     </div>
+    <div class="control-button">
+      <button matFab color="accent" (click)="sendTrajectory()" [disabled]="!canSendTrajectory()">
+        <mat-icon>route</mat-icon>
+      </button>
+      <span>Démarrer Trajectoire ({{ getWaypointCount() }})</span>
+    </div>
+    <div class="control-button">
+      <button matFab color="warn" (click)="clearTrajectory()" [disabled]="getWaypointCount() === 0">
+        <mat-icon>clear</mat-icon>
+      </button>
+      <span>Effacer Trajectoire</span>
+    </div>
   </div>
 </mat-expansion-panel>

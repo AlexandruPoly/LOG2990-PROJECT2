@@ -20,6 +20,17 @@ class GoalPoseRequest(BaseModel):
     theta: float = 0.0
 
 
+class Waypoint(BaseModel):
+    x: float
+    y: float
+    theta: float = 0.0
+
+
+class TrajectoryRequest(BaseModel):
+    robot_id: str
+    waypoints: list[Waypoint]
+
+
 def _normalize_robot_id(rid: str) -> str:
     """Normalize incoming robot identifiers.
     - Keep special keyword 'all' as-is
@@ -94,3 +105,25 @@ def send_goal_pose(req: GoalPoseRequest, request: Request):
         return {"status": "sent", "robot_id": robot_id, "x": req.x, "y": req.y, "theta": req.theta}
     else:
         return {"status": "error", "detail": "Failed to publish goal pose"}
+
+
+@router.post("/trajectory")
+def send_trajectory(req: TrajectoryRequest, request: Request):
+    robot_id = _normalize_robot_id(req.robot_id)
+    server_node = request.app.state.server_node
+    
+    # Convert waypoints to list of dicts
+    waypoints_data = [{"x": wp.x, "y": wp.y, "theta": wp.theta} for wp in req.waypoints]
+    
+    # Send trajectory via ROS2
+    success = server_node.send_trajectory(robot_id, waypoints_data)
+    
+    if success:
+        return {
+            "status": "sent",
+            "robot_id": robot_id,
+            "waypoints_count": len(waypoints_data),
+            "waypoints": waypoints_data
+        }
+    else:
+        return {"status": "error", "detail": "Failed to send trajectory"}

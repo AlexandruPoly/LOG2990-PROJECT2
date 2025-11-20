@@ -30,6 +30,7 @@ setup(
             'mission_node = limo_main.mission_utils.mission_node:main',
             'dispatch_node = limo_main.dispatch_node:main',
             'sensor_logger = limo_main.sensor_logger_node:main',
+            'trajectory_follower_node = limo_main.trajectory_follower_node:main',
         ],
     },
 )
