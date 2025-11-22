@@ -77,6 +77,7 @@ logger_(this->get_logger())
   this->get_parameter("merged_map_topic", merged_map_topic);
   this->get_parameter("world_frame", world_frame_);
 
+  tf_broadcaster_ = std::make_unique<tf2_ros::TransformBroadcaster>(*this);
 
   /* publishing */
   // Create a publisher using the QoS settings to emulate a ROS1 latched topic
@@ -96,21 +97,25 @@ logger_(this->get_logger())
     [this]() { topicSubscribing(); });
 
   // For topicSubscribing() we need to spin briefly for the discovery to happen
-  rclcpp::Rate r(100);
-  int i = 0;
-  while (rclcpp::ok() && i < 100) {
-    rclcpp::spin_some(this->get_node_base_interface());
-    r.sleep();
-    i++;
-  }
-  topicSubscribing();
+  // This is a bit hacky in ROS2 constructor, but we need to discover topics
+  // before we can start merging if we want immediate results.
+  // However, spinning in constructor is dangerous.
+  // Let's rely on the timer instead.
+  // rclcpp::Rate r(100);
+  // int i = 0;
+  // while (rclcpp::ok() && i < 100) {
+  //   rclcpp::spin_some(this->get_node_base_interface());
+  //   r.sleep();
+  //   i++;
+  // }
+  // topicSubscribing();
 
   if (!have_initial_poses_){
     pose_estimation_timer_ = this->create_wall_timer(
       std::chrono::milliseconds((uint16_t)(1000.0 / estimation_rate_)),
       [this]() { poseEstimation(); });
     // execute right away to simulate the ros1 first while loop on a thread
-    poseEstimation();
+    // poseEstimation(); 
   }
 }
 
@@ -227,16 +232,81 @@ void MapMerge::mapMerging()
     pipeline_.feed(grids.begin(), grids.end());
     pipeline_.setTransforms(transforms.begin(), transforms.end());
   }
+  else {
+    // If we don't have initial poses, we still need to feed the grids to the pipeline
+    // so that composeGrids has something to work with.
+    // The transforms are estimated asynchronously in poseEstimation()
+    // but we need to make sure the pipeline has the latest grids.
+    std::vector<nav_msgs::msg::OccupancyGrid::ConstSharedPtr> grids;
+    grids.reserve(subscriptions_size_);
+    {
+      // We don't lock since because of ROS2 default executor only a callback can run
+      for (auto& subscription : subscriptions_) {
+        grids.push_back(subscription.readonly_map);
+      }
+    }
+    
+    std::lock_guard<std::mutex> lock(pipeline_mutex_);
+    pipeline_.feed(grids.begin(), grids.end());
+  }
 
   // nav_msgs::OccupancyGridPtr merged_map;
   nav_msgs::msg::OccupancyGrid::SharedPtr merged_map;
+  std::vector<geometry_msgs::msg::Transform> transforms;
   {
     std::lock_guard<std::mutex> lock(pipeline_mutex_);
     merged_map = pipeline_.composeGrids(logger_);
+    transforms = pipeline_.getTransforms();
   }
   if (!merged_map) {
     // RCLCPP_INFO(logger_, "No map merged");
     return;
+  }
+
+  // Publish transforms
+  if (transforms.size() == subscriptions_size_) {
+    size_t i = 0;
+    auto current_time = this->now();
+    for (auto& subscription : subscriptions_) {
+      if (i >= transforms.size()) break;
+      
+      // We need to find the robot name for this subscription
+      // Since subscriptions_ is a forward_list, we can't easily index it or find the key in the map
+      // But we iterate in the same order as we fed the pipeline (hopefully)
+      // Wait, pipeline_.feed takes iterators.
+      // In mapMerging(), we iterate subscriptions_ and push to grids vector.
+      // So the order in pipeline matches the order of iteration of subscriptions_.
+      
+      // We need the robot name. MapSubscription doesn't store it.
+      // But we can find it by iterating robots_ map and comparing pointers? Slow.
+      // Or we can store robot name in MapSubscription.
+      
+      // Let's look at how we iterate.
+      // In mapMerging loop:
+      // for (auto& subscription : subscriptions_) { ... }
+      
+      // We need to know which robot corresponds to which transform.
+      // The pipeline preserves order.
+      
+      // Let's find the robot name.
+      std::string robot_name;
+      for (const auto& pair : robots_) {
+        if (pair.second == &subscription) {
+          robot_name = pair.first;
+          break;
+        }
+      }
+      
+      if (!robot_name.empty()) {
+        geometry_msgs::msg::TransformStamped tf_msg;
+        tf_msg.header.stamp = current_time;
+        tf_msg.header.frame_id = world_frame_;
+        tf_msg.child_frame_id = ros1_names::append(robot_name, "map");
+        tf_msg.transform = transforms[i];
+        tf_broadcaster_->sendTransform(tf_msg);
+      }
+      i++;
+    }
   }
 
   RCLCPP_DEBUG(logger_, "all maps merged, publishing");
@@ -272,12 +342,12 @@ void MapMerge::poseEstimation()
   std::lock_guard<std::mutex> lock(pipeline_mutex_);
   pipeline_.feed(grids.begin(), grids.end());
   // TODO allow user to change feature type
-  bool success = pipeline_.estimateTransforms(logger_,combine_grids::FeatureType::AKAZE,
-                               confidence_threshold_);
+  // bool success = pipeline_.estimateTransforms(logger_,combine_grids::FeatureType::AKAZE,
+  //                              confidence_threshold_);
   // bool success = pipeline_.estimateTransforms(logger_, combine_grids::FeatureType::SURF,
   //                              confidence_threshold_);
-  // bool success = pipeline_.estimateTransforms(logger_, combine_grids::FeatureType::ORB,
-  //                              confidence_threshold_);
+  bool success = pipeline_.estimateTransforms(logger_, combine_grids::FeatureType::ORB,
+                               confidence_threshold_);
   if (!success) {
     RCLCPP_INFO(logger_, "No grid poses estimated");
   }

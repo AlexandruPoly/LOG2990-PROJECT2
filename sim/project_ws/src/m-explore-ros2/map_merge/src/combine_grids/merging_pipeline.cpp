@@ -86,6 +86,52 @@ bool MergingPipeline::estimateTransforms(rclcpp::Logger logger,
 
   /* find corespondent features */
   RCLCPP_DEBUG(logger, "[estimateTransforms] pairwise matching features");
+  
+  // Check if we have enough features to proceed with matching
+  // The crash happens in runKnnSearch_ when knn > index_->size()
+  // AffineBestOf2NearestMatcher uses knn=2 by default (BestOf2Nearest)
+  // So we need at least 2 features in the images being matched against.
+  // However, the matcher iterates over all pairs. If one image has < 2 features, 
+  // matching against it might crash if the implementation doesn't check.
+  
+  bool enough_features = true;
+  size_t idx = 0;
+  for (const auto& feat : image_features) {
+    if (feat.keypoints.size() < 2) {
+      // Not enough features in this image to be a target for 2-NN matching
+      // This might cause the crash in OpenCV's flann matcher
+      // We should probably skip matching or handle it gracefully.
+      // But since we can't easily skip just one pair in the standard matcher call,
+      // we might need to be conservative.
+      // Actually, let's just warn and return true (no transform found yet)
+      // instead of crashing.
+      RCLCPP_WARN(logger, "[estimateTransforms] Map %lu (size %dx%d) has %lu features. Not enough...", 
+          idx,
+          images_[idx].cols,
+          images_[idx].rows,
+          feat.keypoints.size());
+      enough_features = false;
+      break;
+    }
+    idx++;
+  }
+
+  if (!enough_features) {
+    // If we can't match, we can't estimate transforms.
+    // But we might want to publish *something* if requested.
+    // For now, let's just return true (success, but no transforms found/updated)
+    // effectively keeping previous transforms or identity if none.
+    
+    // If we want to force identity when no features are found (to show maps on top of each other)
+    if (transforms_.empty()) {
+        transforms_.resize(images_.size());
+        for (size_t i = 0; i < images_.size(); ++i) {
+            transforms_[i] = cv::Mat::eye(3, 3, CV_64F);
+        }
+    }
+    return true;
+  }
+
   (*matcher)(image_features, pairwise_matches);
   matcher = {};
 
