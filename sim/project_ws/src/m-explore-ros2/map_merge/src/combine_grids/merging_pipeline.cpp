@@ -126,7 +126,14 @@ bool MergingPipeline::estimateTransforms(rclcpp::Logger logger,
     if (transforms_.empty()) {
         transforms_.resize(images_.size());
         for (size_t i = 0; i < images_.size(); ++i) {
+            // Initialize with a large offset to separate maps (Island mode)
+            // instead of stacking them on top of each other.
+            // This allows exploration without false obstacles from other maps.
+            // Offset is in pixels. Assuming ~20m separation with 0.05 res = 400 pixels.
+            // Let's use a larger separation to be safe, e.g. 2000 pixels (~100m).
+            // We shift along X axis.
             transforms_[i] = cv::Mat::eye(3, 3, CV_64F);
+            transforms_[i].at<double>(0, 2) = i * 2000.0; 
         }
     }
     return true;
@@ -151,22 +158,12 @@ bool MergingPipeline::estimateTransforms(rclcpp::Logger logger,
     transforms_.clear();
     transforms_.resize(images_.size());
 
-    // Making some tests to see if it is better to just return false if no match is found
-    // and not clear the last good transforms found
-    // if (images_.size() != transforms_.size()) {
-    //   transforms_.clear();
-    //   transforms_.resize(images_.size());
-    // }
-    // return false;
-
     for (size_t i = 0; i < images_.size(); ++i) {
-      if (!images_[i].empty()) {
-        // set identity
-        transforms_[i] = cv::Mat::eye(3, 3, CV_64F);
-        break;
-      }
+      // set offsets to separate maps
+      transforms_[i] = cv::Mat::eye(3, 3, CV_64F);
+      transforms_[i].at<double>(0, 2) = i * 2000.0;
     }
-    // RCLCPP_INFO(logger, "[estimateTransforms] No match found between maps, setting first non-empty grid as reference frame");
+    // RCLCPP_INFO(logger, "[estimateTransforms] No match found between maps, setting separated transforms");
     return true;
   }
 
@@ -208,6 +205,13 @@ bool MergingPipeline::estimateTransforms(rclcpp::Logger logger,
 
   transforms_.clear();
   transforms_.resize(images_.size());
+  
+  // Initialize all with offsets (Island mode)
+  for (size_t k = 0; k < images_.size(); ++k) {
+      transforms_[k] = cv::Mat::eye(3, 3, CV_64F);
+      transforms_[k].at<double>(0, 2) = k * 2000.0;
+  }
+
   size_t i = 0;
   for (auto& j : good_indices) {
     // we want to work with transforms as doubles
@@ -295,7 +299,8 @@ std::vector<geometry_msgs::msg::Transform> MergingPipeline::getTransforms() cons
   std::vector<geometry_msgs::msg::Transform> result;
   result.reserve(transforms_.size());
 
-  for (auto& transform : transforms_) {
+  for (size_t i = 0; i < transforms_.size(); ++i) {
+    auto& transform = transforms_[i];
     if (transform.empty()) {
       result.emplace_back();
       continue;
@@ -303,8 +308,16 @@ std::vector<geometry_msgs::msg::Transform> MergingPipeline::getTransforms() cons
 
     rcpputils::require_true(transform.type() == CV_64F);
     geometry_msgs::msg::Transform ros_transform;
-    ros_transform.translation.x = transform.at<double>(0, 2);
-    ros_transform.translation.y = transform.at<double>(1, 2);
+    
+    // Get resolution for scaling (pixels -> meters)
+    double resolution = 0.05; // Default fallback
+    if (i < grids_.size() && grids_[i]) {
+        resolution = grids_[i]->info.resolution;
+    }
+
+    // Apply scaling to translation
+    ros_transform.translation.x = transform.at<double>(0, 2) * resolution;
+    ros_transform.translation.y = transform.at<double>(1, 2) * resolution;
     ros_transform.translation.z = 0.;
 
     // our rotation is in fact only 2D, thus quaternion can be simplified
