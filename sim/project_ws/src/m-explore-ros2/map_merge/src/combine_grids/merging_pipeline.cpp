@@ -125,15 +125,19 @@ bool MergingPipeline::estimateTransforms(rclcpp::Logger logger,
     // If we want to force identity when no features are found (to show maps on top of each other)
     if (transforms_.empty()) {
         transforms_.resize(images_.size());
+        
+        double max_width = 0;
+        for (const auto& img : images_) { if (img.cols > max_width) max_width = static_cast<double>(img.cols); }
+        if (max_width == 0) max_width = 100.0;
+
         for (size_t i = 0; i < images_.size(); ++i) {
             // Initialize with a large offset to separate maps (Island mode)
             // instead of stacking them on top of each other.
             // This allows exploration without false obstacles from other maps.
-            // Offset is in pixels. Assuming ~20m separation with 0.05 res = 400 pixels.
-            // Let's use a larger separation to be safe, e.g. 2000 pixels (~100m).
+            // Offset is in pixels.
             // We shift along X axis.
             transforms_[i] = cv::Mat::eye(3, 3, CV_64F);
-            transforms_[i].at<double>(0, 2) = i * 2000.0; 
+            transforms_[i].at<double>(0, 2) = i * (max_width * 1.5); 
         }
     }
     return true;
@@ -158,10 +162,14 @@ bool MergingPipeline::estimateTransforms(rclcpp::Logger logger,
     transforms_.clear();
     transforms_.resize(images_.size());
 
+    double max_width = 0;
+    for (const auto& img : images_) { if (img.cols > max_width) max_width = static_cast<double>(img.cols); }
+    if (max_width == 0) max_width = 100.0;
+
     for (size_t i = 0; i < images_.size(); ++i) {
       // set offsets to separate maps
       transforms_[i] = cv::Mat::eye(3, 3, CV_64F);
-      transforms_[i].at<double>(0, 2) = i * 2000.0;
+      transforms_[i].at<double>(0, 2) = i * (max_width * 1.5);
     }
     // RCLCPP_INFO(logger, "[estimateTransforms] No match found between maps, setting separated transforms");
     return true;
@@ -206,10 +214,14 @@ bool MergingPipeline::estimateTransforms(rclcpp::Logger logger,
   transforms_.clear();
   transforms_.resize(images_.size());
   
+  double max_width = 0;
+  for (const auto& img : images_) { if (img.cols > max_width) max_width = static_cast<double>(img.cols); }
+  if (max_width == 0) max_width = 100.0;
+
   // Initialize all with offsets (Island mode)
   for (size_t k = 0; k < images_.size(); ++k) {
       transforms_[k] = cv::Mat::eye(3, 3, CV_64F);
-      transforms_[k].at<double>(0, 2) = k * 2000.0;
+      transforms_[k].at<double>(0, 2) = k * (max_width * 1.5);
   }
 
   size_t i = 0;
