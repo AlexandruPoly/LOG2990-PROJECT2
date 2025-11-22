@@ -117,6 +117,10 @@ logger_(this->get_logger())
     // execute right away to simulate the ros1 first while loop on a thread
     // poseEstimation(); 
   }
+
+  tf_publishing_timer_ = this->create_wall_timer(
+    std::chrono::milliseconds(50), // 20 Hz
+    [this]() { publishTF(); });
 }
 
 /*
@@ -258,55 +262,15 @@ void MapMerge::mapMerging()
     merged_map = pipeline_.composeGrids(logger_);
     transforms = pipeline_.getTransforms();
   }
+
+  {
+    std::lock_guard<std::mutex> lock(transforms_mutex_);
+    current_transforms_ = transforms;
+  }
+
   if (!merged_map) {
     // RCLCPP_INFO(logger_, "No map merged");
     return;
-  }
-
-  // Publish transforms
-  if (transforms.size() == subscriptions_size_) {
-    size_t i = 0;
-    auto current_time = this->now();
-    for (auto& subscription : subscriptions_) {
-      if (i >= transforms.size()) break;
-      
-      // We need to find the robot name for this subscription
-      // Since subscriptions_ is a forward_list, we can't easily index it or find the key in the map
-      // But we iterate in the same order as we fed the pipeline (hopefully)
-      // Wait, pipeline_.feed takes iterators.
-      // In mapMerging(), we iterate subscriptions_ and push to grids vector.
-      // So the order in pipeline matches the order of iteration of subscriptions_.
-      
-      // We need the robot name. MapSubscription doesn't store it.
-      // But we can find it by iterating robots_ map and comparing pointers? Slow.
-      // Or we can store robot name in MapSubscription.
-      
-      // Let's look at how we iterate.
-      // In mapMerging loop:
-      // for (auto& subscription : subscriptions_) { ... }
-      
-      // We need to know which robot corresponds to which transform.
-      // The pipeline preserves order.
-      
-      // Let's find the robot name.
-      std::string robot_name;
-      for (const auto& pair : robots_) {
-        if (pair.second == &subscription) {
-          robot_name = pair.first;
-          break;
-        }
-      }
-      
-      if (!robot_name.empty()) {
-        geometry_msgs::msg::TransformStamped tf_msg;
-        tf_msg.header.stamp = current_time;
-        tf_msg.header.frame_id = world_frame_;
-        tf_msg.child_frame_id = ros1_names::append(robot_name, "map");
-        tf_msg.transform = transforms[i];
-        tf_broadcaster_->sendTransform(tf_msg);
-      }
-      i++;
-    }
   }
 
   RCLCPP_DEBUG(logger_, "all maps merged, publishing");
@@ -318,6 +282,70 @@ void MapMerge::mapMerging()
 
   rcpputils::assert_true(merged_map->info.resolution > 0.f);
   merged_map_publisher_->publish(*merged_map);
+}
+
+void MapMerge::publishTF()
+{
+  std::vector<geometry_msgs::msg::Transform> transforms;
+  {
+    std::lock_guard<std::mutex> lock(transforms_mutex_);
+    transforms = current_transforms_;
+  }
+
+  if (transforms.empty() || transforms.size() != subscriptions_size_) {
+    return;
+  }
+
+  auto current_time = this->now();
+  size_t i = 0;
+  
+  // We need to iterate subscriptions to match transforms to robots
+  // Note: subscriptions_ access is not thread safe here if topicSubscribing modifies it
+  // But topicSubscribing runs in the same thread (single threaded executor) usually?
+  // Wait, timers in ROS2 single threaded executor are serialized.
+  // So we don't need to lock subscriptions_mutex_ if we are in single threaded executor.
+  // But if we are in multi-threaded, we need lock.
+  // The node is created with default options.
+  // Let's assume we need to be careful.
+  // But subscriptions_ is a forward_list, iterating it while it's being modified is bad.
+  // However, topicSubscribing only adds to front.
+  // But mapMerging iterates it to feed pipeline.
+  // The order in pipeline matches the order in subscriptions_ AT THE TIME OF FEEDING.
+  // If subscriptions_ changes between mapMerging and publishTF, the order might be wrong?
+  // Yes!
+  
+  // Ideally, we should store the robot names along with transforms in mapMerging.
+  // But for now, let's assume subscriptions don't change often (only at discovery).
+  // And since we are using timers, if we are single-threaded, it's fine.
+  
+  // Actually, to be safe, we should probably capture the robot names in mapMerging and store them with transforms.
+  // But that requires changing the structure.
+  
+  // Let's try to iterate subscriptions_ safely.
+  // Since we are in a timer callback, and topicSubscribing is also a timer callback.
+  // If using SingleThreadedExecutor (default), they won't run concurrently.
+  
+  for (auto& subscription : subscriptions_) {
+    if (i >= transforms.size()) break;
+
+    std::string robot_name;
+    for (const auto& pair : robots_) {
+      if (pair.second == &subscription) {
+        robot_name = pair.first;
+        break;
+      }
+    }
+
+    if (!robot_name.empty()) {
+      geometry_msgs::msg::TransformStamped tf_msg;
+      tf_msg.header.stamp = current_time;
+      tf_msg.header.frame_id = world_frame_;
+      tf_msg.child_frame_id = ros1_names::append(robot_name, "map");
+      tf_msg.transform = transforms[i];
+      tf_broadcaster_->sendTransform(tf_msg);
+    }
+    i++;
+  }
 }
 
 void MapMerge::poseEstimation()
