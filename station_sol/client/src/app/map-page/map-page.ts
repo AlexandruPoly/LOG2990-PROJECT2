@@ -57,7 +57,7 @@ export class MapPageComponent implements OnInit, AfterViewInit, OnDestroy {
 
     this.sub.add(
       this.robotsSocket.connect().subscribe({
-        next: (robot) => {
+        next: (robot: Robot) => {
           if (robot.robot_id === 'limo1') {
             this.robots[0] = robot;
           } else if (robot.robot_id === 'limo2') {
@@ -65,28 +65,6 @@ export class MapPageComponent implements OnInit, AfterViewInit, OnDestroy {
           }
           if (!this.selectedRobotId) {
             this.selectedRobotId = robot.robot_id;
-          }
-        },
-      }),
-    );
-
-    this.sub.add(
-      this.mapsSocket.connect().subscribe({
-        next: (map) => {
-          if (map.robot === 'limo1') {
-            this.latestMapLimo1 = map;
-            this.drawMapAndRobot();
-          }
-        },
-      }),
-    );
-
-    this.sub.add(
-      this.robotsPoseSocket.connect().subscribe({
-        next: (robotPose) => {
-          if (robotPose.robot === 'limo1') {
-            this.latestPoseLimo1 = robotPose;
-            this.drawMapAndRobot();
           }
         },
       }),
