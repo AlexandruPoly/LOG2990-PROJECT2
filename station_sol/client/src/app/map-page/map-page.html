@@ -11,8 +11,31 @@
   <span>Historique des missions</span>
 </a>
 
+<button (click)="setClickMode('select')" [disabled]="clickMode === 'select'">Mode Sélection</button>
+<button (click)="setClickMode('geofence')" [disabled]="clickMode === 'geofence'">
+  Mode Géorepérage
+</button>
+<button (click)="setClickMode('trajectory')" [disabled]="clickMode === 'trajectory'">
+  Mode Trajectoire
+</button>
+<h2>Mode actuel : {{ clickMode | titlecase }}</h2>
+<label>
+  <input
+    type="checkbox"
+    [checked]="mapManager.debugMode"
+    (change)="mapManager.debugMode = $any($event.target).checked"
+  />
+  Debug Mode
+</label>
+
 <div class="map-limo">
-  <canvas id="mapCanvasLimo1" width="400" height="400"></canvas>
+  <canvas
+    #mapCanvas
+    id="mapCanvas"
+    width="600"
+    height="600"
+    (click)="onCanvasClick($event)"
+  ></canvas>
 </div>
 
 @if (isPrimary) {

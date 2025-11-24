@@ -25,6 +25,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends software-proper
        > /etc/apt/sources.list.d/ros2.list && \
     apt-get update && apt-get install -y --no-install-recommends \
       ros-humble-ros-base \
+      ros-humble-nav2-msgs \
     && rm -rf /var/lib/apt/lists/*
 
 # Python dependencies

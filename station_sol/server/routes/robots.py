@@ -14,7 +14,19 @@ class MultiRobotRequest(BaseModel):
     robot_ids: list[str]
 
 
+class GoalPoseRequest(BaseModel):
+    robot_id: str
+    x: float
+    y: float
+    theta: float = 0.0
+
+
 def _normalize_robot_id(rid: str) -> str:
+    """Normalize incoming robot identifiers.
+    - Keep special keyword 'all' as-is
+    - Lowercase
+    - Remove underscores
+    """
     if not isinstance(rid, str):
         return rid
     r = rid.strip()
@@ -24,6 +36,7 @@ def _normalize_robot_id(rid: str) -> str:
 
 
 def process_command(req: MultiRobotRequest, command: str, request: Request):
+    # Normalize IDs first so we never publish limo_1 etc.
     robot_ids = [_normalize_robot_id(r) for r in req.robot_ids]
 
     if "all" in robot_ids:
@@ -75,3 +88,17 @@ def stop(req: MultiRobotRequest, request: Request):
 @router.post("/identify")
 def identify(req: MultiRobotRequest, request: Request):
     return process_command(req, "IDENTIFY", request)
+
+
+@router.post("/goal_pose")
+def send_goal_pose(req: GoalPoseRequest, request: Request):
+    robot_id = _normalize_robot_id(req.robot_id)
+    server_node = request.app.state.server_node
+    
+    # Send goal pose via ROS2
+    success = server_node.publish_goal_pose(robot_id, req.x, req.y, req.theta)
+    
+    if success:
+        return {"status": "sent", "robot_id": robot_id, "x": req.x, "y": req.y, "theta": req.theta}
+    else:
+        return {"status": "error", "detail": "Failed to publish goal pose"}
