@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Request, Depends
+from sqlalchemy.orm import Session
 from pydantic import BaseModel
 
 from database.database import get_db, add_mission_db
@@ -41,15 +42,26 @@ def get_state(robot_id: int, db=Depends(get_db)):
 
 
 @router.post("/start")
-def start(req: MultiRobotRequest, request: Request):
-    norm_ids = [_normalize_robot_id(r) for r in req.robot_ids]
-    mission = Mission(robot_ids=",".join(norm_ids), distance=0)
+def start(req: MultiRobotRequest, request: Request, db: Session = Depends(get_db)):
+    norm_ids_original = [_normalize_robot_id(r) for r in req.robot_ids]
+    requested_all = "all" in norm_ids_original
+
+    # For persistence we always store concrete IDs (expand 'all').
+    if requested_all:
+        all_robot_rows = db.query(Robot).all()
+        expanded = { _normalize_robot_id(r.robot_id) for r in all_robot_rows }
+        norm_ids_persist = sorted(expanded)
+    else:
+        norm_ids_persist = norm_ids_original
+
+    mission = Mission(robot_ids=",".join(norm_ids_persist), distance=0)
     add_res = add_mission_db(mission)
     if not add_res.get("ok"):
         return {"status": "error", "detail": add_res.get("error")}
     mission_id = add_res.get("mission_id")
 
-    norm_req = MultiRobotRequest(robot_ids=norm_ids)
+    # Dispatch exactly what the client requested so we don't alter behaviour of process_command.
+    norm_req = MultiRobotRequest(robot_ids=norm_ids_original)
     resp = process_command(norm_req, "START_MISSION", request)
     resp["mission_id"] = mission_id
     return resp
