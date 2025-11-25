@@ -32,7 +32,7 @@ class TrajectoryFollowerNode(Node):
         self.waypoints = []
         self.current_waypoint_index = 0
         self.is_following = False
-        self.use_waypoint_follower = None  # Will be determined on first use
+        self.use_waypoint_follower = None  # is determined on first use
         
         self.get_logger().info(f'TrajectoryFollowerNode initialized in namespace: {self.get_namespace()}')
     
@@ -46,7 +46,6 @@ class TrajectoryFollowerNode(Node):
                 f'━━━ Starting trajectory with {len(self.waypoints)} waypoints ━━━'
             )
             
-            # Log all waypoints
             for i, wp in enumerate(self.waypoints):
                 self.get_logger().info(
                     f'  Waypoint {i+1}: x={wp["x"]:.2f}m, y={wp["y"]:.2f}m, θ={wp.get("theta", 0.0):.2f}rad'
@@ -90,7 +89,7 @@ class TrajectoryFollowerNode(Node):
     
     def _send_all_waypoints(self):
         """Send all waypoints at once using FollowWaypoints action"""
-        self.get_logger().info(f'📤 Sending {len(self.waypoints)} waypoints to Nav2 FollowWaypoints...')
+        self.get_logger().info(f'Sending {len(self.waypoints)} waypoints to Nav2 waypoints follower...')
         
         # Create goal message with all waypoints
         goal_msg = FollowWaypoints.Goal()
@@ -126,7 +125,6 @@ class TrajectoryFollowerNode(Node):
         send_goal_future.add_done_callback(self._goal_response_callback_batch)
     
     def _send_next_waypoint(self):
-        """Send next waypoint using NavigateToPose (sequential fallback)"""
         if self.current_waypoint_index >= len(self.waypoints):
             self.get_logger().warn('Attempted to send waypoint beyond trajectory length')
             self._finish_trajectory()
@@ -172,12 +170,11 @@ class TrajectoryFollowerNode(Node):
         current_waypoint = feedback.current_waypoint
         
         self.get_logger().info(
-            f'📍 Following waypoint {current_waypoint + 1}/{len(self.waypoints)}',
+            f'Following waypoint {current_waypoint + 1}/{len(self.waypoints)}',
             throttle_duration_sec=2.0
         )
     
     def _goal_response_callback_batch(self, future):
-        """Handle FollowWaypoints goal acceptance/rejection"""
         goal_handle = future.result()
         
         if not goal_handle.accepted:
@@ -200,11 +197,11 @@ class TrajectoryFollowerNode(Node):
         if status == GoalStatus.STATUS_SUCCEEDED:
             if len(missed_waypoints) == 0:
                 self.get_logger().info(
-                    f'━━━ ✓ Trajectory completed! Reached all {len(self.waypoints)} waypoints ━━━'
+                    f'Trajectory completed! Reached all {len(self.waypoints)} waypoints'
                 )
             else:
                 self.get_logger().warn(
-                    f'✓ Trajectory completed but missed {len(missed_waypoints)} waypoint(s): {missed_waypoints}'
+                    f'Trajectory completed but missed {len(missed_waypoints)} waypoint(s): {missed_waypoints}'
                 )
             self._finish_trajectory()
             
@@ -214,7 +211,7 @@ class TrajectoryFollowerNode(Node):
             
         elif status == GoalStatus.STATUS_ABORTED:
             self.get_logger().error(
-                f'✗ Trajectory ABORTED. Missed waypoints: {missed_waypoints if missed_waypoints else "unknown"}'
+                f'Trajectory ABORTED. Missed waypoints: {missed_waypoints if missed_waypoints else "unknown"}'
             )
             self._finish_trajectory()
             
@@ -225,7 +222,6 @@ class TrajectoryFollowerNode(Node):
     # === NavigateToPose callbacks (sequential mode) ===
     
     def _feedback_callback_sequential(self, feedback_msg):
-        """Handle feedback during NavigateToPose"""
         feedback = feedback_msg.feedback
         distance_remaining = feedback.distance_remaining
         
@@ -235,7 +231,6 @@ class TrajectoryFollowerNode(Node):
         )
     
     def _goal_response_callback_sequential(self, future):
-        """Handle NavigateToPose goal acceptance/rejection"""
         goal_handle = future.result()
         
         if not goal_handle.accepted:
@@ -255,7 +250,6 @@ class TrajectoryFollowerNode(Node):
         result_future.add_done_callback(self._goal_result_callback_sequential)
     
     def _goal_result_callback_sequential(self, future):
-        """Handle NavigateToPose result"""
         result = future.result()
         status = result.status
         

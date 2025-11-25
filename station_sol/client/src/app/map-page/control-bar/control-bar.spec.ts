@@ -27,9 +27,13 @@ describe('ControlBar', () => {
       'sendTrajectory',
       'returnToBase',
     ]);
-    mapManagerServiceSpy = jasmine.createSpyObj<MapManagerService>('MapManagerService', ['clearWaypoints'], {
-      trajectoryWaypoints: [],
-    });
+    mapManagerServiceSpy = jasmine.createSpyObj<MapManagerService>(
+      'MapManagerService',
+      ['clearWaypoints'],
+      {
+        trajectoryWaypoints: [],
+      },
+    );
     robotsSubject = new Subject<Robot>();
     robotsServiceMock = {
       robots: [],
@@ -56,8 +60,12 @@ describe('ControlBar', () => {
   });
 
   it('toggleStartFinishMission should start then stop and call API', () => {
-    robotControlServiceSpy.startAll.and.returnValue(of({ status: 'success', robot_ids: ['all'], message: '' }));
-    robotControlServiceSpy.stopAll.and.returnValue(of({ status: 'success', robot_ids: ['all'], message: '' }));
+    robotControlServiceSpy.startAll.and.returnValue(
+      of({ status: 'success', robot_ids: ['all'], message: '' }),
+    );
+    robotControlServiceSpy.stopAll.and.returnValue(
+      of({ status: 'success', robot_ids: ['all'], message: '' }),
+    );
     expect(component.isRunning).toBeFalse();
 
     component.toggleStartFinishMission();
@@ -70,7 +78,9 @@ describe('ControlBar', () => {
   });
 
   it('stop mission error keeps isRunning true (branch reaffirmation)', () => {
-    robotControlServiceSpy.startAll.and.returnValue(of({ status: 'success', robot_ids: ['all'], message: '' }));
+    robotControlServiceSpy.startAll.and.returnValue(
+      of({ status: 'success', robot_ids: ['all'], message: '' }),
+    );
     robotControlServiceSpy.stopAll.and.returnValue(throwError(() => new Error('stop fail')));
     component.toggleStartFinishMission();
     expect(component.isRunning).toBeTrue();
@@ -86,7 +96,9 @@ describe('ControlBar', () => {
   });
 
   it('should cover stop mission error path', () => {
-    robotControlServiceSpy.startAll.and.returnValue(of({ status: 'success', robot_ids: ['all'], message: '' }));
+    robotControlServiceSpy.startAll.and.returnValue(
+      of({ status: 'success', robot_ids: ['all'], message: '' }),
+    );
     robotControlServiceSpy.stopAll.and.returnValue(throwError(() => new Error('finish fail')));
 
     component.toggleStartFinishMission();
@@ -99,13 +111,17 @@ describe('ControlBar', () => {
   });
 
   it('identify_1 should call API', () => {
-    robotControlServiceSpy.identify.and.returnValue(of({ status: 'success', robot_ids: ['limo1'], message: '' }));
+    robotControlServiceSpy.identify.and.returnValue(
+      of({ status: 'success', robot_ids: ['limo1'], message: '' }),
+    );
     component.identify_1();
     expect(robotControlServiceSpy.identify).toHaveBeenCalledWith(['limo1']);
   });
 
   it('identify_2 should call API', () => {
-    robotControlServiceSpy.identify.and.returnValue(of({ status: 'success', robot_ids: ['limo2'], message: '' }));
+    robotControlServiceSpy.identify.and.returnValue(
+      of({ status: 'success', robot_ids: ['limo2'], message: '' }),
+    );
     component.identify_2();
     expect(robotControlServiceSpy.identify).toHaveBeenCalledWith(['limo2']);
   });
@@ -156,8 +172,12 @@ describe('ControlBar', () => {
   });
 
   it('double rapid toggle returns to initial state correctly', () => {
-    robotControlServiceSpy.startAll.and.returnValue(of({ status: 'success', robot_ids: ['all'], message: '' }));
-    robotControlServiceSpy.stopAll.and.returnValue(of({ status: 'success', robot_ids: ['all'], message: '' }));
+    robotControlServiceSpy.startAll.and.returnValue(
+      of({ status: 'success', robot_ids: ['all'], message: '' }),
+    );
+    robotControlServiceSpy.stopAll.and.returnValue(
+      of({ status: 'success', robot_ids: ['all'], message: '' }),
+    );
     const initial = component.isRunning;
     component.toggleStartFinishMission();
     component.toggleStartFinishMission();
