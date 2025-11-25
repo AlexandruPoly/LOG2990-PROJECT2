@@ -21,6 +21,10 @@ export interface WsMapUpdate {
   origin_y: number;
   data: number[][];
 }
+export interface WsMessage {
+  type: "info" | "warning" | "error";
+  content: string;
+}
 export interface WsRobotPose {
   robot: string;
   x: number;
