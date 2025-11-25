@@ -31,7 +31,7 @@ export class MapPageComponent implements OnInit, AfterViewInit, OnDestroy {
   private sub: Subscription = new Subscription();
   logs: LogMessage[] = [];
   robots: Robot[] = [];
-  isPrimary = false;
+  isPrimary = true;
   clickMode = 'select';
 
   @ViewChild('mapCanvas') canvasRef!: ElementRef<HTMLCanvasElement>;
@@ -47,7 +47,10 @@ export class MapPageComponent implements OnInit, AfterViewInit, OnDestroy {
     this.sub.add(this.logsSocket.connect().subscribe((log) => this.logs.push(log)));
 
     this.sub.add(
-      this.presenceSocket.connect().subscribe((isPrimary) => (this.isPrimary = isPrimary)),
+      // Update primary status from presence stream
+      this.presenceSocket.connect().subscribe((_isPrimary) => {
+        this.isPrimary = _isPrimary;
+      }),
     );
 
     this.sub.add(

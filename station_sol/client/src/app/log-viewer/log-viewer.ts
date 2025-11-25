@@ -59,4 +59,21 @@ export class LogViewerComponent {
   onClose() {
     this.closed.emit();
   }
+
+  formatLog(log: LogMessage): string {
+    const timestamp = this.showTimestamp
+      ? new Date(log.timestamp).toLocaleTimeString('fr-CA', {
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: false,
+        })
+      : '';
+
+    const level = log.level ? `[${log.level.padEnd(5)}]` : '';
+    const node = log.node ? `[${log.node}]` : '';
+    const timestampStr = timestamp ? `[${timestamp}]` : '';
+
+    return `${timestampStr}${level}${node} ${log.message}`;
+  }
 }

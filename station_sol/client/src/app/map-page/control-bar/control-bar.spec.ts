@@ -1,20 +1,39 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of, throwError, Subject } from 'rxjs';
 import { ControlBarComponent } from '@app/map-page/control-bar/control-bar';
-import { Requests } from '@app/services/requests/requests.service';
+import { RobotControlService } from '@app/services/robot-control/robot-control.service';
 import { RobotsService } from '@app/services/robots/robots';
+import { TrajectoryService } from '@app/services/trajectory/trajectory.service';
+import { MapManagerService } from '@app/services/map-manager/map-manager';
 import { RobotState, Robot } from '@app/models/robot.model';
 
 describe('ControlBar', () => {
   let component: ControlBarComponent;
   let fixture: ComponentFixture<ControlBarComponent>;
-  let requestsSpy: jasmine.SpyObj<Requests>;
+  let robotControlServiceSpy: jasmine.SpyObj<RobotControlService>;
+  let trajectoryServiceSpy: jasmine.SpyObj<TrajectoryService>;
+  let mapManagerServiceSpy: jasmine.SpyObj<MapManagerService>;
   let robotsSubject: Subject<Robot>;
 
   let robotsServiceMock: { connect: () => Subject<Robot>; robots: Robot[] };
 
   beforeEach(async () => {
-    requestsSpy = jasmine.createSpyObj<Requests>('Requests', ['post']);
+    robotControlServiceSpy = jasmine.createSpyObj<RobotControlService>('RobotControlService', [
+      'startAll',
+      'stopAll',
+      'identify',
+    ]);
+    trajectoryServiceSpy = jasmine.createSpyObj<TrajectoryService>('TrajectoryService', [
+      'sendTrajectory',
+      'returnToBase',
+    ]);
+    mapManagerServiceSpy = jasmine.createSpyObj<MapManagerService>(
+      'MapManagerService',
+      ['clearWaypoints'],
+      {
+        trajectoryWaypoints: [],
+      },
+    );
     robotsSubject = new Subject<Robot>();
     robotsServiceMock = {
       robots: [],
@@ -24,8 +43,10 @@ describe('ControlBar', () => {
     await TestBed.configureTestingModule({
       imports: [ControlBarComponent],
       providers: [
-        { provide: Requests, useValue: requestsSpy },
+        { provide: RobotControlService, useValue: robotControlServiceSpy },
         { provide: RobotsService, useValue: robotsServiceMock },
+        { provide: TrajectoryService, useValue: trajectoryServiceSpy },
+        { provide: MapManagerService, useValue: mapManagerServiceSpy },
       ],
     }).compileComponents();
 
@@ -39,23 +60,28 @@ describe('ControlBar', () => {
   });
 
   it('toggleStartFinishMission should start then stop and call API', () => {
-    requestsSpy.post.and.returnValue(of({} as Requests));
+    robotControlServiceSpy.startAll.and.returnValue(
+      of({ status: 'success', robot_ids: ['all'], message: '' }),
+    );
+    robotControlServiceSpy.stopAll.and.returnValue(
+      of({ status: 'success', robot_ids: ['all'], message: '' }),
+    );
     expect(component.isRunning).toBeFalse();
 
     component.toggleStartFinishMission();
     expect(component.isRunning).toBeTrue();
-    expect(requestsSpy.post).toHaveBeenCalledWith('robots/start', { robot_ids: ['all'] });
+    expect(robotControlServiceSpy.startAll).toHaveBeenCalled();
 
     component.toggleStartFinishMission();
     expect(component.isRunning).toBeFalse();
-    expect(requestsSpy.post).toHaveBeenCalledWith('robots/stop', { robot_ids: ['all'] });
+    expect(robotControlServiceSpy.stopAll).toHaveBeenCalled();
   });
 
   it('stop mission error keeps isRunning true (branch reaffirmation)', () => {
-    requestsSpy.post.and.returnValues(
-      of({}),
-      throwError(() => new Error('stop fail')),
+    robotControlServiceSpy.startAll.and.returnValue(
+      of({ status: 'success', robot_ids: ['all'], message: '' }),
     );
+    robotControlServiceSpy.stopAll.and.returnValue(throwError(() => new Error('stop fail')));
     component.toggleStartFinishMission();
     expect(component.isRunning).toBeTrue();
     component.toggleStartFinishMission();
@@ -63,42 +89,47 @@ describe('ControlBar', () => {
   });
 
   it('should revert isRunning on API error when starting', () => {
-    requestsSpy.post.and.returnValue(throwError(() => new Error('nope')));
+    robotControlServiceSpy.startAll.and.returnValue(throwError(() => new Error('nope')));
     component.isRunning = false;
     component.toggleStartFinishMission();
     expect(component.isRunning).toBeFalse();
   });
 
   it('should cover stop mission error path', () => {
-    requestsSpy.post.and.returnValues(
-      of({}),
-      throwError(() => new Error('finish fail')),
+    robotControlServiceSpy.startAll.and.returnValue(
+      of({ status: 'success', robot_ids: ['all'], message: '' }),
     );
+    robotControlServiceSpy.stopAll.and.returnValue(throwError(() => new Error('finish fail')));
 
     component.toggleStartFinishMission();
     expect(component.isRunning).toBeTrue();
 
     component.toggleStartFinishMission();
     expect(component.isRunning).toBeTrue();
-    expect(requestsSpy.post.calls.count()).toBe(2);
+    expect(robotControlServiceSpy.startAll).toHaveBeenCalledTimes(1);
+    expect(robotControlServiceSpy.stopAll).toHaveBeenCalledTimes(1);
   });
 
   it('identify_1 should call API', () => {
-    requestsSpy.post.and.returnValue(of({}));
+    robotControlServiceSpy.identify.and.returnValue(
+      of({ status: 'success', robot_ids: ['limo1'], message: '' }),
+    );
     component.identify_1();
-    expect(requestsSpy.post).toHaveBeenCalled();
+    expect(robotControlServiceSpy.identify).toHaveBeenCalledWith(['limo1']);
   });
 
   it('identify_2 should call API', () => {
-    requestsSpy.post.and.returnValue(of({}));
+    robotControlServiceSpy.identify.and.returnValue(
+      of({ status: 'success', robot_ids: ['limo2'], message: '' }),
+    );
     component.identify_2();
-    expect(requestsSpy.post).toHaveBeenCalled();
+    expect(robotControlServiceSpy.identify).toHaveBeenCalledWith(['limo2']);
   });
 
   it('identify_2 logs error without changing isRunning on failure', () => {
     component.isRunning = true;
     spyOn(console, 'error');
-    requestsSpy.post.and.returnValue(throwError(() => new Error('identify2 fail')));
+    robotControlServiceSpy.identify.and.returnValue(throwError(() => new Error('identify2 fail')));
     component.identify_2();
     expect(console.error).toHaveBeenCalled();
     expect(component.isRunning).toBeTrue();
@@ -116,7 +147,7 @@ describe('ControlBar', () => {
   it('identify_1 logs error without changing isRunning on failure', () => {
     component.isRunning = true;
     spyOn(console, 'error');
-    requestsSpy.post.and.returnValue(throwError(() => new Error('identify fail')));
+    robotControlServiceSpy.identify.and.returnValue(throwError(() => new Error('identify fail')));
     component.identify_1();
     expect(console.error).toHaveBeenCalled();
     expect(component.isRunning).toBeTrue();
@@ -141,7 +172,12 @@ describe('ControlBar', () => {
   });
 
   it('double rapid toggle returns to initial state correctly', () => {
-    requestsSpy.post.and.returnValue(of({}));
+    robotControlServiceSpy.startAll.and.returnValue(
+      of({ status: 'success', robot_ids: ['all'], message: '' }),
+    );
+    robotControlServiceSpy.stopAll.and.returnValue(
+      of({ status: 'success', robot_ids: ['all'], message: '' }),
+    );
     const initial = component.isRunning;
     component.toggleStartFinishMission();
     component.toggleStartFinishMission();
