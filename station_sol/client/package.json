@@ -9,7 +9,7 @@
     "test:base": "ng test",
     "test": "npm run test:base -- --watch=false --browsers=ChromeHeadless",
     "test:watch": "ng test",
-  "test:ci": "ng test --configuration ci --watch=false",
+    "test:ci": "ng test --configuration ci --watch=false",
     "test:debug": "ng test --watch --browsers=Chrome",
     "lint": "eslint . --ext .ts",
     "lint:fix": "eslint . --ext .ts --fix",
@@ -38,7 +38,9 @@
     "@angular/platform-browser": "^20.3.0",
     "@angular/platform-browser-dynamic": "^20.3.0",
     "@angular/router": "^20.3.0",
+    "@sweetalert2/ngx-sweetalert2": "^14.0.1",
     "rxjs": "~7.8.0",
+    "sweetalert2": "^11.26.3",
     "tslib": "^2.3.0",
     "zone.js": "~0.15.0"
   },

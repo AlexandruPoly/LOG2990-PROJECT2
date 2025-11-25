@@ -13,7 +13,8 @@ from websocket.routes_ws import (
     robots_ws_router,
     maps_ws_router,
     presence_ws_router,
-    robots_pose_ws_router
+    robots_pose_ws_router,
+    messages_ws_router,
 )
 from ros.ros_manager import RosManager
 from ros.server_dispatcher import ServerDispatcher
@@ -73,3 +74,4 @@ app.include_router(robots_ws_router)
 app.include_router(maps_ws_router)
 app.include_router(presence_ws_router)
 app.include_router(robots_pose_ws_router)
+app.include_router(messages_ws_router)

@@ -1,7 +1,7 @@
 from fastapi import WebSocket
 from typing import Dict, Set, Type, Any
 from pydantic import BaseModel
-from websocket.schemas import WsRobotStatus, WsLogMessage, WsMapUpdate, WsRobotPose
+from websocket.schemas import WsRobotStatus, WsLogMessage, WsMapUpdate, WsRobotPose, WsMessage
 from datetime import datetime
 
 connections: Dict[str, Set[WebSocket]] = {
@@ -10,6 +10,7 @@ connections: Dict[str, Set[WebSocket]] = {
     "maps": set(),
     "presence": set(),
     "robots_pose": set(),
+    "messages": set(),
 }
 
 presence_order: list[WebSocket] = []
@@ -83,6 +84,10 @@ async def send_maps(payload):
 
 async def send_robot_pose(payload):
     await broadcast_validated("robots_pose", payload, WsRobotPose)
+
+
+async def send_message(payload):
+    await broadcast_validated("messages", payload, WsMessage)
 
 
 def get_active_connections(channel: str) -> int:
