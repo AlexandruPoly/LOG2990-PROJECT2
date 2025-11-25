@@ -3,7 +3,6 @@ import Swal from 'sweetalert2';
 
 @Injectable({ providedIn: 'root' })
 export class NotificationsService {
-
   info(message: string) {
     Swal.fire('Info', message, 'info');
   }

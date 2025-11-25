@@ -14,11 +14,11 @@ export class App implements OnInit {
 
   constructor(
     private messagesSocket: MessagesSocketService,
-    private notifications: NotificationsService
+    private notifications: NotificationsService,
   ) {}
 
   ngOnInit() {
-    this.messagesSocket.connect().subscribe(msg => {
+    this.messagesSocket.connect().subscribe((msg) => {
       switch (msg.type) {
         case 'info':
           this.notifications.info(msg.content);
