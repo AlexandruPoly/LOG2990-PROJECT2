@@ -6,6 +6,7 @@ from rclpy.node import Node
 from rclpy.action import ActionClient
 from std_msgs.msg import String
 from nav2_msgs.action import NavigateToPose
+from action_msgs.msg import GoalStatus
 
 from websocket import manager_ws
 
@@ -125,15 +126,30 @@ class ServerDispatcher(Node):
 
     def _nav_result_callback(self, robot_id: str, future):
         status = future.result().status
-        
-        if status == 4:  # SUCCEEDED
+
+        if status == GoalStatus.STATUS_SUCCEEDED:
             self.get_logger().info(f"[{robot_id}] Navigation SUCCEEDED!")
-        elif status == 5:  # CANCELED
+        elif status == GoalStatus.STATUS_CANCELED:
             self.get_logger().warn(f"[{robot_id}] Navigation was CANCELED")
-        elif status == 6:  # ABORTED
+        elif status == GoalStatus.STATUS_ABORTED:
             self.get_logger().error(f"[{robot_id}] Navigation ABORTED (goal unreachable or failed)")
         else:
-            self.get_logger().warn(f"[{robot_id}] Navigation ended with status: {status}")
+            # Provide readable status name for other states
+            status_name = self._status_name(status)
+            self.get_logger().warn(f"[{robot_id}] Navigation ended with status: {status_name} ({status})")
+
+    def _status_name(self, status: int) -> str:
+        """Map GoalStatus int to human-readable name."""
+        mapping = {
+            GoalStatus.STATUS_UNKNOWN: "UNKNOWN",
+            GoalStatus.STATUS_ACCEPTED: "ACCEPTED",
+            GoalStatus.STATUS_EXECUTING: "EXECUTING",
+            GoalStatus.STATUS_CANCELING: "CANCELING",
+            GoalStatus.STATUS_SUCCEEDED: "SUCCEEDED",
+            GoalStatus.STATUS_CANCELED: "CANCELED",
+            GoalStatus.STATUS_ABORTED: "ABORTED",
+        }
+        return mapping.get(status, str(status))
 
     def send_trajectory(self, robot_id: str, waypoints: list[dict]) -> bool:
         try:

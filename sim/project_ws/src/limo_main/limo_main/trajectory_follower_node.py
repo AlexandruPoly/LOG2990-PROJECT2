@@ -9,6 +9,7 @@ from rclpy.action import ActionClient
 from std_msgs.msg import String
 from nav2_msgs.action import NavigateToPose
 from geometry_msgs.msg import PoseStamped
+from action_msgs.msg import GoalStatus
 
 # à changer
 class TrajectoryFollowerNode(Node):
@@ -40,7 +41,7 @@ class TrajectoryFollowerNode(Node):
             self.is_following = True
             
             self.get_logger().info(
-                f'━━━ Starting trajectory with {len(self.waypoints)} waypoints ━━━'
+                f'--- Starting trajectory with {len(self.waypoints)} waypoints ---'
             )
             
             # Log 
@@ -125,7 +126,7 @@ class TrajectoryFollowerNode(Node):
         status = future.result().status
         waypoint = self.waypoints[self.current_waypoint_index]
         
-        if status == 4:  # SUCCEEDED
+        if status == GoalStatus.STATUS_SUCCEEDED:
             self.get_logger().info(
                 f'✓ Reached waypoint {self.current_waypoint_index + 1}/{len(self.waypoints)} '
                 f'at x={waypoint["x"]:.2f}, y={waypoint["y"]:.2f}'
@@ -134,11 +135,11 @@ class TrajectoryFollowerNode(Node):
             self.current_waypoint_index += 1
             self._send_next_waypoint()
             
-        elif status == 5:  # CANCELED (always cancelling)
+        elif status == GoalStatus.STATUS_CANCELED:
             self.get_logger().warn('✗ Navigation was canceled, stopping trajectory')
             self._finish_trajectory()
             
-        elif status == 6:  # ABORTED
+        elif status == GoalStatus.STATUS_ABORTED:
             self.get_logger().error(
                 f'✗ Waypoint {self.current_waypoint_index + 1}/{len(self.waypoints)} ABORTED '
                 f'(x={waypoint["x"]:.2f}, y={waypoint["y"]:.2f}) - Goal may be unreachable or blocked. '
@@ -149,7 +150,12 @@ class TrajectoryFollowerNode(Node):
             self._send_next_waypoint()
             
         else:
-            self.get_logger().warn(f'✗ Navigation ended with unknown status: {status}')
+            self.get_logger().warn(
+                f'✗ Navigation ended with status: {status} '
+                f'(UNKNOWN={GoalStatus.STATUS_UNKNOWN}, '
+                f'EXECUTING={GoalStatus.STATUS_EXECUTING}, '
+                f'CANCELING={GoalStatus.STATUS_CANCELING})'
+            )
             self._finish_trajectory()
     
     def _finish_trajectory(self):

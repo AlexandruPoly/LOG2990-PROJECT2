@@ -2,9 +2,9 @@ import { Component, OnInit, OnDestroy } from '@angular/core';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { Requests } from '@app/services/requests/requests.service';
 import { RobotsService } from '@app/services/robots/robots';
 import { TrajectoryService } from '@app/services/trajectory/trajectory.service';
+import { RobotControlService } from '@app/services/robot-control/robot-control.service';
 import { MapManagerService } from '@app/services/map-manager/map-manager';
 import { Subscription } from 'rxjs';
 import { RobotState } from '@app/models/robot.model';
@@ -18,7 +18,7 @@ import { RobotState } from '@app/models/robot.model';
 })
 export class ControlBarComponent implements OnInit, OnDestroy {
   constructor(
-    private requests: Requests,
+    private robotControlService: RobotControlService,
     private robotsService: RobotsService,
     private trajectoryService: TrajectoryService,
     private mapManager: MapManagerService,
@@ -52,21 +52,21 @@ export class ControlBarComponent implements OnInit, OnDestroy {
   toggleStartFinishMission() {
     this.isRunning = !this.isRunning;
     if (this.isRunning) {
-      this.requests.post('robots/start', { robot_ids: ['all'] }).subscribe({
+      this.robotControlService.startAll().subscribe({
         next: (response) => {
           console.log('Mission started:', response);
         },
-        error: (error) => {
+        error: (error: unknown) => {
           console.error('Error starting mission:', error);
           this.isRunning = false;
         },
       });
     } else {
-      this.requests.post('robots/stop', { robot_ids: ['all'] }).subscribe({
+      this.robotControlService.stopAll().subscribe({
         next: (response) => {
           console.log('Mission finished:', response);
         },
-        error: (error) => {
+        error: (error: unknown) => {
           console.error('Error finishing mission:', error);
           this.isRunning = true;
         },
@@ -75,22 +75,22 @@ export class ControlBarComponent implements OnInit, OnDestroy {
   }
 
   identify_1() {
-    this.requests.post('robots/identify', { robot_ids: ['limo1'] }).subscribe({
+    this.robotControlService.identify(['limo1']).subscribe({
       next: (response) => {
         console.log('Identify command sent:', response);
       },
-      error: (error) => {
+      error: (error: unknown) => {
         console.error('Error sending identify command:', error);
       },
     });
   }
 
   identify_2() {
-    this.requests.post('robots/identify', { robot_ids: ['limo2'] }).subscribe({
+    this.robotControlService.identify(['limo2']).subscribe({
       next: (response) => {
         console.log('Identify command sent:', response);
       },
-      error: (error) => {
+      error: (error: unknown) => {
         console.error('Error sending identify command:', error);
       },
     });
@@ -145,11 +145,11 @@ export class ControlBarComponent implements OnInit, OnDestroy {
   }
 
   stopAll() {
-    this.requests.post('robots/stop', { robot_ids: ['all'] }).subscribe({
+    this.robotControlService.stopAll().subscribe({
       next: (response) => {
         console.log('Stop all command sent:', response);
       },
-      error: (error) => {
+      error: (error: unknown) => {
         console.error('Error stopping robots:', error);
         alert("Erreur lors de l'arrêt des robots");
       },
