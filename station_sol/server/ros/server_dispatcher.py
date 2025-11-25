@@ -6,6 +6,7 @@ from rclpy.node import Node
 from rclpy.action import ActionClient
 from std_msgs.msg import String
 from nav2_msgs.action import NavigateToPose
+from action_msgs.msg import GoalStatus
 
 from websocket.manager_ws import manager, Channel
 
@@ -25,6 +26,9 @@ class ServerDispatcher(Node):
         self.nav_clients = {}
 
         self.robot_states = {}
+        
+        # Store start positions for each robot
+        self.start_positions = {}
 
     def send_command(self, target: str, command: str):
         msg = String()
@@ -122,12 +126,51 @@ class ServerDispatcher(Node):
 
     def _nav_result_callback(self, robot_id: str, future):
         status = future.result().status
-        
-        if status == 4:  # SUCCEEDED
+
+        if status == GoalStatus.STATUS_SUCCEEDED:
             self.get_logger().info(f"[{robot_id}] Navigation SUCCEEDED!")
-        elif status == 5:  # CANCELED
+        elif status == GoalStatus.STATUS_CANCELED:
             self.get_logger().warn(f"[{robot_id}] Navigation was CANCELED")
-        elif status == 6:  # ABORTED
+        elif status == GoalStatus.STATUS_ABORTED:
             self.get_logger().error(f"[{robot_id}] Navigation ABORTED (goal unreachable or failed)")
         else:
-            self.get_logger().warn(f"[{robot_id}] Navigation ended with status: {status}")
+            # Provide readable status name for other states
+            status_name = self._status_name(status)
+            self.get_logger().warn(f"[{robot_id}] Navigation ended with status: {status_name} ({status})")
+
+    def _status_name(self, status: int) -> str:
+        """Map GoalStatus int to human-readable name."""
+        mapping = {
+            GoalStatus.STATUS_UNKNOWN: "UNKNOWN",
+            GoalStatus.STATUS_ACCEPTED: "ACCEPTED",
+            GoalStatus.STATUS_EXECUTING: "EXECUTING",
+            GoalStatus.STATUS_CANCELING: "CANCELING",
+            GoalStatus.STATUS_SUCCEEDED: "SUCCEEDED",
+            GoalStatus.STATUS_CANCELED: "CANCELED",
+            GoalStatus.STATUS_ABORTED: "ABORTED",
+        }
+        return mapping.get(status, str(status))
+
+    def send_trajectory(self, robot_id: str, waypoints: list[dict]) -> bool:
+        try:
+            msg = String()
+            msg.data = json.dumps({
+                "target": robot_id,
+                "command": "FOLLOW_TRAJECTORY",
+                "waypoints": waypoints
+            })
+            self.publisher.publish(msg)
+            self.get_logger().info(f"Published trajectory with {len(waypoints)} waypoints to {robot_id}")
+            return True
+        except Exception as e:
+            self.get_logger().error(f"Failed to send trajectory: {e}")
+            return False
+
+    def set_start_position(self, robot_id: str, x: float, y: float, theta: float = 0.0):
+        """Store the start position for a robot"""
+        self.start_positions[robot_id] = {"x": x, "y": y, "theta": theta}
+        self.get_logger().info(f"Stored start position for {robot_id}: x={x:.3f}, y={y:.3f}, theta={theta:.3f}")
+
+    def get_start_position(self, robot_id: str) -> dict | None:
+        """Get the start position for a robot"""
+        return self.start_positions.get(robot_id)

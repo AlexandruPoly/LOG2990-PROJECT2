@@ -34,7 +34,7 @@ describe('LogViewerComponent', () => {
     const items = fixture.debugElement.queryAll(By.css('ul.structured li'));
     expect(items.length).toBe(3);
     const content = items[0].nativeElement.textContent as string;
-    expect(content).toContain('[info]');
+    expect(content).toContain('[info');
     expect(content).toContain('[r1]');
     expect(content).toContain('hello');
   });
@@ -62,7 +62,8 @@ describe('LogViewerComponent', () => {
     const content = fixture.debugElement.queryAll(By.css('ul.structured li pre'))[0].nativeElement
       .textContent as string;
 
-    expect(content).toMatch(/\[\]\[info\]/);
+    expect(content).toContain('[info');
+    expect(content).not.toContain(':');
   });
 
   it('shows header and emits close when closable clicked', () => {

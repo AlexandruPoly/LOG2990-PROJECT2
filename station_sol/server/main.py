@@ -29,7 +29,7 @@ async def lifespan(app: FastAPI):
         node_cls=ServerDispatcher, name="server_dispatcher"
     )
     map_node: MapManager = ros_manager.create_node(
-        node_cls=MapManager, name="map_manager"
+        node_cls=MapManager, name="map_manager", server_dispatcher=server_node
     )
 
     app.state.ros_manager = ros_manager

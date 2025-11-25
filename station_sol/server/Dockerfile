@@ -35,7 +35,7 @@ RUN pip3 install --no-cache-dir -r requirements.txt
 
 # Server app + scripts
 COPY . .
-RUN chmod +x /app/start.sh /app/connect-and-start.sh /app/gen_ws_types.sh
+RUN chmod +x /app/start.sh /app/connect-and-start.sh /app/cleanup-robots.sh /app/gen_ws_types.sh
 
 # ROS setup in bashrc
 RUN echo "source /opt/ros/humble/setup.bash" >> /root/.bashrc

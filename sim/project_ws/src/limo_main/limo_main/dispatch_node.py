@@ -19,6 +19,7 @@ class RobotCommand:
     START_MISSION = 'START_MISSION'
     STOP_MISSION = 'STOP_MISSION'
     SEND_GOAL_POSE = 'SEND_GOAL_POSE'
+    FOLLOW_TRAJECTORY = 'FOLLOW_TRAJECTORY'
 
 # MACHINE À ÉTATS (Mermaid)
 # -----------------------------------------------------------------------------
@@ -64,6 +65,7 @@ class DispatchNode(Node):
         self.identify_pub = self.create_publisher(String, 'identify', 10)
         self.start_mission_pub = self.create_publisher(String, 'start_mission', 10)
         self.stop_mission_pub = self.create_publisher(String, 'stop_mission', 10)
+        self.trajectory_pub = self.create_publisher(String, 'follow_trajectory', 10)
         # Create publisher for status updates
         self.status_pub = self.create_publisher(String, '/fleet/status', 10)
         # Initialize state
@@ -128,6 +130,9 @@ class DispatchNode(Node):
                 y = data.get('y', 0.0)
                 theta = data.get('theta', 0.0)
                 self._handle_sendGoalPose(x, y, theta)
+            elif command == RobotCommand.FOLLOW_TRAJECTORY:
+                waypoints = data.get('waypoints', [])
+                self._handle_follow_trajectory(waypoints)
             else:
                 self.get_logger().warn(f"Unknown command: {command}") 
         except json.JSONDecodeError as e:
@@ -154,6 +159,16 @@ class DispatchNode(Node):
         # Placeholder for future implementation
         self.get_logger().info(f"[{self.robot_id}] Received goal pose: x={x}, y={y}, theta={theta}")
         self.publish_state(RobotState.IN_MISSION)
+
+    def _handle_follow_trajectory(self, waypoints: list) -> None:
+        """Handle trajectory following command"""
+        self.get_logger().info(f"[{self.robot_id}] Received trajectory with {len(waypoints)} waypoints")
+        # Publish waypoints to trajectory follower node
+        msg = String()
+        msg.data = json.dumps(waypoints)
+        self.trajectory_pub.publish(msg)
+        self.publish_state(RobotState.IN_MISSION)
+        self.get_logger().info(f"[{self.robot_id}] Started trajectory following")
 
     def on_done(self, msg: String) -> None:
         self.get_logger().info(f"[{self.robot_id}] Action completed, returning to waiting state")

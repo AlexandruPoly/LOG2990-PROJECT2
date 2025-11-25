@@ -37,12 +37,15 @@ class LogCollector(Node):
         )
 
     def listener_callback(self, msg: ROSLog):
-        print(f"[ROSLOG] {msg.name}: {msg.msg}", flush=True)
+        timestamp = datetime.fromtimestamp(msg.stamp.sec + msg.stamp.nanosec * 1e-9)
+        level = LEVEL_MAP.get(msg.level, str(msg.level))
+        
+        # Format: [TIMESTAMP] [LEVEL] node_name | message
+        print(f"[{timestamp.strftime('%Y-%m-%d %H:%M:%S')}] [{level:5s}] {msg.name:50s} | {msg.msg}", flush=True)
+        
         log_entry = Log(
-            timestamp=datetime.fromtimestamp(
-                msg.stamp.sec + msg.stamp.nanosec * 1e-9
-            ),
-            level=LEVEL_MAP.get(msg.level, str(msg.level)),
+            timestamp=timestamp,
+            level=level,
             node=msg.name,
             message=msg.msg,
         )
