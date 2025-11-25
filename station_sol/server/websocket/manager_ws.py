@@ -1,16 +1,30 @@
 from fastapi import WebSocket
 from typing import Dict, Set, Type, Any
+from enum import Enum
 from pydantic import BaseModel
 from websocket.schemas import WsRobotStatus, WsLogMessage, WsMapUpdate, WsRobotPose, WsMessage
 from datetime import datetime
 
+
+class Channel(str, Enum):
+    LOGS = "logs"
+    ROBOTS = "robots"
+    MAPS = "maps"
+    PRESENCE = "presence"
+    ROBOTS_POSE = "robots_pose"
+    MESSAGES = "messages"
+
+
+MODEL_REGISTRY: Dict[Channel, Type[BaseModel]] = {
+    Channel.LOGS: WsLogMessage,
+    Channel.ROBOTS: WsRobotStatus,
+    Channel.MAPS: WsMapUpdate,
+    Channel.ROBOTS_POSE: WsRobotPose,
+    Channel.MESSAGES: WsMessage,
+}
+
 connections: Dict[str, Set[WebSocket]] = {
-    "logs": set(),
-    "robots": set(),
-    "maps": set(),
-    "presence": set(),
-    "robots_pose": set(),
-    "messages": set(),
+    channel.value: set() for channel in Channel
 }
 
 presence_order: list[WebSocket] = []
@@ -70,24 +84,12 @@ async def broadcast_validated(channel: str, payload, model: Type[BaseModel]):
     await broadcast(channel, out)
 
 
-async def send_logs(payload):
-    await broadcast_validated("logs", payload, WsLogMessage)
-
-
-async def send_robot(payload):
-    await broadcast_validated("robots", payload, WsRobotStatus)
-
-
-async def send_maps(payload):
-    await broadcast_validated("maps", payload, WsMapUpdate)
-
-
-async def send_robot_pose(payload):
-    await broadcast_validated("robots_pose", payload, WsRobotPose)
-
-
-async def send_message(payload):
-    await broadcast_validated("messages", payload, WsMessage)
+async def send(channel: Channel, payload: Any):
+    model = MODEL_REGISTRY.get(channel)
+    if model:
+        await broadcast_validated(channel.value, payload, model)
+    else:
+        await broadcast(channel.value, payload)
 
 
 def get_active_connections(channel: str) -> int:
