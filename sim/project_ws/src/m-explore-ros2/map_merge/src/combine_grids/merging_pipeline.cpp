@@ -69,6 +69,11 @@ bool MergingPipeline::estimateTransforms(rclcpp::Logger logger,
     return true;
   }
 
+  if (has_stable_transforms_) {
+    RCLCPP_DEBUG(logger, "[estimateTransforms] stable transforms already found, skipping estimation");
+    return true;
+  }
+
   /* find features in images */
   RCLCPP_DEBUG(logger, "[estimateTransforms] computing features");
   image_features.reserve(images_.size());
@@ -159,38 +164,40 @@ bool MergingPipeline::estimateTransforms(rclcpp::Logger logger,
   // avoid setting empty grid as reference frame, in case some maps never
   // arrive. If all is empty just set null transforms.
   if (good_indices.size() == 1) {
-    transforms_.clear();
-    transforms_.resize(images_.size());
+    if (!has_stable_transforms_) {
+      transforms_.clear();
+      transforms_.resize(images_.size());
 
-    double max_width = 0;
-    for (const auto& img : images_) { if (img.cols > max_width) max_width = static_cast<double>(img.cols); }
-    if (max_width == 0) max_width = 100.0;
+      double max_width = 0;
+      for (const auto& img : images_) { if (img.cols > max_width) max_width = static_cast<double>(img.cols); }
+      if (max_width == 0) max_width = 100.0;
 
-    for (size_t i = 0; i < images_.size(); ++i) {
-      // set offsets to separate maps
-      transforms_[i] = cv::Mat::eye(3, 3, CV_64F);
-      transforms_[i].at<double>(0, 2) = i * (max_width * 1.5);
+      for (size_t i = 0; i < images_.size(); ++i) {
+        transforms_[i] = cv::Mat::eye(3, 3, CV_64F);
+        transforms_[i].at<double>(0, 2) = i * (max_width * 1.5);
+      }
+      RCLCPP_INFO(logger, "[estimateTransforms] No match yet, using separated transforms (islands)");
+    } else {
+      RCLCPP_INFO(logger, "[estimateTransforms] Lost matches, keeping previous stable transforms");
     }
-    // RCLCPP_INFO(logger, "[estimateTransforms] No match found between maps, setting separated transforms");
     return true;
   }
 
-  // // Experimental: should we keep only the best confidence match overall?
-  // bool max_confidence_achieved_surpassed = false;
-  // for (auto &match_info : pairwise_matches) {
-  //   RCLCPP_INFO(logger, "[estimateTransforms] match info: %f", match_info.confidence);
-  //   if (match_info.confidence > max_confidence_achieved_){
-  //     max_confidence_achieved_surpassed = true;
-  //     max_confidence_achieved_ = match_info.confidence;
-  //   }
-  // }
-  // if (!max_confidence_achieved_surpassed) {
-  //   RCLCPP_INFO(logger, "[estimateTransforms] Max confidence achieved not surpassed, not using matching");
-  //   return false;
-  // }
-  // else
-  //   RCLCPP_INFO(logger, "[estimateTransforms] Max confidence achieved surpassed, optimizing");
-
+  // Experimental: should we keep only the best confidence match overall?
+  bool max_confidence_achieved_surpassed = false;
+  for (auto &match_info : pairwise_matches) {
+    RCLCPP_INFO(logger, "[estimateTransforms] match info: %f", match_info.confidence);
+    if (match_info.confidence > max_confidence_achieved_){
+      max_confidence_achieved_surpassed = true;
+      max_confidence_achieved_ = match_info.confidence;
+    }
+  }
+  if (!max_confidence_achieved_surpassed) {
+    RCLCPP_INFO(logger, "[estimateTransforms] Max confidence achieved not surpassed, not using matching");
+    return false;
+  }
+  else
+    RCLCPP_INFO(logger, "[estimateTransforms] Max confidence achieved surpassed, optimizing");
 
   /* estimate transform */
   RCLCPP_DEBUG(logger, "[estimateTransforms] calculating transforms in global reference frame");
@@ -230,7 +237,7 @@ bool MergingPipeline::estimateTransforms(rclcpp::Logger logger,
     transforms[i].R.convertTo(transforms_[static_cast<size_t>(j)], CV_64F);
     ++i;
   }
-
+  has_stable_transforms_ = true;
   return true;
 }
 

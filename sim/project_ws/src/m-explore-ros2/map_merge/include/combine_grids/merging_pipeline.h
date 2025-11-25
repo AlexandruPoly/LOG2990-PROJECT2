@@ -74,6 +74,7 @@ private:
   std::vector<cv::Mat> images_;
   std::vector<cv::Mat> transforms_;
   double max_confidence_achieved_ = 0.0;
+  bool has_stable_transforms_ = false;
 };
 
 template <typename InputIt>
