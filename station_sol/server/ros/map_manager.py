@@ -10,7 +10,7 @@ from rclpy.qos import (
 )
 import numpy as np
 import asyncio
-from websocket import manager_ws
+from websocket.manager_ws import manager, Channel
 from models.map import Map
 from database.database import add_map_db
 
@@ -94,7 +94,7 @@ class MapManager(Node):
         }
 
         asyncio.run_coroutine_threadsafe(
-            manager_ws.send(manager_ws.Channel.MAPS, payload),
+            manager.broadcast(Channel.MAPS, payload),
             self.loop,
         )
 
@@ -123,6 +123,6 @@ class MapManager(Node):
         }
 
         asyncio.run_coroutine_threadsafe(
-            manager_ws.send(manager_ws.Channel.ROBOTS_POSE, payload),
+            manager.broadcast(Channel.ROBOTS_POSE, payload),
             self.loop,
         )

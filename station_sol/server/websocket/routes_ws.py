@@ -1,24 +1,35 @@
-from fastapi import APIRouter, WebSocket
-from websocket.factory import make_simple_ws_router
-from websocket.manager_ws import register_presence, unregister
+from fastapi import APIRouter, WebSocket, WebSocketDisconnect
+from websocket.manager_ws import manager, Channel
 
-logs_ws_router = make_simple_ws_router("/ws/logs", "logs")
-robots_ws_router = make_simple_ws_router("/ws/robots", "robots")
-maps_ws_router = make_simple_ws_router("/ws/maps", "maps")
-robots_pose_ws_router = make_simple_ws_router("/ws/robots_pose", "robots_pose")
-messages_ws_router = make_simple_ws_router("/ws/messages", "messages")
-
-presence_ws_router = APIRouter()
+router = APIRouter()
 
 
-@presence_ws_router.websocket("/ws/presence")
-async def presence_ws(websocket: WebSocket):
-    await websocket.accept()
+@router.websocket("/ws/{channel_name}")
+async def websocket_endpoint(websocket: WebSocket, channel_name: str):
+    # DEBUG 1: Did the request even reach the server?
+    print(f"--- DEBUG: Incoming Connection Request for: '{channel_name}' ---")
+    
     try:
-        await register_presence(websocket)
+        # Check if the URL matches an Enum value
+        valid_channel = Channel(channel_name)
+        print(f"--- DEBUG: Channel '{channel_name}' is VALID. ---")
+    except ValueError:
+        # This runs if client sends "/ws/log" (typo) or "/ws/unknown"
+        print(f"--- DEBUG: FAILED. '{channel_name}' is not in {[c.value for c in Channel]} ---")
+        await websocket.close(code=1003)
+        return
+
+    # DEBUG 2: Connecting to manager
+    print("--- DEBUG: Registering socket to manager... ---")
+    await manager.connect(websocket, valid_channel)
+    
+    try:
         while True:
+            # Keep connection open
             await websocket.receive_text()
-    except Exception:
-        pass
-    finally:
-        await unregister(websocket, "presence")
+    except WebSocketDisconnect:
+        print(f"--- DEBUG: Client disconnected from {channel_name} ---")
+        await manager.disconnect(websocket, valid_channel)
+    except Exception as e:
+        print(f"--- DEBUG: Error in loop: {e} ---")
+        await manager.disconnect(websocket, valid_channel)
