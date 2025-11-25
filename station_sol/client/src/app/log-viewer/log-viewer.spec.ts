@@ -1,9 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { LogViewerComponent } from './log-viewer';
 import { By } from '@angular/platform-browser';
-import type { LogMessage } from '@app/models/log.model';
+import type { WsLogMessage } from 'types/websocket';
 
-const sampleLogs: LogMessage[] = [
+const sampleLogs: WsLogMessage[] = [
   { timestamp: '2025-01-01T10:00:00Z', level: 'info', node: 'r1', message: 'hello' },
   { timestamp: '2025-01-01T10:00:01Z', level: 'warn', node: 'r2', message: 'warned' },
   { timestamp: '2025-01-01T10:00:02Z', level: 'error', node: '', message: 'oops' },
@@ -85,7 +85,7 @@ describe('LogViewerComponent', () => {
   });
 
   it('applies theme class for light mode', () => {
-    component.logs = [] as LogMessage[];
+    component.logs = [] as WsLogMessage[];
     component.theme = 'light';
     component.showHeader = false;
     fixture.detectChanges();

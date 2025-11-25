@@ -1,13 +1,13 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { WebSocketManagerService } from './websocket-manager.service';
-import { LogMessage } from '@app/models/log.model';
+import { WsLogMessage } from 'types/websocket';
 
 @Injectable({ providedIn: 'root' })
 export class LogsSocketService {
   constructor(private wsManager: WebSocketManagerService) {}
 
-  connect(): Observable<LogMessage> {
-    return this.wsManager.connect<LogMessage>('logs');
+  connect(): Observable<WsLogMessage> {
+    return this.wsManager.connect<WsLogMessage>('logs');
   }
 }

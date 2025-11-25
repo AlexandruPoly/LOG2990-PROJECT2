@@ -4,7 +4,7 @@ import { RouterModule } from '@angular/router';
 import { MoveableComponent } from './moveable/moveable';
 import { LogViewerComponent } from '../log-viewer/log-viewer';
 import { ControlBarComponent } from './control-bar/control-bar';
-import { LogMessage } from '@app/models/log.model';
+import type { WsLogMessage } from 'types/websocket';
 import { Subscription } from 'rxjs';
 import { LogsSocketService } from '@app/services/websocket/logs-socket.service';
 import { RobotsSocketService } from '@app/services/websocket/robots-socket.service';
@@ -29,7 +29,7 @@ import { MapManagerService } from '@app/services/map-manager/map-manager';
 })
 export class MapPageComponent implements OnInit, AfterViewInit, OnDestroy {
   private sub: Subscription = new Subscription();
-  logs: LogMessage[] = [];
+  logs: WsLogMessage[] = [];
   robots: Robot[] = [];
   isPrimary = true;
   clickMode = 'select';
