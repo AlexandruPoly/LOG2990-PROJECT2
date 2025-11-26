@@ -1,19 +1,122 @@
 import asyncio
 import json
 import math
+import os
+import sys
+from pathlib import Path
+from typing import Optional
 
 from rclpy.node import Node
 from rclpy.action import ActionClient
 from std_msgs.msg import String
-from nav2_msgs.action import NavigateToPose
+try:  # pragma: no cover
+    from nav2_msgs.action import NavigateToPose
+except ImportError:  # pragma: no cover
+    NavigateToPose = None
 from action_msgs.msg import GoalStatus
 
-from websocket.manager_ws import manager, Channel
+from websocket import manager_ws, Channel
+
+
+_LIMO_IMPORT_ERROR: Optional[ImportError] = None
+
+
+def _ros_install_root() -> Path:
+    ros_distro = os.environ.get("ROS_DISTRO", "humble")
+    override = os.environ.get("ROS_ROOT_OVERRIDE")
+    return Path(override or f"/opt/ros/{ros_distro}")
+
+
+def _append_unique_sys_path(path: Path) -> None:
+    if path.is_dir():
+        path_str = str(path)
+        if path_str not in sys.path:
+            sys.path.append(path_str)
+
+
+def _extend_sys_path_with_ws_packages() -> None:
+    ws_root = Path(os.environ.get("ROS_WS_INSTALL", "/ws/install"))
+    if not ws_root.exists():
+        return
+
+    py_dir = f"python{sys.version_info.major}.{sys.version_info.minor}"
+    for pattern in (f"*/local/lib/{py_dir}/dist-packages", f"*/lib/{py_dir}/site-packages"):
+        for candidate in ws_root.glob(pattern):
+            _append_unique_sys_path(candidate)
+
+
+def _extend_sys_path_with_ros_packages() -> None:
+    ros_root = _ros_install_root()
+    if not ros_root.exists():
+        return
+
+    py_dir = f"python{sys.version_info.major}.{sys.version_info.minor}"
+    for candidate in (
+        ros_root / "local" / "lib" / py_dir / "dist-packages",
+        ros_root / "lib" / py_dir / "site-packages",
+    ):
+        _append_unique_sys_path(candidate)
+
+
+def _extend_ld_library_path() -> None:
+    ws_root = Path(os.environ.get("ROS_WS_INSTALL", "/ws/install"))
+    lib_candidates = []
+    if ws_root.exists():
+        lib_candidates.extend(ws_root.glob("*/lib"))
+    ros_lib = _ros_install_root() / "lib"
+    lib_candidates.append(ros_lib)
+
+    existing = [p for p in os.environ.get("LD_LIBRARY_PATH", "").split(":") if p]
+    updated = False
+    for candidate in lib_candidates:
+        if candidate.is_dir():
+            candidate_str = str(candidate)
+            if candidate_str not in existing:
+                existing.insert(0, candidate_str)
+                updated = True
+
+    if updated:
+        os.environ["LD_LIBRARY_PATH"] = ":".join(existing)
+
+
+def _prepare_ros_environment() -> None:
+    _extend_sys_path_with_ws_packages()
+    _extend_sys_path_with_ros_packages()
+    _extend_ld_library_path()
+
+
+_prepare_ros_environment()
+
+try:  # pragma: no cover - optional dependency
+    from limo_msgs.msg import LimoStatus  # type: ignore
+except ImportError as exc:
+    LimoStatus = None
+    _LIMO_IMPORT_ERROR = exc
+
+
+def _ensure_limo_status_import() -> bool:
+    """Attempt to import LimoStatus dynamically if it was missing at startup."""
+    global LimoStatus, _LIMO_IMPORT_ERROR  # type: ignore[name-defined]
+    if LimoStatus is not None:
+        return True
+
+    _prepare_ros_environment()
+
+    try:  # pragma: no cover - import guard
+        from limo_msgs.msg import LimoStatus as _Msg  # type: ignore
+
+        LimoStatus = _Msg
+        _LIMO_IMPORT_ERROR = None
+        return True
+    except ImportError as exc:  # pragma: no cover - optional dependency
+        _LIMO_IMPORT_ERROR = exc
+        return False
 
 
 class ServerDispatcher(Node):
     def __init__(self):
         super().__init__('server_dispatcher')
+        self._loop: Optional[asyncio.AbstractEventLoop] = None
         # Publisher is created immediately, no extra node/thread needed
         self.publisher = self.create_publisher(String, "/commands", 10)
 
@@ -29,6 +132,10 @@ class ServerDispatcher(Node):
         
         # Store start positions for each robot
         self.start_positions = {}
+        self.robot_batteries = {}
+        self.battery_subscriptions = {}
+        self._battery_warned = False
+        self._battery_ready_logged = False
 
     def send_command(self, target: str, command: str):
         msg = String()
@@ -43,13 +150,72 @@ class ServerDispatcher(Node):
             state = data.get('state', 'unknown')
             self.robot_states[rid] = state
 
+            self._ensure_battery_subscription(rid)
+
+            # Compose payload for broadcast
             payload = {"robot_id": rid, "state": state}
+            battery = self.robot_batteries.get(rid)
+            if battery is not None:
+                payload["battery_voltage"] = battery
 
             loop = asyncio.get_running_loop()
-            loop.create_task(manager.broadcast(Channel.ROBOTS, payload))
+            loop.create_task(manager_ws.broadcast(Channel.ROBOTS, payload))
 
         except Exception as e:
             self.get_logger().error(f"Failed to parse status: {e}")
+
+    def _ensure_battery_subscription(self, robot_id: str):
+        if (not robot_id) or robot_id == 'unknown' or robot_id in self.battery_subscriptions:
+            return
+
+        if LimoStatus is None and not _ensure_limo_status_import():
+            if not self._battery_warned:
+                detail = f" ({_LIMO_IMPORT_ERROR})" if _LIMO_IMPORT_ERROR else ""
+                self.get_logger().warn(
+                    "limo_msgs not available; battery telemetry disabled. Ensure /ws/install is mounted or install limo_msgs." + detail
+                )
+                self._battery_warned = True
+            return
+
+        if not self._battery_ready_logged:
+            self.get_logger().info("limo_msgs detected; battery telemetry enabled.")
+            self._battery_ready_logged = True
+
+        topic = f"/{robot_id}/limo_status"
+        try:
+            self.battery_subscriptions[robot_id] = self.create_subscription(
+                LimoStatus,
+                topic,
+                lambda msg, rid=robot_id: self._battery_callback(rid, msg),
+                10,
+            )
+            self.get_logger().info(f"Subscribed to battery topic {topic}")
+        except Exception as exc:  # pragma: no cover - defensive guard
+            self.get_logger().error(f"Failed to subscribe to battery topic {topic}: {exc}")
+            self.battery_subscriptions.pop(robot_id, None)
+
+    def _battery_callback(self, robot_id: str, msg):
+        if hasattr(msg, 'battery_voltage'):
+            self.robot_batteries[robot_id] = float(getattr(msg, 'battery_voltage', 0.0))
+            self._push_robot_state(robot_id)
+
+    def _push_robot_state(self, robot_id: str):
+        state = self.robot_states.get(robot_id)
+        if not state:
+            return
+
+        payload = {"robot_id": robot_id, "state": state}
+        battery = self.robot_batteries.get(robot_id)
+        if battery is not None:
+            payload["battery_voltage"] = battery
+
+        try:
+            if self._loop is None or self._loop.is_closed():
+                self._loop = asyncio.get_running_loop()
+            asyncio.run_coroutine_threadsafe(manager_ws.send_robot(payload), self._loop)
+        except RuntimeError:
+            # No running loop yet; will send when next status update occurs
+            pass
 
     def publish_goal_pose(self, robot_id: str, x: float, y: float, theta: float) -> bool:
         try:

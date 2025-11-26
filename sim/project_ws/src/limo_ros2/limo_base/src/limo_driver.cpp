@@ -72,10 +72,9 @@ LimoDriver::LimoDriver(std::string node_name):rclcpp::Node(node_name),keep_runni
     motion_cmd_sub_= this->create_subscription<geometry_msgs::msg::Twist>(
         "/cmd_vel",10,std::bind(&LimoDriver::twistCmdCallback,this,std::placeholders::_1));
  
-    // odom_publisher_ = nh.advertise<nav_msgs::Odometry>("/odom", 50, true);
-    // status_publisher_ = nh.advertise<limo_base::LimoStatus>("/limo_status", 10, true);
-    // imu_publisher_ = nh.advertise<sensor_msgs::Imu>("/imu", 10, true);
-    // motion_cmd_sub_ = nh.subscribe<geometry_msgs::Twist>("/cmd_vel", 5, &LimoDriver::twistCmdCallback, this);
+    battery_timer_ = this->create_wall_timer(
+        std::chrono::milliseconds(200),
+        std::bind(&LimoDriver::simulateBatteryTick, this));
     
     // connect to the serial port
     if (port_name.find("tty") != port_name.npos){ 
@@ -657,6 +656,23 @@ void LimoDriver::publishLimoState(double stamp, uint8_t vehicle_state, uint8_t c
     status_msg.error_code = error_code;
     status_msg.motion_mode = motion_mode;
 
+    status_publisher_->publish(status_msg);
+}
+
+void LimoDriver::simulateBatteryTick() {
+    // Simple discharge simulation: drain linearly and wrap around for demo
+    simulated_battery_voltage_ -= battery_drain_per_tick_;
+    if (simulated_battery_voltage_ < 20.0) {
+        simulated_battery_voltage_ = 24.0;
+    }
+
+    limo_msgs::msg::LimoStatus status_msg;
+    status_msg.header.stamp = this->get_clock()->now();
+    status_msg.vehicle_state = 0;
+    status_msg.control_mode = 0;
+    status_msg.battery_voltage = simulated_battery_voltage_;
+    status_msg.error_code = 0;
+    status_msg.motion_mode = 0;
     status_publisher_->publish(status_msg);
 }
 

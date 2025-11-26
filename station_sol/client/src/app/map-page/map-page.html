@@ -1,5 +1,15 @@
 <h1>Carte</h1>
-<a routerLink="/history">Voir l'historique des missions</a>
+<a
+  routerLink="/history"
+  class="history-button"
+  mat-raised-button
+  color="primary"
+  aria-label="Voir l'historique des missions"
+  [style.height.px]="controlsH + 5"
+>
+  <mat-icon aria-hidden="true">history</mat-icon>
+  <span>Historique des missions</span>
+</a>
 
 <button (click)="setClickMode('select')" [disabled]="clickMode === 'select'">Mode Sélection</button>
 <button (click)="setClickMode('geofence')" [disabled]="clickMode === 'geofence'">
@@ -36,7 +46,7 @@
     [height]="controlsH"
     title="Contrôles"
   >
-    <app-control-bar></app-control-bar>
+    <app-control-bar [selectedRobotId]="selectedRobotId"></app-control-bar>
   </app-moveable>
 }
 
@@ -46,31 +56,46 @@
   [width]="logsW"
   [height]="logsH"
   [hideable]="true"
+  [disableHover]="true"
   icon="description"
   title="Logs"
 >
   <app-log-viewer [logs]="logs" title="Logs en direct" [showHeader]="false"></app-log-viewer>
 </app-moveable>
 <app-moveable
-  [initialX]="5"
-  [initialY]="5"
+  [initialX]="25"
+  [initialY]="65"
   [width]="infosW"
   [height]="infosH"
   [hideable]="true"
   icon="android"
   [title]="'Robot 1'"
+  (click)="robots[0] && selectRobot(robots[0].robot_id)"
+  [highlightColor]="selectedRobotId === 'limo1' ? 'var(--robot-selected-limo1-color)' : ''"
 >
-  {{ robots[0] ? robots[0].robot_id + ' — ' + (robots[0].state | robotState) : '' }}
+  <div class="robot-line">
+    <span>{{ robots[0] ? robots[0].robot_id + ' — ' + (robots[0].state | robotState) : '' }}</span>
+    <ng-container *ngIf="robots[0] as robot">
+      <span class="battery" *ngIf="getBatteryPercent(robot) as battery">🔋 {{ battery }}</span>
+    </ng-container>
+  </div>
 </app-moveable>
 
 <app-moveable
-  [initialX]="5"
-  [initialY]="bottomY - infosH - 5"
+  [initialX]="25"
+  [initialY]="infosH + 100"
   [width]="infosW"
   [height]="infosH"
   [hideable]="true"
   icon="android"
   [title]="'Robot 2'"
+  (click)="robots[1] && selectRobot(robots[1].robot_id)"
+  [highlightColor]="selectedRobotId === 'limo2' ? 'var(--robot-selected-limo2-color)' : ''"
 >
-  {{ robots[1] ? robots[1].robot_id + ' — ' + (robots[1].state | robotState) : '' }}
+  <div class="robot-line">
+    <span>{{ robots[1] ? robots[1].robot_id + ' — ' + (robots[1].state | robotState) : '' }}</span>
+    <ng-container *ngIf="robots[1] as robot">
+      <span class="battery" *ngIf="getBatteryPercent(robot) as battery">🔋 {{ battery }}</span>
+    </ng-container>
+  </div>
 </app-moveable>

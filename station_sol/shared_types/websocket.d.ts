@@ -34,4 +34,5 @@ export interface WsRobotPose {
 export interface WsRobotStatus {
   robot_id: string;
   state: string;
+  battery_voltage?: number | null;
 }

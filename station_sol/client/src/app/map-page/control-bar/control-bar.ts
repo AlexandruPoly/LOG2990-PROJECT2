@@ -1,4 +1,5 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, Input } from '@angular/core';
+import { NgStyle } from '@angular/common';
 import { CommonModule } from '@angular/common';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { MatButtonModule } from '@angular/material/button';
@@ -15,7 +16,7 @@ import { RobotState } from '@app/models/robot.model';
 @Component({
   selector: 'app-control-bar',
   standalone: true,
-  imports: [CommonModule, MatExpansionModule, MatButtonModule, MatIconModule],
+  imports: [CommonModule, MatExpansionModule, MatButtonModule, MatIconModule, NgStyle],
   templateUrl: './control-bar.html',
   styleUrls: ['./control-bar.scss'],
 })
@@ -29,6 +30,7 @@ export class ControlBarComponent implements OnInit, OnDestroy {
 
   isRunning = false;
   private robotSubscription?: Subscription;
+  @Input() selectedRobotId: string | null = null;
 
   ngOnInit() {
     this.robotSubscription = this.robotsService.connect().subscribe({
@@ -74,10 +76,15 @@ export class ControlBarComponent implements OnInit, OnDestroy {
     }
   }
 
-  identify(robotId: string) {
-    this.robotApi.identify({ robot_ids: [robotId] }).subscribe({
-      next: (res) => console.log(`Identify ${robotId} sent:`, res),
-      error: (err) => console.error(`Error identifying ${robotId}:`, err),
+  identify() {
+    const targetId = this.selectedRobotId ?? 'limo1';
+    this.robotApi.identify({robot_ids: [targetId]}).subscribe({
+      next: (response) => {
+        console.log('Identify command sent:', response);
+      },
+      error: (error: unknown) => {
+        console.error('Error sending identify command:', error);
+      },
     });
   }
 
@@ -131,6 +138,18 @@ export class ControlBarComponent implements OnInit, OnDestroy {
       error: (err) => {
         console.error('Error stopping robots:', err);
         alert("Erreur lors de l'arrêt des robots");
+      },
+    });
+  }
+
+  p2p() {
+    const targetId = this.selectedRobotId ?? 'all';
+    this.robotApi.p2p([targetId]).subscribe({
+      next: (response) => {
+        console.log('P2P command sent:', response);
+      },
+      error: (error) => {
+        console.error('Error sending P2P command:', error);
       },
     });
   }

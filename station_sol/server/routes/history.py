@@ -20,10 +20,15 @@ def get_logs(limit: int = 50, mission_id: int = None, db: Session = Depends(get_
 
 
 # --- Maps ---
-@router.get("/maps", response_model=List[MapModel])
-def get_maps(limit: int = 1, db: Session = Depends(get_db)):
-    return db.query(Map).order_by(Map.id.desc()).limit(limit).all()
-
+@router.get("/maps", response_model=list[MapModel])
+def get_maps(limit: int | None = None, mission_id: int | None = None, db: Session = Depends(get_db)):
+    query = db.query(Map)
+    if mission_id is not None:
+        query = query.filter(Map.id_mission == mission_id)
+    query = query.order_by(Map.id.desc())
+    if limit is not None and limit > 0:
+        query = query.limit(limit)
+    return query.all()
 
 # --- Missions ---
 @router.get("/missions", response_model=List[MissionModel])

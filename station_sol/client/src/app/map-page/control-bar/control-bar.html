@@ -8,18 +8,70 @@
         <mat-icon>{{ isRunning ? 'stop' : 'play_arrow' }}</mat-icon>
       </button>
       <span>{{ isRunning ? 'Arrêter' : 'Démarrer' }}</span>
+      <span>la mission</span>
     </div>
     <div class="control-button">
-      <button matFab (click)="identify('limo1')">
-        <mat-icon>refresh</mat-icon>
+      <button matFab color="primary" (click)="returnToBase()">
+        <mat-icon>home</mat-icon>
       </button>
-      <span>Identifier 1</span>
+      <span>Retour</span>
+      <span>à la base</span>
     </div>
     <div class="control-button">
-      <button matFab (click)="identify('limo2')">
-        <mat-icon>refresh</mat-icon>
+      <button
+        matFab
+        (click)="identify()"
+        [ngStyle]="{
+          'background-color':
+            selectedRobotId === 'limo1'
+              ? 'var(--robot-selected-limo1-color)'
+              : selectedRobotId === 'limo2'
+                ? 'var(--robot-selected-limo2-color)'
+                : '',
+        }"
+      >
+        <mat-icon
+          [ngStyle]="{
+            color:
+              selectedRobotId === 'limo1'
+                ? 'var(--robot-selected-limo2-color)'
+                : selectedRobotId === 'limo2'
+                  ? 'var(--robot-selected-limo1-color)'
+                  : '',
+          }"
+        >
+          refresh
+        </mat-icon>
       </button>
-      <span>Identifier 2</span>
+      <span>Identifier</span>
+    </div>
+    <div class="control-button">
+      <button
+        matFab
+        (click)="p2p()"
+        [ngStyle]="{
+          'background-color':
+            selectedRobotId === 'limo1'
+              ? 'var(--robot-selected-limo1-color)'
+              : selectedRobotId === 'limo2'
+                ? 'var(--robot-selected-limo2-color)'
+                : '',
+        }"
+      >
+        <mat-icon
+          [ngStyle]="{
+            color:
+              selectedRobotId === 'limo1'
+                ? 'var(--robot-selected-limo2-color)'
+                : selectedRobotId === 'limo2'
+                  ? 'var(--robot-selected-limo1-color)'
+                  : '',
+          }"
+        >
+          groups
+        </mat-icon>
+      </button>
+      <span>Réunir</span>
     </div>
     <div class="control-button">
       <button matFab color="accent" (click)="sendTrajectory()" [disabled]="!canSendTrajectory()">

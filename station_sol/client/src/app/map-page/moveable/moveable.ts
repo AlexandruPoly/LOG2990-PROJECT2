@@ -30,6 +30,8 @@ export class MoveableComponent {
   @Input() clampToWindow = true;
   @Input() hideable = false;
   @Input() icon = 'close';
+  @Input() highlightColor?: string;
+  @Input() disableHover = false;
 
   @Output() moved = new EventEmitter<{ x: number; y: number }>();
 
@@ -39,6 +41,8 @@ export class MoveableComponent {
   state: 'visible' | 'hidden-left' | 'hidden-right' = 'visible';
   closedIcon = '';
   toggledX = this.initialX;
+  private animateTimer: ReturnType<typeof setTimeout> | null = null;
+  isAnimating = false;
 
   transform = computed(() => `translate(${this.x()}px, ${this.y()}px)`);
 
@@ -128,6 +132,8 @@ export class MoveableComponent {
   }
 
   toggle() {
+    // Enable smooth animation for the toggle movement only
+    this.startAnimation();
     const distance = this.width;
 
     if (this.state === 'visible') {
@@ -147,6 +153,7 @@ export class MoveableComponent {
       this.x.set(this.toggledX);
       this.state = 'visible';
     }
+    this.endAnimationLater();
   }
 
   get isHidden() {
@@ -158,5 +165,20 @@ export class MoveableComponent {
     const screenWidth = window.innerWidth;
 
     return x + this.width / 2 < screenWidth / 2 ? 'right' : 'left';
+  }
+
+  private startAnimation() {
+    if (this.animateTimer) {
+      clearTimeout(this.animateTimer);
+    }
+    this.isAnimating = true;
+  }
+
+  private endAnimationLater(duration = 300) {
+    if (this.animateTimer) clearTimeout(this.animateTimer);
+    this.animateTimer = setTimeout(() => {
+      this.isAnimating = false;
+      this.animateTimer = null;
+    }, duration);
   }
 }

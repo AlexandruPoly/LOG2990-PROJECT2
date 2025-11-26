@@ -13,13 +13,24 @@ $theme: mat.define-theme(
     color: (
       theme-type: light,
       primary: mat.$blue-palette,
-      tertiary: mat.$rose-palette,
+      tertiary: mat.$orange-palette,
     ),
     typography: $custom-typography,
   )
 );
 
+// Couleurs globales de sélection de robot dérivées du thème
+$robot-selected-limo1-color: #76adff;
+// Couleur personnalisée, orange plus clair, pour Limo2
+$robot-selected-limo2-color: #ffae58;
+
 @include mat.all-component-themes($theme);
+
+/* Expose robot selection colors as CSS variables for templates/ngStyle usage */
+:root {
+  --robot-selected-limo1-color: #{$robot-selected-limo1-color};
+  --robot-selected-limo2-color: #{$robot-selected-limo2-color};
+}
 
 html,
 body {

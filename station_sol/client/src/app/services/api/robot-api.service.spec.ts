@@ -1,20 +1,20 @@
 import { TestBed } from '@angular/core/testing';
-import { RobotControlService } from './robot-control.service';
+import { RobotApiService } from './robot-api.service';
 import { Requests } from '@app/services/requests/requests.service';
 import { of } from 'rxjs';
 
 describe('RobotControlService', () => {
-  let service: RobotControlService;
+  let service: RobotApiService;
   let requestsMock: jasmine.SpyObj<Requests>;
 
   beforeEach(() => {
     requestsMock = jasmine.createSpyObj('Requests', ['post']);
 
     TestBed.configureTestingModule({
-      providers: [RobotControlService, { provide: Requests, useValue: requestsMock }],
+      providers: [RobotApiService, { provide: Requests, useValue: requestsMock }],
     });
 
-    service = TestBed.inject(RobotControlService);
+    service = TestBed.inject(RobotApiService);
   });
 
   it('should be created', () => {
@@ -25,7 +25,7 @@ describe('RobotControlService', () => {
     const mockResponse = { status: 'sent' };
     requestsMock.post.and.returnValue(of(mockResponse));
 
-    service.startMission(['limo1', 'limo2']).subscribe((response) => {
+    service.startMission({robot_ids: ['limo1', 'limo2']}).subscribe((response) => {
       expect(response).toEqual(mockResponse);
     });
 
@@ -49,7 +49,7 @@ describe('RobotControlService', () => {
     const mockResponse = { status: 'sent' };
     requestsMock.post.and.returnValue(of(mockResponse));
 
-    service.identify(['limo1']).subscribe((response) => {
+    service.identify({robot_ids: ['limo1']}).subscribe((response) => {
       expect(response).toEqual(mockResponse);
     });
 

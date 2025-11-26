@@ -1,11 +1,16 @@
 <div
   class="drag-box"
+  [class.no-hover]="disableHover"
+  [class.dragging]="getIsDragging()"
+  [class.animating]="isAnimating"
   role="group"
   [attr.aria-grabbed]="isDragging()"
   [style.transform]="transform()"
   [style.width.px]="width"
   [style.height.px]="height"
   (pointerdown)="onPointerDown($event)"
+  [style.border-color]="highlightColor || 'transparent'"
+  [style.border-width.px]="highlightColor ? 3 : 0"
 >
   <mat-icon class="drag-icon">drag_handle</mat-icon>
   <div class="drag-handle" (pointerdown)="$event.stopPropagation(); onPointerDown($event)">

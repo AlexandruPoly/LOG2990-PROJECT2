@@ -2,6 +2,8 @@ import { Component, OnDestroy, OnInit, AfterViewInit, ViewChild, ElementRef } fr
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { MoveableComponent } from './moveable/moveable';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
 import { LogViewerComponent } from '../log-viewer/log-viewer';
 import { ControlBarComponent } from './control-bar/control-bar';
 import type { WsLogMessage } from 'types/websocket';
@@ -25,13 +27,16 @@ import { MapManagerService } from '@app/services/map-manager/map-manager';
     ControlBarComponent,
     LogViewerComponent,
     RobotStatePipe,
+    MatButtonModule,
+    MatIconModule,
   ],
 })
 export class MapPageComponent implements OnInit, AfterViewInit, OnDestroy {
   private sub: Subscription = new Subscription();
   logs: WsLogMessage[] = [];
   robots: Robot[] = [];
-  isPrimary = true;
+  isPrimary = false;
+  selectedRobotId: string | null = null;
   clickMode = 'select';
 
   @ViewChild('mapCanvas') canvasRef!: ElementRef<HTMLCanvasElement>;
@@ -54,9 +59,17 @@ export class MapPageComponent implements OnInit, AfterViewInit, OnDestroy {
     );
 
     this.sub.add(
-      this.robotsSocket.connect().subscribe((robot) => {
-        if (robot.robot_id === 'limo1') this.robots[0] = robot;
-        else if (robot.robot_id === 'limo2') this.robots[1] = robot;
+      this.robotsSocket.connect().subscribe({
+        next: (robot: Robot) => {
+          if (robot.robot_id === 'limo1') {
+            this.robots[0] = robot;
+          } else if (robot.robot_id === 'limo2') {
+            this.robots[1] = robot;
+          }
+          if (!this.selectedRobotId) {
+            this.selectedRobotId = robot.robot_id;
+          }
+        },
       }),
     );
   }
@@ -87,10 +100,10 @@ export class MapPageComponent implements OnInit, AfterViewInit, OnDestroy {
     moveable['x'].set(newX);
   }
 
-  controlsW = 600;
+  controlsW = 800;
   controlsH = 40;
   infosW = 300;
-  infosH = 400;
+  infosH = 300;
   logsW = 300;
   logsH = 600;
 
@@ -99,5 +112,17 @@ export class MapPageComponent implements OnInit, AfterViewInit, OnDestroy {
   }
   get bottomY() {
     return window.innerHeight;
+  }
+
+  selectRobot(robotId: string) {
+    this.selectedRobotId = robotId;
+  }
+
+  getBatteryPercent(robot: Robot | undefined): string | null {
+    if (!robot || robot.battery_voltage == null) return null;
+    const min = 20;
+    const max = 24;
+    const pct = Math.max(0, Math.min(1, (robot.battery_voltage - min) / (max - min)));
+    return `${Math.round(pct * 100)}%`;
   }
 }

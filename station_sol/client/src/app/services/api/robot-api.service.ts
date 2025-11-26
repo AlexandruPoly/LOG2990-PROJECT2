@@ -1,20 +1,39 @@
 import { Injectable } from '@angular/core';
-import { Requests } from '../requests/requests.service';
+import { Requests } from '@app/services/requests/requests.service';
 import { Observable } from 'rxjs';
 import { MultiRobotReq, GoalPoseReq, TrajectoryReq, ReturnToBaseReq } from '@app/models/api-types';
 
-@Injectable({ providedIn: 'root' })
+
+export interface RobotCommandResponse {
+  status: string;
+  robot_ids?: string[];
+  message?: string;
+}
+
+@Injectable({
+  providedIn: 'root',
+})
 export class RobotApiService {
   constructor(private requests: Requests) {}
 
   // POST /robots/start
-  startMission(body: MultiRobotReq): Observable<unknown> {
+  startMission(body: MultiRobotReq): Observable<RobotCommandResponse> {
     return this.requests.post('robots/start', body);
   }
 
+  // POST /robots/start
+  startAll(): Observable<RobotCommandResponse> {
+    return this.startMission({robot_ids: ['all']});
+  }
+
   // POST /robots/stop
-  stopMission(body: MultiRobotReq): Observable<unknown> {
+  stopMission(body: MultiRobotReq): Observable<RobotCommandResponse> {
     return this.requests.post('robots/stop', body);
+  }
+
+  // POST /robots/stop
+  stopAll(): Observable<RobotCommandResponse> {
+    return this.requests.post('robots/stop', { robot_ids: ['all'] });
   }
 
   // POST /robots/identify
@@ -42,4 +61,9 @@ export class RobotApiService {
     // Or define a Robot Schema if you have one
     return this.requests.get(`robots/${robotId}`);
   }
+
+  p2p(robotIds: string[]): Observable<RobotCommandResponse> {
+    return this.requests.post('robots/p2p', { robot_ids: robotIds });
+  }
 }
+
