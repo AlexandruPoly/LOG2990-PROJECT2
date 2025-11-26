@@ -16,17 +16,20 @@
       </thead>
 
       <tbody>
-        @for (mission of missions; track $index) {
-          <tr>
+        <!-- FIX: Add '| async' here to unwrap the Observable -->
+        <!-- Use 'missions$' property we defined in the component -->
+        @for (mission of missions$ | async; track mission.id) {
+          <tr [class.selected]="selectedMission?.id === mission.id">
             <td>{{ mission.id }}</td>
-            <td>{{ mission.end_time }}</td>
-            <td>{{ mission.start_time }}</td>
-
+            <!-- Optional: Use DatePipe for better formatting -->
+            <td>{{ mission.start_time | date:'short' }}</td> 
+            <td>{{ mission.duration || '-' }}</td> <!-- Handle optional fields -->
             <td>{{ mission.distance }}</td>
             <td>
               <ul>
+                <!-- UiMission guarantees 'robots' is an array, so this loop is safe -->
                 @for (robot of mission.robots; track $index) {
-                  <li>{{ robot.robot_id }} — {{ robot.robot_id }}</li>
+                  <li>{{ robot.robot_id }}</li>
                 }
               </ul>
             </td>
@@ -34,6 +37,13 @@
               <button (click)="openLogs(mission)" title="Ouvrir les logs" class="log-button">
                 <mat-icon>description</mat-icon>
               </button>
+            </td>
+          </tr>
+        } @empty {
+          <!-- Good practice: Handle empty state -->
+          <tr>
+            <td colspan="6" style="text-align: center; padding: 2rem;">
+              Aucune mission trouvée.
             </td>
           </tr>
         }
@@ -45,7 +55,7 @@
     @if (selectedMission) {
       <div class="mission-logs-panel">
         <app-log-viewer
-          [logs]="selectedMission.logs"
+          [logs]="selectedMission.logs || []" 
           [closable]="true"
           title="Logs mission {{ selectedMission.id }}"
           (closed)="closeLogs()"

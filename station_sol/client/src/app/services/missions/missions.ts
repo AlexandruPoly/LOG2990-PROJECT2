@@ -1,108 +1,82 @@
 import { Injectable } from '@angular/core';
-import { Mission, ApiMission } from '@app/models/mission.model';
-import { Robot, RobotState } from '@app/models/robot.model';
-import { Requests } from '../requests/requests.service';
-import { WsLogMessage } from 'types/websocket';
+import { BehaviorSubject } from 'rxjs';
+import { MissionsApiService } from '../api/missions-api.service';
+import { Mission as ApiMission, Log as ApiLog } from '@app/models/api-types'; 
+import { RobotState } from '@app/models/robot.model';
+import { WsLogMessage } from 'types/websocket'; // <--- Import your strict type
+
+// Update interface to use WsLogMessage
+export interface UiMission extends Omit<ApiMission, 'robot_ids'> {
+  robots: { robot_id: string; state: RobotState }[];
+  duration?: number;
+  logs?: WsLogMessage[]; // <--- CHANGED: Now strictly typed for your component
+}
 
 @Injectable({
   providedIn: 'root',
 })
-export class MissionsService {
-  constructor(private requests: Requests) {}
+export class Missions {
+  private missionsSubject = new BehaviorSubject<UiMission[]>([]);
+  public missions$ = this.missionsSubject.asObservable();
 
-  private missionList: Mission[] = [
-    {
-      id: 1,
-      start_time: new Date().toISOString(),
-      end_time: null,
-      distance: 100,
-      is_simulation: true,
-      robots: [{ robot_id: 'limo1', state: RobotState.Waiting }],
-      duration: 5,
-      logs: ['Mission 1 logs'] as unknown as WsLogMessage[],
-    },
-    {
-      id: 2,
-      start_time: new Date().toISOString(),
-      end_time: null,
-      distance: 200,
-      is_simulation: false,
-      robots: [{ robot_id: 'limo2', state: RobotState.InAction }],
-      duration: 10,
-      logs: ['Mission 2 logs'] as unknown as WsLogMessage[],
-    },
-  ];
-
-  getRandomMission(): Mission {
-    const randomIndex = Math.floor(Math.random() * this.missionList.length);
-    return this.missionList[randomIndex];
+  constructor(private api: MissionsApiService) {
+    this.loadMissions();
   }
 
   loadMissions(): void {
-    this.requests.get<ApiMission[]>('missions').subscribe({
-      next: (response) => {
-        console.log('Missions retrieved:', response);
-
-        this.missionList = (response || []).map((m) => {
-          const csv = (m as Mission).robots ?? (m as Mission).robots;
-          const robots: Robot[] = (csv ? String(csv).split(',') : [])
-            .map((id) => id.trim())
-            .filter((id) => id.length > 0)
-            .map((id) => ({ robot_id: id, state: RobotState.Waiting }));
-
-          const mission: Mission = {
-            id: m.id,
-            start_time: m.start_time,
-            end_time: m.end_time,
-            distance: m.distance,
-            is_simulation: m.is_simulation,
-            robots,
-          };
-          return mission;
-        });
+    this.api.getAll().subscribe({
+      next: (rawMissions) => {
+        const uiMissions = (rawMissions || []).map(m => this.transformMission(m));
+        this.missionsSubject.next(uiMissions);
       },
-      error: (error) => {
-        console.error('Error getting missions:', error);
-      },
+      error: (err) => console.error('Failed to load missions', err)
     });
   }
 
-  getMissionLogs(missionId: number): WsLogMessage[] {
-    const mission = this.missionList.find((m) => m.id === missionId);
-    this.requests.get<WsLogMessage[]>(`logs/${missionId}`).subscribe({
-      next: (logs) => {
-        console.log(`Logs for mission ${missionId} retrieved:`, logs);
-        if (mission) {
-          mission.logs = logs;
-        }
+  getMissionLogs(missionId: number): void {
+    this.api.getLogs(missionId).subscribe({
+      next: (apiLogs) => {
+        // --- ADAPTER PATTERN ---
+        // Convert API format (nullable) -> Component format (strict)
+        const strictLogs: WsLogMessage[] = (apiLogs || []).map(log => ({
+          timestamp: log.timestamp || '',   // Fallback for null
+          level: log.level || 'INFO',       // Fallback for null
+          node: log.node || 'Unknown',      // Fallback for null
+          message: log.message || ''        // Fallback for null
+        }));
+
+        this.updateLocalMissionLogs(missionId, strictLogs);
       },
-      error: (error) => {
-        console.error(`Error getting logs for mission ${missionId}:`, error);
-      },
+      error: (err) => console.error(`Error loading logs for ${missionId}`, err)
     });
-    return mission?.logs ?? [];
   }
 
-  get missions(): Mission[] {
-    return this.missionList;
-  }
+  // --- Helpers ---
 
-  addMission(mission: Mission): void {
-    this.missionList.push(mission);
-  }
-
-  removeMission(missionId: number): void {
-    this.missionList = this.missionList.filter((mission) => mission.id !== missionId);
-  }
-
-  updateMission(updatedMission: Mission): void {
-    const index = this.missionList.findIndex((mission) => mission.id === updatedMission.id);
+  private updateLocalMissionLogs(missionId: number, logs: WsLogMessage[]) {
+    const current = this.missionsSubject.value;
+    const index = current.findIndex(m => m.id === missionId);
+    
     if (index !== -1) {
-      this.missionList[index] = updatedMission;
+      const updated = [...current];
+      // TypeScript is now happy because logs is WsLogMessage[]
+      updated[index] = { ...updated[index], logs: logs }; 
+      this.missionsSubject.next(updated);
     }
   }
 
-  ngOnInit() {
-    this.loadMissions();
+  private transformMission(raw: ApiMission): UiMission {
+    const csv = raw.robot_ids || '';
+    const robots = csv.split(',')
+      .map(id => id.trim())
+      .filter(id => id.length > 0)
+      .map(id => ({ robot_id: id, state: RobotState.Waiting }));
+
+    return { 
+      ...raw, 
+      robots, 
+      logs: [], // Initialize as empty WsLogMessage array
+      duration: 10
+    };
   }
 }
