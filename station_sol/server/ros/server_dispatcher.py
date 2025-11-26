@@ -15,7 +15,8 @@ except ImportError:  # pragma: no cover
     NavigateToPose = None
 from action_msgs.msg import GoalStatus
 
-from websocket import manager_ws, Channel
+from websocket import manager_ws
+from websocket.manager_ws import Channel
 
 
 _LIMO_IMPORT_ERROR: Optional[ImportError] = None

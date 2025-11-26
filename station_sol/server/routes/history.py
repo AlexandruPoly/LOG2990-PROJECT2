@@ -30,6 +30,7 @@ def get_maps(limit: int | None = None, mission_id: int | None = None, db: Sessio
         query = query.limit(limit)
     return query.all()
 
+
 # --- Missions ---
 @router.get("/missions", response_model=List[MissionModel])
 def get_missions(limit: int = 50, db: Session = Depends(get_db)):

@@ -2,14 +2,6 @@
   <div class="left">
     <div class="title-row">
       <h1>Historique des missions</h1>
-      <button
-        mat-icon-button
-        aria-label="Rafraîchir la liste des missions"
-        title="Rafraîchir"
-        (click)="refreshMissions()"
-      >
-        <mat-icon>refresh</mat-icon>
-      </button>
     </div>
     <a
       routerLink="/"
@@ -113,20 +105,20 @@
       </table>
     </div>
 
-    @if (selectedMapMission) {
+    @if (selectedMission) {
       <div class="mission-map-panel">
         <div class="map-panel-header">
-          <h3>Carte mission {{ selectedMapMission.id }}</h3>
+          <h3>Carte mission {{ selectedMission.id }}</h3>
           <button mat-icon-button (click)="closeMap()" aria-label="Fermer la carte" title="Fermer">
             <mat-icon>close</mat-icon>
           </button>
         </div>
         <div class="map-panel-content">
-          @if (selectedMapMission.latest_map?.data || selectedMapMission.maps?.length) {
+          @if (selectedMission.latest_map?.data || selectedMission.maps?.length) {
             <div class="map-frame">
               <img
-                [src]="getMapFull(selectedMapMission)"
-                alt="Carte mission {{ selectedMapMission.id }}"
+                [src]="getMapFull(selectedMission)"
+                alt="Carte mission {{ selectedMission.id }}"
                 class="map-full"
               />
             </div>
@@ -142,13 +134,13 @@
         @if (mapError) {
           <p class="map-error-text">{{ mapError }}</p>
         }
-        @if ((selectedMapMission.maps?.length ?? 0) > 1) {
+        @if ((selectedMission.maps?.length ?? 0) > 1) {
           <div class="map-slider-bar">
             <button
               type="button"
               class="map-step"
-              (click)="stepMap(selectedMapMission, -1)"
-              [disabled]="!canStepMap(selectedMapMission, -1)"
+              (click)="stepMap(selectedMission, -1)"
+              [disabled]="!canStepMap(selectedMission, -1)"
               aria-label="Carte précédente"
             >
               <mat-icon>chevron_left</mat-icon>
@@ -157,29 +149,29 @@
               type="range"
               class="map-range"
               min="1"
-              [max]="selectedMapMission.maps?.length || 1"
-              [value]="getSelectedMapPosition(selectedMapMission)"
-              (input)="onMapSliderInput(selectedMapMission, $event)"
+              [max]="selectedMission.maps?.length || 1"
+              [value]="getSelectedMapPosition(selectedMission)"
+              (input)="onMapSliderInput(selectedMission, $event)"
             />
             <button
               type="button"
               class="map-step"
-              (click)="stepMap(selectedMapMission, 1)"
-              [disabled]="!canStepMap(selectedMapMission, 1)"
+              (click)="stepMap(selectedMission, 1)"
+              [disabled]="!canStepMap(selectedMission, 1)"
               aria-label="Carte suivante"
             >
               <mat-icon>chevron_right</mat-icon>
             </button>
             <span class="map-slider-label"
-              >Carte {{ getSelectedMapPosition(selectedMapMission) }} /
-              {{ selectedMapMission.maps?.length || 1 }}</span
+              >Carte {{ getSelectedMapPosition(selectedMission) }} /
+              {{ selectedMission.maps?.length || 1 }}</span
             >
           </div>
         } @else {
           <div class="map-slider-bar single" aria-label="Nombre de cartes">
             <span class="map-slider-label"
-              >Carte {{ getSelectedMapPosition(selectedMapMission) }} /
-              {{ selectedMapMission.maps?.length || 1 }}</span
+              >Carte {{ getSelectedMapPosition(selectedMission) }} /
+              {{ selectedMission.maps?.length || 1 }}</span
             >
           </div>
         }

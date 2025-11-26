@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { RouterModule } from '@angular/router';
-import { AsyncPipe, DatePipe, CommonModule } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { LogViewerComponent } from '../log-viewer/log-viewer';
@@ -12,7 +12,7 @@ import { MissionsService, UiMission } from '@app/services/missions/missions.serv
   standalone: true,
   templateUrl: './history-page.html',
   styleUrl: './history-page.scss',
-  imports: [CommonModule, RouterModule, CommonModule, MatIconModule, MatButtonModule, LogViewerComponent, AsyncPipe, DatePipe],
+  imports: [CommonModule, RouterModule, CommonModule, MatIconModule, MatButtonModule, LogViewerComponent ],
 })
 export class HistoryPageComponent {
   selectedMission?: UiMission;
