@@ -128,11 +128,11 @@ class TrajectoryFollowerNode(Node):
         goal_handle = future.result()
         
         if not goal_handle.accepted:
-            self.get_logger().warn('✗ Trajectory was rejected by Nav2')
+            self.get_logger().warn('Trajectory was rejected by Nav2')
             self._finish_trajectory()
             return
         
-        self.get_logger().info('✓ Trajectory accepted by Nav2, navigating...')
+        self.get_logger().info('Trajectory accepted by Nav2, navigating...')
         
         # Wait for result
         result_future = goal_handle.get_result_async()
