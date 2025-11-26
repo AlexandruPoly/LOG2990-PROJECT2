@@ -515,7 +515,8 @@ export interface operations {
     get_maps_maps__get: {
         parameters: {
             query?: {
-                limit?: number;
+                limit?: number | null;
+                mission_id?: number | null;
             };
             header?: never;
             path?: never;

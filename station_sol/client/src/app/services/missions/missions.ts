@@ -3,6 +3,9 @@ import { Mission, ApiMission } from '@app/models/mission.model';
 import { Robot, RobotState } from '@app/models/robot.model';
 import { Requests } from '../requests/requests.service';
 import { LogMessage } from '@app/models/log.model';
+import type { components } from '../../../types/api';
+import { Observable, of } from 'rxjs';
+import { map, tap } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
@@ -70,6 +73,21 @@ export class MissionsService {
           return mission;
         });
 
+        // Fetch latest map for each mission asynchronously (limit=1)
+        this.missionList.forEach((mission) => {
+          this.requests
+            .get<any[]>(`maps?mission_id=${mission.id}&limit=1`)
+            .subscribe({
+              next: (maps) => {
+                const latest = maps?.[0];
+                if (latest) {
+                  mission.latest_map = latest as any;
+                }
+              },
+              error: (err) => console.error('Error fetching map for mission', mission.id, err),
+            });
+        });
+
         this.missionList
           .filter((m) => m.start_time && !m.end_time)
           .forEach((m) => this.getMissionLogs(m.id));
@@ -120,6 +138,25 @@ export class MissionsService {
     if (index !== -1) {
       this.missionList[index] = updatedMission;
     }
+  }
+
+  loadMissionMaps(missionId: number): Observable<components['schemas']['MapSchema'][]> {
+    const mission = this.missionList.find((m) => m.id === missionId);
+    if (!mission) return of([]);
+    if (mission.maps?.length) {
+      return of(mission.maps);
+    }
+    return this.requests
+      .get<components['schemas']['MapSchema'][]>(`maps?mission_id=${missionId}`)
+      .pipe(
+        map((maps) => (maps ?? []).sort((a, b) => (a?.id ?? 0) - (b?.id ?? 0))),
+        tap((maps) => {
+          mission.maps = maps;
+          if (!mission.latest_map && maps.length) {
+            mission.latest_map = maps[maps.length - 1];
+          }
+        }),
+      );
   }
 
   ngOnInit() {

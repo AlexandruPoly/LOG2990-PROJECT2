@@ -45,17 +45,44 @@
   gap: 0.5rem;
 }
 
-.missions-table {
+.missions-table-wrapper {
   width: 100%;
   user-select: none;
   touch-action: none;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
   background: white;
   border-radius: 8px;
-  overflow: hidden;
+  overflow: visible;
   transform-origin: 0 0;
   z-index: 10;
-  border-collapse: collapse;
+  position: relative;
+}
+
+.missions-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: 8px;
+}
+
+.missions-table thead th:first-child {
+  border-top-left-radius: 8px;
+}
+
+.missions-table thead th:last-child {
+  border-top-right-radius: 8px;
+}
+
+.missions-table thead th {
+  border-top: none;
+}
+
+.missions-table tbody tr:last-child td:first-child {
+  border-bottom-left-radius: 8px;
+}
+
+.missions-table tbody tr:last-child td:last-child {
+  border-bottom-right-radius: 8px;
 }
 
 .missions-table th,
@@ -128,6 +155,51 @@
   font-size: 0.9rem;
 }
 
+.map-cell {
+  width: 70px;
+  padding: 0.25rem;
+}
+
+.map-thumb-wrapper {
+  position: relative;
+  width: 64px;
+  height: 36px;
+  overflow: hidden;
+  border: 1px solid #c2edfe;
+  border-radius: 4px;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f5fbff;
+  transition: box-shadow 0.15s ease;
+}
+
+.map-thumb {
+  display: block;
+  width: 64px;
+  height: 64px;
+  image-rendering: pixelated;
+  transition: transform 0.15s ease;
+}
+
+.map-thumb-wrapper:hover {
+  overflow: visible;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+  z-index: 10;
+}
+
+.map-thumb-wrapper:hover .map-thumb {
+  transform: scale(1.6);
+}
+
+.no-map {
+  color: #888;
+  font-size: 0.85rem;
+}
+
 .actions {
   padding: 0;
   margin: 0;
@@ -165,6 +237,124 @@
   height: 90vh;
   width: 100%;
   overflow: hidden;
+}
+
+.mission-map-panel {
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+  background: #ffffff;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  overflow: hidden;
+  margin-top: 1.25rem;
+  min-height: 460px;
+}
+
+.mission-map-panel .map-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0.75rem;
+  background: #f5f5f5;
+  border-bottom: 1px solid #e2e2e2;
+}
+
+.mission-map-panel .map-panel-header h3 {
+  margin: 0;
+  padding: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.mission-map-panel .map-panel-content {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem;
+  background: #ffffff;
+  position: relative;
+  min-height: 420px;
+}
+
+.mission-map-panel .map-frame {
+  width: min(100%, 520px);
+  aspect-ratio: 1 / 1;
+  border: 1px solid #c2edfe;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  background: #f5fbff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.25rem;
+}
+
+.mission-map-panel .map-full {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.map-loading-text {
+  margin: 0.35rem 0 0;
+  font-size: 0.85rem;
+  color: #6b7280;
+}
+
+.map-error-text {
+  margin: 0.25rem 0 0;
+  font-size: 0.85rem;
+  color: #dc2626;
+}
+
+.map-slider-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem 0.75rem;
+}
+
+.map-slider-bar.single {
+  justify-content: center;
+}
+
+.map-step {
+  border: 1px solid #cfe8ff;
+  background: #f0f8ff;
+  border-radius: 6px;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.map-step:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.map-step:not(:disabled):hover {
+  background: #e1f2ff;
+  border-color: #9dd4ff;
+}
+
+.map-range {
+  flex: 1;
+  accent-color: #1d4ed8;
+  height: 4px;
+}
+
+.map-slider-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #1f2937;
 }
 
 .mission-logs-panel app-log-viewer,

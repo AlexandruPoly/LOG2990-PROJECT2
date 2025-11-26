@@ -114,4 +114,12 @@ export class MapPageComponent implements OnInit, AfterViewInit, OnDestroy {
   selectRobot(robotId: string) {
     this.selectedRobotId = robotId;
   }
+
+  getBatteryPercent(robot: Robot | undefined): string | null {
+    if (!robot || robot.battery_voltage == null) return null;
+    const min = 20;
+    const max = 24;
+    const pct = Math.max(0, Math.min(1, (robot.battery_voltage - min) / (max - min)));
+    return `${Math.round(pct * 100)}%`;
+  }
 }

@@ -5,6 +5,12 @@ echo "[connect-and-start] Starting server with robot connection..."
 
 # Source ROS environment
 source /opt/ros/humble/setup.bash
+if [ -f /ws/install/setup.bash ]; then
+    echo "[connect-and-start] Sourcing /ws/install/setup.bash"
+    source /ws/install/setup.bash
+else
+    echo "[connect-and-start] Warning: /ws/install/setup.bash not found; custom messages may be unavailable" >&2
+fi
 
 # SSH connection parameters from environment
 ROBOT_HOST=${ROBOT_SSH_HOST:-lmXXXX.local}

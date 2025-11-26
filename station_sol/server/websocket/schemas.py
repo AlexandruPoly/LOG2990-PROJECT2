@@ -24,6 +24,7 @@ class WsMapUpdate(BaseModel):
 class WsRobotStatus(BaseModel):
     robot_id: str
     state: str
+    battery_voltage: float | None = None
 
 
 class WsRobotPose(BaseModel):

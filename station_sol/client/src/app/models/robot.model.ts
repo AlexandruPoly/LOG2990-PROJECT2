@@ -9,4 +9,5 @@ export enum RobotState {
 export interface Robot {
   robot_id: string;
   state: RobotState;
+  battery_voltage?: number | null;
 }

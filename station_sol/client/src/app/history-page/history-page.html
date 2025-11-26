@@ -22,7 +22,8 @@
       <span>Carte</span>
     </a>
 
-    <table class="missions-table">
+    <div class="missions-table-wrapper">
+      <table class="missions-table rounded">
       <thead>
         <tr>
           <th (click)="changeSort('id')" [class.active-sort]="sortColumn==='id'">
@@ -50,6 +51,7 @@
             }
           </th>
           <th>Robots impliqués</th>
+          <th>Carte</th>
           <th>Voir Logs</th>
         </tr>
       </thead>
@@ -68,15 +70,96 @@
                 }
               </ul>
             </td>
-            <td class="actions">
-              <button (click)="openLogs(mission)" title="Ouvrir les logs" class="log-button">
+            <td class="map-cell">
+              @if (mission.latest_map?.data) {
+                <div class="map-thumb-wrapper" (click)="openMap(mission)" title="Afficher la carte dans le panneau">
+                  <img
+                    [src]="getMapPreview(mission)"
+                    alt="Mini carte mission {{ mission.id }}"
+                    class="map-thumb"
+                  />
+                </div>
+              } @else {
+                <span class="no-map">—</span>
+              }
+            </td>
+            <td class="actions" (click)="openLogs(mission)">
+              <button (click)="$event.stopPropagation(); openLogs(mission)" title="Ouvrir les logs" class="log-button">
                 <mat-icon>description</mat-icon>
               </button>
             </td>
           </tr>
         }
       </tbody>
-    </table>
+      </table>
+    </div>
+
+    @if (selectedMapMission) {
+      <div class="mission-map-panel">
+        <div class="map-panel-header">
+          <h3>Carte mission {{ selectedMapMission.id }}</h3>
+          <button mat-icon-button (click)="closeMap()" aria-label="Fermer la carte" title="Fermer">
+            <mat-icon>close</mat-icon>
+          </button>
+        </div>
+        <div class="map-panel-content">
+          @if (selectedMapMission.latest_map?.data || selectedMapMission.maps?.length) {
+            <div class="map-frame">
+              <img
+                [src]="getMapFull(selectedMapMission)"
+                alt="Carte mission {{ selectedMapMission.id }}"
+                class="map-full"
+              />
+            </div>
+          } @else if (mapLoading) {
+            <p>Chargement de la carte…</p>
+          } @else {
+            <p>Aucune carte disponible.</p>
+          }
+        </div>
+        @if (mapLoading) {
+          <p class="map-loading-text">Chargement des cartes associées…</p>
+        }
+        @if (mapError) {
+          <p class="map-error-text">{{ mapError }}</p>
+        }
+        @if ((selectedMapMission.maps?.length ?? 0) > 1) {
+          <div class="map-slider-bar">
+            <button
+              type="button"
+              class="map-step"
+              (click)="stepMap(selectedMapMission, -1)"
+              [disabled]="!canStepMap(selectedMapMission, -1)"
+              aria-label="Carte précédente"
+            >
+              <mat-icon>chevron_left</mat-icon>
+            </button>
+            <input
+              type="range"
+              class="map-range"
+              min="1"
+              [max]="selectedMapMission.maps?.length || 1"
+              [value]="getSelectedMapPosition(selectedMapMission)"
+              (input)="onMapSliderInput(selectedMapMission, $event)"
+            />
+            <button
+              type="button"
+              class="map-step"
+              (click)="stepMap(selectedMapMission, 1)"
+              [disabled]="!canStepMap(selectedMapMission, 1)"
+              aria-label="Carte suivante"
+            >
+              <mat-icon>chevron_right</mat-icon>
+            </button>
+            <span class="map-slider-label">Carte {{ getSelectedMapPosition(selectedMapMission) }} / {{ selectedMapMission.maps?.length || 1 }}</span>
+          </div>
+        } @else {
+          <div class="map-slider-bar single" aria-label="Nombre de cartes">
+            <span class="map-slider-label">Carte {{ getSelectedMapPosition(selectedMapMission) }} / {{ selectedMapMission.maps?.length || 1 }}</span>
+          </div>
+        }
+      </div>
+    }
   </div>
 
   <div class="right">

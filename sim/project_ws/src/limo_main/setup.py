@@ -30,6 +30,7 @@ setup(
             'mission_node = limo_main.mission_utils.mission_node:main',
             'dispatch_node = limo_main.dispatch_node:main',
             'sensor_logger = limo_main.sensor_logger_node:main',
+            'battery_sim = limo_main.battery_sim_node:main',
         ],
     },
 )

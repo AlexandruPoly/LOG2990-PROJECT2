@@ -1,3 +1,16 @@
+.robot-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+.robot-line .battery {
+  font-weight: 700;
+  color: #0f172a;
+}
+
 :host {
   display: block;
   height: 100%;
