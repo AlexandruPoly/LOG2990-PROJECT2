@@ -3,7 +3,7 @@ import { of, throwError, Subject } from 'rxjs';
 import { ControlBarComponent } from '@app/map-page/control-bar/control-bar';
 import { RobotControlService } from '@app/services/robot-control/robot-control.service';
 import { RobotsService } from '@app/services/robots/robots';
-import { TrajectoryService } from '@app/services/trajectory/trajectory.service';
+import { TrajectoryService } from '@app/services/state/trajectory.service';
 import { MapManagerService } from '@app/services/map-manager/map-manager';
 import { RobotState, Robot } from '@app/models/robot.model';
 
@@ -110,27 +110,27 @@ describe('ControlBar', () => {
     expect(robotControlServiceSpy.stopAll).toHaveBeenCalledTimes(1);
   });
 
-  it('identify_1 should call API', () => {
+  it('identify(limo1) should call API', () => {
     robotControlServiceSpy.identify.and.returnValue(
       of({ status: 'success', robot_ids: ['limo1'], message: '' }),
     );
-    component.identify_1();
+    component.identify("limo1");
     expect(robotControlServiceSpy.identify).toHaveBeenCalledWith(['limo1']);
   });
 
-  it('identify_2 should call API', () => {
+  it('identify(limo2) should call API', () => {
     robotControlServiceSpy.identify.and.returnValue(
       of({ status: 'success', robot_ids: ['limo2'], message: '' }),
     );
-    component.identify_2();
+    component.identify("limo2");
     expect(robotControlServiceSpy.identify).toHaveBeenCalledWith(['limo2']);
   });
 
-  it('identify_2 logs error without changing isRunning on failure', () => {
+  it('identify(limo2) logs error without changing isRunning on failure', () => {
     component.isRunning = true;
     spyOn(console, 'error');
     robotControlServiceSpy.identify.and.returnValue(throwError(() => new Error('identify2 fail')));
-    component.identify_2();
+    component.identify("limo2");
     expect(console.error).toHaveBeenCalled();
     expect(component.isRunning).toBeTrue();
   });
@@ -144,11 +144,11 @@ describe('ControlBar', () => {
     expect(component.isRunning).toBeTrue();
   });
 
-  it('identify_1 logs error without changing isRunning on failure', () => {
+  it('identify(limo1) logs error without changing isRunning on failure', () => {
     component.isRunning = true;
     spyOn(console, 'error');
     robotControlServiceSpy.identify.and.returnValue(throwError(() => new Error('identify fail')));
-    component.identify_1();
+    component.identify("limo1");
     expect(console.error).toHaveBeenCalled();
     expect(component.isRunning).toBeTrue();
   });

@@ -80,7 +80,7 @@ export class ControlBarComponent implements OnInit, OnDestroy {
       error: (err) => console.error(`Error identifying ${robotId}:`, err),
     });
   }
-  
+
   getWaypointCount(): number {
     return this.mapManager.trajectoryWaypoints.length;
   }
@@ -101,7 +101,7 @@ export class ControlBarComponent implements OnInit, OnDestroy {
       error: (err) => {
         console.error('Error sending trajectory:', err);
         alert(`Erreur: ${err.message || err}`);
-      }
+      },
     });
   }
 

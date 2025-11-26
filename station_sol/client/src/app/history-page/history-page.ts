@@ -4,27 +4,27 @@ import { AsyncPipe, DatePipe, CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import { LogViewerComponent } from '../log-viewer/log-viewer';
 
-import { Missions, UiMission } from '@app/services/missions/missions';
+import { MissionsService, UiMission } from '@app/services/missions/missions.service';
 
 @Component({
   selector: 'app-history-page',
   standalone: true,
   templateUrl: './history-page.html',
   styleUrl: './history-page.scss',
-  imports: [CommonModule, RouterModule, MatIconModule, LogViewerComponent, AsyncPipe, DatePipe], 
+  imports: [CommonModule, RouterModule, MatIconModule, LogViewerComponent, AsyncPipe, DatePipe],
 })
 export class HistoryPageComponent {
   selectedMissionId?: number;
 
-  constructor(private missionsService: Missions) {
+  constructor(private missionsService: MissionsService) {
     this.missionsService.loadMissions();
   }
 
   get selectedMission(): UiMission | undefined {
-    return this.missionsService.currentMissions.find(m => m.id === this.selectedMissionId);
+    return this.missionsService.currentMissions.find((m: UiMission) => m.id === this.selectedMissionId);
   }
 
-  get missions$() { 
+  get missions$() {
     return this.missionsService.missions$;
   }
 

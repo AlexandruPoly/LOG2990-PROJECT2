@@ -12,8 +12,8 @@ export class MissionsApiService {
   }
 
   getLogs(missionId: number): Observable<Log[]> {
-    return this.requests.get<Log[]>('logs', { 
-      params: { mission_id: missionId } 
+    return this.requests.get<Log[]>('logs', {
+      params: { mission_id: missionId },
     });
   }
 }

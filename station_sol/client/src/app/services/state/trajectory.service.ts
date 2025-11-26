@@ -15,7 +15,7 @@ export class TrajectoryService {
   constructor(private robotApi: RobotApiService) {}
 
   // --- State Management ---
-  
+
   // Helper to get current value without subscribing
   get currentWaypoints(): Waypoint[] {
     return this.waypointsSubject.value;
@@ -50,12 +50,12 @@ export class TrajectoryService {
 
     const payload = {
       robot_id: robotId,
-      waypoints: waypoints
+      waypoints: waypoints,
     };
 
-    return this.robotApi.sendTrajectory(payload).pipe(
-      tap(() => console.log('Trajectory sent via Service'))
-    );
+    return this.robotApi
+      .sendTrajectory(payload)
+      .pipe(tap(() => console.log('Trajectory sent via Service')));
   }
 
   returnToBase(robotId: string) {

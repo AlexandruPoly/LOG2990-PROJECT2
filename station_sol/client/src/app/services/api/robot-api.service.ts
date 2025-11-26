@@ -1,12 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Requests } from '../requests/requests.service';
 import { Observable } from 'rxjs';
-import { 
-  MultiRobotReq, 
-  GoalPoseReq, 
-  TrajectoryReq, 
-  ReturnToBaseReq,
-} from '@app/models/api-types';
+import { MultiRobotReq, GoalPoseReq, TrajectoryReq, ReturnToBaseReq } from '@app/models/api-types';
 
 @Injectable({ providedIn: 'root' })
 export class RobotApiService {
@@ -41,9 +36,10 @@ export class RobotApiService {
   returnToBase(body: ReturnToBaseReq): Observable<unknown> {
     return this.requests.post('robots/return_to_base', body);
   }
-  
+
   // GET /robots/{robot_id}
-  getRobotState(robotId: string): Observable<unknown> { // Or define a Robot Schema if you have one
+  getRobotState(robotId: string): Observable<unknown> {
+    // Or define a Robot Schema if you have one
     return this.requests.get(`robots/${robotId}`);
   }
 }

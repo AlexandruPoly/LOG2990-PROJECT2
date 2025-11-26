@@ -5,7 +5,9 @@ import { Observable } from 'rxjs';
 // Helper type for standard HttpClient options
 interface RequestOptions {
   headers?: HttpHeaders | { [header: string]: string | string[] };
-  params?: HttpParams | { [param: string]: string | number | boolean | ReadonlyArray<string | number | boolean> };
+  params?:
+    | HttpParams
+    | { [param: string]: string | number | boolean | ReadonlyArray<string | number | boolean> };
 }
 
 @Injectable({
@@ -21,11 +23,19 @@ export class Requests {
     return this.http.get<T>(`${this.baseUrl}/${endpoint}`, options);
   }
 
-  post<TResponse, TBody = unknown>(endpoint: string, data: TBody, options?: RequestOptions): Observable<TResponse> {
+  post<TResponse, TBody = unknown>(
+    endpoint: string,
+    data: TBody,
+    options?: RequestOptions,
+  ): Observable<TResponse> {
     return this.http.post<TResponse>(`${this.baseUrl}/${endpoint}`, data, options);
   }
 
-  put<TResponse, TBody = unknown>(endpoint: string, data: TBody, options?: RequestOptions): Observable<TResponse> {
+  put<TResponse, TBody = unknown>(
+    endpoint: string,
+    data: TBody,
+    options?: RequestOptions,
+  ): Observable<TResponse> {
     return this.http.put<TResponse>(`${this.baseUrl}/${endpoint}`, data, options);
   }
 

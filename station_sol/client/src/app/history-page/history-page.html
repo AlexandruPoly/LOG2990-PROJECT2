@@ -18,9 +18,8 @@
       <tbody>
         @for (mission of missions$ | async; track mission.id) {
           <tr [class.selected]="selectedMissionId === mission.id">
-            
             <td>{{ mission.id }}</td>
-            <td>{{ mission.start_time | date:'short' }}</td> 
+            <td>{{ mission.start_time | date: 'short' }}</td>
             <td>{{ mission.duration || '-' }}</td>
             <td>{{ mission.distance }}</td>
             <td>
@@ -45,7 +44,7 @@
     @if (selectedMission) {
       <div class="mission-logs-panel">
         <app-log-viewer
-          [logs]="selectedMission.logs || []" 
+          [logs]="selectedMission.logs || []"
           [closable]="true"
           title="Logs mission {{ selectedMission.id }}"
           (closed)="closeLogs()"

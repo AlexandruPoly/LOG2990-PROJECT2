@@ -75,7 +75,7 @@ export class MapManagerService {
       this.trajectoryService.waypoints$.subscribe((waypoints) => {
         this.trajectoryWaypoints = waypoints;
         this.draw();
-      })
+      }),
     );
   }
 
