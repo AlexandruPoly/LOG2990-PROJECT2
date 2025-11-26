@@ -26,7 +26,17 @@ RUN apt-get update && apt-get install -y --no-install-recommends software-proper
     apt-get update && apt-get install -y --no-install-recommends \
       ros-humble-ros-base \
       ros-humble-nav2-msgs \
+      ros-humble-rmw-cyclonedds-cpp \
     && rm -rf /var/lib/apt/lists/*
+
+# Install Zenoh Bridge for x86_64
+RUN wget -q https://github.com/eclipse-zenoh/zenoh-plugin-ros2dds/releases/download/0.11.0-rc.3/zenoh-bridge-ros2dds-0.11.0-rc.3-x86_64-unknown-linux-gnu.zip -O /tmp/zenoh.zip && \
+    apt-get update && apt-get install -y unzip && \
+    unzip -o /tmp/zenoh.zip -d /tmp && \
+    mv /tmp/zenoh-bridge-ros2dds /usr/local/bin/zenoh-bridge-ros2dds && \
+    chmod +x /usr/local/bin/zenoh-bridge-ros2dds && \
+    rm /tmp/zenoh.zip && \
+    rm -rf /var/lib/apt/lists/*
 
 # Python dependencies
 WORKDIR /app

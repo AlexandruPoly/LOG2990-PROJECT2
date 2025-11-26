@@ -2,6 +2,8 @@ import { Component, OnInit, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { MessagesSocketService } from './services/websocket/messages-socket.service';
 import { NotificationsService } from './services/notifications/notifications.service';
+import { TrajectoryService } from './services/trajectory/trajectory.service';
+import { MapManagerService } from './services/map-manager/map-manager';
 
 @Component({
   selector: 'app-root',
@@ -15,6 +17,8 @@ export class App implements OnInit {
   constructor(
     private messagesSocket: MessagesSocketService,
     private notifications: NotificationsService,
+    private trajectoryService: TrajectoryService,
+    private mapManager: MapManagerService,
   ) {}
 
   ngOnInit() {
@@ -30,6 +34,14 @@ export class App implements OnInit {
 
         case 'error':
           this.notifications.error(msg.content);
+          break;
+
+        case 'trajectory_blocked':
+          this.notifications.warning(msg.content);
+          
+          this.trajectoryService.clearWaypoints();
+          this.mapManager.trajectoryWaypoints = [];
+          this.mapManager.draw();
           break;
       }
     });

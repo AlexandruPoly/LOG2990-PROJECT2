@@ -190,7 +190,7 @@ class DispatchNode(Node):
                     user_msg = String()
                     message_data = {
                         'robot_id': self.robot_id,
-                        'type': 'warning',
+                        'type': 'trajectory_blocked',
                         'content': f'Le robot {self.robot_id} n\'a pas pu terminer sa trajectoire (obstacle détecté). Veuillez définir une nouvelle trajectoire.'
                     }
                     user_msg.data = json.dumps(message_data)

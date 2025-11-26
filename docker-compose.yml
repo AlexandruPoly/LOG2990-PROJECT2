@@ -10,7 +10,7 @@ x-server-common: &server-common
     - PYTHONPATH=/app
     - ROS_DOMAIN_ID=169
     - ROS_LOCALHOST_ONLY=0
-    - RMW_IMPLEMENTATION=rmw_fastrtps_cpp
+    - RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
   volumes:
     - ./station_sol/server:/app
     - ./station_sol/shared_types:/shared_types
@@ -60,7 +60,7 @@ services:
     environment:
       - ROS_DOMAIN_ID=169
       - ROS_LOCALHOST_ONLY=0
-      - RMW_IMPLEMENTATION=rmw_fastrtps_cpp
+      - RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
       # Robot enable flags
       - ENABLE_ROBOT_1=${ENABLE_ROBOT_1:-0}
       - ENABLE_ROBOT_2=${ENABLE_ROBOT_2:-0}
@@ -93,7 +93,7 @@ services:
     environment:
       - ROS_DOMAIN_ID=169
       - ROS_LOCALHOST_ONLY=0
-      - RMW_IMPLEMENTATION=rmw_fastrtps_cpp
+      - RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
       - DISPLAY=:1          # X virtuel interne
     volumes:
       - ./sim/project_ws/src:/ws/src:ro

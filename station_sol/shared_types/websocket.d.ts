@@ -22,7 +22,7 @@ export interface WsMapUpdate {
   data: number[][];
 }
 export interface WsMessage {
-  type: "info" | "warning" | "error";
+  type: "info" | "warning" | "error" | "trajectory_blocked";
   content: string;
 }
 export interface WsRobotPose {
