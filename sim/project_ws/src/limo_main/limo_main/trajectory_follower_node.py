@@ -120,7 +120,7 @@ class TrajectoryFollowerNode(Node):
         
         self.get_logger().info(
             f'Following waypoint {current_waypoint + 1}/{len(self.waypoints)}',
-            throttle_duration_sec=2.0
+            throttle_duration_sec=10.0
         )
     
     def _goal_response_callback(self, future):

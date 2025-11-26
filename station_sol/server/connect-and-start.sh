@@ -79,11 +79,11 @@ setup_zenoh_on_robot() {
         echo "Installing zenoh-bridge-ros2dds on ${ROBOT_HOST}..."
         sshpass -p "${ROBOT_PASS}" ssh -F ~/.ssh.tmp/config ${ROBOT_HOST} \
             "cd /tmp && \
-             wget -q https://github.com/eclipse-zenoh/zenoh-plugin-ros2dds/releases/download/0.11.0-rc.3/zenoh-bridge-ros2dds-0.11.0-rc.3-aarch64-unknown-linux-gnu.zip && \
-             unzip -o zenoh-bridge-ros2dds-*.zip && \
+             wget -q https://github.com/eclipse-zenoh/zenoh-plugin-ros2dds/releases/download/1.6.2/zenoh-plugin-ros2dds-1.6.2-aarch64-unknown-linux-gnu-standalone.zip && \
+             unzip -o zenoh-plugin-ros2dds-*.zip && \
              echo '${ROBOT_PASS}' | sudo -S mv zenoh-bridge-ros2dds /usr/local/bin/ && \
              echo '${ROBOT_PASS}' | sudo -S chmod +x /usr/local/bin/zenoh-bridge-ros2dds && \
-             rm zenoh-bridge-ros2dds-*.zip" 2>/dev/null || echo "⚠ Warning: Could not install Zenoh"
+             rm zenoh-plugin-ros2dds-*.zip" 2>/dev/null || echo "⚠ Warning: Could not install Zenoh"
         echo "✓ Zenoh installed on ${ROBOT_HOST}"
     else
         echo "✓ Zenoh already installed on ${ROBOT_HOST}"
@@ -107,7 +107,6 @@ setup_zenoh_on_robot() {
     echo "✓ Zenoh bridge started on ${ROBOT_HOST}"
 }
 
-# Function to connect and start a robot using bashrc aliases
 connect_and_start_robot() {
     local ROBOT_NUM=$1
     local ROBOT_ID=$2

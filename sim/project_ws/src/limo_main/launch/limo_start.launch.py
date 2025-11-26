@@ -54,6 +54,28 @@ def launch_setup(context, *args, **kwargs):
         }]
     )
     
+    keepout_zone_node = Node(
+        package='limo_main',
+        executable='keepout_zone_node',
+        namespace=namespace,
+        output='screen',
+        name='keepout_zone_node',
+        parameters=[{
+            'use_sim_time': use_sim
+        }]
+    )
+    
+    geofence_monitor_node = Node(
+        package='limo_main',
+        executable='geofence_monitor_node',
+        namespace=namespace,
+        output='screen',
+        name='geofence_monitor_node',
+        parameters=[{
+            'use_sim_time': use_sim
+        }]
+    )
+    
     lua_file = f'{namespace}_2d_sim.lua' if use_sim else f'{namespace}_2d.lua'
     
     cartographer_node = Node(
@@ -112,6 +134,8 @@ def launch_setup(context, *args, **kwargs):
         limo_identify_node,
         limo_mission_node,
         limo_trajectory_follower_node,
+        keepout_zone_node,
+        geofence_monitor_node,
         cartographer_node,
         occupancy_grid_node,
         navigation_launch,

@@ -34,6 +34,9 @@ class ServerDispatcher(Node):
         
         # Store start positions for each robot
         self.start_positions = {}
+        
+        # Geofence command publishers for each robot
+        self.geofence_publishers = {}
 
     def send_command(self, target: str, command: str):
         msg = String()
@@ -201,3 +204,22 @@ class ServerDispatcher(Node):
     def get_start_position(self, robot_id: str) -> dict | None:
         """Get the start position for a robot"""
         return self.start_positions.get(robot_id)
+
+    def publish_geofence_command(self, robot_id: str, command: str):
+        try:
+            # Create publisher for this robot if it doesn't exist
+            topic_name = f"/{robot_id}/geofence_cmd"
+            if robot_id not in self.geofence_publishers:
+                self.geofence_publishers[robot_id] = self.create_publisher(
+                    String, topic_name, 10
+                )
+                self.get_logger().info(f"Created geofence publisher for {topic_name}")
+            
+            # Publish the command
+            msg = String()
+            msg.data = command
+            self.geofence_publishers[robot_id].publish(msg)
+            self.get_logger().info(f"Published geofence command to {topic_name}: {command}")
+            
+        except Exception as e:
+            self.get_logger().error(f"Failed to publish geofence command to {robot_id}: {e}")

@@ -24,7 +24,11 @@
     id="mapCanvas"
     width="600"
     height="600"
+    [class.geofence-mode]="clickMode === 'geofence'"
     (click)="onCanvasClick($event)"
+    (mousedown)="onCanvasMouseDown($event)"
+    (mousemove)="onCanvasMouseMove($event)"
+    (mouseup)="onCanvasMouseUp($event)"
   ></canvas>
 </div>
 

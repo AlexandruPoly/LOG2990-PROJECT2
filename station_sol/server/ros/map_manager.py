@@ -72,6 +72,12 @@ class MapManager(Node):
         arr_normalized[arr == 0] = 255   # free -> white
         arr_normalized[arr > 0] = np.maximum(0, 255 - arr[arr > 0] * 2.55).astype(np.uint8)  # occupied -> black
 
+        # Extract yaw from quaternion
+        orientation = msg.info.origin.orientation
+        siny_cosp = 2 * (orientation.w * orientation.z + orientation.x * orientation.y)
+        cosy_cosp = 1 - 2 * (orientation.y * orientation.y + orientation.z * orientation.z)
+        origin_yaw = math.atan2(siny_cosp, cosy_cosp)
+        
         map_entry = Map(
             robot=robot,
             width=msg.info.width,
@@ -92,6 +98,7 @@ class MapManager(Node):
             "resolution": msg.info.resolution,
             "origin_x": msg.info.origin.position.x,
             "origin_y": msg.info.origin.position.y,
+            "origin_yaw": origin_yaw,
             "data": arr_normalized.tolist()
         }
 

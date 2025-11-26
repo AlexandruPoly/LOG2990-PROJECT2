@@ -31,6 +31,8 @@ setup(
             'dispatch_node = limo_main.dispatch_node:main',
             'sensor_logger = limo_main.sensor_logger_node:main',
             'trajectory_follower_node = limo_main.trajectory_follower_node:main',
+            'keepout_zone_node = limo_main.keepout_zone_node:main',
+            'geofence_monitor_node = limo_main.geofence_monitor_node:main',
         ],
     },
 )
