@@ -66,7 +66,7 @@ class TrajectoryFollowerNode(Node):
         
         if not self.follow_waypoints_client.wait_for_server(timeout_sec=5.0):
             self.get_logger().error('✗ FollowWaypoints action server not available!')
-            self._finish_trajectory()
+            self._finish_trajectory(success=False, reason='server_unavailable')
             return
         
         self.get_logger().info('✓ FollowWaypoints action server ready')
@@ -129,7 +129,7 @@ class TrajectoryFollowerNode(Node):
         
         if not goal_handle.accepted:
             self.get_logger().warn('Trajectory was rejected by Nav2')
-            self._finish_trajectory()
+            self._finish_trajectory(success=False, reason='rejected')
             return
         
         self.get_logger().info('Trajectory accepted by Nav2, navigating...')
@@ -149,34 +149,45 @@ class TrajectoryFollowerNode(Node):
                 self.get_logger().info(
                     f'Trajectory completed! Reached all {len(self.waypoints)} waypoints'
                 )
+                self._finish_trajectory(success=True)
             else:
                 self.get_logger().warn(
                     f'Trajectory completed but missed {len(missed_waypoints)} waypoint(s): {missed_waypoints}'
                 )
-            self._finish_trajectory()
+                self._finish_trajectory(success=False, reason='missed_waypoints')
             
         elif status == GoalStatus.STATUS_CANCELED:
             self.get_logger().warn('Trajectory was canceled')
-            self._finish_trajectory()
+            self._finish_trajectory(success=False, reason='canceled')
             
         elif status == GoalStatus.STATUS_ABORTED:
             self.get_logger().error(
                 f'Trajectory ABORTED. Missed waypoints: {missed_waypoints if missed_waypoints else "unknown"}'
             )
-            self._finish_trajectory()
+            self._finish_trajectory(success=False, reason='aborted')
             
         else:
             self.get_logger().warn(f'Trajectory ended with unexpected status: {status}')
-            self._finish_trajectory()
+            self._finish_trajectory(success=False, reason='unknown')
     
-    def _finish_trajectory(self):
-        """Signal trajectory completion"""
+    def _finish_trajectory(self, success: bool = True, reason: str = 'completed'):
+        """Signal trajectory completion with status"""
         self.is_following = False
         
-        # Publish done signal
+        # Publish done signal with status information
         done_msg = String()
-        done_msg.data = 'trajectory_done'
+        status_data = {
+            'event': 'trajectory_done',
+            'success': success,
+            'reason': reason
+        }
+        done_msg.data = json.dumps(status_data)
         self.done_pub.publish(done_msg)
+        
+        if success:
+            self.get_logger().info(f'✓ Trajectory finished successfully')
+        else:
+            self.get_logger().warn(f'✗ Trajectory failed: {reason}')
 
 
 def main(args: Optional[list] = None) -> None:
