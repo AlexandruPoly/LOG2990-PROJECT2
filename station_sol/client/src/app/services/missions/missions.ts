@@ -23,6 +23,10 @@ export class Missions {
     this.loadMissions();
   }
 
+  get currentMissions(): UiMission[] {
+    return this.missionsSubject.value;
+  }
+
   loadMissions(): void {
     this.api.getAll().subscribe({
       next: (rawMissions) => {
@@ -72,11 +76,14 @@ export class Missions {
       .filter(id => id.length > 0)
       .map(id => ({ robot_id: id, state: RobotState.Waiting }));
 
+    // --- Duration Logic ---
+    let duration = 0;
+
     return { 
       ...raw, 
       robots, 
-      logs: [], // Initialize as empty WsLogMessage array
-      duration: 10
+      logs: [], 
+      duration: duration
     };
   }
 }

@@ -1,10 +1,9 @@
 import { Component } from '@angular/core';
 import { RouterModule } from '@angular/router';
-import { AsyncPipe, DatePipe } from '@angular/common'; // <--- Import AsyncPipe
+import { AsyncPipe, DatePipe, CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import { LogViewerComponent } from '../log-viewer/log-viewer';
 
-// Import the new Service and the Type definition we created inside it
 import { Missions, UiMission } from '@app/services/missions/missions';
 
 @Component({
@@ -12,29 +11,41 @@ import { Missions, UiMission } from '@app/services/missions/missions';
   standalone: true,
   templateUrl: './history-page.html',
   styleUrl: './history-page.scss',
-  // Add AsyncPipe here so the template can use '| async'
-  imports: [RouterModule, MatIconModule, LogViewerComponent, AsyncPipe, DatePipe], 
+  // CommonModule is often needed for structural directives like *ngIf or @if in some setups
+  imports: [CommonModule, RouterModule, MatIconModule, LogViewerComponent, AsyncPipe, DatePipe], 
 })
 export class HistoryPageComponent {
-  // Update type to UiMission (which has the correct structure for robots[])
-  selectedMission?: UiMission;
+  // 1. We only store the ID now (Primitive type)
+  selectedMissionId?: number;
 
   constructor(private missionsService: Missions) {
-    // Service loads data in constructor, so this might be redundant, 
-    // but safe to keep if you want to force a refresh on page visit.
+    // It's good practice to ensure data is fresh
     this.missionsService.loadMissions();
   }
 
+  // 2. THIS IS THE MISSING PIECE
+  // This "Computed Property" dynamically finds the mission object 
+  // from the service's current state.
+  get selectedMission(): UiMission | undefined {
+    // We access the synchronous getter we added to the Service in the previous step
+    return this.missionsService.currentMissions.find(m => m.id === this.selectedMissionId);
+  }
+
   openLogs(mission: UiMission) {
-    this.selectedMission = mission;
+    // 3. Set the ID
+    this.selectedMissionId = mission.id;
+    
+    // 4. Trigger the fetch. 
+    // When this finishes, the Service updates its BehaviorSubject.
+    // The AsyncPipe in HTML triggers change detection.
+    // The 'get selectedMission()' above runs again, finds the UPDATED object with logs, and shows it.
     this.missionsService.getMissionLogs(mission.id);
   }
 
   closeLogs() {
-    this.selectedMission = undefined;
+    this.selectedMissionId = undefined;
   }
 
-  // This returns Observable<UiMission[]>
   get missions$() { 
     return this.missionsService.missions$;
   }
