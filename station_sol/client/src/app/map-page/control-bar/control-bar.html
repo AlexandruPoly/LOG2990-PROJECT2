@@ -22,20 +22,22 @@
         matFab
         (click)="identify()"
         [ngStyle]="{
-          'background-color': selectedRobotId === 'limo1'
-            ? 'var(--robot-selected-limo1-color)'
-            : selectedRobotId === 'limo2'
-              ? 'var(--robot-selected-limo2-color)'
-              : ''
+          'background-color':
+            selectedRobotId === 'limo1'
+              ? 'var(--robot-selected-limo1-color)'
+              : selectedRobotId === 'limo2'
+                ? 'var(--robot-selected-limo2-color)'
+                : '',
         }"
       >
         <mat-icon
           [ngStyle]="{
-            color: selectedRobotId === 'limo1'
-              ? 'var(--robot-selected-limo2-color)'
-              : selectedRobotId === 'limo2'
-                ? 'var(--robot-selected-limo1-color)'
-                : ''
+            color:
+              selectedRobotId === 'limo1'
+                ? 'var(--robot-selected-limo2-color)'
+                : selectedRobotId === 'limo2'
+                  ? 'var(--robot-selected-limo1-color)'
+                  : '',
           }"
         >
           refresh
@@ -48,20 +50,22 @@
         matFab
         (click)="p2p()"
         [ngStyle]="{
-          'background-color': selectedRobotId === 'limo1'
-            ? 'var(--robot-selected-limo1-color)'
-            : selectedRobotId === 'limo2'
-              ? 'var(--robot-selected-limo2-color)'
-              : ''
+          'background-color':
+            selectedRobotId === 'limo1'
+              ? 'var(--robot-selected-limo1-color)'
+              : selectedRobotId === 'limo2'
+                ? 'var(--robot-selected-limo2-color)'
+                : '',
         }"
       >
         <mat-icon
           [ngStyle]="{
-            color: selectedRobotId === 'limo1'
-              ? 'var(--robot-selected-limo2-color)'
-              : selectedRobotId === 'limo2'
-                ? 'var(--robot-selected-limo1-color)'
-                : ''
+            color:
+              selectedRobotId === 'limo1'
+                ? 'var(--robot-selected-limo2-color)'
+                : selectedRobotId === 'limo2'
+                  ? 'var(--robot-selected-limo1-color)'
+                  : '',
           }"
         >
           groups

@@ -4,7 +4,9 @@ import type { Robot } from './robot.model';
 
 export type ApiMission = components['schemas']['MissionSchema'];
 // Extended mission from /missions/with_map endpoint (will be present after OpenAPI regeneration)
-export type ApiMissionWithMap = ApiMission & { latest_map?: components['schemas']['MapSchema'] | null };
+export type ApiMissionWithMap = ApiMission & {
+  latest_map?: components['schemas']['MapSchema'] | null;
+};
 
 export interface Mission {
   id: number;

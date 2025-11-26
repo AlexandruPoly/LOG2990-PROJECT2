@@ -54,14 +54,12 @@ export class MissionsService {
   }
 
   loadMissions(): void {
-
     this.requests.get<ApiMission[]>('missions').subscribe({
       next: (response) => {
         console.log('Missions retrieved:', response);
         this.missionList = (response || [])
-          .filter((m): m is ApiMission =>
-            typeof m.id === 'number' &&
-            ('robot_ids' in m || 'robots' in m)
+          .filter(
+            (m): m is ApiMission => typeof m.id === 'number' && ('robot_ids' in m || 'robots' in m),
           )
           .map((m) => {
             let robotIdsRaw: string = '';
@@ -85,7 +83,7 @@ export class MissionsService {
         // Fetch latest map for each mission asynchronously (limit=1)
         this.missionList.forEach((mission) => {
           this.requests
-                .get<components['schemas']['MapSchema'][]>(`maps?mission_id=${mission.id}&limit=1`)
+            .get<components['schemas']['MapSchema'][]>(`maps?mission_id=${mission.id}&limit=1`)
             .subscribe({
               next: (maps) => {
                 const latest = maps?.[0];

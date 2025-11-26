@@ -24,73 +24,92 @@
 
     <div class="missions-table-wrapper">
       <table class="missions-table rounded">
-      <thead>
-        <tr>
-          <th (click)="changeSort('id')" [class.active-sort]="sortColumn==='id'">
-            <span>ID</span>
-            @if (sortColumn === 'id') {
-              <mat-icon class="sort-icon">{{ sortAscending ? 'arrow_upward':'arrow_downward' }}</mat-icon>
-            }
-          </th>
-          <th (click)="changeSort('start_time')" [class.active-sort]="sortColumn==='start_time'">
-            <span>Date départ</span>
-            @if (sortColumn === 'start_time') {
-              <mat-icon class="sort-icon">{{ sortAscending ? 'arrow_upward':'arrow_downward' }}</mat-icon>
-            }
-          </th>
-          <th (click)="changeSort('duration')" [class.active-sort]="sortColumn==='duration'">
-            <span>Durée</span>
-            @if (sortColumn === 'duration') {
-              <mat-icon class="sort-icon">{{ sortAscending ? 'arrow_upward':'arrow_downward' }}</mat-icon>
-            }
-          </th>
-          <th (click)="changeSort('distance')" [class.active-sort]="sortColumn==='distance'">
-            <span>Distance (m)</span>
-            @if (sortColumn === 'distance') {
-              <mat-icon class="sort-icon">{{ sortAscending ? 'arrow_upward':'arrow_downward' }}</mat-icon>
-            }
-          </th>
-          <th>Robots impliqués</th>
-          <th>Carte</th>
-          <th>Voir Logs</th>
-        </tr>
-      </thead>
-
-      <tbody>
-        @for (mission of sortedMissions; track $index) {
+        <thead>
           <tr>
-            <td>{{ mission.id }}</td>
-            <td>{{ formatStart(mission) }}</td>
-            <td>{{ formatDuration(mission) }}</td>
-            <td>{{ mission.distance }}</td>
-            <td>
-              <ul>
-                @for (robot of mission.robots; track $index) {
-                  <li class="robot-pill">{{ robot.robot_id }}</li>
-                }
-              </ul>
-            </td>
-            <td class="map-cell">
-              @if (mission.latest_map?.data) {
-                <div class="map-thumb-wrapper" (click)="openMap(mission)" title="Afficher la carte dans le panneau">
-                  <img
-                    [src]="getMapPreview(mission)"
-                    alt="Mini carte mission {{ mission.id }}"
-                    class="map-thumb"
-                  />
-                </div>
-              } @else {
-                <span class="no-map">—</span>
+            <th (click)="changeSort('id')" [class.active-sort]="sortColumn === 'id'">
+              <span>ID</span>
+              @if (sortColumn === 'id') {
+                <mat-icon class="sort-icon">{{
+                  sortAscending ? 'arrow_upward' : 'arrow_downward'
+                }}</mat-icon>
               }
-            </td>
-            <td class="actions" (click)="openLogs(mission)">
-              <button (click)="$event.stopPropagation(); openLogs(mission)" title="Ouvrir les logs" class="log-button">
-                <mat-icon>description</mat-icon>
-              </button>
-            </td>
+            </th>
+            <th
+              (click)="changeSort('start_time')"
+              [class.active-sort]="sortColumn === 'start_time'"
+            >
+              <span>Date départ</span>
+              @if (sortColumn === 'start_time') {
+                <mat-icon class="sort-icon">{{
+                  sortAscending ? 'arrow_upward' : 'arrow_downward'
+                }}</mat-icon>
+              }
+            </th>
+            <th (click)="changeSort('duration')" [class.active-sort]="sortColumn === 'duration'">
+              <span>Durée</span>
+              @if (sortColumn === 'duration') {
+                <mat-icon class="sort-icon">{{
+                  sortAscending ? 'arrow_upward' : 'arrow_downward'
+                }}</mat-icon>
+              }
+            </th>
+            <th (click)="changeSort('distance')" [class.active-sort]="sortColumn === 'distance'">
+              <span>Distance (m)</span>
+              @if (sortColumn === 'distance') {
+                <mat-icon class="sort-icon">{{
+                  sortAscending ? 'arrow_upward' : 'arrow_downward'
+                }}</mat-icon>
+              }
+            </th>
+            <th>Robots impliqués</th>
+            <th>Carte</th>
+            <th>Voir Logs</th>
           </tr>
-        }
-      </tbody>
+        </thead>
+
+        <tbody>
+          @for (mission of sortedMissions; track $index) {
+            <tr>
+              <td>{{ mission.id }}</td>
+              <td>{{ formatStart(mission) }}</td>
+              <td>{{ formatDuration(mission) }}</td>
+              <td>{{ mission.distance }}</td>
+              <td>
+                <ul>
+                  @for (robot of mission.robots; track $index) {
+                    <li class="robot-pill">{{ robot.robot_id }}</li>
+                  }
+                </ul>
+              </td>
+              <td class="map-cell">
+                @if (mission.latest_map?.data) {
+                  <div
+                    class="map-thumb-wrapper"
+                    (click)="openMap(mission)"
+                    title="Afficher la carte dans le panneau"
+                  >
+                    <img
+                      [src]="getMapPreview(mission)"
+                      alt="Mini carte mission {{ mission.id }}"
+                      class="map-thumb"
+                    />
+                  </div>
+                } @else {
+                  <span class="no-map">—</span>
+                }
+              </td>
+              <td class="actions" (click)="openLogs(mission)">
+                <button
+                  (click)="$event.stopPropagation(); openLogs(mission)"
+                  title="Ouvrir les logs"
+                  class="log-button"
+                >
+                  <mat-icon>description</mat-icon>
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
       </table>
     </div>
 
@@ -151,11 +170,17 @@
             >
               <mat-icon>chevron_right</mat-icon>
             </button>
-            <span class="map-slider-label">Carte {{ getSelectedMapPosition(selectedMapMission) }} / {{ selectedMapMission.maps?.length || 1 }}</span>
+            <span class="map-slider-label"
+              >Carte {{ getSelectedMapPosition(selectedMapMission) }} /
+              {{ selectedMapMission.maps?.length || 1 }}</span
+            >
           </div>
         } @else {
           <div class="map-slider-bar single" aria-label="Nombre de cartes">
-            <span class="map-slider-label">Carte {{ getSelectedMapPosition(selectedMapMission) }} / {{ selectedMapMission.maps?.length || 1 }}</span>
+            <span class="map-slider-label"
+              >Carte {{ getSelectedMapPosition(selectedMapMission) }} /
+              {{ selectedMapMission.maps?.length || 1 }}</span
+            >
           </div>
         }
       </div>

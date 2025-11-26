@@ -13,10 +13,7 @@
   [style.border-width.px]="highlightColor ? 3 : 0"
 >
   <mat-icon class="drag-icon">drag_handle</mat-icon>
-  <div
-    class="drag-handle"
-    (pointerdown)="$event.stopPropagation(); onPointerDown($event)"
-  >
+  <div class="drag-handle" (pointerdown)="$event.stopPropagation(); onPointerDown($event)">
     <ng-content select="[drag-handle]">
       <div class="title">{{ title }}</div>
     </ng-content>

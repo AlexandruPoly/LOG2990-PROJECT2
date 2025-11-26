@@ -225,7 +225,11 @@ export class HistoryPageComponent {
     return mission.latest_map ?? null;
   }
 
-  private renderMapImage(map: Mission['latest_map'] | null | undefined, missionId: number, variant: 'thumb' | 'full'): string | null {
+  private renderMapImage(
+    map: Mission['latest_map'] | null | undefined,
+    missionId: number,
+    variant: 'thumb' | 'full',
+  ): string | null {
     if (!map?.data) return null;
     const cacheKey = `${variant}-${missionId}-${map.id ?? 'latest'}`;
     const cache = variant === 'thumb' ? this.mapPreviewCache : this.mapFullCache;
@@ -267,11 +271,12 @@ export class HistoryPageComponent {
 
     const maxDim = Math.max(width, height);
     const target = variant === 'thumb' ? 64 : 480;
-    const scale = variant === 'thumb'
-      ? Math.max(1, Math.floor(target / maxDim))
-      : maxDim > target
-        ? target / maxDim
-        : 1;
+    const scale =
+      variant === 'thumb'
+        ? Math.max(1, Math.floor(target / maxDim))
+        : maxDim > target
+          ? target / maxDim
+          : 1;
     const outCanvas = document.createElement('canvas');
     outCanvas.width = Math.max(1, Math.round(width * scale));
     outCanvas.height = Math.max(1, Math.round(height * scale));

@@ -28,8 +28,8 @@ import { MapManagerService } from '@app/services/map-manager/map-manager';
     LogViewerComponent,
     RobotStatePipe,
     MatButtonModule,
-    MatIconModule
-],
+    MatIconModule,
+  ],
 })
 export class MapPageComponent implements OnInit, AfterViewInit, OnDestroy {
   private sub: Subscription = new Subscription();

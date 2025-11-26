@@ -24,11 +24,11 @@ export class ControlBarComponent implements OnInit, OnDestroy {
     private trajectoryService: TrajectoryService,
     private mapManager: MapManagerService,
   ) {}
-  
+
   isRunning = false;
   private robotSubscription?: Subscription;
   @Input() selectedRobotId: string | null = null;
-  
+
   ngOnInit() {
     this.robotSubscription = this.robotsService.connect().subscribe({
       next: (robot) => {
@@ -46,11 +46,11 @@ export class ControlBarComponent implements OnInit, OnDestroy {
       },
     });
   }
-  
+
   ngOnDestroy() {
     this.robotSubscription?.unsubscribe();
   }
-  
+
   toggleStartFinishMission() {
     this.isRunning = !this.isRunning;
     if (this.isRunning) {
@@ -75,7 +75,7 @@ export class ControlBarComponent implements OnInit, OnDestroy {
       });
     }
   }
-  
+
   identify() {
     const targetId = this.selectedRobotId ?? 'limo1';
     this.robotControlService.identify([targetId]).subscribe({
