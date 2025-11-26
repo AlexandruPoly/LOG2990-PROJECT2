@@ -1,7 +1,8 @@
 import { Injectable } from '@angular/core';
 import { MapsSocketService } from '@app/services/websocket/maps-socket.service';
 import { RobotsPoseSocketService } from '@app/services/websocket/robots-pose-socket.service';
-import { TrajectoryService, Waypoint } from '@app/services/trajectory/trajectory.service';
+import { TrajectoryService } from '@app/services/state/trajectory.service';
+import { Waypoint } from '@app/models/api-types';
 import { WsMapUpdate, WsRobotPose } from 'types/websocket';
 import { Subscription } from 'rxjs';
 
@@ -69,6 +70,13 @@ export class MapManagerService {
     private trajectoryService: TrajectoryService,
   ) {
     this.initializeWebsocketSubscriptions();
+
+    this.sub.add(
+      this.trajectoryService.waypoints$.subscribe((waypoints) => {
+        this.trajectoryWaypoints = waypoints;
+        this.draw();
+      })
+    );
   }
 
   registerCanvas(canvas: HTMLCanvasElement) {
@@ -492,13 +500,13 @@ export class MapManagerService {
     else if (this.clickMode === 'trajectory') {
       const worldPos = this.canvasClickToWorld(px, py);
       if (worldPos) {
-        // Add waypoint to trajectory
-        this.trajectoryWaypoints.push({ x: worldPos.x, y: worldPos.y, theta: 0.0 });
+        // CHANGED: We do NOT push to local array. 
+        // We tell the service, which updates the Subject, 
+        // which triggers our subscription in constructor, 
+        // which updates this.trajectoryWaypoints, which calls this.draw().
         this.trajectoryService.addWaypoint(worldPos.x, worldPos.y, 0.0);
-        console.log(
-          `Added waypoint ${this.trajectoryWaypoints.length}: x=${worldPos.x.toFixed(2)}, y=${worldPos.y.toFixed(2)}`,
-        );
-        this.draw();
+        
+        console.log(`Request to add waypoint: x=${worldPos.x.toFixed(2)}`);
       }
     }
   }
