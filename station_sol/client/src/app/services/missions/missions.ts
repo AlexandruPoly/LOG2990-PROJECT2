@@ -31,7 +31,7 @@ export class MissionsService {
       .map((id) => ({ robot_id: id, state: RobotState.Waiting }));
   }
 
-  private inferRobotsFromLogs(logs: LogMessage[] | undefined): Robot[] {
+  private inferRobotsFromLogs(logs: WsLogMessage[] | undefined): Robot[] {
     if (!logs?.length) return [];
     const isRobotId = (candidate: string) => /^limo\d+$/i.test(candidate);
     const ids = new Set<string>();
