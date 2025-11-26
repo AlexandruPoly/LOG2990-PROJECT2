@@ -43,6 +43,7 @@
 
 #include <opencv2/stitching/detail/matchers.hpp>
 #include <opencv2/stitching/detail/motion_estimators.hpp>
+#include <cmath>
 
 #include "estimation_internal.h"
 
@@ -319,33 +320,95 @@ std::vector<geometry_msgs::msg::Transform> MergingPipeline::getTransforms() cons
   result.reserve(transforms_.size());
 
   for (size_t i = 0; i < transforms_.size(); ++i) {
-    auto& transform = transforms_[i];
+    const cv::Mat &transform = transforms_[i];
+    geometry_msgs::msg::Transform ros_transform;
+
+    // 1) Si la matrice est vide → transform "invalide"
     if (transform.empty()) {
-      result.emplace_back();
+      result.emplace_back();  // transform par défaut (tout à 0)
       continue;
     }
 
     rcpputils::require_true(transform.type() == CV_64F);
-    geometry_msgs::msg::Transform ros_transform;
-    
-    // Get resolution for scaling (pixels -> meters)
-    double resolution = 0.05; // Default fallback
-    if (i < grids_.size() && grids_[i]) {
-        resolution = grids_[i]->info.resolution;
+
+    // 2) Garde-fou : détecter les NaN dans la matrice
+    bool has_nan = false;
+    for (int r = 0; r < transform.rows && !has_nan; ++r) {
+      for (int c = 0; c < transform.cols; ++c) {
+        if (std::isnan(transform.at<double>(r, c))) {
+          has_nan = true;
+          break;
+        }
+      }
     }
 
-    // Apply scaling to translation
+    if (has_nan) {
+      // On logge et on met une transform identité pour ne pas casser TF
+      RCLCPP_WARN(
+        rclcpp::get_logger("merging_pipeline"),
+        "[getTransforms] NaN detected in transform matrix %zu, using identity", i);
+
+      ros_transform.translation.x = 0.0;
+      ros_transform.translation.y = 0.0;
+      ros_transform.translation.z = 0.0;
+      ros_transform.rotation.w = 1.0;
+      ros_transform.rotation.x = 0.0;
+      ros_transform.rotation.y = 0.0;
+      ros_transform.rotation.z = 0.0;
+
+      result.push_back(ros_transform);
+      continue;
+    }
+
+    // 3) Traduction (en mètres)
+    double resolution = 0.05;  // fallback
+    if (i < grids_.size() && grids_[i]) {
+      resolution = grids_[i]->info.resolution;
+    }
+
     ros_transform.translation.x = transform.at<double>(0, 2) * resolution;
     ros_transform.translation.y = transform.at<double>(1, 2) * resolution;
-    ros_transform.translation.z = 0.;
+    ros_transform.translation.z = 0.0;
 
-    // our rotation is in fact only 2D, thus quaternion can be simplified
-    double a = transform.at<double>(0, 0);
-    double b = transform.at<double>(1, 0);
-    ros_transform.rotation.w = std::sqrt(2. + 2. * a) * 0.5;
-    ros_transform.rotation.x = 0.;
-    ros_transform.rotation.y = 0.;
-    ros_transform.rotation.z = std::copysign(std::sqrt(2. - 2. * a) * 0.5, b);
+    // 4) Rotation 2D → Yaw → Quaternion
+    double a = transform.at<double>(0, 0);  // ≈ cos(theta)
+    double b = transform.at<double>(1, 0);  // ≈ sin(theta)
+
+    // Garde-fou : si a ou b sont NaN (au cas où) → identité
+    if (std::isnan(a) || std::isnan(b)) {
+      RCLCPP_WARN(
+        rclcpp::get_logger("merging_pipeline"),
+        "[getTransforms] NaN in rotation part for transform %zu, forcing identity rotation", i);
+
+      ros_transform.rotation.w = 1.0;
+      ros_transform.rotation.x = 0.0;
+      ros_transform.rotation.y = 0.0;
+      ros_transform.rotation.z = 0.0;
+
+      result.push_back(ros_transform);
+      continue;
+    }
+
+    // Angle yaw en 2D
+    double theta = std::atan2(b, a);  // plus stable que les formules avec sqrt
+
+    double half = 0.5 * theta;
+    double w = std::cos(half);
+    double z = std::sin(half);
+
+    // Dernier garde-fou
+    if (std::isnan(w) || std::isnan(z)) {
+      RCLCPP_WARN(
+        rclcpp::get_logger("merging_pipeline"),
+        "[getTransforms] NaN in quaternion for transform %zu, forcing identity rotation", i);
+      w = 1.0;
+      z = 0.0;
+    }
+
+    ros_transform.rotation.w = w;
+    ros_transform.rotation.x = 0.0;
+    ros_transform.rotation.y = 0.0;
+    ros_transform.rotation.z = z;
 
     result.push_back(ros_transform);
   }
