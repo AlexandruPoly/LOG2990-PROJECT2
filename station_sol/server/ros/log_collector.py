@@ -6,7 +6,7 @@ from rcl_interfaces.msg import Log as ROSLog
 
 from models.log import Log
 from database.database import add_log_db
-from websocket.manager_ws import send_logs
+from websocket.manager_ws import manager, Channel
 
 LEVEL_MAP = {
     10: "DEBUG",
@@ -60,4 +60,6 @@ class LogCollector(Node):
         }
 
         if payload["node"] not in UNFOLLOWED_NODES:
-            asyncio.run_coroutine_threadsafe(send_logs(payload), self.loop)
+            asyncio.run_coroutine_threadsafe(
+                manager.broadcast(Channel.LOGS, payload), self.loop
+            )

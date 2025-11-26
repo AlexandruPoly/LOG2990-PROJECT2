@@ -5,7 +5,7 @@ import { LogsSocketService } from '@app/services/websocket/logs-socket.service';
 import { RobotsSocketService } from '@app/services/websocket/robots-socket.service';
 import { MapsSocketService } from '@app/services/websocket/maps-socket.service';
 import { PresenceSocketService } from '@app/services/websocket/presence-socket.service';
-import type { LogMessage } from '@app/models/log.model';
+import type { WsLogMessage } from 'types/websocket';
 import type { Robot } from '@app/models/robot.model';
 import { RobotState } from '@app/models/robot.model';
 import { provideRouter } from '@angular/router';
@@ -16,13 +16,13 @@ import type { WsMapUpdate } from 'types/websocket';
 describe('MapPageComponent', () => {
   let component: MapPageComponent;
   let fixture: ComponentFixture<MapPageComponent>;
-  let logs$: Subject<LogMessage>;
+  let logs$: Subject<WsLogMessage>;
   let robots$: Subject<Robot>;
   let maps$: Subject<WsMapUpdate>;
   let presence$: Subject<boolean>;
 
   beforeEach(async () => {
-    logs$ = new Subject<LogMessage>();
+    logs$ = new Subject<WsLogMessage>();
     robots$ = new Subject<Robot>();
     maps$ = new Subject<WsMapUpdate>();
     presence$ = new Subject<boolean>();
@@ -72,7 +72,11 @@ describe('MapPageComponent', () => {
   it('pushes logs into logs array', () => {
     expect(component.logs.length).toBe(0);
 
-    logs$.next({ level: 'info', message: 'hello', timestamp: Date.now() } as unknown as LogMessage);
+    logs$.next({
+      level: 'info',
+      message: 'hello',
+      timestamp: Date.now(),
+    } as unknown as WsLogMessage);
     expect(component.logs.length).toBe(1);
   });
 
@@ -132,7 +136,7 @@ describe('MapPageComponent', () => {
       level: 'warn',
       message: 'after destroy',
       timestamp: Date.now(),
-    } as unknown as LogMessage);
+    } as unknown as WsLogMessage);
     robots$.next({ robot_id: 'limo1', state: RobotState.InAction });
     expect(component.logs.length).toBe(prevLogs);
     expect(component.robots).toEqual(prevRobots);

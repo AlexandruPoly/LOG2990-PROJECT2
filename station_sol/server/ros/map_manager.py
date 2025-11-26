@@ -10,7 +10,7 @@ from rclpy.qos import (
 )
 import numpy as np
 import asyncio
-from websocket import manager_ws
+from websocket.manager_ws import manager, Channel
 from models.map import Map
 from database.database import add_map_db
 
@@ -95,8 +95,10 @@ class MapManager(Node):
             "data": arr_normalized.tolist()
         }
 
-        asyncio.run_coroutine_threadsafe(manager_ws.send_maps(payload),
-                                         self.loop)
+        asyncio.run_coroutine_threadsafe(
+            manager.broadcast(Channel.MAPS, payload),
+            self.loop,
+        )
 
     def pose_callback_limo1(self, msg: PoseStamped):
         self.send_pose_update("limo1", msg)
@@ -128,4 +130,7 @@ class MapManager(Node):
             "yaw": yaw
         }
 
-        asyncio.run_coroutine_threadsafe(manager_ws.send_robot_pose(payload), self.loop)
+        asyncio.run_coroutine_threadsafe(
+            manager.broadcast(Channel.ROBOTS_POSE, payload),
+            self.loop,
+        )

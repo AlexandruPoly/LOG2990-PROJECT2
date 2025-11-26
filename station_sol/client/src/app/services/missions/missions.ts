@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Mission, ApiMission } from '@app/models/mission.model';
 import { Robot, RobotState } from '@app/models/robot.model';
 import { Requests } from '../requests/requests.service';
-import { LogMessage } from '@app/models/log.model';
+import { WsLogMessage } from 'types/websocket';
 
 @Injectable({
   providedIn: 'root',
@@ -19,7 +19,7 @@ export class MissionsService {
       is_simulation: true,
       robots: [{ robot_id: 'limo1', state: RobotState.Waiting }],
       duration: 5,
-      logs: ['Mission 1 logs'] as unknown as LogMessage[],
+      logs: ['Mission 1 logs'] as unknown as WsLogMessage[],
     },
     {
       id: 2,
@@ -29,7 +29,7 @@ export class MissionsService {
       is_simulation: false,
       robots: [{ robot_id: 'limo2', state: RobotState.InAction }],
       duration: 10,
-      logs: ['Mission 2 logs'] as unknown as LogMessage[],
+      logs: ['Mission 2 logs'] as unknown as WsLogMessage[],
     },
   ];
 
@@ -67,9 +67,9 @@ export class MissionsService {
     });
   }
 
-  getMissionLogs(missionId: number): LogMessage[] {
+  getMissionLogs(missionId: number): WsLogMessage[] {
     const mission = this.missionList.find((m) => m.id === missionId);
-    this.requests.get<LogMessage[]>(`logs/${missionId}`).subscribe({
+    this.requests.get<WsLogMessage[]>(`logs/${missionId}`).subscribe({
       next: (logs) => {
         console.log(`Logs for mission ${missionId} retrieved:`, logs);
         if (mission) {

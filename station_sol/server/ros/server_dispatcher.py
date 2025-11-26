@@ -8,7 +8,7 @@ from std_msgs.msg import String
 from nav2_msgs.action import NavigateToPose
 from action_msgs.msg import GoalStatus
 
-from websocket import manager_ws
+from websocket.manager_ws import manager, Channel
 
 
 class ServerDispatcher(Node):
@@ -46,7 +46,7 @@ class ServerDispatcher(Node):
             payload = {"robot_id": rid, "state": state}
 
             loop = asyncio.get_running_loop()
-            loop.create_task(manager_ws.send_robot(payload))
+            loop.create_task(manager.broadcast(Channel.ROBOTS, payload))
 
         except Exception as e:
             self.get_logger().error(f"Failed to parse status: {e}")

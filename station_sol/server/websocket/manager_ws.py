@@ -1,113 +1,87 @@
 from fastapi import WebSocket
-from typing import Dict, Set, Type, Any
+from typing import Dict, Set, Type, Any, List
+from collections import defaultdict
+from enum import Enum
 from pydantic import BaseModel
 from websocket.schemas import WsRobotStatus, WsLogMessage, WsMapUpdate, WsRobotPose, WsMessage
-from datetime import datetime
-
-connections: Dict[str, Set[WebSocket]] = {
-    "logs": set(),
-    "robots": set(),
-    "maps": set(),
-    "presence": set(),
-    "robots_pose": set(),
-    "messages": set(),
-}
-
-presence_order: list[WebSocket] = []
 
 
-async def register(ws: WebSocket, channel: str):
-    if channel not in connections:
-        connections[channel] = set()
-    connections[channel].add(ws)
+class Channel(str, Enum):
+    LOGS = "logs"
+    ROBOTS = "robots"
+    MAPS = "maps"
+    PRESENCE = "presence"
+    ROBOTS_POSE = "robots_pose"
+    MESSAGES = "messages"
 
 
-async def unregister(ws: WebSocket, channel: str):
-    if channel in connections and ws in connections[channel]:
-        connections[channel].remove(ws)
+class ConnectionManager:
+    def __init__(self):
+        # Defaultdict prevents "if channel not in connections" checks
+        self.connections: Dict[str, Set[WebSocket]] = defaultdict(set)
+        self.presence_order: List[WebSocket] = []
+        
+        self.model_registry: Dict[str, Type[BaseModel]] = {
+            Channel.LOGS: WsLogMessage,
+            Channel.ROBOTS: WsRobotStatus,
+            Channel.MAPS: WsMapUpdate,
+            Channel.ROBOTS_POSE: WsRobotPose,
+            Channel.MESSAGES: WsMessage,
+        }
 
-    if channel == "presence":
-        try:
-            presence_order.remove(ws)
-        except ValueError:
-            pass
-        await _update_presence_roles()
+    async def connect(self, ws: WebSocket, channel: str):
+        await ws.accept()
+        self.connections[channel].add(ws)
+        
+        if channel == Channel.PRESENCE:
+            if ws not in self.presence_order:
+                self.presence_order.append(ws)
+            await self._update_presence_roles()
 
+    async def disconnect(self, ws: WebSocket, channel: str):
+        self.connections[channel].discard(ws)
+        
+        if channel == Channel.PRESENCE:
+            if ws in self.presence_order:
+                self.presence_order.remove(ws)
+            await self._update_presence_roles()
 
-async def broadcast(channel: str, payload):
-    if not connections.get(channel):
-        # No active connections — keep silent to avoid log spam
-        return
+    async def _update_presence_roles(self):
+        # Copy list to handle disconnections during iteration safety
+        for idx, ws in enumerate(self.presence_order[:]):
+            try:
+                await ws.send_json({"type": "role", "primary": idx == 0})
+            except Exception:
+                # If send fails, assume disconnect (handled by endpoint finally block)
+                pass
 
-    for ws in connections[channel].copy():
-        try:
-            await ws.send_json(payload)
-        except Exception as e:
-            print(f"[BROADCAST ERROR] {channel}: {e}", flush=True)
-            await unregister(ws, channel)
+    async def broadcast(self, channel: Channel, payload: Any):
+        channel_key = channel.value
+        if not self.connections[channel_key]:
+            return
 
+        # 1. Validate and Serialize
+        model = self.model_registry.get(channel)
+        final_payload = payload
+        
+        if model:
+            try:
+                # mode='json' automatically handles datetime -> ISO string
+                validated = model.model_validate(payload)
+                final_payload = validated.model_dump(mode='json')
+            except Exception as e:
+                print(f"[VALIDATION ERROR] {channel_key}: {e}")
+                return
 
-async def broadcast_validated(channel: str, payload, model: Type[BaseModel]):
-    try:
-        validated = model.model_validate(payload)
-    except Exception as e:
-        print(f"[BROADCAST VALIDATION ERROR] channel={channel} exception={e}",
-              flush=True)
-        return
-
-    out = validated.model_dump()
-
-    def _convert(obj: Any):
-        if isinstance(obj, datetime):
-            return obj.isoformat()
-        if isinstance(obj, dict):
-            return {k: _convert(v) for k, v in obj.items()}
-        if isinstance(obj, list):
-            return [_convert(v) for v in obj]
-        return obj
-
-    out = _convert(out)
-    await broadcast(channel, out)
-
-
-async def send_logs(payload):
-    await broadcast_validated("logs", payload, WsLogMessage)
-
-
-async def send_robot(payload):
-    await broadcast_validated("robots", payload, WsRobotStatus)
-
-
-async def send_maps(payload):
-    await broadcast_validated("maps", payload, WsMapUpdate)
-
-
-async def send_robot_pose(payload):
-    await broadcast_validated("robots_pose", payload, WsRobotPose)
-
-
-async def send_message(payload):
-    await broadcast_validated("messages", payload, WsMessage)
-
-
-def get_active_connections(channel: str) -> int:
-    return len(connections.get(channel, []))
+        # 2. Send to all
+        # Create a copy to allow modifying the set (removing dead connections) during iteration
+        for ws in list(self.connections[channel_key]):
+            try:
+                await ws.send_json(final_payload)
+            except Exception as e:
+                print(f"[BROADCAST ERROR] {channel_key}: {e}")
+                await self.disconnect(ws, channel_key)
 
 
-async def register_presence(ws: WebSocket):
-    # add to set and ordered list
-    connections.setdefault("presence", set()).add(ws)
-    if ws not in presence_order:
-        presence_order.append(ws)
-    await _update_presence_roles()
-
-
-async def _update_presence_roles():
-    # First in order is primary; others are not
-    for idx, ws in enumerate(presence_order.copy()):
-        try:
-            await ws.send_json({"type": "role", "primary": idx == 0})
-        except Exception as e:
-            print(f"[PRESENCE ERROR] {e}", flush=True)
-            # Drop dead sockets
-            await unregister(ws, "presence")
+# Singleton instance
+manager = ConnectionManager()

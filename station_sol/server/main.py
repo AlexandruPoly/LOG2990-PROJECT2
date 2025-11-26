@@ -8,14 +8,7 @@ from routes.robots import router as robots_router
 from routes.logs import router as logs_router
 from routes.missions import router as missions_router
 from routes.maps import router as maps_router
-from websocket.routes_ws import (
-    logs_ws_router,
-    robots_ws_router,
-    maps_ws_router,
-    presence_ws_router,
-    robots_pose_ws_router,
-    messages_ws_router,
-)
+from websocket.routes_ws import router as ws_router
 from ros.ros_manager import RosManager
 from ros.server_dispatcher import ServerDispatcher
 from ros.log_collector import LogCollector
@@ -69,9 +62,4 @@ app.include_router(robots_router, prefix="/robots")
 app.include_router(logs_router, prefix="/logs")
 app.include_router(missions_router, prefix="/missions")
 app.include_router(maps_router, prefix="/maps")
-app.include_router(logs_ws_router)
-app.include_router(robots_ws_router)
-app.include_router(maps_ws_router)
-app.include_router(presence_ws_router)
-app.include_router(robots_pose_ws_router)
-app.include_router(messages_ws_router)
+app.include_router(ws_router)
