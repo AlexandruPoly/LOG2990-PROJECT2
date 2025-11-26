@@ -1,15 +1,14 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 import { MissionsApiService } from '../api/missions-api.service';
-import { Mission as ApiMission, Log as ApiLog } from '@app/models/api-types'; 
+import { Mission as ApiMission } from '@app/models/api-types'; 
 import { RobotState } from '@app/models/robot.model';
-import { WsLogMessage } from 'types/websocket'; // <--- Import your strict type
+import { WsLogMessage } from 'types/websocket';
 
-// Update interface to use WsLogMessage
 export interface UiMission extends Omit<ApiMission, 'robot_ids'> {
   robots: { robot_id: string; state: RobotState }[];
   duration?: number;
-  logs?: WsLogMessage[]; // <--- CHANGED: Now strictly typed for your component
+  logs?: WsLogMessage[];
 }
 
 @Injectable({
@@ -40,8 +39,6 @@ export class Missions {
   getMissionLogs(missionId: number): void {
     this.api.getLogs(missionId).subscribe({
       next: (apiLogs) => {
-        // --- ADAPTER PATTERN ---
-        // Convert API format (nullable) -> Component format (strict)
         const strictLogs: WsLogMessage[] = (apiLogs || []).map(log => ({
           timestamp: log.timestamp || '',   // Fallback for null
           level: log.level || 'INFO',       // Fallback for null
@@ -63,7 +60,6 @@ export class Missions {
     
     if (index !== -1) {
       const updated = [...current];
-      // TypeScript is now happy because logs is WsLogMessage[]
       updated[index] = { ...updated[index], logs: logs }; 
       this.missionsSubject.next(updated);
     }

@@ -500,13 +500,7 @@ export class MapManagerService {
     else if (this.clickMode === 'trajectory') {
       const worldPos = this.canvasClickToWorld(px, py);
       if (worldPos) {
-        // CHANGED: We do NOT push to local array. 
-        // We tell the service, which updates the Subject, 
-        // which triggers our subscription in constructor, 
-        // which updates this.trajectoryWaypoints, which calls this.draw().
         this.trajectoryService.addWaypoint(worldPos.x, worldPos.y, 0.0);
-        
-        console.log(`Request to add waypoint: x=${worldPos.x.toFixed(2)}`);
       }
     }
   }

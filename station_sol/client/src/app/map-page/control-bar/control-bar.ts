@@ -1,17 +1,16 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { CommonModule } from '@angular/common'; // Usually needed for imports
+import { CommonModule } from '@angular/common';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 
-// --- New Services ---
-import { RobotApiService } from '@app/services/api/robot-api.service'; // Replaces RobotControlService
+import { RobotApiService } from '@app/services/api/robot-api.service';
 import { TrajectoryService } from '@app/services/state/trajectory.service';
 import { RobotsService } from '@app/services/robots/robots';
 import { MapManagerService } from '@app/services/map-manager/map-manager';
 
 import { Subscription } from 'rxjs';
-import { RobotState } from '@app/models/robot.model'; // Ensure this enum still exists or matches API types
+import { RobotState } from '@app/models/robot.model';
 
 @Component({
   selector: 'app-control-bar',
@@ -22,7 +21,7 @@ import { RobotState } from '@app/models/robot.model'; // Ensure this enum still 
 })
 export class ControlBarComponent implements OnInit, OnDestroy {
   constructor(
-    private robotApi: RobotApiService, // Renamed for clarity
+    private robotApi: RobotApiService,
     private robotsService: RobotsService,
     private trajectoryService: TrajectoryService,
     private mapManager: MapManagerService,
@@ -34,7 +33,6 @@ export class ControlBarComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.robotSubscription = this.robotsService.connect().subscribe({
       next: (robot) => {
-        // Logic remains mostly the same, assuming 'robot.state' comes from WebSocket
         if (robot.state === RobotState.InMission || robot.state === RobotState.InAction) {
           this.isRunning = true;
         } else if (robot.state === RobotState.Waiting) {
@@ -53,17 +51,16 @@ export class ControlBarComponent implements OnInit, OnDestroy {
   }
 
   toggleStartFinishMission() {
-    // Optimistic UI Update
     this.isRunning = !this.isRunning;
 
-    const payload = { robot_ids: ['all'] }; // Match strict API type
+    const payload = { robot_ids: ['all'] };
 
     if (this.isRunning) {
       this.robotApi.startMission(payload).subscribe({
         next: (response) => console.log('Mission started:', response),
         error: (error) => {
           console.error('Error starting mission:', error);
-          this.isRunning = false; // Revert on error
+          this.isRunning = false;
         },
       });
     } else {
@@ -71,14 +68,13 @@ export class ControlBarComponent implements OnInit, OnDestroy {
         next: (response) => console.log('Mission finished:', response),
         error: (error) => {
           console.error('Error finishing mission:', error);
-          this.isRunning = true; // Revert on error
+          this.isRunning = true;
         },
       });
     }
   }
 
   identify(robotId: string) {
-    // New API requires an array of strings in the body
     this.robotApi.identify({ robot_ids: [robotId] }).subscribe({
       next: (res) => console.log(`Identify ${robotId} sent:`, res),
       error: (err) => console.error(`Error identifying ${robotId}:`, err),
@@ -94,17 +90,13 @@ export class ControlBarComponent implements OnInit, OnDestroy {
   }
 
   sendTrajectory() {
-    // 1. Configure the service with the correct robot
     const selectedRobot = this.mapManager['selectedRobot'] || 'limo1';
     this.trajectoryService.setSelectedRobot(selectedRobot);
 
-    // 2. Delegate logic to service
     this.trajectoryService.sendTrajectory().subscribe({
       next: (res) => {
         console.log('Trajectory sent:', res);
         alert(`Trajectoire envoyée au robot ${selectedRobot}!`);
-        // Optional: clear after sending?
-        // this.clearTrajectory(); 
       },
       error: (err) => {
         console.error('Error sending trajectory:', err);
@@ -114,7 +106,6 @@ export class ControlBarComponent implements OnInit, OnDestroy {
   }
 
   clearTrajectory() {
-    // Clear both Service and MapManager
     this.trajectoryService.clearWaypoints();
     console.log('Trajectory cleared');
   }
