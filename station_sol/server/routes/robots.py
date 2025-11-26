@@ -21,6 +21,17 @@ class GoalPoseRequest(BaseModel):
     theta: float = 0.0
 
 
+class Waypoint(BaseModel):
+    x: float
+    y: float
+    theta: float = 0.0
+
+
+class TrajectoryRequest(BaseModel):
+    robot_id: str
+    waypoints: list[Waypoint]
+
+
 def _normalize_robot_id(rid: str) -> str:
     """Normalize incoming robot identifiers.
     - Keep special keyword 'all' as-is
@@ -102,3 +113,57 @@ def send_goal_pose(req: GoalPoseRequest, request: Request):
         return {"status": "sent", "robot_id": robot_id, "x": req.x, "y": req.y, "theta": req.theta}
     else:
         return {"status": "error", "detail": "Failed to publish goal pose"}
+
+
+@router.post("/trajectory")
+def send_trajectory(req: TrajectoryRequest, request: Request):
+    robot_id = _normalize_robot_id(req.robot_id)
+    server_node = request.app.state.server_node
+    
+    # Convert waypoints to list of dicts
+    waypoints_data = [{"x": wp.x, "y": wp.y, "theta": wp.theta} for wp in req.waypoints]
+    
+    success = server_node.send_trajectory(robot_id, waypoints_data)
+    
+    if success:
+        return {
+            "status": "sent",
+            "robot_id": robot_id,
+            "waypoints_count": len(waypoints_data),
+            "waypoints": waypoints_data
+        }
+    else:
+        return {"status": "error", "detail": "Failed to send trajectory"}
+
+
+class ReturnToBaseRequest(BaseModel):
+    robot_id: str
+
+
+@router.post("/return_to_base")
+def return_to_base(req: ReturnToBaseRequest, request: Request):
+    robot_id = _normalize_robot_id(req.robot_id)
+    server_node = request.app.state.server_node
+    
+    # Get start position from map manager
+    start_pos = server_node.get_start_position(robot_id)
+    
+    if start_pos is None:
+        return {"status": "error", "detail": f"No start position recorded for {robot_id}"}
+    
+    # Send goal pose to start position
+    success = server_node.publish_goal_pose(
+        robot_id, 
+        start_pos['x'], 
+        start_pos['y'], 
+        start_pos.get('theta', 0.0)
+    )
+    
+    if success:
+        return {
+            "status": "sent",
+            "robot_id": robot_id,
+            "start_position": start_pos
+        }
+    else:
+        return {"status": "error", "detail": "Failed to publish return to base goal"}

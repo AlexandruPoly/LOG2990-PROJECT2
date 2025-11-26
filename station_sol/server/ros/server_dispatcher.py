@@ -9,94 +9,8 @@ from typing import Optional
 from rclpy.node import Node
 from rclpy.action import ActionClient
 from std_msgs.msg import String
-try:  # pragma: no cover
-    from nav2_msgs.action import NavigateToPose
-except ImportError:  # pragma: no cover
-    NavigateToPose = None
-
-
-_LIMO_IMPORT_ERROR: Optional[ImportError] = None
-
-
-def _ros_install_root() -> Path:
-    ros_distro = os.environ.get("ROS_DISTRO", "humble")
-    override = os.environ.get("ROS_ROOT_OVERRIDE")
-    return Path(override or f"/opt/ros/{ros_distro}")
-
-
-def _append_unique_sys_path(path: Path) -> None:
-    if path.is_dir():
-        path_str = str(path)
-        if path_str not in sys.path:
-            sys.path.append(path_str)
-
-
-def _extend_sys_path_with_ws_packages() -> None:
-    """Ensure /ws/install python packages are visible even if PYTHONPATH is missing."""
-    ws_root = Path(os.environ.get("ROS_WS_INSTALL", "/ws/install"))
-    if not ws_root.exists():
-        return
-
-    py_dir = f"python{sys.version_info.major}.{sys.version_info.minor}"
-    patterns = (
-        f"*/local/lib/{py_dir}/dist-packages",
-        f"*/lib/{py_dir}/site-packages",
-    )
-
-    for pattern in patterns:
-        for candidate in ws_root.glob(pattern):
-            _append_unique_sys_path(candidate)
-
-
-def _extend_sys_path_with_ros_packages() -> None:
-    ros_root = _ros_install_root()
-    if not ros_root.exists():
-        return
-
-    py_dir = f"python{sys.version_info.major}.{sys.version_info.minor}"
-    ros_candidates = (
-        ros_root / "local" / "lib" / py_dir / "dist-packages",
-        ros_root / "lib" / py_dir / "site-packages",
-    )
-    for candidate in ros_candidates:
-        _append_unique_sys_path(candidate)
-
-
-def _extend_ld_library_path() -> None:
-    ws_root = Path(os.environ.get("ROS_WS_INSTALL", "/ws/install"))
-    lib_candidates = []
-    if ws_root.exists():
-        lib_candidates.extend(p for p in ws_root.glob("*/lib"))
-
-    ros_lib = _ros_install_root() / "lib"
-    lib_candidates.append(ros_lib)
-
-    existing = [p for p in os.environ.get("LD_LIBRARY_PATH", "").split(":") if p]
-    updated = False
-    for candidate in lib_candidates:
-        if candidate.is_dir():
-            candidate_str = str(candidate)
-            if candidate_str not in existing:
-                existing.insert(0, candidate_str)
-                updated = True
-
-    if updated:
-        os.environ["LD_LIBRARY_PATH"] = ":".join(existing)
-
-
-def _prepare_ros_environment() -> None:
-    _extend_sys_path_with_ws_packages()
-    _extend_sys_path_with_ros_packages()
-    _extend_ld_library_path()
-
-
-_prepare_ros_environment()
-
-try:  # pragma: no cover - optional dependency in server container
-    from limo_msgs.msg import LimoStatus  # type: ignore
-except ImportError as exc:
-    LimoStatus = None
-    _LIMO_IMPORT_ERROR = exc
+from nav2_msgs.action import NavigateToPose
+from action_msgs.msg import GoalStatus
 
 from websocket import manager_ws
 
@@ -136,6 +50,9 @@ class ServerDispatcher(Node):
         self.nav_clients = {}
 
         self.robot_states = {}
+        
+        # Store start positions for each robot
+        self.start_positions = {}
         self.robot_batteries = {}
         self.battery_subscriptions = {}
         self._battery_warned = False
@@ -288,12 +205,51 @@ class ServerDispatcher(Node):
 
     def _nav_result_callback(self, robot_id: str, future):
         status = future.result().status
-        
-        if status == 4:  # SUCCEEDED
+
+        if status == GoalStatus.STATUS_SUCCEEDED:
             self.get_logger().info(f"[{robot_id}] Navigation SUCCEEDED!")
-        elif status == 5:  # CANCELED
+        elif status == GoalStatus.STATUS_CANCELED:
             self.get_logger().warn(f"[{robot_id}] Navigation was CANCELED")
-        elif status == 6:  # ABORTED
+        elif status == GoalStatus.STATUS_ABORTED:
             self.get_logger().error(f"[{robot_id}] Navigation ABORTED (goal unreachable or failed)")
         else:
-            self.get_logger().warn(f"[{robot_id}] Navigation ended with status: {status}")
+            # Provide readable status name for other states
+            status_name = self._status_name(status)
+            self.get_logger().warn(f"[{robot_id}] Navigation ended with status: {status_name} ({status})")
+
+    def _status_name(self, status: int) -> str:
+        """Map GoalStatus int to human-readable name."""
+        mapping = {
+            GoalStatus.STATUS_UNKNOWN: "UNKNOWN",
+            GoalStatus.STATUS_ACCEPTED: "ACCEPTED",
+            GoalStatus.STATUS_EXECUTING: "EXECUTING",
+            GoalStatus.STATUS_CANCELING: "CANCELING",
+            GoalStatus.STATUS_SUCCEEDED: "SUCCEEDED",
+            GoalStatus.STATUS_CANCELED: "CANCELED",
+            GoalStatus.STATUS_ABORTED: "ABORTED",
+        }
+        return mapping.get(status, str(status))
+
+    def send_trajectory(self, robot_id: str, waypoints: list[dict]) -> bool:
+        try:
+            msg = String()
+            msg.data = json.dumps({
+                "target": robot_id,
+                "command": "FOLLOW_TRAJECTORY",
+                "waypoints": waypoints
+            })
+            self.publisher.publish(msg)
+            self.get_logger().info(f"Published trajectory with {len(waypoints)} waypoints to {robot_id}")
+            return True
+        except Exception as e:
+            self.get_logger().error(f"Failed to send trajectory: {e}")
+            return False
+
+    def set_start_position(self, robot_id: str, x: float, y: float, theta: float = 0.0):
+        """Store the start position for a robot"""
+        self.start_positions[robot_id] = {"x": x, "y": y, "theta": theta}
+        self.get_logger().info(f"Stored start position for {robot_id}: x={x:.3f}, y={y:.3f}, theta={theta:.3f}")
+
+    def get_start_position(self, robot_id: str) -> dict | None:
+        """Get the start position for a robot"""
+        return self.start_positions.get(robot_id)

@@ -4,7 +4,7 @@
   bottom: 0;
   left: 0;
   width: 100%;
-  min-height: 7%;
+  min-height: 12%;
   background-color: linear-gradient(180deg, #f7f7f8, #efefef);
   color: rgb(0, 0, 0);
   display: flex;
@@ -19,12 +19,18 @@
 .panel-actions {
   display: flex;
   flex-direction: row;
+  flex-wrap: wrap;
   gap: 1rem;
   margin-top: 1rem;
+  justify-content: center;
+  padding: 1rem 0.5rem;
+  max-width: 100%;
 }
+
 .control-button {
   width: 100px;
-  padding: 20px;
+  min-width: 100px;
+  padding: 10px;
   display: flex;
   flex-direction: column;
   align-items: center;

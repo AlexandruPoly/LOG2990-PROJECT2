@@ -32,3 +32,8 @@ class WsRobotPose(BaseModel):
     x: float
     y: float
     yaw: float
+
+
+class WsMessage(BaseModel):
+    type: Literal["info", "warning", "error"]
+    content: str

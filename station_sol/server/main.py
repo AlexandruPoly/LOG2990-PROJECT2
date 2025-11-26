@@ -13,7 +13,8 @@ from websocket.routes_ws import (
     robots_ws_router,
     maps_ws_router,
     presence_ws_router,
-    robots_pose_ws_router
+    robots_pose_ws_router,
+    messages_ws_router,
 )
 from ros.ros_manager import RosManager
 from ros.server_dispatcher import ServerDispatcher
@@ -35,7 +36,7 @@ async def lifespan(app: FastAPI):
         node_cls=ServerDispatcher, name="server_dispatcher"
     )
     map_node: MapManager = ros_manager.create_node(
-        node_cls=MapManager, name="map_manager"
+        node_cls=MapManager, name="map_manager", server_dispatcher=server_node
     )
 
     app.state.ros_manager = ros_manager
@@ -73,3 +74,4 @@ app.include_router(robots_ws_router)
 app.include_router(maps_ws_router)
 app.include_router(presence_ws_router)
 app.include_router(robots_pose_ws_router)
+app.include_router(messages_ws_router)

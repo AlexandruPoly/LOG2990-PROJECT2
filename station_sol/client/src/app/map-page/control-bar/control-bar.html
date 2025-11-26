@@ -69,5 +69,29 @@
       </button>
       <span>Réunir</span>
     </div>
+    <div class="control-button">
+      <button matFab color="accent" (click)="sendTrajectory()" [disabled]="!canSendTrajectory()">
+        <mat-icon>route</mat-icon>
+      </button>
+      <span>Démarrer Trajectoire ({{ getWaypointCount() }})</span>
+    </div>
+    <div class="control-button">
+      <button matFab color="warn" (click)="clearTrajectory()" [disabled]="getWaypointCount() === 0">
+        <mat-icon>clear</mat-icon>
+      </button>
+      <span>Effacer Trajectoire</span>
+    </div>
+    <div class="control-button">
+      <button matFab (click)="returnToBase()">
+        <mat-icon>home</mat-icon>
+      </button>
+      <span>Retour Base</span>
+    </div>
+    <div class="control-button">
+      <button matFab color="warn" (click)="stopAll()">
+        <mat-icon>stop_circle</mat-icon>
+      </button>
+      <span>Arrêter Tout</span>
+    </div>
   </div>
 </mat-expansion-panel>
