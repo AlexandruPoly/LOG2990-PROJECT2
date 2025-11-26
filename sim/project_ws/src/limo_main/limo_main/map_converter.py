@@ -19,6 +19,7 @@ class MultiRobotGoalConverter(Node):
         self.tf_buffer = Buffer()
         self.tf_listener = TransformListener(self.tf_buffer, self)
         
+        # TODO : CHANGER POUR RECEVOIR LES COORDONNÉES AUTREMENT
         self.subscription = self.create_subscription(PoseStamped, '/goal_pose', self.goal_callback, 10)
         
         self.map_sub = self.create_subscription(OccupancyGrid, '/map', self.map_callback, 10)
@@ -108,7 +109,8 @@ class MultiRobotGoalConverter(Node):
             new_pose.pose.orientation.x = 0.0
             new_pose.pose.orientation.y = 0.0
             
-            publisher.publish(new_pose)
+            # Juste là à titre de test, mais on va l'enlever despaaaaacito
+            # publisher.publish(new_pose)
                 
         except (LookupException, ConnectivityException, ExtrapolationException) as e:
             self.get_logger().error(f'Transform error: {e}')
