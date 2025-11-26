@@ -73,7 +73,7 @@ def start(req: MultiRobotRequest, request: Request, db: Session = Depends(get_db
     # For persistence we always store concrete IDs (expand 'all').
     if requested_all:
         all_robot_rows = db.query(Robot).all()
-        expanded = { _normalize_robot_id(r.robot_id) for r in all_robot_rows }
+        expanded = {_normalize_robot_id(r.robot_id) for r in all_robot_rows}
         norm_ids_persist = sorted(expanded)
     else:
         norm_ids_persist = norm_ids_original
