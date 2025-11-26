@@ -11,7 +11,7 @@ import { Subscription } from 'rxjs';
 import { LogsSocketService } from '@app/services/websocket/logs-socket.service';
 import { RobotsSocketService } from '@app/services/websocket/robots-socket.service';
 import { PresenceSocketService } from '@app/services/websocket/presence-socket.service';
-import { Robot } from '@app/models/robot.model';
+import { WsRobotStatus } from 'types/websocket';
 import { RobotStatePipe } from '@app/pipes/robot-state.pipe';
 import { MapManagerService } from '@app/services/map-manager/map-manager';
 
@@ -34,7 +34,7 @@ import { MapManagerService } from '@app/services/map-manager/map-manager';
 export class MapPageComponent implements OnInit, AfterViewInit, OnDestroy {
   private sub: Subscription = new Subscription();
   logs: WsLogMessage[] = [];
-  robots: Robot[] = [];
+  robots: WsRobotStatus[] = [];
   isPrimary = false;
   selectedRobotId: string | null = null;
   clickMode = 'select';
@@ -60,7 +60,7 @@ export class MapPageComponent implements OnInit, AfterViewInit, OnDestroy {
 
     this.sub.add(
       this.robotsSocket.connect().subscribe({
-        next: (robot: Robot) => {
+        next: (robot: WsRobotStatus) => {
           if (robot.robot_id === 'limo1') {
             this.robots[0] = robot;
           } else if (robot.robot_id === 'limo2') {
@@ -118,7 +118,7 @@ export class MapPageComponent implements OnInit, AfterViewInit, OnDestroy {
     this.selectedRobotId = robotId;
   }
 
-  getBatteryPercent(robot: Robot | undefined): string | null {
+  getBatteryPercent(robot: WsRobotStatus | undefined): string | null {
     if (!robot || robot.battery_voltage == null) return null;
     const min = 20;
     const max = 24;

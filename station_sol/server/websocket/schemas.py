@@ -1,3 +1,4 @@
+from enum import Enum
 from pydantic import BaseModel
 from typing import List, Literal
 from datetime import datetime
@@ -21,12 +22,6 @@ class WsMapUpdate(BaseModel):
     data: List[List[int]]
 
 
-class WsRobotStatus(BaseModel):
-    robot_id: str
-    state: str
-    battery_voltage: float | None = None
-
-
 class WsRobotPose(BaseModel):
     robot: str
     x: float
@@ -37,3 +32,17 @@ class WsRobotPose(BaseModel):
 class WsMessage(BaseModel):
     type: Literal["info", "warning", "error"]
     content: str
+
+
+class RobotState(str, Enum):
+    Waiting = 'waiting'
+    InMission = 'in_mission'
+    Stopped = 'stopped'
+    Identification = 'identification'
+    InAction = 'in_action'
+
+
+class WsRobotStatus(BaseModel):
+    robot_id: str
+    state: RobotState
+    battery_voltage: float | None = None

@@ -32,7 +32,15 @@ export class HistoryPageComponent {
   }
 
   openLogs(mission: UiMission) {
-    this.missionsService.getMissionLogs(mission.id);
+    this.selectedMission = mission;
+    this.missionsService.getMissionLogs(mission.id).subscribe({
+      next: (logs: any) => {
+        mission.logs = logs;
+      },
+      error: (error: any) => {
+        console.error('Error fetching logs for mission', mission.id, error);
+      },
+    });
   }
 
   closeLogs() {

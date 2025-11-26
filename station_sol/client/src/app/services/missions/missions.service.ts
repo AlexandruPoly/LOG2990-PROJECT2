@@ -4,12 +4,11 @@ import { MissionsApiService } from '../api/missions-api.service';
 import { Mission as ApiMission, Map } from '@app/models/api-types';
 import { Robot, RobotState } from '@app/models/robot.model';
 import { WsLogMessage } from 'types/websocket';
-import type { components } from '../../../types/api';
 import { Observable, of } from 'rxjs';
-import { map, tap } from 'rxjs/operators';
+import { map, tap, timestamp } from 'rxjs/operators';
 
 export interface UiMission extends Omit<ApiMission, 'robot_ids'> {
-  robots: { robot_id: string; state: RobotState }[];
+  robots: Robot[];
   duration?: number;
   logs?: WsLogMessage[];
   latest_map?: Map | null;
@@ -86,20 +85,21 @@ export class MissionsService {
     });
   }
 
-  getMissionLogs(missionId: number): void {
-    this.api.getLogs(missionId).subscribe({
-      next: (apiLogs) => {
-        const strictLogs: WsLogMessage[] = (apiLogs || []).map((log) => ({
-          timestamp: log.timestamp || '', // Fallback for null
-          level: log.level || 'INFO', // Fallback for null
-          node: log.node || 'Unknown', // Fallback for null
-          message: log.message || '', // Fallback for null
-        }));
-
-        this.updateLocalMissionLogs(missionId, strictLogs);
-      },
-      error: (err) => console.error(`Error loading logs for ${missionId}`, err),
-    });
+  getMissionLogs(missionId: number): Observable<WsLogMessage[]>  {
+    return this.api.getLogs(missionId).pipe(
+      map((apiLogs) =>
+        (apiLogs || []).map((log) => ({
+          timestamp: log.timestamp || '',
+          level: log.level || 'INFO',
+          node: log.node || 'Unknown',
+          message: log.message || '',
+        })),
+      ),
+      tap((logs) => {
+        this.updateLocalMissionLogs(missionId, logs);
+        const mission = this.missionList.find((m) => m.id === missionId);
+      })
+    );
   }
 
   // --- Helpers ---
@@ -183,7 +183,7 @@ export class MissionsService {
     }
   }
 
-  loadMissionMaps(missionId: number): Observable<components['schemas']['MapSchema'][]> {
+  loadMissionMaps(missionId: number): Observable<Map[]> {
     const mission = this.missionList.find((m) => m.id === missionId);
     if (!mission) return of([]);
     if (mission.maps?.length) {
