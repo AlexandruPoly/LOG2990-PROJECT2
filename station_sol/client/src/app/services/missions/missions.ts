@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Mission, ApiMission } from '@app/models/mission.model';
 import { Robot, RobotState } from '@app/models/robot.model';
 import { Requests } from '../requests/requests.service';
-import { LogMessage } from '@app/models/log.model';
+import { WsLogMessage } from 'types/websocket';
 import type { components } from '../../../types/api';
 import { Observable, of } from 'rxjs';
 import { map, tap } from 'rxjs/operators';
@@ -106,9 +106,9 @@ export class MissionsService {
     });
   }
 
-  getMissionLogs(missionId: number): LogMessage[] {
+  getMissionLogs(missionId: number): WsLogMessage[] {
     const mission = this.missionList.find((m) => m.id === missionId);
-    this.requests.get<LogMessage[]>(`logs/${missionId}`).subscribe({
+    this.requests.get<WsLogMessage[]>(`logs/${missionId}`).subscribe({
       next: (logs) => {
         console.log(`Logs for mission ${missionId} retrieved:`, logs);
         if (mission) {

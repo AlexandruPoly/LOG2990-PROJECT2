@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { MissionsService } from './missions';
 import { Requests } from '../requests/requests.service';
 import { of, throwError } from 'rxjs';
-import type { LogMessage } from '@app/models/log.model';
+import type { WsLogMessage } from 'types/websocket';
 import { Mission } from '@app/models/mission.model';
 
 describe('MissionsService', () => {
@@ -107,13 +107,13 @@ describe('MissionsService', () => {
       is_simulation: null,
       robots: [],
     });
-    const logs = [{ level: 'info', message: 'log1' }] as unknown as LogMessage[];
+    const logs = [{ level: 'info', message: 'log1' }] as unknown as WsLogMessage[];
     (requestsSpy.get as jasmine.Spy).and.returnValue(of(logs));
     const returned = service.getMissionLogs(1);
     const mission = service.missions.find((m) => m.id === 1);
     expect(mission).toBeDefined();
     if (mission && mission.logs) {
-      expect(returned).toEqual(mission.logs as LogMessage[]);
+      expect(returned).toEqual(mission.logs as WsLogMessage[]);
     }
   });
 
@@ -139,7 +139,7 @@ describe('MissionsService', () => {
     const mission = service.missions.find((m) => m.id === 1);
     expect(mission).toBeDefined();
     if (mission && mission.logs) {
-      expect(res).toEqual(mission.logs as LogMessage[]);
+      expect(res).toEqual(mission.logs as WsLogMessage[]);
     }
     expect(console.error).toHaveBeenCalled();
   });

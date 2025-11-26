@@ -1,6 +1,6 @@
 import { Component, Input, Output, EventEmitter, ElementRef, ViewChild } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
-import { LogMessage } from '@app/models/log.model';
+import { WsLogMessage } from 'types/websocket';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 
@@ -12,7 +12,7 @@ import { MatButtonModule } from '@angular/material/button';
   styleUrls: ['./log-viewer.scss'],
 })
 export class LogViewerComponent {
-  @Input() logs: LogMessage[] | string | null | undefined = null;
+  @Input() logs: WsLogMessage[] | string | null | undefined = null;
 
   @Input() title: string = 'Logs';
 
@@ -33,10 +33,10 @@ export class LogViewerComponent {
   get isArray(): boolean {
     return Array.isArray(this.logs);
   }
-  get logArray(): LogMessage[] {
-    return Array.isArray(this.logs) ? (this.logs as LogMessage[]) : [];
+  get logArray(): WsLogMessage[] {
+    return Array.isArray(this.logs) ? (this.logs as WsLogMessage[]) : [];
   }
-  get trimmedLogs(): LogMessage[] {
+  get trimmedLogs(): WsLogMessage[] {
     if (!this.maxItems || this.maxItems <= 0) return this.logArray;
     const len = this.logArray.length;
     return len <= this.maxItems ? this.logArray : this.logArray.slice(len - this.maxItems);
@@ -60,7 +60,7 @@ export class LogViewerComponent {
     this.closed.emit();
   }
 
-  formatLog(log: LogMessage): string {
+  formatLog(log: WsLogMessage): string {
     const timestamp = this.showTimestamp
       ? new Date(log.timestamp).toLocaleTimeString('fr-CA', {
           hour: '2-digit',

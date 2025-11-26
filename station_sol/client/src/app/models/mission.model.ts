@@ -1,5 +1,5 @@
 import type { components } from '../../types/api';
-import { LogMessage } from './log.model';
+import { WsLogMessage } from 'types/websocket';
 import type { Robot } from './robot.model';
 
 export type ApiMission = components['schemas']['MissionSchema'];
@@ -29,5 +29,5 @@ export interface Mission {
 
   time?: Date;
   duration?: number;
-  logs?: LogMessage[];
+  logs?: WsLogMessage[];
 }

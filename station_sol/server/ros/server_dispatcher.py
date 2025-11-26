@@ -152,7 +152,9 @@ class ServerDispatcher(Node):
 
             self._ensure_battery_subscription(rid)
 
-            self._push_robot_state(rid)
+            loop = asyncio.get_running_loop()
+            loop.create_task(manager.broadcast(Channel.ROBOTS, payload))
+
         except Exception as e:
             self.get_logger().error(f"Failed to parse status: {e}")
 
