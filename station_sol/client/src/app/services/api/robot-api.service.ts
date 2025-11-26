@@ -3,7 +3,6 @@ import { Requests } from '@app/services/requests/requests.service';
 import { Observable } from 'rxjs';
 import { MultiRobotReq, GoalPoseReq, TrajectoryReq, ReturnToBaseReq } from '@app/models/api-types';
 
-
 export interface RobotCommandResponse {
   status: string;
   robot_ids?: string[];
@@ -23,7 +22,7 @@ export class RobotApiService {
 
   // POST /robots/start
   startAll(): Observable<RobotCommandResponse> {
-    return this.startMission({robot_ids: ['all']});
+    return this.startMission({ robot_ids: ['all'] });
   }
 
   // POST /robots/stop
@@ -66,4 +65,3 @@ export class RobotApiService {
     return this.requests.post('robots/p2p', { robot_ids: robotIds });
   }
 }
-

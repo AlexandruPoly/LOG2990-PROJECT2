@@ -12,7 +12,14 @@ import { MissionsService, UiMission } from '@app/services/missions/missions.serv
   standalone: true,
   templateUrl: './history-page.html',
   styleUrl: './history-page.scss',
-  imports: [CommonModule, RouterModule, CommonModule, MatIconModule, MatButtonModule, LogViewerComponent ],
+  imports: [
+    CommonModule,
+    RouterModule,
+    CommonModule,
+    MatIconModule,
+    MatButtonModule,
+    LogViewerComponent,
+  ],
 })
 export class HistoryPageComponent {
   selectedMission?: UiMission;
@@ -34,11 +41,8 @@ export class HistoryPageComponent {
   openLogs(mission: UiMission) {
     this.selectedMission = mission;
     this.missionsService.getMissionLogs(mission.id).subscribe({
-      next: (logs: any) => {
+      next: (logs) => {
         mission.logs = logs;
-      },
-      error: (error: any) => {
-        console.error('Error fetching logs for mission', mission.id, error);
       },
     });
   }

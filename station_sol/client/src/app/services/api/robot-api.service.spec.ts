@@ -25,7 +25,7 @@ describe('RobotControlService', () => {
     const mockResponse = { status: 'sent' };
     requestsMock.post.and.returnValue(of(mockResponse));
 
-    service.startMission({robot_ids: ['limo1', 'limo2']}).subscribe((response) => {
+    service.startMission({ robot_ids: ['limo1', 'limo2'] }).subscribe((response) => {
       expect(response).toEqual(mockResponse);
     });
 
@@ -49,7 +49,7 @@ describe('RobotControlService', () => {
     const mockResponse = { status: 'sent' };
     requestsMock.post.and.returnValue(of(mockResponse));
 
-    service.identify({robot_ids: ['limo1']}).subscribe((response) => {
+    service.identify({ robot_ids: ['limo1'] }).subscribe((response) => {
       expect(response).toEqual(mockResponse);
     });
 

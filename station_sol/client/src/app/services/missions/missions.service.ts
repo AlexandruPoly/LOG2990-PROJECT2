@@ -5,7 +5,7 @@ import { Mission as ApiMission, Map } from '@app/models/api-types';
 import { Robot, RobotState } from '@app/models/robot.model';
 import { WsLogMessage } from 'types/websocket';
 import { Observable, of } from 'rxjs';
-import { map, tap, timestamp } from 'rxjs/operators';
+import { map, tap } from 'rxjs/operators';
 
 export interface UiMission extends Omit<ApiMission, 'robot_ids'> {
   robots: Robot[];
@@ -62,16 +62,15 @@ export class MissionsService {
 
         // Fetch latest map for each mission asynchronously (limit=1)
         this.missionList.forEach((mission) => {
-          this.api.getMaps(mission.id)
-            .subscribe({
-              next: (maps) => {
-                const latest = maps?.[0];
-                if (latest) {
-                  mission.latest_map = latest;
-                }
-              },
-              error: (err) => console.error('Error fetching map for mission', mission.id, err),
-            });
+          this.api.getMaps(mission.id).subscribe({
+            next: (maps) => {
+              const latest = maps?.[0];
+              if (latest) {
+                mission.latest_map = latest;
+              }
+            },
+            error: (err) => console.error('Error fetching map for mission', mission.id, err),
+          });
         });
 
         this.missionList
@@ -85,7 +84,7 @@ export class MissionsService {
     });
   }
 
-  getMissionLogs(missionId: number): Observable<WsLogMessage[]>  {
+  getMissionLogs(missionId: number): Observable<WsLogMessage[]> {
     return this.api.getLogs(missionId).pipe(
       map((apiLogs) =>
         (apiLogs || []).map((log) => ({
@@ -97,8 +96,7 @@ export class MissionsService {
       ),
       tap((logs) => {
         this.updateLocalMissionLogs(missionId, logs);
-        const mission = this.missionList.find((m) => m.id === missionId);
-      })
+      }),
     );
   }
 
@@ -189,20 +187,18 @@ export class MissionsService {
     if (mission.maps?.length) {
       return of(mission.maps);
     }
-    return this.api.getMaps(missionId, 10000)
-      .pipe(
-        map((maps) => (maps ?? []).sort((a, b) => (a?.id ?? 0) - (b?.id ?? 0))),
-        tap((maps) => {
-          mission.maps = maps;
-          if (!mission.latest_map && maps.length) {
-            mission.latest_map = maps[maps.length - 1];
-          }
-        }),
-      );
+    return this.api.getMaps(missionId, 10000).pipe(
+      map((maps) => (maps ?? []).sort((a, b) => (a?.id ?? 0) - (b?.id ?? 0))),
+      tap((maps) => {
+        mission.maps = maps;
+        if (!mission.latest_map && maps.length) {
+          mission.latest_map = maps[maps.length - 1];
+        }
+      }),
+    );
   }
 
   ngOnInit() {
     this.loadMissions();
   }
 }
-

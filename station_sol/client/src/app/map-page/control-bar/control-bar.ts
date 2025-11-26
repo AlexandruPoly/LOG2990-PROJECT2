@@ -78,7 +78,7 @@ export class ControlBarComponent implements OnInit, OnDestroy {
 
   identify() {
     const targetId = this.selectedRobotId ?? 'limo1';
-    this.robotApi.identify({robot_ids: [targetId]}).subscribe({
+    this.robotApi.identify({ robot_ids: [targetId] }).subscribe({
       next: (response) => {
         console.log('Identify command sent:', response);
       },
