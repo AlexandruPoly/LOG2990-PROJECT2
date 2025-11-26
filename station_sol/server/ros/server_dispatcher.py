@@ -15,7 +15,7 @@ except ImportError:  # pragma: no cover
     NavigateToPose = None
 from action_msgs.msg import GoalStatus
 
-from websocket import manager_ws
+from websocket import manager_ws, Channel
 
 
 _LIMO_IMPORT_ERROR: Optional[ImportError] = None
@@ -152,8 +152,14 @@ class ServerDispatcher(Node):
 
             self._ensure_battery_subscription(rid)
 
+            # Compose payload for broadcast
+            payload = {"robot_id": rid, "state": state}
+            battery = self.robot_batteries.get(rid)
+            if battery is not None:
+                payload["battery_voltage"] = battery
+
             loop = asyncio.get_running_loop()
-            loop.create_task(manager.broadcast(Channel.ROBOTS, payload))
+            loop.create_task(manager_ws.broadcast(Channel.ROBOTS, payload))
 
         except Exception as e:
             self.get_logger().error(f"Failed to parse status: {e}")
