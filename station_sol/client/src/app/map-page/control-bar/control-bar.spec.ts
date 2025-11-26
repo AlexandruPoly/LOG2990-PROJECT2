@@ -114,7 +114,7 @@ describe('ControlBar', () => {
     robotControlServiceSpy.identify.and.returnValue(
       of({ status: 'success', robot_ids: ['limo1'], message: '' }),
     );
-    component.identify("limo1");
+    component.identify('limo1');
     expect(robotControlServiceSpy.identify).toHaveBeenCalledWith(['limo1']);
   });
 
@@ -122,7 +122,7 @@ describe('ControlBar', () => {
     robotControlServiceSpy.identify.and.returnValue(
       of({ status: 'success', robot_ids: ['limo2'], message: '' }),
     );
-    component.identify("limo2");
+    component.identify('limo2');
     expect(robotControlServiceSpy.identify).toHaveBeenCalledWith(['limo2']);
   });
 
@@ -130,7 +130,7 @@ describe('ControlBar', () => {
     component.isRunning = true;
     spyOn(console, 'error');
     robotControlServiceSpy.identify.and.returnValue(throwError(() => new Error('identify2 fail')));
-    component.identify("limo2");
+    component.identify('limo2');
     expect(console.error).toHaveBeenCalled();
     expect(component.isRunning).toBeTrue();
   });
@@ -148,7 +148,7 @@ describe('ControlBar', () => {
     component.isRunning = true;
     spyOn(console, 'error');
     robotControlServiceSpy.identify.and.returnValue(throwError(() => new Error('identify fail')));
-    component.identify("limo1");
+    component.identify('limo1');
     expect(console.error).toHaveBeenCalled();
     expect(component.isRunning).toBeTrue();
   });

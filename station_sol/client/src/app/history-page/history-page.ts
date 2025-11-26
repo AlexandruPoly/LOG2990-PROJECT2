@@ -21,7 +21,9 @@ export class HistoryPageComponent {
   }
 
   get selectedMission(): UiMission | undefined {
-    return this.missionsService.currentMissions.find((m: UiMission) => m.id === this.selectedMissionId);
+    return this.missionsService.currentMissions.find(
+      (m: UiMission) => m.id === this.selectedMissionId,
+    );
   }
 
   get missions$() {
