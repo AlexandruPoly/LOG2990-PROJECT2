@@ -1,161 +1,84 @@
-from fastapi import APIRouter, Request, Depends
-from pydantic import BaseModel
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.orm import Session
 
-from database.database import get_db, add_mission_db
+from database.dependencies import get_db, get_server_node
+from database.database import add_mission_db
 from models.mission import Mission
 from models.robots import Robot
-
+import routes.schemas as schemas
 
 router = APIRouter()
 
 
-class MultiRobotRequest(BaseModel):
-    robot_ids: list[str]
-
-
-class GoalPoseRequest(BaseModel):
-    robot_id: str
-    x: float
-    y: float
-    theta: float = 0.0
-
-
-class Waypoint(BaseModel):
-    x: float
-    y: float
-    theta: float = 0.0
-
-
-class TrajectoryRequest(BaseModel):
-    robot_id: str
-    waypoints: list[Waypoint]
-
-
-def _normalize_robot_id(rid: str) -> str:
-    """Normalize incoming robot identifiers.
-    - Keep special keyword 'all' as-is
-    - Lowercase
-    - Remove underscores
-    """
-    if not isinstance(rid, str):
-        return rid
-    r = rid.strip()
-    if r.lower() == "all":
-        return "all"
-    return r.replace("_", "").lower()
-
-
-def process_command(req: MultiRobotRequest, command: str, request: Request):
-    # Normalize IDs first so we never publish limo_1 etc.
-    robot_ids = [_normalize_robot_id(r) for r in req.robot_ids]
-
-    if "all" in robot_ids:
-        server_node = request.app.state.server_node
-        server_node.send_command(target="all", command=command)
-    else:
-        for rid in robot_ids:
-            server_node = request.app.state.server_node
-            server_node.send_command(target=rid, command=command)
-    return {"status": "sent", "targets": robot_ids, "command": command}
-
-
-@router.get("/")
-def get_state(robot_id: int, db=Depends(get_db)):
+@router.get("/{robot_id}")
+def get_state(robot_id: str, db: Session = Depends(get_db)):
+    # Assuming robot_id is stored as string in DB based on your schema usage
     return db.query(Robot).filter(Robot.robot_id == robot_id).first()
 
 
-@router.post("/start")
-def start(req: MultiRobotRequest, request: Request):
-    # 1) persist mission in DB
-    # Store normalized robot ids in the mission record
-    norm_ids = [_normalize_robot_id(r) for r in req.robot_ids]
-    mission = Mission(robot_ids=",".join(norm_ids), distance=0)
-    add_res = add_mission_db(mission)
-    if not add_res.get("ok"):
-        return {"status": "error", "detail": add_res.get("error")}
-    mission_id = add_res.get("mission_id")
+# --- Helper for Broadcasting ---
+def _send_command(server_node, ids: list[str], cmd: str):
+    if "all" in ids:
+        server_node.send_command(target="all", command=cmd)
+    else:
+        for rid in ids:
+            server_node.send_command(target=rid, command=cmd)
+    return {"status": "sent", "targets": ids, "command": cmd}
 
-    # 2) send ROS command
-    # Reuse normalized ids for command dispatch
-    norm_req = MultiRobotRequest(robot_ids=norm_ids)
-    resp = process_command(norm_req, "START_MISSION", request)
-    resp["mission_id"] = mission_id
+
+@router.post("/start")
+def start(req: schemas.MultiRobotRequest, 
+          server_node=Depends(get_server_node)):
+    
+    # 1. DB Persistence
+    mission = Mission(robot_ids=",".join(req.robot_ids), distance=0)
+    add_res = add_mission_db(mission)
+    
+    if not add_res.get("ok"):
+        raise HTTPException(status_code=500, detail=add_res.get("error"))
+
+    # 2. ROS Command
+    resp = _send_command(server_node, req.robot_ids, "START_MISSION")
+    resp["mission_id"] = add_res.get("mission_id")
     return resp
 
 
 @router.post("/stop")
-def stop(req: MultiRobotRequest, request: Request):
-    return process_command(req, "STOP_MISSION", request)
+def stop(req: schemas.MultiRobotRequest, server_node=Depends(get_server_node)):
+    return _send_command(server_node, req.robot_ids, "STOP_MISSION")
 
 
 @router.post("/identify")
-def identify(req: MultiRobotRequest, request: Request):
-    return process_command(req, "IDENTIFY", request)
+def identify(req: schemas.MultiRobotRequest, server_node=Depends(get_server_node)):
+    return _send_command(server_node, req.robot_ids, "IDENTIFY")
 
 
 @router.post("/goal_pose")
-def send_goal_pose(req: GoalPoseRequest, request: Request):
-    robot_id = _normalize_robot_id(req.robot_id)
-    server_node = request.app.state.server_node
-    
-    # Send goal pose via ROS2
-    success = server_node.publish_goal_pose(robot_id, req.x, req.y, req.theta)
-    
-    if success:
-        return {"status": "sent", "robot_id": robot_id, "x": req.x, "y": req.y, "theta": req.theta}
-    else:
-        return {"status": "error", "detail": "Failed to publish goal pose"}
+def send_goal_pose(req: schemas.GoalPoseRequest, server_node=Depends(get_server_node)):
+    if server_node.publish_goal_pose(req.robot_id, req.x, req.y, req.theta):
+        return {"status": "sent", **req.model_dump()}
+    raise HTTPException(status_code=500, detail="Failed to publish goal pose")
 
 
 @router.post("/trajectory")
-def send_trajectory(req: TrajectoryRequest, request: Request):
-    robot_id = _normalize_robot_id(req.robot_id)
-    server_node = request.app.state.server_node
-    
-    # Convert waypoints to list of dicts
-    waypoints_data = [{"x": wp.x, "y": wp.y, "theta": wp.theta} for wp in req.waypoints]
-    
-    success = server_node.send_trajectory(robot_id, waypoints_data)
-    
-    if success:
-        return {
-            "status": "sent",
-            "robot_id": robot_id,
-            "waypoints_count": len(waypoints_data),
-            "waypoints": waypoints_data
-        }
-    else:
-        return {"status": "error", "detail": "Failed to send trajectory"}
-
-
-class ReturnToBaseRequest(BaseModel):
-    robot_id: str
+def send_trajectory(req: schemas.TrajectoryRequest, server_node=Depends(get_server_node)):
+    waypoints = [w.model_dump() for w in req.waypoints]
+    if server_node.send_trajectory(req.robot_id, waypoints):
+        return {"status": "sent", "robot_id": req.robot_id, "waypoints_count": len(waypoints)}
+    raise HTTPException(status_code=500, detail="Failed to send trajectory")
 
 
 @router.post("/return_to_base")
-def return_to_base(req: ReturnToBaseRequest, request: Request):
-    robot_id = _normalize_robot_id(req.robot_id)
-    server_node = request.app.state.server_node
+def return_to_base(req: schemas.ReturnToBaseRequest, server_node=Depends(get_server_node)):
+    start_pos = server_node.get_start_position(req.robot_id)
     
-    # Get start position from map manager
-    start_pos = server_node.get_start_position(robot_id)
+    if not start_pos:
+        raise HTTPException(status_code=404, detail=f"No start position for {req.robot_id}")
     
-    if start_pos is None:
-        return {"status": "error", "detail": f"No start position recorded for {robot_id}"}
-    
-    # Send goal pose to start position
     success = server_node.publish_goal_pose(
-        robot_id, 
-        start_pos['x'], 
-        start_pos['y'], 
-        start_pos.get('theta', 0.0)
+        req.robot_id, start_pos['x'], start_pos['y'], start_pos.get('theta', 0.0)
     )
     
     if success:
-        return {
-            "status": "sent",
-            "robot_id": robot_id,
-            "start_position": start_pos
-        }
-    else:
-        return {"status": "error", "detail": "Failed to publish return to base goal"}
+        return {"status": "sent", "robot_id": req.robot_id, "target": start_pos}
+    raise HTTPException(status_code=500, detail="Failed to publish return command")

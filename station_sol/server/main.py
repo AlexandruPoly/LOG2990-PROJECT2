@@ -5,10 +5,9 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from routes.robots import router as robots_router
-from routes.logs import router as logs_router
-from routes.missions import router as missions_router
-from routes.maps import router as maps_router
+from routes.history import router as history_router
 from websocket.routes_ws import router as ws_router
+
 from ros.ros_manager import RosManager
 from ros.server_dispatcher import ServerDispatcher
 from ros.log_collector import LogCollector
@@ -58,8 +57,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-app.include_router(robots_router, prefix="/robots")
-app.include_router(logs_router, prefix="/logs")
-app.include_router(missions_router, prefix="/missions")
-app.include_router(maps_router, prefix="/maps")
+app.include_router(robots_router, prefix="/robots", tags=["Robots"])
+app.include_router(history_router, tags=["History"])
 app.include_router(ws_router)

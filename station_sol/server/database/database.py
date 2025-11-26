@@ -12,14 +12,6 @@ SessionLocal = sessionmaker(bind=engine)
 current_mission_id = None
 
 
-def get_db():
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
-
-
 def add_mission_db(mission: Mission):
     session = SessionLocal()
     global current_mission_id
