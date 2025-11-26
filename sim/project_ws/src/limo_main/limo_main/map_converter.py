@@ -77,13 +77,8 @@ class MultiRobotGoalConverter(Node):
     def convert_and_publish(self, pose, target_frame, publisher, local_origin=None):
         try:
             # We want to convert FROM pose.header.frame_id (e.g. 'world') TO target_frame (e.g. 'limo1/map')
-            # m-explore publishes the transform FROM robot_map TO world (T_world_robot).
-            # We want to manually implement the inverse: T_robot_world = (T_world_robot)^-1
             
-            # 1. Get the forward transform (Robot -> World) that m-explore calculates
-            # Note: We use the frame_id from the pose as 'target' in lookup because we want the transform 
-            # that describes the robot frame expressed in the world frame.
-            # T_world_robot: translation and rotation of robot frame in world frame.
+            # 1. Get the forward transform (Robot -> World)
             t_forward = self.tf_buffer.lookup_transform(pose.header.frame_id, target_frame, rclpy.time.Time())
             
             tx = t_forward.transform.translation.x
@@ -95,43 +90,40 @@ class MultiRobotGoalConverter(Node):
             
             self.get_logger().info(f'Forward Transform ({target_frame} -> {pose.header.frame_id}): tx={tx:.2f}, ty={ty:.2f}, theta={theta:.2f}')
             
-            if abs(tx) < 0.001 and abs(ty) < 0.001 and abs(theta) < 0.001:
-                self.get_logger().warn("Transform is Identity (0,0,0). Map merge likely hasn't found a match yet.")
-
-            # 2. Implement the Reverse Operation (World -> Robot)
-            # P_robot = R_inv * (P_world - T)
-            # R_inv is rotation by -theta
-            
-            # Input Point
+            # --- Step 1: Prepare Input Point (World Frame) ---
             px = pose.pose.position.x
             py = pose.pose.position.y
             
-            # Input Orientation
-            pq = pose.pose.orientation
-            ptheta = math.atan2(2.0 * (pq.w * pq.z + pq.x * pq.y), 1.0 - 2.0 * (pq.y * pq.y + pq.z * pq.z))
+            # Subtract Merged Map Origin (World Frame)
+            # This converts from "World Frame Coordinates" to "Merged Grid Coordinates" (meters)
+            if self.merged_map_origin:
+                self.get_logger().info(f"Step 1: Subtracting Merged Origin ({self.merged_map_origin.position.x:.2f}, {self.merged_map_origin.position.y:.2f})")
+                px -= self.merged_map_origin.position.x
+                py -= self.merged_map_origin.position.y
             
-            # Apply Inverse Transform
+            # --- Step 2: Apply Inverse Transform (World Grid -> Robot Grid) ---
+            # P_robot = R_inv * (P_world - T)
+            
+            # Translate
             dx = px - tx
             dy = py - ty
             
+            # Rotate (Inverse Rotation is -theta)
+            # Standard Rotation: x' = x cos(th) - y sin(th)
+            # Inverse Rotation:  x = x' cos(th) + y' sin(th)
+            # Here we are rotating the POINT by -theta.
             new_x = math.cos(theta) * dx + math.sin(theta) * dy
             new_y = -math.sin(theta) * dx + math.cos(theta) * dy
-            new_theta = ptheta - theta
             
-            # 3. Apply Origin Correction if available
-            # The TF from map_merge likely aligns the GRIDS (pixels), ignoring the local map's origin offset.
-            # The local map frame is shifted by local_origin relative to the grid corner.
-            # So we need to add this origin to get the coordinate in the actual local frame.
-            if local_origin and self.merged_map_origin:
-                # Calculate discrepancy between local origin and merged map origin
-                corr_x = local_origin.position.x - self.merged_map_origin.position.x
-                corr_y = local_origin.position.y - self.merged_map_origin.position.y
-                
-                self.get_logger().info(f"Applying origin correction (local - merged): x+={corr_x}, y+={corr_y}")
-                new_x += corr_x
-                new_y += corr_y
-            elif local_origin:
-                self.get_logger().info(f"Applying origin correction (local only): x+={local_origin.position.x}, y+={local_origin.position.y}")
+            # Calculate new orientation
+            pq = pose.pose.orientation
+            ptheta = math.atan2(2.0 * (pq.w * pq.z + pq.x * pq.y), 1.0 - 2.0 * (pq.y * pq.y + pq.z * pq.z))
+            new_theta = ptheta - theta
+
+            # --- Step 3: Add Local Map Origin (Robot Frame) ---
+            # This converts from "Robot Grid Coordinates" to "Robot Map Frame Coordinates"
+            if local_origin:
+                self.get_logger().info(f"Step 3: Adding Local Origin ({local_origin.position.x:.2f}, {local_origin.position.y:.2f})")
                 new_x += local_origin.position.x
                 new_y += local_origin.position.y
             
@@ -143,9 +135,8 @@ class MultiRobotGoalConverter(Node):
             new_pose.header.frame_id = target_frame
             new_pose.pose.position.x = new_x
             new_pose.pose.position.y = new_y
-            new_pose.pose.position.z = pose.pose.position.z # Assuming 2D, z is unchanged or 0
+            new_pose.pose.position.z = pose.pose.position.z
             
-            # Convert new yaw back to quaternion
             new_pose.pose.orientation.w = math.cos(new_theta / 2.0)
             new_pose.pose.orientation.z = math.sin(new_theta / 2.0)
             new_pose.pose.orientation.x = 0.0
