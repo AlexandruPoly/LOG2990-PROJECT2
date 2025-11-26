@@ -87,18 +87,6 @@ export class ControlBarComponent implements OnInit, OnDestroy {
       },
     });
   }
-  
-  identify_2() {
-    const targetId = this.selectedRobotId ?? 'limo2';
-    this.robotControlService.identify([targetId]).subscribe({
-      next: (response) => {
-        console.log('Identify command sent:', response);
-      },
-      error: (error: unknown) => {
-        console.error('Error sending identify command:', error);
-      },
-    });
-  }
 
   getWaypointCount(): number {
     return this.mapManager.trajectoryWaypoints.length;

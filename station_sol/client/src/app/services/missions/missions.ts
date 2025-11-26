@@ -54,34 +54,43 @@ export class MissionsService {
   }
 
   loadMissions(): void {
+
     this.requests.get<ApiMission[]>('missions').subscribe({
       next: (response) => {
         console.log('Missions retrieved:', response);
-
-        this.missionList = (response || []).map((m) => {
-          const robotIdsRaw: unknown = (m as any).robot_ids;
-          const robots = this.parseRobotsFromApi(robotIdsRaw);
-
-          const mission: Mission = {
-            id: m.id,
-            start_time: m.start_time,
-            end_time: m.end_time,
-            distance: m.distance,
-            is_simulation: m.is_simulation,
-            robots,
-          };
-          return mission;
-        });
+        this.missionList = (response || [])
+          .filter((m): m is ApiMission =>
+            typeof m.id === 'number' &&
+            ('robot_ids' in m || 'robots' in m)
+          )
+          .map((m) => {
+            let robotIdsRaw: string = '';
+            if ('robot_ids' in m && typeof m.robot_ids === 'string') {
+              robotIdsRaw = m.robot_ids;
+            } else if ('robots' in m && typeof m.robots === 'string') {
+              robotIdsRaw = m.robots;
+            }
+            const robots = this.parseRobotsFromApi(robotIdsRaw);
+            const mission: Mission = {
+              id: m.id,
+              start_time: m.start_time,
+              end_time: m.end_time,
+              distance: m.distance,
+              is_simulation: m.is_simulation,
+              robots,
+            };
+            return mission;
+          });
 
         // Fetch latest map for each mission asynchronously (limit=1)
         this.missionList.forEach((mission) => {
           this.requests
-            .get<any[]>(`maps?mission_id=${mission.id}&limit=1`)
+                .get<components['schemas']['MapSchema'][]>(`maps?mission_id=${mission.id}&limit=1`)
             .subscribe({
               next: (maps) => {
                 const latest = maps?.[0];
                 if (latest) {
-                  mission.latest_map = latest as any;
+                  mission.latest_map = latest;
                 }
               },
               error: (err) => console.error('Error fetching map for mission', mission.id, err),

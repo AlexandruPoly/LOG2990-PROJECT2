@@ -110,27 +110,30 @@ describe('ControlBar', () => {
     expect(robotControlServiceSpy.stopAll).toHaveBeenCalledTimes(1);
   });
 
-  it('identify_1 should call API', () => {
-    robotControlServiceSpy.identify.and.returnValue(
-      of({ status: 'success', robot_ids: ['limo1'], message: '' }),
-    );
-    component.identify_1();
-    expect(robotControlServiceSpy.identify).toHaveBeenCalledWith(['limo1']);
-  });
-
-  it('identify_2 should call API', () => {
+  it('identify should call API with selectedRobotId', () => {
     robotControlServiceSpy.identify.and.returnValue(
       of({ status: 'success', robot_ids: ['limo2'], message: '' }),
     );
-    component.identify_2();
+    component.selectedRobotId = 'limo2';
+    component.identify();
     expect(robotControlServiceSpy.identify).toHaveBeenCalledWith(['limo2']);
   });
 
-  it('identify_2 logs error without changing isRunning on failure', () => {
+  it('identify should call API with default limo1 if no selectedRobotId', () => {
+    robotControlServiceSpy.identify.and.returnValue(
+      of({ status: 'success', robot_ids: ['limo1'], message: '' }),
+    );
+    component.selectedRobotId = null;
+    component.identify();
+    expect(robotControlServiceSpy.identify).toHaveBeenCalledWith(['limo1']);
+  });
+
+  it('identify logs error without changing isRunning on failure', () => {
     component.isRunning = true;
     spyOn(console, 'error');
-    robotControlServiceSpy.identify.and.returnValue(throwError(() => new Error('identify2 fail')));
-    component.identify_2();
+    robotControlServiceSpy.identify.and.returnValue(throwError(() => new Error('identify fail')));
+    component.selectedRobotId = 'limo2';
+    component.identify();
     expect(console.error).toHaveBeenCalled();
     expect(component.isRunning).toBeTrue();
   });
@@ -141,15 +144,6 @@ describe('ControlBar', () => {
 
     robotsSubject.error(new Error('ws robot error'));
     expect(errSpy).toHaveBeenCalled();
-    expect(component.isRunning).toBeTrue();
-  });
-
-  it('identify_1 logs error without changing isRunning on failure', () => {
-    component.isRunning = true;
-    spyOn(console, 'error');
-    robotControlServiceSpy.identify.and.returnValue(throwError(() => new Error('identify fail')));
-    component.identify_1();
-    expect(console.error).toHaveBeenCalled();
     expect(component.isRunning).toBeTrue();
   });
 

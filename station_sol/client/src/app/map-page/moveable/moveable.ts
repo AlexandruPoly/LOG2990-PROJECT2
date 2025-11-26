@@ -41,7 +41,7 @@ export class MoveableComponent {
   state: 'visible' | 'hidden-left' | 'hidden-right' = 'visible';
   closedIcon = '';
   toggledX = this.initialX;
-  private animateTimer: any = null;
+  private animateTimer: ReturnType<typeof setTimeout> | null = null;
   isAnimating = false;
 
   transform = computed(() => `translate(${this.x()}px, ${this.y()}px)`);

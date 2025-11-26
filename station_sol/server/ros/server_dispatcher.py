@@ -9,10 +9,89 @@ from typing import Optional
 from rclpy.node import Node
 from rclpy.action import ActionClient
 from std_msgs.msg import String
-from nav2_msgs.action import NavigateToPose
+try:  # pragma: no cover
+    from nav2_msgs.action import NavigateToPose
+except ImportError:  # pragma: no cover
+    NavigateToPose = None
 from action_msgs.msg import GoalStatus
 
 from websocket import manager_ws
+
+
+_LIMO_IMPORT_ERROR: Optional[ImportError] = None
+
+
+def _ros_install_root() -> Path:
+    ros_distro = os.environ.get("ROS_DISTRO", "humble")
+    override = os.environ.get("ROS_ROOT_OVERRIDE")
+    return Path(override or f"/opt/ros/{ros_distro}")
+
+
+def _append_unique_sys_path(path: Path) -> None:
+    if path.is_dir():
+        path_str = str(path)
+        if path_str not in sys.path:
+            sys.path.append(path_str)
+
+
+def _extend_sys_path_with_ws_packages() -> None:
+    ws_root = Path(os.environ.get("ROS_WS_INSTALL", "/ws/install"))
+    if not ws_root.exists():
+        return
+
+    py_dir = f"python{sys.version_info.major}.{sys.version_info.minor}"
+    for pattern in (f"*/local/lib/{py_dir}/dist-packages", f"*/lib/{py_dir}/site-packages"):
+        for candidate in ws_root.glob(pattern):
+            _append_unique_sys_path(candidate)
+
+
+def _extend_sys_path_with_ros_packages() -> None:
+    ros_root = _ros_install_root()
+    if not ros_root.exists():
+        return
+
+    py_dir = f"python{sys.version_info.major}.{sys.version_info.minor}"
+    for candidate in (
+        ros_root / "local" / "lib" / py_dir / "dist-packages",
+        ros_root / "lib" / py_dir / "site-packages",
+    ):
+        _append_unique_sys_path(candidate)
+
+
+def _extend_ld_library_path() -> None:
+    ws_root = Path(os.environ.get("ROS_WS_INSTALL", "/ws/install"))
+    lib_candidates = []
+    if ws_root.exists():
+        lib_candidates.extend(ws_root.glob("*/lib"))
+    ros_lib = _ros_install_root() / "lib"
+    lib_candidates.append(ros_lib)
+
+    existing = [p for p in os.environ.get("LD_LIBRARY_PATH", "").split(":") if p]
+    updated = False
+    for candidate in lib_candidates:
+        if candidate.is_dir():
+            candidate_str = str(candidate)
+            if candidate_str not in existing:
+                existing.insert(0, candidate_str)
+                updated = True
+
+    if updated:
+        os.environ["LD_LIBRARY_PATH"] = ":".join(existing)
+
+
+def _prepare_ros_environment() -> None:
+    _extend_sys_path_with_ws_packages()
+    _extend_sys_path_with_ros_packages()
+    _extend_ld_library_path()
+
+
+_prepare_ros_environment()
+
+try:  # pragma: no cover - optional dependency
+    from limo_msgs.msg import LimoStatus  # type: ignore
+except ImportError as exc:
+    LimoStatus = None
+    _LIMO_IMPORT_ERROR = exc
 
 
 def _ensure_limo_status_import() -> bool:
