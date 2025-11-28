@@ -6,7 +6,9 @@ export enum RobotState {
   InAction = 'in_action',
 }
 
+/* Voir à changer ou potentiellement fusionner avec WsRobotStatus */
 export interface Robot {
   robot_id: string;
   state: RobotState;
+  battery_voltage?: number | null;
 }

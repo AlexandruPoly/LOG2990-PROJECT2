@@ -5,6 +5,8 @@
 /* Do not modify it by hand - just update the pydantic models and then re-run the script
 */
 
+export type RobotState = "waiting" | "in_mission" | "stopped" | "identification" | "in_action";
+
 export interface WsLogMessage {
   level: string;
   node: string;
@@ -33,5 +35,6 @@ export interface WsRobotPose {
 }
 export interface WsRobotStatus {
   robot_id: string;
-  state: string;
+  state: RobotState;
+  battery_voltage?: number | null;
 }

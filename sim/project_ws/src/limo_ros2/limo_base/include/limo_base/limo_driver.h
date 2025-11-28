@@ -82,11 +82,17 @@ private:
     double degToRad(double deg);
     double convertInnerAngleToCentral(double inner_angle);
     double convertCentralAngleToInner(double central_angle);
+
+    void simulateBatteryTick();
     void publishOdometry(double stamp, double linear_velocity,
                          double angular_velocity, double lateral_velocity,
                          double steering_angle);
     void publishLimoState(double stamp, uint8_t vehicle_state, uint8_t control_mode,
                           double battery_voltage, uint16_t error_code, int8_t motion_mode);
+
+    double simulated_battery_voltage_ = 24.0;
+    double battery_drain_per_tick_ = 0.005;
+    rclcpp::TimerBase::SharedPtr battery_timer_;
     void publishIMUData(double stamp);
 
 private:

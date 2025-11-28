@@ -4,7 +4,7 @@
  */
 
 export interface paths {
-    "/robots/": {
+    "/robots/{robot_id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -12,7 +12,7 @@ export interface paths {
             cookie?: never;
         };
         /** Get State */
-        get: operations["get_state_robots__get"];
+        get: operations["get_state_robots__robot_id__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -123,7 +123,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/logs/": {
+    "/logs": {
         parameters: {
             query?: never;
             header?: never;
@@ -131,7 +131,7 @@ export interface paths {
             cookie?: never;
         };
         /** Get Logs */
-        get: operations["get_logs_logs__get"];
+        get: operations["get_logs_logs_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -140,41 +140,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/logs/{mission_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Logs For Mission */
-        get: operations["get_logs_for_mission_logs__mission_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/missions/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Missions */
-        get: operations["get_missions_missions__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/maps/": {
+    "/maps": {
         parameters: {
             query?: never;
             header?: never;
@@ -182,7 +148,24 @@ export interface paths {
             cookie?: never;
         };
         /** Get Maps */
-        get: operations["get_maps_maps__get"];
+        get: operations["get_maps_maps_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/missions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Missions */
+        get: operations["get_missions_missions_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -314,13 +297,13 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    get_state_robots__get: {
+    get_state_robots__robot_id__get: {
         parameters: {
-            query: {
-                robot_id: number;
-            };
+            query?: never;
             header?: never;
-            path?: never;
+            path: {
+                robot_id: string;
+            };
             cookie?: never;
         };
         requestBody?: never;
@@ -543,44 +526,14 @@ export interface operations {
             };
         };
     };
-    get_logs_logs__get: {
+    get_logs_logs_get: {
         parameters: {
             query?: {
                 limit?: number;
+                mission_id?: number;
             };
             header?: never;
             path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_logs_for_mission_logs__mission_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                mission_id: number;
-            };
             cookie?: never;
         };
         requestBody?: never;
@@ -605,7 +558,39 @@ export interface operations {
             };
         };
     };
-    get_missions_missions__get: {
+    get_maps_maps_get: {
+        parameters: {
+            query?: {
+                limit?: number | null;
+                mission_id?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MapSchema"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_missions_missions_get: {
         parameters: {
             query?: {
                 limit?: number;
@@ -623,37 +608,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MissionSchema"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_maps_maps__get: {
-        parameters: {
-            query?: {
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MapSchema"][];
                 };
             };
             /** @description Validation Error */

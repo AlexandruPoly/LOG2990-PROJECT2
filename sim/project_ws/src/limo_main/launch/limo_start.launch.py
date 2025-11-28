@@ -106,6 +106,19 @@ def launch_setup(context, *args, **kwargs):
             'namespace': namespace
         }]
     )
+
+    battery_sim_node = None
+    if use_sim:
+        battery_sim_node = Node(
+            package='limo_main',
+            executable='battery_sim',
+            name='battery_sim_node',
+            namespace=namespace,
+            output='screen',
+            parameters=[{
+                'namespace': namespace
+            }]
+        )
     
     return [
         limo_dispatch_node,
@@ -115,7 +128,8 @@ def launch_setup(context, *args, **kwargs):
         cartographer_node,
         occupancy_grid_node,
         navigation_launch,
-        sensor_logger_node
+        sensor_logger_node,
+        *([battery_sim_node] if battery_sim_node else [])
     ]
 
 

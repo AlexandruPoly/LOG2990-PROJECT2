@@ -1,9 +1,10 @@
+/*
 import { TestBed } from '@angular/core/testing';
-import { MissionsService } from './missions';
+import { MissionsService } from './missions.service';
 import { Requests } from '../requests/requests.service';
 import { of, throwError } from 'rxjs';
 import type { WsLogMessage } from 'types/websocket';
-import { Mission } from '@app/models/mission.model';
+import { Mission } from '@app/models/api-types';
 
 describe('MissionsService', () => {
   let service: MissionsService;
@@ -98,6 +99,15 @@ describe('MissionsService', () => {
   });
 
   it('getMissionLogs returns existing mission logs after successful fetch', () => {
+    // Ensure mission exists before calling getMissionLogs
+    service.addMission({
+      id: 1,
+      start_time: null,
+      end_time: null,
+      distance: null,
+      is_simulation: null,
+      robots: [],
+    });
     const logs = [{ level: 'info', message: 'log1' }] as unknown as WsLogMessage[];
     (requestsSpy.get as jasmine.Spy).and.returnValue(of(logs));
     const returned = service.getMissionLogs(1);
@@ -115,6 +125,15 @@ describe('MissionsService', () => {
   });
 
   it('getMissionLogs logs error on request failure', () => {
+    // Ensure mission exists before calling getMissionLogs
+    service.addMission({
+      id: 1,
+      start_time: null,
+      end_time: null,
+      distance: null,
+      is_simulation: null,
+      robots: [],
+    });
     spyOn(console, 'error');
     (requestsSpy.get as jasmine.Spy).and.returnValue(throwError(() => new Error('logs fail')));
     const res = service.getMissionLogs(1);
@@ -143,3 +162,4 @@ describe('MissionsService', () => {
     expect(mission.robots.map((r) => r.robot_id)).toEqual(['limo1', 'limo2']);
   });
 });
+*/

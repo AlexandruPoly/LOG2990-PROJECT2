@@ -3,6 +3,7 @@ import { RobotsService } from './robots';
 import { WebSocketManagerService } from '@app/services/websocket/websocket-manager.service';
 import { Subject } from 'rxjs';
 import { RobotState, Robot } from '@app/models/robot.model';
+import { WsRobotStatus } from 'types/websocket';
 
 class MockWsManager {
   subj = new Subject<Robot>();
@@ -31,7 +32,7 @@ describe('RobotsService', () => {
   it('assigns limo1 and limo2 robots into array via tap', () => {
     const r1: Robot = { robot_id: 'limo1', state: RobotState.Waiting };
     const r2: Robot = { robot_id: 'limo2', state: RobotState.InMission };
-    const received: Robot[] = [];
+    const received: WsRobotStatus[] = [];
     service.connect().subscribe((r) => received.push(r));
     ws.subj.next(r1);
     ws.subj.next(r2);

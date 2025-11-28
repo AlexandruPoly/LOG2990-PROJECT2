@@ -1,24 +1,28 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, Input } from '@angular/core';
+import { NgStyle } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+
+import { RobotApiService } from '@app/services/api/robot-api.service';
+import { TrajectoryService } from '@app/services/state/trajectory.service';
 import { RobotsService } from '@app/services/robots/robots';
-import { TrajectoryService } from '@app/services/trajectory/trajectory.service';
-import { RobotControlService } from '@app/services/robot-control/robot-control.service';
 import { MapManagerService } from '@app/services/map-manager/map-manager';
+
 import { Subscription } from 'rxjs';
 import { RobotState } from '@app/models/robot.model';
 
 @Component({
   selector: 'app-control-bar',
   standalone: true,
-  imports: [MatExpansionModule, MatButtonModule, MatIconModule],
+  imports: [CommonModule, MatExpansionModule, MatButtonModule, MatIconModule, NgStyle],
   templateUrl: './control-bar.html',
   styleUrls: ['./control-bar.scss'],
 })
 export class ControlBarComponent implements OnInit, OnDestroy {
   constructor(
-    private robotControlService: RobotControlService,
+    private robotApi: RobotApiService,
     private robotsService: RobotsService,
     private trajectoryService: TrajectoryService,
     private mapManager: MapManagerService,
@@ -26,6 +30,7 @@ export class ControlBarComponent implements OnInit, OnDestroy {
 
   isRunning = false;
   private robotSubscription?: Subscription;
+  @Input() selectedRobotId: string | null = null;
 
   ngOnInit() {
     this.robotSubscription = this.robotsService.connect().subscribe({
@@ -39,9 +44,7 @@ export class ControlBarComponent implements OnInit, OnDestroy {
           }
         }
       },
-      error: (error) => {
-        console.error('Error receiving robot status:', error);
-      },
+      error: (error) => console.error('Error receiving robot status:', error),
     });
   }
 
@@ -51,22 +54,21 @@ export class ControlBarComponent implements OnInit, OnDestroy {
 
   toggleStartFinishMission() {
     this.isRunning = !this.isRunning;
+
+    const payload = { robot_ids: ['all'] };
+
     if (this.isRunning) {
-      this.robotControlService.startAll().subscribe({
-        next: (response) => {
-          console.log('Mission started:', response);
-        },
-        error: (error: unknown) => {
+      this.robotApi.startMission(payload).subscribe({
+        next: (response) => console.log('Mission started:', response),
+        error: (error) => {
           console.error('Error starting mission:', error);
           this.isRunning = false;
         },
       });
     } else {
-      this.robotControlService.stopAll().subscribe({
-        next: (response) => {
-          console.log('Mission finished:', response);
-        },
-        error: (error: unknown) => {
+      this.robotApi.stopMission(payload).subscribe({
+        next: (response) => console.log('Mission finished:', response),
+        error: (error) => {
           console.error('Error finishing mission:', error);
           this.isRunning = true;
         },
@@ -74,19 +76,9 @@ export class ControlBarComponent implements OnInit, OnDestroy {
     }
   }
 
-  identify_1() {
-    this.robotControlService.identify(['limo1']).subscribe({
-      next: (response) => {
-        console.log('Identify command sent:', response);
-      },
-      error: (error: unknown) => {
-        console.error('Error sending identify command:', error);
-      },
-    });
-  }
-
-  identify_2() {
-    this.robotControlService.identify(['limo2']).subscribe({
+  identify() {
+    const targetId = this.selectedRobotId ?? 'limo1';
+    this.robotApi.identify({ robot_ids: [targetId] }).subscribe({
       next: (response) => {
         console.log('Identify command sent:', response);
       },
@@ -108,50 +100,56 @@ export class ControlBarComponent implements OnInit, OnDestroy {
     const selectedRobot = this.mapManager['selectedRobot'] || 'limo1';
     this.trajectoryService.setSelectedRobot(selectedRobot);
 
-    this.trajectoryService.sendTrajectory().then(
-      (response) => {
-        console.log('Trajectory sent successfully:', response);
-        alert(
-          `Trajectoire envoyée au robot ${selectedRobot} avec ${this.getWaypointCount()} waypoints !`,
-        );
+    this.trajectoryService.sendTrajectory().subscribe({
+      next: (res) => {
+        console.log('Trajectory sent:', res);
+        alert(`Trajectoire envoyée au robot ${selectedRobot}!`);
       },
-      (error) => {
-        console.error('Error sending trajectory:', error);
-        alert(`Erreur lors de l'envoi de la trajectoire: ${error}`);
+      error: (err) => {
+        console.error('Error sending trajectory:', err);
+        alert(`Erreur: ${err.message || err}`);
       },
-    );
+    });
   }
 
   clearTrajectory() {
     this.trajectoryService.clearWaypoints();
-    this.mapManager.trajectoryWaypoints = [];
-    this.mapManager.draw();
     console.log('Trajectory cleared');
   }
 
   returnToBase() {
     const selectedRobot = this.mapManager['selectedRobot'] || 'limo1';
 
-    this.trajectoryService.returnToBase(selectedRobot).then(
-      (response) => {
-        console.log('Return to base command sent successfully:', response);
+    this.robotApi.returnToBase({ robot_id: selectedRobot }).subscribe({
+      next: (res) => {
+        console.log('Return to base sent:', res);
         alert(`Robot ${selectedRobot} retourne à la base !`);
       },
-      (error) => {
-        console.error('Error sending return to base command:', error);
-        alert(`Erreur lors du retour à la base: ${error}`);
+      error: (err) => {
+        console.error('Error returning to base:', err);
+        alert(`Erreur: ${err}`);
       },
-    );
+    });
   }
 
   stopAll() {
-    this.robotControlService.stopAll().subscribe({
-      next: (response) => {
-        console.log('Stop all command sent:', response);
-      },
-      error: (error: unknown) => {
-        console.error('Error stopping robots:', error);
+    this.robotApi.stopMission({ robot_ids: ['all'] }).subscribe({
+      next: (res) => console.log('Stop all sent:', res),
+      error: (err) => {
+        console.error('Error stopping robots:', err);
         alert("Erreur lors de l'arrêt des robots");
+      },
+    });
+  }
+
+  p2p() {
+    const targetId = this.selectedRobotId ?? 'all';
+    this.robotApi.p2p([targetId]).subscribe({
+      next: (response) => {
+        console.log('P2P command sent:', response);
+      },
+      error: (error) => {
+        console.error('Error sending P2P command:', error);
       },
     });
   }

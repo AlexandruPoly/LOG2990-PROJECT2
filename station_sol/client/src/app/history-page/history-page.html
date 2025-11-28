@@ -1,51 +1,189 @@
 <div class="history-layout">
   <div class="left">
-    <h1>Historique des missions</h1>
-    <a routerLink="/">Retour à la carte</a>
+    <div class="title-row">
+      <h1>Historique des missions</h1>
+    </div>
+    <a
+      routerLink="/"
+      class="back-to-map"
+      mat-raised-button
+      color="primary"
+      aria-label="Retour à la carte"
+    >
+      <mat-icon aria-hidden="true">map</mat-icon>
+      <span>Carte</span>
+    </a>
 
-    <table class="missions-table">
-      <thead>
-        <tr>
-          <th>ID</th>
-          <th>Date</th>
-          <th>Durée (min)</th>
-          <th>Distance (m)</th>
-          <th>Robots impliqués</th>
-          <th>Voir Logs</th>
-        </tr>
-      </thead>
-
-      <tbody>
-        @for (mission of missions; track $index) {
+    <div class="missions-table-wrapper">
+      <table class="missions-table rounded">
+        <thead>
           <tr>
-            <td>{{ mission.id }}</td>
-            <td>{{ mission.end_time }}</td>
-            <td>{{ mission.start_time }}</td>
-
-            <td>{{ mission.distance }}</td>
-            <td>
-              <ul>
-                @for (robot of mission.robots; track $index) {
-                  <li>{{ robot.robot_id }} — {{ robot.robot_id }}</li>
-                }
-              </ul>
-            </td>
-            <td class="actions">
-              <button (click)="openLogs(mission)" title="Ouvrir les logs" class="log-button">
-                <mat-icon>description</mat-icon>
-              </button>
-            </td>
+            <th (click)="changeSort('id')" [class.active-sort]="sortColumn === 'id'">
+              <span>ID</span>
+              @if (sortColumn === 'id') {
+                <mat-icon class="sort-icon">{{
+                  sortAscending ? 'arrow_upward' : 'arrow_downward'
+                }}</mat-icon>
+              }
+            </th>
+            <th
+              (click)="changeSort('start_time')"
+              [class.active-sort]="sortColumn === 'start_time'"
+            >
+              <span>Date départ</span>
+              @if (sortColumn === 'start_time') {
+                <mat-icon class="sort-icon">{{
+                  sortAscending ? 'arrow_upward' : 'arrow_downward'
+                }}</mat-icon>
+              }
+            </th>
+            <th (click)="changeSort('duration')" [class.active-sort]="sortColumn === 'duration'">
+              <span>Durée</span>
+              @if (sortColumn === 'duration') {
+                <mat-icon class="sort-icon">{{
+                  sortAscending ? 'arrow_upward' : 'arrow_downward'
+                }}</mat-icon>
+              }
+            </th>
+            <th (click)="changeSort('distance')" [class.active-sort]="sortColumn === 'distance'">
+              <span>Distance (m)</span>
+              @if (sortColumn === 'distance') {
+                <mat-icon class="sort-icon">{{
+                  sortAscending ? 'arrow_upward' : 'arrow_downward'
+                }}</mat-icon>
+              }
+            </th>
+            <th>Robots impliqués</th>
+            <th>Carte</th>
+            <th>Voir Logs</th>
           </tr>
+        </thead>
+
+        <tbody>
+          @for (mission of sortedMissions; track $index) {
+            <tr>
+              <td>{{ mission.id }}</td>
+              <td>{{ formatStart(mission) }}</td>
+              <td>{{ formatDuration(mission) }}</td>
+              <td>{{ mission.distance }}</td>
+              <td>
+                <ul>
+                  @for (robot of mission.robots; track $index) {
+                    <li class="robot-pill">{{ robot.robot_id }}</li>
+                  }
+                </ul>
+              </td>
+              <td class="map-cell">
+                @if (mission.latest_map?.data) {
+                  <div
+                    class="map-thumb-wrapper"
+                    (click)="openMap(mission)"
+                    title="Afficher la carte dans le panneau"
+                  >
+                    <img
+                      [src]="getMapPreview(mission)"
+                      alt="Mini carte mission {{ mission.id }}"
+                      class="map-thumb"
+                    />
+                  </div>
+                } @else {
+                  <span class="no-map">—</span>
+                }
+              </td>
+              <td class="actions" (click)="openLogs(mission)">
+                <button
+                  (click)="$event.stopPropagation(); openLogs(mission)"
+                  title="Ouvrir les logs"
+                  class="log-button"
+                >
+                  <mat-icon>description</mat-icon>
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    @if (selectedMission) {
+      <div class="mission-map-panel">
+        <div class="map-panel-header">
+          <h3>Carte mission {{ selectedMission.id }}</h3>
+          <button mat-icon-button (click)="closeMap()" aria-label="Fermer la carte" title="Fermer">
+            <mat-icon>close</mat-icon>
+          </button>
+        </div>
+        <div class="map-panel-content">
+          @if (selectedMission.latest_map?.data || selectedMission.maps?.length) {
+            <div class="map-frame">
+              <img
+                [src]="getMapFull(selectedMission)"
+                alt="Carte mission {{ selectedMission.id }}"
+                class="map-full"
+              />
+            </div>
+          } @else if (mapLoading) {
+            <p>Chargement de la carte…</p>
+          } @else {
+            <p>Aucune carte disponible.</p>
+          }
+        </div>
+        @if (mapLoading) {
+          <p class="map-loading-text">Chargement des cartes associées…</p>
         }
-      </tbody>
-    </table>
+        @if (mapError) {
+          <p class="map-error-text">{{ mapError }}</p>
+        }
+        @if ((selectedMission.maps?.length ?? 0) > 1) {
+          <div class="map-slider-bar">
+            <button
+              type="button"
+              class="map-step"
+              (click)="stepMap(selectedMission, -1)"
+              [disabled]="!canStepMap(selectedMission, -1)"
+              aria-label="Carte précédente"
+            >
+              <mat-icon>chevron_left</mat-icon>
+            </button>
+            <input
+              type="range"
+              class="map-range"
+              min="1"
+              [max]="selectedMission.maps?.length || 1"
+              [value]="getSelectedMapPosition(selectedMission)"
+              (input)="onMapSliderInput(selectedMission, $event)"
+            />
+            <button
+              type="button"
+              class="map-step"
+              (click)="stepMap(selectedMission, 1)"
+              [disabled]="!canStepMap(selectedMission, 1)"
+              aria-label="Carte suivante"
+            >
+              <mat-icon>chevron_right</mat-icon>
+            </button>
+            <span class="map-slider-label"
+              >Carte {{ getSelectedMapPosition(selectedMission) }} /
+              {{ selectedMission.maps?.length || 1 }}</span
+            >
+          </div>
+        } @else {
+          <div class="map-slider-bar single" aria-label="Nombre de cartes">
+            <span class="map-slider-label"
+              >Carte {{ getSelectedMapPosition(selectedMission) }} /
+              {{ selectedMission.maps?.length || 1 }}</span
+            >
+          </div>
+        }
+      </div>
+    }
   </div>
 
   <div class="right">
     @if (selectedMission) {
       <div class="mission-logs-panel">
         <app-log-viewer
-          [logs]="selectedMission.logs"
+          [logs]="selectedMission.logs || []"
           [closable]="true"
           title="Logs mission {{ selectedMission.id }}"
           (closed)="closeLogs()"
