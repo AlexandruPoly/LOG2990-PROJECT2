@@ -107,12 +107,12 @@ class SensorLoggerNode(Node):
         rmin = min(finite_vals) if finite_vals else float('inf')
         rmax = max(finite_vals) if finite_vals else float('-inf')
 
-        self.get_logger().info(
-            f"[{self.scan_topic}] frame='{msg.header.frame_id}' "
-            f"n={n} finite={n_finite} inf={n_inf} "
-            f"min={rmin:.3f} max={rmax:.3f} "
-            f"range=[{msg.range_min:.2f},{msg.range_max:.2f}]"
-        )
+        # self.get_logger().info(
+        #     f"[{self.scan_topic}] frame='{msg.header.frame_id}' "
+        #     f"n={n} finite={n_finite} inf={n_inf} "
+        #     f"min={rmin:.3f} max={rmax:.3f} "
+        #     f"range=[{msg.range_min:.2f},{msg.range_max:.2f}]"
+        # )
     
     def log_odom_data(self):
         if self.latest_odom is None:
@@ -122,11 +122,11 @@ class SensorLoggerNode(Node):
         msg = self.latest_odom
         pos = msg.pose.pose.position
         ori = msg.pose.pose.orientation
-        self.get_logger().info(
-            f"[{self.odom_topic}] frame='{msg.header.frame_id}' "
-            f"pos=({pos.x:.2f},{pos.y:.2f},{pos.z:.2f}) "
-            f"ori=({ori.x:.2f},{ori.y:.2f},{ori.z:.2f},{ori.w:.2f})"
-        )
+        # self.get_logger().info(
+        #     f"[{self.odom_topic}] frame='{msg.header.frame_id}' "
+        #     f"pos=({pos.x:.2f},{pos.y:.2f},{pos.z:.2f}) "
+        #     f"ori=({ori.x:.2f},{ori.y:.2f},{ori.z:.2f},{ori.w:.2f})"
+        # )
     
     def log_cmd_vel_data(self):
         if self.latest_cmd_vel is None:
@@ -139,11 +139,11 @@ class SensorLoggerNode(Node):
             return
         lin = msg.linear
         ang = msg.angular
-        self.get_logger().info(
-            f"[{self.cmd_vel_topic}] "
-            f"linear=({lin.x:.2f},{lin.y:.2f},{lin.z:.2f}) "
-            f"angular=({ang.x:.2f},{ang.y:.2f},{ang.z:.2f})"
-        )
+        # self.get_logger().info(
+        #     f"[{self.cmd_vel_topic}] "
+        #     f"linear=({lin.x:.2f},{lin.y:.2f},{lin.z:.2f}) "
+        #     f"angular=({ang.x:.2f},{ang.y:.2f},{ang.z:.2f})"
+        # )
     
     def log_status_data(self):
         if self.latest_status is None:
@@ -153,13 +153,13 @@ class SensorLoggerNode(Node):
 
         msg = self.latest_status
         topic = self.active_status_topic or self.status_topics[0]
-        self.get_logger().info(
-            f"[{topic}] vehicle_state={msg.vehicle_state} "
-            f"control_mode={msg.control_mode} "
-            f"battery={msg.battery_voltage:.2f}V "
-            f"motion_mode={msg.motion_mode} "
-            f"error_code={msg.error_code}"
-        )
+        # self.get_logger().info(
+        #     f"[{topic}] vehicle_state={msg.vehicle_state} "
+        #     f"control_mode={msg.control_mode} "
+        #     f"battery={msg.battery_voltage:.2f}V "
+        #     f"motion_mode={msg.motion_mode} "
+        #     f"error_code={msg.error_code}"
+        # )
 
     def _build_status_topics(self, ns: str) -> list[str]:
         candidates = []
