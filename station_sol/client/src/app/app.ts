@@ -2,7 +2,7 @@ import { Component, OnInit, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { MessagesSocketService } from './services/websocket/messages-socket.service';
 import { NotificationsService } from './services/notifications/notifications.service';
-import { TrajectoryService } from './services/trajectory/trajectory.service';
+import { TrajectoryService } from './services/state/trajectory.service';
 import { MapManagerService } from './services/map-manager/map-manager';
 
 @Component({

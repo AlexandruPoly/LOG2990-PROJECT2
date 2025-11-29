@@ -4,7 +4,7 @@ include "trajectory_builder.lua"
 options = {
   map_builder = MAP_BUILDER,
   trajectory_builder = TRAJECTORY_BUILDER,
-  map_frame = "limo2/map",
+  map_frame = "map",
   tracking_frame = "limo2/base_footprint",
   published_frame = "limo2/base_footprint",
   odom_frame = "limo2/odom",
