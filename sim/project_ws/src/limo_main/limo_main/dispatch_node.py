@@ -68,6 +68,8 @@ class DispatchNode(Node):
         self.trajectory_pub = self.create_publisher(String, 'follow_trajectory', 10)
         # Create publisher for status updates
         self.status_pub = self.create_publisher(String, '/fleet/status', 10)
+        # Create publisher for user messages
+        self.message_pub = self.create_publisher(String, '/fleet/messages', 10)
         # Initialize state
         self.state = RobotState.WAITING
         # Timer to publish status every second
@@ -171,8 +173,39 @@ class DispatchNode(Node):
         self.get_logger().info(f"[{self.robot_id}] Started trajectory following")
 
     def on_done(self, msg: String) -> None:
-        self.get_logger().info(f"[{self.robot_id}] Action completed, returning to waiting state")
-        self.publish_state(RobotState.WAITING)
+        """Handle trajectory completion/failure"""
+        try:
+            data = json.loads(msg.data)
+            event = data.get('event', 'trajectory_done')
+            success = data.get('success', True)
+            reason = data.get('reason', 'completed')
+            
+            if success:
+                self.get_logger().info(f"[{self.robot_id}] Trajectory completed successfully")
+            else:
+                self.get_logger().warn(f"[{self.robot_id}] Trajectory failed: {reason}")
+                
+                # Publish user message for failed trajectory
+                if reason in ['aborted', 'missed_waypoints']:
+                    user_msg = String()
+                    message_data = {
+                        'robot_id': self.robot_id,
+                        'type': 'trajectory_blocked',
+                        'content': f'Le robot {self.robot_id} n\'a pas pu terminer sa trajectoire (obstacle détecté). Veuillez définir une nouvelle trajectoire.'
+                    }
+                    user_msg.data = json.dumps(message_data)
+                    self.message_pub.publish(user_msg)
+                    self.get_logger().info(f"[{self.robot_id}] Published trajectory failure message to user")
+            
+            self.publish_state(RobotState.WAITING)
+            
+        except json.JSONDecodeError:
+            # Backward compatibility: old format was just a string
+            self.get_logger().info(f"[{self.robot_id}] Action completed (legacy format)")
+            self.publish_state(RobotState.WAITING)
+        except Exception as e:
+            self.get_logger().error(f"[{self.robot_id}] Error handling done message: {e}")
+            self.publish_state(RobotState.WAITING)
 
 
 def main(args: Optional[list] = None) -> None:

@@ -57,6 +57,18 @@ h1 {
   transform: translate(-50%, -50%);
   border: 4px solid #333;
   box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
+
+  canvas {
+    cursor: default;
+    
+    &.geofence-mode {
+      cursor: crosshair;
+    }
+    
+    &.drawing-geofence {
+      cursor: crosshair;
+    }
+  }
 }
 
 .history-button {

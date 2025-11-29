@@ -124,6 +124,11 @@ class ServerDispatcher(Node):
         self.status_sub = self.create_subscription(
             String, '/fleet/status', self.status_callback, 10
         )
+        
+        # Abonnement aux messages utilisateur (échecs de trajectoire, etc.)
+        self.message_sub = self.create_subscription(
+            String, '/fleet/messages', self.message_callback, 10
+        )
 
         # Nav2 action clients for each robot
         self.nav_clients = {}
@@ -136,6 +141,9 @@ class ServerDispatcher(Node):
         self.battery_subscriptions = {}
         self._battery_warned = False
         self._battery_ready_logged = False
+        
+        # Geofence command publishers for each robot
+        self.geofence_publishers = {}
 
     def send_command(self, target: str, command: str):
         msg = String()
@@ -163,6 +171,28 @@ class ServerDispatcher(Node):
 
         except Exception as e:
             self.get_logger().error(f"Failed to parse status: {e}")
+    
+    def message_callback(self, msg: String):
+        """Handle user messages from robots (trajectory failures, etc.)"""
+        try:
+            data = json.loads(msg.data)
+            robot_id = data.get('robot_id', 'unknown')
+            msg_type = data.get('type', 'info')
+            content = data.get('content', '')
+            
+            self.get_logger().info(f"Received message from {robot_id}: [{msg_type}] {content}")
+            
+            # Send message to all connected clients via WebSocket
+            payload = {
+                "type": msg_type,
+                "content": content
+            }
+            
+            loop = asyncio.get_running_loop()
+            loop.create_task(manager_ws.send_message(payload))
+            
+        except Exception as e:
+            self.get_logger().error(f"Failed to parse message: {e}")
 
     def _ensure_battery_subscription(self, robot_id: str):
         if (not robot_id) or robot_id == 'unknown' or robot_id in self.battery_subscriptions:
@@ -340,3 +370,22 @@ class ServerDispatcher(Node):
     def get_start_position(self, robot_id: str) -> dict | None:
         """Get the start position for a robot"""
         return self.start_positions.get(robot_id)
+
+    def publish_geofence_command(self, robot_id: str, command: str):
+        try:
+            # Create publisher for this robot if it doesn't exist
+            topic_name = f"/{robot_id}/geofence_cmd"
+            if robot_id not in self.geofence_publishers:
+                self.geofence_publishers[robot_id] = self.create_publisher(
+                    String, topic_name, 10
+                )
+                self.get_logger().info(f"Created geofence publisher for {topic_name}")
+            
+            # Publish the command
+            msg = String()
+            msg.data = command
+            self.geofence_publishers[robot_id].publish(msg)
+            self.get_logger().info(f"Published geofence command to {topic_name}: {command}")
+            
+        except Exception as e:
+            self.get_logger().error(f"Failed to publish geofence command to {robot_id}: {e}")

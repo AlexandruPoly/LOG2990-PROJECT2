@@ -33,6 +33,8 @@ setup(
             'battery_sim = limo_main.battery_sim_node:main',
             'trajectory_follower_node = limo_main.trajectory_follower_node:main',
             'map_converter = limo_main.map_converter:main',
+            'keepout_zone_node = limo_main.keepout_zone_node:main',
+            'geofence_monitor_node = limo_main.geofence_monitor_node:main',
         ],
     },
 )
