@@ -38,16 +38,22 @@ class MultiRobotGoalConverter(Node):
     def map_callback(self, msg):
         if self.merged_map_origin is None:
             self.merged_map_origin = msg.info.origin
+            # store the frame id published with the merged map (may be 'map')
+            self.merged_map_frame = msg.header.frame_id
             self.get_logger().info(f"Merged Map Origin received: x={self.merged_map_origin.position.x}, y={self.merged_map_origin.position.y}")
 
     def limo1_map_callback(self, msg):
         if self.limo1_origin is None:
             self.limo1_origin = msg.info.origin
+            # adapt to whatever frame the limo1 map is published in (could be 'map' after config change)
+            self.limo1_frame = msg.header.frame_id
             self.get_logger().info(f"Limo1 Map Origin received: x={self.limo1_origin.position.x}, y={self.limo1_origin.position.y}")
 
     def limo2_map_callback(self, msg):
         if self.limo2_origin is None:
             self.limo2_origin = msg.info.origin
+            # adapt to whatever frame the limo2 map is published in
+            self.limo2_frame = msg.header.frame_id
             self.get_logger().info(f"Limo2 Map Origin received: x={self.limo2_origin.position.x}, y={self.limo2_origin.position.y}")
 
     def goal_callback(self, msg):

@@ -149,11 +149,13 @@ export class MapManagerService {
   // --- LOGIC: UPDATES ---
 
   updateMap(map: WsMapUpdate) {
-    if (map.robot === 'limo2') return; // Changer  pour limo2/limo1
-    this.map = map;
+    // Only accept the merged map on the client; ignore per-robot maps
+    if (map.robot !== 'merged') return;
 
-    // PERFORMANCE: On génère l'image de la carte UNE SEULE FOIS ici
+    // Store as current map, generate offscreen image and redraw
+    this.map = map;
     this.generateOffscreenMap(map);
+    this.draw();
   }
 
   updatePose(pose: WsRobotPose) {
@@ -229,6 +231,10 @@ export class MapManagerService {
       scaledW,
       scaledH,
     );
+
+  // Draw map label in top-left of map area
+  const singleLabel = this.map?.robot || 'map';
+  this.drawMapLabel(ctx, singleLabel, this.transform.offsetX + 8, this.transform.offsetY + 18);
 
     return ctx;
   }
@@ -421,6 +427,33 @@ export class MapManagerService {
       ctx.fillText((index + 1).toString(), screenPos.x, screenPos.y);
     });
 
+    ctx.restore();
+  }
+
+  /** Draw a small semi-transparent label for a map at canvas coords (x,y) */
+  private drawMapLabel(ctx: CanvasRenderingContext2D, label: string, x: number, y: number) {
+    ctx.save();
+    const fontSize = 14;
+    ctx.font = `bold ${fontSize}px Arial`;
+    ctx.textBaseline = 'top';
+    ctx.textAlign = 'left';
+
+    const paddingX = 8;
+    const paddingY = 6;
+    const metrics = ctx.measureText(label);
+    const textW = metrics.width;
+    const textH = fontSize; // approximate
+
+    const rectW = textW + paddingX * 2;
+    const rectH = textH + paddingY * 2;
+
+    // Background box
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
+    ctx.fillRect(x - paddingX, y - paddingY, rectW, rectH);
+
+    // Text
+    ctx.fillStyle = '#fff';
+    ctx.fillText(label, x, y - paddingY / 2);
     ctx.restore();
   }
 

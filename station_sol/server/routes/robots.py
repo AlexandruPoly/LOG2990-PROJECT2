@@ -42,7 +42,6 @@ def start(req: schemas.MultiRobotRequest,
     resp["mission_id"] = add_res.get("mission_id")
     return resp
 
-
 @router.post("/stop")
 def stop(req: schemas.MultiRobotRequest, server_node=Depends(get_server_node)):
     return _send_command(server_node, req.robot_ids, "STOP_MISSION")

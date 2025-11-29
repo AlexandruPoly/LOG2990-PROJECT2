@@ -43,6 +43,10 @@ class MapManager(Node):
         self.sub_robot2 = self.create_subscription(
             OccupancyGrid, '/limo2/map', self.map_callback_limo2, qos_map)
 
+        # Also listen to merged/global map topic (if present)
+        self.sub_merged = self.create_subscription(
+            OccupancyGrid, '/map', self.map_callback_merged, qos_map)
+
         # --- ROBOT POSE SUBS ---
         self.pose1 = self.create_subscription(
             PoseStamped, '/limo1/tracked_pose', self.pose_callback_limo1, qos_pose)
@@ -59,6 +63,11 @@ class MapManager(Node):
     def map_callback_limo2(self, msg):
         self.map_data["limo2"] = msg
         self.send_map_update("limo2", msg)
+
+    def map_callback_merged(self, msg):
+        # store merged map under a separate key and broadcast as 'merged'
+        self.map_data["merged"] = msg
+        self.send_map_update("merged", msg)
 
     def send_map_update(self, robot, msg):
         arr = np.array(msg.data, dtype=np.int8)
