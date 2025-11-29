@@ -20,6 +20,7 @@ class RobotCommand:
     STOP_MISSION = 'STOP_MISSION'
     SEND_GOAL_POSE = 'SEND_GOAL_POSE'
     FOLLOW_TRAJECTORY = 'FOLLOW_TRAJECTORY'
+    CONVERT_MAP_GOAL = 'CONVERT_MAP_GOAL'
 
 # MACHINE À ÉTATS (Mermaid)
 # -----------------------------------------------------------------------------
@@ -66,6 +67,8 @@ class DispatchNode(Node):
         self.start_mission_pub = self.create_publisher(String, 'start_mission', 10)
         self.stop_mission_pub = self.create_publisher(String, 'stop_mission', 10)
         self.trajectory_pub = self.create_publisher(String, 'follow_trajectory', 10)
+        self.convert_map_pub = self.create_publisher(String, 'convert_map', 10)
+        
         # Create publisher for status updates
         self.status_pub = self.create_publisher(String, '/fleet/status', 10)
         # Create publisher for user messages
@@ -135,6 +138,11 @@ class DispatchNode(Node):
             elif command == RobotCommand.FOLLOW_TRAJECTORY:
                 waypoints = data.get('waypoints', [])
                 self._handle_follow_trajectory(waypoints)
+            elif command == RobotCommand.CONVERT_MAP_GOAL:
+                x = data.get('x', 0.0)
+                y = data.get('y', 0.0)
+                angle = data.get('angle', 0.0)
+                self._handle_convertMapGoal(x, y, angle)
             else:
                 self.get_logger().warn(f"Unknown command: {command}") 
         except json.JSONDecodeError as e:
@@ -171,6 +179,10 @@ class DispatchNode(Node):
         self.trajectory_pub.publish(msg)
         self.publish_state(RobotState.IN_MISSION)
         self.get_logger().info(f"[{self.robot_id}] Started trajectory following")
+
+    def _handle_convertMapGoal(self, x: float, y: float, angle: float) -> None:
+        self.get_logger().info(f"[{self.robot_id}] Sending goal pose: x={x}, y={y}, angle={angle}")
+        self.convert_map_pub.publish(String(data=json.dumps({"x": x, "y": y, "angle": angle})))
 
     def on_done(self, msg: String) -> None:
         """Handle trajectory completion/failure"""
