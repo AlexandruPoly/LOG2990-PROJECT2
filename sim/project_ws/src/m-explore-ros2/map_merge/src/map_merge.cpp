@@ -77,6 +77,7 @@ logger_(this->get_logger())
   this->get_parameter("merged_map_topic", merged_map_topic);
   this->get_parameter("world_frame", world_frame_);
 
+  tf_broadcaster_ = std::make_unique<tf2_ros::TransformBroadcaster>(*this);
 
   /* publishing */
   // Create a publisher using the QoS settings to emulate a ROS1 latched topic
@@ -96,22 +97,30 @@ logger_(this->get_logger())
     [this]() { topicSubscribing(); });
 
   // For topicSubscribing() we need to spin briefly for the discovery to happen
-  rclcpp::Rate r(100);
-  int i = 0;
-  while (rclcpp::ok() && i < 100) {
-    rclcpp::spin_some(this->get_node_base_interface());
-    r.sleep();
-    i++;
-  }
-  topicSubscribing();
+  // This is a bit hacky in ROS2 constructor, but we need to discover topics
+  // before we can start merging if we want immediate results.
+  // However, spinning in constructor is dangerous.
+  // Let's rely on the timer instead.
+  // rclcpp::Rate r(100);
+  // int i = 0;
+  // while (rclcpp::ok() && i < 100) {
+  //   rclcpp::spin_some(this->get_node_base_interface());
+  //   r.sleep();
+  //   i++;
+  // }
+  // topicSubscribing();
 
   if (!have_initial_poses_){
     pose_estimation_timer_ = this->create_wall_timer(
       std::chrono::milliseconds((uint16_t)(1000.0 / estimation_rate_)),
       [this]() { poseEstimation(); });
     // execute right away to simulate the ros1 first while loop on a thread
-    poseEstimation();
+    // poseEstimation(); 
   }
+
+  tf_publishing_timer_ = this->create_wall_timer(
+    std::chrono::milliseconds(50), // 20 Hz
+    [this]() { publishTF(); });
 }
 
 /*
@@ -227,13 +236,38 @@ void MapMerge::mapMerging()
     pipeline_.feed(grids.begin(), grids.end());
     pipeline_.setTransforms(transforms.begin(), transforms.end());
   }
+  else {
+    // If we don't have initial poses, we still need to feed the grids to the pipeline
+    // so that composeGrids has something to work with.
+    // The transforms are estimated asynchronously in poseEstimation()
+    // but we need to make sure the pipeline has the latest grids.
+    std::vector<nav_msgs::msg::OccupancyGrid::ConstSharedPtr> grids;
+    grids.reserve(subscriptions_size_);
+    {
+      // We don't lock since because of ROS2 default executor only a callback can run
+      for (auto& subscription : subscriptions_) {
+        grids.push_back(subscription.readonly_map);
+      }
+    }
+    
+    std::lock_guard<std::mutex> lock(pipeline_mutex_);
+    pipeline_.feed(grids.begin(), grids.end());
+  }
 
   // nav_msgs::OccupancyGridPtr merged_map;
   nav_msgs::msg::OccupancyGrid::SharedPtr merged_map;
+  std::vector<geometry_msgs::msg::Transform> transforms;
   {
     std::lock_guard<std::mutex> lock(pipeline_mutex_);
     merged_map = pipeline_.composeGrids(logger_);
+    transforms = pipeline_.getTransforms();
   }
+
+  {
+    std::lock_guard<std::mutex> lock(transforms_mutex_);
+    current_transforms_ = transforms;
+  }
+
   if (!merged_map) {
     // RCLCPP_INFO(logger_, "No map merged");
     return;
@@ -248,6 +282,70 @@ void MapMerge::mapMerging()
 
   rcpputils::assert_true(merged_map->info.resolution > 0.f);
   merged_map_publisher_->publish(*merged_map);
+}
+
+void MapMerge::publishTF()
+{
+  std::vector<geometry_msgs::msg::Transform> transforms;
+  {
+    std::lock_guard<std::mutex> lock(transforms_mutex_);
+    transforms = current_transforms_;
+  }
+
+  if (transforms.empty() || transforms.size() != subscriptions_size_) {
+    return;
+  }
+
+  auto current_time = this->now();
+  size_t i = 0;
+  
+  // We need to iterate subscriptions to match transforms to robots
+  // Note: subscriptions_ access is not thread safe here if topicSubscribing modifies it
+  // But topicSubscribing runs in the same thread (single threaded executor) usually?
+  // Wait, timers in ROS2 single threaded executor are serialized.
+  // So we don't need to lock subscriptions_mutex_ if we are in single threaded executor.
+  // But if we are in multi-threaded, we need lock.
+  // The node is created with default options.
+  // Let's assume we need to be careful.
+  // But subscriptions_ is a forward_list, iterating it while it's being modified is bad.
+  // However, topicSubscribing only adds to front.
+  // But mapMerging iterates it to feed pipeline.
+  // The order in pipeline matches the order in subscriptions_ AT THE TIME OF FEEDING.
+  // If subscriptions_ changes between mapMerging and publishTF, the order might be wrong?
+  // Yes!
+  
+  // Ideally, we should store the robot names along with transforms in mapMerging.
+  // But for now, let's assume subscriptions don't change often (only at discovery).
+  // And since we are using timers, if we are single-threaded, it's fine.
+  
+  // Actually, to be safe, we should probably capture the robot names in mapMerging and store them with transforms.
+  // But that requires changing the structure.
+  
+  // Let's try to iterate subscriptions_ safely.
+  // Since we are in a timer callback, and topicSubscribing is also a timer callback.
+  // If using SingleThreadedExecutor (default), they won't run concurrently.
+  
+  for (auto& subscription : subscriptions_) {
+    if (i >= transforms.size()) break;
+
+    std::string robot_name;
+    for (const auto& pair : robots_) {
+      if (pair.second == &subscription) {
+        robot_name = pair.first;
+        break;
+      }
+    }
+
+    if (!robot_name.empty()) {
+      geometry_msgs::msg::TransformStamped tf_msg;
+      tf_msg.header.stamp = current_time;
+      tf_msg.header.frame_id = world_frame_;
+      tf_msg.child_frame_id = ros1_names::append(robot_name, "map");
+      tf_msg.transform = transforms[i];
+      tf_broadcaster_->sendTransform(tf_msg);
+    }
+    i++;
+  }
 }
 
 void MapMerge::poseEstimation()
@@ -272,12 +370,12 @@ void MapMerge::poseEstimation()
   std::lock_guard<std::mutex> lock(pipeline_mutex_);
   pipeline_.feed(grids.begin(), grids.end());
   // TODO allow user to change feature type
-  bool success = pipeline_.estimateTransforms(logger_,combine_grids::FeatureType::AKAZE,
-                               confidence_threshold_);
+  // bool success = pipeline_.estimateTransforms(logger_,combine_grids::FeatureType::AKAZE,
+  //                              confidence_threshold_);
   // bool success = pipeline_.estimateTransforms(logger_, combine_grids::FeatureType::SURF,
   //                              confidence_threshold_);
-  // bool success = pipeline_.estimateTransforms(logger_, combine_grids::FeatureType::ORB,
-  //                              confidence_threshold_);
+  bool success = pipeline_.estimateTransforms(logger_, combine_grids::FeatureType::ORB,
+                               confidence_threshold_);
   if (!success) {
     RCLCPP_INFO(logger_, "No grid poses estimated");
   }

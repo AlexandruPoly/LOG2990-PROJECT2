@@ -32,6 +32,7 @@ setup(
             'sensor_logger = limo_main.sensor_logger_node:main',
             'battery_sim = limo_main.battery_sim_node:main',
             'trajectory_follower_node = limo_main.trajectory_follower_node:main',
+            'map_converter = limo_main.map_converter:main',
         ],
     },
 )
