@@ -3,37 +3,31 @@ from rclpy.node import Node
 from rclpy.duration import Duration
 from tf2_ros import Buffer, TransformListener, LookupException, ConnectivityException, ExtrapolationException
 from geometry_msgs.msg import PoseStamped
+from std_msgs.msg import String
 import tf2_geometry_msgs
 import math
+import json
 from nav_msgs.msg import OccupancyGrid
 
 class MultiRobotGoalConverter(Node):
     def __init__(self):
         super().__init__('multi_robot_goal_converter')
         
-        self.declare_parameter('target_robot', 'all')
-        
-        self.limo1_frame = 'limo1/map'
-        self.limo2_frame = 'limo2/map'
-        
         self.tf_buffer = Buffer()
         self.tf_listener = TransformListener(self.tf_buffer, self)
         
-        # TODO : CHANGER POUR RECEVOIR LES COORDONNÉES AUTREMENT
-        self.subscription = self.create_subscription(PoseStamped, '/goal_pose', self.goal_callback, 10)
+        self.subscription = self.create_subscription(String, 'convert_map', self.convert_map_callback, 10)
         
         self.map_sub = self.create_subscription(OccupancyGrid, '/map', self.map_callback, 10)
-        self.limo1_map_sub = self.create_subscription(OccupancyGrid, '/limo1/map', self.limo1_map_callback, 10)
-        self.limo2_map_sub = self.create_subscription(OccupancyGrid, '/limo2/map', self.limo2_map_callback, 10)
+        self.local_map_sub = self.create_subscription(OccupancyGrid, 'map', self.local_map_callback, 10)
         
         self.merged_map_origin = None
-        self.limo1_origin = None
-        self.limo2_origin = None
-
-        self.limo1_pub = self.create_publisher(PoseStamped, '/limo1/goal_pose', 10)
-        self.limo2_pub = self.create_publisher(PoseStamped, '/limo2/goal_pose', 10)
+        self.local_map_origin = None
+        self.local_map_frame = None
         
-        self.get_logger().info('MultiRobotGoalConverter initialized. Listening on /goal_pose')
+        self.goal_pub = self.create_publisher(PoseStamped, 'goal_pose', 10)
+        
+        self.get_logger().info(f'MultiRobotGoalConverter initialized in namespace: {self.get_namespace()}')
 
     def map_callback(self, msg):
         if self.merged_map_origin is None:
@@ -42,29 +36,40 @@ class MultiRobotGoalConverter(Node):
             self.merged_map_frame = msg.header.frame_id
             self.get_logger().info(f"Merged Map Origin received: x={self.merged_map_origin.position.x}, y={self.merged_map_origin.position.y}")
 
-    def limo1_map_callback(self, msg):
-        if self.limo1_origin is None:
-            self.limo1_origin = msg.info.origin
-            # adapt to whatever frame the limo1 map is published in (could be 'map' after config change)
-            self.limo1_frame = msg.header.frame_id
-            self.get_logger().info(f"Limo1 Map Origin received: x={self.limo1_origin.position.x}, y={self.limo1_origin.position.y}")
+    def local_map_callback(self, msg):
+        if self.local_map_origin is None:
+            self.local_map_origin = msg.info.origin
+            self.local_map_frame = msg.header.frame_id
+            self.get_logger().info(f"Local Map Origin received: x={self.local_map_origin.position.x}, y={self.local_map_origin.position.y}, frame={self.local_map_frame}")
 
-    def limo2_map_callback(self, msg):
-        if self.limo2_origin is None:
-            self.limo2_origin = msg.info.origin
-            # adapt to whatever frame the limo2 map is published in
-            self.limo2_frame = msg.header.frame_id
-            self.get_logger().info(f"Limo2 Map Origin received: x={self.limo2_origin.position.x}, y={self.limo2_origin.position.y}")
+    def convert_map_callback(self, msg):
+        try:
+            data = json.loads(msg.data)
+            x = data.get('x', 0.0)
+            y = data.get('y', 0.0)
+            angle = data.get('angle', 0.0)
+            
+            self.get_logger().info(f'Received convert_map request: x={x}, y={y}, angle={angle}')
+            
+            if self.local_map_frame is None:
+                self.get_logger().warn('Local map frame not yet received, cannot convert.')
+                return
 
-    def goal_callback(self, msg):
-        self.get_logger().info(f'Received goal in frame: {msg.header.frame_id}')
-        
-        target_robot = self.get_parameter('target_robot').get_parameter_value().string_value
-
-        if target_robot == 'limo1':
-            self.convert_and_publish(msg, self.limo1_frame, self.limo1_pub, self.limo1_origin)
-        else:
-            self.convert_and_publish(msg, self.limo2_frame, self.limo2_pub, self.limo2_origin)
+            # Create PoseStamped in 'map' frame (assuming global coords are in 'map')
+            pose = PoseStamped()
+            pose.header.stamp = self.get_clock().now().to_msg()
+            pose.header.frame_id = 'map' # Global map frame
+            pose.pose.position.x = x
+            pose.pose.position.y = y
+            
+            # Convert angle to quaternion
+            pose.pose.orientation.w = math.cos(angle / 2.0)
+            pose.pose.orientation.z = math.sin(angle / 2.0)
+            
+            self.convert_and_publish(pose, self.local_map_frame, self.goal_pub, self.local_map_origin)
+            
+        except json.JSONDecodeError:
+            self.get_logger().error('Failed to decode JSON from convert_map')
 
     def convert_and_publish(self, pose, target_frame, publisher, local_origin=None):
         try:
@@ -115,8 +120,7 @@ class MultiRobotGoalConverter(Node):
             new_pose.pose.orientation.x = 0.0
             new_pose.pose.orientation.y = 0.0
             
-            # Juste là à titre de test, mais on va l'enlever despaaaaacito
-            # publisher.publish(new_pose)
+            publisher.publish(new_pose)
                 
         except (LookupException, ConnectivityException, ExtrapolationException) as e:
             self.get_logger().error(f'Transform error: {e}')
