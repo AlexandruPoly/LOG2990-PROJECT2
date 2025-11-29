@@ -219,7 +219,7 @@ global_costmap:
     ros__parameters:
       update_frequency: 15.0
       publish_frequency: 1.0
-      global_frame: map
+      global_frame:  $(var namespace)/map
       robot_base_frame: $(var namespace)/base_footprint
       use_sim_time: False
       footprint: "[[0.161, 0.110], [0.161, -0.110], [-0.161, -0.110], [-0.161, 0.110]]"
