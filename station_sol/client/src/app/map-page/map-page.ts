@@ -51,6 +51,14 @@ export class MapPageComponent implements OnInit, AfterViewInit, OnDestroy {
   ngOnInit() {
     this.sub.add(this.logsSocket.connect().subscribe((log) => this.logs.push(log)));
 
+    // Propagation depuis MapManager: si la sélection change dans le service (ex: clic sur la map),
+    // on met à jour l'ID sélectionné dans la page pour garder l'UI synchronisée.
+    this.sub.add(
+      this.mapManager.selectedRobot$.subscribe((robotId) => {
+        this.selectedRobotId = robotId;
+      }),
+    );
+
     this.sub.add(
       // Update primary status from presence stream
       this.presenceSocket.connect().subscribe((_isPrimary) => {
@@ -116,6 +124,7 @@ export class MapPageComponent implements OnInit, AfterViewInit, OnDestroy {
 
   selectRobot(robotId: string) {
     this.selectedRobotId = robotId;
+    this.mapManager.selectRobot(robotId);
   }
 
   getBatteryPercent(robot: WsRobotStatus | undefined): string | null {

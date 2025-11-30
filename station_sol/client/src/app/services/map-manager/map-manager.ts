@@ -4,7 +4,7 @@ import { RobotsPoseSocketService } from '@app/services/websocket/robots-pose-soc
 import { TrajectoryService } from '@app/services/state/trajectory.service';
 import { Waypoint } from '@app/models/api-types';
 import { WsMapUpdate, WsRobotPose } from 'types/websocket';
-import { Subscription } from 'rxjs';
+import { Subscription, BehaviorSubject } from 'rxjs';
 
 // Interfaces claires pour le typage
 interface Point {
@@ -53,6 +53,9 @@ export class MapManagerService {
   // Trajectory waypoints in world coordinates
   trajectoryWaypoints: Waypoint[] = [];
   private selectedRobot: string | null = null;
+  // Observable pour propager la sélection de robot vers les composants parents
+  private _selectedRobot$ = new BehaviorSubject<string | null>(null);
+  public readonly selectedRobot$ = this._selectedRobot$.asObservable();
 
   // Config
   private readonly COLORS = {
@@ -468,6 +471,7 @@ export class MapManagerService {
     const robot = this.getRobotAtPixel(px, py);
     if (robot) {
       this.selectRobot(robot);
+      
       return;
     }
 
@@ -523,6 +527,8 @@ export class MapManagerService {
   selectRobot(robot: string | null) {
     this.selectedRobot = this.selectedRobot === robot ? null : robot;
     this.draw();
+    // Propager la sélection vers l'extérieur (pages / composants abonnés)
+    this._selectedRobot$.next(this.selectedRobot);
   }
 
   isRobotOutsideGeofence(robot: string): boolean {
