@@ -43,7 +43,6 @@
 
 #include <opencv2/stitching/detail/matchers.hpp>
 #include <opencv2/stitching/detail/motion_estimators.hpp>
-#include <cmath>
 
 #include "estimation_internal.h"
 
@@ -70,11 +69,6 @@ bool MergingPipeline::estimateTransforms(rclcpp::Logger logger,
     return true;
   }
 
-  if (has_stable_transforms_) {
-    RCLCPP_DEBUG(logger, "[estimateTransforms] stable transforms already found, skipping estimation");
-    return true;
-  }
-
   /* find features in images */
   RCLCPP_DEBUG(logger, "[estimateTransforms] computing features");
   image_features.reserve(images_.size());
@@ -92,63 +86,6 @@ bool MergingPipeline::estimateTransforms(rclcpp::Logger logger,
 
   /* find corespondent features */
   RCLCPP_DEBUG(logger, "[estimateTransforms] pairwise matching features");
-  
-  // Check if we have enough features to proceed with matching
-  // The crash happens in runKnnSearch_ when knn > index_->size()
-  // AffineBestOf2NearestMatcher uses knn=2 by default (BestOf2Nearest)
-  // So we need at least 2 features in the images being matched against.
-  // However, the matcher iterates over all pairs. If one image has < 2 features, 
-  // matching against it might crash if the implementation doesn't check.
-  
-  bool enough_features = true;
-  size_t idx = 0;
-  for (const auto& feat : image_features) {
-    if (feat.keypoints.size() < 2) {
-      // Not enough features in this image to be a target for 2-NN matching
-      // This might cause the crash in OpenCV's flann matcher
-      // We should probably skip matching or handle it gracefully.
-      // But since we can't easily skip just one pair in the standard matcher call,
-      // we might need to be conservative.
-      // Actually, let's just warn and return true (no transform found yet)
-      // instead of crashing.
-      RCLCPP_WARN(logger, "[estimateTransforms] Map %lu (size %dx%d) has %lu features. Not enough...", 
-          idx,
-          images_[idx].cols,
-          images_[idx].rows,
-          feat.keypoints.size());
-      enough_features = false;
-      break;
-    }
-    idx++;
-  }
-
-  if (!enough_features) {
-    // If we can't match, we can't estimate transforms.
-    // But we might want to publish *something* if requested.
-    // For now, let's just return true (success, but no transforms found/updated)
-    // effectively keeping previous transforms or identity if none.
-    
-    // If we want to force identity when no features are found (to show maps on top of each other)
-    if (transforms_.empty()) {
-        transforms_.resize(images_.size());
-        
-        double max_width = 0;
-        for (const auto& img : images_) { if (img.cols > max_width) max_width = static_cast<double>(img.cols); }
-        if (max_width == 0) max_width = 100.0;
-
-        for (size_t i = 0; i < images_.size(); ++i) {
-            // Initialize with a large offset to separate maps (Island mode)
-            // instead of stacking them on top of each other.
-            // This allows exploration without false obstacles from other maps.
-            // Offset is in pixels.
-            // We shift along X axis.
-            transforms_[i] = cv::Mat::eye(3, 3, CV_64F);
-            transforms_[i].at<double>(0, 2) = i * (max_width * 1.5); 
-        }
-    }
-    return true;
-  }
-
   (*matcher)(image_features, pairwise_matches);
   matcher = {};
 
@@ -165,40 +102,44 @@ bool MergingPipeline::estimateTransforms(rclcpp::Logger logger,
   // avoid setting empty grid as reference frame, in case some maps never
   // arrive. If all is empty just set null transforms.
   if (good_indices.size() == 1) {
-    if (!has_stable_transforms_) {
-      transforms_.clear();
-      transforms_.resize(images_.size());
+    transforms_.clear();
+    transforms_.resize(images_.size());
 
-      double max_width = 0;
-      for (const auto& img : images_) { if (img.cols > max_width) max_width = static_cast<double>(img.cols); }
-      if (max_width == 0) max_width = 100.0;
+    // Making some tests to see if it is better to just return false if no match is found
+    // and not clear the last good transforms found
+    // if (images_.size() != transforms_.size()) {
+    //   transforms_.clear();
+    //   transforms_.resize(images_.size());
+    // }
+    // return false;
 
-      for (size_t i = 0; i < images_.size(); ++i) {
+    for (size_t i = 0; i < images_.size(); ++i) {
+      if (!images_[i].empty()) {
+        // set identity
         transforms_[i] = cv::Mat::eye(3, 3, CV_64F);
-        transforms_[i].at<double>(0, 2) = i * (max_width * 1.5);
+        break;
       }
-      RCLCPP_INFO(logger, "[estimateTransforms] No match yet, using separated transforms (islands)");
-    } else {
-      RCLCPP_INFO(logger, "[estimateTransforms] Lost matches, keeping previous stable transforms");
     }
+    // RCLCPP_INFO(logger, "[estimateTransforms] No match found between maps, setting first non-empty grid as reference frame");
     return true;
   }
 
-  // Experimental: should we keep only the best confidence match overall?
-  bool max_confidence_achieved_surpassed = false;
-  for (auto &match_info : pairwise_matches) {
-    RCLCPP_INFO(logger, "[estimateTransforms] match info: %f", match_info.confidence);
-    if (match_info.confidence > max_confidence_achieved_){
-      max_confidence_achieved_surpassed = true;
-      max_confidence_achieved_ = match_info.confidence;
-    }
-  }
-  if (!max_confidence_achieved_surpassed) {
-    RCLCPP_INFO(logger, "[estimateTransforms] Max confidence achieved not surpassed, not using matching");
-    return false;
-  }
-  else
-    RCLCPP_INFO(logger, "[estimateTransforms] Max confidence achieved surpassed, optimizing");
+  // // Experimental: should we keep only the best confidence match overall?
+  // bool max_confidence_achieved_surpassed = false;
+  // for (auto &match_info : pairwise_matches) {
+  //   RCLCPP_INFO(logger, "[estimateTransforms] match info: %f", match_info.confidence);
+  //   if (match_info.confidence > max_confidence_achieved_){
+  //     max_confidence_achieved_surpassed = true;
+  //     max_confidence_achieved_ = match_info.confidence;
+  //   }
+  // }
+  // if (!max_confidence_achieved_surpassed) {
+  //   RCLCPP_INFO(logger, "[estimateTransforms] Max confidence achieved not surpassed, not using matching");
+  //   return false;
+  // }
+  // else
+  //   RCLCPP_INFO(logger, "[estimateTransforms] Max confidence achieved surpassed, optimizing");
+
 
   /* estimate transform */
   RCLCPP_DEBUG(logger, "[estimateTransforms] calculating transforms in global reference frame");
@@ -221,24 +162,13 @@ bool MergingPipeline::estimateTransforms(rclcpp::Logger logger,
 
   transforms_.clear();
   transforms_.resize(images_.size());
-  
-  double max_width = 0;
-  for (const auto& img : images_) { if (img.cols > max_width) max_width = static_cast<double>(img.cols); }
-  if (max_width == 0) max_width = 100.0;
-
-  // Initialize all with offsets (Island mode)
-  for (size_t k = 0; k < images_.size(); ++k) {
-      transforms_[k] = cv::Mat::eye(3, 3, CV_64F);
-      transforms_[k].at<double>(0, 2) = k * (max_width * 1.5);
-  }
-
   size_t i = 0;
   for (auto& j : good_indices) {
     // we want to work with transforms as doubles
     transforms[i].R.convertTo(transforms_[static_cast<size_t>(j)], CV_64F);
     ++i;
   }
-  has_stable_transforms_ = true;
+
   return true;
 }
 
@@ -319,96 +249,25 @@ std::vector<geometry_msgs::msg::Transform> MergingPipeline::getTransforms() cons
   std::vector<geometry_msgs::msg::Transform> result;
   result.reserve(transforms_.size());
 
-  for (size_t i = 0; i < transforms_.size(); ++i) {
-    const cv::Mat &transform = transforms_[i];
-    geometry_msgs::msg::Transform ros_transform;
-
-    // 1) Si la matrice est vide → transform "invalide"
+  for (auto& transform : transforms_) {
     if (transform.empty()) {
-      result.emplace_back();  // transform par défaut (tout à 0)
+      result.emplace_back();
       continue;
     }
 
     rcpputils::require_true(transform.type() == CV_64F);
+    geometry_msgs::msg::Transform ros_transform;
+    ros_transform.translation.x = transform.at<double>(0, 2);
+    ros_transform.translation.y = transform.at<double>(1, 2);
+    ros_transform.translation.z = 0.;
 
-    // 2) Garde-fou : détecter les NaN dans la matrice
-    bool has_nan = false;
-    for (int r = 0; r < transform.rows && !has_nan; ++r) {
-      for (int c = 0; c < transform.cols; ++c) {
-        if (std::isnan(transform.at<double>(r, c))) {
-          has_nan = true;
-          break;
-        }
-      }
-    }
-
-    if (has_nan) {
-      // On logge et on met une transform identité pour ne pas casser TF
-      RCLCPP_WARN(
-        rclcpp::get_logger("merging_pipeline"),
-        "[getTransforms] NaN detected in transform matrix %zu, using identity", i);
-
-      ros_transform.translation.x = 0.0;
-      ros_transform.translation.y = 0.0;
-      ros_transform.translation.z = 0.0;
-      ros_transform.rotation.w = 1.0;
-      ros_transform.rotation.x = 0.0;
-      ros_transform.rotation.y = 0.0;
-      ros_transform.rotation.z = 0.0;
-
-      result.push_back(ros_transform);
-      continue;
-    }
-
-    // 3) Traduction (en mètres)
-    double resolution = 0.05;  // fallback
-    if (i < grids_.size() && grids_[i]) {
-      resolution = grids_[i]->info.resolution;
-    }
-
-    ros_transform.translation.x = transform.at<double>(0, 2) * resolution;
-    ros_transform.translation.y = transform.at<double>(1, 2) * resolution;
-    ros_transform.translation.z = 0.0;
-
-    // 4) Rotation 2D → Yaw → Quaternion
-    double a = transform.at<double>(0, 0);  // ≈ cos(theta)
-    double b = transform.at<double>(1, 0);  // ≈ sin(theta)
-
-    // Garde-fou : si a ou b sont NaN (au cas où) → identité
-    if (std::isnan(a) || std::isnan(b)) {
-      RCLCPP_WARN(
-        rclcpp::get_logger("merging_pipeline"),
-        "[getTransforms] NaN in rotation part for transform %zu, forcing identity rotation", i);
-
-      ros_transform.rotation.w = 1.0;
-      ros_transform.rotation.x = 0.0;
-      ros_transform.rotation.y = 0.0;
-      ros_transform.rotation.z = 0.0;
-
-      result.push_back(ros_transform);
-      continue;
-    }
-
-    // Angle yaw en 2D
-    double theta = std::atan2(b, a);  // plus stable que les formules avec sqrt
-
-    double half = 0.5 * theta;
-    double w = std::cos(half);
-    double z = std::sin(half);
-
-    // Dernier garde-fou
-    if (std::isnan(w) || std::isnan(z)) {
-      RCLCPP_WARN(
-        rclcpp::get_logger("merging_pipeline"),
-        "[getTransforms] NaN in quaternion for transform %zu, forcing identity rotation", i);
-      w = 1.0;
-      z = 0.0;
-    }
-
-    ros_transform.rotation.w = w;
-    ros_transform.rotation.x = 0.0;
-    ros_transform.rotation.y = 0.0;
-    ros_transform.rotation.z = z;
+    // our rotation is in fact only 2D, thus quaternion can be simplified
+    double a = transform.at<double>(0, 0);
+    double b = transform.at<double>(1, 0);
+    ros_transform.rotation.w = std::sqrt(2. + 2. * a) * 0.5;
+    ros_transform.rotation.x = 0.;
+    ros_transform.rotation.y = 0.;
+    ros_transform.rotation.z = std::copysign(std::sqrt(2. - 2. * a) * 0.5, b);
 
     result.push_back(ros_transform);
   }

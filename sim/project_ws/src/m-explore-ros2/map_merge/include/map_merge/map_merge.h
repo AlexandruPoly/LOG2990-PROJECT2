@@ -49,7 +49,6 @@
 #include <map_msgs/msg/occupancy_grid_update.hpp>
 #include <nav_msgs/msg/occupancy_grid.hpp>
 #include <rclcpp/rclcpp.hpp>
-#include <tf2_ros/transform_broadcaster.h>
 
 #include <boost/thread.hpp>
 
@@ -101,11 +100,6 @@ private:
   rclcpp::TimerBase::SharedPtr map_merging_timer_;
   rclcpp::TimerBase::SharedPtr topic_subscribing_timer_;
   rclcpp::TimerBase::SharedPtr pose_estimation_timer_;
-  rclcpp::TimerBase::SharedPtr tf_publishing_timer_;
-
-  std::unique_ptr<tf2_ros::TransformBroadcaster> tf_broadcaster_;
-  std::vector<geometry_msgs::msg::Transform> current_transforms_;
-  std::mutex transforms_mutex_;
 
   std::string robotNameFromTopic(const std::string& topic);
   // bool isRobotMapTopic(const ros::master::TopicInfo& topic);
@@ -122,7 +116,6 @@ public:
 
   void topicSubscribing();
   void mapMerging();
-  void publishTF();
   /**
    * @brief Estimates initial positions of grids
    * @details Relevant only if initial poses are not known
