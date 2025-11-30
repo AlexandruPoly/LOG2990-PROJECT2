@@ -74,8 +74,8 @@ export class MapPageComponent implements OnInit, AfterViewInit, OnDestroy {
           } else if (robot.robot_id === 'limo2') {
             this.robots[1] = robot;
           }
-          if (!this.selectedRobotId) {
-            this.selectedRobotId = robot.robot_id;
+          if (!this.selectedRobotId && !this.mapManager.currentSelectedRobot) {
+            this.mapManager.selectRobot(robot.robot_id);
           }
         },
       }),
@@ -123,7 +123,10 @@ export class MapPageComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   selectRobot(robotId: string) {
-    this.selectedRobotId = robotId;
+    // If already selected, do nothing — clicking the tab should not toggle selection.
+    if (this.mapManager.currentSelectedRobot === robotId) return;
+
+    // Delegate selection to the MapManager (it will emit through selectedRobot$).
     this.mapManager.selectRobot(robotId);
   }
 
