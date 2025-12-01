@@ -76,7 +76,7 @@
   <div class="robot-line">
     <span>{{ robots[0] ? robots[0].robot_id + ' — ' + (robots[0].state | robotState) : '' }}</span>
     <ng-container *ngIf="robots[0] as robot">
-      <span class="battery" *ngIf="getBatteryPercent(robot) as battery">🔋 {{ battery }}</span>
+      <span class="battery" *ngIf="getBatteryPercent(robot) as battery">🔋 {{ battery }}%</span>
     </ng-container>
   </div>
 </app-moveable>
@@ -95,7 +95,7 @@
   <div class="robot-line">
     <span>{{ robots[1] ? robots[1].robot_id + ' — ' + (robots[1].state | robotState) : '' }}</span>
     <ng-container *ngIf="robots[1] as robot">
-      <span class="battery" *ngIf="getBatteryPercent(robot) as battery">🔋 {{ battery }}</span>
+      <span class="battery" *ngIf="getBatteryPercent(robot) as battery">🔋 {{ battery }}%</span>
     </ng-container>
   </div>
 </app-moveable>

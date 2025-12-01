@@ -83,3 +83,13 @@ COPY start-vnc.sh /usr/local/bin/start-vnc.sh
 RUN chmod +x /usr/local/bin/start-vnc.sh
 
 WORKDIR /ws
+
+# Copy workspace sources and build message package so the image provides /ws/install
+# The named volume `ros_ws_install` will be initialised from this image on first use.
+COPY src /ws/src
+
+# Source ROS and build only the message package to generate C typesupport
+RUN /bin/bash -lc "source /opt/ros/humble/setup.bash && \
+    rosdep update || true && \
+    rosdep install --from-paths src --ignore-src -r -y || true && \
+    colcon build --packages-select limo_msgs --symlink-install"

@@ -14,6 +14,7 @@ import { PresenceSocketService } from '@app/services/websocket/presence-socket.s
 import { WsRobotStatus } from 'types/websocket';
 import { RobotStatePipe } from '@app/pipes/robot-state.pipe';
 import { MapManagerService } from '@app/services/map-manager/map-manager';
+import { RobotsService } from '@app/services/robots/robots';
 
 @Component({
   selector: 'app-map-page',
@@ -28,7 +29,7 @@ import { MapManagerService } from '@app/services/map-manager/map-manager';
     LogViewerComponent,
     RobotStatePipe,
     MatButtonModule,
-    MatIconModule,
+    MatIconModule
   ],
 })
 export class MapPageComponent implements OnInit, AfterViewInit, OnDestroy {
@@ -46,6 +47,7 @@ export class MapPageComponent implements OnInit, AfterViewInit, OnDestroy {
     private logsSocket: LogsSocketService,
     private presenceSocket: PresenceSocketService,
     public mapManager: MapManagerService,
+    public robotsService: RobotsService,
   ) {}
 
   ngOnInit() {
@@ -77,6 +79,7 @@ export class MapPageComponent implements OnInit, AfterViewInit, OnDestroy {
           if (!this.selectedRobotId && !this.mapManager.currentSelectedRobot) {
             this.mapManager.selectRobot(robot.robot_id);
           }
+          this.robotsService.checkBatteryAndTrigger(robot);
         },
       }),
     );
@@ -130,11 +133,11 @@ export class MapPageComponent implements OnInit, AfterViewInit, OnDestroy {
     this.mapManager.selectRobot(robotId);
   }
 
-  getBatteryPercent(robot: WsRobotStatus | undefined): string | null {
-    if (!robot || robot.battery_voltage == null) return null;
-    const min = 20;
-    const max = 24;
-    const pct = Math.max(0, Math.min(1, (robot.battery_voltage - min) / (max - min)));
-    return `${Math.round(pct * 100)}%`;
+  getBatteryPercent(robot: WsRobotStatus | undefined): number | null {
+    if (!robot) return null;
+    const pct = this.robotsService.batteryPercent(robot);
+    if (pct == null) return null;
+    // convert 0-1 float to integer percent (0-100), keep only integer part
+    return Math.round(pct * 100);
   }
 }
