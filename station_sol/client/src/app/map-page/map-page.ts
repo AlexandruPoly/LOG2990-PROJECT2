@@ -116,8 +116,8 @@ export class MapPageComponent implements OnInit, AfterViewInit, OnDestroy {
   controlsH = 40;
   infosW = 300;
   infosH = 300;
-  logsW = 300;
-  logsH = 600;
+  logsW = 400;
+  logsH = 800;
 
   get rightX() {
     return window.innerWidth;

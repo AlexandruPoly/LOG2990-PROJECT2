@@ -1,16 +1,19 @@
+@use '../../../variables' as vars;
+
 .control-bar {
-  background: linear-gradient(180deg, #f7f7f8, #efefef);
+  background: linear-gradient(180deg, vars.$gray-lightest, vars.$gray-light);
   position: fixed;
   bottom: 0;
   left: 0;
   width: 100%;
-  min-height: 12%;
-  background-color: linear-gradient(180deg, #f7f7f8, #efefef);
-  color: rgb(0, 0, 0);
+  min-height: vars.$control-bar-height;
+  color: vars.$black;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.1);
+  
   .mat-expansion-panel-header:hover {
     background-color: transparent !important;
   }
@@ -20,33 +23,54 @@
   display: flex;
   flex-direction: row;
   flex-wrap: wrap;
-  gap: 1rem;
-  margin-top: 1rem;
+  gap: vars.$spacing-md;
+  margin-top: vars.$spacing-md;
   justify-content: center;
-  padding: 1rem 0.5rem;
+  padding: vars.$spacing-md vars.$spacing-sm;
   max-width: 100%;
 }
 
 .control-button {
-  width: 100px;
-  min-width: 100px;
-  padding: 10px;
+  width: vars.$button-min-width;
+  min-width: vars.$button-min-width;
+  padding: vars.$button-padding;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.75rem;
+  gap: vars.$spacing-sm;
+  border-radius: vars.$radius-md;
+  transition: all vars.$transition-normal;
+  background-color: vars.$white;
+  border: 1px solid vars.$gray-medium;
+  
+  &:hover:not(:disabled) {
+    box-shadow: vars.$shadow-hover;
+    transform: translateY(-2px);
+    border-color: vars.$primary-blue;
+  }
+  
+  &:active:not(:disabled) {
+    transform: translateY(0);
+    box-shadow: vars.$shadow-sm;
+  }
+  
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
 }
 
 .control-button span + span {
-  margin-top: -0.75rem; // ou -2px, à ajuster visuellement
+  margin-top: calc(-1 * vars.$spacing-sm);
 }
 
 .control-button span {
   line-height: 1.1;
-  margin: 0px;
+  margin: 0;
+  font-size: vars.$font-size-sm;
 }
 
 mat-panel-title {
-  font-weight: 600;
-  font-size: 1rem;
+  font-weight: vars.$font-weight-bold;
+  font-size: vars.$font-size-md;
 }

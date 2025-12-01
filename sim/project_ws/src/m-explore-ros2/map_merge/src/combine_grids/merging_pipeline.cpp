@@ -71,7 +71,7 @@ bool MergingPipeline::estimateTransforms(rclcpp::Logger logger,
   }
 
   if (has_stable_transforms_) {
-    RCLCPP_DEBUG(logger, "[estimateTransforms] stable transforms already found, skipping estimation");
+    // RCLCPP_DEBUG(logger, "[estimateTransforms] stable transforms already found, skipping estimation");
     return true;
   }
 
@@ -111,7 +111,8 @@ bool MergingPipeline::estimateTransforms(rclcpp::Logger logger,
       // we might need to be conservative.
       // Actually, let's just warn and return true (no transform found yet)
       // instead of crashing.
-      RCLCPP_WARN(logger, "[estimateTransforms] Map %lu (size %dx%d) has %lu features. Not enough...", 
+      RCLCPP_WARN_THROTTLE(logger, *rclcpp::Clock::make_shared(), 60000, 
+          "[estimateTransforms] Map %lu (size %dx%d) has %lu features. Not enough...", 
           idx,
           images_[idx].cols,
           images_[idx].rows,
@@ -177,7 +178,8 @@ bool MergingPipeline::estimateTransforms(rclcpp::Logger logger,
         transforms_[i] = cv::Mat::eye(3, 3, CV_64F);
         transforms_[i].at<double>(0, 2) = i * (max_width * 1.5);
       }
-      RCLCPP_INFO(logger, "[estimateTransforms] No match yet, using separated transforms (islands)");
+      // RCLCPP_INFO_THROTTLE(logger, *rclcpp::Clock::make_shared(), 60000, "[estimateTransforms] No match yet, using separated transforms (islands)");
+      // RCLCPP_INFO(logger, "[estimateTransforms] No match yet, using separated transforms (islands)");
     } else {
       RCLCPP_INFO(logger, "[estimateTransforms] Lost matches, keeping previous stable transforms");
     }

@@ -281,13 +281,32 @@ class DispatchNode(Node):
 
     def _handle_follow_trajectory(self, waypoints: list) -> None:
         """Handle trajectory following command"""
-        self.get_logger().info(f"[{self.robot_id}] Received trajectory with {len(waypoints)} waypoints")
+        self.get_logger().info(
+            f"\n\033[1;35m{'='*70}\n"
+            f"[DISPATCH] TRAJECTORY RECEIVED\n"
+            f"Robot: {self.robot_id}\n"
+            f"Number of waypoints: {len(waypoints)}\n"
+            f"Merged map origin: {self.merged_map_origin.position.x if self.merged_map_origin else 'N/A'}, "
+            f"{self.merged_map_origin.position.y if self.merged_map_origin else 'N/A'}\n"
+            f"Local map frame: {self.local_map_frame}\n"
+            f"Local map origin: {self.local_map_origin.position.x if self.local_map_origin else 'N/A'}, "
+            f"{self.local_map_origin.position.y if self.local_map_origin else 'N/A'}\n"
+            f"{'='*70}\033[0m"
+        )
+        
+        for i, wp in enumerate(waypoints):
+            self.get_logger().info(
+                f"\033[1;35m[DISPATCH] Waypoint {i+1}: "
+                f"x={wp.get('x', 0.0):.4f}, y={wp.get('y', 0.0):.4f}, "
+                f"theta={wp.get('theta', 0.0):.4f}\033[0m"
+            )
+        
         # Publish waypoints to trajectory follower node
         msg = String()
         msg.data = json.dumps(waypoints)
         self.trajectory_pub.publish(msg)
         self.publish_state(RobotState.IN_MISSION)
-        self.get_logger().info(f"[{self.robot_id}] Started trajectory following")
+        self.get_logger().info(f"\033[1;35m[DISPATCH] Published trajectory to follow_trajectory topic\033[0m")
 
     def on_done(self, msg: String) -> None:
         """Handle trajectory completion/failure"""
