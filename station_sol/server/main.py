@@ -12,6 +12,8 @@ from ros.ros_manager import RosManager
 from ros.server_dispatcher import ServerDispatcher
 from ros.log_collector import LogCollector
 from ros.map_manager import MapManager
+from ros.merge_map_multi import MergeMapNode
+from ros.global_tf_node import GlobalMapTFNode
 from database.setup_db import setup_database
 
 
@@ -31,10 +33,22 @@ async def lifespan(app: FastAPI):
         node_cls=MapManager, name="map_manager", server_dispatcher=server_node
     )
 
+    tf_node = ros_manager.create_node(
+        node_cls=GlobalMapTFNode,
+        name="global_map_tf_node"
+    )
+
+    merge_node = ros_manager.create_node(
+        node_cls=MergeMapNode,
+        name="merge_map_node"
+    )
+
     app.state.ros_manager = ros_manager
     app.state.log_collector = log_collector
     app.state.server_node = server_node
     app.state.map_node = map_node
+    app.state.tf_node = tf_node
+    app.state.merge_node = merge_node
 
     print("[INIT] All systems up", flush=True)
 
