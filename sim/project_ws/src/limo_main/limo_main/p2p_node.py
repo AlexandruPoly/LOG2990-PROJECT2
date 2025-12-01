@@ -56,7 +56,7 @@ class P2PNode(Node):
             self.get_logger().error(f'P2P callback error: {e}')
     
     def _get_robot_position(self, robot_id: str) -> Optional[tuple]:
-        target_frame = f'{robot_id}/base_link'
+        target_frame = f'{robot_id}/base_footprint'
         
         try:
             transform = self.tf_buffer.lookup_transform(
