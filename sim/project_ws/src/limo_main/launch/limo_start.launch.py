@@ -54,6 +54,17 @@ def launch_setup(context, *args, **kwargs):
         }]
     )
     
+    p2p_node = Node(
+        package='limo_main',
+        executable='p2p_node',
+        namespace=namespace,
+        output='screen',
+        name='p2p_node',
+        parameters=[{
+            'use_sim_time': use_sim
+        }]
+    )
+    
     keepout_zone_node = Node(
         package='limo_main',
         executable='keepout_zone_node',
@@ -147,6 +158,7 @@ def launch_setup(context, *args, **kwargs):
         limo_identify_node,
         limo_mission_node,
         limo_trajectory_follower_node,
+        p2p_node,
         keepout_zone_node,
         geofence_monitor_node,
         cartographer_node,
