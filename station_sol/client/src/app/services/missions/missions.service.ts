@@ -38,11 +38,9 @@ export class MissionsService {
       next: (response) => {
         console.log('Missions retrieved:', response);
         this.missionList = (response || [])
-          .filter(
-            (m): m is ApiMission => typeof m.id === 'number' && ('robot_ids' in m),
-          )
+          .filter((m): m is ApiMission => typeof m.id === 'number' && 'robot_ids' in m)
           .map((m) => {
-            const robots = this.parseRobotsFromApi("limo1,limo2");
+            const robots = this.parseRobotsFromApi('limo1,limo2');
             const mission: UiMission = {
               id: m.id,
               start_time: m.start_time,
@@ -108,7 +106,6 @@ export class MissionsService {
       this.missionsSubject.next(updated);
     }
   }
-
 
   private parseRobotsFromApi(value: string): Robot[] {
     const trimmed = value.trim();
