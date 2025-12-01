@@ -1,7 +1,6 @@
 from rclpy.node import Node
 from nav_msgs.msg import OccupancyGrid
 import math
-from rclpy.time import Time
 from geometry_msgs.msg import PoseStamped
 from rclpy.qos import (
     QoSProfile,
@@ -9,14 +8,9 @@ from rclpy.qos import (
     DurabilityPolicy,
     HistoryPolicy
 )
-from tf2_ros import (
-    Buffer,
-    TransformListener,
-    LookupException,
-    ConnectivityException,
-    ExtrapolationException,
-)
+from tf2_ros import Buffer, TransformListener, LookupException, ConnectivityException, ExtrapolationException
 from tf2_geometry_msgs import do_transform_pose
+from rclpy.time import Time
 import numpy as np
 import asyncio
 from websocket.manager_ws import manager, Channel
@@ -30,6 +24,9 @@ class MapManager(Node):
         self.loop = asyncio.get_event_loop()
         self.server_dispatcher = server_dispatcher
         self.start_positions_recorded = set()  # Track which robots have start position recorded
+        self.tf_buffer = Buffer()
+        self.tf_listener = TransformListener(self.tf_buffer, self)
+        self.target_frame = 'world'
 
         qos_map = QoSProfile(
             reliability=ReliabilityPolicy.RELIABLE,
@@ -44,10 +41,6 @@ class MapManager(Node):
             history=HistoryPolicy.KEEP_LAST,
             depth=5
         )
-
-        self.tf_buffer = Buffer()
-        self.tf_listener = TransformListener(self.tf_buffer, self)
-        self.target_frame = 'world'
 
         # --- MAP SUBS ---
         self.sub_robot1 = self.create_subscription(
@@ -82,31 +75,23 @@ class MapManager(Node):
         self.map_data["merged"] = msg
         self.send_map_update("merged", msg)
     
-    def _transform_pose_to_world(self, msg: PoseStamped) -> PoseStamped:
-        """
-        Transforme une pose dans son frame d'origine vers le frame 'world'
-        en utilisant tf2. Si la transform n'est pas dispo, renvoie la pose originale.
-        """
+    def _to_world(self, msg: PoseStamped) -> PoseStamped:
         source_frame = msg.header.frame_id or ''
-        target_frame = self.target_frame
+        target = self.target_frame
 
-        if source_frame == target_frame or source_frame == '':
-            # Pas de transform nécessaire ou frame inconnu -> on renvoie tel quel
+        if source_frame == '' or source_frame == target:
             return msg
 
         try:
-            # lookup transform: target <- source
-            transform = self.tf_buffer.lookup_transform(
-                target_frame,
+            tf = self.tf_buffer.lookup_transform(
+                target,         
                 source_frame,
                 Time()
             )
-            world_pose: PoseStamped = do_transform_pose(msg, transform)
-            return world_pose
+            return do_transform_pose(msg, tf)
         except (LookupException, ConnectivityException, ExtrapolationException) as e:
             self.get_logger().warn(
-                f"TF transform {source_frame} -> {target_frame} failed: {e}. "
-                f"Using original pose."
+                f"TF {source_frame} -> {target} impossible ({e}), on garde la pose originale."
             )
             return msg
 
@@ -163,20 +148,18 @@ class MapManager(Node):
     def pose_callback_limo2(self, msg: PoseStamped):
         self.send_pose_update("limo2", msg)
 
-    def send_pose_update(self, robot: str, msg: PoseStamped):
-        world_pose = self._transform_pose_to_world(msg)
+    def send_pose_update(self, robot, msg: PoseStamped):
+        world_pose = self._to_world(msg)
 
         x = world_pose.pose.position.x
         y = world_pose.pose.position.y
 
-        # Convert quaternion to yaw
         q = world_pose.pose.orientation
         yaw = math.atan2(
             2.0 * (q.w * q.z + q.x * q.y),
             1.0 - 2.0 * (q.y * q.y + q.z * q.z)
         )
 
-        # Record start position if this is the first pose received for this robot
         if robot not in self.start_positions_recorded:
             if self.server_dispatcher is not None:
                 self.server_dispatcher.set_start_position(robot, x, y, yaw)
