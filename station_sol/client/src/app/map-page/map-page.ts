@@ -29,7 +29,7 @@ import { RobotsService } from '@app/services/robots/robots';
     LogViewerComponent,
     RobotStatePipe,
     MatButtonModule,
-    MatIconModule
+    MatIconModule,
   ],
 })
 export class MapPageComponent implements OnInit, AfterViewInit, OnDestroy {
