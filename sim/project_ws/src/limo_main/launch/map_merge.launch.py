@@ -1,7 +1,7 @@
 import os
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument
+from launch.actions import DeclareLaunchArgument, TimerAction
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 
@@ -30,10 +30,10 @@ def generate_launch_description():
         name='limo1_map_to_global',
         output='screen',
         arguments=[
-            '0', '0', '0',            # translation (m)
-            '0', '0', '0',            # rotation (rad)
-            LaunchConfiguration('world_frame'),  # parent, e.g. "world"
-            'limo1/map'                        # child
+            '--x', '0', '--y', '-1.0', '--z', '0',  # translation (m) - limo1 à y=-1
+            '--roll', '0', '--pitch', '0', '--yaw', '0',  # rotation (rad)
+            '--frame-id', LaunchConfiguration('world_frame'),  # parent "world"
+            '--child-frame-id', 'limo1/map'  # child
         ],
         parameters=[{'use_sim_time': LaunchConfiguration('use_sim_time')}]
     )
@@ -44,10 +44,10 @@ def generate_launch_description():
         name='limo2_map_to_global',
         output='screen',
         arguments=[
-            '0', '0', '0',
-            '0', '0', '0',
-            LaunchConfiguration('world_frame'),
-            'limo2/map'
+            '--x', '0', '--y', '1.0', '--z', '0',  # translation (m) - limo2 à y=+1
+            '--roll', '0', '--pitch', '0', '--yaw', '0',
+            '--frame-id', LaunchConfiguration('world_frame'),
+            '--child-frame-id', 'limo2/map'
         ],
         parameters=[{'use_sim_time': LaunchConfiguration('use_sim_time')}]
     )
@@ -81,6 +81,10 @@ def generate_launch_description():
         world_frame_arg,
         limo1_map_tf,
         limo2_map_tf,
-        map_merge_node
+        # Délai pour laisser les TF se propager avant de lancer map_merge
+        TimerAction(
+            period=2.0,
+            actions=[map_merge_node]
+        )
         # rviz_node
     ])
