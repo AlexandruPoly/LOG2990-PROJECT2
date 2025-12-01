@@ -18,11 +18,10 @@ W_THICK    = 0.2
 MIN_LEN    = 0.6
 MAX_LEN    = 2.4
 
-# Robots
-ROBOT_MIN_SEP          = 0.8  # min distance between the two robots
-ROBOT_Z                = 0.35
-ROBOT_FIRST_MAX_TRIES  = 200
-ROBOT_SECOND_MAX_TRIES = 500
+# Robots (fixed)
+ROBOT_Z = 0.35
+LIMO1_POSE = {"x": 0.0, "y": -1.0, "yaw": 0.0}
+LIMO2_POSE = {"x": 0.0, "y": 1.0, "yaw": 0.0}
 
 # Placement attempts / clearances
 WALL_PLACE_MAX_TRIES   = 80
@@ -71,25 +70,6 @@ def far_enough(xy, others, d=WALL_CENTER_CLEARANCE):
     x, y = xy
     return all((x-ox)**2 + (y-oy)**2 >= d*d for ox, oy in others)
 
-def pick_two_robot_positions():
-    # Pick two valid robot centers with minimum separation and wall margin.
-    # First robot
-    for _ in range(ROBOT_FIRST_MAX_TRIES):
-        r1 = rand_xy()
-        # r1 only needs to respect arena margin (already ensured by rand_xy)
-        break
-    else:
-        raise RuntimeError("Could not sample first robot position")
-
-    # Second robot
-    for _ in range(ROBOT_SECOND_MAX_TRIES):
-        r2 = rand_xy()
-        if far_enough(r2, [r1], d=ROBOT_MIN_SEP):
-            return r1, r2
-
-    # Fallback (very unlikely)
-    raise RuntimeError("Could not sample two non-overlapping robot positions")
-
 def main():
     time.sleep(STARTUP_DELAY_SEC)
 
@@ -103,16 +83,13 @@ def main():
     for p in (limo1_sdf, limo2_sdf, wall_sdf):
         must_exist(p)
 
-    # Random robot position
-    (x1, y1), (x2, y2) = pick_two_robot_positions()
-    # yaw1 = random.uniform(-math.pi, math.pi)  
-    # yaw2 = random.uniform(-math.pi, math.pi)
-
-    fixed_yaw = 0.0
+    x1, y1, yaw1 = LIMO1_POSE["x"], LIMO1_POSE["y"], LIMO1_POSE["yaw"]
+    x2, y2, yaw2 = LIMO2_POSE["x"], LIMO2_POSE["y"], LIMO2_POSE["yaw"]
+    print(f"[spawn] Using fixed robot poses: limo1=({x1:.2f},{y1:.2f},{yaw1:.2f}), limo2=({x2:.2f},{y2:.2f},{yaw2:.2f})")
 
     # Spawn robots with explicit names
-    run_create_file(limo1_sdf, x=x1, y=y1, z=ROBOT_Z, yaw=fixed_yaw, name='limo1')
-    run_create_file(limo2_sdf, x=x2, y=y2, z=ROBOT_Z, yaw=fixed_yaw, name='limo2')
+    run_create_file(limo1_sdf, x=x1, y=y1, z=ROBOT_Z, yaw=yaw1, name='limo1')
+    run_create_file(limo2_sdf, x=x2, y=y2, z=ROBOT_Z, yaw=yaw2, name='limo2')
     # Keep these centers as "occupied" so walls won't overlap robots
     placed_centers = [(x1, y1), (x2, y2)]
 

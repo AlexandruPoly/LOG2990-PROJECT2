@@ -17,11 +17,10 @@ import os
 from ament_index_python.packages import get_package_share_directory
 
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, TimerAction
+from launch.actions import TimerAction
 from launch.actions import IncludeLaunchDescription, ExecuteProcess
-from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch.substitutions import LaunchConfiguration, PathJoinSubstitution, TextSubstitution
+from launch.substitutions import PathJoinSubstitution, TextSubstitution
 
 from launch_ros.actions import Node
 
@@ -52,13 +51,15 @@ def generate_launch_description():
         }.items(),
     )
 
-    # Execute the random spawn script to spawn robots and walls
+    spawn_script = os.path.join(pkg_project_gazebo, 'worlds', 'spawn_random_scene.py')
+
+    # Execute the spawn script to spawn robots and walls
     # Use TimerAction to delay spawn until Gazebo is fully initialized
     spawn_random = TimerAction(
         period=2.0,
         actions=[
             ExecuteProcess(
-                cmd=['python3', os.path.join(pkg_project_gazebo, 'worlds', 'spawn_random_scene.py')],
+                cmd=['python3', spawn_script],
                 output='screen'
             )
         ]
