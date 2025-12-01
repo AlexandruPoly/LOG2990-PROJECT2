@@ -53,14 +53,14 @@ def generate_launch_description():
     )
     # Map Merge Node
     map_merge_node = Node(
-        package='multirobot_map_merge',
-        executable='map_merge',
-        name='map_merge',
+        package='limo_main',
+        executable='merge_map_node',
+        name='merge_map_node',
         output='screen',
-        parameters=[
-            config_file,
-            {'use_sim_time': LaunchConfiguration('use_sim_time')}
-        ]
+        # parameters=[
+        #     config_file,
+        #     {'use_sim_time': LaunchConfiguration('use_sim_time')}
+        # ]
     )
 
     # Static transform for world -> merged map is no longer needed because the merged map uses world_frame directly

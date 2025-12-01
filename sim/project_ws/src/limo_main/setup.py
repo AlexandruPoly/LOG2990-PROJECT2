@@ -35,6 +35,7 @@ setup(
             'map_converter = limo_main.map_converter:main',
             'keepout_zone_node = limo_main.keepout_zone_node:main',
             'geofence_monitor_node = limo_main.geofence_monitor_node:main',
+            'merge_map_node = limo_main.merge_map_multi:main',
         ],
     },
 )
