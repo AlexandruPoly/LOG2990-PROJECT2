@@ -35,7 +35,7 @@ def start(req: schemas.MultiRobotRequest,
           server_node=Depends(get_server_node)):
     
     # 1. DB Persistence
-    mission = Mission(robot_ids=",".join(req.robot_ids), distance=0,
+    mission = Mission(distance=0,
                       robot1_name=ROBOT1_NAME, 
                       robot2_name=ROBOT2_NAME)
     add_res = add_mission_db(mission)

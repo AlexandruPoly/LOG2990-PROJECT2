@@ -7,7 +7,7 @@ import { WsLogMessage } from 'types/websocket';
 import { Observable, of } from 'rxjs';
 import { map, tap } from 'rxjs/operators';
 
-export interface UiMission extends Omit<ApiMission, 'robot_ids'> {
+export interface UiMission extends ApiMission {
   robots: Robot[];
   duration?: number;
   logs?: WsLogMessage[];
@@ -39,16 +39,10 @@ export class MissionsService {
         console.log('Missions retrieved:', response);
         this.missionList = (response || [])
           .filter(
-            (m): m is ApiMission => typeof m.id === 'number' && ('robot_ids' in m || 'robots' in m),
+            (m): m is ApiMission => typeof m.id === 'number' && ('robot_ids' in m),
           )
           .map((m) => {
-            let robotIdsRaw: string = '';
-            if ('robot_ids' in m && typeof m.robot_ids === 'string') {
-              robotIdsRaw = m.robot_ids;
-            } else if ('robots' in m && typeof m.robots === 'string') {
-              robotIdsRaw = m.robots;
-            }
-            const robots = this.parseRobotsFromApi(robotIdsRaw);
+            const robots = this.parseRobotsFromApi("limo1,limo2");
             const mission: UiMission = {
               id: m.id,
               start_time: m.start_time,
@@ -115,24 +109,8 @@ export class MissionsService {
     }
   }
 
-  private transformMission(raw: ApiMission): UiMission {
-    const csv = raw.robot_ids || '';
-    const robots = csv
-      .split(',')
-      .map((id) => id.trim())
-      .filter((id) => id.length > 0)
-      .map((id) => ({ robot_id: id, state: RobotState.Waiting }));
 
-    return {
-      ...raw,
-      robots,
-      logs: [],
-      duration: 0,
-    };
-  }
-
-  private parseRobotsFromApi(value: unknown): Robot[] {
-    if (typeof value !== 'string') return [];
+  private parseRobotsFromApi(value: string): Robot[] {
     const trimmed = value.trim();
     if (!trimmed || trimmed.toLowerCase() === 'all') return [];
     return trimmed
@@ -140,28 +118,6 @@ export class MissionsService {
       .map((id) => id.trim())
       .filter((id) => id.length > 0)
       .map((id) => ({ robot_id: id, state: RobotState.Waiting }));
-  }
-
-  private inferRobotsFromLogs(logs: WsLogMessage[] | undefined): Robot[] {
-    if (!logs?.length) return [];
-    const isRobotId = (candidate: string) => /^limo\d+$/i.test(candidate);
-    const ids = new Set<string>();
-    logs.forEach((log) => {
-      const node = (log.node ?? '').trim();
-      if (node) {
-        const candidate = node.split('.')[0];
-        if (candidate && isRobotId(candidate)) {
-          ids.add(candidate.toLowerCase());
-        }
-      }
-      if (log.message) {
-        const match = log.message.match(/\[(limo\d+)\]/i);
-        if (match && match[1]) {
-          ids.add(match[1].trim().toLowerCase());
-        }
-      }
-    });
-    return [...ids].map((id) => ({ robot_id: id, state: RobotState.Waiting }));
   }
 
   get missions(): UiMission[] {
