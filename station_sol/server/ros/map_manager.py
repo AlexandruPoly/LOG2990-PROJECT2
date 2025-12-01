@@ -51,7 +51,7 @@ class MapManager(Node):
 
         # --- MAP SUBS ---
         self.sub_robot1 = self.create_subscription(
-            OccupancyGrid, '/limo1/map', self.map_callback_limo1, qos_map)
+            OccupancyGrid, '/world', self.map_callback_limo1, qos_map)
 
         self.sub_robot2 = self.create_subscription(
             OccupancyGrid, '/limo2/map', self.map_callback_limo2, qos_map)
