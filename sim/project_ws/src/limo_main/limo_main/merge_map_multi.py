@@ -4,6 +4,7 @@
 
 import rclpy
 from rclpy.node import Node
+from rclpy.qos import QoSProfile, ReliabilityPolicy, DurabilityPolicy, HistoryPolicy
 from nav_msgs.msg import OccupancyGrid
 import numpy as np
 
@@ -97,23 +98,52 @@ def merge_maps(map1, map2):
 class MergeMapNode(Node):
     def __init__(self):
         super().__init__('merge_map_node')
-        self.publisher = self.create_publisher(OccupancyGrid, '/world', 10)
-        self.subscription = self.create_subscription(OccupancyGrid, '/limo1/map', self.map1_callback, 10)
-        self.subscription = self.create_subscription(OccupancyGrid, '/limo2/map', self.map2_callback, 10)
+        
+        # QoS compatible avec Cartographer et Zenoh bridge
+        # Utiliser best_effort + volatile pour compatibilité maximale
+        map_qos = QoSProfile(
+            reliability=ReliabilityPolicy.BEST_EFFORT,
+            durability=DurabilityPolicy.VOLATILE,
+            history=HistoryPolicy.KEEP_LAST,
+            depth=1
+        )
+        
+        # QoS pour la publication (transient_local pour que les nouveaux subscribers reçoivent la dernière map)
+        pub_qos = QoSProfile(
+            reliability=ReliabilityPolicy.RELIABLE,
+            durability=DurabilityPolicy.TRANSIENT_LOCAL,
+            history=HistoryPolicy.KEEP_LAST,
+            depth=1
+        )
+        
+        self.publisher = self.create_publisher(OccupancyGrid, '/world', pub_qos)
+        
+        # IMPORTANT: utiliser des noms de variables différents pour chaque subscription !
+        self.subscription_map1 = self.create_subscription(
+            OccupancyGrid, '/limo1/map', self.map1_callback, map_qos)
+        self.subscription_map2 = self.create_subscription(
+            OccupancyGrid, '/limo2/map', self.map2_callback, map_qos)
+        
         self.map1 = None
         self.map2 = None
+        
+        self.get_logger().info('Merge map node started - waiting for maps...')
 
     def map1_callback(self, msg):
+        self.get_logger().info('Received map from limo1', once=True)
         self.map1 = msg
-        if self.map2 is not None:
-            msg = merge_maps(self.map1, self.map2)
-            self.publisher.publish(msg)
+        self.try_merge()
     
     def map2_callback(self, msg):
+        self.get_logger().info('Received map from limo2', once=True)
         self.map2 = msg
-        if self.map1 is not None:
-            msg = merge_maps(self.map1, self.map2)
-            self.publisher.publish(msg)
+        self.try_merge()
+    
+    def try_merge(self):
+        if self.map1 is not None and self.map2 is not None:
+            merged = merge_maps(self.map1, self.map2)
+            self.publisher.publish(merged)
+            self.get_logger().debug(f'Published merged map: {merged.info.width}x{merged.info.height}')
 
 def main(args=None):
     rclpy.init(args=args)
