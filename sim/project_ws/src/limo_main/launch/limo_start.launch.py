@@ -141,14 +141,6 @@ def launch_setup(context, *args, **kwargs):
                 'namespace': namespace
             }]
         )
-    
-    map_converter_node = Node(
-        package='limo_main',
-        executable='map_converter',
-        namespace=namespace,
-        name='map_converter_node',
-        output='screen'
-    )
 
     return [
         limo_dispatch_node,
@@ -161,7 +153,6 @@ def launch_setup(context, *args, **kwargs):
         occupancy_grid_node,
         navigation_launch,
         sensor_logger_node,
-        map_converter_node,
         *([battery_sim_node] if battery_sim_node else [])
     ]
 

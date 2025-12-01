@@ -77,9 +77,6 @@ class DispatchNode(Node):
         self.local_map_origin = None
         self.local_map_frame = None
         
-        # TEMPORAIRE TEMPORAIRE TEMPORAIRE TEMPORAIRE TEMPORAIRE TEMPORAIRE TEMPORAIRE TEMPORAIRE
-        # self.goal_pub = self.create_publisher(PoseStamped, 'goal_pose', 10)
-        
         # Create publishers for commands
         self.identify_pub = self.create_publisher(String, 'identify', 10)
         self.start_mission_pub = self.create_publisher(String, 'start_mission', 10)
@@ -130,19 +127,35 @@ class DispatchNode(Node):
         self.status_pub.publish(msg)
 
     def map_callback(self, msg):
+        # Allow updating the merged map origin if it changes significantly
         if self.merged_map_origin is None:
             self.merged_map_origin = msg.info.origin
-            # store the frame id published with the merged map (may be 'map')
             self.merged_map_frame = msg.header.frame_id
-            # ANSI escape codes: \033[1;32m is Bold Green, \033[0m is Reset
             msg_str = (
                 f"\n\033[1;32m{'='*60}\n"
                 f"MERGED MAP ORIGIN RECEIVED\n"
+                f"Frame: {self.merged_map_frame}\n"
                 f"x: {self.merged_map_origin.position.x}\n"
                 f"y: {self.merged_map_origin.position.y}\n"
                 f"{'='*60}\033[0m"
             )
             self.get_logger().info(msg_str)
+        else:
+            # Check if origin has changed significantly (threshold: 0.1m)
+            dx = abs(msg.info.origin.position.x - self.merged_map_origin.position.x)
+            dy = abs(msg.info.origin.position.y - self.merged_map_origin.position.y)
+            if dx > 0.1 or dy > 0.1:
+                self.merged_map_origin = msg.info.origin
+                self.merged_map_frame = msg.header.frame_id
+                msg_str = (
+                    f"\n\033[1;32m{'='*60}\n"
+                    f"MERGED MAP ORIGIN UPDATED\n"
+                    f"Frame: {self.merged_map_frame}\n"
+                    f"x: {self.merged_map_origin.position.x}\n"
+                    f"y: {self.merged_map_origin.position.y}\n"
+                    f"{'='*60}\033[0m"
+                )
+                self.get_logger().info(msg_str)
 
     def local_map_callback(self, msg):
         if self.local_map_origin is None:
@@ -165,11 +178,15 @@ class DispatchNode(Node):
         if self.local_map_frame is None:
             self.get_logger().warn('Local map frame not yet received, cannot convert.')
             return
+        
+        if self.merged_map_origin is None or self.merged_map_frame is None:
+            self.get_logger().warn('Merged map origin not yet received, cannot convert.')
+            return
 
-        # Create PoseStamped in 'map' frame (assuming global coords are in 'map')
+        # Create PoseStamped in the merged map frame (world or map)
         pose = PoseStamped()
         pose.header.stamp = self.get_clock().now().to_msg()
-        pose.header.frame_id = 'map' # Global map frame
+        pose.header.frame_id = self.merged_map_frame  # Use the actual merged map frame
         pose.pose.position.x = x
         pose.pose.position.y = y
         
@@ -215,8 +232,17 @@ class DispatchNode(Node):
                 new_x += local_origin.position.x
                 new_y += local_origin.position.y
             
-            self.get_logger().info(f'Calculated {target_frame}: x={new_x:.2f}, y={new_y:.2f}, yaw={new_theta:.2f}')
-                
+            msg_str = (
+                f"\n\033[1;32m{'='*60}\n"
+                f"Calculated {target_frame}:\n"
+                f"x: {new_x:.2f}\n"
+                f"y: {new_y:.2f}\n"
+                f"yaw: {new_theta:.2f}\n"
+                f"{'='*60}\033[0m"
+            )
+
+            self.get_logger().info(msg_str)
+
         except (LookupException, ConnectivityException, ExtrapolationException) as e:
             self.get_logger().error(f'Transform error: {e}')
 
