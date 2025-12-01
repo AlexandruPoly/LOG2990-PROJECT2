@@ -213,17 +213,17 @@ class DispatchNode(Node):
         self.status_pub.publish(msg)
 
     def _update_simulated_battery(self) -> None:
-    #     """Simulate battery drain based on robot state"""
-    #     # Determine drain rate based on state
-    #     if self.state in [RobotState.IN_MISSION, RobotState.TRAJECTORY, RobotState.P2P, RobotState.RETURNING_TO_BASE]:
-    #         drain_rate = BATTERY_DRAIN_RATE_ACTIVE
-    #     elif self.state == RobotState.STOPPED:
-    #         drain_rate = 0.0  # No drain when stopped
-    #     else:
-    #         drain_rate = BATTERY_DRAIN_RATE_IDLE
+        """Simulate battery drain based on robot state"""
+        # Determine drain rate based on state
+        if self.state in [RobotState.IN_MISSION, RobotState.TRAJECTORY, RobotState.P2P, RobotState.RETURNING_TO_BASE]:
+            drain_rate = BATTERY_DRAIN_RATE_ACTIVE
+        elif self.state == RobotState.STOPPED:
+            drain_rate = 0.0  # No drain when stopped
+        else:
+            drain_rate = BATTERY_DRAIN_RATE_IDLE
         
-    #     # Drain battery (timer is called every 1 second)
-    #     self.battery_level = max(0.0, self.battery_level - drain_rate)
+        # Drain battery (timer is called every 1 second)
+        self.battery_level = max(0.0, self.battery_level - drain_rate)
 
     def _check_low_battery(self) -> None:
         """Check for low battery and trigger return to base if needed"""
