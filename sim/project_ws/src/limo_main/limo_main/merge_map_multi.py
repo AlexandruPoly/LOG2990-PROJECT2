@@ -118,7 +118,6 @@ class MergeMapNode(Node):
         
         self.publisher = self.create_publisher(OccupancyGrid, '/world', pub_qos)
         
-        # IMPORTANT: utiliser des noms de variables différents pour chaque subscription !
         self.subscription_map1 = self.create_subscription(
             OccupancyGrid, '/limo1/map', self.map1_callback, map_qos)
         self.subscription_map2 = self.create_subscription(
