@@ -47,8 +47,3 @@ export interface WsRobotPose {
   y: number;
   yaw: number;
 }
-export interface WsRobotStatus {
-  robot_id: string;
-  state: RobotState;
-  battery_voltage?: number | null;
-}

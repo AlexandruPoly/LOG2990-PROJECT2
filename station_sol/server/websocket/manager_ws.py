@@ -3,7 +3,7 @@ from typing import Dict, Set, Type, Any, List
 from collections import defaultdict
 from enum import Enum
 from pydantic import BaseModel
-from websocket.schemas import WsRobotStatus, WsLogMessage, WsMapUpdate, WsRobotPose, WsMessage, WsRobot
+from websocket.schemas import WsLogMessage, WsMapUpdate, WsRobotPose, WsMessage, WsRobot
 
 
 class Channel(str, Enum):
@@ -23,7 +23,7 @@ class ConnectionManager:
         
         self.model_registry: Dict[str, Type[BaseModel]] = {
             Channel.LOGS: WsLogMessage,
-            Channel.ROBOTS: WsRobotStatus,
+            Channel.ROBOTS: WsRobot,
             Channel.MAPS: WsMapUpdate,
             Channel.ROBOTS_POSE: WsRobotPose,
             Channel.MESSAGES: WsMessage,

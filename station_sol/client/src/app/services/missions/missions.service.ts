@@ -2,13 +2,15 @@ import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 import { MissionsApiService } from '../api/missions-api.service';
 import { Mission as ApiMission, Map } from '@app/models/api-types';
-import { Robot, RobotState } from '@app/models/robot.model';
+import { RobotState } from '@app/models/robot.model';
 import { WsLogMessage } from 'types/websocket';
 import { Observable, of } from 'rxjs';
 import { map, tap } from 'rxjs/operators';
+import { WsRobot } from 'types/websocket';
+import { RobotsService } from '@app/services/robots/robots';
 
 export interface UiMission extends ApiMission {
-  robots: Robot[];
+  robots: WsRobot[];
   duration?: number;
   logs?: WsLogMessage[];
   latest_map?: Map | null;
@@ -25,7 +27,10 @@ export class MissionsService {
   public missions$ = this.missionsSubject.asObservable();
   private missionList: UiMission[] = [];
 
-  constructor(private api: MissionsApiService) {
+  constructor(
+    private api: MissionsApiService,
+    private robotsService: RobotsService,
+  ) {
     this.loadMissions();
   }
 
@@ -107,14 +112,33 @@ export class MissionsService {
     }
   }
 
-  private parseRobotsFromApi(value: string): Robot[] {
+  private parseRobotsFromApi(value: string): WsRobot[] {
     const trimmed = value.trim();
     if (!trimmed || trimmed.toLowerCase() === 'all') return [];
+
     return trimmed
       .split(',')
       .map((id) => id.trim())
       .filter((id) => id.length > 0)
-      .map((id) => ({ robot_id: id, state: RobotState.Waiting }));
+      .map((id) => {
+        // Try to find the robot in the service
+        const existingRobot = this.robotsService.getRobotById(id)();
+        if (existingRobot) {
+          return existingRobot;
+        }
+
+        // Fallback if not found (e.g. disconnected)
+        return {
+          robot_id: id,
+          state: RobotState.Waiting, // Default state
+          name: id,
+          distance_traveled: 0,
+          mission_id: null,
+          pose: {},
+          battery_level: 0,
+          trajectory: []
+        } as WsRobot;
+      });
   }
 
   get missions(): UiMission[] {

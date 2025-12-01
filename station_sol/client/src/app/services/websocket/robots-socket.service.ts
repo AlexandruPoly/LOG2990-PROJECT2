@@ -8,6 +8,6 @@ export class RobotsSocketService {
   constructor(private wsManager: WebSocketManagerService) { }
 
   connect(): Observable<WsRobot> {
-    return this.wsManager.connect<WsRobot>('robots_test');
+    return this.wsManager.connect<WsRobot>('robots');
   }
 }
