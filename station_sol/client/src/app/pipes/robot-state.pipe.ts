@@ -8,13 +8,8 @@ import { RobotState } from '@app/models/robot.model';
 export class RobotStatePipe implements PipeTransform {
   private readonly translations: Record<RobotState, string> = {
     [RobotState.Waiting]: 'En attente',
-    [RobotState.Identifying]: "S'identifie",
-    [RobotState.Trajectory]: 'Suit trajectoire',
-    [RobotState.P2P]: 'P2P',
     [RobotState.InMission]: 'En mission',
-    [RobotState.ReturningToBase]: 'Retour base',
     [RobotState.Stopped]: 'Arrêté',
-    // Legacy states
     [RobotState.Identification]: "S'identifie",
     [RobotState.InAction]: 'En action',
   };

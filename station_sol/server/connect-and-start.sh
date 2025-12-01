@@ -32,43 +32,20 @@ ENABLE_ROBOT_2=${ENABLE_ROBOT_2:-0}
 echo "Robot configuration: ENABLE_ROBOT_1=${ENABLE_ROBOT_1}, ENABLE_ROBOT_2=${ENABLE_ROBOT_2}"
 
 # Station au Sol
+# PC IP address
 PC_IP=$(hostname -I | awk '{print $1}')
 echo "PC IP Address: ${PC_IP}"
 
-# Start Zenoh bridge on station (router mode, listening for robot connections)
-# Disable timestamping to handle clock skew with robots
 if command -v zenoh-bridge-ros2dds &> /dev/null; then
-    # Kill any existing zenoh bridge
+    # Kill
     pkill -9 -f zenoh-bridge-ros2dds 2>/dev/null || true
-    sleep 1
     
-    # Create zenoh config file - disable timestamping entirely to avoid clock skew issues
-    cat > /tmp/zenoh_config.json5 << 'ZENOHCFG'
-{
-    timestamping: {
-        enabled: false
-    },
-    plugins: {
-        ros2dds: {
-            domain: 169
-        }
-    }
-}
-ZENOHCFG
-    
-    echo "[Zenoh] Starting Zenoh bridge on station (listening on port 7447)..."
-    # Start Zenoh bridge in background with config file
-    nohup zenoh-bridge-ros2dds \
-        -c /tmp/zenoh_config.json5 \
-        -l tcp/0.0.0.0:7447 \
-        > /tmp/zenoh_bridge_station.log 2>&1 &
-    ZENOH_PID=$!
-    echo "[Zenoh] Station Zenoh bridge started with PID $ZENOH_PID"
-    
-    # Update trap to also kill zenoh
+    # Start Zenoh bridge in background
+    nohup zenoh-bridge-ros2dds > /tmp/zenoh_bridge_station.log 2>&1 &
+    ZENOH_PID=$!    
     trap "echo '[Zenoh] Stopping Zenoh bridge...'; kill $ZENOH_PID 2>/dev/null; /app/cleanup-robots.sh; exit 0" SIGTERM SIGINT
 else
-    echo "[Zenoh] Warning: zenoh-bridge-ros2dds not found - robots won't be able to bridge topics"
+    echo "[Zenoh] Warning: zenoh-bridge-ros2dds not found"
 fi
 
 # Setup SSH multiplexing directory
@@ -84,30 +61,56 @@ setup_zenoh_on_robot() {
     local PC_IP=$5
     
     echo "Setting up Zenoh on ${ROBOT_HOST}..."
+    
+    # Install CycloneDDS if not already installed
+    echo "Checking CycloneDDS installation on ${ROBOT_HOST}..."
+    CYCLONEDDS_INSTALLED=$(sshpass -p "${ROBOT_PASS}" ssh -F ~/.ssh.tmp/config ${ROBOT_HOST} \
+        "dpkg -l | grep -q ros-humble-rmw-cyclonedds-cpp && echo 'yes' || echo 'no'" 2>/dev/null || echo "no")
+    
+    if [ "$CYCLONEDDS_INSTALLED" == "no" ]; then
+        echo "Installing CycloneDDS on ${ROBOT_HOST}..."
+        sshpass -p "${ROBOT_PASS}" ssh -F ~/.ssh.tmp/config ${ROBOT_HOST} \
+            "echo '${ROBOT_PASS}' | sudo -S apt-get update -qq && \
+             echo '${ROBOT_PASS}' | sudo -S apt-get install -y -qq ros-humble-rmw-cyclonedds-cpp" 2>/dev/null || echo "⚠ Warning: Could not install CycloneDDS"
+        echo "CycloneDDS installed on ${ROBOT_HOST}"
+    else
+        echo "CycloneDDS already installed on ${ROBOT_HOST}"
+    fi
+    
+    # Check if zenoh-bridge-ros2dds is already installed
+    ZENOH_INSTALLED=$(sshpass -p "${ROBOT_PASS}" ssh -F ~/.ssh.tmp/config ${ROBOT_HOST} \
+        "[ -f /usr/local/bin/zenoh-bridge-ros2dds ] && echo 'yes' || echo 'no'" 2>/dev/null || echo "no")
+    
+    if [ "$ZENOH_INSTALLED" == "no" ]; then
+        echo "Installing zenoh-bridge-ros2dds on ${ROBOT_HOST}..."
+        sshpass -p "${ROBOT_PASS}" ssh -F ~/.ssh.tmp/config ${ROBOT_HOST} \
+            "cd /tmp && \
+             wget -q https://github.com/eclipse-zenoh/zenoh-plugin-ros2dds/releases/download/1.6.2/zenoh-plugin-ros2dds-1.6.2-aarch64-unknown-linux-gnu-standalone.zip && \
+             unzip -o zenoh-plugin-ros2dds-*.zip && \
+             echo '${ROBOT_PASS}' | sudo -S mv zenoh-bridge-ros2dds /usr/local/bin/ && \
+             echo '${ROBOT_PASS}' | sudo -S chmod +x /usr/local/bin/zenoh-bridge-ros2dds && \
+             rm zenoh-plugin-ros2dds-*.zip" 2>/dev/null || echo "⚠ Warning: Could not install Zenoh"
+        echo "✓ Zenoh installed on ${ROBOT_HOST}"
+    else
+        echo "✓ Zenoh already installed on ${ROBOT_HOST}"
+    fi
+    
+    sshpass -p "${ROBOT_PASS}" ssh -F ~/.ssh.tmp/config ${ROBOT_HOST} \
+        "grep -q 'RMW_IMPLEMENTATION=rmw_cyclonedds_cpp' ~/.bashrc || echo 'export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp' >> ~/.bashrc && \
+         grep -q 'ROS_DOMAIN_ID=${ROBOT_DOMAIN_ID}' ~/.bashrc || sed -i '/export ROS_DOMAIN_ID=/d' ~/.bashrc && echo 'export ROS_DOMAIN_ID=${ROBOT_DOMAIN_ID}' >> ~/.bashrc"
+    
+    echo "✓ Environment variables configured for ${ROBOT_HOST}"
 
-
+        sshpass -p "${ROBOT_PASS}" ssh -F ~/.ssh.tmp/config ${ROBOT_HOST} \
+        "pkill -9 -f zenoh-bridge-ros2dds 2>/dev/null || true"
     
     # Start Zenoh bridge in background
     echo "Starting Zenoh bridge on ${ROBOT_HOST} connecting to ${PC_IP}:7447..."
     sshpass -p "${ROBOT_PASS}" ssh -F ~/.ssh.tmp/config ${ROBOT_HOST} \
-        "source /opt/ros/humble/setup.bash && \
-         source ~/.bashrc && \
-         export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp && \
-         export ROS_DOMAIN_ID=${ROBOT_DOMAIN_ID} && \
-         sh -c 'nohup zenoh-bridge-ros2dds -e tcp/${PC_IP}:7447 > /tmp/zenoh_bridge.log 2>&1 </dev/null & echo \$! > /tmp/zenoh_bridge.pid'"
-        
-    echo "DOMAIN_ID for ${ROBOT_HOST}: ${ROBOT_DOMAIN_ID}"
-    sleep 3  # Wait for zenoh to start
+        "export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp && export ROS_DOMAIN_ID=${ROBOT_DOMAIN_ID} && \
+         nohup /usr/local/bin/zenoh-bridge-ros2dds -e tcp/${PC_IP}:7447 > /tmp/zenoh_bridge.log 2>&1 </dev/null &" &
     
-    # Verify zenoh is running
-    ZENOH_RUNNING=$(sshpass -p "${ROBOT_PASS}" ssh -F ~/.ssh.tmp/config ${ROBOT_HOST} \
-        "ps aux | grep zenoh-bridge-ros2dds | grep -v grep | wc -l")
-    if [ "$ZENOH_RUNNING" -gt "0" ]; then
-        echo "✓ Zenoh bridge confirmed running on ${ROBOT_HOST}"
-    else
-        echo "✗ WARNING: Zenoh bridge may not have started on ${ROBOT_HOST}"
-        echo "  Check /tmp/zenoh_bridge.log on robot for errors"
-    fi
+    echo "✓ Zenoh bridge started on ${ROBOT_HOST}"
 }
 
 connect_and_start_robot() {
@@ -145,7 +148,12 @@ SSHEOF
     sshpass -p "${ROBOT_PASS}" ssh -F ~/.ssh.tmp/config -fN ${ROBOT_HOST} 2>/dev/null || true
     echo "✓ Persistent SSH connection established for ${ROBOT_ID}"
     
-    # Kill any existing ROS processes for this robot FIRST (before starting Zenoh)
+    # Setup Zenoh bridge on the robot
+    # limo1 uses DOMAIN_ID 170, limo2 uses DOMAIN_ID 171
+    local ROBOT_DOMAIN_ID=$((169 + ROBOT_NUM))
+    setup_zenoh_on_robot "${ROBOT_HOST}" "${ROBOT_USER}" "${ROBOT_PASS}" "${ROBOT_DOMAIN_ID}" "${PC_IP}"
+    
+    # Kill any existing ROS processes for this robot (more aggressive cleanup)
     echo "Cleaning up any existing ${ROBOT_ID} processes..."
     sshpass -p "${ROBOT_PASS}" ssh -F ~/.ssh.tmp/config ${ROBOT_HOST} \
         "pkill -9 -f ros2 2>/dev/null || true; \
@@ -178,29 +186,17 @@ SSHEOF
     
     # Clean and build the workspace
     echo "Cleaning and building ${ROBOT_ID} workspace..."
-    # sshpass -p "${ROBOT_PASS}" ssh -t -F ~/.ssh.tmp/config ${ROBOT_HOST} \
-    #     "bash -i -c 'cd ~/INF3995-102/sim/project_ws && rm -rf build/limo_msgs && colcon build --symlink-install --allow-overriding limo_msgs && source install/setup.bash'" 2>&1 | grep -E "(Summary|Starting|Finished|packages|WARNING|ERROR)" || true
+    sshpass -p "${ROBOT_PASS}" ssh -t -F ~/.ssh.tmp/config ${ROBOT_HOST} \
+        "bash -i -c 'cd ~/INF3995-102/sim/project_ws && rm -rf build/limo_msgs && colcon build --symlink-install --allow-overriding limo_msgs && source install/setup.bash'" 2>&1 | grep -E "(Summary|Starting|Finished|packages|WARNING|ERROR)" || true
     
-    # Start the robot nodes with explicit namespace (don't rely on .bashrc alias)
-    echo "Starting ${ROBOT_ID} nodes with namespace:=${ROBOT_ID}..."
+    # Start the robot nodes using the 'start' alias from .bashrc
+    # Using bash -i to get an interactive shell where aliases work
+    echo "Starting ${ROBOT_ID} nodes..."
     sshpass -p "${ROBOT_PASS}" ssh -F ~/.ssh.tmp/config ${ROBOT_HOST} \
-        "bash -c 'sudo chmod 666 /dev/ttyTHS1 && \
-         cd ~/INF3995-102/sim/project_ws && \
-         source /opt/ros/humble/setup.bash && \
-         source install/setup.bash && \
-         export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp && \
-         export ROS_DOMAIN_ID=$((169 + ROBOT_NUM)) && \
-         nohup ros2 launch limo_main limo_bringup.launch.py namespace:=${ROBOT_ID} > /tmp/${ROBOT_ID}_ros2.log 2>&1 </dev/null &' && exit" &
+        "bash -i -c 'nohup bash -i -c start > /tmp/${ROBOT_ID}_ros2.log 2>&1 </dev/null &' && exit" &
     
-    echo "✓ ${ROBOT_ID} nodes starting in background with namespace:=${ROBOT_ID}"
+    echo "✓ ${ROBOT_ID} nodes starting in background"
     echo "  Log file: /tmp/${ROBOT_ID}_ros2.log"
-    
-    # Setup Zenoh bridge on the robot AFTER ROS nodes are starting
-    # This ensures Zenoh isn't killed by the cleanup and can discover ROS nodes
-    # limo1 uses DOMAIN_ID 170, limo2 uses DOMAIN_ID 171
-    sleep 5  # Wait for ROS nodes to start
-    local ROBOT_DOMAIN_ID=$((169 + ROBOT_NUM))
-    setup_zenoh_on_robot "${ROBOT_HOST}" "${ROBOT_USER}" "${ROBOT_PASS}" "${ROBOT_DOMAIN_ID}" "${PC_IP}"
 }
 
 # Connect to robot 1 if enabled

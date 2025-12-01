@@ -11,24 +11,22 @@
   <span>Historique des missions</span>
 </a>
 
-<div class="mode-controls">
-  <button (click)="setClickMode('select')" [disabled]="clickMode === 'select'">Mode Sélection</button>
-  <button (click)="setClickMode('geofence')" [disabled]="clickMode === 'geofence'">
-    Mode Géorepérage
-  </button>
-  <button (click)="setClickMode('trajectory')" [disabled]="clickMode === 'trajectory'">
-    Mode Trajectoire
-  </button>
-  <span class="current-mode">Mode actuel : {{ clickMode | titlecase }}</span>
-  <label class="debug-toggle">
-    <input
-      type="checkbox"
-      [checked]="mapManager.debugMode"
-      (change)="mapManager.debugMode = $any($event.target).checked"
-    />
-    Debug Mode
-  </label>
-</div>
+<button (click)="setClickMode('select')" [disabled]="clickMode === 'select'">Mode Sélection</button>
+<button (click)="setClickMode('geofence')" [disabled]="clickMode === 'geofence'">
+  Mode Géorepérage
+</button>
+<button (click)="setClickMode('trajectory')" [disabled]="clickMode === 'trajectory'">
+  Mode Trajectoire
+</button>
+<h2>Mode actuel : {{ clickMode | titlecase }}</h2>
+<label>
+  <input
+    type="checkbox"
+    [checked]="mapManager.debugMode"
+    (change)="mapManager.debugMode = $any($event.target).checked"
+  />
+  Debug Mode
+</label>
 
 <div class="map-limo">
   <canvas
@@ -46,8 +44,8 @@
 
 @if (isPrimary) {
   <app-moveable
-    [initialX]="(rightX - controlsW) / 2"
-    [initialY]="bottomY - controlsH -5"
+    [initialX]="rightX - controlsW - 5"
+    [initialY]="bottomY - controlsH - 5"
     [width]="controlsW"
     [height]="controlsH"
     title="Contrôles"
@@ -70,7 +68,7 @@
 </app-moveable>
 <app-moveable
   [initialX]="25"
-  [initialY]="150"
+  [initialY]="65"
   [width]="infosW"
   [height]="infosH"
   [hideable]="true"
@@ -89,7 +87,7 @@
 
 <app-moveable
   [initialX]="25"
-  [initialY]="infosH + 185"
+  [initialY]="infosH + 100"
   [width]="infosW"
   [height]="infosH"
   [hideable]="true"
