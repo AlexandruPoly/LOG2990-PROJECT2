@@ -281,7 +281,7 @@ class KeepoutZoneNode(Node):
         msg.data = grid.flatten().tolist()
         
         self.keepout_pub.publish(msg)
-        # self.get_logger().info('Empty keepout zone published (all areas allowed)')
+        self.get_logger().info('Empty keepout zone published (all areas allowed)')
 
 
 def main(args=None):

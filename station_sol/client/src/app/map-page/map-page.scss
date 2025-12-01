@@ -1,16 +1,14 @@
-@use '../../variables' as vars;
-
 .robot-line {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-weight: vars.$font-weight-bold;
-  font-size: vars.$font-size-md;
+  font-weight: 600;
+  font-size: 1rem;
 }
 
 .robot-line .battery {
-  font-weight: vars.$font-weight-bold;
-  color: vars.$gray-darkest;
+  font-weight: 700;
+  color: #0f172a;
 }
 
 :host {
@@ -25,16 +23,16 @@ html {
   padding: 0;
   height: 100%;
   width: 100%;
-  font-family: vars.$font-family;
+  font-family: Arial, sans-serif;
 }
 h1 {
   margin: 0;
-  padding: vars.$spacing-sm;
+  padding: 0.5rem;
 }
 
 .logs {
   font-family: monospace;
-  font-size: vars.$font-size-sm;
+  font-size: 0.8rem;
   line-height: 1rem;
   overflow-y: auto;
   overflow-x: auto;
@@ -43,78 +41,22 @@ h1 {
 }
 
 .logs pre {
-  margin: vars.$spacing-sm;
+  margin: 0.5em;
   padding: 0;
   white-space: pre;
   word-break: break-word;
 }
 
-.mode-controls {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, calc(-50% - 310px));
-  display: flex;
-  align-items: center;
-  gap: vars.$spacing-sm;
-  padding: vars.$spacing-sm vars.$spacing-md;
-  background: vars.$white;
-  border-radius: vars.$radius-md;
-  box-shadow: vars.$shadow-md;
-  z-index: vars.$z-moveable;
-  
-  button {
-    padding: vars.$spacing-xs vars.$spacing-md;
-    border-radius: vars.$radius-md;
-    border: 1px solid vars.$gray-medium;
-    background: vars.$white;
-    font-weight: vars.$font-weight-medium;
-    font-size: vars.$font-size-sm;
-    cursor: pointer;
-    transition: all vars.$transition-normal;
-    
-    &:hover:not(:disabled) {
-      box-shadow: vars.$shadow-hover;
-      transform: translateY(-2px);
-      border-color: vars.$primary-blue;
-    }
-    
-    &:disabled {
-      background: vars.$primary-blue;
-      color: vars.$white;
-      border-color: vars.$primary-blue;
-      cursor: default;
-    }
-  }
-  
-  .current-mode {
-    font-weight: vars.$font-weight-bold;
-    color: vars.$gray-darkest;
-    margin-left: vars.$spacing-sm;
-    font-size: vars.$font-size-sm;
-  }
-  
-  .debug-toggle {
-    display: flex;
-    align-items: center;
-    gap: vars.$spacing-xs;
-    margin-left: vars.$spacing-md;
-    font-size: vars.$font-size-sm;
-    cursor: pointer;
-    
-    input[type="checkbox"] {
-      cursor: pointer;
-    }
-  }
-}
-
 .map-limo {
   width: 600px;
   height: 600px;
+  background-color: #1a1a1a;
   position: absolute;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
+  border: 4px solid #333;
+  box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
 
   canvas {
     cursor: default;
@@ -136,17 +78,19 @@ h1 {
   height: 40px;
   display: inline-flex;
   align-items: center;
-  gap: vars.$spacing-sm;
-  padding: 0 vars.$spacing-md;
+  gap: 0.5rem;
+  padding: 0 1rem;
   min-height: 0;
-  font-weight: vars.$font-weight-bold;
-  font-size: vars.$font-size-md;
+  font-weight: 600;
+  font-size: 1.05rem;
   letter-spacing: 0.3px;
-  border-radius: vars.$radius-md;
-  box-shadow: vars.$shadow-md;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
   text-decoration: none;
-  z-index: vars.$z-modal;
-  transition: box-shadow vars.$transition-normal, transform vars.$transition-fast;
+  z-index: 1200;
+  transition:
+    box-shadow 0.2s ease,
+    transform 0.15s ease;
   overflow: visible;
 }
 .history-button .mat-button-wrapper {
@@ -164,10 +108,10 @@ h1 {
   justify-content: center;
 }
 .history-button:hover {
-  box-shadow: vars.$shadow-hover;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
   transform: translateY(-2px);
 }
 .history-button:active {
   transform: translateY(0);
-  box-shadow: vars.$shadow-sm;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
 }

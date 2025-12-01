@@ -34,6 +34,7 @@ fi
 
 echo ""
 
+# Vérifier si Zenoh bridge est installé
 echo "🔧 Installation Zenoh:"
 if docker exec server_labo test -f /usr/local/bin/zenoh-bridge-ros2dds; then
     echo "   ✅ Zenoh bridge installé"
@@ -43,6 +44,7 @@ fi
 
 echo ""
 
+# Vérifier si Zenoh bridge est en cours d'exécution
 echo "🚀 Processus Zenoh:"
 ZENOH_RUNNING=$(docker exec server_labo ps aux | grep -v grep | grep zenoh-bridge-ros2dds | wc -l)
 

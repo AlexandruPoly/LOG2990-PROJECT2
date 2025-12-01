@@ -40,17 +40,12 @@ class TrajectoryFollowerNode(Node):
             self.is_following = True
             
             self.get_logger().info(
-                f'\n\033[1;33m{"="*70}\n'
-                f'[TRAJECTORY_FOLLOWER] TRAJECTORY RECEIVED\n'
-                f'Namespace: {self.get_namespace()}\n'
-                f'Number of waypoints: {len(self.waypoints)}\n'
-                f'{"="*70}\033[0m'
+                f'━━━ Starting trajectory with {len(self.waypoints)} waypoints ━━━'
             )
             
             for i, wp in enumerate(self.waypoints):
                 self.get_logger().info(
-                    f'\033[1;33m[TRAJECTORY_FOLLOWER] INPUT Waypoint {i+1}: '
-                    f'x={wp["x"]:.4f}m, y={wp["y"]:.4f}m, θ={wp.get("theta", 0.0):.4f}rad\033[0m'
+                    f'  Waypoint {i+1}: x={wp["x"]:.2f}m, y={wp["y"]:.2f}m, θ={wp.get("theta", 0.0):.2f}rad'
                 )
             
             # Start following the trajectory
@@ -79,12 +74,7 @@ class TrajectoryFollowerNode(Node):
     
     def _send_all_waypoints(self):
         """Send all waypoints at once using FollowWaypoints action"""
-        self.get_logger().info(
-            f'\n\033[1;36m{"="*70}\n'
-            f'[TRAJECTORY_FOLLOWER] SENDING TO NAV2\n'
-            f'Number of waypoints: {len(self.waypoints)}\n'
-            f'{"="*70}\033[0m'
-        )
+        self.get_logger().info(f'📤 Sending {len(self.waypoints)} waypoints to Nav2...')
         
         # Create goal message with all waypoints
         goal_msg = FollowWaypoints.Goal()
@@ -97,7 +87,7 @@ class TrajectoryFollowerNode(Node):
             # Create PoseStamped for each waypoint
             pose = PoseStamped()
             pose.header.stamp = self.get_clock().now().to_msg()
-            pose.header.frame_id = 'map'  # Using global map frame
+            pose.header.frame_id = 'limo1/map'  # namespace
             pose.pose.position.x = x
             pose.pose.position.y = y
             pose.pose.position.z = 0.0
@@ -111,14 +101,8 @@ class TrajectoryFollowerNode(Node):
             goal_msg.poses.append(pose)
             
             self.get_logger().info(
-                f'\033[1;36m[TRAJECTORY_FOLLOWER] OUTPUT Waypoint {i+1}: '
-                f'frame_id={pose.header.frame_id}, '
-                f'x={x:.4f}m, y={y:.4f}m, θ={theta:.4f}rad\033[0m'
+                f'  Waypoint {i+1}: x={x:.2f}m, y={y:.2f}m, θ={theta:.2f}rad'
             )
-        
-        self.get_logger().info(
-            f'\033[1;36m[TRAJECTORY_FOLLOWER] Sending {len(goal_msg.poses)} poses to FollowWaypoints action\033[0m'
-        )
         
         # Send goal
         send_goal_future = self.follow_waypoints_client.send_goal_async(

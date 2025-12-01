@@ -1,25 +1,24 @@
-@use '../../../variables' as vars;
-
 :host {
   display: block;
 }
-
 .drag-box {
   position: fixed;
   left: 0;
   top: 0;
   user-select: none;
   touch-action: none;
-  box-shadow: vars.$shadow-md;
-  background: vars.$white;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+  background: white;
   border: solid transparent;
-  border-radius: vars.$radius-md;
+  border-radius: 8px;
   overflow: visible;
   display: flex;
   flex-direction: column;
   transform-origin: 0 0;
-  z-index: vars.$z-moveable;
-  transition: box-shadow vars.$transition-normal, border-color vars.$transition-normal;
+  z-index: 1000;
+  transition:
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
   will-change: transform;
 }
 
@@ -28,15 +27,18 @@
 }
 
 .drag-box.animating:not(.dragging) {
-  transition: transform vars.$transition-smooth, box-shadow vars.$transition-normal, border-color vars.$transition-normal;
+  transition:
+    transform 0.28s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
 }
 
 .drag-box:hover:not(.dragging):not(.no-hover) {
-  box-shadow: vars.$shadow-lg;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
 }
 
 .drag-box:active:not(.dragging):not(.no-hover) {
-  box-shadow: vars.$shadow-hover;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
 }
 
 .drag-box:focus-within {
@@ -45,19 +47,19 @@
 }
 
 .drag-box--highlighted {
-  border-color: vars.$gray-lightest;
+  border-color: #f7f7f8;
 }
 
 .drag-handle {
   cursor: grab;
-  padding: vars.$spacing-sm vars.$spacing-xl;
-  background: linear-gradient(180deg, vars.$gray-lightest, vars.$gray-light);
+  padding: 0.5rem 3rem;
+  background: linear-gradient(180deg, #f7f7f8, #efefef);
   border-bottom: 1px solid rgba(0, 0, 0, 0.06);
   display: flex;
   align-items: center;
-  gap: vars.$spacing-xs;
-  border-top-left-radius: vars.$radius-md;
-  border-top-right-radius: vars.$radius-md;
+  gap: 8px;
+  border-top-left-radius: 8px;
+  border-top-right-radius: 8px;
 }
 
 .drag-handle:active {
@@ -65,46 +67,36 @@
 }
 
 .title {
-  font-weight: vars.$font-weight-bold;
-  font-size: vars.$font-size-md;
+  font-weight: 600;
+  font-size: 1rem;
 }
 
 .drag-content {
-  padding: vars.$spacing-sm;
+  padding: 12px;
   display: block;
   min-height: 40px;
 }
 
 .drag-icon {
   position: fixed;
-  top: vars.$spacing-xs;
-  left: vars.$spacing-md;
-  z-index: vars.$z-tooltip;
+  top: 0.25rem;
+  left: 1rem;
+  z-index: 2000;
   pointer-events: auto;
 }
-
 .floating-btn {
+  &:hover {
+    background: linear-gradient(180deg, #f7f7f8, #efefef);
+  }
   position: absolute;
-  background-color: vars.$white;
-  border-radius: vars.$radius-md;
-  border: 0;
-  box-shadow: vars.$shadow-md;
-  padding: vars.$spacing-xs;
+  background-color: rgb(255, 255, 255);
+  border-radius: 8px;
+  border: 0px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+  padding: 0.25rem 0.25rem;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all vars.$transition-normal;
-  
-  &:hover {
-    background: linear-gradient(180deg, vars.$gray-lightest, vars.$gray-light);
-    box-shadow: vars.$shadow-hover;
-    transform: translateY(-2px);
-  }
-  
-  &:active {
-    transform: translateY(0);
-    box-shadow: vars.$shadow-sm;
-  }
 }
 
 .floating-btn.left {
