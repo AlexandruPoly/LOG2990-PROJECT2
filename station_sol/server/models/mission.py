@@ -10,9 +10,10 @@ class Mission(Base):
     id = Column(Integer, primary_key=True, index=True)
     start_time = Column(TIMESTAMP, default=lambda: datetime.now())
     end_time = Column(TIMESTAMP, nullable=True)
-    robot_ids = Column(String)
     distance = Column(Integer)
     is_simulation = Column(Boolean, nullable=True)
+    robot1_name = Column(String, nullable=True)
+    robot2_name = Column(String, nullable=True)
 
     @property
     def duration(self):

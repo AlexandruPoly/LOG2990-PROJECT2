@@ -53,7 +53,8 @@
                 }}</mat-icon>
               }
             </th>
-            <th>Robots impliqués</th>
+            <th>Robot 1</th>
+            <th>Robot 2</th>
             <th>Carte</th>
             <th>Voir Logs</th>
           </tr>
@@ -66,13 +67,8 @@
               <td>{{ formatStart(mission) }}</td>
               <td>{{ formatDuration(mission) }}</td>
               <td>{{ mission.distance }}</td>
-              <td>
-                <ul>
-                  @for (robot of mission.robots; track $index) {
-                    <li class="robot-pill">{{ robot.robot_id }}</li>
-                  }
-                </ul>
-              </td>
+              <td>{{ mission.robot1_name || '—' }}</td>
+              <td>{{ mission.robot2_name || '—' }}</td>
               <td class="map-cell">
                 @if (mission.latest_map?.data) {
                   <div
