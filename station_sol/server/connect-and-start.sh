@@ -32,21 +32,20 @@ ENABLE_ROBOT_2=${ENABLE_ROBOT_2:-0}
 echo "Robot configuration: ENABLE_ROBOT_1=${ENABLE_ROBOT_1}, ENABLE_ROBOT_2=${ENABLE_ROBOT_2}"
 
 # Station au Sol
-# PC IP address
 PC_IP=$(hostname -I | awk '{print $1}')
 echo "PC IP Address: ${PC_IP}"
 
-if command -v zenoh-bridge-ros2dds &> /dev/null; then
-    # Kill
-    pkill -9 -f zenoh-bridge-ros2dds 2>/dev/null || true
+# if command -v zenoh-bridge-ros2dds &> /dev/null; then
+#     # Kill
+#     pkill -9 -f zenoh-bridge-ros2dds 2>/dev/null || true
     
-    # Start Zenoh bridge in background
-    nohup zenoh-bridge-ros2dds > /tmp/zenoh_bridge_station.log 2>&1 &
-    ZENOH_PID=$!    
-    trap "echo '[Zenoh] Stopping Zenoh bridge...'; kill $ZENOH_PID 2>/dev/null; /app/cleanup-robots.sh; exit 0" SIGTERM SIGINT
-else
-    echo "[Zenoh] Warning: zenoh-bridge-ros2dds not found"
-fi
+#     # Start Zenoh bridge in background
+#     nohup zenoh-bridge-ros2dds > /tmp/zenoh_bridge_station.log 2>&1 &
+#     ZENOH_PID=$!    
+#     trap "echo '[Zenoh] Stopping Zenoh bridge...'; kill $ZENOH_PID 2>/dev/null; /app/cleanup-robots.sh; exit 0" SIGTERM SIGINT
+# else
+#     echo "[Zenoh] Warning: zenoh-bridge-ros2dds not found"
+# fi
 
 # Setup SSH multiplexing directory
 mkdir -p /tmp/ssh-sockets
@@ -61,56 +60,30 @@ setup_zenoh_on_robot() {
     local PC_IP=$5
     
     echo "Setting up Zenoh on ${ROBOT_HOST}..."
-    
-    # Install CycloneDDS if not already installed
-    echo "Checking CycloneDDS installation on ${ROBOT_HOST}..."
-    CYCLONEDDS_INSTALLED=$(sshpass -p "${ROBOT_PASS}" ssh -F ~/.ssh.tmp/config ${ROBOT_HOST} \
-        "dpkg -l | grep -q ros-humble-rmw-cyclonedds-cpp && echo 'yes' || echo 'no'" 2>/dev/null || echo "no")
-    
-    if [ "$CYCLONEDDS_INSTALLED" == "no" ]; then
-        echo "Installing CycloneDDS on ${ROBOT_HOST}..."
-        sshpass -p "${ROBOT_PASS}" ssh -F ~/.ssh.tmp/config ${ROBOT_HOST} \
-            "echo '${ROBOT_PASS}' | sudo -S apt-get update -qq && \
-             echo '${ROBOT_PASS}' | sudo -S apt-get install -y -qq ros-humble-rmw-cyclonedds-cpp" 2>/dev/null || echo "⚠ Warning: Could not install CycloneDDS"
-        echo "CycloneDDS installed on ${ROBOT_HOST}"
-    else
-        echo "CycloneDDS already installed on ${ROBOT_HOST}"
-    fi
-    
-    # Check if zenoh-bridge-ros2dds is already installed
-    ZENOH_INSTALLED=$(sshpass -p "${ROBOT_PASS}" ssh -F ~/.ssh.tmp/config ${ROBOT_HOST} \
-        "[ -f /usr/local/bin/zenoh-bridge-ros2dds ] && echo 'yes' || echo 'no'" 2>/dev/null || echo "no")
-    
-    if [ "$ZENOH_INSTALLED" == "no" ]; then
-        echo "Installing zenoh-bridge-ros2dds on ${ROBOT_HOST}..."
-        sshpass -p "${ROBOT_PASS}" ssh -F ~/.ssh.tmp/config ${ROBOT_HOST} \
-            "cd /tmp && \
-             wget -q https://github.com/eclipse-zenoh/zenoh-plugin-ros2dds/releases/download/1.6.2/zenoh-plugin-ros2dds-1.6.2-aarch64-unknown-linux-gnu-standalone.zip && \
-             unzip -o zenoh-plugin-ros2dds-*.zip && \
-             echo '${ROBOT_PASS}' | sudo -S mv zenoh-bridge-ros2dds /usr/local/bin/ && \
-             echo '${ROBOT_PASS}' | sudo -S chmod +x /usr/local/bin/zenoh-bridge-ros2dds && \
-             rm zenoh-plugin-ros2dds-*.zip" 2>/dev/null || echo "⚠ Warning: Could not install Zenoh"
-        echo "✓ Zenoh installed on ${ROBOT_HOST}"
-    else
-        echo "✓ Zenoh already installed on ${ROBOT_HOST}"
-    fi
-    
-    sshpass -p "${ROBOT_PASS}" ssh -F ~/.ssh.tmp/config ${ROBOT_HOST} \
-        "grep -q 'RMW_IMPLEMENTATION=rmw_cyclonedds_cpp' ~/.bashrc || echo 'export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp' >> ~/.bashrc && \
-         grep -q 'ROS_DOMAIN_ID=${ROBOT_DOMAIN_ID}' ~/.bashrc || sed -i '/export ROS_DOMAIN_ID=/d' ~/.bashrc && echo 'export ROS_DOMAIN_ID=${ROBOT_DOMAIN_ID}' >> ~/.bashrc"
-    
-    echo "✓ Environment variables configured for ${ROBOT_HOST}"
 
-        sshpass -p "${ROBOT_PASS}" ssh -F ~/.ssh.tmp/config ${ROBOT_HOST} \
-        "pkill -9 -f zenoh-bridge-ros2dds 2>/dev/null || true"
+
     
     # Start Zenoh bridge in background
     echo "Starting Zenoh bridge on ${ROBOT_HOST} connecting to ${PC_IP}:7447..."
     sshpass -p "${ROBOT_PASS}" ssh -F ~/.ssh.tmp/config ${ROBOT_HOST} \
-        "export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp && export ROS_DOMAIN_ID=${ROBOT_DOMAIN_ID} && \
-         nohup /usr/local/bin/zenoh-bridge-ros2dds -e tcp/${PC_IP}:7447 > /tmp/zenoh_bridge.log 2>&1 </dev/null &" &
+        "source /opt/ros/humble/setup.bash && \
+         source ~/.bashrc && \
+         export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp && \
+         export ROS_DOMAIN_ID=${ROBOT_DOMAIN_ID} && \
+         sh -c 'nohup zenoh-bridge-ros2dds -e tcp/${PC_IP}:7447 > /tmp/zenoh_bridge.log 2>&1 </dev/null & echo \$! > /tmp/zenoh_bridge.pid'"
+        
+    echo "DOMAIN_ID for ${ROBOT_HOST}: ${ROBOT_DOMAIN_ID}"
+    sleep 3  # Wait for zenoh to start
     
-    echo "✓ Zenoh bridge started on ${ROBOT_HOST}"
+    # Verify zenoh is running
+    ZENOH_RUNNING=$(sshpass -p "${ROBOT_PASS}" ssh -F ~/.ssh.tmp/config ${ROBOT_HOST} \
+        "ps aux | grep zenoh-bridge-ros2dds | grep -v grep | wc -l")
+    if [ "$ZENOH_RUNNING" -gt "0" ]; then
+        echo "✓ Zenoh bridge confirmed running on ${ROBOT_HOST}"
+    else
+        echo "✗ WARNING: Zenoh bridge may not have started on ${ROBOT_HOST}"
+        echo "  Check /tmp/zenoh_bridge.log on robot for errors"
+    fi
 }
 
 connect_and_start_robot() {
