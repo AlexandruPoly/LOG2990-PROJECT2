@@ -5,7 +5,7 @@
 /* Do not modify it by hand - just update the pydantic models and then re-run the script
 */
 
-export type RobotState = "waiting" | "identifying" | "trajectory" | "p2p" | "in_mission" | "returning" | "stopped" | "identification" | "in_action";
+export type RobotState = "waiting" | "in_mission" | "stopped" | "identification" | "in_action";
 
 export interface WsLogMessage {
   level: string;

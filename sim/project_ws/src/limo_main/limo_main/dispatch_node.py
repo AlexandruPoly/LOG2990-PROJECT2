@@ -66,14 +66,8 @@ class RobotCommand:
 # - TB: Trajectoire bloquée → Attente (avec message d'erreur)
 # -----------------------------------------------------------------------------
 
-# Battery threshold for low battery warning (percentage)
+# Battery threshold for low battery warning
 LOW_BATTERY_THRESHOLD = 30.0
-# Battery drain rate per second when active (in mission, trajectory, etc.)
-BATTERY_DRAIN_RATE_ACTIVE = 0.05  # 0.05% per second = 3% per minute
-# Battery drain rate per second when idle (waiting)
-BATTERY_DRAIN_RATE_IDLE = 0.01   # 0.01% per second
-# Enable automatic return to base on low battery
-ENABLE_AUTO_RETURN_TO_BASE = True
 
 
 class DispatchNode(Node):
@@ -121,10 +115,9 @@ class DispatchNode(Node):
         self.tf_buffer = Buffer()
         self.tf_listener = TransformListener(self.tf_buffer, self)
         
-        # Battery level tracking (simulated, starts at 100%)
+        # Battery level tracking
         self.battery_level = 100.0
         self.low_battery_triggered = False
-        self.last_battery_update = self.get_clock().now()
         
         # Create subscriptions
         self.subscription = self.create_subscription(
@@ -196,14 +189,6 @@ class DispatchNode(Node):
         self.get_logger().info(f"[{self.robot_id}] state → {state}")
 
     def timer_callback(self) -> None:
-        """Called every second - update simulated battery and publish status"""
-        # Simulate battery drain
-        self._update_simulated_battery()
-        
-        # Check for low battery
-        self._check_low_battery()
-        
-        # Publish status
         msg = String()
         msg.data = json.dumps({
             "robot_id": self.robot_id, 
@@ -212,22 +197,12 @@ class DispatchNode(Node):
         })
         self.status_pub.publish(msg)
 
-    def _update_simulated_battery(self) -> None:
-        """Simulate battery drain based on robot state"""
-        # Determine drain rate based on state
-        if self.state in [RobotState.IN_MISSION, RobotState.TRAJECTORY, RobotState.P2P, RobotState.RETURNING_TO_BASE]:
-            drain_rate = BATTERY_DRAIN_RATE_ACTIVE
-        elif self.state == RobotState.STOPPED:
-            drain_rate = 0.0  # No drain when stopped
-        else:
-            drain_rate = BATTERY_DRAIN_RATE_IDLE
+    def limo_status_callback(self, msg: LimoStatus) -> None:
+        """Handle limo status updates for battery monitoring"""
+        self.battery_level = msg.battery_voltage
         
-        # Drain battery (timer is called every 1 second)
-        self.battery_level = max(0.0, self.battery_level - drain_rate)
-
-    def _check_low_battery(self) -> None:
-        """Check for low battery and trigger return to base if needed"""
-        if ENABLE_AUTO_RETURN_TO_BASE and self.battery_level < LOW_BATTERY_THRESHOLD and not self.low_battery_triggered:
+        # Check for low battery condition (%Bat30-)
+        if self.battery_level < LOW_BATTERY_THRESHOLD and not self.low_battery_triggered:
             if self.state not in [RobotState.RETURNING_TO_BASE, RobotState.STOPPED]:
                 self.get_logger().warn(
                     f"[{self.robot_id}] Low battery ({self.battery_level:.1f}%) - triggering return to base"
@@ -248,11 +223,6 @@ class DispatchNode(Node):
         # Reset low battery flag when charged above threshold
         if self.battery_level >= LOW_BATTERY_THRESHOLD:
             self.low_battery_triggered = False
-
-    def limo_status_callback(self, msg: LimoStatus) -> None:
-        """Handle limo status updates - we ignore battery_voltage and use simulated battery instead"""
-        # We don't use msg.battery_voltage anymore, battery is simulated
-        pass
 
     def map_callback(self, msg):
         # Allow updating the merged map origin if it changes significantly
@@ -586,7 +556,7 @@ class DispatchNode(Node):
         self.publish_state(RobotState.WAITING)
 
     def _on_return_to_base_done(self, success: bool, reason: str) -> None:
-        """RBf: Retour Base → Attente (if battery > threshold) or Arrêté (if battery <= threshold)"""
+        """RBf: Retour Base → Attente (if battery > 30%) or Arrêté (if battery <= 30%)"""
         if success:
             self.get_logger().info(f"[{self.robot_id}] Return to base completed")
             

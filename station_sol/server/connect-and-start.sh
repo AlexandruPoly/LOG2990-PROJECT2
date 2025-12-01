@@ -178,8 +178,8 @@ SSHEOF
     
     # Clean and build the workspace
     echo "Cleaning and building ${ROBOT_ID} workspace..."
-    # sshpass -p "${ROBOT_PASS}" ssh -t -F ~/.ssh.tmp/config ${ROBOT_HOST} \
-    #     "bash -i -c 'cd ~/INF3995-102/sim/project_ws && rm -rf build/limo_msgs && colcon build --symlink-install --allow-overriding limo_msgs && source install/setup.bash'" 2>&1 | grep -E "(Summary|Starting|Finished|packages|WARNING|ERROR)" || true
+    sshpass -p "${ROBOT_PASS}" ssh -t -F ~/.ssh.tmp/config ${ROBOT_HOST} \
+        "bash -i -c 'cd ~/INF3995-102/sim/project_ws && rm -rf build/limo_msgs && colcon build --symlink-install --allow-overriding limo_msgs && source install/setup.bash'" 2>&1 | grep -E "(Summary|Starting|Finished|packages|WARNING|ERROR)" || true
     
     # Start the robot nodes with explicit namespace (don't rely on .bashrc alias)
     echo "Starting ${ROBOT_ID} nodes with namespace:=${ROBOT_ID}..."
