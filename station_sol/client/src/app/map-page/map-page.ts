@@ -9,9 +9,9 @@ import { ControlBarComponent } from './control-bar/control-bar';
 import type { WsLogMessage } from 'types/websocket';
 import { Subscription } from 'rxjs';
 import { LogsSocketService } from '@app/services/websocket/logs-socket.service';
-import { RobotsSocketService } from '@app/services/websocket/robots-socket.service';
+import { RobotsService } from '@app/services/robots/robots';
 import { PresenceSocketService } from '@app/services/websocket/presence-socket.service';
-import { WsRobotStatus } from 'types/websocket';
+import { WsRobot } from 'types/websocket';
 import { RobotStatePipe } from '@app/pipes/robot-state.pipe';
 import { MapManagerService } from '@app/services/map-manager/map-manager';
 
@@ -34,7 +34,9 @@ import { MapManagerService } from '@app/services/map-manager/map-manager';
 export class MapPageComponent implements OnInit, AfterViewInit, OnDestroy {
   private sub: Subscription = new Subscription();
   logs: WsLogMessage[] = [];
-  robots: WsRobotStatus[] = [];
+  get robots() {
+    return this.robotsService.robots();
+  }
   isPrimary = false;
   selectedRobotId: string | null = null;
   clickMode = 'select';
@@ -42,11 +44,11 @@ export class MapPageComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('mapCanvas') canvasRef!: ElementRef<HTMLCanvasElement>;
 
   constructor(
-    private robotsSocket: RobotsSocketService,
+    private robotsService: RobotsService,
     private logsSocket: LogsSocketService,
     private presenceSocket: PresenceSocketService,
     public mapManager: MapManagerService,
-  ) {}
+  ) { }
 
   ngOnInit() {
     this.sub.add(this.logsSocket.connect().subscribe((log) => this.logs.push(log)));
@@ -59,26 +61,14 @@ export class MapPageComponent implements OnInit, AfterViewInit, OnDestroy {
     );
 
     this.sub.add(
-      this.robotsSocket.connect().subscribe({
-        next: (robot: WsRobotStatus) => {
-          if (robot.robot_id === 'limo1') {
-            this.robots[0] = robot;
-          } else if (robot.robot_id === 'limo2') {
-            this.robots[1] = robot;
-          }
+      this.robotsService.connect().subscribe({
+        next: (robot: WsRobot) => {
           if (!this.selectedRobotId) {
             this.selectedRobotId = robot.robot_id;
           }
         },
       }),
     );
-
-    this.sub.add(
-      this.robotsSocket.connectTest().subscribe((robot) => {
-        console.log(robot)
-      }),
-    );
-    
   }
 
   ngAfterViewInit() {
@@ -125,11 +115,11 @@ export class MapPageComponent implements OnInit, AfterViewInit, OnDestroy {
     this.selectedRobotId = robotId;
   }
 
-  getBatteryPercent(robot: WsRobotStatus | undefined): string | null {
-    if (!robot || robot.battery_voltage == null) return null;
+  getBatteryPercent(robot: WsRobot | undefined): string | null {
+    if (!robot || robot.battery_level == null) return null;
     const min = 20;
     const max = 24;
-    const pct = Math.max(0, Math.min(1, (robot.battery_voltage - min) / (max - min)));
+    const pct = Math.max(0, Math.min(1, (robot.battery_level - min) / (max - min)));
     return `${Math.round(pct * 100)}%`;
   }
 }

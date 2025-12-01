@@ -23,7 +23,7 @@ export class RobotsService implements OnDestroy {
    * Connects to the socket service to start receiving updates.
    * Returns the Observable stream in case the caller needs raw events.
    */
-  connect(): Observable<WsRobotStatus> {
+  connect(): Observable<WsRobot> {
     // If we are already subscribed, return the existing connection
     // (or re-call connect on the socket service if that's how your logic works)
     if (this.wsSubscription) {
