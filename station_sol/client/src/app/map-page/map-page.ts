@@ -59,16 +59,6 @@ export class MapPageComponent implements OnInit, AfterViewInit, OnDestroy {
         this.isPrimary = _isPrimary;
       }),
     );
-
-    this.sub.add(
-      this.robotsService.connect().subscribe({
-        next: (robot: WsRobot) => {
-          if (!this.selectedRobotId) {
-            this.selectedRobotId = robot.robot_id;
-          }
-        },
-      }),
-    );
   }
 
   ngAfterViewInit() {

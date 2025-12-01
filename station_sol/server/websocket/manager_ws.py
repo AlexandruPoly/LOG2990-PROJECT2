@@ -8,12 +8,11 @@ from websocket.schemas import WsRobotStatus, WsLogMessage, WsMapUpdate, WsRobotP
 
 class Channel(str, Enum):
     LOGS = "logs"
-    ROBOTS = "robots"
     MAPS = "maps"
     PRESENCE = "presence"
     ROBOTS_POSE = "robots_pose"
     MESSAGES = "messages"
-    ROBOTS_TEST = "robots_test"
+    ROBOTS = "robots"
 
 
 class ConnectionManager:
@@ -28,7 +27,6 @@ class ConnectionManager:
             Channel.MAPS: WsMapUpdate,
             Channel.ROBOTS_POSE: WsRobotPose,
             Channel.MESSAGES: WsMessage,
-            Channel.ROBOTS_TEST: WsRobot,
         }
 
     async def connect(self, ws: WebSocket, channel: str):

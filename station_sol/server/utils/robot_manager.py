@@ -69,7 +69,7 @@ class Robot:
         }
 
         loop = asyncio.get_running_loop()
-        loop.create_task(manager.broadcast(Channel.ROBOTS_TEST, payload))
+        loop.create_task(manager.broadcast(Channel.ROBOTS, payload))
 
 
 class RobotManager:

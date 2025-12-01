@@ -42,12 +42,6 @@ class RobotState(str, Enum):
     InAction = 'in_action'
 
 
-class WsRobotStatus(BaseModel):
-    robot_id: str
-    state: RobotState
-    battery_voltage: float | None = None
-
-
 class WsRobot(BaseModel):
     robot_id: str
     name: str

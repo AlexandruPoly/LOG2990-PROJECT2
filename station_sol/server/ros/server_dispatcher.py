@@ -151,20 +151,16 @@ class ServerDispatcher(Node):
             rid = data.get('robot_id', 'unknown')
             state = data.get('state', 'unknown')
             self.robot_states[rid] = state
-            robot = robot_manager.get(rid)
-            if robot:
-                robot.set_state(state)
-
             self._ensure_battery_subscription(rid)
 
             # Compose payload for broadcast
             payload = {"robot_id": rid, "state": state}
             battery = self.robot_batteries.get(rid)
-            if battery is not None:
-                payload["battery_voltage"] = battery
-
-            loop = asyncio.get_running_loop()
-            loop.create_task(manager.broadcast(Channel.ROBOTS, payload))
+            robot = robot_manager.get(rid)
+            if robot:
+                robot.set_battery_voltage(battery)
+                robot.set_state(state)
+                robot.send_update()
 
         except Exception as e:
             self.get_logger().error(f"Failed to parse status: {e}")
@@ -211,18 +207,22 @@ class ServerDispatcher(Node):
         if not state:
             return
 
-        payload = {"robot_id": robot_id, "state": state}
+        #payload = {"robot_id": robot_id, "state": state}
         battery = self.robot_batteries.get(robot_id)
-        if battery is not None:
-            payload["battery_voltage"] = battery
+        robot = robot_manager.get(robot_id)
+        if robot:
+            robot.set_battery(battery)
+            robot.send_ws_update()  
+        #if battery is not None:
+        #    payload["battery_voltage"] = battery
 
-        try:
-            if self._loop is None or self._loop.is_closed():
-                self._loop = asyncio.get_running_loop()
-            asyncio.run_coroutine_threadsafe(manager.broadcast(channel=Channel.ROBOTS, payload=payload), self._loop)
-        except RuntimeError:
+        #try:
+         #   if self._loop is None or self._loop.is_closed():
+          #      self._loop = asyncio.get_running_loop()
+           # asyncio.run_coroutine_threadsafe(manager.broadcast(channel=Channel.ROBOTS, payload=payload), self._loop)
+        #except RuntimeError:
             # No running loop yet; will send when next status update occurs
-            pass
+         #   pass
 
     def publish_goal_pose(self, robot_id: str, x: float, y: float, theta: float) -> bool:
         try:
