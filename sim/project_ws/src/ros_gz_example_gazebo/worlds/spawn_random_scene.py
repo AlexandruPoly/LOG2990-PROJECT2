@@ -11,7 +11,7 @@ ARENA_HALF = 2.5           # inner half-size (±5m) inside the outer box
 MARGIN     = 0.35           # stay away from outer walls
 
 # Walls
-NUM_WALLS  = 2
+NUM_WALLS  = 3
 WALL_YAWS  = (0.0, 1.5708) # 0: X-aligned, 1.5708: Y-aligned
 W_HEIGHT   = 1.2
 W_THICK    = 0.2
