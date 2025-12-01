@@ -201,7 +201,7 @@ class DispatchNode(Node):
         self._update_simulated_battery()
         
         # Check for low battery
-        self._check_low_battery()
+        # self._check_low_battery()
         
         # Publish status
         msg = String()
