@@ -56,6 +56,8 @@ export class MissionsService {
               distance: m.distance,
               is_simulation: m.is_simulation,
               robots,
+              robot1_name: m.robot1_name,
+              robot2_name: m.robot2_name,
             };
             return mission;
           });
