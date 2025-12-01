@@ -24,6 +24,7 @@ class RobotCommand:
     SEND_GOAL_POSE = 'SEND_GOAL_POSE'
     FOLLOW_TRAJECTORY = 'FOLLOW_TRAJECTORY'
     CONVERT_MAP_GOAL = 'CONVERT_MAP_GOAL'
+    GO_TO_ROBOT = 'GO_TO_ROBOT'
 
 # MACHINE À ÉTATS (Mermaid)
 # -----------------------------------------------------------------------------
@@ -83,6 +84,7 @@ class DispatchNode(Node):
         self.stop_mission_pub = self.create_publisher(String, 'stop_mission', 10)
         self.trajectory_pub = self.create_publisher(String, 'follow_trajectory', 10)
         self.convert_map_pub = self.create_publisher(String, 'convert_map', 10)
+        self.p2p_pub = self.create_publisher(String, 'go_to_robot', 10)
         
         # Create publisher for status updates
         self.status_pub = self.create_publisher(String, '/fleet/status', 10)
@@ -278,6 +280,11 @@ class DispatchNode(Node):
                 y = data.get('y', 0.0)
                 angle = data.get('angle', 0.0)
                 self.convert_map_callback(x, y, angle)
+            elif command == RobotCommand.GO_TO_ROBOT:
+                target_robot = data.get('target_robot', '')
+                offset_x = data.get('offset_x', -0.5)
+                offset_y = data.get('offset_y', 0.0)
+                self._handle_go_to_robot(target_robot, offset_x, offset_y)
             else:
                 self.get_logger().warn(f"Unknown command: {command}") 
         except json.JSONDecodeError as e:
@@ -314,6 +321,28 @@ class DispatchNode(Node):
         self.trajectory_pub.publish(msg)
         self.publish_state(RobotState.IN_MISSION)
         self.get_logger().info(f"[{self.robot_id}] Started trajectory following")
+
+    def _handle_go_to_robot(self, target_robot: str, offset_x: float = -0.5, offset_y: float = 0.0) -> None:
+        """Handle P2P navigation to another robot's position"""
+        if not target_robot:
+            self.get_logger().warn(f"[{self.robot_id}] GO_TO_ROBOT: No target_robot specified")
+            return
+        
+        self.get_logger().info(
+            f"[{self.robot_id}] Navigating to robot '{target_robot}' "
+            f"(offset: x={offset_x:.2f}, y={offset_y:.2f})"
+        )
+        
+        # Publish command to P2P node
+        msg = String()
+        msg.data = json.dumps({
+            'target_robot': target_robot,
+            'offset_x': offset_x,
+            'offset_y': offset_y
+        })
+        self.p2p_pub.publish(msg)
+        self.publish_state(RobotState.IN_MISSION)
+        self.get_logger().info(f"[{self.robot_id}] Started P2P navigation to {target_robot}")
 
     def on_done(self, msg: String) -> None:
         """Handle trajectory completion/failure"""
