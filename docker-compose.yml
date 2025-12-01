@@ -47,6 +47,9 @@ services:
     depends_on:
       sim_vnc:
         condition: service_healthy
+    environment:
+      - ROBOT_SSH_HOST_1=limo_sim1
+      - ROBOT_SSH_HOST_2=limo_sim2
     profiles: ["sim","vnc"]
 
   # ---- Server pour LABO (port 8001 pour éviter conflits)

@@ -13,6 +13,8 @@ class Mission(Base):
     robot_ids = Column(String)
     distance = Column(Integer)
     is_simulation = Column(Boolean, nullable=True)
+    robot1_name = Column(String, nullable=True)
+    robot2_name = Column(String, nullable=True)
 
     @property
     def duration(self):

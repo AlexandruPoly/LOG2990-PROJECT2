@@ -249,6 +249,10 @@ export interface components {
             distance?: number | null;
             /** Is Simulation */
             is_simulation?: boolean | null;
+            /** Robot1 Name */
+            robot1_name?: string | null;
+            /** Robot2 Name */
+            robot2_name?: string | null;
         };
         /** MultiRobotRequest */
         MultiRobotRequest: {

@@ -54,6 +54,8 @@
               }
             </th>
             <th>Robots impliqués</th>
+            <th>Robot 1</th>
+            <th>Robot 2</th>
             <th>Carte</th>
             <th>Voir Logs</th>
           </tr>
@@ -73,6 +75,8 @@
                   }
                 </ul>
               </td>
+              <td>{{ mission.robot1_name || '—' }}</td>
+              <td>{{ mission.robot2_name || '—' }}</td>
               <td class="map-cell">
                 @if (mission.latest_map?.data) {
                   <div
