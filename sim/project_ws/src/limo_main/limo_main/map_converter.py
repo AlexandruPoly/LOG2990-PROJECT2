@@ -49,10 +49,22 @@ class MultiRobotGoalConverter(Node):
             y = data.get('y', 0.0)
             angle = data.get('angle', 0.0)
             
-            self.get_logger().info(f'Received convert_map request: x={x}, y={y}, angle={angle}')
+            self.get_logger().info(
+                f'\n\033[1;32m{"="*70}\n'
+                f'[MAP_CONVERTER] CONVERT REQUEST RECEIVED\n'
+                f'Namespace: {self.get_namespace()}\n'
+                f'INPUT: x={x:.4f}, y={y:.4f}, angle={angle:.4f}\n'
+                f'Merged map frame: {getattr(self, "merged_map_frame", "N/A")}\n'
+                f'Merged map origin: {self.merged_map_origin.position.x if self.merged_map_origin else "N/A"}, '
+                f'{self.merged_map_origin.position.y if self.merged_map_origin else "N/A"}\n'
+                f'Local map frame: {self.local_map_frame}\n'
+                f'Local map origin: {self.local_map_origin.position.x if self.local_map_origin else "N/A"}, '
+                f'{self.local_map_origin.position.y if self.local_map_origin else "N/A"}\n'
+                f'{"="*70}\033[0m'
+            )
             
             if self.local_map_frame is None:
-                self.get_logger().warn('Local map frame not yet received, cannot convert.')
+                self.get_logger().warn('\033[1;31m[MAP_CONVERTER] Local map frame not yet received, cannot convert.\033[0m')
                 return
 
             # Create PoseStamped in 'map' frame (assuming global coords are in 'map')
@@ -66,10 +78,14 @@ class MultiRobotGoalConverter(Node):
             pose.pose.orientation.w = math.cos(angle / 2.0)
             pose.pose.orientation.z = math.sin(angle / 2.0)
             
+            self.get_logger().info(
+                f'\033[1;32m[MAP_CONVERTER] Created pose in frame: {pose.header.frame_id}\033[0m'
+            )
+            
             self.convert_and_publish(pose, self.local_map_frame, self.goal_pub, self.local_map_origin)
             
         except json.JSONDecodeError:
-            self.get_logger().error('Failed to decode JSON from convert_map')
+            self.get_logger().error('\033[1;31m[MAP_CONVERTER] Failed to decode JSON from convert_map\033[0m')
 
     def convert_and_publish(self, pose, target_frame, publisher, local_origin=None):
         try:
@@ -81,15 +97,29 @@ class MultiRobotGoalConverter(Node):
             q = t_forward.transform.rotation
             theta = math.atan2(2.0 * (q.w * q.z + q.x * q.y), 1.0 - 2.0 * (q.y * q.y + q.z * q.z))
             
-            self.get_logger().info(f'Forward Transform ({target_frame} -> {pose.header.frame_id}): tx={tx:.2f}, ty={ty:.2f}, theta={theta:.2f}')
+            self.get_logger().info(
+                f'\033[1;32m[MAP_CONVERTER] TF Lookup: {pose.header.frame_id} -> {target_frame}\n'
+                f'  Translation: tx={tx:.4f}, ty={ty:.4f}\n'
+                f'  Rotation theta: {theta:.4f} rad ({math.degrees(theta):.2f} deg)\033[0m'
+            )
             
             px = pose.pose.position.x
             py = pose.pose.position.y
             
+            self.get_logger().info(
+                f'\033[1;32m[MAP_CONVERTER] BEFORE transform: px={px:.4f}, py={py:.4f}\033[0m'
+            )
+            
             if self.merged_map_origin:
-                self.get_logger().info(f"Subtracting Merged Origin ({self.merged_map_origin.position.x:.2f}, {self.merged_map_origin.position.y:.2f})")
+                self.get_logger().info(
+                    f'\033[1;32m[MAP_CONVERTER] Subtracting Merged Origin: '
+                    f'({self.merged_map_origin.position.x:.4f}, {self.merged_map_origin.position.y:.4f})\033[0m'
+                )
                 px -= self.merged_map_origin.position.x
                 py -= self.merged_map_origin.position.y
+                self.get_logger().info(
+                    f'\033[1;32m[MAP_CONVERTER] AFTER subtract merged origin: px={px:.4f}, py={py:.4f}\033[0m'
+                )
             
             dx = px - tx
             dy = py - ty
@@ -101,12 +131,25 @@ class MultiRobotGoalConverter(Node):
             ptheta = math.atan2(2.0 * (pq.w * pq.z + pq.x * pq.y), 1.0 - 2.0 * (pq.y * pq.y + pq.z * pq.z))
             new_theta = ptheta - theta
 
+            self.get_logger().info(
+                f'\033[1;32m[MAP_CONVERTER] AFTER rotation: new_x={new_x:.4f}, new_y={new_y:.4f}\033[0m'
+            )
+
             if local_origin:
-                self.get_logger().info(f"Adding Local Origin ({local_origin.position.x:.2f}, {local_origin.position.y:.2f})")
+                self.get_logger().info(
+                    f'\033[1;32m[MAP_CONVERTER] Adding Local Origin: '
+                    f'({local_origin.position.x:.4f}, {local_origin.position.y:.4f})\033[0m'
+                )
                 new_x += local_origin.position.x
                 new_y += local_origin.position.y
             
-            self.get_logger().info(f'Calculated {target_frame}: x={new_x:.2f}, y={new_y:.2f}, yaw={new_theta:.2f}')
+            self.get_logger().info(
+                f'\n\033[1;32m{"="*70}\n'
+                f'[MAP_CONVERTER] OUTPUT POSITION\n'
+                f'Target frame: {target_frame}\n'
+                f'x={new_x:.4f}, y={new_y:.4f}, yaw={new_theta:.4f} rad ({math.degrees(new_theta):.2f} deg)\n'
+                f'{"="*70}\033[0m'
+            )
             
             new_pose = PoseStamped()
             new_pose.header.stamp = pose.header.stamp
@@ -121,9 +164,10 @@ class MultiRobotGoalConverter(Node):
             new_pose.pose.orientation.y = 0.0
             
             publisher.publish(new_pose)
+            self.get_logger().info(f'\033[1;32m[MAP_CONVERTER] Published pose to goal_pose topic\033[0m')
                 
         except (LookupException, ConnectivityException, ExtrapolationException) as e:
-            self.get_logger().error(f'Transform error: {e}')
+            self.get_logger().error(f'\033[1;31m[MAP_CONVERTER] Transform error: {e}\033[0m')
 
 def main(args=None):
     rclpy.init(args=args)
