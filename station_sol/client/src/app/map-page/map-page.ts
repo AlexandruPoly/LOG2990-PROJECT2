@@ -72,6 +72,13 @@ export class MapPageComponent implements OnInit, AfterViewInit, OnDestroy {
         },
       }),
     );
+
+    this.sub.add(
+      this.robotsSocket.connectTest().subscribe((robot) => {
+        console.log(robot)
+      }),
+    );
+    
   }
 
   ngAfterViewInit() {

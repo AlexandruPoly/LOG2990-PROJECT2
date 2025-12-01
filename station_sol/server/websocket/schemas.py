@@ -46,3 +46,14 @@ class WsRobotStatus(BaseModel):
     robot_id: str
     state: RobotState
     battery_voltage: float | None = None
+
+
+class WsRobot(BaseModel):
+    robot_id: str
+    name: str
+    distance_traveled: float
+    mission_id: int | None
+    pose: dict
+    state: RobotState
+    battery_level: float
+    trajectory: List[dict]

@@ -8,6 +8,8 @@ from models.log import Log
 from database.database import add_log_db
 from websocket.manager_ws import manager, Channel
 
+from utils.robot_manager import robot_manager
+
 LEVEL_MAP = {
     10: "DEBUG",
     20: "INFO",
@@ -63,3 +65,8 @@ class LogCollector(Node):
             asyncio.run_coroutine_threadsafe(
                 manager.broadcast(Channel.LOGS, payload), self.loop
             )
+        
+        # Try to get limo1 robot for debug
+        robot = robot_manager.get("limo1")
+        if robot:
+            robot.send_ws_update()

@@ -27,6 +27,20 @@ export interface WsMessage {
   type: "info" | "warning" | "error";
   content: string;
 }
+export interface WsRobot {
+  robot_id: string;
+  name: string;
+  distance_traveled: number;
+  mission_id: number | null;
+  pose: {
+    [k: string]: unknown;
+  };
+  state: RobotState;
+  battery_level: number;
+  trajectory: {
+    [k: string]: unknown;
+  }[];
+}
 export interface WsRobotPose {
   robot: string;
   x: number;

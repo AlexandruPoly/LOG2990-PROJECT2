@@ -17,6 +17,8 @@ from action_msgs.msg import GoalStatus
 
 from websocket.manager_ws import manager, Channel
 
+from utils.robot_manager import robot_manager 
+
 
 _LIMO_IMPORT_ERROR: Optional[ImportError] = None
 
@@ -149,6 +151,9 @@ class ServerDispatcher(Node):
             rid = data.get('robot_id', 'unknown')
             state = data.get('state', 'unknown')
             self.robot_states[rid] = state
+            robot = robot_manager.get(rid)
+            if robot:
+                robot.set_state(state)
 
             self._ensure_battery_subscription(rid)
 
@@ -196,7 +201,9 @@ class ServerDispatcher(Node):
 
     def _battery_callback(self, robot_id: str, msg):
         if hasattr(msg, 'battery_voltage'):
-            self.robot_batteries[robot_id] = float(getattr(msg, 'battery_voltage', 0.0))
+            level = float(getattr(msg, 'battery_voltage', 0.0))
+            self.robot_batteries[robot_id] = level
+            robot_manager.set_battery(robot_id=robot_id, level=level)
             self._push_robot_state(robot_id)
 
     def _push_robot_state(self, robot_id: str):
@@ -335,6 +342,7 @@ class ServerDispatcher(Node):
     def set_start_position(self, robot_id: str, x: float, y: float, theta: float = 0.0):
         """Store the start position for a robot"""
         self.start_positions[robot_id] = {"x": x, "y": y, "theta": theta}
+        robot_manager.update_start_position(robot_id, x, y, theta)
         self.get_logger().info(f"Stored start position for {robot_id}: x={x:.3f}, y={y:.3f}, theta={theta:.3f}")
 
     def get_start_position(self, robot_id: str) -> dict | None:
