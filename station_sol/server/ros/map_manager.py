@@ -8,7 +8,7 @@ from rclpy.qos import (
     DurabilityPolicy,
     HistoryPolicy
 )
-from tf2_ros import Buffer, TransformListener, LookupException, ConnectivityException, ExtrapolationException
+from tf2_ros import Buffer, TransformListener
 from tf2_geometry_msgs import do_transform_pose
 from rclpy.time import Time
 import numpy as np
@@ -82,18 +82,13 @@ class MapManager(Node):
         if source_frame == '' or source_frame == target:
             return msg
 
-        try:
-            tf = self.tf_buffer.lookup_transform(
-                target,         
-                source_frame,
-                Time()
-            )
-            return do_transform_pose(msg, tf)
-        except (LookupException, ConnectivityException, ExtrapolationException) as e:
-            self.get_logger().warn(
-                f"TF {source_frame} -> {target} impossible ({e}), on garde la pose originale."
-            )
-            return msg
+        
+        tf = self.tf_buffer.lookup_transform(
+            target,         
+            source_frame,
+            Time()
+        )
+        return do_transform_pose(msg, tf)
 
     def send_map_update(self, robot, msg):
         arr = np.array(msg.data, dtype=np.int8)
