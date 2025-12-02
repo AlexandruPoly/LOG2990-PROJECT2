@@ -199,7 +199,7 @@ class DispatchNode(Node):
         self.get_logger().info(f"[{self.robot_id}] state → {state}")
 
     def timer_callback(self) -> None:
-        # """Called every second - update simulated battery and publish status"""
+        """Called every second - update simulated battery and publish status"""
         # # Simulate battery drain
         # self._update_simulated_battery()
         
