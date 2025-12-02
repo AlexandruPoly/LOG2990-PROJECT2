@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from database.dependencies import get_db, get_server_node
-from database.database import add_mission_db
+from database.database import add_mission_db, stop_mission_db
 from models.mission import Mission
 from models.robots import Robot
 import routes.schemas as schemas
@@ -50,6 +50,7 @@ def start(server_node=Depends(get_server_node)):
 
 @router.post("/stop")
 def stop(server_node=Depends(get_server_node)):
+    stop_mission_db()
     return _send_command(server_node, ["limo1", "limo2"], "STOP_MISSION")
 
 

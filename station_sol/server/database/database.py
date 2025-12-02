@@ -1,5 +1,6 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
+from datetime import datetime
 
 from models.mission import Mission
 from models.log import Log
@@ -53,3 +54,15 @@ def add_map_db(map: Map):
         return {"ok": False, "error": str(e)}
     finally:
         session.close()
+
+def stop_mission_db():
+    global current_mission_id
+    session = SessionLocal()
+    try:
+        session.query(Mission).filter(Mission.id == current_mission_id).update({"end_time": datetime.now()})
+        session.commit()
+    except Exception as e:
+        session.rollback()
+    finally:
+        session.close()
+    current_mission_id = None

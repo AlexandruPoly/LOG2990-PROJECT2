@@ -2,15 +2,11 @@ import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 import { MissionsApiService } from '../api/missions-api.service';
 import { Mission as ApiMission, Map } from '@app/models/api-types';
-import { RobotState } from '@app/models/robot.model';
 import { WsLogMessage } from 'types/websocket';
 import { Observable, of } from 'rxjs';
 import { map, tap } from 'rxjs/operators';
-import { WsRobot } from 'types/websocket';
-import { RobotsService } from '@app/services/robots/robots';
 
 export interface UiMission extends ApiMission {
-  robots: WsRobot[];
   duration?: number;
   logs?: WsLogMessage[];
   latest_map?: Map | null;
@@ -29,7 +25,6 @@ export class MissionsService {
 
   constructor(
     private api: MissionsApiService,
-    private robotsService: RobotsService,
   ) {
     this.loadMissions();
   }
@@ -43,16 +38,14 @@ export class MissionsService {
       next: (response) => {
         console.log('Missions retrieved:', response);
         this.missionList = (response || [])
-          .filter((m): m is ApiMission => typeof m.id === 'number' && 'robot_ids' in m)
+          .filter((m): m is ApiMission => typeof m.id === 'number')
           .map((m) => {
-            const robots = this.parseRobotsFromApi('limo1,limo2');
             const mission: UiMission = {
               id: m.id,
               start_time: m.start_time,
               end_time: m.end_time,
               distance: m.distance,
               is_simulation: m.is_simulation,
-              robots,
               robot1_name: m.robot1_name,
               robot2_name: m.robot2_name,
             };
@@ -76,6 +69,7 @@ export class MissionsService {
           //.filter((m) => m.start_time && !m.end_time)
           .forEach((m) => this.getMissionLogs(m.id));
         console.log('Processed missions:', this.missionList);
+        this.missionsSubject.next(this.missionList);
       },
       error: (error) => {
         console.error('Error getting missions:', error);
@@ -110,35 +104,6 @@ export class MissionsService {
       updated[index] = { ...updated[index], logs: logs };
       this.missionsSubject.next(updated);
     }
-  }
-
-  private parseRobotsFromApi(value: string): WsRobot[] {
-    const trimmed = value.trim();
-    if (!trimmed || trimmed.toLowerCase() === 'all') return [];
-
-    return trimmed
-      .split(',')
-      .map((id) => id.trim())
-      .filter((id) => id.length > 0)
-      .map((id) => {
-        // Try to find the robot in the service
-        const existingRobot = this.robotsService.getRobotById(id)();
-        if (existingRobot) {
-          return existingRobot;
-        }
-
-        // Fallback if not found (e.g. disconnected)
-        return {
-          robot_id: id,
-          state: RobotState.Waiting, // Default state
-          name: id,
-          distance_traveled: 0,
-          mission_id: null,
-          pose: { x: 0, y: 0, yaw: 0 },
-          battery_level: 0,
-          trajectory: []
-        } as WsRobot;
-      });
   }
 
   get missions(): UiMission[] {
