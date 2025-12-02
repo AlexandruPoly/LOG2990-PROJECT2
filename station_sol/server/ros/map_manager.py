@@ -224,12 +224,12 @@ class MapManager(Node):
         # Premier pose -> on « lock » la position de départ côté serveur
         if robot not in self.start_positions_recorded:
             if self.server_dispatcher is not None:
-                self.server_dispatcher.set_start_position(robot, merged_x, merged_y, merged_yaw)
+                self.server_dispatcher.set_start_position(robot, x, y, yaw)
                 self.start_positions_recorded.add(robot)
         # Update robot manager which handles WS broadcast
         if self.robot_manager:
             self.robot_manager.update_pose(robot, x, y, yaw)
-            # inverse of map_converter
+    
     def transform_pose_to_merged(self, robot, x, y, yaw):
         """
         Transform robot pose from local map frame to merged map frame.
