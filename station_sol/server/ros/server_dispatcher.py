@@ -8,7 +8,10 @@ from typing import Optional
 
 from rclpy.node import Node
 from rclpy.action import ActionClient
+from rclpy.time import Time
+import rclpy.duration
 from std_msgs.msg import String
+from tf2_ros import Buffer, TransformListener, LookupException, ConnectivityException, ExtrapolationException
 try:  # pragma: no cover
     from nav2_msgs.action import NavigateToPose
 except ImportError:  # pragma: no cover
@@ -117,6 +120,11 @@ class ServerDispatcher(Node):
     def __init__(self):
         super().__init__('server_dispatcher')
         self._loop: Optional[asyncio.AbstractEventLoop] = None
+        
+        # TF pour transformer world -> robot frame
+        self.tf_buffer = Buffer()
+        self.tf_listener = TransformListener(self.tf_buffer, self)
+        
         # Publisher is created immediately, no extra node/thread needed
         self.publisher = self.create_publisher(String, "/commands", 10)
 
@@ -144,6 +152,37 @@ class ServerDispatcher(Node):
         
         # Geofence command publishers for each robot
         self.geofence_publishers = {}
+
+    def _world_to_robot_frame(self, robot_id: str, x: float, y: float, theta: float) -> tuple:
+        """Transforme des coordonnées de world vers le frame local du robot."""
+        target_frame = f"{robot_id}/map"
+        source_frame = "world"
+        
+        try:
+            tf = self.tf_buffer.lookup_transform(
+                target_frame,
+                source_frame,
+                Time(),
+                timeout=rclpy.duration.Duration(seconds=0.5)
+            )
+            
+            tx = tf.transform.translation.x
+            ty = tf.transform.translation.y
+            
+            q = tf.transform.rotation
+            tf_yaw = math.atan2(2.0 * (q.w * q.z + q.x * q.y), 1.0 - 2.0 * (q.y * q.y + q.z * q.z))
+            
+            # Apply inverse transformation
+            new_x = math.cos(tf_yaw) * x - math.sin(tf_yaw) * y + tx
+            new_y = math.sin(tf_yaw) * x + math.cos(tf_yaw) * y + ty
+            new_theta = theta + tf_yaw
+            
+            self.get_logger().info(f"Transformed ({x:.2f}, {y:.2f}) world -> ({new_x:.2f}, {new_y:.2f}) {target_frame}")
+            return (new_x, new_y, new_theta)
+            
+        except (LookupException, ConnectivityException, ExtrapolationException) as e:
+            self.get_logger().warn(f"TF {source_frame} -> {target_frame} failed: {e}, using original coords")
+            return (x, y, theta)
 
     def send_command(self, target: str, command: str):
         msg = String()
@@ -247,8 +286,12 @@ class ServerDispatcher(Node):
             # No running loop yet; will send when next status update occurs
             pass
 
-    def publish_goal_pose(self, robot_id: str, x: float, y: float, theta: float) -> bool:
+    def publish_goal_pose(self, robot_id: str, x: float, y: float, theta: float, from_world: bool = True) -> bool:
         try:
+            # Transform from world to robot's local frame if needed
+            if from_world:
+                x, y, theta = self._world_to_robot_frame(robot_id, x, y, theta)
+            
             # Create action client for this robot if it doesn't exist
             action_name = f"/{robot_id}/navigate_to_pose"
             if robot_id not in self.nav_clients:
@@ -260,7 +303,6 @@ class ServerDispatcher(Node):
             # Create the goal message
             goal_msg = NavigateToPose.Goal()
             goal_msg.pose.header.stamp = self.get_clock().now().to_msg()
-            # Use namespaced frame_id (e.g., "limo2/map")
             goal_msg.pose.header.frame_id = f"{robot_id}/map"
             goal_msg.pose.pose.position.x = x
             goal_msg.pose.pose.position.y = y
