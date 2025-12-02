@@ -25,6 +25,7 @@ class RobotCommand:
     FOLLOW_TRAJECTORY = 'FOLLOW_TRAJECTORY'
     CONVERT_MAP_GOAL = 'CONVERT_MAP_GOAL'
     GO_TO_ROBOT = 'GO_TO_ROBOT'
+    RETURN_HOME = 'RETURN_HOME'
 
 # MACHINE À ÉTATS (Mermaid)
 # -----------------------------------------------------------------------------
@@ -85,6 +86,7 @@ class DispatchNode(Node):
         self.trajectory_pub = self.create_publisher(String, 'follow_trajectory', 10)
         self.convert_map_pub = self.create_publisher(String, 'convert_map', 10)
         self.p2p_pub = self.create_publisher(String, 'go_to_robot', 10)
+        self.return_home_pub = self.create_publisher(String, 'return_home', 10)
         
         # Create publisher for status updates
         self.status_pub = self.create_publisher(String, '/fleet/status', 10)
@@ -285,6 +287,8 @@ class DispatchNode(Node):
                 offset_x = data.get('offset_x', -0.5)
                 offset_y = data.get('offset_y', 0.0)
                 self._handle_go_to_robot(target_robot, offset_x, offset_y)
+            elif command == RobotCommand.RETURN_HOME:
+                self._handle_return_home()
             else:
                 self.get_logger().warn(f"Unknown command: {command}") 
         except json.JSONDecodeError as e:
@@ -343,6 +347,12 @@ class DispatchNode(Node):
         self.p2p_pub.publish(msg)
         self.publish_state(RobotState.IN_MISSION)
         self.get_logger().info(f"[{self.robot_id}] Started P2P navigation to {target_robot}")
+
+    def _handle_return_home(self) -> None:
+        """Handle return to home (0,0) command"""
+        self.get_logger().info(f"[{self.robot_id}] Returning to home position")
+        self.return_home_pub.publish(String(data='start'))
+        self.publish_state(RobotState.IN_MISSION)
 
     def on_done(self, msg: String) -> None:
         """Handle trajectory completion/failure"""

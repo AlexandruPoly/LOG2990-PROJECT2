@@ -38,6 +38,7 @@ setup(
             'merge_map_node = limo_main.merge_map_multi:main',
             'p2p_node = limo_main.p2p_node:main',
             'world_tf_publisher = limo_main.world_tf_publisher:main',
+            'return_home_node = limo_main.return_home_node:main',
         ],
     },
 )

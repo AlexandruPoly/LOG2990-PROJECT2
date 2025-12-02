@@ -65,6 +65,17 @@ def launch_setup(context, *args, **kwargs):
         }]
     )
     
+    return_home_node = Node(
+        package='limo_main',
+        executable='return_home_node',
+        namespace=namespace,
+        output='screen',
+        name='return_home_node',
+        parameters=[{
+            'use_sim_time': use_sim
+        }]
+    )
+    
     keepout_zone_node = Node(
         package='limo_main',
         executable='keepout_zone_node',
@@ -164,6 +175,7 @@ def launch_setup(context, *args, **kwargs):
         limo_mission_node,
         limo_trajectory_follower_node,
         p2p_node,
+        return_home_node,
         keepout_zone_node,
         geofence_monitor_node,
         cartographer_node,
