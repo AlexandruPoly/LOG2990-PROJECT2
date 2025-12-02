@@ -4,6 +4,7 @@ from typing import Dict, Optional
 from websocket.manager_ws import manager, Channel
 from websocket.schemas import RobotState
 
+
 class Robot:
     """Represents a single robot's state."""
 

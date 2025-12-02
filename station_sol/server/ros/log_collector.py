@@ -8,7 +8,6 @@ from models.log import Log
 from database.database import add_log_db
 from websocket.manager_ws import manager, Channel
 
-# Removed circular import: from main import app.state.robot_manager as robot_manager
 
 LEVEL_MAP = {
     10: "DEBUG",

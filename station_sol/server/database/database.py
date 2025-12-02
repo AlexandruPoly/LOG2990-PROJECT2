@@ -55,6 +55,7 @@ def add_map_db(map: Map):
     finally:
         session.close()
 
+
 def stop_mission_db(distance_traveled: float):
     global current_mission_id
     session = SessionLocal()
@@ -64,6 +65,7 @@ def stop_mission_db(distance_traveled: float):
         session.commit()
     except Exception as e:
         session.rollback()
+        return {"ok": False, "error": str(e)}
     finally:
         session.close()
     current_mission_id = None

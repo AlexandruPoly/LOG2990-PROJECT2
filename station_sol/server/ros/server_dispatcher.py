@@ -15,11 +15,6 @@ except ImportError:  # pragma: no cover
     NavigateToPose = None
 from action_msgs.msg import GoalStatus
 
-from websocket.manager_ws import manager, Channel
-
-# Removed circular import: from main import app.state.robot_manager as robot_manager
-
-
 _LIMO_IMPORT_ERROR: Optional[ImportError] = None
 
 
@@ -208,20 +203,9 @@ class ServerDispatcher(Node):
         if not robot:
             return
 
-        #payload = {"robot_id": robot_id, "state": state}
         battery = self.robot_batteries.get(robot_id, 100.0)
         robot.set_battery(battery)
         robot.send_ws_update()  
-        #if battery is not None:
-        #    payload["battery_voltage"] = battery
-
-        #try:
-        #   if self._loop is None or self._loop.is_closed():
-        #      self._loop = asyncio.get_running_loop()
-        #    asyncio.run_coroutine_threadsafe(manager.broadcast(channel=Channel.ROBOTS, payload=payload), self._loop)
-        #except RuntimeError:
-            # No running loop yet; will send when next status update occurs
-        #   pass
 
     def publish_goal_pose(self, robot_id: str, x: float, y: float, theta: float) -> bool:
         try:

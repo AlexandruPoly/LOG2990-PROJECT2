@@ -9,8 +9,6 @@ from models.mission import Mission
 from models.robots import Robot
 import routes.schemas as schemas
 
-# Removed circular import: from main import app.state.robot_manager as robot_manager
-
 ROBOT1_NAME = os.getenv("ROBOT_SSH_HOST_1", "limo1")
 ROBOT2_NAME = os.getenv("ROBOT_SSH_HOST_2", "limo2")
 
