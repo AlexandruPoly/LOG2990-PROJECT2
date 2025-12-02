@@ -182,8 +182,8 @@ def launch_setup(context, *args, **kwargs):
         occupancy_grid_node,
         navigation_launch,
         sensor_logger_node,
-        *([battery_sim_node] if battery_sim_node else []),
-        *([merge_map_node] if namespace == 'limo1' else []),
+        # *([battery_sim_node] if battery_sim_node else []),
+        # *([merge_map_node] if namespace == 'limo1' else []),
     ]
 
 
