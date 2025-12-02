@@ -8,9 +8,6 @@ from rclpy.qos import (
     DurabilityPolicy,
     HistoryPolicy
 )
-from tf2_ros import Buffer, TransformListener, LookupException, ConnectivityException, ExtrapolationException
-from tf2_geometry_msgs import do_transform_pose
-from rclpy.time import Time
 import numpy as np
 import asyncio
 from websocket.manager_ws import manager, Channel
@@ -24,9 +21,6 @@ class MapManager(Node):
         self.loop = asyncio.get_event_loop()
         self.server_dispatcher = server_dispatcher
         self.start_positions_recorded = set()  # Track which robots have start position recorded
-        self.tf_buffer = Buffer()
-        self.tf_listener = TransformListener(self.tf_buffer, self)
-        self.target_frame = 'world'
 
         qos_map = QoSProfile(
             reliability=ReliabilityPolicy.RELIABLE,
@@ -74,26 +68,6 @@ class MapManager(Node):
         # store merged map under a separate key and broadcast as 'merged'
         self.map_data["merged"] = msg
         self.send_map_update("merged", msg)
-    
-    def _to_world(self, msg: PoseStamped) -> PoseStamped:
-        source_frame = msg.header.frame_id or ''
-        target = self.target_frame
-
-        if source_frame == '' or source_frame == target:
-            return msg
-
-        try:
-            tf = self.tf_buffer.lookup_transform(
-                target,         
-                source_frame,
-                Time()
-            )
-            return do_transform_pose(msg, tf)
-        except (LookupException, ConnectivityException, ExtrapolationException) as e:
-            self.get_logger().warn(
-                f"TF {source_frame} -> {target} impossible ({e}), on garde la pose originale."
-            )
-            return msg
 
     def send_map_update(self, robot, msg):
         arr = np.array(msg.data, dtype=np.int8)
@@ -149,17 +123,17 @@ class MapManager(Node):
         self.send_pose_update("limo2", msg)
 
     def send_pose_update(self, robot, msg: PoseStamped):
-        world_pose = self._to_world(msg)
+        x = msg.pose.position.x
+        y = msg.pose.position.y
 
-        x = world_pose.pose.position.x
-        y = world_pose.pose.position.y
-
-        q = world_pose.pose.orientation
+        # Convert quaternion to yaw
+        q = msg.pose.orientation
         yaw = math.atan2(
             2.0 * (q.w * q.z + q.x * q.y),
             1.0 - 2.0 * (q.y * q.y + q.z * q.z)
         )
 
+        # Record start position if this is the first pose received for this robot
         if robot not in self.start_positions_recorded:
             if self.server_dispatcher is not None:
                 self.server_dispatcher.set_start_position(robot, x, y, yaw)
@@ -169,8 +143,7 @@ class MapManager(Node):
             "robot": robot,
             "x": x,
             "y": y,
-            "yaw": yaw,
-            "frame_id": self.target_frame
+            "yaw": yaw
         }
 
         asyncio.run_coroutine_threadsafe(

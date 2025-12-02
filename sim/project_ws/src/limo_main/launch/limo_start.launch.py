@@ -153,6 +153,11 @@ def launch_setup(context, *args, **kwargs):
             }]
         )
 
+    merge_map_node = IncludeLaunchDescription(
+    PythonLaunchDescriptionSource(
+        os.path.join(pkg_limo_main, 'launch', 'map_merge.launch.py')
+    ))
+
     return [
         limo_dispatch_node,
         limo_identify_node,
@@ -165,7 +170,8 @@ def launch_setup(context, *args, **kwargs):
         occupancy_grid_node,
         navigation_launch,
         sensor_logger_node,
-        *([battery_sim_node] if battery_sim_node else [])
+        *([battery_sim_node] if battery_sim_node else []),
+        *([merge_map_node] if namespace == 'limo1' else []),
     ]
 
 
