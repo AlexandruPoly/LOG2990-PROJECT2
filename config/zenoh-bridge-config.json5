@@ -64,19 +64,27 @@
           ".*/battery_state",          // État de la batterie
           
           // ═══════════════════════════════════════════════════════════════════
-          // NAV2 FEEDBACK - Retours de navigation (optionnel mais utile)
+          // GOAL POSES - Objectifs de navigation (bidirectionnel)
+          // ═══════════════════════════════════════════════════════════════════
+          ".*/goal_pose",              // Goal pose pour Nav2
+          "/goal_pose",                // Goal pose global
+          
+          // ═══════════════════════════════════════════════════════════════════
+          // NAV2 FEEDBACK - Retours de navigation
           // ═══════════════════════════════════════════════════════════════════
           ".*/navigate_to_pose/_action/feedback",   // Feedback de nav2
           ".*/navigate_to_pose/_action/status",     // Status de nav2
           
           // ═══════════════════════════════════════════════════════════════════
-          // COSTMAPS - Pour visualisation avancée (optionnel)
+          // COSTMAPS - Pour Nav2 et visualisation
           // ═══════════════════════════════════════════════════════════════════
-          // ".*/global_costmap/costmap",
-          // ".*/local_costmap/costmap",
+          ".*/global_costmap/costmap",
+          ".*/local_costmap/costmap",
+          ".*/global_costmap/costmap_raw",
+          ".*/local_costmap/costmap_raw",
           
           // ═══════════════════════════════════════════════════════════════════
-          // PATHS - Chemins planifiés (optionnel)
+          // PATHS - Chemins planifiés
           // ═══════════════════════════════════════════════════════════════════
           ".*/plan"                    // Chemin planifié pour visualisation
         ],
@@ -114,6 +122,14 @@
           "/tf_static",                // TF static global
           ".*/tf",                     // TF namespacés
           ".*/tf_static",              // TF static namespacés
+          
+          // ═══════════════════════════════════════════════════════════════════
+          // COSTMAPS - Recevoir les costmaps de l'autre robot
+          // ═══════════════════════════════════════════════════════════════════
+          ".*/global_costmap/costmap",
+          ".*/local_costmap/costmap",
+          ".*/global_costmap/costmap_raw",
+          ".*/local_costmap/costmap_raw",
           
           // ═══════════════════════════════════════════════════════════════════
           // FLEET STATUS - État de la flotte
@@ -155,8 +171,10 @@
       //// pour réduire la bande passante
       ////
       pub_max_frequencies: [
-        ".*/map=0.5",                  // Maps: max 1 update / 2 sec
-        "/world=0.5",                  // Map fusionnée: max 1 update / 2 sec
+        ".*/map=1",                    // Maps: max 1 Hz
+        "/world=2",                    // World map: max 2 Hz (important!)
+        ".*/global_costmap/costmap=1", // Costmaps: max 1 Hz
+        ".*/local_costmap/costmap=2",  // Local costmap: max 2 Hz
         ".*/tracked_pose=10",          // Poses: max 10 Hz
         "/tf=30",                      // TF: max 30 Hz
         ".*/tf=30",                    // TF namespacés: max 30 Hz
@@ -170,14 +188,17 @@
       ////
       pub_priorities: [
         "/commands=1:express",         // Commandes: priorité max, envoi immédiat
-        ".*/cmd_vel=1:express",        // Vélocité: priorité max
         ".*/goal_pose=2",              // Goals: haute priorité
+        "/world=2:express",            // World: priorité haute (fixed frame!)
         ".*/tracked_pose=3",           // Poses: priorité moyenne-haute
         "/fleet/status=3",             // Status: priorité moyenne-haute
+        "/tf=3:express",               // TF: priorité haute (important pour world frame)
+        "/tf_static=3",                // TF static: priorité haute
+        ".*/tf=3",                     // TF namespacés
+        ".*/tf_static=4",              // TF static namespacés
         ".*/map=5",                    // Maps: priorité normale
-        "/world=5",                    // Map fusionnée: priorité normale
-        "/tf=4",                       // TF: priorité moyenne
-        "/tf_static=6"                 // TF static: basse priorité
+        ".*/global_costmap/costmap=5", // Costmaps
+        ".*/local_costmap/costmap=5"   // Local costmaps
       ],
 
       ////
