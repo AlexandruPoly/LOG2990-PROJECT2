@@ -126,9 +126,17 @@ class DispatchNode(Node):
         self.get_logger().info(f"[{self.robot_id}] state → {state}")
 
     def timer_callback(self) -> None:
-        msg = String()
-        msg.data = json.dumps({"robot_id": self.robot_id, "state": self.state})
-        self.status_pub.publish(msg)
+        """Called every second - update simulated battery and publish status"""
+        # # Simulate battery drain
+        # self._update_simulated_battery()
+        
+        # # Check for low battery
+        # # self._check_low_battery()
+        
+        # # Publish status
+        # msg = String()
+        # msg.data = json.dumps({"robot_id": self.robot_id, "state": self.state})
+        # self.status_pub.publish(msg)
 
     def map_callback(self, msg):
         # Allow updating the merged map origin if it changes significantly
