@@ -7,6 +7,11 @@
 
 export type RobotState = "waiting" | "in_mission" | "stopped" | "identification" | "in_action";
 
+export interface Pose {
+  x: number;
+  y: number;
+  yaw: number;
+}
 export interface WsLogMessage {
   level: string;
   node: string;
@@ -32,18 +37,10 @@ export interface WsRobot {
   name: string;
   distance_traveled: number;
   mission_id: number | null;
-  pose: {
-    [k: string]: unknown;
-  };
+  pose: Pose;
   state: RobotState;
   battery_level: number;
   trajectory: {
     [k: string]: unknown;
   }[];
-}
-export interface WsRobotPose {
-  robot: string;
-  x: number;
-  y: number;
-  yaw: number;
 }

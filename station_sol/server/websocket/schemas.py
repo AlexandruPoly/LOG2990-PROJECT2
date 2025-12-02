@@ -22,8 +22,7 @@ class WsMapUpdate(BaseModel):
     data: List[List[int]]
 
 
-class WsRobotPose(BaseModel):
-    robot: str
+class Pose(BaseModel):
     x: float
     y: float
     yaw: float
@@ -47,7 +46,8 @@ class WsRobot(BaseModel):
     name: str
     distance_traveled: float
     mission_id: int | None
-    pose: dict
+    pose: Pose
+
     state: RobotState
     battery_level: float
     trajectory: List[dict]

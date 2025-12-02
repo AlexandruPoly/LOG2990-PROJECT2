@@ -3,14 +3,13 @@ from typing import Dict, Set, Type, Any, List
 from collections import defaultdict
 from enum import Enum
 from pydantic import BaseModel
-from websocket.schemas import WsLogMessage, WsMapUpdate, WsRobotPose, WsMessage, WsRobot
+from websocket.schemas import WsLogMessage, WsMapUpdate, WsMessage, WsRobot
 
 
 class Channel(str, Enum):
     LOGS = "logs"
     MAPS = "maps"
     PRESENCE = "presence"
-    ROBOTS_POSE = "robots_pose"
     MESSAGES = "messages"
     ROBOTS = "robots"
 
@@ -25,7 +24,6 @@ class ConnectionManager:
             Channel.LOGS: WsLogMessage,
             Channel.ROBOTS: WsRobot,
             Channel.MAPS: WsMapUpdate,
-            Channel.ROBOTS_POSE: WsRobotPose,
             Channel.MESSAGES: WsMessage,
         }
 

@@ -16,13 +16,13 @@ class Robot:
         self.distance_travelled: float = 0.0
         self.mission_id: Optional[int] = None
         self.start_position: Optional[dict] = None
-        self.pose: dict = {"x": 0.0, "y": 0.0, "theta": 0.0}
+        self.pose: dict = {"x": 0.0, "y": 0.0, "yaw": 0.0}
         self.state: str = "waiting"
         self.battery_level: float = 100.0
         self.trajectory: list = []
 
     def update_pose(self, x: float, y: float, theta: float) -> None:
-        self.pose = {"x": x, "y": y, "theta": theta}
+        self.pose = {"x": x, "y": y, "yaw": theta}
 
     def update_start_position(self, x: float, y: float, theta: float) -> None:
         self.start_position = {"x": x, "y": y, "theta": theta}
@@ -89,6 +89,7 @@ class RobotManager:
         if not r:
             return False
         r.update_pose(x, y, theta)
+        r.send_ws_update()
         return True
 
     def update_start_position(self, robot_id: str, x: float, y: float, theta: float) -> bool:

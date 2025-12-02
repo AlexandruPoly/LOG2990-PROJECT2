@@ -13,6 +13,7 @@ import asyncio
 from websocket.manager_ws import manager, Channel
 from models.map import Map
 from database.database import add_map_db
+from utils.robot_manager import robot_manager
 
 
 class MapManager(Node):
@@ -123,14 +124,5 @@ class MapManager(Node):
                 self.server_dispatcher.set_start_position(robot, x, y, yaw)
                 self.start_positions_recorded.add(robot)
 
-        payload = {
-            "robot": robot,
-            "x": x,
-            "y": y,
-            "yaw": yaw
-        }
-
-        asyncio.run_coroutine_threadsafe(
-            manager.broadcast(Channel.ROBOTS_POSE, payload),
-            self.loop,
-        )
+        # Update robot manager which handles WS broadcast
+        robot_manager.update_pose(robot, x, y, yaw)

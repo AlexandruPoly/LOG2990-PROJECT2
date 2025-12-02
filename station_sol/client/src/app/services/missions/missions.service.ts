@@ -73,7 +73,7 @@ export class MissionsService {
         });
 
         this.missionList
-          .filter((m) => m.start_time && !m.end_time)
+          //.filter((m) => m.start_time && !m.end_time)
           .forEach((m) => this.getMissionLogs(m.id));
         console.log('Processed missions:', this.missionList);
       },
@@ -134,7 +134,7 @@ export class MissionsService {
           name: id,
           distance_traveled: 0,
           mission_id: null,
-          pose: {},
+          pose: { x: 0, y: 0, yaw: 0 },
           battery_level: 0,
           trajectory: []
         } as WsRobot;
