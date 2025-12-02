@@ -150,7 +150,7 @@ class ServerDispatcher(Node):
             state = data.get('state', 'unknown')
             self._ensure_battery_subscription(rid)
 
-            battery = self.robot_batteries.get(rid)
+            battery = self.robot_batteries.get(rid, 100.0)
             robot_manager.set_battery(rid, battery)
             robot_manager.set_state(rid, state)
 
@@ -200,7 +200,7 @@ class ServerDispatcher(Node):
             return
 
         #payload = {"robot_id": robot_id, "state": state}
-        battery = self.robot_batteries.get(robot_id)
+        battery = self.robot_batteries.get(robot_id, 100.0)
         robot.set_battery(battery)
         robot.send_ws_update()  
         #if battery is not None:

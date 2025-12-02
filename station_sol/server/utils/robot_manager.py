@@ -1,5 +1,6 @@
 import asyncio
 import os
+import math
 from typing import Dict, Optional
 from websocket.manager_ws import manager, Channel
 from websocket.schemas import RobotState
@@ -14,7 +15,7 @@ class Robot:
     def __init__(self, robot_id: str, name: str):
         self.robot_id = robot_id
         self.name = name
-        self.distance_travelled: float = 0.0
+        self.distance_traveled: float = 0.0
         self.mission_id: Optional[int] = None
         self.start_position: Optional[dict] = None
         self.pose: dict = {"x": 0.0, "y": 0.0, "yaw": 0.0}
@@ -23,16 +24,11 @@ class Robot:
         self.trajectory: list = []
 
     def update_pose(self, x: float, y: float, theta: float) -> None:
+        self.distance_traveled += math.sqrt((x - self.pose["x"])**2 + (y - self.pose["y"])**2)
         self.pose = {"x": x, "y": y, "yaw": theta}
 
     def update_start_position(self, x: float, y: float, theta: float) -> None:
         self.start_position = {"x": x, "y": y, "theta": theta}
-
-    def update_distance(self, distance: float) -> None:
-        self.distance_travelled += distance
-
-    def set_mission(self, mission_id: int) -> None:
-        self.mission_id = mission_id
 
     def set_state(self, state: RobotState) -> None:
         self.state = state
@@ -41,29 +37,12 @@ class Robot:
     def set_battery(self, level: float) -> None:
         self.battery_level = level
         self.send_ws_update()
-
-    def to_dict(self) -> dict:
-        return {
-            "robot_id": self.robot_id,
-            "name": self.name,
-            "distance_travelled": self.distance_travelled,
-            "mission_id": self.mission_id,
-            "start_position": self.start_position,
-            "pose": self.pose,
-            "state": self.state,
-            "battery_level": self.battery_level,
-            "is_active": self.is_active,
-        }
-
-    def __repr__(self) -> str:
-        return f"Robot({self.robot_id}, {self.name}, state={self.state}, battery={self.battery_level}%)"
     
     def send_ws_update(self) -> None:
-        print(f"Sending WS update for robot {self.robot_id}")
         payload = {
             "robot_id": self.robot_id,
             "name": self.name,
-            "distance_traveled": self.distance_travelled,
+            "distance_traveled": self.distance_traveled,
             "mission_id": self.mission_id,
             "pose": self.pose,
             "state": self.state,
@@ -74,12 +53,21 @@ class Robot:
         loop = asyncio.get_running_loop()
         loop.create_task(manager.broadcast(Channel.ROBOTS, payload))
 
+    def reset(self) -> None:
+        self.distance_traveled = 0.0
+        self.start_position = None
+        self.pose = {"x": 0.0, "y": 0.0, "yaw": 0.0}
+        self.state = RobotState.WAITING
+        self.battery_level = 100.0
+        self.trajectory = []
+        self.send_ws_update()
+
 
 class RobotManager:
     """Manages multiple Robot instances and provides update-by-id helpers."""
-
     def __init__(self):
         self.robots: Dict[str, Robot] = {}
+        self.mission_id: Optional[int] = None
 
     def add_robot(self, robot: Robot) -> None:
         self.robots[robot.robot_id] = robot
@@ -100,20 +88,6 @@ class RobotManager:
         if not r:
             return False
         r.update_start_position(x, y, theta)
-        return True
-
-    def update_distance(self, robot_id: str, distance: float) -> bool:
-        r = self.get(robot_id)
-        if not r:
-            return False
-        r.update_distance(distance)
-        return True
-
-    def set_mission(self, robot_id: str, mission_id: int) -> bool:
-        r = self.get(robot_id)
-        if not r:
-            return False
-        r.set_mission(mission_id)
         return True
 
     def set_state(self, robot_id: str, state: str | RobotState) -> bool:
@@ -142,6 +116,15 @@ class RobotManager:
 
     def list_robot_ids(self) -> list:
         return list(self.robots.keys())
+
+    def set_mission(self, mission_id: int | None) -> None:
+        self.mission_id = mission_id
+        for robot in self.robots.values():
+            robot.mission_id = mission_id
+            robot.reset()
+
+    def get_distance_traveled(self) -> float:
+        return sum(robot.distance_traveled for robot in self.robots.values())
 
 
 # Create a module-level manager and populate with two robots by default

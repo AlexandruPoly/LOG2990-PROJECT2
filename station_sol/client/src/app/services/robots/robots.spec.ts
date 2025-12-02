@@ -36,7 +36,7 @@ describe('RobotsService', () => {
       name: 'Limo 1',
       distance_traveled: 0,
       mission_id: null,
-      pose: {},
+      pose: { x: 0, y: 0, yaw: 0 },
       battery_level: 100,
       trajectory: []
     };
@@ -46,7 +46,7 @@ describe('RobotsService', () => {
       name: 'Limo 2',
       distance_traveled: 10,
       mission_id: 123,
-      pose: {},
+      pose: { x: 0, y: 0, yaw: 0 },
       battery_level: 80,
       trajectory: []
     };
@@ -66,7 +66,7 @@ describe('RobotsService', () => {
       name: 'Other',
       distance_traveled: 0,
       mission_id: null,
-      pose: {},
+      pose: { x: 0, y: 0, yaw: 0 },
       battery_level: 100,
       trajectory: []
     };

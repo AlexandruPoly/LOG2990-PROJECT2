@@ -8,6 +8,8 @@ from models.mission import Mission
 from models.robots import Robot
 import routes.schemas as schemas
 
+from utils.robot_manager import robot_manager
+
 ROBOT1_NAME = os.getenv("ROBOT_SSH_HOST_1", "limo1")
 ROBOT2_NAME = os.getenv("ROBOT_SSH_HOST_2", "limo2")
 
@@ -32,9 +34,11 @@ def _send_command(server_node, ids: list[str], cmd: str):
 
 @router.post("/start")
 def start(server_node=Depends(get_server_node)):
+    if robot_manager.mission_id is not None:
+        raise HTTPException(status_code=400, detail="Mission already in progress")
     
     # 1. DB Persistence
-    mission = Mission(distance=0,
+    mission = Mission(distance_traveled=0,
                       robot1_name=ROBOT1_NAME, 
                       robot2_name=ROBOT2_NAME)
     add_res = add_mission_db(mission)
@@ -45,12 +49,16 @@ def start(server_node=Depends(get_server_node)):
     # 2. ROS Command
     resp = _send_command(server_node, ["limo1", "limo2"], "START_MISSION")
     resp["mission_id"] = add_res.get("mission_id")
+    
+    # 3. Set mission id in manager
+    robot_manager.set_mission(add_res.get("mission_id"))
     return resp
 
 
 @router.post("/stop")
 def stop(server_node=Depends(get_server_node)):
     stop_mission_db()
+    robot_manager.set_mission(None)
     return _send_command(server_node, ["limo1", "limo2"], "STOP_MISSION")
 
 

@@ -44,7 +44,7 @@ export class MissionsService {
               id: m.id,
               start_time: m.start_time,
               end_time: m.end_time,
-              distance: m.distance,
+              distance_traveled: m.distance_traveled,
               is_simulation: m.is_simulation,
               robot1_name: m.robot1_name,
               robot2_name: m.robot2_name,

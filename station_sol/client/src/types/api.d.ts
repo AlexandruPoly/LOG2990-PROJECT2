@@ -243,8 +243,8 @@ export interface components {
             start_time?: string | null;
             /** End Time */
             end_time?: string | null;
-            /** Distance */
-            distance?: number | null;
+            /** Distance Traveled */
+            distance_traveled?: number | null;
             /** Is Simulation */
             is_simulation?: boolean | null;
             /** Robot1 Name */

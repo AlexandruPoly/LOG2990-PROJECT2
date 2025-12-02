@@ -5,6 +5,7 @@ from datetime import datetime
 from models.mission import Mission
 from models.log import Log
 from models.map import Map
+from utils.robot_manager import robot_manager
 
 
 DB_FILE = "database/UVRobotics.db"
@@ -60,6 +61,7 @@ def stop_mission_db():
     session = SessionLocal()
     try:
         session.query(Mission).filter(Mission.id == current_mission_id).update({"end_time": datetime.now()})
+        session.query(Mission).filter(Mission.id == current_mission_id).update({"distance_traveled": robot_manager.get_distance_traveled()})
         session.commit()
     except Exception as e:
         session.rollback()
