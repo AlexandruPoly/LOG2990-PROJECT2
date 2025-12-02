@@ -5,7 +5,6 @@ from datetime import datetime
 from models.mission import Mission
 from models.log import Log
 from models.map import Map
-# Removed circular import: from main import app.state.robot_manager as robot_manager
 
 DB_FILE = "database/UVRobotics.db"
 engine = create_engine(f"sqlite:///{DB_FILE}", echo=False)

@@ -13,7 +13,6 @@ import asyncio
 from websocket.manager_ws import manager, Channel
 from models.map import Map
 from database.database import add_map_db
-# Removed circular import: from main import app.state.robot_manager as robot_manager
 
 
 class MapManager(Node):
