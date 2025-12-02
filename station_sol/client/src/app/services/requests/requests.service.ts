@@ -6,8 +6,8 @@ import { Observable } from 'rxjs';
 interface RequestOptions {
   headers?: HttpHeaders | { [header: string]: string | string[] };
   params?:
-  | HttpParams
-  | { [param: string]: string | number | boolean | ReadonlyArray<string | number | boolean> };
+    | HttpParams
+    | { [param: string]: string | number | boolean | ReadonlyArray<string | number | boolean> };
 }
 
 @Injectable({
@@ -16,7 +16,7 @@ interface RequestOptions {
 export class Requests {
   private baseUrl = `http://${window.location.hostname || 'localhost'}:8000`;
 
-  constructor(private http: HttpClient) { }
+  constructor(private http: HttpClient) {}
 
   // Updated: Now accepts an optional options object
   get<T>(endpoint: string, options?: RequestOptions): Observable<T> {

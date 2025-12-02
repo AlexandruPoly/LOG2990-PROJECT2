@@ -38,7 +38,7 @@ describe('RobotsService', () => {
       mission_id: null,
       pose: { x: 0, y: 0, yaw: 0 },
       battery_level: 100,
-      trajectory: []
+      trajectory: [],
     };
     const r2: WsRobot = {
       robot_id: 'limo2',
@@ -48,7 +48,7 @@ describe('RobotsService', () => {
       mission_id: 123,
       pose: { x: 0, y: 0, yaw: 0 },
       battery_level: 80,
-      trajectory: []
+      trajectory: [],
     };
     const received: WsRobot[] = [];
     service.connect().subscribe((r) => received.push(r));
@@ -68,7 +68,7 @@ describe('RobotsService', () => {
       mission_id: null,
       pose: { x: 0, y: 0, yaw: 0 },
       battery_level: 100,
-      trajectory: []
+      trajectory: [],
     };
     service.connect().subscribe();
     ws.subj.next(other);
@@ -78,7 +78,7 @@ describe('RobotsService', () => {
 
   it('logs error without modifying array when stream errors', () => {
     const errorSpy = spyOn(console, 'error');
-    service.connect().subscribe({ error: () => { } });
+    service.connect().subscribe({ error: () => {} });
     ws.subj.error(new Error('ws boom'));
     expect(errorSpy).toHaveBeenCalled();
     expect(service.robots().length).toBe(0);

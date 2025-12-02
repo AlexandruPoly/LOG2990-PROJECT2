@@ -162,7 +162,10 @@ export class MapManagerService {
     // NEW: Capture the very first pose as the "Start" point
     if (!this.startPoses[robot.robot_id]) {
       this.startPoses[robot.robot_id] = { x: robot.pose.x, y: robot.pose.y };
-      console.log(`Start position captured for ${robot.robot_id}:`, this.startPoses[robot.robot_id]);
+      console.log(
+        `Start position captured for ${robot.robot_id}:`,
+        this.startPoses[robot.robot_id],
+      );
     }
 
     // Optimization: Only draw if we are not dragging/calculating something heavy
@@ -536,7 +539,12 @@ export class MapManagerService {
     const minY = Math.min(this.geofenceWorld.y1, this.geofenceWorld.y2);
     const maxY = Math.max(this.geofenceWorld.y1, this.geofenceWorld.y2);
 
-    return robotObj.pose.x < minX || robotObj.pose.x > maxX || robotObj.pose.y < minY || robotObj.pose.y > maxY;
+    return (
+      robotObj.pose.x < minX ||
+      robotObj.pose.x > maxX ||
+      robotObj.pose.y < minY ||
+      robotObj.pose.y > maxY
+    );
   }
 
   // --- API ---

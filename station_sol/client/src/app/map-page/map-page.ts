@@ -48,7 +48,7 @@ export class MapPageComponent implements OnInit, AfterViewInit, OnDestroy {
     private logsSocket: LogsSocketService,
     private presenceSocket: PresenceSocketService,
     public mapManager: MapManagerService,
-  ) { }
+  ) {}
 
   ngOnInit() {
     this.sub.add(this.logsSocket.connect().subscribe((log) => this.logs.push(log)));

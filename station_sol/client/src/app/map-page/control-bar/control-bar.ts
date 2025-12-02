@@ -26,7 +26,7 @@ export class ControlBarComponent implements OnInit, OnDestroy {
     private robotsService: RobotsService,
     private trajectoryService: TrajectoryService,
     private mapManager: MapManagerService,
-  ) { }
+  ) {}
 
   isRunning = false;
   private robotSubscription?: Subscription;
@@ -38,7 +38,9 @@ export class ControlBarComponent implements OnInit, OnDestroy {
         if (robot.state === RobotState.InMission) {
           this.isRunning = true;
         } else if (robot.state === RobotState.Waiting) {
-          const allWaiting = this.robotsService.robots().every((r) => r.state === RobotState.Waiting);
+          const allWaiting = this.robotsService
+            .robots()
+            .every((r) => r.state === RobotState.Waiting);
           if (allWaiting) {
             this.isRunning = false;
           }

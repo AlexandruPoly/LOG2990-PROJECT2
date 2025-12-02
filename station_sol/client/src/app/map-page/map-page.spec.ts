@@ -5,8 +5,7 @@ import { LogsSocketService } from '@app/services/websocket/logs-socket.service';
 import { RobotsSocketService } from '@app/services/websocket/robots-socket.service';
 import { MapsSocketService } from '@app/services/websocket/maps-socket.service';
 import { PresenceSocketService } from '@app/services/websocket/presence-socket.service';
-import type { WsLogMessage } from 'types/websocket';
-import type { Robot } from '@app/models/robot.model';
+import type { WsLogMessage, WsRobot } from 'types/websocket';
 import { RobotState } from '@app/models/robot.model';
 import { provideRouter } from '@angular/router';
 import { Requests } from '@app/services/requests/requests.service';
@@ -17,13 +16,13 @@ describe('MapPageComponent', () => {
   let component: MapPageComponent;
   let fixture: ComponentFixture<MapPageComponent>;
   let logs$: Subject<WsLogMessage>;
-  let robots$: Subject<Robot>;
+  let robots$: Subject<WsRobot>;
   let maps$: Subject<WsMapUpdate>;
   let presence$: Subject<boolean>;
 
   beforeEach(async () => {
     logs$ = new Subject<WsLogMessage>();
-    robots$ = new Subject<Robot>();
+    robots$ = new Subject<WsRobot>();
     maps$ = new Subject<WsMapUpdate>();
     presence$ = new Subject<boolean>();
 
@@ -63,8 +62,26 @@ describe('MapPageComponent', () => {
   });
 
   it('should update robots array by id', () => {
-    robots$.next({ robot_id: 'limo1', state: RobotState.Waiting });
-    robots$.next({ robot_id: 'limo2', state: RobotState.InAction });
+    robots$.next({
+      robot_id: 'limo1',
+      name: 'limo1',
+      state: RobotState.Waiting,
+      battery_level: 100,
+      distance_traveled: 0,
+      mission_id: null,
+      pose: { x: 0, y: 0, yaw: 0 },
+      trajectory: [],
+    });
+    robots$.next({
+      robot_id: 'limo2',
+      name: 'limo2',
+      state: RobotState.InAction,
+      battery_level: 100,
+      distance_traveled: 0,
+      mission_id: null,
+      pose: { x: 0, y: 0, yaw: 0 },
+      trajectory: [],
+    });
     expect(component.robots[0].robot_id).toBe('limo1');
     expect(component.robots[1].robot_id).toBe('limo2');
   });
@@ -137,7 +154,16 @@ describe('MapPageComponent', () => {
       message: 'after destroy',
       timestamp: Date.now(),
     } as unknown as WsLogMessage);
-    robots$.next({ robot_id: 'limo1', state: RobotState.InAction });
+    robots$.next({
+      robot_id: 'limo1',
+      name: 'limo1',
+      state: RobotState.InAction,
+      battery_level: 100,
+      distance_traveled: 0,
+      mission_id: null,
+      pose: { x: 0, y: 0, yaw: 0 },
+      trajectory: [],
+    });
     expect(component.logs.length).toBe(prevLogs);
     expect(component.robots).toEqual(prevRobots);
   });

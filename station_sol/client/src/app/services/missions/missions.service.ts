@@ -23,9 +23,7 @@ export class MissionsService {
   public missions$ = this.missionsSubject.asObservable();
   private missionList: UiMission[] = [];
 
-  constructor(
-    private api: MissionsApiService,
-  ) {
+  constructor(private api: MissionsApiService) {
     this.loadMissions();
   }
 

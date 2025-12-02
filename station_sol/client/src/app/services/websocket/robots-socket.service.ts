@@ -5,7 +5,7 @@ import { WsRobot } from 'types/websocket';
 
 @Injectable({ providedIn: 'root' })
 export class RobotsSocketService {
-  constructor(private wsManager: WebSocketManagerService) { }
+  constructor(private wsManager: WebSocketManagerService) {}
 
   connect(): Observable<WsRobot> {
     return this.wsManager.connect<WsRobot>('robots');
