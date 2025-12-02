@@ -164,10 +164,10 @@ def launch_setup(context, *args, **kwargs):
             }]
         )
 
-    merge_map_node = IncludeLaunchDescription(
-    PythonLaunchDescriptionSource(
-        os.path.join(pkg_limo_main, 'launch', 'map_merge.launch.py')
-    ))
+    # merge_map_node = IncludeLaunchDescription(
+    # PythonLaunchDescriptionSource(
+    #     os.path.join(pkg_limo_main, 'launch', 'map_merge.launch.py')
+    # ))
 
     return [
         limo_dispatch_node,
