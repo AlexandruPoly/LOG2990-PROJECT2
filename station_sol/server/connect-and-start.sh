@@ -35,14 +35,14 @@ echo "Robot configuration: ENABLE_ROBOT_1=${ENABLE_ROBOT_1}, ENABLE_ROBOT_2=${EN
 PC_IP=$(hostname -I | awk '{print $1}')
 echo "PC IP Address: ${PC_IP}"
 
-# Start Zenoh bridge on station (router mode, listening for robot connections)
-# Disable timestamping to handle clock skew with robots
+# Start Zenoh bridge on station FIRST (router mode, listening for robot connections)
+# This must be done BEFORE robots try to connect
 if command -v zenoh-bridge-ros2dds &> /dev/null; then
     # Kill any existing zenoh bridge
     pkill -9 -f zenoh-bridge-ros2dds 2>/dev/null || true
     sleep 1
     
-    # Create zenoh config file - disable timestamping entirely to avoid clock skew issues
+    # Create zenoh config file
     cat > /tmp/zenoh_config.json5 << 'ZENOHCFG'
 {
     timestamping: {
@@ -57,16 +57,13 @@ if command -v zenoh-bridge-ros2dds &> /dev/null; then
 ZENOHCFG
     
     echo "[Zenoh] Starting Zenoh bridge on station (listening on port 7447)..."
-    # Start Zenoh bridge in background with config file
     nohup zenoh-bridge-ros2dds \
         -c /tmp/zenoh_config.json5 \
         -l tcp/0.0.0.0:7447 \
         > /tmp/zenoh_bridge_station.log 2>&1 &
     ZENOH_PID=$!
     echo "[Zenoh] Station Zenoh bridge started with PID $ZENOH_PID"
-    
-    # Update trap to also kill zenoh
-    trap "echo '[Zenoh] Stopping Zenoh bridge...'; kill $ZENOH_PID 2>/dev/null; /app/cleanup-robots.sh; exit 0" SIGTERM SIGINT
+    sleep 3  # Wait for Zenoh to be ready before robots connect
 else
     echo "[Zenoh] Warning: zenoh-bridge-ros2dds not found - robots won't be able to bridge topics"
 fi
@@ -84,10 +81,8 @@ setup_zenoh_on_robot() {
     local PC_IP=$5
     
     echo "Setting up Zenoh on ${ROBOT_HOST}..."
-
-
     
-    # Start Zenoh bridge in background
+    # Start Zenoh bridge in background WITHOUT config file
     echo "Starting Zenoh bridge on ${ROBOT_HOST} connecting to ${PC_IP}:7447..."
     sshpass -p "${ROBOT_PASS}" ssh -F ~/.ssh.tmp/config ${ROBOT_HOST} \
         "source /opt/ros/humble/setup.bash && \
@@ -224,6 +219,7 @@ if [ "$ENABLE_ROBOT_2" == "1" ]; then
 else
     echo "Robot 2 (limo2) disabled (ENABLE_ROBOT_2=0)"
 fi
+
 
 echo ""
 echo "=== Robot setup complete ==="
