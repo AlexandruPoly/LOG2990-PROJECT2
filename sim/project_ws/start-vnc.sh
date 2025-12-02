@@ -8,6 +8,9 @@ trap 'echo "Shutting down..."; kill $(jobs -p) 2>/dev/null; exit 0' SIGTERM SIGI
 
 echo "Starting VNC services..."
 
+# Clean up any stale X lock files
+rm -f /tmp/.X1-lock /tmp/.X11-unix/X1 2>/dev/null || true
+
 # 1) X virtuel 1920x1080
 Xvfb ${DISPLAY} -screen 0 1920x1080x24 &
 XVFB_PID=$!

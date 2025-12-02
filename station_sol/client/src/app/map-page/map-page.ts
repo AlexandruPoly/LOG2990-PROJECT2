@@ -73,6 +73,18 @@ export class MapPageComponent implements OnInit, AfterViewInit, OnDestroy {
     this.mapManager.handleCanvasClick(event);
   }
 
+  onCanvasMouseDown(event: MouseEvent) {
+    this.mapManager.handleCanvasMouseDown(event);
+  }
+
+  onCanvasMouseMove(event: MouseEvent) {
+    this.mapManager.handleCanvasMouseMove(event);
+  }
+
+  onCanvasMouseUp(event: MouseEvent) {
+    this.mapManager.handleCanvasMouseUp(event);
+  }
+
   setClickMode(mode: 'select' | 'geofence' | 'trajectory') {
     this.mapManager.setClickMode(mode);
     this.clickMode = mode;
@@ -91,8 +103,8 @@ export class MapPageComponent implements OnInit, AfterViewInit, OnDestroy {
   controlsH = 40;
   infosW = 300;
   infosH = 300;
-  logsW = 300;
-  logsH = 600;
+  logsW = 400;
+  logsH = 800;
 
   get rightX() {
     return window.innerWidth;

@@ -10,7 +10,7 @@ x-server-common: &server-common
     - PYTHONPATH=/app
     - ROS_DOMAIN_ID=169
     - ROS_LOCALHOST_ONLY=0
-    - RMW_IMPLEMENTATION=rmw_fastrtps_cpp
+    - RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
   volumes:
     - ./station_sol/server:/app
     - ./station_sol/shared_types:/shared_types
@@ -32,7 +32,7 @@ services:
       interval: 10s
       timeout: 3s
       retries: 10
-      start_period: 180s
+      start_period: 380s
     volumes:
       - ./station_sol/client:/app
       - ./station_sol/shared_types:/tmp/shared_types:ro
@@ -62,12 +62,14 @@ services:
     container_name: server_labo
     network_mode: host  # Required for ROS2 DDS discovery with physical robots
     command: ["/app/connect-and-start.sh"]
+    ports:
+      - "7447:7447"  # labo UI port
     extra_hosts:
       - "host.docker.internal:host-gateway"
     environment:
       - ROS_DOMAIN_ID=169
       - ROS_LOCALHOST_ONLY=0
-      - RMW_IMPLEMENTATION=rmw_fastrtps_cpp
+      - RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
       # Robot enable flags
       - ENABLE_ROBOT_1=${ENABLE_ROBOT_1:-0}
       - ENABLE_ROBOT_2=${ENABLE_ROBOT_2:-0}
@@ -100,7 +102,7 @@ services:
     environment:
       - ROS_DOMAIN_ID=169
       - ROS_LOCALHOST_ONLY=0
-      - RMW_IMPLEMENTATION=rmw_fastrtps_cpp
+      - RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
       - DISPLAY=:1          # X virtuel interne
     volumes:
       - ./sim/project_ws/src:/ws/src:ro

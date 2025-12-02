@@ -11,7 +11,7 @@ amcl:
     beam_skip_error_threshold: 0.9
     beam_skip_threshold: 0.3
     do_beamskip: false
-    global_frame_id: "$(var namespace)/map"
+    global_frame_id: "map"
     lambda_short: 0.1
     laser_likelihood_max_dist: 2.0
     laser_max_range: 100.0
@@ -20,7 +20,7 @@ amcl:
     max_beams: 60
     max_particles: 2000
     min_particles: 500
-    odom_frame_id: "$(var namespace)/odom"
+    odom_frame_id: "odom"
     pf_err: 0.05
     pf_z: 0.99
     recovery_alpha_fast: 0.0
@@ -42,7 +42,7 @@ amcl:
 bt_navigator:
   ros__parameters:
     use_sim_time: False
-    global_frame: $(var namespace)/map
+    global_frame: map
     robot_base_frame: $(var namespace)/base_footprint
     odom_topic: /$(var namespace)/odom
     bt_loop_duration: 10
@@ -219,7 +219,7 @@ global_costmap:
     ros__parameters:
       update_frequency: 15.0
       publish_frequency: 1.0
-      global_frame: $(var namespace)/map
+      global_frame:  $(var namespace)/map
       robot_base_frame: $(var namespace)/base_footprint
       use_sim_time: False
       footprint: "[[0.161, 0.110], [0.161, -0.110], [-0.161, -0.110], [-0.161, 0.110]]"

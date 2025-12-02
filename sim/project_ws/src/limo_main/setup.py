@@ -32,6 +32,13 @@ setup(
             'sensor_logger = limo_main.sensor_logger_node:main',
             'battery_sim = limo_main.battery_sim_node:main',
             'trajectory_follower_node = limo_main.trajectory_follower_node:main',
+            'map_converter = limo_main.map_converter:main',
+            'keepout_zone_node = limo_main.keepout_zone_node:main',
+            'geofence_monitor_node = limo_main.geofence_monitor_node:main',
+            'merge_map_node = limo_main.merge_map_multi:main',
+            'p2p_node = limo_main.p2p_node:main',
+            'world_tf_publisher = limo_main.world_tf_publisher:main',
+            'return_home_node = limo_main.return_home_node:main',
         ],
     },
 )

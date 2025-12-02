@@ -8,7 +8,10 @@ from typing import Optional
 
 from rclpy.node import Node
 from rclpy.action import ActionClient
+from rclpy.time import Time
+import rclpy.duration
 from std_msgs.msg import String
+from tf2_ros import Buffer, TransformListener, LookupException, ConnectivityException, ExtrapolationException
 try:  # pragma: no cover
     from nav2_msgs.action import NavigateToPose
 except ImportError:  # pragma: no cover
@@ -114,12 +117,22 @@ class ServerDispatcher(Node):
     def __init__(self):
         super().__init__('server_dispatcher')
         self._loop: Optional[asyncio.AbstractEventLoop] = None
+        
+        # TF pour transformer world -> robot frame
+        self.tf_buffer = Buffer()
+        self.tf_listener = TransformListener(self.tf_buffer, self)
+        
         # Publisher is created immediately, no extra node/thread needed
         self.publisher = self.create_publisher(String, "/commands", 10)
 
         # Abonnement aux statuts de tous les robots (topic global)
         self.status_sub = self.create_subscription(
             String, '/fleet/status', self.status_callback, 10
+        )
+        
+        # Abonnement aux messages utilisateur (échecs de trajectoire, etc.)
+        self.message_sub = self.create_subscription(
+            String, '/fleet/messages', self.message_callback, 10
         )
 
         # Nav2 action clients for each robot
@@ -131,6 +144,40 @@ class ServerDispatcher(Node):
         self.battery_subscriptions = {}
         self._battery_warned = False
         self._battery_ready_logged = False
+        
+        # Geofence command publishers for each robot
+        self.geofence_publishers = {}
+
+    def _world_to_robot_frame(self, robot_id: str, x: float, y: float, theta: float) -> tuple:
+        """Transforme des coordonnées de world vers le frame local du robot."""
+        target_frame = f"{robot_id}/map"
+        source_frame = "world"
+        
+        try:
+            tf = self.tf_buffer.lookup_transform(
+                target_frame,
+                source_frame,
+                Time(),
+                timeout=rclpy.duration.Duration(seconds=0.5)
+            )
+            
+            tx = tf.transform.translation.x
+            ty = tf.transform.translation.y
+            
+            q = tf.transform.rotation
+            tf_yaw = math.atan2(2.0 * (q.w * q.z + q.x * q.y), 1.0 - 2.0 * (q.y * q.y + q.z * q.z))
+            
+            # Apply inverse transformation
+            new_x = math.cos(tf_yaw) * x - math.sin(tf_yaw) * y + tx
+            new_y = math.sin(tf_yaw) * x + math.cos(tf_yaw) * y + ty
+            new_theta = theta + tf_yaw
+            
+            self.get_logger().info(f"Transformed ({x:.2f}, {y:.2f}) world -> ({new_x:.2f}, {new_y:.2f}) {target_frame}")
+            return (new_x, new_y, new_theta)
+            
+        except (LookupException, ConnectivityException, ExtrapolationException) as e:
+            self.get_logger().warn(f"TF {source_frame} -> {target_frame} failed: {e}, using original coords")
+            return (x, y, theta)
         
         # Dependency to be injected
         self.robot_manager = None
@@ -156,6 +203,28 @@ class ServerDispatcher(Node):
 
         except Exception as e:
             self.get_logger().error(f"Failed to parse status: {e}")
+    
+    def message_callback(self, msg: String):
+        """Handle user messages from robots (trajectory failures, etc.)"""
+        try:
+            data = json.loads(msg.data)
+            robot_id = data.get('robot_id', 'unknown')
+            msg_type = data.get('type', 'info')
+            content = data.get('content', '')
+            
+            self.get_logger().info(f"Received message from {robot_id}: [{msg_type}] {content}")
+            
+            # Send message to all connected clients via WebSocket
+            payload = {
+                "type": msg_type,
+                "content": content
+            }
+            
+            loop = asyncio.get_running_loop()
+            loop.create_task(manager_ws.send_message(payload))
+            
+        except Exception as e:
+            self.get_logger().error(f"Failed to parse message: {e}")
 
     def _ensure_battery_subscription(self, robot_id: str):
         if (not robot_id) or robot_id == 'unknown' or robot_id in self.battery_subscriptions:
@@ -204,11 +273,14 @@ class ServerDispatcher(Node):
             return
 
         battery = self.robot_batteries.get(robot_id, 100.0)
-        robot.set_battery(battery)
-        robot.send_ws_update()  
+        robot.set_battery(battery) 
 
-    def publish_goal_pose(self, robot_id: str, x: float, y: float, theta: float) -> bool:
+    def publish_goal_pose(self, robot_id: str, x: float, y: float, theta: float, from_world: bool = True) -> bool:
         try:
+            # Transform from world to robot's local frame if needed
+            if from_world:
+                x, y, theta = self._world_to_robot_frame(robot_id, x, y, theta)
+            
             # Create action client for this robot if it doesn't exist
             action_name = f"/{robot_id}/navigate_to_pose"
             if robot_id not in self.nav_clients:
@@ -220,7 +292,6 @@ class ServerDispatcher(Node):
             # Create the goal message
             goal_msg = NavigateToPose.Goal()
             goal_msg.pose.header.stamp = self.get_clock().now().to_msg()
-            # Use namespaced frame_id (e.g., "limo2/map")
             goal_msg.pose.header.frame_id = f"{robot_id}/map"
             goal_msg.pose.pose.position.x = x
             goal_msg.pose.pose.position.y = y
@@ -262,9 +333,19 @@ class ServerDispatcher(Node):
         # Log navigation feedback (distance remaining, etc.)
         feedback = feedback_msg.feedback
         if hasattr(feedback, 'distance_remaining'):
-            self.get_logger().info(
-                f"[{robot_id}] Navigation progress: {feedback.distance_remaining:.2f}m remaining"
-            )
+            # Throttle logging to once every 30 seconds per robot
+            if not hasattr(self, '_last_nav_feedback_log'):
+                self._last_nav_feedback_log = {}
+            
+            import time
+            now = time.time()
+            last_log = self._last_nav_feedback_log.get(robot_id, 0)
+            
+            if now - last_log >= 30.0:
+                self.get_logger().info(
+                    f"[{robot_id}] Navigation progress: {feedback.distance_remaining:.2f}m remaining"
+                )
+                self._last_nav_feedback_log[robot_id] = now
 
     def _nav_response_callback(self, robot_id: str, future):
         goal_handle = future.result()
@@ -332,3 +413,22 @@ class ServerDispatcher(Node):
     def get_start_position(self, robot_id: str) -> dict | None:
         """Get the start position for a robot"""
         return self.start_positions.get(robot_id)
+
+    def publish_geofence_command(self, robot_id: str, command: str):
+        try:
+            # Create publisher for this robot if it doesn't exist
+            topic_name = f"/{robot_id}/geofence_cmd"
+            if robot_id not in self.geofence_publishers:
+                self.geofence_publishers[robot_id] = self.create_publisher(
+                    String, topic_name, 10
+                )
+                self.get_logger().info(f"Created geofence publisher for {topic_name}")
+            
+            # Publish the command
+            msg = String()
+            msg.data = command
+            self.geofence_publishers[robot_id].publish(msg)
+            self.get_logger().info(f"Published geofence command to {topic_name}: {command}")
+            
+        except Exception as e:
+            self.get_logger().error(f"Failed to publish geofence command to {robot_id}: {e}")

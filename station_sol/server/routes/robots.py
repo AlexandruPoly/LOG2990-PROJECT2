@@ -1,7 +1,8 @@
 import os
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
 from sqlalchemy.orm import Session
+from pydantic import BaseModel
 
 from database.dependencies import get_db, get_server_node, get_robot_manager
 from database.database import add_mission_db, stop_mission_db
@@ -58,7 +59,6 @@ async def start(
     robot_manager.set_mission(add_res.get("mission_id"))
     return resp
 
-
 @router.post("/stop")
 async def stop(
     server_node=Depends(get_server_node),
@@ -90,6 +90,92 @@ async def send_trajectory(req: schemas.TrajectoryRequest, server_node=Depends(ge
     if server_node.send_trajectory(req.robot_id, waypoints):
         return {"status": "sent", "robot_id": req.robot_id, "waypoints_count": len(waypoints)}
     raise HTTPException(status_code=500, detail="Failed to send trajectory")
+
+
+class GeofenceRequest(BaseModel):
+    x1: float
+    y1: float
+    x2: float
+    y2: float
+
+
+# Global storage for geofence (in-memory for now, could be moved to database)
+_geofence_storage: dict | None = None
+
+
+@router.post("/geofence")
+def set_geofence(req: GeofenceRequest, request: Request):
+    """Store geofence coordinates (world frame in meters) and publish to robots"""
+    global _geofence_storage
+    
+    # Validate minimum area (4 m²)
+    width = abs(req.x2 - req.x1)
+    height = abs(req.y2 - req.y1)
+    area = width * height
+    
+    if area < 4.0:
+        return {
+            "status": "error",
+            "detail": f"Geofence area too small: {area:.2f} m² (minimum 4.0 m²)"
+        }
+    
+    _geofence_storage = {
+        "x1": req.x1,
+        "y1": req.y1,
+        "x2": req.x2,
+        "y2": req.y2,
+        "width": width,
+        "height": height,
+        "area": area
+    }
+    
+    # Publish geofence command to all robots via ROS topics
+    import json
+    geofence_cmd = json.dumps({
+        "command": "set",
+        "x1": req.x1,
+        "y1": req.y1,
+        "x2": req.x2,
+        "y2": req.y2
+    })
+    
+    server_node = request.app.state.server_node
+    for robot_id in ["limo1", "limo2"]:
+        server_node.publish_geofence_command(robot_id, geofence_cmd)
+    
+    return {
+        "status": "success",
+        "geofence": _geofence_storage
+    }
+
+
+@router.get("/geofence")
+def get_geofence():
+    """Retrieve current geofence"""
+    if _geofence_storage is None:
+        return {"status": "none", "geofence": None}
+    
+    return {
+        "status": "active",
+        "geofence": _geofence_storage
+    }
+
+
+@router.delete("/geofence")
+def clear_geofence(request: Request):
+    """Clear the geofence and publish to robots"""
+    global _geofence_storage
+    _geofence_storage = None
+    
+    # Publish clear command to all robots via ROS topics
+    import json
+    clear_cmd = json.dumps({"command": "clear"})
+    
+    server_node = request.app.state.server_node
+    for robot_id in ["limo1", "limo2"]:
+        server_node.publish_geofence_command(robot_id, clear_cmd)
+    
+    return {"status": "cleared"}
 
 
 @router.post("/return_to_base")

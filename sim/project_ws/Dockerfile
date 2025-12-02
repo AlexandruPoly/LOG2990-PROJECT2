@@ -78,6 +78,9 @@ RUN apt-get update && apt-get install -y ros-humble-cartographer ros-humble-cart
 # --- SLAM Toolbox ---
 RUN apt-get update && apt-get install -y ros-humble-slam-toolbox && rm -rf /var/lib/apt/lists/*
 
+# --- CycloneDDS (required for compatibility with Zenoh) ---
+RUN apt-get update && apt-get install -y ros-humble-rmw-cyclonedds-cpp && rm -rf /var/lib/apt/lists/*
+
 # Copy the fixed start-vnc.sh script
 COPY start-vnc.sh /usr/local/bin/start-vnc.sh
 RUN chmod +x /usr/local/bin/start-vnc.sh

@@ -11,22 +11,24 @@
   <span>Historique des missions</span>
 </a>
 
-<button (click)="setClickMode('select')" [disabled]="clickMode === 'select'">Mode Sélection</button>
-<button (click)="setClickMode('geofence')" [disabled]="clickMode === 'geofence'">
-  Mode Géorepérage
-</button>
-<button (click)="setClickMode('trajectory')" [disabled]="clickMode === 'trajectory'">
-  Mode Trajectoire
-</button>
-<h2>Mode actuel : {{ clickMode | titlecase }}</h2>
-<label>
-  <input
-    type="checkbox"
-    [checked]="mapManager.debugMode"
-    (change)="mapManager.debugMode = $any($event.target).checked"
-  />
-  Debug Mode
-</label>
+<div class="mode-controls">
+  <button (click)="setClickMode('select')" [disabled]="clickMode === 'select'">Mode Sélection</button>
+  <button (click)="setClickMode('geofence')" [disabled]="clickMode === 'geofence'">
+    Mode Géorepérage
+  </button>
+  <button (click)="setClickMode('trajectory')" [disabled]="clickMode === 'trajectory'">
+    Mode Trajectoire
+  </button>
+  <span class="current-mode">Mode actuel : {{ clickMode | titlecase }}</span>
+  <label class="debug-toggle">
+    <input
+      type="checkbox"
+      [checked]="mapManager.debugMode"
+      (change)="mapManager.debugMode = $any($event.target).checked"
+    />
+    Debug Mode
+  </label>
+</div>
 
 <div class="map-limo">
   <canvas
@@ -34,14 +36,18 @@
     id="mapCanvas"
     width="600"
     height="600"
+    [class.geofence-mode]="clickMode === 'geofence'"
     (click)="onCanvasClick($event)"
+    (mousedown)="onCanvasMouseDown($event)"
+    (mousemove)="onCanvasMouseMove($event)"
+    (mouseup)="onCanvasMouseUp($event)"
   ></canvas>
 </div>
 
 @if (isPrimary) {
   <app-moveable
-    [initialX]="rightX - controlsW - 5"
-    [initialY]="bottomY - controlsH - 5"
+    [initialX]="(rightX - controlsW) / 2"
+    [initialY]="bottomY - controlsH -5"
     [width]="controlsW"
     [height]="controlsH"
     title="Contrôles"
@@ -64,7 +70,7 @@
 </app-moveable>
 <app-moveable
   [initialX]="25"
-  [initialY]="65"
+  [initialY]="150"
   [width]="infosW"
   [height]="infosH"
   [hideable]="true"
@@ -83,7 +89,7 @@
 
 <app-moveable
   [initialX]="25"
-  [initialY]="infosH + 100"
+  [initialY]="infosH + 185"
   [width]="infosW"
   [height]="infosH"
   [hideable]="true"

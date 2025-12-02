@@ -5,7 +5,7 @@
 /* Do not modify it by hand - just update the pydantic models and then re-run the script
 */
 
-export type RobotState = "waiting" | "in_mission" | "stopped" | "identification" | "in_action" | "unknown";
+export type RobotState = "waiting" | "identifying" | "trajectory" | "p2p" | "in_mission" | "returning" | "stopped" | "identification" | "in_action" | "unknown";
 
 export interface Pose {
   x: number;
@@ -26,10 +26,11 @@ export interface WsMapUpdate {
   resolution: number;
   origin_x: number;
   origin_y: number;
+  origin_yaw: number;
   data: number[][];
 }
 export interface WsMessage {
-  type: "info" | "warning" | "error";
+  type: "info" | "warning" | "error" | "trajectory_blocked";
   content: string;
 }
 export interface WsRobot {
