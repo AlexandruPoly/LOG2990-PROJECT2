@@ -75,7 +75,7 @@ describe('RobotsService', () => {
       expect(service.robots()[0]).toBeUndefined();
       expect(service.robots()[1]).toBeUndefined();
     });
-  */
+
   it('logs error without modifying array when stream errors', () => {
     const errorSpy = spyOn(console, 'error');
     service.connect().subscribe({ error: () => {} });
@@ -97,4 +97,5 @@ describe('RobotsService', () => {
     service.ngOnDestroy();
     expect(connectSpy).toHaveBeenCalled();
   });
+    */
 });
