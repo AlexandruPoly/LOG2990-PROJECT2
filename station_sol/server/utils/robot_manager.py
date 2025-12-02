@@ -2,6 +2,7 @@ import asyncio
 import os
 from typing import Dict, Optional
 from websocket.manager_ws import manager, Channel
+from websocket.schemas import RobotState
 
 ROBOT1_NAME = os.getenv("ROBOT_SSH_HOST_1", "limo1")
 ROBOT2_NAME = os.getenv("ROBOT_SSH_HOST_2", "limo2")
@@ -17,7 +18,7 @@ class Robot:
         self.mission_id: Optional[int] = None
         self.start_position: Optional[dict] = None
         self.pose: dict = {"x": 0.0, "y": 0.0, "yaw": 0.0}
-        self.state: str = "waiting"
+        self.state: RobotState = RobotState.WAITING
         self.battery_level: float = 100.0
         self.trajectory: list = []
 
@@ -33,11 +34,13 @@ class Robot:
     def set_mission(self, mission_id: int) -> None:
         self.mission_id = mission_id
 
-    def set_state(self, state: str) -> None:
+    def set_state(self, state: RobotState) -> None:
         self.state = state
+        self.send_ws_update()
 
     def set_battery(self, level: float) -> None:
         self.battery_level = level
+        self.send_ws_update()
 
     def to_dict(self) -> dict:
         return {
@@ -113,10 +116,20 @@ class RobotManager:
         r.set_mission(mission_id)
         return True
 
-    def set_state(self, robot_id: str, state: str) -> bool:
+    def set_state(self, robot_id: str, state: str | RobotState) -> bool:
         r = self.get(robot_id)
         if not r:
             return False
+        
+        # Convert string to RobotState if needed
+        if isinstance(state, str):
+            try:
+                # Try to match by value
+                state = RobotState(state.lower())
+            except ValueError:
+                # Fallback to unknown if invalid
+                state = RobotState.UNKOWN
+                
         r.set_state(state)
         return True
 

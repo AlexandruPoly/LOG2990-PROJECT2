@@ -129,8 +129,6 @@ class ServerDispatcher(Node):
 
         # Nav2 action clients for each robot
         self.nav_clients = {}
-
-        self.robot_states = {}
         
         # Store start positions for each robot
         self.start_positions = {}
@@ -150,17 +148,11 @@ class ServerDispatcher(Node):
             data = json.loads(msg.data)
             rid = data.get('robot_id', 'unknown')
             state = data.get('state', 'unknown')
-            self.robot_states[rid] = state
             self._ensure_battery_subscription(rid)
 
-            # Compose payload for broadcast
-            payload = {"robot_id": rid, "state": state}
             battery = self.robot_batteries.get(rid)
-            robot = robot_manager.get(rid)
-            if robot:
-                robot.set_battery_voltage(battery)
-                robot.set_state(state)
-                robot.send_update()
+            robot_manager.set_battery(rid, battery)
+            robot_manager.set_state(rid, state)
 
         except Exception as e:
             self.get_logger().error(f"Failed to parse status: {e}")
@@ -203,16 +195,14 @@ class ServerDispatcher(Node):
             self._push_robot_state(robot_id)
 
     def _push_robot_state(self, robot_id: str):
-        state = self.robot_states.get(robot_id)
-        if not state:
+        robot = robot_manager.get(robot_id)
+        if not robot:
             return
 
         #payload = {"robot_id": robot_id, "state": state}
         battery = self.robot_batteries.get(robot_id)
-        robot = robot_manager.get(robot_id)
-        if robot:
-            robot.set_battery(battery)
-            robot.send_ws_update()  
+        robot.set_battery(battery)
+        robot.send_ws_update()  
         #if battery is not None:
         #    payload["battery_voltage"] = battery
 

@@ -34,11 +34,12 @@ class WsMessage(BaseModel):
 
 
 class RobotState(str, Enum):
-    Waiting = 'waiting'
-    InMission = 'in_mission'
-    Stopped = 'stopped'
-    Identification = 'identification'
-    InAction = 'in_action'
+    WAITING = 'waiting'
+    IN_MISSION = 'in_mission'
+    STOPPED = 'stopped'
+    IDENTIFICATION = 'identification'
+    IN_ACTION = 'in_action'
+    UNKOWN = 'unknown'
 
 
 class WsRobot(BaseModel):

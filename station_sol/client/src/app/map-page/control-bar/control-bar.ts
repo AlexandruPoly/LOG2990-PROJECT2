@@ -35,7 +35,7 @@ export class ControlBarComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.robotSubscription = this.robotsService.connect().subscribe({
       next: (robot) => {
-        if (robot.state === RobotState.InMission || robot.state === RobotState.InAction) {
+        if (robot.state === RobotState.InMission) {
           this.isRunning = true;
         } else if (robot.state === RobotState.Waiting) {
           const allWaiting = this.robotsService.robots().every((r) => r.state === RobotState.Waiting);
@@ -53,24 +53,24 @@ export class ControlBarComponent implements OnInit, OnDestroy {
   }
 
   toggleStartFinishMission() {
-    this.isRunning = !this.isRunning;
-
-    const payload = { robot_ids: ['all'] };
-
     if (this.isRunning) {
-      this.robotApi.startMission(payload).subscribe({
-        next: (response) => console.log('Mission started:', response),
-        error: (error) => {
-          console.error('Error starting mission:', error);
+      this.robotApi.stopMission().subscribe({
+        next: (response) => {
+          console.log('Mission finished:', response);
           this.isRunning = false;
+        },
+        error: (error) => {
+          console.error('Error finishing mission:', error);
         },
       });
     } else {
-      this.robotApi.stopMission(payload).subscribe({
-        next: (response) => console.log('Mission finished:', response),
-        error: (error) => {
-          console.error('Error finishing mission:', error);
+      this.robotApi.startMission().subscribe({
+        next: (response) => {
+          console.log('Mission started:', response);
           this.isRunning = true;
+        },
+        error: (error) => {
+          console.error('Error starting mission:', error);
         },
       });
     }
@@ -128,16 +128,6 @@ export class ControlBarComponent implements OnInit, OnDestroy {
       error: (err) => {
         console.error('Error returning to base:', err);
         alert(`Erreur: ${err}`);
-      },
-    });
-  }
-
-  stopAll() {
-    this.robotApi.stopMission({ robot_ids: ['all'] }).subscribe({
-      next: (res) => console.log('Stop all sent:', res),
-      error: (err) => {
-        console.error('Error stopping robots:', err);
-        alert("Erreur lors de l'arrêt des robots");
       },
     });
   }
