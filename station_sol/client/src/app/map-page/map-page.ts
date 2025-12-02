@@ -14,6 +14,7 @@ import { PresenceSocketService } from '@app/services/websocket/presence-socket.s
 import { WsRobot } from 'types/websocket';
 import { RobotStatePipe } from '@app/pipes/robot-state.pipe';
 import { MapManagerService } from '@app/services/map-manager/map-manager';
+import { RobotsService } from '@app/services/robots/robots';
 
 @Component({
   selector: 'app-map-page',
@@ -48,15 +49,40 @@ export class MapPageComponent implements OnInit, AfterViewInit, OnDestroy {
     private logsSocket: LogsSocketService,
     private presenceSocket: PresenceSocketService,
     public mapManager: MapManagerService,
+    public robotsService: RobotsService,
   ) {}
 
   ngOnInit() {
     this.sub.add(this.logsSocket.connect().subscribe((log) => this.logs.push(log)));
 
+    // Propagation depuis MapManager: si la sélection change dans le service (ex: clic sur la map),
+    // on met à jour l'ID sélectionné dans la page pour garder l'UI synchronisée.
+    this.sub.add(
+      this.mapManager.selectedRobot$.subscribe((robotId) => {
+        this.selectedRobotId = robotId;
+      }),
+    );
+
     this.sub.add(
       // Update primary status from presence stream
       this.presenceSocket.connect().subscribe((_isPrimary) => {
         this.isPrimary = _isPrimary;
+      }),
+    );
+
+    this.sub.add(
+      this.robotsSocket.connect().subscribe({
+        next: (robot: WsRobotStatus) => {
+          if (robot.robot_id === 'limo1') {
+            this.robots[0] = robot;
+          } else if (robot.robot_id === 'limo2') {
+            this.robots[1] = robot;
+          }
+          if (!this.selectedRobotId && !this.mapManager.currentSelectedRobot) {
+            this.mapManager.selectRobot(robot.robot_id);
+          }
+          this.robotsService.checkBatteryAndTrigger(robot);
+        },
       }),
     );
   }
@@ -114,14 +140,18 @@ export class MapPageComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   selectRobot(robotId: string) {
-    this.selectedRobotId = robotId;
+    // If already selected, do nothing — clicking the tab should not toggle selection.
+    if (this.mapManager.currentSelectedRobot === robotId) return;
+
+    // Delegate selection to the MapManager (it will emit through selectedRobot$).
+    this.mapManager.selectRobot(robotId);
   }
 
-  getBatteryPercent(robot: WsRobot | undefined): string | null {
-    if (!robot || robot.battery_level == null) return null;
-    const min = 20;
-    const max = 24;
-    const pct = Math.max(0, Math.min(1, (robot.battery_level - min) / (max - min)));
-    return `${Math.round(pct * 100)}%`;
+  getBatteryPercent(robot: WsRobot | undefined): number | null {
+    if (!robot) return null;
+    const pct = this.robotsService.batteryPercent(robot);
+    if (pct == null) return null;
+    // convert 0-1 float to integer percent (0-100), keep only integer part
+    return Math.round(pct * 100);
   }
 }

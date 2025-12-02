@@ -4,7 +4,7 @@ import { RobotsService } from '@app/services/robots/robots';
 import { TrajectoryService } from '@app/services/state/trajectory.service';
 import { Waypoint } from '@app/models/api-types';
 import { WsMapUpdate, WsRobot } from 'types/websocket';
-import { Subscription } from 'rxjs';
+import { Subscription, BehaviorSubject } from 'rxjs';
 
 // Interfaces claires pour le typage
 interface Point {
@@ -52,9 +52,15 @@ export class MapManagerService {
 
   public clickMode: 'select' | 'geofence' | 'trajectory' = 'select';
 
-  // Trajectory waypoints in world coordinates
   trajectoryWaypoints: Waypoint[] = [];
   private selectedRobot: string | null = null;
+
+  private _selectedRobot$ = new BehaviorSubject<string | null>(null);
+  public readonly selectedRobot$ = this._selectedRobot$.asObservable();
+
+  public get currentSelectedRobot(): string | null {
+    return this.selectedRobot;
+  }
 
   // Config
   private readonly COLORS = {
@@ -561,7 +567,7 @@ export class MapManagerService {
     // 1. Check Robot Click (Hit test en pixels)
     const robot = this.getRobotAtPixel(px, py);
     if (robot) {
-      this.selectRobot(robot);
+      this.selectRobotOnly(robot);
       return;
     }
 
@@ -676,6 +682,19 @@ export class MapManagerService {
   selectRobot(robot: string | null) {
     this.selectedRobot = this.selectedRobot === robot ? null : robot;
     this.draw();
+    // Propager la sélection vers l'extérieur (pages / composants abonnés)
+    this._selectedRobot$.next(this.selectedRobot);
+  }
+
+  /**
+   * Select robot without toggling: if the robot is already selected, do nothing.
+   * This is used for map clicks where repeated clicks should not deselect.
+   */
+  selectRobotOnly(robot: string | null) {
+    if (this.selectedRobot === robot) return;
+    this.selectedRobot = robot;
+    this.draw();
+    this._selectedRobot$.next(this.selectedRobot);
   }
 
   isRobotOutsideGeofence(robot: string): boolean {
