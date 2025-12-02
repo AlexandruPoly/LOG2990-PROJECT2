@@ -1,6 +1,7 @@
 from rclpy.node import Node
 from nav_msgs.msg import OccupancyGrid
 import math
+import rclpy
 from geometry_msgs.msg import PoseStamped
 from rclpy.qos import (
     QoSProfile,
@@ -8,6 +9,8 @@ from rclpy.qos import (
     DurabilityPolicy,
     HistoryPolicy
 )
+from tf2_ros import Buffer, TransformListener, LookupException, ConnectivityException, ExtrapolationException
+from rclpy.time import Time
 import numpy as np
 import asyncio
 from websocket.manager_ws import manager, Channel
@@ -20,7 +23,12 @@ class MapManager(Node):
         super().__init__('map_manager')
         self.loop = asyncio.get_event_loop()
         self.server_dispatcher = server_dispatcher
-        self.start_positions_recorded = set()  # Track which robots have start position recorded
+        self.start_positions_recorded = set()
+        
+        # TF pour transformer les poses vers world
+        self.tf_buffer = Buffer()
+        self.tf_listener = TransformListener(self.tf_buffer, self)
+        self.target_frame = 'world'
 
         qos_map = QoSProfile(
             reliability=ReliabilityPolicy.RELIABLE,
@@ -60,6 +68,53 @@ class MapManager(Node):
         )
 
         self.map_data = {"limo1": None, "limo2": None, "merged": None}
+
+    # ---------- TF TRANSFORMATION ----------
+
+    def _to_world(self, msg: PoseStamped) -> PoseStamped:
+        """Transforme une pose vers le frame world."""
+        source_frame = msg.header.frame_id or ''
+
+        if source_frame == '' or source_frame == self.target_frame:
+            return msg
+
+        try:
+            tf = self.tf_buffer.lookup_transform(
+                self.target_frame,
+                source_frame,
+                Time(),
+                timeout=rclpy.duration.Duration(seconds=0.1)
+            )
+            
+            tx = tf.transform.translation.x
+            ty = tf.transform.translation.y
+            
+            q = tf.transform.rotation
+            tf_yaw = math.atan2(2.0 * (q.w * q.z + q.x * q.y), 1.0 - 2.0 * (q.y * q.y + q.z * q.z))
+            
+            px = msg.pose.position.x
+            py = msg.pose.position.y
+            pq = msg.pose.orientation
+            p_yaw = math.atan2(2.0 * (pq.w * pq.z + pq.x * pq.y), 1.0 - 2.0 * (pq.y * pq.y + pq.z * pq.z))
+            
+            new_x = math.cos(tf_yaw) * px - math.sin(tf_yaw) * py + tx
+            new_y = math.sin(tf_yaw) * px + math.cos(tf_yaw) * py + ty
+            new_yaw = p_yaw + tf_yaw
+            
+            result = PoseStamped()
+            result.header.stamp = msg.header.stamp
+            result.header.frame_id = self.target_frame
+            result.pose.position.x = new_x
+            result.pose.position.y = new_y
+            result.pose.position.z = msg.pose.position.z
+            result.pose.orientation.z = math.sin(new_yaw / 2.0)
+            result.pose.orientation.w = math.cos(new_yaw / 2.0)
+            
+            return result
+            
+        except (LookupException, ConnectivityException, ExtrapolationException) as e:
+            self.get_logger().warn(f"TF {source_frame} -> {self.target_frame} failed: {e}")
+            return msg
 
     # ---------- MAP CALLBACKS ----------
 
@@ -136,11 +191,14 @@ class MapManager(Node):
         self.send_pose_update("limo2", msg)
 
     def send_pose_update(self, robot: str, msg: PoseStamped):
-        x = msg.pose.position.x
-        y = msg.pose.position.y
+        # Transformer vers world
+        world_pose = self._to_world(msg)
+        
+        x = world_pose.pose.position.x
+        y = world_pose.pose.position.y
 
         # Convert quaternion to yaw
-        q = msg.pose.orientation
+        q = world_pose.pose.orientation
         yaw = math.atan2(
             2.0 * (q.w * q.z + q.x * q.y),
             1.0 - 2.0 * (q.y * q.y + q.z * q.z)
@@ -152,12 +210,12 @@ class MapManager(Node):
                 self.server_dispatcher.set_start_position(robot, x, y, yaw)
                 self.start_positions_recorded.add(robot)
 
-        # Payload cohérent avec WsRobotPose (adapter si ton schema a un champ "type")
         payload = {
             "robot": robot,
             "x": x,
             "y": y,
-            "yaw": yaw
+            "yaw": yaw,
+            "frame_id": self.target_frame
         }
 
         asyncio.run_coroutine_threadsafe(
