@@ -83,7 +83,7 @@
 
         ////
         //// Subscribers: Topics que le bridge va PUBLIER vers ROS depuis Zenoh
-        //// (ce que votre UI va envoyer aux robots)
+        //// (topics reçus de l'autre robot ou de la station)
         ////
         subscribers: [
           // ═══════════════════════════════════════════════════════════════════
@@ -94,7 +94,32 @@
           // ═══════════════════════════════════════════════════════════════════
           // GOAL POSES - Objectifs de navigation
           // ═══════════════════════════════════════════════════════════════════
-          ".*/goal_pose"               // Goal pose pour Nav2
+          ".*/goal_pose",              // Goal pose pour Nav2
+          
+          // ═══════════════════════════════════════════════════════════════════
+          // MAPS - Recevoir les cartes de l'autre robot
+          // ═══════════════════════════════════════════════════════════════════
+          "/world",                    // Carte fusionnée/globale
+          ".*/map",                    // Cartes: /limo1/map, /limo2/map
+          
+          // ═══════════════════════════════════════════════════════════════════
+          // POSITIONS - Recevoir les poses de l'autre robot
+          // ═══════════════════════════════════════════════════════════════════
+          ".*/tracked_pose",           // Poses: /limo1/tracked_pose, /limo2/tracked_pose
+          
+          // ═══════════════════════════════════════════════════════════════════
+          // TF - Transformations de l'autre robot
+          // ═══════════════════════════════════════════════════════════════════
+          "/tf",                       // TF global
+          "/tf_static",                // TF static global
+          ".*/tf",                     // TF namespacés
+          ".*/tf_static",              // TF static namespacés
+          
+          // ═══════════════════════════════════════════════════════════════════
+          // FLEET STATUS - État de la flotte
+          // ═══════════════════════════════════════════════════════════════════
+          "/fleet/status",             // Statuts de tous les robots
+          "/fleet/messages"            // Messages utilisateur
         ],
 
         ////
