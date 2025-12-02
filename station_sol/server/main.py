@@ -37,15 +37,12 @@ async def lifespan(app: FastAPI):
 
     app.state.ros_manager = ros_manager
     app.state.log_collector = log_collector
-    app.state.ros_manager = ros_manager
-    app.state.log_collector = log_collector
     app.state.server_node = server_node
     app.state.map_node = map_node
     app.state.robot_manager = RobotManager()
     
     # Inject robot_manager into nodes
     server_node.robot_manager = app.state.robot_manager
-    log_collector.robot_manager = app.state.robot_manager
     map_node.robot_manager = app.state.robot_manager
     
     app.state.robot_manager.add_robot(Robot(robot_id="limo1", name=ROBOT1_NAME))
