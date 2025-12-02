@@ -58,8 +58,6 @@ ZENOHCFG
     
     echo "[Zenoh] Starting Zenoh bridge on station (listening on port 7447)..."
     nohup zenoh-bridge-ros2dds \
-        -c /tmp/zenoh_config.json5 \
-        -l tcp/0.0.0.0:7447 \
         > /tmp/zenoh_bridge_station.log 2>&1 &
     ZENOH_PID=$!
     echo "[Zenoh] Station Zenoh bridge started with PID $ZENOH_PID"
@@ -89,7 +87,7 @@ setup_zenoh_on_robot() {
          source ~/.bashrc && \
          export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp && \
          export ROS_DOMAIN_ID=${ROBOT_DOMAIN_ID} && \
-         sh -c 'nohup zenoh-bridge-ros2dds -e tcp/${PC_IP}:7447 > /tmp/zenoh_bridge.log 2>&1 </dev/null & echo \$! > /tmp/zenoh_bridge.pid'"
+         sh -c 'nohup zenoh-bridge-ros2dds -c ~/INF3995-102/config/zenoh-bridge-config.json5 -e tcp/${PC_IP}:7447 > /tmp/zenoh_bridge.log 2>&1 </dev/null & echo \$! > /tmp/zenoh_bridge.pid'"
         
     echo "DOMAIN_ID for ${ROBOT_HOST}: ${ROBOT_DOMAIN_ID}"
     sleep 3  # Wait for zenoh to start

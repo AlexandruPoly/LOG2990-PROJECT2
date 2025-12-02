@@ -52,10 +52,15 @@
           ".*/tf_static",              // TF statiques namespacés
           
           // ═══════════════════════════════════════════════════════════════════
-          // FLEET STATUS - État de la flotte et messages dispatch
-          // ═══════════════════════════════════════════════════════════════════
-          "/fleet/status",             // Statuts de tous les robots
-          "/fleet/messages",           // Messages utilisateur (erreurs, etc.)
+          // LOGS - Rosout pour les logs
+          // ═══════════════════════════════════════════════════════════════════════
+          "/rosout",                   // Logs ROS globaux
+          ".*/rosout",                 // Logs ROS namespacés
+          
+          // ═══════════════════════════════════════════════════════════════════════
+          // FLEET - Tout le namespace fleet (status, messages, etc.)
+          // ═══════════════════════════════════════════════════════════════════════
+          "/fleet/.*",                 // Tous les topics fleet
           
           // ═══════════════════════════════════════════════════════════════════
           // ROBOT STATUS - État individuel des robots
@@ -132,10 +137,15 @@
           ".*/local_costmap/costmap_raw",
           
           // ═══════════════════════════════════════════════════════════════════
-          // FLEET STATUS - État de la flotte
-          // ═══════════════════════════════════════════════════════════════════
-          "/fleet/status",             // Statuts de tous les robots
-          "/fleet/messages"            // Messages utilisateur
+          // LOGS - Recevoir les logs de l'autre robot
+          // ═══════════════════════════════════════════════════════════════════════
+          "/rosout",                   // Logs ROS globaux
+          ".*/rosout",                 // Logs ROS namespacés
+          
+          // ═══════════════════════════════════════════════════════════════════════
+          // FLEET - Tout le namespace fleet
+          // ═══════════════════════════════════════════════════════════════════════
+          "/fleet/.*"                  // Tous les topics fleet
         ],
 
         ////
@@ -171,6 +181,8 @@
       //// pour réduire la bande passante
       ////
       pub_max_frequencies: [
+        "/rosout=10",                  // Logs: max 10 Hz
+        ".*/rosout=10",                // Logs namespacés: max 10 Hz
         ".*/map=1",                    // Maps: max 1 Hz
         "/world=2",                    // World map: max 2 Hz (important!)
         ".*/global_costmap/costmap=1", // Costmaps: max 1 Hz
