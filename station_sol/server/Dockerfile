@@ -23,10 +23,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends software-proper
     echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/ros-archive-keyring.gpg] \
     http://packages.ros.org/ros2/ubuntu $(. /etc/os-release && echo $UBUNTU_CODENAME) main" \
        > /etc/apt/sources.list.d/ros2.list && \
-    apt-get update && apt-get install -y --no-install-recommends \
-      ros-humble-ros-base \
-      ros-humble-nav2-msgs \
-      ros-humble-rmw-cyclonedds-cpp \
+        apt-get update && apt-get install -y --no-install-recommends \
+            ros-humble-ros-base \
+            ros-humble-nav2-msgs \
+            ros-humble-rmw-cyclonedds-cpp \
+            ros-humble-rmw-fastrtps-cpp \
       unzip \
       wget \
     && rm -rf /var/lib/apt/lists/*

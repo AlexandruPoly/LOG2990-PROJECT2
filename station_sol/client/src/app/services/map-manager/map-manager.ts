@@ -746,7 +746,7 @@ export class MapManagerService {
         console.log(`${robotId} est en dehors du geofence, envoi vers la zone...`);
         
         // Calculer le point le plus proche à l'intérieur du geofence
-        const pose = this.poses[robotId];
+        const pose = this.poses[robotId]?.pose;
         if (!pose) return;
         
         const minX = Math.min(this.geofenceWorld!.x1, this.geofenceWorld!.x2);
