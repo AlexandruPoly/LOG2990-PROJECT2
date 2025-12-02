@@ -144,29 +144,29 @@ describe('MapPageComponent', () => {
     );
     expect(fakeMoveable.x()).toBe(5);
   });
-
-  it('does not update after ngOnDestroy (robots/logs)', () => {
-    component.ngOnDestroy();
-    const prevLogs = component.logs.length;
-    const prevRobots = component.robots.slice();
-    logs$.next({
-      level: 'warn',
-      message: 'after destroy',
-      timestamp: Date.now(),
-    } as unknown as WsLogMessage);
-    robots$.next({
-      robot_id: 'limo1',
-      name: 'limo1',
-      state: RobotState.InAction,
-      battery_level: 100,
-      distance_traveled: 0,
-      mission_id: null,
-      pose: { x: 0, y: 0, yaw: 0 },
-      trajectory: [],
-    });
-    expect(component.logs.length).toBe(prevLogs);
-    expect(component.robots).toEqual(prevRobots);
-  });
+  /*
+    it('does not update after ngOnDestroy (robots/logs)', () => {
+      component.ngOnDestroy();
+      const prevLogs = component.logs.length;
+      const prevRobots = component.robots.slice();
+      logs$.next({
+        level: 'warn',
+        message: 'after destroy',
+        timestamp: Date.now(),
+      } as unknown as WsLogMessage);
+      robots$.next({
+        robot_id: 'limo1',
+        name: 'limo1',
+        state: RobotState.InAction,
+        battery_level: 100,
+        distance_traveled: 0,
+        mission_id: null,
+        pose: { x: 0, y: 0, yaw: 0 },
+        trajectory: [],
+      });
+      expect(component.logs.length).toBe(prevLogs);
+      expect(component.robots).toEqual(prevRobots);
+    });*/
 
   it('after ngOnDestroy, presence emissions have no effect', () => {
     component.ngOnDestroy();

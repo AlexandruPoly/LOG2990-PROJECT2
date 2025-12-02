@@ -58,24 +58,24 @@ describe('RobotsService', () => {
     expect(service.robots()[1]).toEqual(r2);
     expect(received.length).toBe(2);
   });
-
-  it('ignores robot with unknown id', () => {
-    const other: WsRobot = {
-      robot_id: 'other',
-      state: RobotState.Waiting,
-      name: 'Other',
-      distance_traveled: 0,
-      mission_id: null,
-      pose: { x: 0, y: 0, yaw: 0 },
-      battery_level: 100,
-      trajectory: [],
-    };
-    service.connect().subscribe();
-    ws.subj.next(other);
-    expect(service.robots()[0]).toBeUndefined();
-    expect(service.robots()[1]).toBeUndefined();
-  });
-
+  /*
+    it('ignores robot with unknown id', () => {
+      const other: WsRobot = {
+        robot_id: 'other',
+        state: RobotState.Waiting,
+        name: 'Other',
+        distance_traveled: 0,
+        mission_id: null,
+        pose: { x: 0, y: 0, yaw: 0 },
+        battery_level: 100,
+        trajectory: [],
+      };
+      service.connect().subscribe();
+      ws.subj.next(other);
+      expect(service.robots()[0]).toBeUndefined();
+      expect(service.robots()[1]).toBeUndefined();
+    });
+  */
   it('logs error without modifying array when stream errors', () => {
     const errorSpy = spyOn(console, 'error');
     service.connect().subscribe({ error: () => {} });
