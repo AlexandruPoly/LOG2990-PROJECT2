@@ -8,7 +8,7 @@ from rclpy.qos import (
     DurabilityPolicy,
     HistoryPolicy
 )
-from tf2_ros import Buffer, TransformListener
+from tf2_ros import Buffer, TransformListener, LookupException, ConnectivityException, ExtrapolationException
 from tf2_geometry_msgs import do_transform_pose
 from rclpy.time import Time
 import numpy as np
@@ -76,19 +76,31 @@ class MapManager(Node):
         self.send_map_update("merged", msg)
     
     def _to_world(self, msg: PoseStamped) -> PoseStamped:
+        """
+        Transforme une pose depuis son frame source vers 'world'.
+        Si la TF n'est pas disponible, on renvoie la pose originale.
+        """
         source_frame = msg.header.frame_id or ''
         target = self.target_frame
 
         if source_frame == '' or source_frame == target:
+            # Pas de frame ou déjà dans world : on ne touche pas
             return msg
 
-        
-        tf = self.tf_buffer.lookup_transform(
-            target,         
-            source_frame,
-            Time()
-        )
-        return do_transform_pose(msg, tf)
+        try:
+            tf = self.tf_buffer.lookup_transform(
+                target,         # world
+                source_frame,   # ex: limo1/map
+                Time()          # temps le plus récent
+            )
+            return do_transform_pose(msg, tf)
+        except (LookupException, ConnectivityException, ExtrapolationException) as e:
+            # Fix simple : on log et on ne fait PAS crasher la node
+            self.get_logger().warn(
+                f"[MapManager] Impossible de transformer {source_frame} -> {target} : {e}. "
+                f"On garde la pose originale."
+            )
+            return msg
 
     def send_map_update(self, robot, msg):
         arr = np.array(msg.data, dtype=np.int8)
@@ -144,6 +156,7 @@ class MapManager(Node):
         self.send_pose_update("limo2", msg)
 
     def send_pose_update(self, robot, msg: PoseStamped):
+        # On passe par _to_world, mais si TF foire, ça renvoie l'original
         world_pose = self._to_world(msg)
 
         x = world_pose.pose.position.x
