@@ -1,10 +1,10 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
+from datetime import datetime
 
 from models.mission import Mission
 from models.log import Log
 from models.map import Map
-
 
 DB_FILE = "database/UVRobotics.db"
 engine = create_engine(f"sqlite:///{DB_FILE}", echo=False)
@@ -53,3 +53,18 @@ def add_map_db(map: Map):
         return {"ok": False, "error": str(e)}
     finally:
         session.close()
+
+
+def stop_mission_db(distance_traveled: float):
+    global current_mission_id
+    session = SessionLocal()
+    try:
+        session.query(Mission).filter(Mission.id == current_mission_id).update({"end_time": datetime.now()})
+        session.query(Mission).filter(Mission.id == current_mission_id).update({"distance_traveled": distance_traveled})
+        session.commit()
+    except Exception as e:
+        session.rollback()
+        return {"ok": False, "error": str(e)}
+    finally:
+        session.close()
+    current_mission_id = None

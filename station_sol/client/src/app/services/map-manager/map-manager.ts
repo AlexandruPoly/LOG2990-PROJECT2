@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
 import { MapsSocketService } from '@app/services/websocket/maps-socket.service';
-import { RobotsPoseSocketService } from '@app/services/websocket/robots-pose-socket.service';
+import { RobotsService } from '@app/services/robots/robots';
 import { TrajectoryService } from '@app/services/state/trajectory.service';
 import { Waypoint } from '@app/models/api-types';
-import { WsMapUpdate, WsRobotPose } from 'types/websocket';
+import { WsMapUpdate, WsRobot } from 'types/websocket';
 import { Subscription } from 'rxjs';
 
 // Interfaces claires pour le typage
@@ -30,7 +30,7 @@ export class MapManagerService {
   private offscreenCanvas: HTMLCanvasElement | null = null;
 
   map: WsMapUpdate | null = null;
-  poses: Record<string, WsRobotPose | null> = { limo1: null, limo2: null };
+  poses: Record<string, WsRobot | null> = { limo1: null, limo2: null };
 
   // Store start positions (World Coordinates)
   startPoses: Record<string, { x: number; y: number } | null> = {
@@ -66,7 +66,7 @@ export class MapManagerService {
 
   constructor(
     private mapsSocket: MapsSocketService,
-    private posesSocket: RobotsPoseSocketService,
+    private robotsService: RobotsService,
     private trajectoryService: TrajectoryService,
   ) {
     this.initializeWebsocketSubscriptions();
@@ -92,8 +92,8 @@ export class MapManagerService {
     );
 
     this.sub.add(
-      this.posesSocket.connect().subscribe((pose) => {
-        this.updatePose(pose);
+      this.robotsService.connect().subscribe((robot) => {
+        this.updatePose(robot);
         this.draw(); // On redessine juste, sans recalculer les pixels de la map
       }),
     );
@@ -156,13 +156,16 @@ export class MapManagerService {
     this.generateOffscreenMap(map);
   }
 
-  updatePose(pose: WsRobotPose) {
-    this.poses[pose.robot] = pose;
+  updatePose(robot: WsRobot) {
+    this.poses[robot.robot_id] = robot;
 
     // NEW: Capture the very first pose as the "Start" point
-    if (!this.startPoses[pose.robot]) {
-      this.startPoses[pose.robot] = { x: pose.x, y: pose.y };
-      console.log(`Start position captured for ${pose.robot}:`, this.startPoses[pose.robot]);
+    if (!this.startPoses[robot.robot_id]) {
+      this.startPoses[robot.robot_id] = { x: robot.pose.x, y: robot.pose.y };
+      console.log(
+        `Start position captured for ${robot.robot_id}:`,
+        this.startPoses[robot.robot_id],
+      );
     }
 
     // Optimization: Only draw if we are not dragging/calculating something heavy
@@ -266,15 +269,15 @@ export class MapManagerService {
     });
   }
 
-  renderRobot(ctx: CanvasRenderingContext2D, pose: WsRobotPose) {
-    const screenPos = this.worldToCanvas(pose.x, pose.y);
+  renderRobot(ctx: CanvasRenderingContext2D, robot: WsRobot) {
+    const screenPos = this.worldToCanvas(robot.pose.x, robot.pose.y);
     if (!screenPos) return;
 
     ctx.save();
     ctx.translate(screenPos.x, screenPos.y);
-    ctx.rotate(-pose.yaw);
+    ctx.rotate(-robot.pose.yaw);
 
-    const color = this.COLORS[pose.robot as keyof typeof this.COLORS] || '#aaaaaa';
+    const color = this.COLORS[robot.robot_id as keyof typeof this.COLORS] || '#aaaaaa';
 
     ctx.fillStyle = color;
     ctx.beginPath();
@@ -283,7 +286,7 @@ export class MapManagerService {
     ctx.lineTo(-10, -6);
     ctx.fill();
 
-    if (this.selectedRobot === pose.robot) {
+    if (this.selectedRobot === robot.robot_id) {
       ctx.lineWidth = 3;
       ctx.strokeStyle = this.COLORS.highlight;
       ctx.stroke();
@@ -348,7 +351,7 @@ export class MapManagerService {
 
     // Get selected robot position (or default to limo1)
     const robotId = this.selectedRobot || 'limo1';
-    const robotPose = this.poses[robotId];
+    const robot = this.poses[robotId];
 
     // Draw line from robot to first waypoint and between waypoints
     ctx.strokeStyle = '#9b59b6'; // Purple
@@ -357,8 +360,8 @@ export class MapManagerService {
     ctx.beginPath();
 
     // Start from robot position if available
-    if (robotPose) {
-      const robotScreen = this.worldToCanvas(robotPose.x, robotPose.y);
+    if (robot) {
+      const robotScreen = this.worldToCanvas(robot.pose.x, robot.pose.y);
       if (robotScreen) {
         ctx.moveTo(robotScreen.x, robotScreen.y);
 
@@ -506,9 +509,9 @@ export class MapManagerService {
   }
 
   getRobotAtPixel(px: number, py: number): string | null {
-    for (const [name, pose] of Object.entries(this.poses)) {
-      if (!pose) continue;
-      const screenPos = this.worldToCanvas(pose.x, pose.y);
+    for (const [name, robot] of Object.entries(this.poses)) {
+      if (!robot) continue;
+      const screenPos = this.worldToCanvas(robot.pose.x, robot.pose.y);
       if (!screenPos) continue;
 
       const dx = px - screenPos.x;
@@ -527,8 +530,8 @@ export class MapManagerService {
 
   isRobotOutsideGeofence(robot: string): boolean {
     if (!this.geofenceWorld) return false;
-    const pose = this.poses[robot];
-    if (!pose) return false;
+    const robotObj = this.poses[robot];
+    if (!robotObj) return false;
 
     // Comparaison facile : tout le monde est en METRES maintenant
     const minX = Math.min(this.geofenceWorld.x1, this.geofenceWorld.x2);
@@ -536,7 +539,12 @@ export class MapManagerService {
     const minY = Math.min(this.geofenceWorld.y1, this.geofenceWorld.y2);
     const maxY = Math.max(this.geofenceWorld.y1, this.geofenceWorld.y2);
 
-    return pose.x < minX || pose.x > maxX || pose.y < minY || pose.y > maxY;
+    return (
+      robotObj.pose.x < minX ||
+      robotObj.pose.x > maxX ||
+      robotObj.pose.y < minY ||
+      robotObj.pose.y > maxY
+    );
   }
 
   // --- API ---

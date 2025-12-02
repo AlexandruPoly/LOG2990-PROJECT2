@@ -1,9 +1,10 @@
 import os
 from fastapi import APIRouter, Depends, HTTPException
+from fastapi.concurrency import run_in_threadpool
 from sqlalchemy.orm import Session
 
-from database.dependencies import get_db, get_server_node
-from database.database import add_mission_db
+from database.dependencies import get_db, get_server_node, get_robot_manager
+from database.database import add_mission_db, stop_mission_db
 from models.mission import Mission
 from models.robots import Robot
 import routes.schemas as schemas
@@ -31,43 +32,60 @@ def _send_command(server_node, ids: list[str], cmd: str):
 
 
 @router.post("/start")
-def start(req: schemas.MultiRobotRequest, 
-          server_node=Depends(get_server_node)):
+async def start(
+    server_node=Depends(get_server_node),
+    robot_manager=Depends(get_robot_manager)
+):
+    if robot_manager.mission_id is not None:
+        raise HTTPException(status_code=400, detail="Mission already in progress")
     
-    # 1. DB Persistence
-    mission = Mission(distance=0,
+    # 1. DB Persistence (Blocking)
+    mission = Mission(distance_traveled=0,
                       robot1_name=ROBOT1_NAME, 
                       robot2_name=ROBOT2_NAME)
-    add_res = add_mission_db(mission)
+    
+    # Run blocking DB call in threadpool
+    add_res = await run_in_threadpool(add_mission_db, mission)
     
     if not add_res.get("ok"):
         raise HTTPException(status_code=500, detail=add_res.get("error"))
 
     # 2. ROS Command
-    resp = _send_command(server_node, req.robot_ids, "START_MISSION")
+    resp = _send_command(server_node, ["limo1", "limo2"], "START_MISSION")
     resp["mission_id"] = add_res.get("mission_id")
+    
+    # 3. Set mission id in manager
+    robot_manager.set_mission(add_res.get("mission_id"))
     return resp
 
 
 @router.post("/stop")
-def stop(req: schemas.MultiRobotRequest, server_node=Depends(get_server_node)):
-    return _send_command(server_node, req.robot_ids, "STOP_MISSION")
+async def stop(
+    server_node=Depends(get_server_node),
+    robot_manager=Depends(get_robot_manager)
+):
+    # Run blocking DB call in threadpool
+    distance = robot_manager.get_distance_traveled()
+    await run_in_threadpool(stop_mission_db, distance)
+    
+    robot_manager.set_mission(None)
+    return _send_command(server_node, ["limo1", "limo2"], "STOP_MISSION")
 
 
 @router.post("/identify")
-def identify(req: schemas.MultiRobotRequest, server_node=Depends(get_server_node)):
+async def identify(req: schemas.MultiRobotRequest, server_node=Depends(get_server_node)):
     return _send_command(server_node, req.robot_ids, "IDENTIFY")
 
 
 @router.post("/goal_pose")
-def send_goal_pose(req: schemas.GoalPoseRequest, server_node=Depends(get_server_node)):
+async def send_goal_pose(req: schemas.GoalPoseRequest, server_node=Depends(get_server_node)):
     if server_node.publish_goal_pose(req.robot_id, req.x, req.y, req.theta):
         return {"status": "sent", **req.model_dump()}
     raise HTTPException(status_code=500, detail="Failed to publish goal pose")
 
 
 @router.post("/trajectory")
-def send_trajectory(req: schemas.TrajectoryRequest, server_node=Depends(get_server_node)):
+async def send_trajectory(req: schemas.TrajectoryRequest, server_node=Depends(get_server_node)):
     waypoints = [w.model_dump() for w in req.waypoints]
     if server_node.send_trajectory(req.robot_id, waypoints):
         return {"status": "sent", "robot_id": req.robot_id, "waypoints_count": len(waypoints)}
@@ -75,7 +93,7 @@ def send_trajectory(req: schemas.TrajectoryRequest, server_node=Depends(get_serv
 
 
 @router.post("/return_to_base")
-def return_to_base(req: schemas.ReturnToBaseRequest, server_node=Depends(get_server_node)):
+async def return_to_base(req: schemas.ReturnToBaseRequest, server_node=Depends(get_server_node)):
     start_pos = server_node.get_start_position(req.robot_id)
     
     if not start_pos:

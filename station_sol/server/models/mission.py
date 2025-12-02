@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Boolean, TIMESTAMP
+from sqlalchemy import Column, Integer, String, Boolean, TIMESTAMP, Float
 from datetime import datetime
 from models.base import Base
 from utils.sqlalchemy_to_pydantic import sqlalchemy_to_pydantic
@@ -10,7 +10,7 @@ class Mission(Base):
     id = Column(Integer, primary_key=True, index=True)
     start_time = Column(TIMESTAMP, default=lambda: datetime.now())
     end_time = Column(TIMESTAMP, nullable=True)
-    distance = Column(Integer)
+    distance_traveled = Column(Float)
     is_simulation = Column(Boolean, nullable=True)
     robot1_name = Column(String, nullable=True)
     robot2_name = Column(String, nullable=True)

@@ -21,6 +21,7 @@ class MapManager(Node):
         self.loop = asyncio.get_event_loop()
         self.server_dispatcher = server_dispatcher
         self.start_positions_recorded = set()  # Track which robots have start position recorded
+        self.robot_manager = None
 
         qos_map = QoSProfile(
             reliability=ReliabilityPolicy.RELIABLE,
@@ -123,14 +124,6 @@ class MapManager(Node):
                 self.server_dispatcher.set_start_position(robot, x, y, yaw)
                 self.start_positions_recorded.add(robot)
 
-        payload = {
-            "robot": robot,
-            "x": x,
-            "y": y,
-            "yaw": yaw
-        }
-
-        asyncio.run_coroutine_threadsafe(
-            manager.broadcast(Channel.ROBOTS_POSE, payload),
-            self.loop,
-        )
+        # Update robot manager which handles WS broadcast
+        if self.robot_manager:
+            self.robot_manager.update_pose(robot, x, y, yaw)

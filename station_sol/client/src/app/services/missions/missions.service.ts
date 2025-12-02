@@ -2,13 +2,11 @@ import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 import { MissionsApiService } from '../api/missions-api.service';
 import { Mission as ApiMission, Map } from '@app/models/api-types';
-import { Robot, RobotState } from '@app/models/robot.model';
 import { WsLogMessage } from 'types/websocket';
 import { Observable, of } from 'rxjs';
 import { map, tap } from 'rxjs/operators';
 
 export interface UiMission extends ApiMission {
-  robots: Robot[];
   duration?: number;
   logs?: WsLogMessage[];
   latest_map?: Map | null;
@@ -38,16 +36,14 @@ export class MissionsService {
       next: (response) => {
         console.log('Missions retrieved:', response);
         this.missionList = (response || [])
-          .filter((m): m is ApiMission => typeof m.id === 'number' && 'robot_ids' in m)
+          .filter((m): m is ApiMission => typeof m.id === 'number')
           .map((m) => {
-            const robots = this.parseRobotsFromApi('limo1,limo2');
             const mission: UiMission = {
               id: m.id,
               start_time: m.start_time,
               end_time: m.end_time,
-              distance: m.distance,
+              distance_traveled: m.distance_traveled,
               is_simulation: m.is_simulation,
-              robots,
               robot1_name: m.robot1_name,
               robot2_name: m.robot2_name,
             };
@@ -68,9 +64,10 @@ export class MissionsService {
         });
 
         this.missionList
-          .filter((m) => m.start_time && !m.end_time)
+          //.filter((m) => m.start_time && !m.end_time)
           .forEach((m) => this.getMissionLogs(m.id));
         console.log('Processed missions:', this.missionList);
+        this.missionsSubject.next(this.missionList);
       },
       error: (error) => {
         console.error('Error getting missions:', error);
@@ -105,16 +102,6 @@ export class MissionsService {
       updated[index] = { ...updated[index], logs: logs };
       this.missionsSubject.next(updated);
     }
-  }
-
-  private parseRobotsFromApi(value: string): Robot[] {
-    const trimmed = value.trim();
-    if (!trimmed || trimmed.toLowerCase() === 'all') return [];
-    return trimmed
-      .split(',')
-      .map((id) => id.trim())
-      .filter((id) => id.length > 0)
-      .map((id) => ({ robot_id: id, state: RobotState.Waiting }));
   }
 
   get missions(): UiMission[] {

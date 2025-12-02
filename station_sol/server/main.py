@@ -1,6 +1,6 @@
 import asyncio
 from contextlib import asynccontextmanager
-
+import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -13,6 +13,10 @@ from ros.server_dispatcher import ServerDispatcher
 from ros.log_collector import LogCollector
 from ros.map_manager import MapManager
 from database.setup_db import setup_database
+from utils.robot_manager import RobotManager, Robot
+
+ROBOT1_NAME = os.getenv("ROBOT_SSH_HOST_1", "limo1")
+ROBOT2_NAME = os.getenv("ROBOT_SSH_HOST_2", "limo2")
 
 
 @asynccontextmanager
@@ -33,8 +37,19 @@ async def lifespan(app: FastAPI):
 
     app.state.ros_manager = ros_manager
     app.state.log_collector = log_collector
+    app.state.ros_manager = ros_manager
+    app.state.log_collector = log_collector
     app.state.server_node = server_node
     app.state.map_node = map_node
+    app.state.robot_manager = RobotManager()
+    
+    # Inject robot_manager into nodes
+    server_node.robot_manager = app.state.robot_manager
+    log_collector.robot_manager = app.state.robot_manager
+    map_node.robot_manager = app.state.robot_manager
+    
+    app.state.robot_manager.add_robot(Robot(robot_id="limo1", name=ROBOT1_NAME))
+    app.state.robot_manager.add_robot(Robot(robot_id="limo2", name=ROBOT2_NAME))
 
     print("[INIT] All systems up", flush=True)
 
