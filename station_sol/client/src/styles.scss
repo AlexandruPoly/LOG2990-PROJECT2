@@ -1,4 +1,5 @@
 @use '@angular/material' as mat;
+@use 'variables' as vars;
 
 $custom-typography: (
   brand-family: 'Arial, sans-serif',
@@ -19,17 +20,18 @@ $theme: mat.define-theme(
   )
 );
 
-// Couleurs globales de sélection de robot dérivées du thème
-$robot-selected-limo1-color: #76adff;
-// Couleur personnalisée, orange plus clair, pour Limo2
-$robot-selected-limo2-color: #ffae58;
-
 @include mat.all-component-themes($theme);
 
-/* Expose robot selection colors as CSS variables for templates/ngStyle usage */
+/* Expose design system variables as CSS variables */
 :root {
-  --robot-selected-limo1-color: #{$robot-selected-limo1-color};
-  --robot-selected-limo2-color: #{$robot-selected-limo2-color};
+  --robot-selected-limo1-color: #{vars.$primary-blue-light};
+  --robot-selected-limo2-color: #{vars.$secondary-orange-light};
+  --primary-blue: #{vars.$primary-blue};
+  --secondary-orange: #{vars.$secondary-orange};
+  --gray-lightest: #{vars.$gray-lightest};
+  --gray-light: #{vars.$gray-light};
+  --shadow-md: #{vars.$shadow-md};
+  --radius-md: #{vars.$radius-md};
 }
 
 html,
@@ -38,5 +40,32 @@ body {
   padding: 0;
   height: 100%;
   width: 100%;
-  font-family: 'Arial', sans-serif;
+  font-family: vars.$font-family;
+}
+
+/* Global button styles for consistency */
+button,
+.mat-mdc-button,
+.mat-mdc-raised-button,
+.mat-mdc-unelevated-button {
+  border-radius: vars.$radius-md !important;
+  transition: all vars.$transition-normal !important;
+  font-weight: vars.$font-weight-medium !important;
+  
+  &:hover:not(:disabled) {
+    box-shadow: vars.$shadow-hover !important;
+    transform: translateY(-1px);
+  }
+  
+  &:active:not(:disabled) {
+    transform: translateY(0);
+  }
+}
+
+/* Consistent card/panel styles */
+.mat-mdc-card,
+.mat-expansion-panel,
+.drag-box {
+  border-radius: vars.$radius-md !important;
+  box-shadow: vars.$shadow-md !important;
 }

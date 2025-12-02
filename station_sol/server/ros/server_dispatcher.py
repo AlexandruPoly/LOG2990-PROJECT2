@@ -344,9 +344,19 @@ class ServerDispatcher(Node):
         # Log navigation feedback (distance remaining, etc.)
         feedback = feedback_msg.feedback
         if hasattr(feedback, 'distance_remaining'):
-            self.get_logger().info(
-                f"[{robot_id}] Navigation progress: {feedback.distance_remaining:.2f}m remaining"
-            )
+            # Throttle logging to once every 30 seconds per robot
+            if not hasattr(self, '_last_nav_feedback_log'):
+                self._last_nav_feedback_log = {}
+            
+            import time
+            now = time.time()
+            last_log = self._last_nav_feedback_log.get(robot_id, 0)
+            
+            if now - last_log >= 30.0:
+                self.get_logger().info(
+                    f"[{robot_id}] Navigation progress: {feedback.distance_remaining:.2f}m remaining"
+                )
+                self._last_nav_feedback_log[robot_id] = now
 
     def _nav_response_callback(self, robot_id: str, future):
         goal_handle = future.result()
