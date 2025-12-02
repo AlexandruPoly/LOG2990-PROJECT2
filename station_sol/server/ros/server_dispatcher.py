@@ -17,7 +17,7 @@ from action_msgs.msg import GoalStatus
 
 from websocket.manager_ws import manager, Channel
 
-from utils.robot_manager import robot_manager 
+# Removed circular import: from main import app.state.robot_manager as robot_manager
 
 
 _LIMO_IMPORT_ERROR: Optional[ImportError] = None
@@ -136,6 +136,9 @@ class ServerDispatcher(Node):
         self.battery_subscriptions = {}
         self._battery_warned = False
         self._battery_ready_logged = False
+        
+        # Dependency to be injected
+        self.robot_manager = None
 
     def send_command(self, target: str, command: str):
         msg = String()
@@ -151,8 +154,10 @@ class ServerDispatcher(Node):
             self._ensure_battery_subscription(rid)
 
             battery = self.robot_batteries.get(rid, 100.0)
-            robot_manager.set_battery(rid, battery)
-            robot_manager.set_state(rid, state)
+            
+            if self.robot_manager:
+                self.robot_manager.set_battery(rid, battery)
+                self.robot_manager.set_state(rid, state)
 
         except Exception as e:
             self.get_logger().error(f"Failed to parse status: {e}")
@@ -191,11 +196,15 @@ class ServerDispatcher(Node):
         if hasattr(msg, 'battery_voltage'):
             level = float(getattr(msg, 'battery_voltage', 0.0))
             self.robot_batteries[robot_id] = level
-            robot_manager.set_battery(robot_id=robot_id, level=level)
+            if self.robot_manager:
+                self.robot_manager.set_battery(robot_id=robot_id, level=level)
             self._push_robot_state(robot_id)
 
     def _push_robot_state(self, robot_id: str):
-        robot = robot_manager.get(robot_id)
+        if not self.robot_manager:
+            return
+            
+        robot = self.robot_manager.get(robot_id)
         if not robot:
             return
 
@@ -207,12 +216,12 @@ class ServerDispatcher(Node):
         #    payload["battery_voltage"] = battery
 
         #try:
-         #   if self._loop is None or self._loop.is_closed():
-          #      self._loop = asyncio.get_running_loop()
-           # asyncio.run_coroutine_threadsafe(manager.broadcast(channel=Channel.ROBOTS, payload=payload), self._loop)
+        #   if self._loop is None or self._loop.is_closed():
+        #      self._loop = asyncio.get_running_loop()
+        #    asyncio.run_coroutine_threadsafe(manager.broadcast(channel=Channel.ROBOTS, payload=payload), self._loop)
         #except RuntimeError:
             # No running loop yet; will send when next status update occurs
-         #   pass
+        #   pass
 
     def publish_goal_pose(self, robot_id: str, x: float, y: float, theta: float) -> bool:
         try:
@@ -332,7 +341,8 @@ class ServerDispatcher(Node):
     def set_start_position(self, robot_id: str, x: float, y: float, theta: float = 0.0):
         """Store the start position for a robot"""
         self.start_positions[robot_id] = {"x": x, "y": y, "theta": theta}
-        robot_manager.update_start_position(robot_id, x, y, theta)
+        if self.robot_manager:
+            self.robot_manager.update_start_position(robot_id, x, y, theta)
         self.get_logger().info(f"Stored start position for {robot_id}: x={x:.3f}, y={y:.3f}, theta={theta:.3f}")
 
     def get_start_position(self, robot_id: str) -> dict | None:

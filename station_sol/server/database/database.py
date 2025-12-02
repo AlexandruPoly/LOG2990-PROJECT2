@@ -5,8 +5,7 @@ from datetime import datetime
 from models.mission import Mission
 from models.log import Log
 from models.map import Map
-from utils.robot_manager import robot_manager
-
+# Removed circular import: from main import app.state.robot_manager as robot_manager
 
 DB_FILE = "database/UVRobotics.db"
 engine = create_engine(f"sqlite:///{DB_FILE}", echo=False)
@@ -56,12 +55,12 @@ def add_map_db(map: Map):
     finally:
         session.close()
 
-def stop_mission_db():
+def stop_mission_db(distance_traveled: float):
     global current_mission_id
     session = SessionLocal()
     try:
         session.query(Mission).filter(Mission.id == current_mission_id).update({"end_time": datetime.now()})
-        session.query(Mission).filter(Mission.id == current_mission_id).update({"distance_traveled": robot_manager.get_distance_traveled()})
+        session.query(Mission).filter(Mission.id == current_mission_id).update({"distance_traveled": distance_traveled})
         session.commit()
     except Exception as e:
         session.rollback()

@@ -13,7 +13,7 @@ import asyncio
 from websocket.manager_ws import manager, Channel
 from models.map import Map
 from database.database import add_map_db
-from utils.robot_manager import robot_manager
+# Removed circular import: from main import app.state.robot_manager as robot_manager
 
 
 class MapManager(Node):
@@ -22,6 +22,7 @@ class MapManager(Node):
         self.loop = asyncio.get_event_loop()
         self.server_dispatcher = server_dispatcher
         self.start_positions_recorded = set()  # Track which robots have start position recorded
+        self.robot_manager = None
 
         qos_map = QoSProfile(
             reliability=ReliabilityPolicy.RELIABLE,
@@ -125,4 +126,5 @@ class MapManager(Node):
                 self.start_positions_recorded.add(robot)
 
         # Update robot manager which handles WS broadcast
-        robot_manager.update_pose(robot, x, y, yaw)
+        if self.robot_manager:
+            self.robot_manager.update_pose(robot, x, y, yaw)

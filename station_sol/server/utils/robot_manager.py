@@ -1,13 +1,8 @@
 import asyncio
-import os
 import math
 from typing import Dict, Optional
 from websocket.manager_ws import manager, Channel
 from websocket.schemas import RobotState
-
-ROBOT1_NAME = os.getenv("ROBOT_SSH_HOST_1", "limo1")
-ROBOT2_NAME = os.getenv("ROBOT_SSH_HOST_2", "limo2")
-
 
 class Robot:
     """Represents a single robot's state."""
@@ -125,9 +120,3 @@ class RobotManager:
 
     def get_distance_traveled(self) -> float:
         return sum(robot.distance_traveled for robot in self.robots.values())
-
-
-# Create a module-level manager and populate with two robots by default
-robot_manager = RobotManager()
-robot_manager.add_robot(Robot(robot_id="limo1", name=ROBOT1_NAME))
-robot_manager.add_robot(Robot(robot_id="limo2", name=ROBOT2_NAME))

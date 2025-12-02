@@ -8,7 +8,7 @@ from models.log import Log
 from database.database import add_log_db
 from websocket.manager_ws import manager, Channel
 
-from utils.robot_manager import robot_manager
+# Removed circular import: from main import app.state.robot_manager as robot_manager
 
 LEVEL_MAP = {
     10: "DEBUG",
@@ -37,6 +37,7 @@ class LogCollector(Node):
         self.subscription = self.create_subscription(
             ROSLog, "/rosout", self.listener_callback, 10
         )
+        self.robot_manager = None
 
     def listener_callback(self, msg: ROSLog):
         timestamp = datetime.fromtimestamp(msg.stamp.sec + msg.stamp.nanosec * 1e-9)
@@ -67,6 +68,7 @@ class LogCollector(Node):
             )
         
         # Try to get limo1 robot for debug
-        robot = robot_manager.get("limo1")
-        if robot:
-            robot.send_ws_update()
+        if self.robot_manager:
+            robot = self.robot_manager.get("limo1")
+            if robot:
+                robot.send_ws_update()
