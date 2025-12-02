@@ -69,6 +69,12 @@
           ".*/battery_state",          // État de la batterie
           
           // ═══════════════════════════════════════════════════════════════════
+          // SENSOR LOGGER - Données capteurs pour logging
+          // ═══════════════════════════════════════════════════════════════════
+          ".*/scan",                   // LaserScan
+          ".*/odom",                   // Odometry
+          
+          // ═══════════════════════════════════════════════════════════════════
           // GOAL POSES - Objectifs de navigation (bidirectionnel)
           // ═══════════════════════════════════════════════════════════════════
           ".*/goal_pose",              // Goal pose pour Nav2
