@@ -35,7 +35,7 @@ export class MapPageComponent implements OnInit, AfterViewInit, OnDestroy {
   private sub: Subscription = new Subscription();
   logs: WsLogMessage[] = [];
   get robots() {
-    return this.robotsService.robots();
+    return this.robotsService.robots;
   }
   isPrimary = false;
   selectedRobotId: string | null = null;

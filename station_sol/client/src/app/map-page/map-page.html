@@ -76,12 +76,12 @@
   [hideable]="true"
   icon="android"
   [title]="'Robot 1'"
-  (click)="robots[0] && selectRobot(robots[0].robot_id)"
+  (click)="robots() && robots()[0] && selectRobot(robots()[0].robot_id)"
   [highlightColor]="selectedRobotId === 'limo1' ? 'var(--robot-selected-limo1-color)' : ''"
 >
   <div class="robot-line">
-    <span>{{ robots[0] ? robots[0].robot_id + ' — ' + (robots[0].state | robotState) : '' }}</span>
-    <ng-container *ngIf="robots[0] as robot">
+    <span>{{ robots()[0] ? robots()[0].robot_id + ' — ' + (robots()[0].state | robotState) : '' }}</span>
+    <ng-container *ngIf="robots()[0] as robot">
       <span class="battery" *ngIf="getBatteryPercent(robot) as battery">🔋 {{ battery }}</span>
     </ng-container>
   </div>
@@ -95,12 +95,12 @@
   [hideable]="true"
   icon="android"
   [title]="'Robot 2'"
-  (click)="robots[1] && selectRobot(robots[1].robot_id)"
+  (click)="robots() && robots()[1] && selectRobot(robots()[1].robot_id)"
   [highlightColor]="selectedRobotId === 'limo2' ? 'var(--robot-selected-limo2-color)' : ''"
 >
   <div class="robot-line">
-    <span>{{ robots[1] ? robots[1].robot_id + ' — ' + (robots[1].state | robotState) : '' }}</span>
-    <ng-container *ngIf="robots[1] as robot">
+    <span>{{ robots()[1] ? robots()[1].robot_id + ' — ' + (robots()[1].state | robotState) : '' }}</span>
+    <ng-container *ngIf="robots()[1] as robot">
       <span class="battery" *ngIf="getBatteryPercent(robot) as battery">🔋 {{ battery }}</span>
     </ng-container>
   </div>
