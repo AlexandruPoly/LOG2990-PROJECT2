@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 from typing import Optional
 
+from websocket.manager_ws import manager, Channel
 from rclpy.node import Node
 from rclpy.action import ActionClient
 from rclpy.time import Time
@@ -226,15 +227,17 @@ class ServerDispatcher(Node):
             
             self.get_logger().info(f"Received message from {robot_id}: [{msg_type}] {content}")
             
-            # Send message to all connected clients via WebSocket
             payload = {
+                "robot": robot_id,
                 "type": msg_type,
                 "content": content
             }
-            
-            loop = asyncio.get_running_loop()
-            loop.create_task(manager_ws.send_message(payload))
-            
+
+            # Broadcast on the MESSAGES channel
+            asyncio.create_task(
+                manager.broadcast(Channel.MESSAGES, payload)
+            )
+
         except Exception as e:
             self.get_logger().error(f"Failed to parse message: {e}")
 
