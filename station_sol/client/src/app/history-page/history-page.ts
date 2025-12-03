@@ -22,6 +22,8 @@ import { MissionsService, UiMission } from '@app/services/missions/missions.serv
   ],
 })
 export class HistoryPageComponent {
+
+
   selectedMission?: UiMission;
   sortColumn: 'id' | 'start_time' | 'duration' | 'distance' = 'id';
   sortAscending = true;
@@ -133,6 +135,13 @@ export class HistoryPageComponent {
     const hours = String(d.getHours()).padStart(2, '0');
     const minutes = String(d.getMinutes()).padStart(2, '0');
     return `${day} ${month} ${year} ${hours}:${minutes}`;
+  }
+
+  formatDistance(distance: number | null | undefined): string {
+    if (distance == null) {
+      return '—';
+    }
+    return distance.toFixed(2);
   }
 
   getDurationMs(m: UiMission): number {

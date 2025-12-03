@@ -1,5 +1,11 @@
 @use '../../variables' as vars;
 
+:host {
+  display: block;
+  min-height: 100%;
+  background: transparent; /* allow global app background / texture to show through */
+}
+
 .history-layout {
   display: grid;
   grid-template-columns: 1fr 320px;
@@ -42,6 +48,7 @@
 }
 
 .left .title-row {
+  color: #c1cdff;
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -89,7 +96,7 @@
 
 .missions-table th,
 .missions-table td {
-  border: 1px solid #c2edfe;
+  border: 1px solid #000000;
   padding: vars.$spacing-sm vars.$spacing-sm;
   text-align: center;
   vertical-align: middle;
@@ -97,10 +104,10 @@
 }
 
 .missions-table th {
-  background-color: #c7efff;
-  border-top-left-radius: vars.$radius-md;
-  border-top-right-radius: vars.$radius-md;
-  color: #459cff;
+  background-color: #bbc3e7;
+  // border-top-left-radius: vars.$radius-md;
+  // border-top-right-radius: vars.$radius-md;
+  color: #000000;
   text-transform: uppercase;
   letter-spacing: 0.5px;
   font-weight: vars.$font-weight-bold;
@@ -110,19 +117,19 @@
 }
 
 .missions-table th.active-sort {
-  background-color: #b7e8ff;
-  box-shadow: inset 0 -3px 0 #459cff;
+  background-color: #5e6caa;
+  box-shadow: inset 0 -3px 0 #313288;
 }
 
 .missions-table th .sort-icon {
   font-size: 16px;
   vertical-align: middle;
   margin-left: 4px;
-  color: #1d4ed8;
+  color: #c19bff;
 }
 
 .missions-table th:hover {
-  background-color: #bfeeff;
+  background-color: #5e6caa;
 }
 
 .missions-table tbody tr:last-child td:first-child {
@@ -167,7 +174,7 @@
   width: 64px;
   height: 36px;
   overflow: hidden;
-  border: 1px solid #c2edfe;
+  border: 1px solid #000000;
   border-radius: vars.$radius-sm;
   cursor: pointer;
   box-shadow: vars.$shadow-sm;

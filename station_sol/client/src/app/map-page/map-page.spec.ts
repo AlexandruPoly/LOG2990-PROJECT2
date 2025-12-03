@@ -82,8 +82,8 @@ describe('MapPageComponent', () => {
       pose: { x: 0, y: 0, yaw: 0 },
       trajectory: [],
     });
-    expect(component.robots[0].robot_id).toBe('limo1');
-    expect(component.robots[1].robot_id).toBe('limo2');
+    expect(component.robots()[0].robot_id).toBe('limo1');
+    expect(component.robots()[1].robot_id).toBe('limo2');
   });
 
   it('pushes logs into logs array', () => {

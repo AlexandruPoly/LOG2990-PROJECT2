@@ -1,5 +1,9 @@
 @use '../../variables' as vars;
 
+h1 {
+    color: #c1cdff;
+}
+
 .robot-line {
   display: flex;
   align-items: center;
@@ -17,16 +21,9 @@
   display: block;
   height: 100%;
   width: 100%;
-  background-color: #c7efff;
+  background: transparent; /* allow global app background / texture to show through */
 }
-body,
-html {
-  margin: 0;
-  padding: 0;
-  height: 100%;
-  width: 100%;
-  font-family: vars.$font-family;
-}
+/* NOTE: global html/body styles live in src/styles.scss */
 h1 {
   margin: 0;
   padding: vars.$spacing-sm;
@@ -118,6 +115,7 @@ h1 {
 
   canvas {
     cursor: default;
+    background: transparent; /* ensure canvas itself doesn't block the page background */
     
     &.geofence-mode {
       cursor: crosshair;

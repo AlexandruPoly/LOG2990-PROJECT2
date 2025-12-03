@@ -69,3 +69,8 @@ $z-tooltip: 3000;
 $control-bar-height: 12%;
 $button-min-width: 100px;
 $button-padding: 10px;
+
+// App-level colors
+// Background used for the global app body. Change this to alter the whole app background.
+$app-background: #313c52; // dark navy/charcoal
+$app-text-color: #000000; // light text for contrast

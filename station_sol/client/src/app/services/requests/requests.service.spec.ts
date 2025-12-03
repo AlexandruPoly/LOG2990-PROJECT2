@@ -86,4 +86,21 @@ describe('Requests service', () => {
     );
     req.flush({ message: 'not found' }, { status: 404, statusText: 'Not Found' });
   });
+
+  it('forwards params and headers when provided in options for GET', () => {
+    service.get<void>('missions', { params: { a: '1' }, headers: { 'X-Test': 'yes' } }).subscribe();
+    const req = httpMock.expectOne((r: HttpRequest<unknown>) => /http:\/\/.*:8000\/missions/.test(r.url));
+    expect(req.request.method).toBe('GET');
+    expect(req.request.params.get('a')).toBe('1');
+    expect(req.request.headers.get('X-Test')).toBe('yes');
+    req.flush({});
+  });
+
+  it('allows delete with options (params)', () => {
+    service.delete<void>('missions/1', { params: { dry: true } as any }).subscribe();
+    const req = httpMock.expectOne((r: HttpRequest<unknown>) => /http:\/\/.*:8000\/missions\/1/.test(r.url));
+    expect(req.request.method).toBe('DELETE');
+    expect(req.request.params.get('dry')).toBe('true');
+    req.flush({});
+  });
 });

@@ -51,7 +51,7 @@ export class RobotApiService {
     return this.requests.get(`robots/${robotId}`);
   }
 
-  p2p(robotIds: string[]): Observable<RobotCommandResponse> {
+  p2p(robotIds: string[]): Observable<unknown> {
     return this.requests.post('robots/p2p', { robot_ids: robotIds });
   }
 }

@@ -1,0 +1,37 @@
+import { TestBed } from '@angular/core/testing';
+import { of } from 'rxjs';
+import { throwError } from 'rxjs';
+import { LogsSocketService } from './logs-socket.service';
+import { WebSocketManagerService } from './websocket-manager.service';
+
+describe('LogsSocketService', () => {
+  let service: LogsSocketService;
+  const wsSpy = { connect: jasmine.createSpy('connect').and.returnValue(of({})) };
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({ providers: [{ provide: WebSocketManagerService, useValue: wsSpy }, LogsSocketService] });
+    service = TestBed.inject(LogsSocketService);
+  });
+
+  it('should be created', () => {
+    expect(service).toBeTruthy();
+  });
+
+  it('connect should call wsManager.connect', (done) => {
+    service.connect().subscribe((v) => {
+      expect(wsSpy.connect).toHaveBeenCalledWith('logs');
+      done();
+    });
+  });
+
+  it('connect propagates errors from wsManager', (done) => {
+    wsSpy.connect.and.returnValue(throwError(() => new Error('ws-fail')));
+    service.connect().subscribe({
+      next: () => fail('should not succeed'),
+      error: (e: any) => {
+        expect(e).toBeTruthy();
+        done();
+      },
+    });
+  });
+});
