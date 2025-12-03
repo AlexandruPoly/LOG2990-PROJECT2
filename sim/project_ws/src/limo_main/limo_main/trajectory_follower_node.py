@@ -17,6 +17,10 @@ class TrajectoryFollowerNode(Node):
     def __init__(self):
         super().__init__('trajectory_follower_node')
         
+        # Get robot namespace for frame_id
+        ns = self.get_namespace().strip('/')
+        self.robot_frame = f'{ns}/map' if ns else 'map'
+        
         self.trajectory_sub = self.create_subscription(
             String, 'follow_trajectory', self.trajectory_callback, 10
         )
@@ -31,8 +35,8 @@ class TrajectoryFollowerNode(Node):
         self.waypoints = []
         self.is_following = False
         
-        self.get_logger().info(f'✓ TrajectoryFollowerNode initialized with FollowWaypoints')
-        self.get_logger().info(f'  Namespace: {self.get_namespace()}')
+        self.get_logger().info(f'✓ TrajectoryFollowerNode initialized')
+        self.get_logger().info(f'  Namespace: {self.get_namespace()}, Frame: {self.robot_frame}')
     
     def trajectory_callback(self, msg: String):
         try:
@@ -87,7 +91,7 @@ class TrajectoryFollowerNode(Node):
             # Create PoseStamped for each waypoint
             pose = PoseStamped()
             pose.header.stamp = self.get_clock().now().to_msg()
-            pose.header.frame_id = 'world'  # namespace
+            pose.header.frame_id = self.robot_frame
             pose.pose.position.x = x
             pose.pose.position.y = y
             pose.pose.position.z = 0.0
