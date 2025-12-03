@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
+"""Node pour suivre une trajectoire de waypoints via Nav2."""
+
 import json
 import math
-from typing import Optional
-
 import rclpy
 from rclpy.node import Node
 from rclpy.action import ActionClient
 from std_msgs.msg import String
-from nav2_msgs.action import FollowWaypoints
+from nav2_msgs.action import NavigateToPose
 from geometry_msgs.msg import PoseStamped
 from action_msgs.msg import GoalStatus
 
@@ -17,203 +17,89 @@ class TrajectoryFollowerNode(Node):
     def __init__(self):
         super().__init__('trajectory_follower_node')
         
-        self.trajectory_sub = self.create_subscription(
-            String, 'follow_trajectory', self.trajectory_callback, 10
-        )
+        self.robot_id = self.get_namespace().strip('/') or 'limo1'
+        self.map_frame = f'{self.robot_id}/map'
         
-        # Publisher to signal completion
+        self.create_subscription(String, 'follow_trajectory', self.on_trajectory, 10)
         self.done_pub = self.create_publisher(String, 'done', 10)
+        self.nav_client = ActionClient(self, NavigateToPose, f'/{self.robot_id}/navigate_to_pose')
         
-        # Action client for FollowWaypoints
-        self.follow_waypoints_client = ActionClient(self, FollowWaypoints, 'follow_waypoints')
-        
-        # State
         self.waypoints = []
-        self.is_following = False
+        self.current_idx = 0
         
-        self.get_logger().info(f'✓ TrajectoryFollowerNode initialized with FollowWaypoints')
-        self.get_logger().info(f'  Namespace: {self.get_namespace()}')
+        self.get_logger().info(f'TrajectoryFollower ready for {self.robot_id}')
     
-    def trajectory_callback(self, msg: String):
+    def on_trajectory(self, msg: String):
+        """Reçoit une trajectoire et commence la navigation."""
         try:
             self.waypoints = json.loads(msg.data)
-            self.is_following = True
-            
-            self.get_logger().info(
-                f'\n\033[1;33m{"="*70}\n'
-                f'[TRAJECTORY_FOLLOWER] TRAJECTORY RECEIVED\n'
-                f'Namespace: {self.get_namespace()}\n'
-                f'Number of waypoints: {len(self.waypoints)}\n'
-                f'{"="*70}\033[0m'
-            )
-            
-            for i, wp in enumerate(self.waypoints):
-                self.get_logger().info(
-                    f'\033[1;33m[TRAJECTORY_FOLLOWER] INPUT Waypoint {i+1}: '
-                    f'x={wp["x"]:.4f}m, y={wp["y"]:.4f}m, θ={wp.get("theta", 0.0):.4f}rad\033[0m'
-                )
-            
-            # Start following the trajectory
-            if self.waypoints:
-                self._start_trajectory()
-            else:
-                self.get_logger().warn('Received empty trajectory')
-                self.is_following = False
-                
-        except json.JSONDecodeError as e:
-            self.get_logger().error(f'Failed to parse trajectory JSON: {e}')
+            self.current_idx = 0
+            self.get_logger().info(f'Received {len(self.waypoints)} waypoints')
+            self.go_to_next()
         except Exception as e:
-            self.get_logger().error(f'Error in trajectory callback: {e}')
+            self.get_logger().error(f'Error: {e}')
+            self.publish_done(False, str(e))
     
-    def _start_trajectory(self):
-        """Start trajectory using FollowWaypoints action"""
-        self.get_logger().info('🔍 Waiting for Nav2 FollowWaypoints action server...')
-        
-        if not self.follow_waypoints_client.wait_for_server(timeout_sec=5.0):
-            self.get_logger().error('✗ FollowWaypoints action server not available!')
-            self._finish_trajectory(success=False, reason='server_unavailable')
+    def go_to_next(self):
+        """Navigue vers le prochain waypoint."""
+        if self.current_idx >= len(self.waypoints):
+            self.get_logger().info('✓ Trajectory completed')
+            self.publish_done(True, 'completed')
             return
         
-        self.get_logger().info('✓ FollowWaypoints action server ready')
-        self._send_all_waypoints()
+        if not self.nav_client.wait_for_server(timeout_sec=2.0):
+            self.get_logger().error('Nav2 not available')
+            self.publish_done(False, 'nav2_unavailable')
+            return
+        
+        wp = self.waypoints[self.current_idx]
+        x, y, theta = wp.get('x', 0.0), wp.get('y', 0.0), wp.get('theta', 0.0)
+        
+        goal = NavigateToPose.Goal()
+        goal.pose.header.frame_id = self.map_frame
+        goal.pose.header.stamp = self.get_clock().now().to_msg()
+        goal.pose.pose.position.x = x
+        goal.pose.pose.position.y = y
+        goal.pose.pose.orientation.z = math.sin(theta / 2.0)
+        goal.pose.pose.orientation.w = math.cos(theta / 2.0)
+        
+        self.get_logger().info(f'→ Waypoint {self.current_idx + 1}/{len(self.waypoints)}: ({x:.2f}, {y:.2f})')
+        self.nav_client.send_goal_async(goal).add_done_callback(self.on_goal_response)
     
-    def _send_all_waypoints(self):
-        """Send all waypoints at once using FollowWaypoints action"""
-        self.get_logger().info(
-            f'\n\033[1;36m{"="*70}\n'
-            f'[TRAJECTORY_FOLLOWER] SENDING TO NAV2\n'
-            f'Number of waypoints: {len(self.waypoints)}\n'
-            f'{"="*70}\033[0m'
-        )
-        
-        # Create goal message with all waypoints
-        goal_msg = FollowWaypoints.Goal()
-        
-        for i, waypoint in enumerate(self.waypoints):
-            x = waypoint.get('x', 0.0)
-            y = waypoint.get('y', 0.0)
-            theta = waypoint.get('theta', 0.0)
-            
-            # Create PoseStamped for each waypoint
-            pose = PoseStamped()
-            pose.header.stamp = self.get_clock().now().to_msg()
-            pose.header.frame_id = 'world'  # Using global map frame
-            pose.pose.position.x = x
-            pose.pose.position.y = y
-            pose.pose.position.z = 0.0
-            
-            # Convert theta to quaternion
-            pose.pose.orientation.x = 0.0
-            pose.pose.orientation.y = 0.0
-            pose.pose.orientation.z = math.sin(theta / 2.0)
-            pose.pose.orientation.w = math.cos(theta / 2.0)
-            
-            goal_msg.poses.append(pose)
-            
-            self.get_logger().info(
-                f'\033[1;36m[TRAJECTORY_FOLLOWER] OUTPUT Waypoint {i+1}: '
-                f'frame_id={pose.header.frame_id}, '
-                f'x={x:.4f}m, y={y:.4f}m, θ={theta:.4f}rad\033[0m'
-            )
-        
-        self.get_logger().info(
-            f'\033[1;36m[TRAJECTORY_FOLLOWER] Sending {len(goal_msg.poses)} poses to FollowWaypoints action\033[0m'
-        )
-        
-        # Send goal
-        send_goal_future = self.follow_waypoints_client.send_goal_async(
-            goal_msg,
-            feedback_callback=self._feedback_callback
-        )
-        send_goal_future.add_done_callback(self._goal_response_callback)
-    
-    # === FollowWaypoints callbacks ===
-    
-    def _feedback_callback(self, feedback_msg):
-        """Handle feedback during FollowWaypoints"""
-        feedback = feedback_msg.feedback
-        current_waypoint = feedback.current_waypoint
-        
-        self.get_logger().info(
-            f'Following waypoint {current_waypoint + 1}/{len(self.waypoints)}',
-            throttle_duration_sec=10.0
-        )
-    
-    def _goal_response_callback(self, future):
-        """Handle goal acceptance/rejection"""
+    def on_goal_response(self, future):
+        """Callback quand le goal est accepté/rejeté."""
         goal_handle = future.result()
-        
         if not goal_handle.accepted:
-            self.get_logger().warn('Trajectory was rejected by Nav2')
-            self._finish_trajectory(success=False, reason='rejected')
+            self.get_logger().warn(f'Waypoint {self.current_idx + 1} rejected, skipping')
+            self.current_idx += 1
+            self.go_to_next()
             return
-        
-        self.get_logger().info('Trajectory accepted by Nav2, navigating...')
-        
-        # Wait for result
-        result_future = goal_handle.get_result_async()
-        result_future.add_done_callback(self._goal_result_callback)
+        goal_handle.get_result_async().add_done_callback(self.on_goal_result)
     
-    def _goal_result_callback(self, future):
-        """Handle FollowWaypoints result"""
-        result = future.result()
-        status = result.status
-        missed_waypoints = result.result.missed_waypoints
-        
+    def on_goal_result(self, future):
+        """Callback quand le waypoint est atteint ou échoué."""
+        status = future.result().status
         if status == GoalStatus.STATUS_SUCCEEDED:
-            if len(missed_waypoints) == 0:
-                self.get_logger().info(
-                    f'Trajectory completed! Reached all {len(self.waypoints)} waypoints'
-                )
-                self._finish_trajectory(success=True)
-            else:
-                self.get_logger().warn(
-                    f'Trajectory completed but missed {len(missed_waypoints)} waypoint(s): {missed_waypoints}'
-                )
-                self._finish_trajectory(success=False, reason='missed_waypoints')
-            
-        elif status == GoalStatus.STATUS_CANCELED:
-            self.get_logger().warn('Trajectory was canceled')
-            self._finish_trajectory(success=False, reason='canceled')
-            
-        elif status == GoalStatus.STATUS_ABORTED:
-            self.get_logger().error(
-                f'Trajectory ABORTED. Missed waypoints: {missed_waypoints if missed_waypoints else "unknown"}'
-            )
-            self._finish_trajectory(success=False, reason='aborted')
-            
+            self.get_logger().info(f'✓ Waypoint {self.current_idx + 1} reached')
         else:
-            self.get_logger().warn(f'Trajectory ended with unexpected status: {status}')
-            self._finish_trajectory(success=False, reason='unknown')
+            self.get_logger().warn(f'✗ Waypoint {self.current_idx + 1} failed')
+        self.current_idx += 1
+        self.go_to_next()
     
-    def _finish_trajectory(self, success: bool = True, reason: str = 'completed'):
-        """Signal trajectory completion with status"""
-        self.is_following = False
-        
-        # Publish done signal with status information
-        done_msg = String()
-        status_data = {
-            'event': 'trajectory_done',
-            'success': success,
-            'reason': reason
-        }
-        done_msg.data = json.dumps(status_data)
-        self.done_pub.publish(done_msg)
-        
-        if success:
-            self.get_logger().info(f'✓ Trajectory finished successfully')
-        else:
-            self.get_logger().warn(f'✗ Trajectory failed: {reason}')
+    def publish_done(self, success: bool, reason: str):
+        """Publie le résultat de la trajectoire."""
+        msg = String()
+        msg.data = json.dumps({'event': 'trajectory_done', 'success': success, 'reason': reason})
+        self.done_pub.publish(msg)
 
 
-def main(args: Optional[list] = None) -> None:
+def main(args=None):
     rclpy.init(args=args)
     node = TrajectoryFollowerNode()
-    
     try:
         rclpy.spin(node)
     except KeyboardInterrupt:
-        node.get_logger().info("Shutting down trajectory follower node...")
+        pass
     finally:
         node.destroy_node()
         rclpy.shutdown()
