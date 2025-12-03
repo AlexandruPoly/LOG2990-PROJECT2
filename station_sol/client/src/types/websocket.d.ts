@@ -9,6 +9,7 @@ export type RobotState =
   | "waiting"
   | "identification"
   | "in_mission"
+  | "returning"
   | "stopped"
   | "p2p"
   | "return"
