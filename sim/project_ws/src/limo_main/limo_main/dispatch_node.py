@@ -4,10 +4,8 @@ from typing import Optional
 import rclpy
 from rclpy.node import Node
 from std_msgs.msg import String
-from tf2_ros import Buffer, TransformListener, LookupException, ConnectivityException, ExtrapolationException
-from geometry_msgs.msg import PoseStamped
+from tf2_ros import Buffer, TransformListener
 from nav_msgs.msg import OccupancyGrid
-import tf2_geometry_msgs
 
 
 class RobotState:
@@ -26,9 +24,7 @@ class RobotCommand:
     IDENTIFY = 'IDENTIFY'
     START_MISSION = 'START_MISSION'
     STOP_MISSION = 'STOP_MISSION'
-    SEND_GOAL_POSE = 'SEND_GOAL_POSE'
     FOLLOW_TRAJECTORY = 'FOLLOW_TRAJECTORY'
-    CONVERT_MAP_GOAL = 'CONVERT_MAP_GOAL'
     GO_TO_ROBOT = 'GO_TO_ROBOT'
     RETURN_HOME = 'RETURN_HOME'
 
@@ -89,10 +85,8 @@ class DispatchNode(Node):
         self.start_mission_pub = self.create_publisher(String, 'start_mission', 10)
         self.stop_mission_pub = self.create_publisher(String, 'stop_mission', 10)
         self.trajectory_pub = self.create_publisher(String, 'follow_trajectory', 10)
-        self.convert_map_pub = self.create_publisher(String, 'convert_map', 10)
         self.p2p_pub = self.create_publisher(String, 'go_to_robot', 10)
         self.return_home_pub = self.create_publisher(String, 'return_home', 10)
-        self.goal_pub = self.create_publisher(PoseStamped, 'goal_pose', 10)
         
         # Create publisher for status updates
         self.status_pub = self.create_publisher(String, '/fleet/status', 10)
@@ -190,58 +184,6 @@ class DispatchNode(Node):
             )
             self.get_logger().info(msg_str)
 
-    def convert_map_callback(self, x, y, angle):
-        self.get_logger().info(f'Received convert_map request: x={x}, y={y}, angle={angle}')
-        
-        if self.local_map_frame is None:
-            self.get_logger().warn('Local map frame not yet received, cannot convert.')
-            return
-        
-        if self.merged_map_origin is None or self.merged_map_frame is None:
-            self.get_logger().warn('Merged map origin not yet received, cannot convert.')
-            return
-
-        # Create PoseStamped in the merged map frame (world or map)
-        pose = PoseStamped()
-        pose.header.stamp = self.get_clock().now().to_msg()
-        pose.header.frame_id = self.merged_map_frame  # Use the actual merged map frame
-        pose.pose.position.x = x
-        pose.pose.position.y = y
-        
-        # Convert angle to quaternion
-        pose.pose.orientation.w = math.cos(angle / 2.0)
-        pose.pose.orientation.z = math.sin(angle / 2.0)
-        
-        self.convert_and_publish(pose, self.local_map_frame)
-        
-    def convert_and_publish(self, pose: PoseStamped, target_frame: str):
-        """Transform pose to target frame using TF2 and publish as goal."""
-        try:
-            # Lookup transform: target_frame <- pose.header.frame_id
-            transform = self.tf_buffer.lookup_transform(
-                target_frame, pose.header.frame_id, rclpy.time.Time()
-            )
-            
-            # Apply transform using TF2
-            transformed = tf2_geometry_msgs.do_transform_pose_stamped(pose, transform)
-            
-            # Create goal message
-            goal = PoseStamped()
-            goal.header.stamp = self.get_clock().now().to_msg()
-            goal.header.frame_id = target_frame
-            goal.pose = transformed.pose
-            
-            # Publish the goal
-            self.goal_pub.publish(goal)
-            
-            self.get_logger().info(
-                f'Published goal to {target_frame}: '
-                f'x={goal.pose.position.x:.2f}, y={goal.pose.position.y:.2f}'
-            )
-
-        except (LookupException, ConnectivityException, ExtrapolationException) as e:
-            self.get_logger().error(f'Transform error: {e}')
-
     def command_callback(self, msg: String) -> None:
         try:
             data = json.loads(msg.data)
@@ -261,19 +203,9 @@ class DispatchNode(Node):
                 self._handle_start_mission()
             elif command == RobotCommand.STOP_MISSION:
                 self._handle_stop_mission()
-            elif command == RobotCommand.SEND_GOAL_POSE:
-                x = data.get('x', 0.0)
-                y = data.get('y', 0.0)
-                theta = data.get('theta', 0.0)
-                self._handle_sendGoalPose(x, y, theta)
             elif command == RobotCommand.FOLLOW_TRAJECTORY:
                 waypoints = data.get('waypoints', [])
                 self._handle_follow_trajectory(waypoints)
-            elif command == RobotCommand.CONVERT_MAP_GOAL:
-                x = data.get('x', 0.0)
-                y = data.get('y', 0.0)
-                angle = data.get('angle', 0.0)
-                self.convert_map_callback(x, y, angle)
             elif command == RobotCommand.GO_TO_ROBOT:
                 target_robot = data.get('target_robot', '')
                 offset_x = data.get('offset_x', -0.5)
@@ -326,7 +258,7 @@ class DispatchNode(Node):
         
         self.get_logger().info(
             f"[{self.robot_id}] Navigating to robot '{target_robot}' "
-            f"(offset: x={offset_x:.2f}, y={offset_y:.2f})"
+            f"(offset: x={offset_x:.2f}, y={offset_y:.2f} - P2P mode)"
         )
         
         # Publish command to P2P node
