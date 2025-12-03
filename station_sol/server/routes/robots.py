@@ -52,7 +52,7 @@ async def start(
         raise HTTPException(status_code=500, detail=add_res.get("error"))
 
     # 2. ROS Command
-    resp = _send_command(server_node, ['all'], "START_MISSION")
+    resp = _send_command(server_node, ['limo1', 'limo2'], "START_MISSION")
     resp["mission_id"] = add_res.get("mission_id")
     
     # 3. Set mission id in manager

@@ -50,10 +50,13 @@ class RobotCommand:
 class DispatchNode(Node):
 
     VALID_TRANSITIONS = {
-        RobotState.WAITING: [RobotState.IDENTIFYING, RobotState.IN_MISSION],
-        RobotState.IDENTIFYING: [RobotState.WAITING],
-        RobotState.IN_MISSION: [RobotState.WAITING, RobotState.STOPPED],
-        RobotState.STOPPED: [RobotState.WAITING]
+        RobotState.WAITING: [RobotState.IDENTIFYING, RobotState.IN_MISSION, RobotState.P2P, RobotState.RETURN_HOME, RobotState.TRAJECTORY],
+        RobotState.IDENTIFYING: [RobotState.RETURN_HOME, RobotState.WAITING],
+        RobotState.IN_MISSION: [RobotState.RETURN_HOME, RobotState.WAITING],
+        RobotState.STOPPED: [RobotState.WAITING],
+        RobotState.P2P: [RobotState.RETURN_HOME, RobotState.WAITING],
+        RobotState.RETURN_HOME: [RobotState.WAITING, RobotState.STOPPED],
+        RobotState.TRAJECTORY: [RobotState.RETURN_HOME, RobotState.WAITING],
     }
 
     def __init__(self):
@@ -232,7 +235,7 @@ class DispatchNode(Node):
     
     def _handle_stop_mission(self) -> None:
         self.stop_mission_pub.publish(String(data='stop'))
-        self.publish_state(RobotState.STOPPED)
+        self.publish_state(RobotState.WAITING)
         self.get_logger().info(f"[{self.robot_id}] Stopped mission")
     
     def _handle_sendGoalPose(self, x: float, y: float, theta: float) -> None:
@@ -269,14 +272,14 @@ class DispatchNode(Node):
             'offset_y': offset_y
         })
         self.p2p_pub.publish(msg)
-        self.publish_state(RobotState.IN_MISSION)
+        self.publish_state(RobotState.P2P)
         self.get_logger().info(f"[{self.robot_id}] Started P2P navigation to {target_robot}")
 
     def _handle_return_home(self) -> None:
         """Handle return to home (0,0) command"""
         self.get_logger().info(f"[{self.robot_id}] Returning to home position")
         self.return_home_pub.publish(String(data='start'))
-        self.publish_state(RobotState.IN_MISSION)
+        self.publish_state(RobotState.RETURN_HOME)
 
     def on_done(self, msg: String) -> None:
         """Handle trajectory completion/failure"""
