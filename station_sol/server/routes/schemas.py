@@ -55,3 +55,11 @@ class ReturnToBaseRequest(BaseModel):
     @classmethod
     def clean_id(cls, v): 
         return normalize_id(v)
+
+class P2PRequest(BaseModel):
+    robot_ids: List[str]
+
+    @field_validator('robot_ids', mode='after')
+    @classmethod
+    def clean_ids(cls, v):
+        return [normalize_id(id) for id in v]

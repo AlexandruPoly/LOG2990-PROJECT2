@@ -117,7 +117,7 @@ export class MapPageComponent implements OnInit, AfterViewInit, OnDestroy {
     moveable['x'].set(newX);
   }
 
-  controlsW = 800;
+  controlsW = 1000;
   controlsH = 40;
   infosW = 300;
   infosH = 300;

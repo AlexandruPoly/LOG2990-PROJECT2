@@ -181,3 +181,7 @@ def clear_geofence(request: Request):
 @router.post("/return_to_base")
 async def return_to_base(req: schemas.ReturnToBaseRequest, server_node=Depends(get_server_node)):
     return _send_command(server_node, [req.robot_id], "RETURN_TO_BASE")
+
+@router.post("/p2p")
+async def p2p(req: schemas.P2PRequest, server_node=Depends(get_server_node)):
+    return _send_command(server_node, req.robot_ids, "START_P2P")
