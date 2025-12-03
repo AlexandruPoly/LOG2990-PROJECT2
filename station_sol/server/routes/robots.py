@@ -28,24 +28,23 @@ def _send_command(server_node, ids: list[str], cmd: str):
 
 
 @router.post("/start")
-def start(req: schemas.MultiRobotRequest, 
-          server_node=Depends(get_server_node)):
+def start(server_node=Depends(get_server_node)):
     
     # 1. DB Persistence
-    mission = Mission(robot_ids=",".join(req.robot_ids), distance=0)
+    mission = Mission(robot_ids="limo1,limo2", distance=0)
     add_res = add_mission_db(mission)
     
     if not add_res.get("ok"):
         raise HTTPException(status_code=500, detail=add_res.get("error"))
 
     # 2. ROS Command
-    resp = _send_command(server_node, req.robot_ids, "START_MISSION")
+    resp = _send_command(server_node, ['all'], "START_MISSION")
     resp["mission_id"] = add_res.get("mission_id")
     return resp
 
 @router.post("/stop")
-def stop(req: schemas.MultiRobotRequest, server_node=Depends(get_server_node)):
-    return _send_command(server_node, req.robot_ids, "STOP_MISSION")
+def stop(server_node=Depends(get_server_node)):
+    return _send_command(server_node, ['all'], "STOP_MISSION")
 
 
 @router.post("/identify")

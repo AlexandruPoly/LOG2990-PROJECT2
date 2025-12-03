@@ -16,23 +16,13 @@ export class RobotApiService {
   constructor(private requests: Requests) { }
 
   // POST /robots/start
-  startMission(body: MultiRobotReq): Observable<RobotCommandResponse> {
-    return this.requests.post('robots/start', body);
-  }
-
-  // POST /robots/start
-  startAll(): Observable<RobotCommandResponse> {
-    return this.startMission({ robot_ids: ['all'] });
+  startMission(): Observable<RobotCommandResponse> {
+    return this.requests.post('robots/start', {});
   }
 
   // POST /robots/stop
-  stopMission(body: MultiRobotReq): Observable<RobotCommandResponse> {
-    return this.requests.post('robots/stop', body);
-  }
-
-  // POST /robots/stop
-  stopAll(): Observable<RobotCommandResponse> {
-    return this.requests.post('robots/stop', { robot_ids: ['all'] });
+  stopMission(): Observable<RobotCommandResponse> {
+    return this.requests.post('robots/stop', {});
   }
 
   // POST /robots/identify
@@ -61,6 +51,7 @@ export class RobotApiService {
     return this.requests.get(`robots/${robotId}`);
   }
 
+  // POST /robots/p2p
   p2p(): Observable<unknown> {
     return this.requests.post('robots/p2p', {});
   }
