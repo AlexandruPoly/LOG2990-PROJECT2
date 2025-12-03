@@ -51,7 +51,7 @@ services:
       - PYTHONPATH=/app
       - ROS_DOMAIN_ID=169
       - ROS_LOCALHOST_ONLY=0
-      - RMW_IMPLEMENTATION=rmw_fastrtps_cpp
+      - RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
       - ROBOT_SSH_HOST_1=limo_sim1
       - ROBOT_SSH_HOST_2=limo_sim2
     profiles: ["sim","vnc"]
