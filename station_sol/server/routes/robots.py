@@ -169,6 +169,7 @@ def return_to_base(req: schemas.ReturnToBaseRequest, server_node=Depends(get_ser
         return {"status": "sent", "robot_id": req.robot_id, "target": start_pos}
     raise HTTPException(status_code=500, detail="Failed to publish return command")
 
+
 @router.post("/p2p")
 def p2p(server_node=Depends(get_server_node)):
     return server_node.send_p2p_command()
