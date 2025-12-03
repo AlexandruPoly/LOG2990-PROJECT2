@@ -13,7 +13,7 @@ export interface RobotCommandResponse {
   providedIn: 'root',
 })
 export class RobotApiService {
-  constructor(private requests: Requests) {}
+  constructor(private requests: Requests) { }
 
   // POST /robots/start
   startMission(body: MultiRobotReq): Observable<RobotCommandResponse> {
@@ -61,7 +61,7 @@ export class RobotApiService {
     return this.requests.get(`robots/${robotId}`);
   }
 
-  p2p(robotIds: string[]): Observable<RobotCommandResponse> {
-    return this.requests.post('robots/p2p', { robot_ids: robotIds });
+  p2p(): Observable<unknown> {
+    return this.requests.post('robots/p2p', {});
   }
 }
