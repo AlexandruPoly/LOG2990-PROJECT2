@@ -506,7 +506,7 @@ class DispatchNode(Node):
         self.stop_mission_pub.publish(String(data='stop'))
         
         # Publish return to base command
-        self.return_to_base_pub.publish(String(data='start'))
+        self.return_home_pub.publish(String(data='start'))
         self.publish_state(RobotState.RETURNING_TO_BASE, force=True)
         self.get_logger().info(f"[{self.robot_id}] Returning to base")
     
