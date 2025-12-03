@@ -16,6 +16,9 @@ class RobotState:
     IDENTIFYING = 'identification'
     IN_MISSION = 'in_mission'
     STOPPED = 'stopped'
+    P2P = 'p2p'
+    RETURN_HOME = 'return'
+    TRAJECTORY = 'trajectory'
 
 
 class RobotCommand:
