@@ -68,40 +68,34 @@
 >
   <app-log-viewer [logs]="logs" title="Logs en direct" [showHeader]="false"></app-log-viewer>
 </app-moveable>
-<app-moveable
-  [initialX]="25"
-  [initialY]="150"
-  [width]="infosW"
-  [height]="infosH"
-  [hideable]="true"
-  icon="android"
-  [title]="'Robot 1'"
-  (click)="robots() && robots()[0] && selectRobot(robots()[0].robot_id)"
-  [highlightColor]="selectedRobotId === 'limo1' ? 'var(--robot-selected-limo1-color)' : ''"
->
-  <div class="robot-line">
-    <span>{{ robots()[0] ? robots()[0].robot_id + ' — ' + (robots()[0].state | robotState) : '' }}</span>
-    <ng-container *ngIf="robots()[0] as robot">
-      <span class="battery" *ngIf="getBatteryPercent(robot) as battery">🔋 {{ battery }}%</span>
-    </ng-container>
-  </div>
-</app-moveable>
 
-<app-moveable
-  [initialX]="25"
-  [initialY]="infosH + 185"
-  [width]="infosW"
-  [height]="infosH"
-  [hideable]="true"
-  icon="android"
-  [title]="'Robot 2'"
-  (click)="robots() && robots()[1] && selectRobot(robots()[1].robot_id)"
-  [highlightColor]="selectedRobotId === 'limo2' ? 'var(--robot-selected-limo2-color)' : ''"
->
-  <div class="robot-line">
-    <span>{{ robots()[1] ? robots()[1].robot_id + ' — ' + (robots()[1].state | robotState) : '' }}</span>
-    <ng-container *ngIf="robots()[1] as robot">
-      <span class="battery" *ngIf="getBatteryPercent(robot) as battery">🔋 {{ battery }}%</span>
-    </ng-container>
-  </div>
-</app-moveable>
+@for (robot of robots(); track robot.robot_id; let i = $index) {
+  <app-moveable
+    [initialX]="25"
+    [initialY]="i === 0 ? 150 : infosH + 185"
+    [width]="infosW"
+    [height]="infosH"
+    [hideable]="true"
+    icon="android"
+    [title]="'Robot ' + (i + 1)"
+    (click)="selectRobot(robot.robot_id)"
+    [highlightColor]="robot.robot_id === 'limo1' && selectedRobotId === 'limo1' ? 'var(--robot-selected-limo1-color)' : (robot.robot_id === 'limo2' && selectedRobotId === 'limo2' ? 'var(--robot-selected-limo2-color)' : '')"
+  >
+    <div class="robot-line">
+          <div class="robot-state">
+            <span>{{ robot.robot_id }} — {{ robot.state | robotState }}</span>
+            @if (getBatteryPercent(robot) !== undefined && getBatteryPercent(robot) !== null) {
+              <span class="battery">🔋 {{ getBatteryPercent(robot) }}%</span>
+            }
+          </div>
+          <div class="robot-position">
+            <span class="robot-position-label">Position :</span>
+            <span class="values">x :{{ robot.pose.x | number:'1.3-3' }} , y :{{ robot.pose.y | number:'1.3-3' }}</span>
+          </div>
+          <div class="robot-distance">
+            <span>Distance parcourue : </span>
+            <span class="values">{{ robot.distance_traveled | number:'1.2-2' }} m</span>
+          </div>
+    </div>
+  </app-moveable>
+}

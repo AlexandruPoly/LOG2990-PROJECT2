@@ -31,6 +31,7 @@ import { RobotsService } from '@app/services/robots/robots';
     MatIconModule,
   ],
 })
+
 export class MapPageComponent implements OnInit, AfterViewInit, OnDestroy {
   private sub: Subscription = new Subscription();
   logs: WsLogMessage[] = [];
@@ -120,7 +121,7 @@ export class MapPageComponent implements OnInit, AfterViewInit, OnDestroy {
   controlsW = 1000;
   controlsH = 40;
   infosW = 300;
-  infosH = 300;
+  infosH = 200;
   logsW = 400;
   logsH = 800;
 
