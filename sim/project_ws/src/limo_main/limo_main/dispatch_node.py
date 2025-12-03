@@ -4,33 +4,29 @@ from typing import Optional
 import rclpy
 from rclpy.node import Node
 from std_msgs.msg import String
-from tf2_ros import Buffer, TransformListener, LookupException, ConnectivityException, ExtrapolationException
-from geometry_msgs.msg import PoseStamped
+from tf2_ros import Buffer, TransformListener
 from nav_msgs.msg import OccupancyGrid
 from limo_msgs.msg import LimoStatus
 
 
+
 class RobotState:
-    """Robot state definitions based on state machine diagram"""
-    WAITING = 'waiting'              # Attente
-    IDENTIFYING = 'identifying'       # Identifier
-    TRAJECTORY = 'trajectory'         # Trajectoire
-    P2P = 'p2p'                       # P2P (Pair à Pair)
-    IN_MISSION = 'in_mission'         # Mission
-    RETURNING_TO_BASE = 'returning'   # Retour Base
-    STOPPED = 'stopped'               # Arrêté
+    """Robot state definitions"""
+    WAITING = 'waiting'
+    IDENTIFYING = 'identification'
+    IN_MISSION = 'in_mission'
+    STOPPED = 'stopped'
+    P2P = 'p2p'
+    RETURN_HOME = 'return'
+    TRAJECTORY = 'trajectory'
 
 
 class RobotCommand:
     """Robot command definitions"""
-    IDENTIFY = 'IDENTIFY'                    # Id: Attente → Identifier
-    START_MISSION = 'START_MISSION'          # DM: Attente → Mission
-    STOP_MISSION = 'STOP_MISSION'            # AM: Mission → Attente
-    FOLLOW_TRAJECTORY = 'FOLLOW_TRAJECTORY'  # DT: Attente → Trajectoire
-    START_P2P = 'START_P2P'                  # DP2P: Attente → P2P
-    RETURN_TO_BASE = 'RETURN_TO_BASE'        # RB: Mission → Retour Base
-    SEND_GOAL_POSE = 'SEND_GOAL_POSE'
-    CONVERT_MAP_GOAL = 'CONVERT_MAP_GOAL'
+    IDENTIFY = 'IDENTIFY'
+    START_MISSION = 'START_MISSION'
+    STOP_MISSION = 'STOP_MISSION'
+    FOLLOW_TRAJECTORY = 'FOLLOW_TRAJECTORY'
     GO_TO_ROBOT = 'GO_TO_ROBOT'
     RETURN_HOME = 'RETURN_HOME'
 
@@ -82,36 +78,13 @@ class DispatchNode(Node):
 
     # Valid state transitions based on state machine diagram
     VALID_TRANSITIONS = {
-        RobotState.WAITING: [
-            RobotState.IDENTIFYING,      # Id: Attente → Identifier
-            RobotState.TRAJECTORY,       # DT: Attente → Trajectoire
-            RobotState.P2P,              # DP2P: Attente → P2P
-            RobotState.IN_MISSION,       # DM: Attente → Mission
-            RobotState.RETURNING_TO_BASE # %Bat30-: any state → Retour Base
-        ],
-        RobotState.IDENTIFYING: [
-            RobotState.WAITING,          # Idf: Identifier → Attente
-            RobotState.RETURNING_TO_BASE # %Bat30-: any state → Retour Base
-        ],
-        RobotState.TRAJECTORY: [
-            RobotState.WAITING,          # TF/TB: Trajectoire → Attente
-            RobotState.RETURNING_TO_BASE # %Bat30-: any state → Retour Base
-        ],
-        RobotState.P2P: [
-            RobotState.WAITING,          # P2PF: P2P → Attente
-            RobotState.RETURNING_TO_BASE # %Bat30-: any state → Retour Base
-        ],
-        RobotState.IN_MISSION: [
-            RobotState.WAITING,          # AM: Mission → Attente
-            RobotState.RETURNING_TO_BASE # RB or %Bat30-: Mission → Retour Base
-        ],
-        RobotState.RETURNING_TO_BASE: [
-            RobotState.WAITING,          # RBf+%Bat30+: Retour Base → Attente
-            RobotState.STOPPED           # RBf+%Bat30-: Retour Base → Arrêté
-        ],
-        RobotState.STOPPED: [
-            RobotState.RETURNING_TO_BASE # %Bat30-: Arrêté → Retour Base (if charged)
-        ]
+        RobotState.WAITING: [RobotState.IDENTIFYING, RobotState.IN_MISSION, RobotState.P2P, RobotState.RETURN_HOME, RobotState.TRAJECTORY],
+        RobotState.IDENTIFYING: [RobotState.RETURN_HOME, RobotState.WAITING],
+        RobotState.IN_MISSION: [RobotState.RETURN_HOME, RobotState.WAITING],
+        RobotState.STOPPED: [RobotState.WAITING],
+        RobotState.P2P: [RobotState.RETURN_HOME, RobotState.WAITING],
+        RobotState.RETURN_HOME: [RobotState.WAITING, RobotState.STOPPED],
+        RobotState.TRAJECTORY: [RobotState.RETURN_HOME, RobotState.WAITING],
     }
 
     def __init__(self):
@@ -152,7 +125,6 @@ class DispatchNode(Node):
         self.start_mission_pub = self.create_publisher(String, 'start_mission', 10)
         self.stop_mission_pub = self.create_publisher(String, 'stop_mission', 10)
         self.trajectory_pub = self.create_publisher(String, 'follow_trajectory', 10)
-        self.convert_map_pub = self.create_publisher(String, 'convert_map', 10)
         self.p2p_pub = self.create_publisher(String, 'go_to_robot', 10)
         self.return_home_pub = self.create_publisher(String, 'return_home', 10)
         
@@ -302,75 +274,6 @@ class DispatchNode(Node):
             )
             self.get_logger().info(msg_str)
 
-    def convert_map_callback(self, x, y, angle):
-        self.get_logger().info(f'Received convert_map request: x={x}, y={y}, angle={angle}')
-        
-        if self.local_map_frame is None:
-            self.get_logger().warn('Local map frame not yet received, cannot convert.')
-            return
-        
-        if self.merged_map_origin is None or self.merged_map_frame is None:
-            self.get_logger().warn('Merged map origin not yet received, cannot convert.')
-            return
-
-        pose = PoseStamped()
-        pose.header.stamp = self.get_clock().now().to_msg()
-        pose.header.frame_id = self.merged_map_frame
-        pose.pose.position.x = x
-        pose.pose.position.y = y
-        pose.pose.orientation.w = math.cos(angle / 2.0)
-        pose.pose.orientation.z = math.sin(angle / 2.0)
-        
-        self.convert_and_publish(pose, self.local_map_frame, self.local_map_origin)
-        
-    def convert_and_publish(self, pose, target_frame, local_origin=None):
-        try:
-            t_forward = self.tf_buffer.lookup_transform(pose.header.frame_id, target_frame, rclpy.time.Time())
-            
-            tx = t_forward.transform.translation.x
-            ty = t_forward.transform.translation.y
-            
-            q = t_forward.transform.rotation
-            theta = math.atan2(2.0 * (q.w * q.z + q.x * q.y), 1.0 - 2.0 * (q.y * q.y + q.z * q.z))
-            
-            self.get_logger().info(f'Forward Transform ({target_frame} -> {pose.header.frame_id}): tx={tx:.2f}, ty={ty:.2f}, theta={theta:.2f}')
-            
-            px = pose.pose.position.x
-            py = pose.pose.position.y
-            
-            if self.merged_map_origin:
-                self.get_logger().info(f"Subtracting Merged Origin ({self.merged_map_origin.position.x:.2f}, {self.merged_map_origin.position.y:.2f})")
-                px -= self.merged_map_origin.position.x
-                py -= self.merged_map_origin.position.y
-            
-            dx = px - tx
-            dy = py - ty
-            
-            new_x = math.cos(theta) * dx + math.sin(theta) * dy
-            new_y = -math.sin(theta) * dx + math.cos(theta) * dy
-            
-            pq = pose.pose.orientation
-            ptheta = math.atan2(2.0 * (pq.w * pq.z + pq.x * pq.y), 1.0 - 2.0 * (pq.y * pq.y + pq.z * pq.z))
-            new_theta = ptheta - theta
-
-            if local_origin:
-                self.get_logger().info(f"Adding Local Origin ({local_origin.position.x:.2f}, {local_origin.position.y:.2f})")
-                new_x += local_origin.position.x
-                new_y += local_origin.position.y
-            
-            msg_str = (
-                f"\n\033[1;32m{'='*60}\n"
-                f"Calculated {target_frame}:\n"
-                f"x: {new_x:.2f}\n"
-                f"y: {new_y:.2f}\n"
-                f"yaw: {new_theta:.2f}\n"
-                f"{'='*60}\033[0m"
-            )
-            self.get_logger().info(msg_str)
-
-        except (LookupException, ConnectivityException, ExtrapolationException) as e:
-            self.get_logger().error(f'Transform error: {e}')
-
     def command_callback(self, msg: String) -> None:
         try:
             data = json.loads(msg.data)
@@ -393,20 +296,6 @@ class DispatchNode(Node):
             elif command == RobotCommand.FOLLOW_TRAJECTORY:
                 waypoints = data.get('waypoints', [])
                 self._handle_follow_trajectory(waypoints)
-            elif command == RobotCommand.START_P2P:
-                self._handle_start_p2p()
-            elif command == RobotCommand.RETURN_TO_BASE:
-                self._handle_return_to_base()
-            elif command == RobotCommand.SEND_GOAL_POSE:
-                x = data.get('x', 0.0)
-                y = data.get('y', 0.0)
-                theta = data.get('theta', 0.0)
-                self._handle_sendGoalPose(x, y, theta)
-            elif command == RobotCommand.CONVERT_MAP_GOAL:
-                x = data.get('x', 0.0)
-                y = data.get('y', 0.0)
-                angle = data.get('angle', 0.0)
-                self.convert_map_callback(x, y, angle)
             elif command == RobotCommand.GO_TO_ROBOT:
                 target_robot = data.get('target_robot', '')
                 offset_x = data.get('offset_x', -0.5)
@@ -450,7 +339,12 @@ class DispatchNode(Node):
             return
         self.stop_mission_pub.publish(String(data='stop'))
         self.publish_state(RobotState.WAITING)
-        self.get_logger().info(f"[{self.robot_id}] Stopped mission, returning to waiting")
+        self.get_logger().info(f"[{self.robot_id}] Stopped mission")
+    
+    def _handle_sendGoalPose(self, x: float, y: float, theta: float) -> None:
+        # Placeholder for future implementation
+        self.get_logger().info(f"[{self.robot_id}] Received goal pose: x={x}, y={y}, theta={theta}")
+        self.publish_state(RobotState.IN_MISSION)
 
     def _handle_follow_trajectory(self, waypoints: list) -> None:
         """DT: Attente → Trajectoire"""
@@ -528,7 +422,7 @@ class DispatchNode(Node):
         
         self.get_logger().info(
             f"[{self.robot_id}] Navigating to robot '{target_robot}' "
-            f"(offset: x={offset_x:.2f}, y={offset_y:.2f})"
+            f"(offset: x={offset_x:.2f}, y={offset_y:.2f} - P2P mode)"
         )
         
         # Publish command to P2P node
@@ -539,14 +433,14 @@ class DispatchNode(Node):
             'offset_y': offset_y
         })
         self.p2p_pub.publish(msg)
-        self.publish_state(RobotState.IN_MISSION)
+        self.publish_state(RobotState.P2P)
         self.get_logger().info(f"[{self.robot_id}] Started P2P navigation to {target_robot}")
 
     def _handle_return_home(self) -> None:
         """Handle return to home (0,0) command"""
         self.get_logger().info(f"[{self.robot_id}] Returning to home position")
         self.return_home_pub.publish(String(data='start'))
-        self.publish_state(RobotState.IN_MISSION)
+        self.publish_state(RobotState.RETURN_HOME)
 
     def on_done(self, msg: String) -> None:
         """Handle completion events from various nodes"""

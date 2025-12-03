@@ -26,7 +26,7 @@ export class ControlBarComponent implements OnInit, OnDestroy {
     private robotsService: RobotsService,
     private trajectoryService: TrajectoryService,
     private mapManager: MapManagerService,
-  ) {}
+  ) { }
 
   isRunning = false;
   private robotSubscription?: Subscription;
@@ -135,13 +135,9 @@ export class ControlBarComponent implements OnInit, OnDestroy {
   }
 
   p2p() {
-    const targetId = this.selectedRobotId ?? 'all';
-    this.robotApi.p2p([targetId]).subscribe({
-      next: (response) => {
-        console.log('P2P command sent:', response);
-      },
-      error: (error) => {
-        console.error('Error sending P2P command:', error);
+    this.robotApi.p2p().subscribe({
+      next: () => {
+        console.log('P2P command sent:');
       },
     });
   }

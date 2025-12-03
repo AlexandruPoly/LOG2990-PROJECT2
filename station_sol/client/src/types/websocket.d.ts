@@ -7,14 +7,12 @@
 
 export type RobotState =
   | "waiting"
-  | "identifying"
-  | "trajectory"
-  | "p2p"
-  | "in_mission"
-  | "returning"
-  | "stopped"
   | "identification"
-  | "in_action"
+  | "in_mission"
+  | "stopped"
+  | "p2p"
+  | "return"
+  | "trajectory"
   | "unknown";
 
 export interface Pose {

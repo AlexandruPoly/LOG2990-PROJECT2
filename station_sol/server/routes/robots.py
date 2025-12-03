@@ -52,7 +52,7 @@ async def start(
         raise HTTPException(status_code=500, detail=add_res.get("error"))
 
     # 2. ROS Command
-    resp = _send_command(server_node, ["limo1", "limo2"], "START_MISSION")
+    resp = _send_command(server_node, ['limo1', 'limo2'], "START_MISSION")
     resp["mission_id"] = add_res.get("mission_id")
     
     # 3. Set mission id in manager
@@ -180,8 +180,20 @@ def clear_geofence(request: Request):
 
 @router.post("/return_to_base")
 async def return_to_base(req: schemas.ReturnToBaseRequest, server_node=Depends(get_server_node)):
-    return _send_command(server_node, [req.robot_id], "RETURN_TO_BASE")
+    start_pos = server_node.get_start_position(req.robot_id)
+    
+    if not start_pos:
+        raise HTTPException(status_code=404, detail=f"No start position for {req.robot_id}")
+    
+    success = server_node.publish_goal_pose(
+        req.robot_id, start_pos['x'], start_pos['y'], start_pos.get('theta', 0.0)
+    )
+    
+    if success:
+        return {"status": "sent", "robot_id": req.robot_id, "target": start_pos}
+    raise HTTPException(status_code=500, detail="Failed to publish return command")
+
 
 @router.post("/p2p")
-async def p2p(req: None, server_node=Depends(get_server_node)):
+def p2p(server_node=Depends(get_server_node)):
     return server_node.send_p2p_command()

@@ -18,6 +18,8 @@ try:  # pragma: no cover
 except ImportError:  # pragma: no cover
     NavigateToPose = None
 from action_msgs.msg import GoalStatus
+from websocket.manager_ws import manager, Channel
+
 
 _LIMO_IMPORT_ERROR: Optional[ImportError] = None
 
@@ -130,7 +132,7 @@ class ServerDispatcher(Node):
         self.status_sub = self.create_subscription(
             String, '/fleet/status', self.status_callback, 10
         )
-        
+
         # Abonnement aux messages utilisateur (échecs de trajectoire, etc.)
         self.message_sub = self.create_subscription(
             String, '/fleet/messages', self.message_callback, 10
@@ -154,37 +156,6 @@ class ServerDispatcher(Node):
         
         # Geofence command publishers for each robot
         self.geofence_publishers = {}
-
-    def _world_to_robot_frame(self, robot_id: str, x: float, y: float, theta: float) -> tuple:
-        """Transforme des coordonnées de world vers le frame local du robot."""
-        target_frame = f"{robot_id}/map"
-        source_frame = "world"
-        
-        try:
-            tf = self.tf_buffer.lookup_transform(
-                target_frame,
-                source_frame,
-                Time(),
-                timeout=rclpy.duration.Duration(seconds=0.5)
-            )
-            
-            tx = tf.transform.translation.x
-            ty = tf.transform.translation.y
-            
-            q = tf.transform.rotation
-            tf_yaw = math.atan2(2.0 * (q.w * q.z + q.x * q.y), 1.0 - 2.0 * (q.y * q.y + q.z * q.z))
-            
-            # Apply inverse transformation
-            new_x = math.cos(tf_yaw) * x - math.sin(tf_yaw) * y + tx
-            new_y = math.sin(tf_yaw) * x + math.cos(tf_yaw) * y + ty
-            new_theta = theta + tf_yaw
-            
-            self.get_logger().info(f"Transformed ({x:.2f}, {y:.2f}) world -> ({new_x:.2f}, {new_y:.2f}) {target_frame}")
-            return (new_x, new_y, new_theta)
-            
-        except (LookupException, ConnectivityException, ExtrapolationException) as e:
-            self.get_logger().warn(f"TF {source_frame} -> {target_frame} failed: {e}, using original coords")
-            return (x, y, theta)
         
         # Dependency to be injected
         self.robot_manager = None
@@ -196,6 +167,12 @@ class ServerDispatcher(Node):
         self.get_logger().info(f"Published {command} to {target}")
     
     def send_p2p_command(self, command: str):
+        msg = String()
+        msg.data = json.dumps({"target": "limo1", "command": "GO_TO_ROBOT", "target_robot": "limo2"})
+        self.publisher.publish(msg)
+        self.get_logger().info(f"Published GO_TO_ROBOT to limo1")
+
+    def send_p2p_command(self):
         msg = String()
         msg.data = json.dumps({"target": "limo1", "command": "GO_TO_ROBOT", "target_robot": "limo2"})
         self.publisher.publish(msg)
@@ -446,6 +423,13 @@ class ServerDispatcher(Node):
 
     def send_trajectory(self, robot_id: str, waypoints: list[dict]) -> bool:
         try:
+            # Log each waypoint for debugging
+            self.get_logger().info(f"=" * 50)
+            self.get_logger().info(f"SENDING TRAJECTORY TO {robot_id}")
+            for i, wp in enumerate(waypoints):
+                self.get_logger().info(f"  WP[{i+1}]: x={wp.get('x', 0):.4f}, y={wp.get('y', 0):.4f}, theta={wp.get('theta', 0):.4f}")
+            self.get_logger().info(f"=" * 50)
+            
             msg = String()
             msg.data = json.dumps({
                 "target": robot_id,

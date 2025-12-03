@@ -105,9 +105,7 @@ class GeofenceMonitorNode(Node):
         
         # Récupérer la position via TF (utiliser le dernier TF disponible)
         try:
-            # Utiliser Time(0) pour obtenir le dernier TF disponible
-            # Note: Le frame est base_footprint, pas base_link
-            # Utiliser le frame namespacé du robot (ex: limo1/map -> limo1/base_footprint)
+            # Utiliser le frame namespaced pour cohérence avec Nav2
             tf = self.tf_buffer.lookup_transform(
                 f'{self.robot_id}/map',
                 f'{self.robot_id}/base_footprint',

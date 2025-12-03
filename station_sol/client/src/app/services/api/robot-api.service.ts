@@ -13,16 +13,16 @@ export interface RobotCommandResponse {
   providedIn: 'root',
 })
 export class RobotApiService {
-  constructor(private requests: Requests) {}
+  constructor(private requests: Requests) { }
 
   // POST /robots/start
   startMission(): Observable<RobotCommandResponse> {
-    return this.requests.post('robots/start', { robot_ids: ['limo1', 'limo2'] });
+    return this.requests.post('robots/start', {});
   }
 
   // POST /robots/stop
   stopMission(): Observable<RobotCommandResponse> {
-    return this.requests.post('robots/stop', { robot_ids: ['limo1', 'limo2'] });
+    return this.requests.post('robots/stop', {});
   }
 
   // POST /robots/identify
@@ -51,7 +51,8 @@ export class RobotApiService {
     return this.requests.get(`robots/${robotId}`);
   }
 
-  p2p(robotIds: string[]): Observable<unknown> {
-    return this.requests.post('robots/p2p', { robot_ids: robotIds });
+  // POST /robots/p2p
+  p2p(): Observable<unknown> {
+    return this.requests.post('robots/p2p', {});
   }
 }

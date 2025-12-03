@@ -29,10 +29,6 @@ class MapManager(Node):
         self.tf_buffer = Buffer()
         self.tf_listener = TransformListener(self.tf_buffer, self)
         self.target_frame = 'world'
-
-        # Store map origins for coordinate transformation
-        self.merged_map_origin = None  # Origin of merged /map
-        self.local_map_origins = {}    # Origins of local maps (limo1/map, limo2/map)
         self.robot_manager = None
 
         qos_map = QoSProfile(
@@ -211,6 +207,9 @@ class MapManager(Node):
         # Transformer vers world
         world_pose = self._to_world(msg)
         
+        # Check if transform succeeded (frame_id should be 'world')
+        transform_succeeded = (world_pose.header.frame_id == self.target_frame)
+        
         x = world_pose.pose.position.x
         y = world_pose.pose.position.y
 
@@ -222,48 +221,15 @@ class MapManager(Node):
         )
 
         # Premier pose -> on « lock » la position de départ côté serveur
+        # Only record if transform succeeded to ensure world coordinates
         if robot not in self.start_positions_recorded:
-            if self.server_dispatcher is not None:
+            if transform_succeeded and self.server_dispatcher is not None:
                 self.server_dispatcher.set_start_position(robot, x, y, yaw)
                 self.start_positions_recorded.add(robot)
+                self.get_logger().info(f"Start position recorded for {robot}: x={x:.3f}, y={y:.3f} (world)")
+            elif not transform_succeeded:
+                self.get_logger().warn(f"Waiting for TF to record start position for {robot}")
+
         # Update robot manager which handles WS broadcast
         if self.robot_manager:
             self.robot_manager.update_pose(robot, x, y, yaw)
-    
-    def transform_pose_to_merged(self, robot, x, y, yaw):
-        """
-        Transform robot pose from local map frame to merged map frame.
-        
-        The tracked_pose (x, y) is in the local map's frame (e.g., limo1/map).
-        The client displays on the merged map which has a different origin.
-        
-        Since both maps represent the same physical space, but with different origins:
-        - Local map origin: where (0,0) of local map is in world
-        - Merged map origin: where (0,0) of merged map is in world
-        
-        To convert: world_pos = local_origin + local_coords
-        For merged display: the client will subtract merged_origin
-        So we need to offset the pose by the difference in origins.
-        
-        Actually, the poses from cartographer are already in world coordinates
-        (relative to where the robot started mapping). The issue is that
-        the merged map might have a different origin.
-        
-        Simple fix: offset by (local_origin - merged_origin)
-        """
-        # If we don't have required data, return original coordinates
-        if robot not in self.local_map_origins or self.merged_map_origin is None:
-            return x, y, yaw
-
-        local_origin = self.local_map_origins[robot]
-        
-        # The pose is in local map coordinates
-        # To display on merged map, we need to account for origin difference
-        # new_pos = pose + local_origin - merged_origin
-        offset_x = local_origin["x"] - self.merged_map_origin["x"]
-        offset_y = local_origin["y"] - self.merged_map_origin["y"]
-        
-        new_x = x + offset_x
-        new_y = y + offset_y
-        
-        return new_x, new_y, yaw

@@ -633,9 +633,7 @@ export interface operations {
     };
     p2p_robots_p2p_post: {
         parameters: {
-            query: {
-                req: null;
-            };
+            query?: never;
             header?: never;
             path?: never;
             cookie?: never;
@@ -649,15 +647,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

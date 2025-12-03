@@ -135,6 +135,12 @@ echo "Starting ROS 2 simulation..."
 ros2 launch limo_main limo_sim_dev.launch.py &
 ROS_PID=$!
 
+# 7) Launch RViz2 after a short delay for ROS to initialize
+sleep 5
+echo "Starting RViz2..."
+rviz2 &
+RVIZ_PID=$!
+
 # Wait for ROS process or signals
 # Keep container alive even if ROS crashes
 wait $ROS_PID || {

@@ -127,6 +127,7 @@ def launch_setup(context, *args, **kwargs):
         parameters=[{'use_sim_time': use_sim}]
     )
     
+    nav_config_name = 'nav2_multirobot_params_sim.yaml' if use_sim else 'nav2_multirobot_params.yaml'
     navigation_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             os.path.join(pkg_limo_main, 'launch', 'navigation.launch.py')
@@ -135,7 +136,7 @@ def launch_setup(context, *args, **kwargs):
             'namespace': namespace,
             'use_sim_time': 'true' if use_sim else 'false',
             'autostart': 'true',
-            'params_file': os.path.join(pkg_limo_main, 'config', 'nav2_multirobot_params.yaml'),
+            'params_file': os.path.join(pkg_limo_main, 'config', nav_config_name),
             'use_composition': 'False',
             'use_respawn': 'False',
         }.items()
@@ -151,24 +152,6 @@ def launch_setup(context, *args, **kwargs):
         }]
     )
 
-    battery_sim_node = None
-    if use_sim:
-        battery_sim_node = Node(
-            package='limo_main',
-            executable='battery_sim',
-            name='battery_sim_node',
-            namespace=namespace,
-            output='screen',
-            parameters=[{
-                'namespace': namespace
-            }]
-        )
-
-    # merge_map_node = IncludeLaunchDescription(
-    # PythonLaunchDescriptionSource(
-    #     os.path.join(pkg_limo_main, 'launch', 'map_merge.launch.py')
-    # ))
-
     return [
         limo_dispatch_node,
         limo_identify_node,
@@ -182,8 +165,6 @@ def launch_setup(context, *args, **kwargs):
         occupancy_grid_node,
         navigation_launch,
         sensor_logger_node,
-        # *([battery_sim_node] if battery_sim_node else []),
-        # *([merge_map_node] if namespace == 'limo1' else []),
     ]
 
 
