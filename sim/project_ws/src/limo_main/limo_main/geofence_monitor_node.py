@@ -107,14 +107,13 @@ class GeofenceMonitorNode(Node):
         try:
             # Utiliser Time(0) pour obtenir le dernier TF disponible
             # Note: Le frame est base_footprint, pas base_link
-            # Utiliser le frame global 'map' comme source pour la position afin
-            # d'écouter l'arbre TF global plutôt que le frame namespaced (ex: limo1/map)
+            # Utiliser le frame namespacé du robot (ex: limo1/map -> limo1/base_footprint)
             tf = self.tf_buffer.lookup_transform(
-                'map',
+                f'{self.robot_id}/map',
                 f'{self.robot_id}/base_footprint',
                 rclpy.time.Time()
             )
-            self.get_logger().info(f'Got TF: map -> {self.robot_id}/base_footprint', throttle_duration_sec=10.0)
+            self.get_logger().info(f'Got TF: {self.robot_id}/map -> {self.robot_id}/base_footprint', throttle_duration_sec=10.0)
         except Exception as e:
             self.get_logger().warn(f'TF lookup failed for {self.robot_id}: {e}', throttle_duration_sec=10.0)
             return

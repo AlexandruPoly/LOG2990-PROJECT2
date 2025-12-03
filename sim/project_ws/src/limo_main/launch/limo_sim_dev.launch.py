@@ -94,7 +94,7 @@ def generate_launch_description() -> LaunchDescription:
     )
 
     merge_map_node = TimerAction(
-        period=4.0,
+        period=6.0,
         actions=[
             IncludeLaunchDescription(
                 PythonLaunchDescriptionSource(
