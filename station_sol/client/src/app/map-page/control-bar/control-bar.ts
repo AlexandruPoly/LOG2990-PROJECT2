@@ -35,10 +35,12 @@ export class ControlBarComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.robotSubscription = this.robotsService.connect().subscribe({
       next: (robot) => {
-        if (robot.state === RobotState.InMission || robot.state === RobotState.InAction) {
+        if (robot.state === RobotState.InMission) {
           this.isRunning = true;
         } else if (robot.state === RobotState.Waiting) {
-          const allWaiting = this.robotsService.robots.every((r) => r.state === RobotState.Waiting);
+          const allWaiting = this.robotsService
+            .robots()
+            .every((r) => r.state === RobotState.Waiting);
           if (allWaiting) {
             this.isRunning = false;
           }
@@ -53,22 +55,24 @@ export class ControlBarComponent implements OnInit, OnDestroy {
   }
 
   toggleStartFinishMission() {
-    this.isRunning = !this.isRunning;
-
     if (this.isRunning) {
-      this.robotApi.startMission().subscribe({
-        next: (response) => console.log('Mission started:', response),
-        error: (error) => {
-          console.error('Error starting mission:', error);
+      this.robotApi.stopMission().subscribe({
+        next: (response) => {
+          console.log('Mission finished:', response);
           this.isRunning = false;
+        },
+        error: (error) => {
+          console.error('Error finishing mission:', error);
         },
       });
     } else {
-      this.robotApi.stopMission().subscribe({
-        next: (response) => console.log('Mission finished:', response),
-        error: (error) => {
-          console.error('Error finishing mission:', error);
+      this.robotApi.startMission().subscribe({
+        next: (response) => {
+          console.log('Mission started:', response);
           this.isRunning = true;
+        },
+        error: (error) => {
+          console.error('Error starting mission:', error);
         },
       });
     }

@@ -123,7 +123,7 @@ class ServerDispatcher(Node):
         self.status_sub = self.create_subscription(
             String, '/fleet/status', self.status_callback, 10
         )
-        
+
         # Abonnement aux messages utilisateur (échecs de trajectoire, etc.)
         self.message_sub = self.create_subscription(
             String, '/fleet/messages', self.message_callback, 10
@@ -131,8 +131,6 @@ class ServerDispatcher(Node):
 
         # Nav2 action clients for each robot
         self.nav_clients = {}
-
-        self.robot_states = {}
         
         # Store start positions for each robot
         self.start_positions = {}
@@ -143,6 +141,9 @@ class ServerDispatcher(Node):
         
         # Geofence command publishers for each robot
         self.geofence_publishers = {}
+        
+        # Dependency to be injected
+        self.robot_manager = None
 
     def send_command(self, target: str, command: str):
         msg = String()
@@ -161,18 +162,13 @@ class ServerDispatcher(Node):
             data = json.loads(msg.data)
             rid = data.get('robot_id', 'unknown')
             state = data.get('state', 'unknown')
-            self.robot_states[rid] = state
-
             self._ensure_battery_subscription(rid)
 
-            # Compose payload for broadcast
-            payload = {"robot_id": rid, "state": state}
-            battery = self.robot_batteries.get(rid)
-            if battery is not None:
-                payload["battery_voltage"] = battery
-
-            loop = asyncio.get_running_loop()
-            loop.create_task(manager.broadcast(Channel.ROBOTS, payload))
+            battery = self.robot_batteries.get(rid, 100.0)
+            
+            if self.robot_manager:
+                self.robot_manager.set_battery(rid, battery)
+                self.robot_manager.set_state(rid, state)
 
         except Exception as e:
             self.get_logger().error(f"Failed to parse status: {e}")
@@ -233,26 +229,23 @@ class ServerDispatcher(Node):
 
     def _battery_callback(self, robot_id: str, msg):
         if hasattr(msg, 'battery_voltage'):
-            self.robot_batteries[robot_id] = float(getattr(msg, 'battery_voltage', 0.0))
+            level = float(getattr(msg, 'battery_voltage', 0.0))
+            self.robot_batteries[robot_id] = level
+            if self.robot_manager:
+                self.robot_manager.set_battery(robot_id=robot_id, level=level)
             self._push_robot_state(robot_id)
 
     def _push_robot_state(self, robot_id: str):
-        state = self.robot_states.get(robot_id)
-        if not state:
+        if not self.robot_manager:
+            return
+            
+        robot = self.robot_manager.get(robot_id)
+        if not robot:
             return
 
-        payload = {"robot_id": robot_id, "state": state}
-        battery = self.robot_batteries.get(robot_id)
-        if battery is not None:
-            payload["battery_voltage"] = battery
-
-        try:
-            if self._loop is None or self._loop.is_closed():
-                self._loop = asyncio.get_running_loop()
-            asyncio.run_coroutine_threadsafe(manager.broadcast(channel=Channel.ROBOTS, payload=payload), self._loop)
-        except RuntimeError:
-            # No running loop yet; will send when next status update occurs
-            pass
+        battery = self.robot_batteries.get(robot_id, 100.0)
+        robot.set_battery(battery)
+        robot.send_ws_update()  
 
     def publish_goal_pose(self, robot_id: str, x: float, y: float, theta: float) -> bool:
         try:
@@ -379,6 +372,8 @@ class ServerDispatcher(Node):
     def set_start_position(self, robot_id: str, x: float, y: float, theta: float = 0.0):
         """Store the start position for a robot"""
         self.start_positions[robot_id] = {"x": x, "y": y, "theta": theta}
+        if self.robot_manager:
+            self.robot_manager.update_start_position(robot_id, x, y, theta)
         self.get_logger().info(f"Stored start position for {robot_id}: x={x:.3f}, y={y:.3f}, theta={theta:.3f}")
 
     def get_start_position(self, robot_id: str) -> dict | None:

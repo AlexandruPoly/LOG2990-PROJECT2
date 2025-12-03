@@ -103,8 +103,8 @@ export class HistoryPageComponent {
           return (ad - bd) * dir;
         }
         case 'distance': {
-          const ad = a.distance ?? 0;
-          const bd = b.distance ?? 0;
+          const ad = a.distance_traveled ?? 0;
+          const bd = b.distance_traveled ?? 0;
           return (ad - bd) * dir;
         }
         default:

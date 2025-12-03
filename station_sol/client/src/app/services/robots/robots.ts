@@ -1,34 +1,59 @@
-import { Injectable, OnDestroy } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Injectable, OnDestroy, signal, computed } from '@angular/core';
+import { Observable, Subscription } from 'rxjs';
 import { tap } from 'rxjs/operators';
-import { WsRobotStatus } from 'types/websocket';
-import { WebSocketManagerService } from '@app/services/websocket/websocket-manager.service';
+import { RobotsSocketService } from '@app/services/websocket/robots-socket.service';
+import { WsRobot } from 'types/websocket';
 
 @Injectable({ providedIn: 'root' })
 export class RobotsService implements OnDestroy {
-  robots: WsRobotStatus[] = [];
+  private robotsMap = signal<Map<string, WsRobot>>(new Map());
 
-  constructor(private wsManager: WebSocketManagerService) {
-    console.log('[RobotsService] initialized');
+  readonly robots = computed(() => Array.from(this.robotsMap().values()));
+
+  private wsSubscription?: Subscription;
+
+  constructor(private robotsSocket: RobotsSocketService) {
+    console.log('[RobotsService] Initialized');
   }
 
-  connect(): Observable<WsRobotStatus> {
-    return this.wsManager.connect<WsRobotStatus>('robots').pipe(
+  connect(): Observable<WsRobot> {
+    if (this.wsSubscription) {
+      return this.robotsSocket.connect();
+    }
+
+    const stream$ = this.robotsSocket.connect().pipe(
       tap({
-        next: (robot) => {
-          if (robot.robot_id === 'limo1') {
-            this.robots[0] = robot;
-          } else if (robot.robot_id === 'limo2') {
-            this.robots[1] = robot;
-          }
-        },
+        next: (robot) => this.handleRobotUpdate(robot),
         error: (err) => console.error('[RobotsService] WebSocket error:', err),
         complete: () => console.log('[RobotsService] WebSocket closed'),
       }),
     );
+
+    this.wsSubscription = stream$.subscribe();
+
+    return stream$;
   }
 
-  disconnect(): void {}
+  private handleRobotUpdate(robot: WsRobot): void {
+    if (!robot || !robot.robot_id) return;
+
+    this.robotsMap.update((currentMap) => {
+      const newMap = new Map(currentMap);
+      newMap.set(robot.robot_id, robot);
+      return newMap;
+    });
+  }
+
+  getRobotById(id: string) {
+    return computed(() => this.robotsMap().get(id));
+  }
+
+  disconnect(): void {
+    if (this.wsSubscription) {
+      this.wsSubscription.unsubscribe();
+      this.wsSubscription = undefined;
+    }
+  }
 
   ngOnDestroy(): void {
     this.disconnect();

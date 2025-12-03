@@ -29,6 +29,7 @@ class MapManager(Node):
         self.tf_buffer = Buffer()
         self.tf_listener = TransformListener(self.tf_buffer, self)
         self.target_frame = 'world'
+        self.robot_manager = None
 
         qos_map = QoSProfile(
             reliability=ReliabilityPolicy.RELIABLE,
@@ -217,15 +218,6 @@ class MapManager(Node):
             elif not transform_succeeded:
                 self.get_logger().warn(f"Waiting for TF to record start position for {robot}")
 
-        payload = {
-            "robot": robot,
-            "x": x,
-            "y": y,
-            "yaw": yaw,
-            "frame_id": world_pose.header.frame_id
-        }
-
-        asyncio.run_coroutine_threadsafe(
-            manager.broadcast(Channel.ROBOTS_POSE, payload),
-            self.loop,
-        )
+        # Update robot manager which handles WS broadcast
+        if self.robot_manager:
+            self.robot_manager.update_pose(robot, x, y, yaw)

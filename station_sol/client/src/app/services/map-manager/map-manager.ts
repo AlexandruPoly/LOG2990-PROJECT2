@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
 import { MapsSocketService } from '@app/services/websocket/maps-socket.service';
-import { RobotsPoseSocketService } from '@app/services/websocket/robots-pose-socket.service';
+import { RobotsService } from '@app/services/robots/robots';
 import { TrajectoryService } from '@app/services/state/trajectory.service';
 import { Waypoint } from '@app/models/api-types';
-import { WsMapUpdate, WsRobotPose } from 'types/websocket';
+import { WsMapUpdate, WsRobot } from 'types/websocket';
 import { Subscription } from 'rxjs';
 
 // Interfaces claires pour le typage
@@ -30,7 +30,7 @@ export class MapManagerService {
   private offscreenCanvas: HTMLCanvasElement | null = null;
 
   map: WsMapUpdate | null = null;
-  poses: Record<string, WsRobotPose | null> = { limo1: null, limo2: null };
+  poses: Record<string, WsRobot | null> = { limo1: null, limo2: null };
 
   // Store start positions (World Coordinates)
   startPoses: Record<string, { x: number; y: number } | null> = {
@@ -69,7 +69,7 @@ export class MapManagerService {
 
   constructor(
     private mapsSocket: MapsSocketService,
-    private posesSocket: RobotsPoseSocketService,
+    private robotsService: RobotsService,
     private trajectoryService: TrajectoryService,
   ) {
     this.initializeWebsocketSubscriptions();
@@ -95,8 +95,8 @@ export class MapManagerService {
     );
 
     this.sub.add(
-      this.posesSocket.connect().subscribe((pose) => {
-        this.updatePose(pose);
+      this.robotsService.connect().subscribe((robot) => {
+        this.updatePose(robot);
         this.draw(); // On redessine juste, sans recalculer les pixels de la map
       }),
     );
@@ -161,13 +161,16 @@ export class MapManagerService {
     this.draw();
   }
 
-  updatePose(pose: WsRobotPose) {
-    this.poses[pose.robot] = pose;
+  updatePose(robot: WsRobot) {
+    this.poses[robot.robot_id] = robot;
 
     // NEW: Capture the very first pose as the "Start" point
-    if (!this.startPoses[pose.robot]) {
-      this.startPoses[pose.robot] = { x: pose.x, y: pose.y };
-      console.log(`Start position captured for ${pose.robot}:`, this.startPoses[pose.robot]);
+    if (!this.startPoses[robot.robot_id]) {
+      this.startPoses[robot.robot_id] = { x: robot.pose.x, y: robot.pose.y };
+      console.log(
+        `Start position captured for ${robot.robot_id}:`,
+        this.startPoses[robot.robot_id],
+      );
     }
 
     // Optimization: Only draw if we are not dragging/calculating something heavy
@@ -232,9 +235,9 @@ export class MapManagerService {
       scaledH,
     );
 
-  // Draw map label in top-left of map area
-  const singleLabel = this.map?.robot || 'map';
-  this.drawMapLabel(ctx, singleLabel, this.transform.offsetX + 8, this.transform.offsetY + 18);
+    // Draw map label in top-left of map area
+    const singleLabel = this.map?.robot || 'map';
+    this.drawMapLabel(ctx, singleLabel, this.transform.offsetX + 8, this.transform.offsetY + 18);
 
     return ctx;
   }
@@ -272,15 +275,15 @@ export class MapManagerService {
     });
   }
 
-  renderRobot(ctx: CanvasRenderingContext2D, pose: WsRobotPose) {
-    const screenPos = this.worldToCanvas(pose.x, pose.y);
+  renderRobot(ctx: CanvasRenderingContext2D, robot: WsRobot) {
+    const screenPos = this.worldToCanvas(robot.pose.x, robot.pose.y);
     if (!screenPos) return;
 
     ctx.save();
     ctx.translate(screenPos.x, screenPos.y);
-    ctx.rotate(-pose.yaw);
+    ctx.rotate(-robot.pose.yaw);
 
-    const color = this.COLORS[pose.robot as keyof typeof this.COLORS] || '#aaaaaa';
+    const color = this.COLORS[robot.robot_id as keyof typeof this.COLORS] || '#aaaaaa';
 
     ctx.fillStyle = color;
     ctx.beginPath();
@@ -289,7 +292,7 @@ export class MapManagerService {
     ctx.lineTo(-10, -6);
     ctx.fill();
 
-    if (this.selectedRobot === pose.robot) {
+    if (this.selectedRobot === robot.robot_id) {
       ctx.lineWidth = 3;
       ctx.strokeStyle = this.COLORS.highlight;
       ctx.stroke();
@@ -336,40 +339,40 @@ export class MapManagerService {
       // Calculer l'aire en temps réel (conversion en coordonnées monde)
       const startWorld = this.canvasClickToWorld(this.fenceDraftStartPixels.x, this.fenceDraftStartPixels.y);
       const endWorld = this.canvasClickToWorld(this.fenceDraftCurrentPixels.x, this.fenceDraftCurrentPixels.y);
-      
+
       ctx.save();
-      
+
       if (startWorld && endWorld) {
         const width = Math.abs(endWorld.x - startWorld.x);
         const height = Math.abs(endWorld.y - startWorld.y);
         const area = width * height;
-        
+
         // Couleur: rouge si trop petit, bleu pendant le dessin
         const isTooSmall = area < 4.0;
         ctx.strokeStyle = isTooSmall ? '#ff0000' : '#3498db';
         ctx.fillStyle = isTooSmall ? 'rgba(255, 0, 0, 0.1)' : 'rgba(52, 152, 219, 0.1)';
-        
+
         ctx.lineWidth = 2;
         ctx.setLineDash([5, 5]);
         ctx.strokeRect(x, y, w, h);
         ctx.fillRect(x, y, w, h);
-        
+
         // Afficher les dimensions en temps réel
         ctx.font = '14px Arial';
         ctx.fillStyle = isTooSmall ? '#ff0000' : '#3498db';
         ctx.textAlign = 'center';
-        
+
         const centerX = x + w / 2;
         const centerY = y + h / 2;
-        
+
         ctx.fillText(`${width.toFixed(1)} m × ${height.toFixed(1)} m`, centerX, centerY - 10);
         ctx.fillText(`Aire: ${area.toFixed(2)} m²`, centerX, centerY + 10);
-        
+
         if (isTooSmall) {
           ctx.fillText('Trop petit (min: 4.00 m²)', centerX, centerY + 30);
         }
       }
-      
+
       ctx.restore();
       return; // Ne pas dessiner le geofence permanent si on est en train de dessiner
     }
@@ -389,12 +392,12 @@ export class MapManagerService {
     const h = Math.abs(p2.y - p1.y);
 
     // Vérifier robot en dehors
-    const anyRobotOutside = ['limo1', 'limo2'].some(robotId => 
+    const anyRobotOutside = ['limo1', 'limo2'].some(robotId =>
       this.isRobotOutsideGeofence(robotId)
     );
 
     ctx.save();
-    
+
     // Couleur: rouge si violation, vert si tous dedans
     ctx.strokeStyle = anyRobotOutside ? this.COLORS.geofenceViolation : this.COLORS.geofence;
     ctx.lineWidth = 3;
@@ -402,8 +405,8 @@ export class MapManagerService {
     ctx.strokeRect(x, y, w, h);
 
     // Remplissage semi-transparent
-    ctx.fillStyle = anyRobotOutside 
-      ? 'rgba(255, 0, 0, 0.05)' 
+    ctx.fillStyle = anyRobotOutside
+      ? 'rgba(255, 0, 0, 0.05)'
       : 'rgba(46, 204, 113, 0.05)';
     ctx.fillRect(x, y, w, h);
 
@@ -415,11 +418,11 @@ export class MapManagerService {
     ctx.font = '14px Arial';
     ctx.fillStyle = anyRobotOutside ? '#ff0000' : '#2ecc71';
     ctx.textAlign = 'center';
-    
+
     // Texte au centre du geofence
     const centerX = x + w / 2;
     const centerY = y + h / 2;
-    
+
     ctx.fillText(`${width.toFixed(1)} m × ${height.toFixed(1)} m`, centerX, centerY - 10);
     ctx.fillText(`Aire: ${area.toFixed(2)} m²`, centerX, centerY + 10);
 
@@ -433,7 +436,7 @@ export class MapManagerService {
 
     // Get selected robot position (or default to limo1)
     const robotId = this.selectedRobot || 'limo1';
-    const robotPose = this.poses[robotId];
+    const robot = this.poses[robotId];
 
     // Draw line from robot to first waypoint and between waypoints
     ctx.strokeStyle = '#9b59b6'; // Purple
@@ -442,10 +445,10 @@ export class MapManagerService {
     ctx.beginPath();
 
     // Start from robot position if available
-    if (robotPose) {
-      const robotScreen = this.worldToCanvas(robotPose.x, robotPose.y);
+    if (robot) {
+      const robotScreen = this.worldToCanvas(robot.pose.x, robot.pose.y);
       if (robotScreen) {
-        ctx.moveTo(robotScreen.x, robotScreen.y);        
+        ctx.moveTo(robotScreen.x, robotScreen.y);
       }
     }
 
@@ -577,7 +580,7 @@ export class MapManagerService {
 
   handleCanvasMouseDown(event: MouseEvent) {
     if (!this.canvas || this.clickMode !== 'geofence') return;
-    
+
     const rect = this.canvas.getBoundingClientRect();
     const px = event.clientX - rect.left;
     const py = event.clientY - rect.top;
@@ -597,7 +600,7 @@ export class MapManagerService {
 
   handleCanvasMouseMove(event: MouseEvent) {
     if (!this.canvas || !this.isDrawingGeofence || !this.fenceDraftStartPixels) return;
-    
+
     const rect = this.canvas.getBoundingClientRect();
     const px = event.clientX - rect.left;
     const py = event.clientY - rect.top;
@@ -609,7 +612,7 @@ export class MapManagerService {
 
   handleCanvasMouseUp(event: MouseEvent) {
     if (!this.canvas || !this.isDrawingGeofence || !this.fenceDraftStartPixels) return;
-    
+
     const rect = this.canvas.getBoundingClientRect();
     const px = event.clientX - rect.left;
     const py = event.clientY - rect.top;
@@ -626,7 +629,7 @@ export class MapManagerService {
       const width = Math.abs(endWorld.x - startWorld.x);
       const height = Math.abs(endWorld.y - startWorld.y);
       const area = width * height;
-      
+
       // Vérifier l'aire minimale de 4 m²
       if (area < 4.0) {
         alert(`⚠️ Zone trop petite!\n\nAire actuelle: ${area.toFixed(2)} m²\nAire minimale requise: 4.00 m²\n\nVeuillez dessiner une zone plus grande.`);
@@ -637,17 +640,17 @@ export class MapManagerService {
           x2: endWorld.x,
           y2: endWorld.y,
         };
-        
+
         console.log(`Geofence définie: ${width.toFixed(2)}m x ${height.toFixed(2)}m = ${area.toFixed(2)} m²`);
-        
+
         // Envoyer le geofence au serveur
         this.sendGeofenceToServer();
-        
+
         // Vérifier si les robots sont à l'extérieur et les ramener si nécessaire
         this.checkRobotsGeofenceAndReturn();
       }
     }
-    
+
     // Réinitialiser l'état du dessin
     this.isDrawingGeofence = false;
     this.fenceDraftStartPixels = null;
@@ -656,9 +659,9 @@ export class MapManagerService {
   }
 
   getRobotAtPixel(px: number, py: number): string | null {
-    for (const [name, pose] of Object.entries(this.poses)) {
-      if (!pose) continue;
-      const screenPos = this.worldToCanvas(pose.x, pose.y);
+    for (const [name, robot] of Object.entries(this.poses)) {
+      if (!robot) continue;
+      const screenPos = this.worldToCanvas(robot.pose.x, robot.pose.y);
       if (!screenPos) continue;
 
       const dx = px - screenPos.x;
@@ -677,8 +680,8 @@ export class MapManagerService {
 
   isRobotOutsideGeofence(robot: string): boolean {
     if (!this.geofenceWorld) return false;
-    const pose = this.poses[robot];
-    if (!pose) return false;
+    const robotObj = this.poses[robot];
+    if (!robotObj) return false;
 
     // Comparaison facile : tout le monde est en METRES maintenant
     const minX = Math.min(this.geofenceWorld.x1, this.geofenceWorld.x2);
@@ -686,14 +689,19 @@ export class MapManagerService {
     const minY = Math.min(this.geofenceWorld.y1, this.geofenceWorld.y2);
     const maxY = Math.max(this.geofenceWorld.y1, this.geofenceWorld.y2);
 
-    return pose.x < minX || pose.x > maxX || pose.y < minY || pose.y > maxY;
+    return (
+      robotObj.pose.x < minX ||
+      robotObj.pose.x > maxX ||
+      robotObj.pose.y < minY ||
+      robotObj.pose.y > maxY
+    );
   }
 
   private sendGeofenceToServer() {
     if (!this.geofenceWorld) return;
-    
+
     const apiUrl = this.getApiBaseUrl();
-    
+
     fetch(`${apiUrl}/robots/geofence`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -708,12 +716,12 @@ export class MapManagerService {
 
   private deleteGeofence() {
     if (!this.geofenceWorld) return;
-    
+
     const apiUrl = this.getApiBaseUrl();
-    
+
     // Supprimer le geofence localement
     this.geofenceWorld = null;
-    
+
     // Envoyer la suppression au serveur
     fetch(`${apiUrl}/robots/geofence`, {
       method: 'DELETE',
@@ -724,32 +732,33 @@ export class MapManagerService {
         console.log('Geofence supprimé du serveur:', data);
       })
       .catch((err) => console.error('Erreur suppression geofence:', err));
-    
+
     // Redessiner pour enlever le geofence visuel
     this.draw();
   }
 
   private checkRobotsGeofenceAndReturn() {
     if (!this.geofenceWorld) return;
-    
+
     // Vérifier chaque robot
     ['limo1', 'limo2'].forEach((robotId) => {
       if (this.isRobotOutsideGeofence(robotId)) {
         console.log(`${robotId} est en dehors du geofence, envoi vers la zone...`);
-        
+
         // Calculer le point le plus proche à l'intérieur du geofence
-        const pose = this.poses[robotId];
-        if (!pose) return;
-        
+        const wsRobot = this.poses[robotId];
+        if (!wsRobot) return;
+        if (!wsRobot.pose) return;
+
         const minX = Math.min(this.geofenceWorld!.x1, this.geofenceWorld!.x2);
         const maxX = Math.max(this.geofenceWorld!.x1, this.geofenceWorld!.x2);
         const minY = Math.min(this.geofenceWorld!.y1, this.geofenceWorld!.y2);
         const maxY = Math.max(this.geofenceWorld!.y1, this.geofenceWorld!.y2);
-        
+
         // Clamper la position du robot aux limites du geofence
-        const targetX = Math.max(minX, Math.min(maxX, pose.x));
-        const targetY = Math.max(minY, Math.min(maxY, pose.y));
-        
+        const targetX = Math.max(minX, Math.min(maxX, wsRobot.pose.x));
+        const targetY = Math.max(minY, Math.min(maxY, wsRobot.pose.y));
+
         // Envoyer le robot vers ce point
         this.sendReturnToGeofence(robotId, targetX, targetY);
       }
@@ -758,9 +767,9 @@ export class MapManagerService {
 
   private sendReturnToGeofence(robotId: string, x: number, y: number) {
     const apiUrl = this.getApiBaseUrl();
-    
+
     console.log(`Envoi ${robotId} vers le geofence: x=${x.toFixed(2)}, y=${y.toFixed(2)}`);
-    
+
     fetch(`${apiUrl}/robots/goal_pose`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
