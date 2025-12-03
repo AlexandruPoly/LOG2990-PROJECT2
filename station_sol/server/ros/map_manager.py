@@ -194,6 +194,9 @@ class MapManager(Node):
         # Transformer vers world
         world_pose = self._to_world(msg)
         
+        # Check if transform succeeded (frame_id should be 'world')
+        transform_succeeded = (world_pose.header.frame_id == self.target_frame)
+        
         x = world_pose.pose.position.x
         y = world_pose.pose.position.y
 
@@ -205,17 +208,21 @@ class MapManager(Node):
         )
 
         # Premier pose -> on « lock » la position de départ côté serveur
+        # Only record if transform succeeded to ensure world coordinates
         if robot not in self.start_positions_recorded:
-            if self.server_dispatcher is not None:
+            if transform_succeeded and self.server_dispatcher is not None:
                 self.server_dispatcher.set_start_position(robot, x, y, yaw)
                 self.start_positions_recorded.add(robot)
+                self.get_logger().info(f"Start position recorded for {robot}: x={x:.3f}, y={y:.3f} (world)")
+            elif not transform_succeeded:
+                self.get_logger().warn(f"Waiting for TF to record start position for {robot}")
 
         payload = {
             "robot": robot,
             "x": x,
             "y": y,
             "yaw": yaw,
-            "frame_id": self.target_frame
+            "frame_id": world_pose.header.frame_id
         }
 
         asyncio.run_coroutine_threadsafe(

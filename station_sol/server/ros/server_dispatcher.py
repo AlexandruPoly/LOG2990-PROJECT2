@@ -350,6 +350,13 @@ class ServerDispatcher(Node):
 
     def send_trajectory(self, robot_id: str, waypoints: list[dict]) -> bool:
         try:
+            # Log each waypoint for debugging
+            self.get_logger().info(f"=" * 50)
+            self.get_logger().info(f"SENDING TRAJECTORY TO {robot_id}")
+            for i, wp in enumerate(waypoints):
+                self.get_logger().info(f"  WP[{i+1}]: x={wp.get('x', 0):.4f}, y={wp.get('y', 0):.4f}, theta={wp.get('theta', 0):.4f}")
+            self.get_logger().info(f"=" * 50)
+            
             msg = String()
             msg.data = json.dumps({
                 "target": robot_id,
