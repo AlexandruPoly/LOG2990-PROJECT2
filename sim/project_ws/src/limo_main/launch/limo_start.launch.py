@@ -127,6 +127,7 @@ def launch_setup(context, *args, **kwargs):
         parameters=[{'use_sim_time': use_sim}]
     )
     
+    nav_config_name = 'nav2_multirobot_params_sim.yaml' if use_sim else 'nav2_multirobot_params.yaml'
     navigation_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             os.path.join(pkg_limo_main, 'launch', 'navigation.launch.py')
@@ -135,7 +136,7 @@ def launch_setup(context, *args, **kwargs):
             'namespace': namespace,
             'use_sim_time': 'true' if use_sim else 'false',
             'autostart': 'true',
-            'params_file': os.path.join(pkg_limo_main, 'config', 'nav2_multirobot_params.yaml'),
+            'params_file': os.path.join(pkg_limo_main, 'config', nav_config_name),
             'use_composition': 'False',
             'use_respawn': 'False',
         }.items()
