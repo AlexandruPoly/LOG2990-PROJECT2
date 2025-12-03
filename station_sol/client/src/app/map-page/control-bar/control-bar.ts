@@ -26,7 +26,7 @@ export class ControlBarComponent implements OnInit, OnDestroy {
     private robotsService: RobotsService,
     private trajectoryService: TrajectoryService,
     private mapManager: MapManagerService,
-  ) {}
+  ) { }
 
   isRunning = false;
   private robotSubscription?: Subscription;
@@ -55,10 +55,8 @@ export class ControlBarComponent implements OnInit, OnDestroy {
   toggleStartFinishMission() {
     this.isRunning = !this.isRunning;
 
-    const payload = { robot_ids: ['all'] };
-
     if (this.isRunning) {
-      this.robotApi.startMission(payload).subscribe({
+      this.robotApi.startMission().subscribe({
         next: (response) => console.log('Mission started:', response),
         error: (error) => {
           console.error('Error starting mission:', error);
@@ -66,7 +64,7 @@ export class ControlBarComponent implements OnInit, OnDestroy {
         },
       });
     } else {
-      this.robotApi.stopMission(payload).subscribe({
+      this.robotApi.stopMission().subscribe({
         next: (response) => console.log('Mission finished:', response),
         error: (error) => {
           console.error('Error finishing mission:', error);
@@ -132,24 +130,10 @@ export class ControlBarComponent implements OnInit, OnDestroy {
     });
   }
 
-  stopAll() {
-    this.robotApi.stopMission({ robot_ids: ['all'] }).subscribe({
-      next: (res) => console.log('Stop all sent:', res),
-      error: (err) => {
-        console.error('Error stopping robots:', err);
-        alert("Erreur lors de l'arrêt des robots");
-      },
-    });
-  }
-
   p2p() {
-    const targetId = this.selectedRobotId ?? 'all';
-    this.robotApi.p2p([targetId]).subscribe({
-      next: (response) => {
-        console.log('P2P command sent:', response);
-      },
-      error: (error) => {
-        console.error('Error sending P2P command:', error);
+    this.robotApi.p2p().subscribe({
+      next: () => {
+        console.log('P2P command sent:');
       },
     });
   }
