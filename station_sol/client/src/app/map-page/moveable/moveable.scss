@@ -78,7 +78,7 @@
 .drag-icon {
   position: fixed;
   top: vars.$spacing-xs;
-  left: vars.$spacing-md;
+  left: vars.$spacing-md/2;
   z-index: vars.$z-tooltip;
   pointer-events: auto;
 }

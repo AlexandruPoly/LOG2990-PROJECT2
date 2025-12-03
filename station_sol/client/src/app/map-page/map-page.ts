@@ -9,7 +9,6 @@ import { ControlBarComponent } from './control-bar/control-bar';
 import type { WsLogMessage } from 'types/websocket';
 import { Subscription } from 'rxjs';
 import { LogsSocketService } from '@app/services/websocket/logs-socket.service';
-import { RobotsService } from '@app/services/robots/robots';
 import { PresenceSocketService } from '@app/services/websocket/presence-socket.service';
 import { WsRobot } from 'types/websocket';
 import { RobotStatePipe } from '@app/pipes/robot-state.pipe';
@@ -49,7 +48,6 @@ export class MapPageComponent implements OnInit, AfterViewInit, OnDestroy {
     private logsSocket: LogsSocketService,
     private presenceSocket: PresenceSocketService,
     public mapManager: MapManagerService,
-    public robotsService: RobotsService,
   ) {}
 
   ngOnInit() {
@@ -71,17 +69,11 @@ export class MapPageComponent implements OnInit, AfterViewInit, OnDestroy {
     );
 
     this.sub.add(
-      this.robotsSocket.connect().subscribe({
-        next: (robot: WsRobotStatus) => {
-          if (robot.robot_id === 'limo1') {
-            this.robots[0] = robot;
-          } else if (robot.robot_id === 'limo2') {
-            this.robots[1] = robot;
-          }
+      this.robotsService.connect().subscribe({
+        next: (robot: WsRobot) => {
           if (!this.selectedRobotId && !this.mapManager.currentSelectedRobot) {
             this.mapManager.selectRobot(robot.robot_id);
           }
-          this.robotsService.checkBatteryAndTrigger(robot);
         },
       }),
     );
@@ -147,11 +139,11 @@ export class MapPageComponent implements OnInit, AfterViewInit, OnDestroy {
     this.mapManager.selectRobot(robotId);
   }
 
-  getBatteryPercent(robot: WsRobot | undefined): number | null {
+  getBatteryPercent(robot: WsRobot | undefined): string | null {
     if (!robot) return null;
     const pct = this.robotsService.batteryPercent(robot);
     if (pct == null) return null;
     // convert 0-1 float to integer percent (0-100), keep only integer part
-    return Math.round(pct * 100);
+    return `${Math.round(pct*100)}`;
   }
 }

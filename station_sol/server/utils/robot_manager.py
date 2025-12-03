@@ -16,7 +16,7 @@ class Robot:
         self.start_position: Optional[dict] = None
         self.pose: dict = {"x": 0.0, "y": 0.0, "yaw": 0.0}
         self.state: RobotState = RobotState.WAITING
-        self.battery_level: float = 100.0
+        self.battery_level: float = 1.0
         self.trajectory: list = []
 
     def update_pose(self, x: float, y: float, theta: float) -> None:
@@ -54,7 +54,7 @@ class Robot:
         self.start_position = None
         self.pose = {"x": 0.0, "y": 0.0, "yaw": 0.0}
         self.state = RobotState.WAITING
-        self.battery_level = 100.0
+        self.battery_level = 1.0
         self.trajectory = []
         self.send_ws_update()
 

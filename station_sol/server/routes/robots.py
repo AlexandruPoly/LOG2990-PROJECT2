@@ -180,15 +180,4 @@ def clear_geofence(request: Request):
 
 @router.post("/return_to_base")
 async def return_to_base(req: schemas.ReturnToBaseRequest, server_node=Depends(get_server_node)):
-    start_pos = server_node.get_start_position(req.robot_id)
-    
-    if not start_pos:
-        raise HTTPException(status_code=404, detail=f"No start position for {req.robot_id}")
-    
-    success = server_node.publish_goal_pose(
-        req.robot_id, start_pos['x'], start_pos['y'], start_pos.get('theta', 0.0)
-    )
-    
-    if success:
-        return {"status": "sent", "robot_id": req.robot_id, "target": start_pos}
-    raise HTTPException(status_code=500, detail="Failed to publish return command")
+    return _send_command(server_node, [req.robot_id], "RETURN_TO_BASE")

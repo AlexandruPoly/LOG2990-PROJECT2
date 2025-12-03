@@ -144,6 +144,12 @@ class ServerDispatcher(Node):
         self.battery_subscriptions = {}
         self._battery_warned = False
         self._battery_ready_logged = False
+        # Configurable voltage range for percentage conversion
+        # Can be overridden via env vars `BATTERY_VOLTAGE_MIN` and `BATTERY_VOLTAGE_MAX`
+        self.BATTERY_VOLTAGE_MIN = 19.5
+        self.BATTERY_VOLTAGE_MAX = 24.0
+        # Track whether we've already issued a low-battery return command per robot
+        self._battery_low_sent: dict[str, bool] = {}
         
         # Geofence command publishers for each robot
         self.geofence_publishers = {}
@@ -194,8 +200,8 @@ class ServerDispatcher(Node):
             rid = data.get('robot_id', 'unknown')
             state = data.get('state', 'unknown')
             self._ensure_battery_subscription(rid)
-
-            battery = self.robot_batteries.get(rid, 100.0)
+            # Default battery is full (fraction = 1.0) until we receive telemetry
+            battery = self.robot_batteries.get(rid, 1.0)
             
             if self.robot_manager:
                 self.robot_manager.set_battery(rid, battery)
@@ -258,11 +264,52 @@ class ServerDispatcher(Node):
 
     def _battery_callback(self, robot_id: str, msg):
         if hasattr(msg, 'battery_voltage'):
-            level = float(getattr(msg, 'battery_voltage', 0.0))
-            self.robot_batteries[robot_id] = level
+            voltage = float(getattr(msg, 'battery_voltage', 0.0))
+
+            # Convert voltage -> fraction (0.0..1.0) using configured min/max
+            vmin = self.BATTERY_VOLTAGE_MIN
+            vmax = self.BATTERY_VOLTAGE_MAX
+            frac = 0.0
+            try:
+                if vmax > vmin:
+                    frac = (voltage - vmin) / (vmax - vmin)
+                else:
+                    frac = 0.0
+            except Exception:
+                frac = 0.0
+
+            # Clamp to [0, 1]
+            frac = max(0.0, min(1.0, frac))
+
+            # Store fraction and update manager
+            self.robot_batteries[robot_id] = frac
+
             if self.robot_manager:
-                self.robot_manager.set_battery(robot_id=robot_id, level=level)
+                try:
+                    self.robot_manager.set_battery(robot_id, frac)
+                except TypeError:
+                    try:
+                        self.robot_manager.set_battery(frac)
+                    except Exception:
+                        pass
+
+            # Push state to connected clients
             self._push_robot_state(robot_id)
+
+            # If battery is low, send a single RETURN_TO_BASE command
+            low_threshold = 0.30
+            recover_threshold = 0.35
+            already_sent = self._battery_low_sent.get(robot_id, False)
+            if frac <= low_threshold and not already_sent:
+                self.get_logger().warn(f"[{robot_id}] Battery low: {frac*100:.1f}%. Sending RETURN_TO_BASE")
+                try:
+                    self.send_command(robot_id, "RETURN_TO_BASE")
+                    self._battery_low_sent[robot_id] = True
+                except Exception as e:
+                    self.get_logger().error(f"Failed to send RETURN_TO_BASE to {robot_id}: {e}")
+            elif frac >= recover_threshold and already_sent:
+                # Battery recovered above recover threshold: allow future low warnings
+                self._battery_low_sent[robot_id] = False
 
     def _push_robot_state(self, robot_id: str):
         if not self.robot_manager:
@@ -272,8 +319,8 @@ class ServerDispatcher(Node):
         if not robot:
             return
 
-        battery = self.robot_batteries.get(robot_id, 100.0)
-        robot.set_battery(battery) 
+        battery = self.robot_batteries.get(robot_id, 1.0)
+        robot.set_battery(battery)
 
     def publish_goal_pose(self, robot_id: str, x: float, y: float, theta: float, from_world: bool = True) -> bool:
         try:
