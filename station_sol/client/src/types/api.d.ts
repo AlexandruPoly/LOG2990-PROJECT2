@@ -313,11 +313,6 @@ export interface components {
             /** Robot Ids */
             robot_ids: string[];
         };
-        /** P2PRequest */
-        P2PRequest: {
-            /** Robot Ids */
-            robot_ids: string[];
-        };
         /** ReturnToBaseRequest */
         ReturnToBaseRequest: {
             /** Robot Id */
@@ -638,16 +633,14 @@ export interface operations {
     };
     p2p_robots_p2p_post: {
         parameters: {
-            query?: never;
+            query: {
+                req: null;
+            };
             header?: never;
             path?: never;
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["P2PRequest"];
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description Successful Response */
             200: {

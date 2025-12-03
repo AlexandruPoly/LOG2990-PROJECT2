@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 from typing import Optional
 
+from websocket.manager_ws import manager, Channel
 from rclpy.node import Node
 from rclpy.action import ActionClient
 from rclpy.time import Time
@@ -193,6 +194,12 @@ class ServerDispatcher(Node):
         msg.data = json.dumps({"target": target, "command": command})
         self.publisher.publish(msg)
         self.get_logger().info(f"Published {command} to {target}")
+    
+    def send_p2p_command(self, command: str):
+        msg = String()
+        msg.data = json.dumps({"target": "limo1", "command": "GO_TO_ROBOT", "target_robot": "limo2"})
+        self.publisher.publish(msg)
+        self.get_logger().info(f"Published GO_TO_ROBOT to limo1")
 
     def status_callback(self, msg: String):
         try:
@@ -220,15 +227,17 @@ class ServerDispatcher(Node):
             
             self.get_logger().info(f"Received message from {robot_id}: [{msg_type}] {content}")
             
-            # Send message to all connected clients via WebSocket
             payload = {
+                "robot": robot_id,
                 "type": msg_type,
                 "content": content
             }
-            
-            loop = asyncio.get_running_loop()
-            loop.create_task(manager_ws.send_message(payload))
-            
+
+            # Broadcast on the MESSAGES channel
+            asyncio.create_task(
+                manager.broadcast(Channel.MESSAGES, payload)
+            )
+
         except Exception as e:
             self.get_logger().error(f"Failed to parse message: {e}")
 
