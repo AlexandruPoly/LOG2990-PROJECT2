@@ -150,6 +150,12 @@ class ServerDispatcher(Node):
         self.publisher.publish(msg)
         self.get_logger().info(f"Published {command} to {target}")
 
+    def send_p2p_command(self):
+        msg = String()
+        msg.data = json.dumps({"target": "limo1", "command": "GO_TO_ROBOT", "target_robot": "limo2"})
+        self.publisher.publish(msg)
+        self.get_logger().info(f"Published GO_TO_ROBOT to limo1")
+
     def status_callback(self, msg: String):
         try:
             data = json.loads(msg.data)
