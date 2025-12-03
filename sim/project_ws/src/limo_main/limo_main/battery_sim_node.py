@@ -28,7 +28,7 @@ class BatterySimNode(Node):
             ('publish_rate', 2.0),
             ('max_voltage', 24.0),
             ('min_voltage', 19.5),
-            ('drain_per_second', 0.05),
+            ('drain_per_second', 0.001),
             ('noise', 0.001),
         ):
             self.declare_parameter(name, default)
