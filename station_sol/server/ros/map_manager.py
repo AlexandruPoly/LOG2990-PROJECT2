@@ -29,6 +29,7 @@ class MapManager(Node):
         self.tf_buffer = Buffer()
         self.tf_listener = TransformListener(self.tf_buffer, self)
         self.target_frame = 'world'
+        self.robot_manager = None
 
         qos_map = QoSProfile(
             reliability=ReliabilityPolicy.RELIABLE,
@@ -210,15 +211,6 @@ class MapManager(Node):
                 self.server_dispatcher.set_start_position(robot, x, y, yaw)
                 self.start_positions_recorded.add(robot)
 
-        payload = {
-            "robot": robot,
-            "x": x,
-            "y": y,
-            "yaw": yaw,
-            "frame_id": self.target_frame
-        }
-
-        asyncio.run_coroutine_threadsafe(
-            manager.broadcast(Channel.ROBOTS_POSE, payload),
-            self.loop,
-        )
+        # Update robot manager which handles WS broadcast
+        if self.robot_manager:
+            self.robot_manager.update_pose(robot, x, y, yaw)

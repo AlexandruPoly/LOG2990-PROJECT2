@@ -18,3 +18,7 @@ def get_server_node(request: Request):
 
 def get_map_node(request: Request):
     return request.app.state.map_node
+
+
+def get_robot_manager(request: Request):
+    return request.app.state.robot_manager

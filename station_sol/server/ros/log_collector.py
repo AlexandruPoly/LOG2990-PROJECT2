@@ -8,6 +8,7 @@ from models.log import Log
 from database.database import add_log_db
 from websocket.manager_ws import manager, Channel
 
+
 LEVEL_MAP = {
     10: "DEBUG",
     20: "INFO",
@@ -35,6 +36,7 @@ class LogCollector(Node):
         self.subscription = self.create_subscription(
             ROSLog, "/rosout", self.listener_callback, 10
         )
+        self.robot_manager = None
 
     def listener_callback(self, msg: ROSLog):
         timestamp = datetime.fromtimestamp(msg.stamp.sec + msg.stamp.nanosec * 1e-9)
@@ -63,3 +65,9 @@ class LogCollector(Node):
             asyncio.run_coroutine_threadsafe(
                 manager.broadcast(Channel.LOGS, payload), self.loop
             )
+        
+        # Try to get limo1 robot for debug
+        if self.robot_manager:
+            robot = self.robot_manager.get("limo1")
+            if robot:
+                robot.send_ws_update()
