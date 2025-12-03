@@ -14,6 +14,7 @@ try:  # pragma: no cover
 except ImportError:  # pragma: no cover
     NavigateToPose = None
 from action_msgs.msg import GoalStatus
+
 from websocket.manager_ws import manager, Channel
 
 
@@ -181,17 +182,15 @@ class ServerDispatcher(Node):
             
             self.get_logger().info(f"Received message from {robot_id}: [{msg_type}] {content}")
             
+            # Send message to all connected clients via WebSocket
             payload = {
-                "robot": robot_id,
                 "type": msg_type,
                 "content": content
             }
-
-            # Broadcast on the MESSAGES channel
-            asyncio.create_task(
-                manager.broadcast(Channel.MESSAGES, payload)
-            )
-
+            
+            loop = asyncio.get_running_loop()
+            loop.create_task(manager_ws.send_message(payload))
+            
         except Exception as e:
             self.get_logger().error(f"Failed to parse message: {e}")
 

@@ -91,7 +91,7 @@ class TrajectoryFollowerNode(Node):
             # Create PoseStamped for each waypoint
             pose = PoseStamped()
             pose.header.stamp = self.get_clock().now().to_msg()
-            pose.header.frame_id = self.robot_frame
+            pose.header.frame_id = 'world'  # namespace
             pose.pose.position.x = x
             pose.pose.position.y = y
             pose.pose.position.z = 0.0
