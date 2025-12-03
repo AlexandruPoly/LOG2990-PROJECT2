@@ -204,6 +204,9 @@ class MapManager(Node):
         self.send_pose_update("limo2", msg)
 
     def send_pose_update(self, robot: str, msg: PoseStamped):
+        x_local = msg.pose.position.x
+        y_local = msg.pose.position.y
+
         # Transformer vers world
         world_pose = self._to_world(msg)
         
@@ -212,6 +215,7 @@ class MapManager(Node):
         
         x = world_pose.pose.position.x
         y = world_pose.pose.position.y
+
 
         # Convert quaternion to yaw
         q = world_pose.pose.orientation
@@ -232,4 +236,4 @@ class MapManager(Node):
 
         # Update robot manager which handles WS broadcast
         if self.robot_manager:
-            self.robot_manager.update_pose(robot, x, y, yaw)
+            self.robot_manager.update_pose(robot, x, y, x_local, y_local, yaw)

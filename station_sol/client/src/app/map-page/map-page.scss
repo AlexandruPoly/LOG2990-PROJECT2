@@ -5,15 +5,41 @@ h1 {
 }
 
 .robot-line {
-  display: flex;
+  display: table-row;
   align-items: center;
   justify-content: space-between;
   font-weight: vars.$font-weight-bold;
   font-size: vars.$font-size-md;
 }
 
+.robot-line * {
+  display: inline-block;
+  margin-top: 5px;
+}
+
+.robot-state {
+  display: flex;
+  align-items: center;
+  white-space: nowrap; /* keep state + battery on one line */
+}
+
+.robot-state > .battery {
+  margin-left: 70px;
+}
+
+.robot-position {
+  white-space: nowrap; /* keep X,Y on one line */
+}
+
 .robot-line .battery {
   font-weight: vars.$font-weight-bold;
+  color: vars.$gray-darkest;
+  align-items: end;
+}
+
+.values {
+  margin-left: 5px;
+  font-weight: vars.$font-weight-normal;
   color: vars.$gray-darkest;
 }
 
