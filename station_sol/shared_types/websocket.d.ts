@@ -5,7 +5,15 @@
 /* Do not modify it by hand - just update the pydantic models and then re-run the script
 */
 
-export type RobotState = "waiting" | "in_mission" | "stopped" | "identification" | "in_action" | "unknown";
+export type RobotState =
+  | "waiting"
+  | "identification"
+  | "in_mission"
+  | "stopped"
+  | "p2p"
+  | "return"
+  | "trajectory"
+  | "unknown";
 
 export interface Pose {
   x: number;
