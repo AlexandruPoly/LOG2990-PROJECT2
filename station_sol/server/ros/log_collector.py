@@ -65,9 +65,3 @@ class LogCollector(Node):
             asyncio.run_coroutine_threadsafe(
                 manager.broadcast(Channel.LOGS, payload), self.loop
             )
-        
-        # Try to get limo1 robot for debug
-        if self.robot_manager:
-            robot = self.robot_manager.get("limo1")
-            if robot:
-                robot.send_ws_update()
