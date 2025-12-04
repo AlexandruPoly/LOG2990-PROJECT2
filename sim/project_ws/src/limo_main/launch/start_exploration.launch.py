@@ -1,14 +1,4 @@
 #!/usr/bin/env python3
-"""
-Launch file pour démarrer l'exploration autonome sur un ou plusieurs robots
-Usage:
-    # Pour un seul robot
-    ros2 launch limo_main start_exploration.launch.py namespace:=limo1
-    
-    # Pour plusieurs robots (lancer plusieurs fois)
-    ros2 launch limo_main start_exploration.launch.py namespace:=limo1 &
-    ros2 launch limo_main start_exploration.launch.py namespace:=limo2
-"""
 import os
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription

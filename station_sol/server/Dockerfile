@@ -23,10 +23,22 @@ RUN apt-get update && apt-get install -y --no-install-recommends software-proper
     echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/ros-archive-keyring.gpg] \
     http://packages.ros.org/ros2/ubuntu $(. /etc/os-release && echo $UBUNTU_CODENAME) main" \
        > /etc/apt/sources.list.d/ros2.list && \
-    apt-get update && apt-get install -y --no-install-recommends \
-      ros-humble-ros-base \
-      ros-humble-nav2-msgs \
+        apt-get update && apt-get install -y --no-install-recommends \
+            ros-humble-ros-base \
+            ros-humble-nav2-msgs \
+            ros-humble-rmw-cyclonedds-cpp \
+            ros-humble-rmw-fastrtps-cpp \
+      unzip \
+      wget \
     && rm -rf /var/lib/apt/lists/*
+
+# Install Zenoh Bridge for x86_64 (version 1.6.2 - standalone)
+RUN wget --no-check-certificate -O /tmp/zenoh.zip \
+    https://github.com/eclipse-zenoh/zenoh-plugin-ros2dds/releases/download/1.6.2/zenoh-plugin-ros2dds-1.6.2-x86_64-unknown-linux-gnu-standalone.zip \
+    && unzip -o /tmp/zenoh.zip -d /tmp \
+    && mv /tmp/zenoh-bridge-ros2dds /usr/local/bin/zenoh-bridge-ros2dds \
+    && chmod +x /usr/local/bin/zenoh-bridge-ros2dds \
+    && rm /tmp/zenoh.zip
 
 # Python dependencies
 WORKDIR /app

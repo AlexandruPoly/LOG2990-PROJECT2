@@ -1,0 +1,282 @@
+////
+//// Configuration Zenoh Bridge pour ROS2 - Station Sol UI
+//// Ce fichier configure le bridge pour ne transmettre que les topics nécessaires
+//// pour afficher la map, les positions des robots et interagir avec Nav2/Dispatch
+////
+{
+  plugins: {
+    ros2dds: {
+      ////
+      //// nodename: Nom du noeud ROS2 créé par le bridge
+      ////
+      nodename: "zenoh_bridge_station",
+
+      ////
+      //// namespace: Namespace ROS (optionnel, "/" par défaut)
+      ////
+      // namespace: "/",
+
+      ////
+      //// domain: ROS_DOMAIN_ID (0 par défaut)
+      ////
+      // domain: 0,
+
+      ////
+      //// allow: Liste blanche des interfaces ROS2 à bridger
+      //// Regex patterns qui doivent matcher le nom complet de l'interface
+      ////
+      allow: {
+        ////
+        //// Publishers: Topics que le bridge va RECEVOIR depuis ROS et exposer via Zenoh
+        //// (ce que votre UI va lire/afficher)
+        ////
+        publishers: [
+          // ═══════════════════════════════════════════════════════════════════
+          // MAPS - Cartes des robots et carte fusionnée
+          // ═══════════════════════════════════════════════════════════════════
+          "/world",                    // Carte fusionnée/globale (OccupancyGrid)
+          ".*/map",                    // Cartes locales: /limo1/map, /limo2/map
+          
+          // ═══════════════════════════════════════════════════════════════════
+          // POSITIONS - Poses des robots
+          // ═══════════════════════════════════════════════════════════════════
+          ".*/tracked_pose",           // Poses suivies: /limo1/tracked_pose, /limo2/tracked_pose
+          ".*/amcl_pose",              // Alternative: poses AMCL si utilisées
+          
+          // ═══════════════════════════════════════════════════════════════════
+          // TF - Transformations (nécessaires pour les coordonnées)
+          // ═══════════════════════════════════════════════════════════════════
+          "/tf",                       // Transformations dynamiques
+          "/tf_static",                // Transformations statiques
+          ".*/tf",                     // TF namespacés: /limo1/tf, /limo2/tf
+          ".*/tf_static",              // TF statiques namespacés
+          
+          // ═══════════════════════════════════════════════════════════════════
+          // LOGS - Rosout pour les logs
+          // ═══════════════════════════════════════════════════════════════════════
+          "/rosout",                   // Logs ROS globaux
+          ".*/rosout",                 // Logs ROS namespacés
+          
+          // ═══════════════════════════════════════════════════════════════════════
+          // FLEET - Tout le namespace fleet (status, messages, etc.)
+          // ═══════════════════════════════════════════════════════════════════════
+          "/fleet/.*",                 // Tous les topics fleet
+          
+          // ═══════════════════════════════════════════════════════════════════
+          // ROBOT STATUS - État individuel des robots
+          // ═══════════════════════════════════════════════════════════════════
+          ".*/limo_status",            // Status LIMO: batterie, mode, etc.
+          ".*/battery_state",          // État de la batterie
+          
+          // ═══════════════════════════════════════════════════════════════════
+          // SENSOR LOGGER - Données capteurs pour logging
+          // ═══════════════════════════════════════════════════════════════════
+          ".*/scan",                   // LaserScan
+          ".*/odom",                   // Odometry
+          
+          // ═══════════════════════════════════════════════════════════════════
+          // GOAL POSES - Objectifs de navigation (bidirectionnel)
+          // ═══════════════════════════════════════════════════════════════════
+          ".*/goal_pose",              // Goal pose pour Nav2
+          "/goal_pose",                // Goal pose global
+          
+          // ═══════════════════════════════════════════════════════════════════
+          // NAV2 FEEDBACK - Retours de navigation
+          // ═══════════════════════════════════════════════════════════════════
+          ".*/navigate_to_pose/_action/feedback",   // Feedback de nav2
+          ".*/navigate_to_pose/_action/status",     // Status de nav2
+          
+          // ═══════════════════════════════════════════════════════════════════
+          // COSTMAPS - Pour Nav2 et visualisation
+          // ═══════════════════════════════════════════════════════════════════
+          ".*/global_costmap/costmap",
+          ".*/local_costmap/costmap",
+          ".*/global_costmap/costmap_raw",
+          ".*/local_costmap/costmap_raw",
+          
+          // ═══════════════════════════════════════════════════════════════════
+          // PATHS - Chemins planifiés
+          // ═══════════════════════════════════════════════════════════════════
+          ".*/plan"                    // Chemin planifié pour visualisation
+        ],
+
+        ////
+        //// Subscribers: Topics que le bridge va PUBLIER vers ROS depuis Zenoh
+        //// (topics reçus de l'autre robot ou de la station)
+        ////
+        subscribers: [
+          // ═══════════════════════════════════════════════════════════════════
+          // COMMANDES - Dispatch et contrôle
+          // ═══════════════════════════════════════════════════════════════════
+          "/commands",                 // Commandes globales vers dispatch_node
+          
+          // ═══════════════════════════════════════════════════════════════════
+          // GOAL POSES - Objectifs de navigation
+          // ═══════════════════════════════════════════════════════════════════
+          ".*/goal_pose",              // Goal pose pour Nav2
+          
+          // ═══════════════════════════════════════════════════════════════════
+          // MAPS - Recevoir les cartes de l'autre robot
+          // ═══════════════════════════════════════════════════════════════════
+          "/world",                    // Carte fusionnée/globale
+          ".*/map",                    // Cartes: /limo1/map, /limo2/map
+          
+          // ═══════════════════════════════════════════════════════════════════
+          // POSITIONS - Recevoir les poses de l'autre robot
+          // ═══════════════════════════════════════════════════════════════════
+          ".*/tracked_pose",           // Poses: /limo1/tracked_pose, /limo2/tracked_pose
+          
+          // ═══════════════════════════════════════════════════════════════════
+          // TF - Transformations de l'autre robot
+          // ═══════════════════════════════════════════════════════════════════
+          "/tf",                       // TF global
+          "/tf_static",                // TF static global
+          ".*/tf",                     // TF namespacés
+          ".*/tf_static",              // TF static namespacés
+          
+          // ═══════════════════════════════════════════════════════════════════
+          // COSTMAPS - Recevoir les costmaps de l'autre robot
+          // ═══════════════════════════════════════════════════════════════════
+          ".*/global_costmap/costmap",
+          ".*/local_costmap/costmap",
+          ".*/global_costmap/costmap_raw",
+          ".*/local_costmap/costmap_raw",
+          
+          // ═══════════════════════════════════════════════════════════════════
+          // LOGS - Recevoir les logs de l'autre robot
+          // ═══════════════════════════════════════════════════════════════════════
+          "/rosout",                   // Logs ROS globaux
+          ".*/rosout",                 // Logs ROS namespacés
+          
+          // ═══════════════════════════════════════════════════════════════════════
+          // FLEET - Tout le namespace fleet
+          // ═══════════════════════════════════════════════════════════════════════
+          "/fleet/.*"                  // Tous les topics fleet
+        ],
+
+        ////
+        //// Service Servers: Services exposés par ROS que l'UI peut appeler
+        ////
+        service_servers: [
+          // Services de paramètres (optionnel - peut être verbeux)
+          // ".*/get_parameters",
+          // ".*/set_parameters"
+        ],
+
+        ////
+        //// Service Clients: Services que l'UI expose et que ROS peut appeler
+        ////
+        service_clients: [],
+
+        ////
+        //// Action Servers: Actions exposées par ROS
+        //// (Nav2 navigate_to_pose pour envoyer des objectifs)
+        ////
+        action_servers: [
+          ".*/navigate_to_pose"        // Action Nav2 pour navigation
+        ],
+
+        ////
+        //// Action Clients: Actions que le bridge expose pour appeler Nav2
+        ////
+        action_clients: []
+      },
+
+      ////
+      //// pub_max_frequencies: Limiter la fréquence de certains topics verbeux
+      //// pour réduire la bande passante
+      ////
+      pub_max_frequencies: [
+        "/rosout=10",                  // Logs: max 10 Hz
+        ".*/rosout=10",                // Logs namespacés: max 10 Hz
+        ".*/map=1",                    // Maps: max 1 Hz
+        "/world=2",                    // World map: max 2 Hz (important!)
+        ".*/global_costmap/costmap=1", // Costmaps: max 1 Hz
+        ".*/local_costmap/costmap=2",  // Local costmap: max 2 Hz
+        ".*/tracked_pose=10",          // Poses: max 10 Hz
+        "/tf=30",                      // TF: max 30 Hz
+        ".*/tf=30",                    // TF namespacés: max 30 Hz
+        "/tf_static=1",                // TF static: max 1 Hz (rarement mis à jour)
+        ".*/limo_status=2",            // Status robot: max 2 Hz
+        "/fleet/status=5"              // Fleet status: max 5 Hz
+      ],
+
+      ////
+      //// pub_priorities: Priorité des publications (1=max, 7=min)
+      ////
+      pub_priorities: [
+        "/commands=1:express",         // Commandes: priorité max, envoi immédiat
+        ".*/goal_pose=2",              // Goals: haute priorité
+        "/world=2:express",            // World: priorité haute (fixed frame!)
+        ".*/tracked_pose=3",           // Poses: priorité moyenne-haute
+        "/fleet/status=3",             // Status: priorité moyenne-haute
+        "/tf=3:express",               // TF: priorité haute (important pour world frame)
+        "/tf_static=3",                // TF static: priorité haute
+        ".*/tf=3",                     // TF namespacés
+        ".*/tf_static=4",              // TF static namespacés
+        ".*/map=5",                    // Maps: priorité normale
+        ".*/global_costmap/costmap=5", // Costmaps
+        ".*/local_costmap/costmap=5"   // Local costmaps
+      ],
+
+      ////
+      //// queries_timeout: Timeouts pour les requêtes
+      ////
+      queries_timeout: {
+        default: 5.0,
+        transient_local_subscribers: 2.0,
+        services: 5.0,
+        actions: {
+          send_goal: 5.0,
+          cancel_goal: 2.0,
+          get_result: 60.0            // Navigation peut prendre du temps
+        }
+      }
+    },
+
+    ////
+    //// REST API (optionnel - utile pour debug)
+    ////
+    // rest: {
+    //   http_port: 8000
+    // }
+  },
+
+  ////
+  //// Mode: router par défaut (écoute sur 7447)
+  ////
+  mode: "router",
+
+  ////
+  //// Endpoints de connexion
+  //// Décommenter et configurer pour connecter à d'autres bridges/routers
+  ////
+  connect: {
+    endpoints: [
+      // "tcp/<robot-ip>:7447"
+    ]
+  },
+
+  ////
+  //// Endpoints d'écoute
+  ////
+  listen: {
+    endpoints: [
+      "tcp/0.0.0.0:7447"
+    ]
+  }
+
+  ////
+  //// Scouting (découverte automatique)
+  ////
+  // scouting: {
+  //   multicast: {
+  //     enabled: true,
+  //     autoconnect: { router: ["router"] }
+  //   },
+  //   gossip: {
+  //     enabled: true,
+  //     autoconnect: { router: ["router"] }
+  //   }
+  // }
+}

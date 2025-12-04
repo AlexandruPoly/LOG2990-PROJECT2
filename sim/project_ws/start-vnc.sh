@@ -8,6 +8,9 @@ trap 'echo "Shutting down..."; kill $(jobs -p) 2>/dev/null; exit 0' SIGTERM SIGI
 
 echo "Starting VNC services..."
 
+# Clean up any stale X lock files
+rm -f /tmp/.X1-lock /tmp/.X11-unix/X1 2>/dev/null || true
+
 # 1) X virtuel 1920x1080
 Xvfb ${DISPLAY} -screen 0 1920x1080x24 &
 XVFB_PID=$!
@@ -131,6 +134,12 @@ source "${WS_DIR}/install/setup.sh"
 echo "Starting ROS 2 simulation..."
 ros2 launch limo_main limo_sim_dev.launch.py &
 ROS_PID=$!
+
+# 7) Launch RViz2 after a short delay for ROS to initialize
+sleep 5
+echo "Starting RViz2..."
+rviz2 &
+RVIZ_PID=$!
 
 # Wait for ROS process or signals
 # Keep container alive even if ROS crashes

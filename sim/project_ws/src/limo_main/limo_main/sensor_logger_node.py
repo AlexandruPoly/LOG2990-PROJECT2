@@ -129,6 +129,10 @@ class SensorLoggerNode(Node):
         )
     
     def log_cmd_vel_data(self):
+        if self.latest_cmd_vel is None:
+            # self.get_logger().warn(f"No cmd_vel data yet from '{self.cmd_vel_topic}'")
+            return
+
         msg = self.latest_cmd_vel
         if msg is None:
             # self.get_logger().warn(f"No cmd_vel data yet from '{self.cmd_vel_topic}'")

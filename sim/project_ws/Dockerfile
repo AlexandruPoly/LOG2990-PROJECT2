@@ -78,8 +78,21 @@ RUN apt-get update && apt-get install -y ros-humble-cartographer ros-humble-cart
 # --- SLAM Toolbox ---
 RUN apt-get update && apt-get install -y ros-humble-slam-toolbox && rm -rf /var/lib/apt/lists/*
 
+# --- CycloneDDS (required for compatibility with Zenoh) ---
+RUN apt-get update && apt-get install -y ros-humble-rmw-cyclonedds-cpp && rm -rf /var/lib/apt/lists/*
+
 # Copy the fixed start-vnc.sh script
 COPY start-vnc.sh /usr/local/bin/start-vnc.sh
 RUN chmod +x /usr/local/bin/start-vnc.sh
 
 WORKDIR /ws
+
+# Copy workspace sources and build message package so the image provides /ws/install
+# The named volume `ros_ws_install` will be initialised from this image on first use.
+COPY src /ws/src
+
+# Source ROS and build only the message package to generate C typesupport
+RUN /bin/bash -lc "source /opt/ros/humble/setup.bash && \
+    rosdep update || true && \
+    rosdep install --from-paths src --ignore-src -r -y || true && \
+    colcon build --packages-select limo_msgs --symlink-install"

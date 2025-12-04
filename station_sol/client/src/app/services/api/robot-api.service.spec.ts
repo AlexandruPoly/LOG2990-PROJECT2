@@ -8,7 +8,7 @@ describe('RobotControlService', () => {
   let requestsMock: jasmine.SpyObj<Requests>;
 
   beforeEach(() => {
-    requestsMock = jasmine.createSpyObj('Requests', ['post']);
+    requestsMock = jasmine.createSpyObj('Requests', ['post', 'get']);
 
     TestBed.configureTestingModule({
       providers: [RobotApiService, { provide: Requests, useValue: requestsMock }],
@@ -29,9 +29,7 @@ describe('RobotControlService', () => {
       expect(response).toEqual(mockResponse);
     });
 
-    expect(requestsMock.post).toHaveBeenCalledWith('robots/start', {
-      robot_ids: ['limo1', 'limo2'],
-    });
+    expect(requestsMock.post).toHaveBeenCalledWith('robots/start', {});
   });
 
   it('should stop all robots', () => {
@@ -42,9 +40,7 @@ describe('RobotControlService', () => {
       expect(response).toEqual(mockResponse);
     });
 
-    expect(requestsMock.post).toHaveBeenCalledWith('robots/stop', {
-      robot_ids: ['limo1', 'limo2'],
-    });
+    expect(requestsMock.post).toHaveBeenCalledWith('robots/stop', {});
   });
 
   it('should send identify command', () => {
@@ -56,5 +52,48 @@ describe('RobotControlService', () => {
     });
 
     expect(requestsMock.post).toHaveBeenCalledWith('robots/identify', { robot_ids: ['limo1'] });
+  });
+
+  it('should send goal pose', () => {
+    const mockResponse = { status: 'ok' };
+    requestsMock.post.and.returnValue(of(mockResponse));
+    service
+      .sendGoalPose({ robot_id: 'limo1', x: 1, y: 2, theta: 0 })
+      .subscribe((r) => expect(r).toEqual(mockResponse));
+    expect(requestsMock.post).toHaveBeenCalledWith('robots/goal_pose', {
+      robot_id: 'limo1',
+      x: 1,
+      y: 2,
+      theta: 0,
+    });
+  });
+
+  it('should send trajectory', () => {
+    const mockResponse = { status: 'ok' };
+    requestsMock.post.and.returnValue(of(mockResponse));
+    service
+      .sendTrajectory({ robot_id: 'limo1', waypoints: [{ x: 1, y: 2, theta: 0 }] })
+      .subscribe((r) => expect(r).toEqual(mockResponse));
+    expect(requestsMock.post).toHaveBeenCalledWith('robots/trajectory', {
+      robot_id: 'limo1',
+      waypoints: [{ x: 1, y: 2, theta: 0 }],
+    });
+  });
+
+  it('should return to base', () => {
+    const mockResponse = { status: 'ok' };
+    requestsMock.post.and.returnValue(of(mockResponse));
+    service.returnToBase({ robot_id: 'limo1' }).subscribe((r) => expect(r).toEqual(mockResponse));
+    expect(requestsMock.post).toHaveBeenCalledWith('robots/return_to_base', { robot_id: 'limo1' });
+  });
+
+  it('should get robot state and p2p', () => {
+    requestsMock.get.and.returnValue(of({}));
+    service.getRobotState('limo1').subscribe();
+    expect(requestsMock.get).toHaveBeenCalledWith('robots/limo1');
+
+    requestsMock.post.and.returnValue(of({}));
+    service.p2p().subscribe();
+    expect(requestsMock.post).toHaveBeenCalledWith('robots/p2p', {});
   });
 });

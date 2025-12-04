@@ -177,7 +177,11 @@ void MapMerge::topicSubscribing()
       map_updates_topic =
           ros1_names::append(robot_name, robot_map_updates_topic_);
       RCLCPP_INFO(logger_, "Subscribing to MAP topic: %s.", map_topic.c_str());
-      auto map_qos = rclcpp::QoS(rclcpp::KeepLast(50)).transient_local().reliable();
+      // QoS compatible avec Cartographer (volatile) ET Zenoh bridge
+      // best_effort + volatile pour éviter les incompatibilités QoS
+      auto map_qos = rclcpp::QoS(rclcpp::KeepLast(50))
+          .reliability(rclcpp::ReliabilityPolicy::BestEffort)
+          .durability(rclcpp::DurabilityPolicy::Volatile);
       subscription.map_sub = this->create_subscription<nav_msgs::msg::OccupancyGrid>(
           map_topic, map_qos,
           [this, &subscription](const nav_msgs::msg::OccupancyGrid::SharedPtr msg) {

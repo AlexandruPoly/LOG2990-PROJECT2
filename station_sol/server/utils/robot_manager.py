@@ -6,8 +6,6 @@ from websocket.schemas import RobotState
 
 
 class Robot:
-    """Represents a single robot's state."""
-
     def __init__(self, robot_id: str, name: str):
         self.robot_id = robot_id
         self.name = name
@@ -15,16 +13,24 @@ class Robot:
         self.mission_id: Optional[int] = None
         self.start_position: Optional[dict] = None
         self.pose: dict = {"x": 0.0, "y": 0.0, "yaw": 0.0}
+        self.local_pose: dict = {"x_local": 0.0, "y_local": 0.0}
         self.state: RobotState = RobotState.WAITING
-        self.battery_level: float = 100.0
+        self.battery_level: float = 1.0
         self.trajectory: list = []
 
-    def update_pose(self, x: float, y: float, theta: float) -> None:
-        self.distance_traveled += math.sqrt((x - self.pose["x"])**2 + (y - self.pose["y"])**2)
-        self.pose = {"x": x, "y": y, "yaw": theta}
+    def update_pose(self, x: float, y: float, x_local: float, y_local: float, theta: float) -> None:
+        if self.start_position is None:
+            self.start_position = {"x": float(x), "y": float(y), "yaw": float(theta)}
+        
+        prev_x = self.local_pose.get("x_local", 0.0) if isinstance(self.local_pose, dict) else 0.0
+        prev_y = self.local_pose.get("y_local", 0.0) if isinstance(self.local_pose, dict) else 0.0
 
-    def update_start_position(self, x: float, y: float, theta: float) -> None:
-        self.start_position = {"x": x, "y": y, "theta": theta}
+        dx = (x_local - prev_x) if x_local is not None else 0.0
+        dy = (y_local - prev_y) if y_local is not None else 0.0
+        self.distance_traveled += math.hypot(dx, dy)
+
+        self.pose = {"x": float(x), "y": float(y), "yaw": float(theta)}
+        self.local_pose = {"x_local": float(x_local), "y_local": float(y_local)}
 
     def set_state(self, state: RobotState) -> None:
         self.state = state
@@ -41,6 +47,7 @@ class Robot:
             "distance_traveled": self.distance_traveled,
             "mission_id": self.mission_id,
             "pose": self.pose,
+            "start_pose": self.start_position,
             "state": self.state,
             "battery_level": self.battery_level,
             "trajectory": self.trajectory
@@ -54,13 +61,12 @@ class Robot:
         self.start_position = None
         self.pose = {"x": 0.0, "y": 0.0, "yaw": 0.0}
         self.state = RobotState.WAITING
-        self.battery_level = 100.0
+        self.battery_level = 1.0
         self.trajectory = []
         self.send_ws_update()
 
 
 class RobotManager:
-    """Manages multiple Robot instances and provides update-by-id helpers."""
     def __init__(self):
         self.robots: Dict[str, Robot] = {}
         self.mission_id: Optional[int] = None
@@ -71,19 +77,12 @@ class RobotManager:
     def get(self, robot_id: str) -> Optional[Robot]:
         return self.robots.get(robot_id)
 
-    def update_pose(self, robot_id: str, x: float, y: float, theta: float) -> bool:
+    def update_pose(self, robot_id: str, x: float, y: float, x_local: float, y_local: float, theta: float) -> bool:
         r = self.get(robot_id)
         if not r:
             return False
-        r.update_pose(x, y, theta)
+        r.update_pose(x, y, x_local, y_local, theta)
         r.send_ws_update()
-        return True
-
-    def update_start_position(self, robot_id: str, x: float, y: float, theta: float) -> bool:
-        r = self.get(robot_id)
-        if not r:
-            return False
-        r.update_start_position(x, y, theta)
         return True
 
     def set_state(self, robot_id: str, state: str | RobotState) -> bool:
@@ -91,13 +90,10 @@ class RobotManager:
         if not r:
             return False
         
-        # Convert string to RobotState if needed
         if isinstance(state, str):
             try:
-                # Try to match by value
                 state = RobotState(state.lower())
             except ValueError:
-                # Fallback to unknown if invalid
                 state = RobotState.UNKOWN
                 
         r.set_state(state)

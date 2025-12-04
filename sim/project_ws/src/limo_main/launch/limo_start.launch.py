@@ -54,6 +54,50 @@ def launch_setup(context, *args, **kwargs):
         }]
     )
     
+    p2p_node = Node(
+        package='limo_main',
+        executable='p2p_node',
+        namespace=namespace,
+        output='screen',
+        name='p2p_node',
+        parameters=[{
+            'use_sim_time': use_sim
+        }]
+    )
+    
+    return_home_node = Node(
+        package='limo_main',
+        executable='return_home_node',
+        namespace=namespace,
+        output='screen',
+        name='return_home_node',
+        parameters=[{
+            'use_sim_time': use_sim
+        }]
+    )
+    
+    keepout_zone_node = Node(
+        package='limo_main',
+        executable='keepout_zone_node',
+        namespace=namespace,
+        output='screen',
+        name='keepout_zone_node',
+        parameters=[{
+            'use_sim_time': use_sim
+        }]
+    )
+    
+    geofence_monitor_node = Node(
+        package='limo_main',
+        executable='geofence_monitor_node',
+        namespace=namespace,
+        output='screen',
+        name='geofence_monitor_node',
+        parameters=[{
+            'use_sim_time': use_sim
+        }]
+    )
+    
     lua_file = f'{namespace}_2d_sim.lua' if use_sim else f'{namespace}_2d.lua'
     
     cartographer_node = Node(
@@ -83,6 +127,7 @@ def launch_setup(context, *args, **kwargs):
         parameters=[{'use_sim_time': use_sim}]
     )
     
+    nav_config_name = 'nav2_multirobot_params_sim.yaml' if use_sim else 'nav2_multirobot_params.yaml'
     navigation_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             os.path.join(pkg_limo_main, 'launch', 'navigation.launch.py')
@@ -91,7 +136,7 @@ def launch_setup(context, *args, **kwargs):
             'namespace': namespace,
             'use_sim_time': 'true' if use_sim else 'false',
             'autostart': 'true',
-            'params_file': os.path.join(pkg_limo_main, 'config', 'nav2_multirobot_params.yaml'),
+            'params_file': os.path.join(pkg_limo_main, 'config', nav_config_name),
             'use_composition': 'False',
             'use_respawn': 'False',
         }.items()
@@ -107,29 +152,19 @@ def launch_setup(context, *args, **kwargs):
         }]
     )
 
-    battery_sim_node = None
-    if use_sim:
-        battery_sim_node = Node(
-            package='limo_main',
-            executable='battery_sim',
-            name='battery_sim_node',
-            namespace=namespace,
-            output='screen',
-            parameters=[{
-                'namespace': namespace
-            }]
-        )
-    
     return [
         limo_dispatch_node,
         limo_identify_node,
         limo_mission_node,
         limo_trajectory_follower_node,
+        p2p_node,
+        return_home_node,
+        keepout_zone_node,
+        geofence_monitor_node,
         cartographer_node,
         occupancy_grid_node,
         navigation_launch,
         sensor_logger_node,
-        *([battery_sim_node] if battery_sim_node else [])
     ]
 
 

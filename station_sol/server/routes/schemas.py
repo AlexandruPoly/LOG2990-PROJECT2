@@ -2,15 +2,12 @@ from pydantic import BaseModel, field_validator
 from typing import List
 
 
-# --- Utilities ---
 def normalize_id(v: str) -> str:
-    """Validator helper to normalize robot IDs"""
     if v.lower() == "all": 
         return "all"
     return v.strip().replace("_", "").lower()
 
 
-# --- Request Models ---
 class MultiRobotRequest(BaseModel):
     robot_ids: List[str]
 
@@ -55,3 +52,19 @@ class ReturnToBaseRequest(BaseModel):
     @classmethod
     def clean_id(cls, v): 
         return normalize_id(v)
+
+
+class P2PRequest(BaseModel):
+    robot_ids: List[str]
+
+    @field_validator('robot_ids', mode='after')
+    @classmethod
+    def clean_ids(cls, v):
+        return [normalize_id(id) for id in v]
+
+
+class GeofenceRequest(BaseModel):
+    x1: float
+    y1: float
+    x2: float
+    y2: float

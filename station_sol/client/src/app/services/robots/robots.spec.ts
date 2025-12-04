@@ -1,26 +1,21 @@
 import { TestBed } from '@angular/core/testing';
 import { RobotsService } from './robots';
-import { WebSocketManagerService } from '@app/services/websocket/websocket-manager.service';
+import { RobotsSocketService } from '@app/services/websocket/robots-socket.service';
 import { Subject } from 'rxjs';
-import { RobotState } from '@app/models/robot.model';
-import { WsRobot } from 'types/websocket';
-
-class MockWsManager {
-  subj = new Subject<WsRobot>();
-  connect<T>() {
-    return this.subj as unknown as Subject<T>;
-  }
-}
+import type { WsRobot } from 'types/websocket';
 
 describe('RobotsService', () => {
   let service: RobotsService;
-
-  let ws: MockWsManager;
+  let subj: Subject<WsRobot>;
 
   beforeEach(() => {
-    ws = new MockWsManager();
+    subj = new Subject<WsRobot>();
+    const robotsSocketMock = {
+      connect: jasmine.createSpy('connect').and.returnValue(subj.asObservable()),
+    };
+
     TestBed.configureTestingModule({
-      providers: [{ provide: WebSocketManagerService, useValue: ws }],
+      providers: [{ provide: RobotsSocketService, useValue: robotsSocketMock }, RobotsService],
     });
     service = TestBed.inject(RobotsService);
   });
@@ -29,73 +24,90 @@ describe('RobotsService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('assigns limo1 and limo2 robots into array via tap', () => {
-    const r1: WsRobot = {
+  it('connect and handleRobotUpdate populate robots computed', () => {
+    service.connect().subscribe();
+
+    subj.next({
       robot_id: 'limo1',
-      state: RobotState.Waiting,
-      name: 'Limo 1',
+      name: 'limo1',
+      state: 'waiting',
+      battery_level: 1,
       distance_traveled: 0,
       mission_id: null,
       pose: { x: 0, y: 0, yaw: 0 },
-      battery_level: 100,
+      start_pose: { x: 0, y: 0, yaw: 0 },
       trajectory: [],
-    };
-    const r2: WsRobot = {
+    } as WsRobot);
+    subj.next({
       robot_id: 'limo2',
-      state: RobotState.InMission,
-      name: 'Limo 2',
-      distance_traveled: 10,
-      mission_id: 123,
+      name: 'limo2',
+      state: 'waiting',
+      battery_level: 1,
+      distance_traveled: 0,
+      mission_id: null,
       pose: { x: 0, y: 0, yaw: 0 },
-      battery_level: 80,
+      start_pose: { x: 0, y: 0, yaw: 0 },
       trajectory: [],
-    };
-    const received: WsRobot[] = [];
-    service.connect().subscribe((r) => received.push(r));
-    ws.subj.next(r1);
-    ws.subj.next(r2);
-    expect(service.robots()[0]).toEqual(r1);
-    expect(service.robots()[1]).toEqual(r2);
-    expect(received.length).toBe(2);
-  });
-  /*
-    it('ignores robot with unknown id', () => {
-      const other: WsRobot = {
-        robot_id: 'other',
-        state: RobotState.Waiting,
-        name: 'Other',
-        distance_traveled: 0,
-        mission_id: null,
-        pose: { x: 0, y: 0, yaw: 0 },
-        battery_level: 100,
-        trajectory: [],
-      };
-      service.connect().subscribe();
-      ws.subj.next(other);
-      expect(service.robots()[0]).toBeUndefined();
-      expect(service.robots()[1]).toBeUndefined();
-    });
+    } as WsRobot);
 
-  it('logs error without modifying array when stream errors', () => {
-    const errorSpy = spyOn(console, 'error');
-    service.connect().subscribe({ error: () => {} });
-    ws.subj.error(new Error('ws boom'));
-    expect(errorSpy).toHaveBeenCalled();
-    expect(service.robots().length).toBe(0);
+    const list = service.robots();
+    expect(list.some((r) => r.robot_id === 'limo1')).toBeTrue();
+    expect(list.some((r) => r.robot_id === 'limo2')).toBeTrue();
   });
 
-  it('logs completion on stream complete', () => {
-    const completeSpy = spyOn(console, 'log');
+  it('getRobotById returns computed robot', () => {
     service.connect().subscribe();
-    ws.subj.complete();
-    expect(completeSpy).toHaveBeenCalledWith('[RobotsService] WebSocket closed');
+    subj.next({
+      robot_id: 'limo1',
+      name: 'limo1',
+      state: 'waiting',
+      battery_level: 1,
+      distance_traveled: 0,
+      mission_id: null,
+      pose: { x: 1, y: 2, yaw: 0 },
+      start_pose: { x: 0, y: 0, yaw: 0 },
+      trajectory: [],
+    } as WsRobot);
+
+    const c = service.getRobotById('limo1');
+    expect(c()).toBeDefined();
+    expect(c()!.robot_id).toBe('limo1');
   });
 
-  it('ngOnDestroy triggers disconnect without error', () => {
-    const connectSpy = spyOn(service, 'connect').and.callThrough();
-    service.connect().subscribe();
-    service.ngOnDestroy();
-    expect(connectSpy).toHaveBeenCalled();
+  it('disconnect stops updating robots', () => {
+    // start the service internal subscription without adding our own subscriber
+    service.connect();
+    subj.next({
+      robot_id: 'limo1',
+      name: 'limo1',
+      state: 'waiting',
+      battery_level: 1,
+      distance_traveled: 0,
+      mission_id: null,
+      pose: { x: 0, y: 0, yaw: 0 },
+      start_pose: { x: 0, y: 0, yaw: 0 },
+      trajectory: [],
+    } as WsRobot);
+
+    service.disconnect();
+    subj.next({
+      robot_id: 'limo2',
+      name: 'limo2',
+      state: 'waiting',
+      battery_level: 1,
+      distance_traveled: 0,
+      mission_id: null,
+      pose: { x: 5, y: 5, yaw: 0 },
+      start_pose: { x: 0, y: 0, yaw: 0 },
+      trajectory: [],
+    } as WsRobot);
+
+    const list = service.robots();
+    expect(list.some((r) => r.robot_id === 'limo2')).toBeFalse();
   });
-    */
+
+  it('batteryPercent returns battery level', () => {
+    const robot = { robot_id: 'limo1', battery_level: 0.5 } as unknown as WsRobot;
+    expect(service.batteryPercent(robot)).toBe(0.5);
+  });
 });

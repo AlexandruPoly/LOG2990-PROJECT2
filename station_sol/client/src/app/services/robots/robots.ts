@@ -58,4 +58,8 @@ export class RobotsService implements OnDestroy {
   ngOnDestroy(): void {
     this.disconnect();
   }
+
+  batteryPercent(robot: WsRobot): number | null {
+    return robot.battery_level;
+  }
 }

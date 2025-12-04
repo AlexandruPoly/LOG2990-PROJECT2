@@ -1,3 +1,4 @@
+import json
 import rclpy
 from rclpy.node import Node
 from std_msgs.msg import String
@@ -7,43 +8,54 @@ from geometry_msgs.msg import Twist
 class IdentifyNode(Node):
     def __init__(self):
         super().__init__('identify_node')
-        self.publisher_ = self.create_publisher(Twist, 'cmd_vel', 10)
+        self.cmd_vel_pub = self.create_publisher(Twist, 'cmd_vel', 10)
         self.done_pub = self.create_publisher(String, 'done', 10)
 
-        # Abonné à "identify"
         self.subscription = self.create_subscription(
-            String, "identify", self.start_identify, 10
+            String, 'identify', self.start_identify, 10
         )
 
         self.timer = None
         self.start_time = None
-        self.duration = 4.0  # secondes
-        self.done = False
+        self.duration = 4.0  # seconds
+        self.is_identifying = False
+        
+        self.get_logger().info('IdentifyNode initialized')
 
     def start_identify(self, msg: String):
-        if msg.data == "start":
-            self.get_logger().info("Identification command received, starting rotation.")
-            self.start_time = self.get_clock().now().seconds_nanoseconds()[0]
-            self.done = False
-            # lance timer
-            self.timer = self.create_timer(0.1, self.publish_twist)
+        if msg.data != 'start' or self.is_identifying:
+            return
+            
+        self.get_logger().info('Starting identification rotation')
+        self.start_time = self.get_clock().now().nanoseconds / 1e9
+        self.is_identifying = True
+        
+        if self.timer is not None:
+            self.timer.cancel()
+        self.timer = self.create_timer(0.1, self.rotation_tick)
 
-    def publish_twist(self):
-        now = self.get_clock().now().seconds_nanoseconds()[0]
-        if now - self.start_time < self.duration:
+    def rotation_tick(self):
+        elapsed = (self.get_clock().now().nanoseconds / 1e9) - self.start_time
+        
+        if elapsed < self.duration:
             twist = Twist()
             twist.angular.z = 2.0
-            self.publisher_.publish(twist)
-        elif not self.done:
-            self.publisher_.publish(Twist())
-            self.done = True
+            self.cmd_vel_pub.publish(twist)
+        else:
+            self.cmd_vel_pub.publish(Twist())
             self.timer.cancel()
-            self.get_logger().info('Identification rotation finished.')
-            # Notify completion so the dispatcher can revert state to 'waiting'
-            try:
-                self.done_pub.publish(String(data='done'))
-            except Exception as e:
-                self.get_logger().warn(f'Failed to publish identify_done: {e}')
+            self.timer = None
+            self.is_identifying = False
+            
+            self.get_logger().info('Identification rotation finished')
+            
+            done_msg = String()
+            done_msg.data = json.dumps({
+                'event': 'identify_done',
+                'success': True,
+                'reason': 'completed'
+            })
+            self.done_pub.publish(done_msg)
 
 
 def main(args=None):

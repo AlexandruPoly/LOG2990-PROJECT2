@@ -21,48 +21,57 @@ ROBOT2_NAME = os.getenv("ROBOT_SSH_HOST_2", "limo2")
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    print("[INIT] Starting up systems...", flush=True)
-    setup_database()
+    try:
+        print("[INIT] Starting up systems...", flush=True)
+        setup_database()
 
-    ros_manager = RosManager()
-    log_collector: LogCollector = ros_manager.create_node(
-        node_cls=LogCollector, name="log_collector"
-    )
-    server_node: ServerDispatcher = ros_manager.create_node(
-        node_cls=ServerDispatcher, name="server_dispatcher"
-    )
-    map_node: MapManager = ros_manager.create_node(
-        node_cls=MapManager, name="map_manager", server_dispatcher=server_node
-    )
+        ros_manager = RosManager()
+        log_collector: LogCollector = ros_manager.create_node(
+            node_cls=LogCollector, name="log_collector"
+        )
+        server_node: ServerDispatcher = ros_manager.create_node(
+            node_cls=ServerDispatcher, name="server_dispatcher"
+        )
+        map_node: MapManager = ros_manager.create_node(
+            node_cls=MapManager, name="map_manager", server_dispatcher=server_node
+        )
 
-    app.state.ros_manager = ros_manager
-    app.state.log_collector = log_collector
-    app.state.ros_manager = ros_manager
-    app.state.log_collector = log_collector
-    app.state.server_node = server_node
-    app.state.map_node = map_node
-    app.state.robot_manager = RobotManager()
-    
-    # Inject robot_manager into nodes
-    server_node.robot_manager = app.state.robot_manager
-    log_collector.robot_manager = app.state.robot_manager
-    map_node.robot_manager = app.state.robot_manager
-    
-    app.state.robot_manager.add_robot(Robot(robot_id="limo1", name=ROBOT1_NAME))
-    app.state.robot_manager.add_robot(Robot(robot_id="limo2", name=ROBOT2_NAME))
+        app.state.ros_manager = ros_manager
+        app.state.log_collector = log_collector
+        app.state.server_node = server_node
+        app.state.map_node = map_node
+        app.state.robot_manager = RobotManager()
+        
+        server_node.robot_manager = app.state.robot_manager
+        map_node.robot_manager = app.state.robot_manager
+        
+        app.state.robot_manager.add_robot(Robot(robot_id="limo1", name=ROBOT1_NAME))
+        app.state.robot_manager.add_robot(Robot(robot_id="limo2", name=ROBOT2_NAME))
 
-    print("[INIT] All systems up", flush=True)
+        print("[INIT] All systems up", flush=True)
 
-    async def spin_loop():
-        while True:
-            ros_manager.spin_once(0.05)
-            await asyncio.sleep(0.01)
+        async def spin_loop():
+            while True:
+                ros_manager.spin_once(0.05)
+                await asyncio.sleep(0.01)
 
-    app.state.spin_task = asyncio.create_task(spin_loop())
-    yield
+        app.state.spin_task = asyncio.create_task(spin_loop())
+        yield
+    except Exception as e:
+        print(f"[FATAL] Startup error: {e}", flush=True)
+        raise
 
 
 app = FastAPI(lifespan=lifespan)
+
+
+@app.exception_handler(Exception)
+async def global_exception_handler(request, exc: Exception):
+    print(f"[ERROR] Unhandled exception: {exc}", flush=True)
+    return {
+        "detail": "Server encountered an unexpected error.",
+        "error": str(exc)
+    }
 
 app.add_middleware(
     CORSMiddleware,

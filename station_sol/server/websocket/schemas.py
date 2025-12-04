@@ -19,6 +19,7 @@ class WsMapUpdate(BaseModel):
     resolution: float
     origin_x: float
     origin_y: float
+    origin_yaw: float
     data: List[List[int]]
 
 
@@ -29,16 +30,19 @@ class Pose(BaseModel):
 
 
 class WsMessage(BaseModel):
-    type: Literal["info", "warning", "error"]
+    type: Literal["info", "warning", "error", "trajectory_blocked"]
     content: str
 
 
 class RobotState(str, Enum):
     WAITING = 'waiting'
-    IN_MISSION = 'in_mission'
-    STOPPED = 'stopped'
     IDENTIFICATION = 'identification'
-    IN_ACTION = 'in_action'
+    IN_MISSION = 'in_mission'
+    RETURNING_TO_BASE = 'returning'
+    STOPPED = 'stopped'
+    P2P = 'p2p'
+    RETURN_HOME = 'return'
+    TRAJECTORY = 'trajectory'
     UNKOWN = 'unknown'
 
 
@@ -48,7 +52,7 @@ class WsRobot(BaseModel):
     distance_traveled: float
     mission_id: int | None
     pose: Pose
-
+    start_pose: Pose | None
     state: RobotState
     battery_level: float
     trajectory: List[dict]

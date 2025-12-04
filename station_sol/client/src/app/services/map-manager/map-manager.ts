@@ -4,14 +4,14 @@ import { RobotsService } from '@app/services/robots/robots';
 import { TrajectoryService } from '@app/services/state/trajectory.service';
 import { Waypoint } from '@app/models/api-types';
 import { WsMapUpdate, WsRobot } from 'types/websocket';
-import { Subscription } from 'rxjs';
+import { Subscription, BehaviorSubject } from 'rxjs';
 
 // Interfaces claires pour le typage
 interface Point {
   x: number;
   y: number;
 }
-interface Geofence {
+export interface Geofence {
   x1: number;
   y1: number;
   x2: number;
@@ -47,12 +47,20 @@ export class MapManagerService {
   // IMPORTANT: On stocke le Geofence en COORDONNÉES MONDE (mètres) pour qu'il reste collé à la carte si on zoom/resize
   geofenceWorld: Geofence | null = null;
   private fenceDraftStartPixels: Point | null = null; // Temporaire pendant le clic
+  private fenceDraftCurrentPixels: Point | null = null; // Position actuelle pendant le drag
+  private isDrawingGeofence: boolean = false; // Flag pour savoir si on est en train de dessiner
 
   public clickMode: 'select' | 'geofence' | 'trajectory' = 'select';
 
-  // Trajectory waypoints in world coordinates
   trajectoryWaypoints: Waypoint[] = [];
   private selectedRobot: string | null = null;
+
+  private _selectedRobot$ = new BehaviorSubject<string | null>(null);
+  public readonly selectedRobot$ = this._selectedRobot$.asObservable();
+
+  public get currentSelectedRobot(): string | null {
+    return this.selectedRobot;
+  }
 
   // Config
   private readonly COLORS = {
@@ -60,7 +68,8 @@ export class MapManagerService {
     limo2: '#e67e22',
     goal: '#2ecc71',
     highlight: '#f1c40f',
-    geofence: '#ff0000',
+    geofence: '#2ecc71', // Vert si tous les robots sont dedans
+    geofenceViolation: '#ff0000', // Rouge si un robot est dehors
   };
   private readonly HIT_RADIUS_PX = 20;
 
@@ -108,7 +117,7 @@ export class MapManagerService {
     const { origin_x, origin_y, resolution, height } = this.map;
     const { scale, offsetX, offsetY } = this.transform;
 
-    // 1. World -> Map Grid (ROS convention: Y flipped relative to image data often, but here map logic seems standard)
+    // 1. World -> Map Grid
     const mapPx = (wx - origin_x) / resolution;
     const mapPy = height - (wy - origin_y) / resolution; // Flip Y
 
@@ -149,30 +158,22 @@ export class MapManagerService {
   // --- LOGIC: UPDATES ---
 
   updateMap(map: WsMapUpdate) {
-    if (map.robot === 'limo2') return; // Changer  pour limo2/limo1
-    this.map = map;
+    // Only accept the merged map on the client; ignore per-robot maps
+    if (map.robot !== 'merged') return;
 
-    // PERFORMANCE: On génère l'image de la carte UNE SEULE FOIS ici
+    // Store as current map, generate offscreen image and redraw
+    this.map = map;
     this.generateOffscreenMap(map);
+    this.draw();
   }
 
   updatePose(robot: WsRobot) {
     this.poses[robot.robot_id] = robot;
+    if (robot.start_pose)
+      this.startPoses[robot.robot_id] = { x: robot.start_pose.x, y: robot.start_pose.y };
 
-    // NEW: Capture the very first pose as the "Start" point
-    if (!this.startPoses[robot.robot_id]) {
-      this.startPoses[robot.robot_id] = { x: robot.pose.x, y: robot.pose.y };
-      console.log(
-        `Start position captured for ${robot.robot_id}:`,
-        this.startPoses[robot.robot_id],
-      );
-    }
-
-    // Optimization: Only draw if we are not dragging/calculating something heavy
     this.draw();
   }
-
-  // --- RENDERING ---
 
   private generateOffscreenMap(map: WsMapUpdate) {
     // Création ou réutilisation du canvas hors écran
@@ -224,7 +225,6 @@ export class MapManagerService {
     };
 
     ctx.imageSmoothingEnabled = false;
-    // Dessin ultra-rapide de l'image pré-générée
     ctx.drawImage(
       this.offscreenCanvas,
       this.transform.offsetX,
@@ -232,6 +232,10 @@ export class MapManagerService {
       scaledW,
       scaledH,
     );
+
+    // Draw map label in top-left of map area
+    const singleLabel = this.map?.robot || 'map';
+    this.drawMapLabel(ctx, singleLabel, this.transform.offsetX + 8, this.transform.offsetY + 18);
 
     return ctx;
   }
@@ -323,6 +327,61 @@ export class MapManagerService {
   }
 
   renderGeofence(ctx: CanvasRenderingContext2D) {
+    // Dessiner le geofence temporaire pendant le drag
+    if (this.isDrawingGeofence && this.fenceDraftStartPixels && this.fenceDraftCurrentPixels) {
+      const x = Math.min(this.fenceDraftStartPixels.x, this.fenceDraftCurrentPixels.x);
+      const y = Math.min(this.fenceDraftStartPixels.y, this.fenceDraftCurrentPixels.y);
+      const w = Math.abs(this.fenceDraftCurrentPixels.x - this.fenceDraftStartPixels.x);
+      const h = Math.abs(this.fenceDraftCurrentPixels.y - this.fenceDraftStartPixels.y);
+
+      // Calculer l'aire en temps réel (conversion en coordonnées monde)
+      const startWorld = this.canvasClickToWorld(
+        this.fenceDraftStartPixels.x,
+        this.fenceDraftStartPixels.y,
+      );
+      const endWorld = this.canvasClickToWorld(
+        this.fenceDraftCurrentPixels.x,
+        this.fenceDraftCurrentPixels.y,
+      );
+
+      ctx.save();
+
+      if (startWorld && endWorld) {
+        const width = Math.abs(endWorld.x - startWorld.x);
+        const height = Math.abs(endWorld.y - startWorld.y);
+        const area = width * height;
+
+        // Couleur: rouge si trop petit, bleu pendant le dessin
+        const isTooSmall = area < 4.0;
+        ctx.strokeStyle = isTooSmall ? '#ff0000' : '#3498db';
+        ctx.fillStyle = isTooSmall ? 'rgba(255, 0, 0, 0.1)' : 'rgba(52, 152, 219, 0.1)';
+
+        ctx.lineWidth = 2;
+        ctx.setLineDash([5, 5]);
+        ctx.strokeRect(x, y, w, h);
+        ctx.fillRect(x, y, w, h);
+
+        // Afficher les dimensions en temps réel
+        ctx.font = '14px Arial';
+        ctx.fillStyle = isTooSmall ? '#ff0000' : '#3498db';
+        ctx.textAlign = 'center';
+
+        const centerX = x + w / 2;
+        const centerY = y + h / 2;
+
+        ctx.fillText(`${width.toFixed(1)} m × ${height.toFixed(1)} m`, centerX, centerY - 10);
+        ctx.fillText(`Aire: ${area.toFixed(2)} m²`, centerX, centerY + 10);
+
+        if (isTooSmall) {
+          ctx.fillText('Trop petit (min: 4.00 m²)', centerX, centerY + 30);
+        }
+      }
+
+      ctx.restore();
+      return; // Ne pas dessiner le geofence permanent si on est en train de dessiner
+    }
+
+    // Dessiner le geofence permanent
     if (!this.geofenceWorld) return;
 
     // Convertir les coins Monde -> Écran pour le dessin
@@ -336,11 +395,39 @@ export class MapManagerService {
     const w = Math.abs(p2.x - p1.x);
     const h = Math.abs(p2.y - p1.y);
 
+    // Vérifier robot en dehors
+    const anyRobotOutside = ['limo1', 'limo2'].some((robotId) =>
+      this.isRobotOutsideGeofence(robotId),
+    );
+
     ctx.save();
-    ctx.strokeStyle = this.COLORS.geofence;
-    ctx.lineWidth = 2;
-    ctx.setLineDash([6, 4]);
+
+    // Couleur: rouge si violation, vert si tous dedans
+    ctx.strokeStyle = anyRobotOutside ? this.COLORS.geofenceViolation : this.COLORS.geofence;
+    ctx.lineWidth = 3;
+    ctx.setLineDash([8, 4]);
     ctx.strokeRect(x, y, w, h);
+
+    // Remplissage semi-transparent
+    ctx.fillStyle = anyRobotOutside ? 'rgba(255, 0, 0, 0.05)' : 'rgba(46, 204, 113, 0.05)';
+    ctx.fillRect(x, y, w, h);
+
+    // Afficher les dimensions et l'aire
+    const width = Math.abs(this.geofenceWorld.x2 - this.geofenceWorld.x1);
+    const height = Math.abs(this.geofenceWorld.y2 - this.geofenceWorld.y1);
+    const area = width * height;
+
+    ctx.font = '14px Arial';
+    ctx.fillStyle = anyRobotOutside ? '#ff0000' : '#2ecc71';
+    ctx.textAlign = 'center';
+
+    // Texte au centre du geofence
+    const centerX = x + w / 2;
+    const centerY = y + h / 2;
+
+    ctx.fillText(`${width.toFixed(1)} m × ${height.toFixed(1)} m`, centerX, centerY - 10);
+    ctx.fillText(`Aire: ${area.toFixed(2)} m²`, centerX, centerY + 10);
+
     ctx.restore();
   }
 
@@ -364,23 +451,6 @@ export class MapManagerService {
       const robotScreen = this.worldToCanvas(robot.pose.x, robot.pose.y);
       if (robotScreen) {
         ctx.moveTo(robotScreen.x, robotScreen.y);
-
-        // Draw dashed line from robot to first waypoint
-        if (this.trajectoryWaypoints.length > 0) {
-          const firstWp = this.trajectoryWaypoints[0];
-          const firstScreen = this.worldToCanvas(firstWp.x, firstWp.y);
-          if (firstScreen) {
-            ctx.save();
-            ctx.strokeStyle = '#9b59b6';
-            ctx.lineWidth = 2;
-            ctx.setLineDash([5, 5]);
-            ctx.beginPath();
-            ctx.moveTo(robotScreen.x, robotScreen.y);
-            ctx.lineTo(firstScreen.x, firstScreen.y);
-            ctx.stroke();
-            ctx.restore();
-          }
-        }
       }
     }
 
@@ -427,6 +497,33 @@ export class MapManagerService {
     ctx.restore();
   }
 
+  /** Draw a small semi-transparent label for a map at canvas coords (x,y) */
+  private drawMapLabel(ctx: CanvasRenderingContext2D, label: string, x: number, y: number) {
+    ctx.save();
+    const fontSize = 14;
+    ctx.font = `bold ${fontSize}px Arial`;
+    ctx.textBaseline = 'top';
+    ctx.textAlign = 'left';
+
+    const paddingX = 8;
+    const paddingY = 6;
+    const metrics = ctx.measureText(label);
+    const textW = metrics.width;
+    const textH = fontSize; // approximate
+
+    const rectW = textW + paddingX * 2;
+    const rectH = textH + paddingY * 2;
+
+    // Background box
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
+    ctx.fillRect(x - paddingX, y - paddingY, rectW, rectH);
+
+    // Text
+    ctx.fillStyle = '#fff';
+    ctx.fillText(label, x, y - paddingY / 2);
+    ctx.restore();
+  }
+
   draw() {
     const ctx = this.renderMap();
     if (!ctx) return;
@@ -447,11 +544,6 @@ export class MapManagerService {
 
     // Trajectory waypoints
     this.renderTrajectory(ctx);
-
-    // Check Alert (Example)
-    if (this.poses['limo1'] && this.isRobotOutsideGeofence('limo1')) {
-      console.warn('Limo1 out of bounds!');
-    }
   }
 
   // --- INTERACTIONS ---
@@ -470,34 +562,13 @@ export class MapManagerService {
     // 1. Check Robot Click (Hit test en pixels)
     const robot = this.getRobotAtPixel(px, py);
     if (robot) {
-      this.selectRobot(robot);
+      this.selectRobotOnly(robot);
       return;
     }
 
-    // 2. Geofence Logic
     if (this.clickMode === 'geofence') {
-      if (!this.fenceDraftStartPixels) {
-        // Premier clic : on stocke les pixels temporairement
-        this.fenceDraftStartPixels = { x: px, y: py };
-      } else {
-        // Deuxième clic : on convertit tout en MONDE immédiatement
-        const startWorld = this.canvasClickToWorld(
-          this.fenceDraftStartPixels.x,
-          this.fenceDraftStartPixels.y,
-        );
-        const endWorld = this.canvasClickToWorld(px, py);
-
-        if (startWorld && endWorld) {
-          this.geofenceWorld = {
-            x1: startWorld.x,
-            y1: startWorld.y,
-            x2: endWorld.x,
-            y2: endWorld.y,
-          };
-        }
-        this.fenceDraftStartPixels = null;
-        this.draw();
-      }
+      // La logique geofence est maintenant gérée par handleCanvasMouseDown/Move/Up
+      return;
     }
     // 3. Trajectory Logic
     else if (this.clickMode === 'trajectory') {
@@ -506,6 +577,89 @@ export class MapManagerService {
         this.trajectoryService.addWaypoint(worldPos.x, worldPos.y, 0.0);
       }
     }
+  }
+
+  handleCanvasMouseDown(event: MouseEvent) {
+    if (!this.canvas || this.clickMode !== 'geofence') return;
+
+    const rect = this.canvas.getBoundingClientRect();
+    const px = event.clientX - rect.left;
+    const py = event.clientY - rect.top;
+
+    // Si un geofence existe déjà et qu'on clique dedans, le supprimer
+    if (this.geofenceWorld) {
+      this.deleteGeofence();
+      return;
+    }
+
+    // Commencer le dessin d'un nouveau geofence
+    this.isDrawingGeofence = true;
+    this.fenceDraftStartPixels = { x: px, y: py };
+    this.fenceDraftCurrentPixels = { x: px, y: py };
+    this.draw();
+  }
+
+  handleCanvasMouseMove(event: MouseEvent) {
+    if (!this.canvas || !this.isDrawingGeofence || !this.fenceDraftStartPixels) return;
+
+    const rect = this.canvas.getBoundingClientRect();
+    const px = event.clientX - rect.left;
+    const py = event.clientY - rect.top;
+
+    // Mettre à jour la position courante
+    this.fenceDraftCurrentPixels = { x: px, y: py };
+    this.draw(); // Redessiner pour montrer le rectangle en cours
+  }
+
+  handleCanvasMouseUp(event: MouseEvent) {
+    if (!this.canvas || !this.isDrawingGeofence || !this.fenceDraftStartPixels) return;
+
+    const rect = this.canvas.getBoundingClientRect();
+    const px = event.clientX - rect.left;
+    const py = event.clientY - rect.top;
+
+    // Convertir en coordonnées monde
+    const startWorld = this.canvasClickToWorld(
+      this.fenceDraftStartPixels.x,
+      this.fenceDraftStartPixels.y,
+    );
+    const endWorld = this.canvasClickToWorld(px, py);
+
+    if (startWorld && endWorld) {
+      // Calculer l'aire de la zone (en m²)
+      const width = Math.abs(endWorld.x - startWorld.x);
+      const height = Math.abs(endWorld.y - startWorld.y);
+      const area = width * height;
+
+      if (area < 4.0) {
+        alert(
+          `Zone trop petite!\n\nAire actuelle: ${area.toFixed(2)} m²\nAire minimale requise: 4.00 m²\n\nVeuillez dessiner une zone plus grande.`,
+        );
+      } else {
+        this.geofenceWorld = {
+          x1: startWorld.x,
+          y1: startWorld.y,
+          x2: endWorld.x,
+          y2: endWorld.y,
+        };
+
+        console.log(
+          `Geofence définie: ${width.toFixed(2)}m x ${height.toFixed(2)}m = ${area.toFixed(2)} m²`,
+        );
+
+        // Envoyer le geofence au serveur
+        this.sendGeofenceToServer();
+
+        // Vérifier si les robots sont à l'extérieur et les ramener si nécessaire
+        this.checkRobotsGeofenceAndReturn();
+      }
+    }
+
+    // Réinitialiser l'état du dessin
+    this.isDrawingGeofence = false;
+    this.fenceDraftStartPixels = null;
+    this.fenceDraftCurrentPixels = null;
+    this.draw();
   }
 
   getRobotAtPixel(px: number, py: number): string | null {
@@ -526,6 +680,19 @@ export class MapManagerService {
   selectRobot(robot: string | null) {
     this.selectedRobot = this.selectedRobot === robot ? null : robot;
     this.draw();
+    // Propager la sélection vers l'extérieur (pages / composants abonnés)
+    this._selectedRobot$.next(this.selectedRobot);
+  }
+
+  /**
+   * Select robot without toggling: if the robot is already selected, do nothing.
+   * This is used for map clicks where repeated clicks should not deselect.
+   */
+  selectRobotOnly(robot: string | null) {
+    if (this.selectedRobot === robot) return;
+    this.selectedRobot = robot;
+    this.draw();
+    this._selectedRobot$.next(this.selectedRobot);
   }
 
   isRobotOutsideGeofence(robot: string): boolean {
@@ -545,6 +712,99 @@ export class MapManagerService {
       robotObj.pose.y < minY ||
       robotObj.pose.y > maxY
     );
+  }
+
+  private sendGeofenceToServer() {
+    if (!this.geofenceWorld) return;
+
+    const apiUrl = this.getApiBaseUrl();
+
+    fetch(`${apiUrl}/robots/geofence`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(this.geofenceWorld),
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        console.log('Geofence envoyé au serveur:', data);
+      })
+      .catch((err) => console.error('Erreur envoi geofence:', err));
+  }
+
+  private deleteGeofence() {
+    if (!this.geofenceWorld) return;
+
+    const apiUrl = this.getApiBaseUrl();
+
+    // Supprimer le geofence localement
+    this.geofenceWorld = null;
+
+    // Envoyer la suppression au serveur
+    fetch(`${apiUrl}/robots/geofence`, {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        console.log('Geofence supprimé du serveur:', data);
+      })
+      .catch((err) => console.error('Erreur suppression geofence:', err));
+
+    // Redessiner pour enlever le geofence visuel
+    this.draw();
+  }
+
+  private checkRobotsGeofenceAndReturn() {
+    if (!this.geofenceWorld) return;
+
+    // Vérifier chaque robot
+    ['limo1', 'limo2'].forEach((robotId) => {
+      if (this.isRobotOutsideGeofence(robotId)) {
+        console.log(`${robotId} est en dehors du geofence, envoi vers la zone...`);
+
+        // Calculer le point le plus proche à l'intérieur du geofence
+        const wsRobot = this.poses[robotId];
+        if (!wsRobot) return;
+        if (!wsRobot.pose) return;
+
+        const minX = Math.min(this.geofenceWorld!.x1, this.geofenceWorld!.x2);
+        const maxX = Math.max(this.geofenceWorld!.x1, this.geofenceWorld!.x2);
+        const minY = Math.min(this.geofenceWorld!.y1, this.geofenceWorld!.y2);
+        const maxY = Math.max(this.geofenceWorld!.y1, this.geofenceWorld!.y2);
+
+        // Clamper la position du robot aux limites du geofence
+        const targetX = Math.max(minX, Math.min(maxX, wsRobot.pose.x));
+        const targetY = Math.max(minY, Math.min(maxY, wsRobot.pose.y));
+
+        // Envoyer le robot vers ce point
+        this.sendReturnToGeofence(robotId, targetX, targetY);
+      }
+    });
+  }
+
+  private sendReturnToGeofence(robotId: string, x: number, y: number) {
+    const apiUrl = this.getApiBaseUrl();
+
+    console.log(`Envoi ${robotId} vers le geofence: x=${x.toFixed(2)}, y=${y.toFixed(2)}`);
+
+    fetch(`${apiUrl}/robots/goal_pose`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        robot_id: robotId,
+        x: x,
+        y: y,
+        theta: 0.0,
+      }),
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        console.log(`${robotId} retourne vers le geofence:`, data);
+        alert(
+          `${robotId} est en dehors de la zone de sécurité.\nRetour automatique vers la zone...`,
+        );
+      })
+      .catch((err) => console.error(`Erreur retour ${robotId}:`, err));
   }
 
   // --- API ---
@@ -615,7 +875,7 @@ export class MapManagerService {
     }
 
     // 4. Pretty Print
-    console.group(`📍 Click Debug (${Math.round(screenX)}, ${Math.round(screenY)})`);
+    console.group(`Click Debug (${Math.round(screenX)}, ${Math.round(screenY)})`);
     console.log(
       `%c Screen (Canvas):`,
       'color: #3498db',

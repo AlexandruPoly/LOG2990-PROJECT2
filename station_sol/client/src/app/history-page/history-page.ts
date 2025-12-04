@@ -135,6 +135,13 @@ export class HistoryPageComponent {
     return `${day} ${month} ${year} ${hours}:${minutes}`;
   }
 
+  formatDistance(distance: number | null | undefined): string {
+    if (distance == null) {
+      return '—';
+    }
+    return distance.toFixed(2);
+  }
+
   getDurationMs(m: UiMission): number {
     const hasStart = !!m.start_time;
     const hasEnd = !!m.end_time;

@@ -1,15 +1,20 @@
 #!/usr/bin/env python3
+"""
+Trajectory follower using sequential NavigateToPose goals.
+Transforms waypoints from world frame to robot's local map frame.
+"""
 import json
 import math
 from typing import Optional
-
 import rclpy
 from rclpy.node import Node
 from rclpy.action import ActionClient
 from std_msgs.msg import String
-from nav2_msgs.action import FollowWaypoints, NavigateToPose
-from geometry_msgs.msg import PoseStamped
+from nav2_msgs.action import NavigateToPose
+from geometry_msgs.msg import PoseStamped, Twist
 from action_msgs.msg import GoalStatus
+from tf2_ros import Buffer, TransformListener
+import tf2_geometry_msgs
 
 
 class TrajectoryFollowerNode(Node):
@@ -17,294 +22,227 @@ class TrajectoryFollowerNode(Node):
     def __init__(self):
         super().__init__('trajectory_follower_node')
         
+        # Get namespace to determine local frame
+        ns = self.get_namespace().strip('/')
+        self.robot_id = ns if ns else 'limo1'
+        self.local_frame = f'{self.robot_id}/map'
+        self.world_frame = 'world'
+        
+        # TF2 for transforming waypoints
+        self.tf_buffer = Buffer()
+        self.tf_listener = TransformListener(self.tf_buffer, self)
+        
         self.trajectory_sub = self.create_subscription(
             String, 'follow_trajectory', self.trajectory_callback, 10
         )
         
-        # Publisher to signal completion
         self.done_pub = self.create_publisher(String, 'done', 10)
+        self.cmd_vel_pub = self.create_publisher(Twist, 'cmd_vel', 10)
         
-        # Try FollowWaypoints first (preferred), fallback to NavigateToPose
-        self.follow_waypoints_client = ActionClient(self, FollowWaypoints, 'follow_waypoints')
-        self.navigate_to_pose_client = ActionClient(self, NavigateToPose, 'navigate_to_pose')
+        self.nav_client = ActionClient(self, NavigateToPose, 'navigate_to_pose')
         
         # State
         self.waypoints = []
-        self.current_waypoint_index = 0
+        self.current_index = 0
         self.is_following = False
-        self.use_waypoint_follower = None  # is determined on first use
+        self.goal_handle = None
         
-        self.get_logger().info(f'TrajectoryFollowerNode initialized in namespace: {self.get_namespace()}')
+        self.get_logger().info('=' * 50)
+        self.get_logger().info('TrajectoryFollowerNode STARTED')
+        self.get_logger().info(f'  Robot: {self.robot_id}')
+        self.get_logger().info(f'  World frame: {self.world_frame}')
+        self.get_logger().info(f'  Local frame: {self.local_frame}')
+        self.get_logger().info('=' * 50)
     
-    def trajectory_callback(self, msg: String):
+    def _transform_to_local(self, x: float, y: float, theta: float) -> Optional[tuple]:
+        """Transform a pose from world frame to local robot map frame."""
         try:
-            self.waypoints = json.loads(msg.data)
-            self.current_waypoint_index = 0
-            self.is_following = True
-            
-            self.get_logger().info(
-                f'━━━ Starting trajectory with {len(self.waypoints)} waypoints ━━━'
-            )
-            
-            for i, wp in enumerate(self.waypoints):
-                self.get_logger().info(
-                    f'  Waypoint {i+1}: x={wp["x"]:.2f}m, y={wp["y"]:.2f}m, θ={wp.get("theta", 0.0):.2f}rad'
-                )
-            
-            # Start following the trajectory
-            if self.waypoints:
-                self._start_trajectory()
-            else:
-                self.get_logger().warn('Received empty trajectory')
-                self.is_following = False
-                
-        except json.JSONDecodeError as e:
-            self.get_logger().error(f'Failed to parse trajectory JSON: {e}')
-        except Exception as e:
-            self.get_logger().error(f'Error in trajectory callback: {e}')
-    
-    def _start_trajectory(self):
-        """Detect which action server is available and start trajectory"""
-        # Only check once per node lifetime
-        if self.use_waypoint_follower is None:
-            self.get_logger().info('🔍 Checking which navigation method is available...')
-            
-            # Try FollowWaypoints first (faster for multiple waypoints)
-            if self.follow_waypoints_client.wait_for_server(timeout_sec=2.0):
-                self.use_waypoint_follower = True
-                self.get_logger().info('✓ Using Nav2 FollowWaypoints (batch mode)')
-            elif self.navigate_to_pose_client.wait_for_server(timeout_sec=2.0):
-                self.use_waypoint_follower = False
-                self.get_logger().info('✓ Using NavigateToPose (sequential mode)')
-            else:
-                self.get_logger().error('✗ No navigation action server available!')
-                self._finish_trajectory()
-                return
-        
-        # Use the appropriate method
-        if self.use_waypoint_follower:
-            self._send_all_waypoints()
-        else:
-            self._send_next_waypoint()
-    
-    def _send_all_waypoints(self):
-        """Send all waypoints at once using FollowWaypoints action"""
-        self.get_logger().info(f'Sending {len(self.waypoints)} waypoints to Nav2 waypoints follower...')
-        
-        # Create goal message with all waypoints
-        goal_msg = FollowWaypoints.Goal()
-        
-        for i, waypoint in enumerate(self.waypoints):
-            x = waypoint.get('x', 0.0)
-            y = waypoint.get('y', 0.0)
-            theta = waypoint.get('theta', 0.0)
-            
-            # Create PoseStamped for each waypoint
             pose = PoseStamped()
             pose.header.stamp = self.get_clock().now().to_msg()
-            pose.header.frame_id = 'map'
+            pose.header.frame_id = self.world_frame
             pose.pose.position.x = x
             pose.pose.position.y = y
             pose.pose.position.z = 0.0
-            
-            # Convert theta to quaternion
-            pose.pose.orientation.x = 0.0
-            pose.pose.orientation.y = 0.0
             pose.pose.orientation.z = math.sin(theta / 2.0)
             pose.pose.orientation.w = math.cos(theta / 2.0)
             
-            goal_msg.poses.append(pose)
-        
-        self.get_logger().info(f'Sending {len(goal_msg.poses)} waypoints to Nav2...')
-        
-        # Send goal
-        send_goal_future = self.follow_waypoints_client.send_goal_async(
-            goal_msg,
-            feedback_callback=self._feedback_callback_batch
-        )
-        send_goal_future.add_done_callback(self._goal_response_callback_batch)
-    
-    def _send_next_waypoint(self):
-        if self.current_waypoint_index >= len(self.waypoints):
-            self.get_logger().warn('Attempted to send waypoint beyond trajectory length')
-            self._finish_trajectory()
-            return
-        
-        # Get current waypoint
-        waypoint = self.waypoints[self.current_waypoint_index]
-        x = waypoint.get('x', 0.0)
-        y = waypoint.get('y', 0.0)
-        theta = waypoint.get('theta', 0.0)
-        
-        self.get_logger().info(
-            f'→ Waypoint {self.current_waypoint_index + 1}/{len(self.waypoints)}: '
-            f'x={x:.2f}, y={y:.2f}, θ={theta:.2f}'
-        )
-        
-        # Create goal message
-        goal_msg = NavigateToPose.Goal()
-        goal_msg.pose.header.stamp = self.get_clock().now().to_msg()
-        goal_msg.pose.header.frame_id = 'map'
-        goal_msg.pose.pose.position.x = x
-        goal_msg.pose.pose.position.y = y
-        goal_msg.pose.pose.position.z = 0.0
-        
-        # Convert theta to quaternion
-        goal_msg.pose.pose.orientation.x = 0.0
-        goal_msg.pose.pose.orientation.y = 0.0
-        goal_msg.pose.pose.orientation.z = math.sin(theta / 2.0)
-        goal_msg.pose.pose.orientation.w = math.cos(theta / 2.0)
-        
-        # Send goal
-        send_goal_future = self.navigate_to_pose_client.send_goal_async(
-            goal_msg,
-            feedback_callback=self._feedback_callback_sequential
-        )
-        send_goal_future.add_done_callback(self._goal_response_callback_sequential)
-    
-    # === FollowWaypoints callbacks (batch mode) ===
-    
-    def _feedback_callback_batch(self, feedback_msg):
-        """Handle feedback during FollowWaypoints"""
-        feedback = feedback_msg.feedback
-        current_waypoint = feedback.current_waypoint
-        
-        self.get_logger().info(
-            f'Following waypoint {current_waypoint + 1}/{len(self.waypoints)}',
-            throttle_duration_sec=2.0
-        )
-    
-    def _goal_response_callback_batch(self, future):
-        goal_handle = future.result()
-        
-        if not goal_handle.accepted:
-            self.get_logger().warn('✗ Waypoints trajectory was rejected by Nav2')
-            self._finish_trajectory()
-            return
-        
-        self.get_logger().info('✓ Waypoints trajectory accepted by Nav2')
-        
-        # Wait for result
-        result_future = goal_handle.get_result_async()
-        result_future.add_done_callback(self._goal_result_callback_batch)
-    
-    def _goal_result_callback_batch(self, future):
-        """Handle FollowWaypoints result"""
-        result = future.result()
-        status = result.status
-        missed_waypoints = result.result.missed_waypoints
-        
-        if status == GoalStatus.STATUS_SUCCEEDED:
-            if len(missed_waypoints) == 0:
-                self.get_logger().info(
-                    f'Trajectory completed! Reached all {len(self.waypoints)} waypoints'
-                )
-            else:
-                self.get_logger().warn(
-                    f'Trajectory completed but missed {len(missed_waypoints)} waypoint(s): {missed_waypoints}'
-                )
-            self._finish_trajectory()
-            
-        elif status == GoalStatus.STATUS_CANCELED:
-            self.get_logger().warn('✗ Trajectory was canceled')
-            self._finish_trajectory()
-            
-        elif status == GoalStatus.STATUS_ABORTED:
-            self.get_logger().error(
-                f'Trajectory ABORTED. Missed waypoints: {missed_waypoints if missed_waypoints else "unknown"}'
+            # Get transform world -> local
+            transform = self.tf_buffer.lookup_transform(
+                self.local_frame, self.world_frame, rclpy.time.Time()
             )
-            self._finish_trajectory()
             
-        else:
-            self.get_logger().warn(f'✗ Trajectory ended with unexpected status: {status}')
-            self._finish_trajectory()
+            transformed = tf2_geometry_msgs.do_transform_pose_stamped(pose, transform)
+            
+            q = transformed.pose.orientation
+            local_theta = math.atan2(
+                2.0 * (q.w * q.z + q.x * q.y),
+                1.0 - 2.0 * (q.y * q.y + q.z * q.z)
+            )
+            
+            return (
+                transformed.pose.position.x,
+                transformed.pose.position.y,
+                local_theta
+            )
+            
+        except Exception as e:
+            self.get_logger().error(f'TF transform failed: {e}')
+            return None
     
-    # === NavigateToPose callbacks (sequential mode) ===
+    def _stop_robot(self):
+        """Send zero velocity to stop the robot."""
+        stop_msg = Twist()
+        self.cmd_vel_pub.publish(stop_msg)
+        self.get_logger().info('STOP command sent')
     
-    def _feedback_callback_sequential(self, feedback_msg):
-        feedback = feedback_msg.feedback
-        distance_remaining = feedback.distance_remaining
+    def trajectory_callback(self, msg: String):
+        self.get_logger().info('=' * 50)
+        self.get_logger().info('RECEIVED TRAJECTORY MESSAGE')
         
-        self.get_logger().info(
-            f'  {distance_remaining:.2f}m remaining to waypoint {self.current_waypoint_index + 1}/{len(self.waypoints)}',
-            throttle_duration_sec=3.0
-        )
-    
-    def _goal_response_callback_sequential(self, future):
-        goal_handle = future.result()
+        if self.is_following:
+            self.get_logger().warn('Already following, canceling current')
+            self._cancel_current_goal()
+            self._stop_robot()
         
-        if not goal_handle.accepted:
-            self.get_logger().error(f'✗ Waypoint {self.current_waypoint_index + 1} rejected')
-            # Try next waypoint
-            self.current_waypoint_index += 1
-            if self.current_waypoint_index < len(self.waypoints):
-                self._send_next_waypoint()
-            else:
-                self._finish_trajectory()
+        try:
+            self.waypoints = json.loads(msg.data)
+            
+            if not self.waypoints:
+                self.get_logger().warn('Empty trajectory')
+                return
+            
+            self.get_logger().info(f'Parsed {len(self.waypoints)} waypoints (world frame):')
+            for i, wp in enumerate(self.waypoints):
+                self.get_logger().info(f'  WP[{i + 1}]: x={wp.get("x", 0):.3f}, y={wp.get("y", 0):.3f}')
+            
+            self.current_index = 0
+            self.is_following = True
+            self._navigate_to_next()
+            
+        except json.JSONDecodeError as e:
+            self.get_logger().error(f'JSON parse error: {e}')
+        except Exception as e:
+            self.get_logger().error(f'Error: {e}')
+    
+    def _navigate_to_next(self):
+        """Navigate to the next waypoint."""
+        if self.current_index >= len(self.waypoints):
+            self._finish(success=True)
             return
         
-        self.get_logger().info(f'✓ Waypoint {self.current_waypoint_index + 1} accepted')
+        if not self.nav_client.wait_for_server(timeout_sec=5.0):
+            self.get_logger().error('NavigateToPose server unavailable')
+            self._finish(success=False, reason='server_unavailable')
+            return
         
-        # Wait for result
-        result_future = goal_handle.get_result_async()
-        result_future.add_done_callback(self._goal_result_callback_sequential)
+        wp = self.waypoints[self.current_index]
+        world_x = wp.get('x', 0.0)
+        world_y = wp.get('y', 0.0)
+        world_theta = wp.get('theta', 0.0)
+        
+        local = self._transform_to_local(world_x, world_y, world_theta)
+        
+        if local is None:
+            self.get_logger().error('Cannot transform waypoint, using world coords directly')
+            local_x, local_y, local_theta = world_x, world_y, world_theta
+            frame_to_use = self.world_frame
+        else:
+            local_x, local_y, local_theta = local
+            frame_to_use = self.local_frame
+        
+        self.get_logger().info('=' * 50)
+        self.get_logger().info(f'GOAL {self.current_index + 1}/{len(self.waypoints)}')
+        self.get_logger().info(f'  World: x={world_x:.3f}, y={world_y:.3f}')
+        self.get_logger().info(f'  Local ({frame_to_use}): x={local_x:.3f}, y={local_y:.3f}')
+        self.get_logger().info('=' * 50)
+        
+        goal = NavigateToPose.Goal()
+        goal.pose.header.stamp = self.get_clock().now().to_msg()
+        goal.pose.header.frame_id = frame_to_use
+        goal.pose.pose.position.x = local_x
+        goal.pose.pose.position.y = local_y
+        goal.pose.pose.position.z = 0.0
+        goal.pose.pose.orientation.z = math.sin(local_theta / 2.0)
+        goal.pose.pose.orientation.w = math.cos(local_theta / 2.0)
+        
+        future = self.nav_client.send_goal_async(goal)
+        future.add_done_callback(self._goal_response_callback)
     
-    def _goal_result_callback_sequential(self, future):
-        result = future.result()
-        status = result.status
+    def _goal_response_callback(self, future):
+        self.goal_handle = future.result()
+        
+        if not self.goal_handle.accepted:
+            self.get_logger().warn(f'Goal {self.current_index + 1} REJECTED')
+            self._finish(success=False, reason='rejected')
+            return
+        
+        self.get_logger().info(f'Goal {self.current_index + 1} ACCEPTED')
+        result_future = self.goal_handle.get_result_async()
+        result_future.add_done_callback(self._goal_result_callback)
+    
+    def _goal_result_callback(self, future):
+        status = future.result().status
+        
+        status_names = {
+            GoalStatus.STATUS_SUCCEEDED: 'SUCCEEDED',
+            GoalStatus.STATUS_CANCELED: 'CANCELED',
+            GoalStatus.STATUS_ABORTED: 'ABORTED',
+        }
+        status_name = status_names.get(status, f'STATUS_{status}')
+        self.get_logger().info(f'Goal {self.current_index + 1} result: {status_name}')
         
         if status == GoalStatus.STATUS_SUCCEEDED:
-            self.get_logger().info(f'✓ Waypoint {self.current_waypoint_index + 1} reached')
-            
-            # Move to next waypoint
-            self.current_waypoint_index += 1
-            
-            if self.current_waypoint_index < len(self.waypoints):
-                self._send_next_waypoint()
-            else:
-                self.get_logger().info(
-                    f'━━━ ✓ Trajectory completed! Reached all {len(self.waypoints)} waypoints ━━━'
-                )
-                self._finish_trajectory()
+            self.get_logger().info(f'REACHED waypoint {self.current_index + 1}')
+            self.current_index += 1
+            self._navigate_to_next()
             
         elif status == GoalStatus.STATUS_CANCELED:
-            self.get_logger().warn(f'✗ Waypoint {self.current_waypoint_index + 1} canceled')
-            self._finish_trajectory()
+            self._stop_robot()
+            self._finish(success=False, reason='canceled')
             
         elif status == GoalStatus.STATUS_ABORTED:
-            self.get_logger().error(f'✗ Waypoint {self.current_waypoint_index + 1} aborted')
-            
-            # Try next waypoint
-            self.current_waypoint_index += 1
-            if self.current_waypoint_index < len(self.waypoints):
-                self.get_logger().info('Attempting next waypoint...')
-                self._send_next_waypoint()
-            else:
-                self.get_logger().warn('No more waypoints to attempt')
-                self._finish_trajectory()
+            self._stop_robot()
+            self._finish(success=False, reason='aborted')
             
         else:
-            self.get_logger().warn(f'✗ Waypoint {self.current_waypoint_index + 1} ended with status: {status}')
-            self._finish_trajectory()
+            self._stop_robot()
+            self._finish(success=False, reason='unknown')
     
-    def _finish_trajectory(self):
-        """Signal trajectory completion"""
+    def _cancel_current_goal(self):
+        if self.goal_handle is not None:
+            self.goal_handle.cancel_goal_async()
+            self.goal_handle = None
+    
+    def _finish(self, success: bool = True, reason: str = 'completed'):
         self.is_following = False
+        self.goal_handle = None
+        self._stop_robot()
         
-        # Publish done signal
         done_msg = String()
-        done_msg.data = 'trajectory_done'
+        done_msg.data = json.dumps({
+            'event': 'trajectory_done',
+            'success': success,
+            'reason': reason,
+            'waypoints_completed': self.current_index,
+            'waypoints_total': len(self.waypoints)
+        })
         self.done_pub.publish(done_msg)
+        
+        self.get_logger().info('=' * 50)
+        if success:
+            self.get_logger().info(f'TRAJECTORY COMPLETED: {self.current_index}/{len(self.waypoints)}')
+        else:
+            self.get_logger().warn(f'TRAJECTORY FAILED: {reason} at {self.current_index}/{len(self.waypoints)}')
+        self.get_logger().info('=' * 50)
 
 
-def main(args: Optional[list] = None) -> None:
+def main(args=None):
     rclpy.init(args=args)
     node = TrajectoryFollowerNode()
-    
     try:
         rclpy.spin(node)
     except KeyboardInterrupt:
-        node.get_logger().info("Shutting down trajectory follower node...")
+        pass
     finally:
         node.destroy_node()
         rclpy.shutdown()
