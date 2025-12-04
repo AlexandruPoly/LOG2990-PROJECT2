@@ -2,17 +2,12 @@ from pydantic import BaseModel, field_validator
 from typing import List
 
 
-# --- Utilities ---
-
-
 def normalize_id(v: str) -> str:
-    """Validator helper to normalize robot IDs"""
     if v.lower() == "all": 
         return "all"
     return v.strip().replace("_", "").lower()
 
 
-# --- Request Models ---
 class MultiRobotRequest(BaseModel):
     robot_ids: List[str]
 

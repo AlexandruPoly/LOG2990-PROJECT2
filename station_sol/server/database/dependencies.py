@@ -2,7 +2,6 @@ from fastapi import Request
 from database.database import SessionLocal
 
 
-# DB Dependency (Standard)
 def get_db():
     db = SessionLocal()
     try:
@@ -11,7 +10,6 @@ def get_db():
         db.close()
 
 
-# ROS Node Dependencies
 def get_server_node(request: Request):
     return request.app.state.server_node
 

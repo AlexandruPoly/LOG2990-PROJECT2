@@ -6,8 +6,6 @@ from websocket.schemas import RobotState
 
 
 class Robot:
-    """Represents a single robot's state."""
-
     def __init__(self, robot_id: str, name: str):
         self.robot_id = robot_id
         self.name = name
@@ -23,7 +21,7 @@ class Robot:
     def update_pose(self, x: float, y: float, x_local: float, y_local: float, theta: float) -> None:
         if self.start_position is None:
             self.start_position = {"x": float(x), "y": float(y), "yaw": float(theta)}
-        # Compute distance using world coordinates, guard against None/NaN
+        
         prev_x = self.local_pose.get("x_local", 0.0) if isinstance(self.local_pose, dict) else 0.0
         prev_y = self.local_pose.get("y_local", 0.0) if isinstance(self.local_pose, dict) else 0.0
 
@@ -69,7 +67,6 @@ class Robot:
 
 
 class RobotManager:
-    """Manages multiple Robot instances and provides update-by-id helpers."""
     def __init__(self):
         self.robots: Dict[str, Robot] = {}
         self.mission_id: Optional[int] = None
@@ -93,13 +90,10 @@ class RobotManager:
         if not r:
             return False
         
-        # Convert string to RobotState if needed
         if isinstance(state, str):
             try:
-                # Try to match by value
                 state = RobotState(state.lower())
             except ValueError:
-                # Fallback to unknown if invalid
                 state = RobotState.UNKOWN
                 
         r.set_state(state)

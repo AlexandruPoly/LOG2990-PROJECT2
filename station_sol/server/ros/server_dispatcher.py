@@ -11,9 +11,9 @@ from rclpy.node import Node
 from rclpy.action import ActionClient
 from std_msgs.msg import String
 from tf2_ros import Buffer, TransformListener
-try:  # pragma: no cover
+try:
     from nav2_msgs.action import NavigateToPose
-except ImportError:  # pragma: no cover
+except ImportError:
     NavigateToPose = None
 from action_msgs.msg import GoalStatus
 
@@ -87,8 +87,8 @@ def _prepare_ros_environment() -> None:
 
 _prepare_ros_environment()
 
-try:  # pragma: no cover - optional dependency
-    from limo_msgs.msg import LimoStatus  # type: ignore
+try:
+    from limo_msgs.msg import LimoStatus
 except ImportError as exc:
     LimoStatus = None
     _LIMO_IMPORT_ERROR = exc
@@ -96,19 +96,19 @@ except ImportError as exc:
 
 def _ensure_limo_status_import() -> bool:
     """Attempt to import LimoStatus dynamically if it was missing at startup."""
-    global LimoStatus, _LIMO_IMPORT_ERROR  # type: ignore[name-defined]
+    global LimoStatus, _LIMO_IMPORT_ERROR
     if LimoStatus is not None:
         return True
 
     _prepare_ros_environment()
 
-    try:  # pragma: no cover - import guard
-        from limo_msgs.msg import LimoStatus as _Msg  # type: ignore
+    try:
+        from limo_msgs.msg import LimoStatus as _Msg
 
         LimoStatus = _Msg
         _LIMO_IMPORT_ERROR = None
         return True
-    except ImportError as exc:  # pragma: no cover - optional dependency
+    except ImportError as exc:
         _LIMO_IMPORT_ERROR = exc
         return False
 
@@ -118,43 +118,29 @@ class ServerDispatcher(Node):
         super().__init__('server_dispatcher')
         self._loop: Optional[asyncio.AbstractEventLoop] = None
         
-        # TF pour transformer world -> robot frame
         self.tf_buffer = Buffer()
         self.tf_listener = TransformListener(self.tf_buffer, self)
         
-        # Publisher is created immediately, no extra node/thread needed
         self.publisher = self.create_publisher(String, "/commands", 10)
 
-        # Abonnement aux statuts de tous les robots (topic global)
         self.status_sub = self.create_subscription(
             String, '/fleet/status', self.status_callback, 10
         )
 
-        # Abonnement aux messages utilisateur (échecs de trajectoire, etc.)
         self.message_sub = self.create_subscription(
             String, '/fleet/messages', self.message_callback, 10
         )
 
-        # Nav2 action clients for each robot
         self.nav_clients = {}
-        
-        # Store start positions for each robot
         self.start_positions = {}
         self.robot_batteries = {}
         self.battery_subscriptions = {}
         self._battery_warned = False
         self._battery_ready_logged = False
-        # Configurable voltage range for percentage conversion
-        # Can be overridden via env vars `BATTERY_VOLTAGE_MIN` and `BATTERY_VOLTAGE_MAX`
         self.BATTERY_VOLTAGE_MIN = 19.5
         self.BATTERY_VOLTAGE_MAX = 24.0
-        # Track whether we've already issued a low-battery return command per robot
         self._battery_low_sent: dict[str, bool] = {}
-        
-        # Geofence command publishers for each robot
         self.geofence_publishers = {}
-        
-        # Dependency to be injected
         self.robot_manager = None
 
     def send_command(self, target: str, command: str):
@@ -175,7 +161,6 @@ class ServerDispatcher(Node):
             rid = data.get('robot_id', 'unknown')
             state = data.get('state', 'unknown')
             self._ensure_battery_subscription(rid)
-            # Default battery is full (fraction = 1.0) until we receive telemetry
             battery = self.robot_batteries.get(rid, 1.0)
             
             if self.robot_manager:
@@ -186,7 +171,6 @@ class ServerDispatcher(Node):
             self.get_logger().error(f"Failed to parse status: {e}")
     
     def message_callback(self, msg: String):
-        """Handle user messages from robots (trajectory failures, etc.)"""
         try:
             data = json.loads(msg.data)
             robot_id = data.get('robot_id', 'unknown')
@@ -201,7 +185,6 @@ class ServerDispatcher(Node):
                 "content": content
             }
 
-            # Broadcast on the MESSAGES channel
             asyncio.create_task(
                 manager.broadcast(Channel.MESSAGES, payload)
             )
@@ -235,7 +218,7 @@ class ServerDispatcher(Node):
                 10,
             )
             self.get_logger().info(f"Subscribed to battery topic {topic}")
-        except Exception as exc:  # pragma: no cover - defensive guard
+        except Exception as exc:
             self.get_logger().error(f"Failed to subscribe to battery topic {topic}: {exc}")
             self.battery_subscriptions.pop(robot_id, None)
 
@@ -243,7 +226,6 @@ class ServerDispatcher(Node):
         if hasattr(msg, 'battery_voltage'):
             voltage = float(getattr(msg, 'battery_voltage', 0.0))
 
-            # Convert voltage -> fraction (0.0..1.0) using configured min/max
             vmin = self.BATTERY_VOLTAGE_MIN
             vmax = self.BATTERY_VOLTAGE_MAX
             frac = 0.0
@@ -252,10 +234,8 @@ class ServerDispatcher(Node):
             else:
                 frac = 0.0
 
-            # Clamp to [0, 1]
             frac = max(0.0, min(1.0, frac))
 
-            # Store fraction and update manager
             self.robot_batteries[robot_id] = frac
 
             if self.robot_manager:
@@ -267,10 +247,8 @@ class ServerDispatcher(Node):
                     except Exception:
                         pass
 
-            # Push state to connected clients
             self._push_robot_state(robot_id)
 
-            # If battery is low, send a single RETURN_TO_BASE command
             low_threshold = 0.30
             recover_threshold = 0.35
             already_sent = self._battery_low_sent.get(robot_id, False)
@@ -282,7 +260,6 @@ class ServerDispatcher(Node):
                 except Exception as e:
                     self.get_logger().error(f"Failed to send RETURN_HOME to {robot_id}: {e}")
             elif frac >= recover_threshold and already_sent:
-                # Battery recovered above recover threshold: allow future low warnings
                 self._battery_low_sent[robot_id] = False
 
     def _push_robot_state(self, robot_id: str):
@@ -298,11 +275,9 @@ class ServerDispatcher(Node):
 
     def publish_goal_pose(self, robot_id: str, x: float, y: float, theta: float, from_world: bool = True) -> bool:
         try:
-            # Transform from world to robot's local frame if needed
             if from_world:
                 x, y, theta = self._world_to_robot_frame(robot_id, x, y, theta)
             
-            # Create action client for this robot if it doesn't exist
             action_name = f"/{robot_id}/navigate_to_pose"
             if robot_id not in self.nav_clients:
                 self.nav_clients[robot_id] = ActionClient(
@@ -310,7 +285,6 @@ class ServerDispatcher(Node):
                 )
                 self.get_logger().info(f"Created Nav2 action client for {action_name}")
 
-            # Create the goal message
             goal_msg = NavigateToPose.Goal()
             goal_msg.pose.header.stamp = self.get_clock().now().to_msg()
             goal_msg.pose.header.frame_id = f"{robot_id}/map"
@@ -318,13 +292,11 @@ class ServerDispatcher(Node):
             goal_msg.pose.pose.position.y = y
             goal_msg.pose.pose.position.z = 0.0
 
-            # Convert theta to quaternion (simple 2D rotation around Z-axis)
             goal_msg.pose.pose.orientation.x = 0.0
             goal_msg.pose.pose.orientation.y = 0.0
             goal_msg.pose.pose.orientation.z = math.sin(theta / 2.0)
             goal_msg.pose.pose.orientation.w = math.cos(theta / 2.0)
 
-            # Wait for the action server (with timeout)
             client = self.nav_clients[robot_id]
             if not client.wait_for_server(timeout_sec=2.0):
                 self.get_logger().warn(
@@ -332,7 +304,6 @@ class ServerDispatcher(Node):
                 )
                 return False
 
-            # Send the goal asynchronously with callback
             send_goal_future = client.send_goal_async(
                 goal_msg,
                 feedback_callback=lambda feedback: self._nav_feedback_callback(robot_id, feedback)
@@ -351,10 +322,8 @@ class ServerDispatcher(Node):
             return False
 
     def _nav_feedback_callback(self, robot_id: str, feedback_msg):
-        # Log navigation feedback (distance remaining, etc.)
         feedback = feedback_msg.feedback
         if hasattr(feedback, 'distance_remaining'):
-            # Throttle logging to once every 30 seconds per robot
             if not hasattr(self, '_last_nav_feedback_log'):
                 self._last_nav_feedback_log = {}
             
@@ -376,7 +345,6 @@ class ServerDispatcher(Node):
 
         self.get_logger().info(f"[{robot_id}] Navigation goal accepted")
 
-        # Get the result
         result_future = goal_handle.get_result_async()
         result_future.add_done_callback(
             lambda future: self._nav_result_callback(robot_id, future)
@@ -392,12 +360,10 @@ class ServerDispatcher(Node):
         elif status == GoalStatus.STATUS_ABORTED:
             self.get_logger().error(f"[{robot_id}] Navigation ABORTED (goal unreachable or failed)")
         else:
-            # Provide readable status name for other states
             status_name = self._status_name(status)
             self.get_logger().warn(f"[{robot_id}] Navigation ended with status: {status_name} ({status})")
 
     def _status_name(self, status: int) -> str:
-        """Map GoalStatus int to human-readable name."""
         mapping = {
             GoalStatus.STATUS_UNKNOWN: "UNKNOWN",
             GoalStatus.STATUS_ACCEPTED: "ACCEPTED",
@@ -411,7 +377,6 @@ class ServerDispatcher(Node):
 
     def send_trajectory(self, robot_id: str, waypoints: list[dict]) -> bool:
         try:
-            # Log each waypoint for debugging
             self.get_logger().info("=" * 50)
             self.get_logger().info(f"SENDING TRAJECTORY TO {robot_id}")
             for i, wp in enumerate(waypoints):
@@ -432,19 +397,16 @@ class ServerDispatcher(Node):
             return False
 
     def set_start_position(self, robot_id: str, x: float, y: float, theta: float = 0.0):
-        """Store the start position for a robot"""
         self.start_positions[robot_id] = {"x": x, "y": y, "theta": theta}
         if self.robot_manager:
             self.robot_manager.update_start_position(robot_id, x, y, theta)
         self.get_logger().info(f"Stored start position for {robot_id}: x={x:.3f}, y={y:.3f}, theta={theta:.3f}")
 
     def get_start_position(self, robot_id: str) -> dict | None:
-        """Get the start position for a robot"""
         return self.start_positions.get(robot_id)
 
     def publish_geofence_command(self, robot_id: str, command: str):
         try:
-            # Create publisher for this robot if it doesn't exist
             topic_name = f"/{robot_id}/geofence_cmd"
             if robot_id not in self.geofence_publishers:
                 self.geofence_publishers[robot_id] = self.create_publisher(
@@ -452,7 +414,6 @@ class ServerDispatcher(Node):
                 )
                 self.get_logger().info(f"Created geofence publisher for {topic_name}")
             
-            # Publish the command
             msg = String()
             msg.data = command
             self.geofence_publishers[robot_id].publish(msg)

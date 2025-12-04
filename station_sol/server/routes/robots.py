@@ -1,4 +1,5 @@
 import os
+import json
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
 from sqlalchemy.orm import Session
@@ -19,11 +20,9 @@ router = APIRouter()
 
 @router.get("/{robot_id}")
 def get_state(robot_id: str, db: Session = Depends(get_db)):
-    # Assuming robot_id is stored as string in DB based on your schema usage
     return db.query(Robot).filter(Robot.robot_id == robot_id).first()
 
 
-# --- Helper for Broadcasting ---
 def _send_command(server_node, ids: list[str], cmd: str):
     if "all" in ids:
         server_node.send_command(target="all", command=cmd)
@@ -40,23 +39,19 @@ async def start(
 ):
     if robot_manager.mission_id is not None:
         raise HTTPException(status_code=400, detail="Mission already in progress")
-    
-    # 1. DB Persistence (Blocking)
+
     mission = Mission(distance_traveled=0,
                       robot1_name=ROBOT1_NAME, 
                       robot2_name=ROBOT2_NAME)
     
-    # Run blocking DB call in threadpool
     add_res = await run_in_threadpool(add_mission_db, mission)
     
     if not add_res.get("ok"):
         raise HTTPException(status_code=500, detail=add_res.get("error"))
 
-    # 2. ROS Command
     resp = _send_command(server_node, ['limo1', 'limo2'], "START_MISSION")
     resp["mission_id"] = add_res.get("mission_id")
     
-    # 3. Set mission id in manager
     robot_manager.set_mission(add_res.get("mission_id"))
     return resp
 
@@ -66,7 +61,6 @@ async def stop(
     server_node=Depends(get_server_node),
     robot_manager=Depends(get_robot_manager)
 ):
-    # Run blocking DB call in threadpool
     distance = robot_manager.get_distance_traveled()
     await run_in_threadpool(stop_mission_db, distance)
     
@@ -94,20 +88,11 @@ async def send_trajectory(req: schemas.TrajectoryRequest, server_node=Depends(ge
     raise HTTPException(status_code=500, detail="Failed to send trajectory")
 
 
-class GeofenceRequest(BaseModel):
-    x1: float
-    y1: float
-    x2: float
-    y2: float
-
-
-# Global storage for geofence (in-memory for now, could be moved to database)
-
 _geofence_storage: dict | None = None
 
 
 @router.post("/geofence")
-def set_geofence(req: GeofenceRequest, request: Request):
+def set_geofence(req: schemas.GeofenceRequest, request: Request):
     """Store geofence coordinates (world frame in meters) and publish to robots"""
     global _geofence_storage
     
@@ -132,8 +117,6 @@ def set_geofence(req: GeofenceRequest, request: Request):
         "area": area
     }
     
-    # Publish geofence command to all robots via ROS topics
-    import json
     geofence_cmd = json.dumps({
         "command": "set",
         "x1": req.x1,
@@ -169,9 +152,7 @@ def clear_geofence(request: Request):
     """Clear the geofence and publish to robots"""
     global _geofence_storage
     _geofence_storage = None
-    
-    # Publish clear command to all robots via ROS topics
-    import json
+
     clear_cmd = json.dumps({"command": "clear"})
     
     server_node = request.app.state.server_node
