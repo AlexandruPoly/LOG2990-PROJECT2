@@ -3,7 +3,6 @@ import json
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
 from sqlalchemy.orm import Session
-from pydantic import BaseModel
 
 from database.dependencies import get_db, get_server_node, get_robot_manager
 from database.database import add_mission_db, stop_mission_db
