@@ -30,7 +30,6 @@ class IdentifyNode(Node):
         self.start_time = self.get_clock().now().nanoseconds / 1e9
         self.is_identifying = True
         
-        # Cancel existing timer if any
         if self.timer is not None:
             self.timer.cancel()
         self.timer = self.create_timer(0.1, self.rotation_tick)
@@ -43,7 +42,6 @@ class IdentifyNode(Node):
             twist.angular.z = 2.0
             self.cmd_vel_pub.publish(twist)
         else:
-            # Stop rotation
             self.cmd_vel_pub.publish(Twist())
             self.timer.cancel()
             self.timer = None
@@ -51,7 +49,6 @@ class IdentifyNode(Node):
             
             self.get_logger().info('Identification rotation finished')
             
-            # Publish structured done message
             done_msg = String()
             done_msg.data = json.dumps({
                 'event': 'identify_done',

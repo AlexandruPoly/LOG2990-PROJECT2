@@ -13,8 +13,6 @@ def generate_launch_description():
         description='Use simulation time'
     )
 
-    # World TF Publisher - publishes world -> limo1/map and world -> limo2/map periodically
-    # This works better with Zenoh bridge than static_transform_publisher
     world_tf_node = Node(
         package='limo_main',
         executable='world_tf_publisher',
