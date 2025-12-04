@@ -29,9 +29,7 @@ describe('RobotControlService', () => {
       expect(response).toEqual(mockResponse);
     });
 
-    expect(requestsMock.post).toHaveBeenCalledWith('robots/start', {
-      robot_ids: ['limo1', 'limo2'],
-    });
+    expect(requestsMock.post).toHaveBeenCalledWith('robots/start', {});
   });
 
   it('should stop all robots', () => {
@@ -42,9 +40,7 @@ describe('RobotControlService', () => {
       expect(response).toEqual(mockResponse);
     });
 
-    expect(requestsMock.post).toHaveBeenCalledWith('robots/stop', {
-      robot_ids: ['limo1', 'limo2'],
-    });
+    expect(requestsMock.post).toHaveBeenCalledWith('robots/stop', {});
   });
 
   it('should send identify command', () => {
@@ -98,6 +94,6 @@ describe('RobotControlService', () => {
 
     requestsMock.post.and.returnValue(of({}));
     service.p2p().subscribe();
-    expect(requestsMock.post).toHaveBeenCalledWith('robots/p2p', { robot_ids: ['limo1'] });
+    expect(requestsMock.post).toHaveBeenCalledWith('robots/p2p', {});
   });
 });
