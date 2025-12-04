@@ -193,6 +193,34 @@ class DispatchNode(Node):
                     f"{'=' * 60}\033[0m"
                 )
                 self.get_logger().info(msg_str)
+    
+    def timer_callback(self) -> None:
+        # Update simulated battery level
+    
+    def _check_low_battery(self) -> None:
+        if ENABLE_AUTO_RETURN_TO_BASE and self.battery_level < LOW_BATTERY_THRESHOLD and not self.low_battery_triggered:
+            if self.state not in [RobotState.RETURNING_TO_BASE, RobotState.STOPPED]:
+                self.get_logger().warn(
+                    f"[{self.robot_id}] Low battery ({self.battery_level:.1f}%) - triggering return to base"
+                )
+                self.low_battery_triggered = True
+                self._handle_return_to_base()
+                
+                user_msg = String()
+                message_data = {
+                    'robot_id': self.robot_id,
+                    'type': 'low_battery',
+                    'content': f'Le robot {self.robot_id} a une batterie faible ({self.battery_level:.1f}%) et retourne à la base.'
+                }
+                user_msg.data = json.dumps(message_data)
+                self.message_pub.publish(user_msg)
+        
+        if self.battery_level >= LOW_BATTERY_THRESHOLD:
+            self.low_battery_triggered = False
+
+    def limo_status_callback(self, msg: LimoStatus) -> None:
+        # We don't use msg.battery_voltage anymore, battery is simulated
+        pass
 
     def local_map_callback(self, msg):
         if self.local_map_origin is None:
