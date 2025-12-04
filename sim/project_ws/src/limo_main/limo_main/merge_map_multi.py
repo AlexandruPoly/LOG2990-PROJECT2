@@ -28,12 +28,9 @@ def combine_cells(c_old: int, c_new: int) -> int:
 class MergeMapNode(Node):
     def __init__(self):
         super().__init__('merge_map_node')
-        
-        # TF buffer pour récupérer les transforms world -> limo*/map
         self.tf_buffer = Buffer()
         self.tf_listener = TransformListener(self.tf_buffer, self)
         
-        # QoS compatible avec Cartographer et Zenoh bridge
         map_qos = QoSProfile(
             reliability=ReliabilityPolicy.BEST_EFFORT,
             durability=DurabilityPolicy.VOLATILE,
@@ -41,7 +38,6 @@ class MergeMapNode(Node):
             depth=1
         )
         
-        # QoS pour la publication
         pub_qos = QoSProfile(
             reliability=ReliabilityPolicy.RELIABLE,
             durability=DurabilityPolicy.TRANSIENT_LOCAL,
@@ -84,7 +80,6 @@ class MergeMapNode(Node):
         if self.map1 is None or self.map2 is None:
             return
         
-        # Get transforms from TF
         offset1 = self.get_map_offset('limo1/map')
         offset2 = self.get_map_offset('limo2/map')
         
@@ -110,12 +105,6 @@ class MergeMapNode(Node):
         self.publisher.publish(merged)
 
     def merge_maps(self, map1, map2, offset1: tuple, offset2: tuple):
-        """Merge two maps.
-        
-        L'origine de chaque map locale est relative au frame limo*/map.
-        Le TF donne world -> limo*/map.
-        Donc l'origine dans world = TF_offset + origine_locale
-        """
         map1_origin_x = offset1[0] + map1.info.origin.position.x
         map1_origin_y = offset1[1] + map1.info.origin.position.y
 

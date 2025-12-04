@@ -29,22 +29,18 @@ class P2PNode(Node):
         self.done_pub = self.create_publisher(String, 'done', 10)
         self.nav_client = ActionClient(self, NavigateToPose, 'navigate_to_pose')
 
-        # Publisher pour arrêter le robot manuellement
         self.cmd_vel_pub = self.create_publisher(Twist, 'cmd_vel', 10)
         
         self.target_robot = None
         self.is_navigating = False
         self.goal_handle = None
 
-        # Goal courant (en WORLD_FRAME)
         self.goal_x: Optional[float] = None
         self.goal_y: Optional[float] = None
         self.goal_yaw: Optional[float] = None
 
-        # Seuil de proximité pour considérer le goal atteint
-        self.proximity_threshold = 0.50  # 30 cm
+        self.proximity_threshold = 0.50
 
-        # Timer pour vérifier en continu si on est assez proche du goal
         self.proximity_timer = self.create_timer(1.0, self._proximity_check_cb)  # 10 Hz
         
         self.get_logger().info(f'P2PNode initialized for {self.robot_id}')
@@ -109,7 +105,6 @@ class P2PNode(Node):
                   + offset_y * math.cos(target_yaw))
         goal_yaw = math.atan2(target_y - goal_y, target_x - goal_x)
 
-        # On stocke le goal pour la logique de proximité
         self.goal_x = goal_x
         self.goal_y = goal_y
         self.goal_yaw = goal_yaw
@@ -143,7 +138,6 @@ class P2PNode(Node):
         result_future.add_done_callback(self._goal_result_callback)
     
     def _goal_result_callback(self, future):
-        # Si on a déjà "terminé" manuellement (proximity), on ignore
         if not self.is_navigating:
             self.get_logger().info('Nav2 result received but navigation already finished (probably proximity stop)')
             return
@@ -163,8 +157,6 @@ class P2PNode(Node):
         if self.goal_handle is not None:
             self.goal_handle.cancel_goal_async()
 
-    # ==================== LOGIQUE DE PROXIMITÉ ====================
-
     def _proximity_check_cb(self):
         """Timer: check si le robot est assez proche du goal, et si oui on stoppe tout."""
         if not self.is_navigating:
@@ -172,7 +164,6 @@ class P2PNode(Node):
         if self.goal_x is None or self.goal_y is None:
             return
 
-        # Position actuelle du robot (lui-même) dans WORLD_FRAME
         pose = self._get_robot_position(self.robot_id)
         self.get_logger().info(f'Proximity check: robot pose={pose}, goal=({self.goal_x}, {self.goal_y})')
         if pose is None:
@@ -189,7 +180,6 @@ class P2PNode(Node):
                 f'stopping robot and finishing navigation.'
             )
 
-            # 1) On publie un twist nul pour être sûr qu’il arrête
             twist = Twist()
             twist.linear.x = 0.0
             twist.linear.y = 0.0
@@ -199,14 +189,10 @@ class P2PNode(Node):
             twist.angular.z = 0.0
             self.cmd_vel_pub.publish(twist)
 
-            # 2) On cancel le goal Nav2 (il va probablement renvoyer STATUS_CANCELED plus tard)
             if self.goal_handle is not None:
                 self.goal_handle.cancel_goal_async()
 
-            # 3) On considère la navigation comme réussie au niveau de la logique de flotte
             self._finish_navigation(success=True, reason='proximity_reached')
-
-    # ==================== FIN NAVIGATION ====================
 
     def _finish_navigation(self, success: bool = True, reason: str = 'completed'):
         self.is_navigating = False

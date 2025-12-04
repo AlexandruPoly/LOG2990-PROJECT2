@@ -57,7 +57,6 @@ class TrajectoryFollowerNode(Node):
     def _transform_to_local(self, x: float, y: float, theta: float) -> Optional[tuple]:
         """Transform a pose from world frame to local robot map frame."""
         try:
-            # Create pose in world frame
             pose = PoseStamped()
             pose.header.stamp = self.get_clock().now().to_msg()
             pose.header.frame_id = self.world_frame
@@ -72,10 +71,8 @@ class TrajectoryFollowerNode(Node):
                 self.local_frame, self.world_frame, rclpy.time.Time()
             )
             
-            # Apply transform
             transformed = tf2_geometry_msgs.do_transform_pose_stamped(pose, transform)
             
-            # Extract yaw from quaternion
             q = transformed.pose.orientation
             local_theta = math.atan2(
                 2.0 * (q.w * q.z + q.x * q.y),
@@ -143,7 +140,6 @@ class TrajectoryFollowerNode(Node):
         world_y = wp.get('y', 0.0)
         world_theta = wp.get('theta', 0.0)
         
-        # Transform from world to local frame
         local = self._transform_to_local(world_x, world_y, world_theta)
         
         if local is None:
