@@ -30,12 +30,6 @@ class Robot:
         dx = (x_local - prev_x) if x_local is not None else 0.0
         dy = (y_local - prev_y) if y_local is not None else 0.0
         self.distance_traveled += math.hypot(dx, dy)
-        # try:
-        #     if math.isfinite(dx) and math.isfinite(dy):
-        #         self.distance_traveled += math.hypot(dx, dy)
-        # except Exception:
-        #     # If values are not numeric, skip increment
-        #     pass
 
         self.pose = {"x": float(x), "y": float(y), "yaw": float(theta)}
         self.local_pose = {"x_local": float(x_local), "y_local": float(y_local)}

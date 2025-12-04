@@ -381,7 +381,6 @@ class DispatchNode(Node):
         if self.state != RobotState.WAITING:
             self.get_logger().warn(f"[{self.robot_id}] Cannot start P2P: not in WAITING state (current: {self.state})")
             return
-        # Note: The server should validate that both robots are in WAITING state before sending this command
         self.publish_state(RobotState.P2P)
         self.get_logger().info(f"[{self.robot_id}] Started P2P mode")
 

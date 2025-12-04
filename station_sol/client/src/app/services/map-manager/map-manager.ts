@@ -631,10 +631,9 @@ export class MapManagerService {
       const height = Math.abs(endWorld.y - startWorld.y);
       const area = width * height;
 
-      // Vérifier l'aire minimale de 4 m²
       if (area < 4.0) {
         alert(
-          `⚠️ Zone trop petite!\n\nAire actuelle: ${area.toFixed(2)} m²\nAire minimale requise: 4.00 m²\n\nVeuillez dessiner une zone plus grande.`,
+          `Zone trop petite!\n\nAire actuelle: ${area.toFixed(2)} m²\nAire minimale requise: 4.00 m²\n\nVeuillez dessiner une zone plus grande.`,
         );
       } else {
         this.geofenceWorld = {
@@ -802,7 +801,7 @@ export class MapManagerService {
       .then((data) => {
         console.log(`${robotId} retourne vers le geofence:`, data);
         alert(
-          `🤖 ${robotId} est en dehors de la zone de sécurité.\nRetour automatique vers la zone...`,
+          `${robotId} est en dehors de la zone de sécurité.\nRetour automatique vers la zone...`,
         );
       })
       .catch((err) => console.error(`Erreur retour ${robotId}:`, err));
