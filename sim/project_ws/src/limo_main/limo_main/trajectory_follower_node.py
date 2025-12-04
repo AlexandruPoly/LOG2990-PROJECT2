@@ -71,9 +71,8 @@ class TrajectoryFollowerNode(Node):
                 self.local_frame, self.world_frame, rclpy.time.Time()
             )
             
-            
             transformed = tf2_geometry_msgs.do_transform_pose_stamped(pose, transform)
-
+            
             q = transformed.pose.orientation
             local_theta = math.atan2(
                 2.0 * (q.w * q.z + q.x * q.y),
