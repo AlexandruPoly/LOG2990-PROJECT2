@@ -281,12 +281,12 @@ class ServerDispatcher(Node):
             recover_threshold = 0.35
             already_sent = self._battery_low_sent.get(robot_id, False)
             if frac <= low_threshold and not already_sent:
-                self.get_logger().warn(f"[{robot_id}] Battery low: {frac*100:.1f}%. Sending RETURN_TO_BASE")
+                self.get_logger().warn(f"[{robot_id}] Battery low: {frac*100:.1f}%. Sending RETURN_HOME")
                 try:
-                    self.send_command(robot_id, "RETURN_TO_BASE")
+                    self.send_command(robot_id, "RETURN_HOME")
                     self._battery_low_sent[robot_id] = True
                 except Exception as e:
-                    self.get_logger().error(f"Failed to send RETURN_TO_BASE to {robot_id}: {e}")
+                    self.get_logger().error(f"Failed to send RETURN_HOME to {robot_id}: {e}")
             elif frac >= recover_threshold and already_sent:
                 # Battery recovered above recover threshold: allow future low warnings
                 self._battery_low_sent[robot_id] = False
