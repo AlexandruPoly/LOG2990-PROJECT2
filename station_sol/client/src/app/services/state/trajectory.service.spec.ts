@@ -5,10 +5,15 @@ import { RobotApiService } from '../api/robot-api.service';
 
 describe('TrajectoryService', () => {
   let service: TrajectoryService;
-  const robotApiSpy = { sendTrajectory: jasmine.createSpy('sendTrajectory').and.returnValue(of({})), returnToBase: jasmine.createSpy('returnToBase').and.returnValue(of({})) };
+  const robotApiSpy = {
+    sendTrajectory: jasmine.createSpy('sendTrajectory').and.returnValue(of({})),
+    returnToBase: jasmine.createSpy('returnToBase').and.returnValue(of({})),
+  };
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [{ provide: RobotApiService, useValue: robotApiSpy }, TrajectoryService] });
+    TestBed.configureTestingModule({
+      providers: [{ provide: RobotApiService, useValue: robotApiSpy }, TrajectoryService],
+    });
     service = TestBed.inject(TrajectoryService);
   });
 

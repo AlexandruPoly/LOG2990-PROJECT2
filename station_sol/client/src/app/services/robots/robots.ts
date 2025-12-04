@@ -3,8 +3,6 @@ import { Observable, Subscription } from 'rxjs';
 import { tap } from 'rxjs/operators';
 import { RobotsSocketService } from '@app/services/websocket/robots-socket.service';
 import { WsRobot } from 'types/websocket';
-import { Requests } from '@app/services/requests/requests.service';
-import { RobotApiService } from '@app/services/api/robot-api.service';
 
 @Injectable({ providedIn: 'root' })
 export class RobotsService implements OnDestroy {

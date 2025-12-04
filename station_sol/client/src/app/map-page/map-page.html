@@ -12,7 +12,9 @@
 </a>
 
 <div class="mode-controls">
-  <button (click)="setClickMode('select')" [disabled]="clickMode === 'select'">Mode Sélection</button>
+  <button (click)="setClickMode('select')" [disabled]="clickMode === 'select'">
+    Mode Sélection
+  </button>
   <button (click)="setClickMode('geofence')" [disabled]="clickMode === 'geofence'">
     Mode Géorepérage
   </button>
@@ -47,7 +49,7 @@
 @if (isPrimary) {
   <app-moveable
     [initialX]="(rightX - controlsW) / 2"
-    [initialY]="bottomY - controlsH -5"
+    [initialY]="bottomY - controlsH - 5"
     [width]="controlsW"
     [height]="controlsH"
     title="Contrôles"
@@ -79,23 +81,31 @@
     icon="android"
     [title]="'Robot ' + (i + 1)"
     (click)="selectRobot(robot.robot_id)"
-    [highlightColor]="robot.robot_id === 'limo1' && selectedRobotId === 'limo1' ? 'var(--robot-selected-limo1-color)' : (robot.robot_id === 'limo2' && selectedRobotId === 'limo2' ? 'var(--robot-selected-limo2-color)' : '')"
+    [highlightColor]="
+      robot.robot_id === 'limo1' && selectedRobotId === 'limo1'
+        ? 'var(--robot-selected-limo1-color)'
+        : robot.robot_id === 'limo2' && selectedRobotId === 'limo2'
+          ? 'var(--robot-selected-limo2-color)'
+          : ''
+    "
   >
     <div class="robot-line">
-          <div class="robot-state">
-            <span>{{ robot.robot_id }} — {{ robot.state | robotState }}</span>
-            @if (getBatteryPercent(robot) !== undefined && getBatteryPercent(robot) !== null) {
-              <span class="battery">🔋 {{ getBatteryPercent(robot) }}%</span>
-            }
-          </div>
-          <div class="robot-position">
-            <span class="robot-position-label">Position :</span>
-            <span class="values">x :{{ robot.pose.x | number:'1.3-3' }} , y :{{ robot.pose.y | number:'1.3-3' }}</span>
-          </div>
-          <div class="robot-distance">
-            <span>Distance parcourue : </span>
-            <span class="values">{{ robot.distance_traveled | number:'1.2-2' }} m</span>
-          </div>
+      <div class="robot-state">
+        <span>{{ robot.robot_id }} — {{ robot.state | robotState }}</span>
+        @if (getBatteryPercent(robot) !== undefined && getBatteryPercent(robot) !== null) {
+          <span class="battery">🔋 {{ getBatteryPercent(robot) }}%</span>
+        }
+      </div>
+      <div class="robot-position">
+        <span class="robot-position-label">Position :</span>
+        <span class="values"
+          >x :{{ robot.pose.x | number: '1.3-3' }} , y :{{ robot.pose.y | number: '1.3-3' }}</span
+        >
+      </div>
+      <div class="robot-distance">
+        <span>Distance parcourue : </span>
+        <span class="values">{{ robot.distance_traveled | number: '1.2-2' }} m</span>
+      </div>
     </div>
   </app-moveable>
 }

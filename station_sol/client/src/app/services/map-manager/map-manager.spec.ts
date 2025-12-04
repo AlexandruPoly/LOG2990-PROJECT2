@@ -4,6 +4,8 @@ import { MapManagerService } from './map-manager';
 import { MapsSocketService } from '@app/services/websocket/maps-socket.service';
 import { RobotsService } from '@app/services/robots/robots';
 import { TrajectoryService } from '@app/services/state/trajectory.service';
+import { WsMapUpdate, WsRobot } from 'types/websocket';
+import { Waypoint } from '@app/models/api-types';
 
 describe('MapManagerService', () => {
   let service: MapManagerService;
@@ -26,16 +28,22 @@ describe('MapManagerService', () => {
       of({
         robot_id: 'limo1',
         name: 'limo1',
-        state: 0,
+        state: 'waiting',
         battery_level: 1,
         distance_traveled: 0,
         mission_id: null,
         pose: { x: 0, y: 0, yaw: 0 },
+        start_pose: { x: 0, y: 0, yaw: 0 },
         trajectory: [],
       }),
     ),
   };
-  const trajectorySpy = { waypoints$: of([]), subscribe: () => ({ unsubscribe() {} }), setTrajectoryMode: () => {}, clearWaypoints: () => {} };
+  const trajectorySpy = {
+    waypoints$: of([]),
+    subscribe: () => ({ unsubscribe() {} }),
+    setTrajectoryMode: () => {},
+    clearWaypoints: () => {},
+  };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -68,13 +76,14 @@ describe('MapManagerService', () => {
       service.poses['limo1'] = {
         robot_id: 'limo1',
         name: 'limo1',
-        state: 0,
+        state: 'waiting',
         battery_level: 1,
         distance_traveled: 0,
         mission_id: null,
         pose: { x: 0, y: 0, yaw: 0 },
+        start_pose: { x: 0, y: 0, yaw: 0 },
         trajectory: [],
-      } as any;
+      } as WsRobot;
       service.draw();
     }
   });
@@ -98,13 +107,14 @@ describe('MapManagerService', () => {
     service.poses['limo1'] = {
       robot_id: 'limo1',
       name: 'limo1',
-      state: 0,
+      state: 'waiting',
       battery_level: 1,
       distance_traveled: 0,
       mission_id: null,
       pose: { x: w.x, y: w.y, yaw: 0 },
+      start_pose: { x: 0, y: 0, yaw: 0 },
       trajectory: [],
-    } as any;
+    } as WsRobot;
 
     const robotId = service.getRobotAtPixel(50, 50);
     expect(robotId).toBe('limo1');
@@ -113,7 +123,7 @@ describe('MapManagerService', () => {
   it('setClickMode clears trajectory when leaving trajectory mode', () => {
     // Set to trajectory and add a waypoint
     service.setClickMode('trajectory');
-    service.trajectoryWaypoints = [{ x: 1, y: 1, theta: 0 } as any];
+    service.trajectoryWaypoints = [{ x: 1, y: 1, theta: 0 } as Waypoint];
 
     // Switch away from trajectory
     service.setClickMode('select');
@@ -125,7 +135,12 @@ describe('MapManagerService', () => {
     canvas.width = 200;
     canvas.height = 200;
     // make getBoundingClientRect predictable
-    spyOn(canvas, 'getBoundingClientRect').and.returnValue({ left: 0, top: 0, width: 200, height: 200 } as any);
+    spyOn(canvas, 'getBoundingClientRect').and.returnValue({
+      left: 0,
+      top: 0,
+      width: 200,
+      height: 200,
+    } as unknown as DOMRect);
     // override map to a small one for this test
     service.map = {
       robot: 'merged',
@@ -135,7 +150,7 @@ describe('MapManagerService', () => {
       origin_x: 0,
       origin_y: 0,
       data: [[0]],
-    } as any;
+    } as WsMapUpdate;
     service.registerCanvas(canvas);
     service.setClickMode('geofence');
 
@@ -143,11 +158,11 @@ describe('MapManagerService', () => {
 
     // simulate small drag (area < 4 m^2)
     const down = new MouseEvent('mousedown', { clientX: 10, clientY: 10, button: 0 });
-    service.handleCanvasMouseDown(down as any);
+    service.handleCanvasMouseDown(down);
     const move = new MouseEvent('mousemove', { clientX: 12, clientY: 12 });
-    service.handleCanvasMouseMove(move as any);
+    service.handleCanvasMouseMove(move);
     const up = new MouseEvent('mouseup', { clientX: 12, clientY: 12 });
-    service.handleCanvasMouseUp(up as any);
+    service.handleCanvasMouseUp(up);
 
     expect(window.alert).toHaveBeenCalled();
   });
@@ -156,18 +171,23 @@ describe('MapManagerService', () => {
     const canvas = document.createElement('canvas');
     canvas.width = 400;
     canvas.height = 400;
-    spyOn(canvas, 'getBoundingClientRect').and.returnValue({ left: 0, top: 0, width: 400, height: 400 } as any);
+    spyOn(canvas, 'getBoundingClientRect').and.returnValue({
+      left: 0,
+      top: 0,
+      width: 400,
+      height: 400,
+    } as unknown as DOMRect);
     service.registerCanvas(canvas);
     service.setClickMode('geofence');
 
     const fetchSpy = spyOn(window, 'fetch').and.returnValue(
-      Promise.resolve({ json: () => Promise.resolve({ ok: true }) } as any),
+      Promise.resolve(new Response(JSON.stringify({ ok: true }))),
     );
 
     // simulate larger drag
-    service.handleCanvasMouseDown(new MouseEvent('mousedown', { clientX: 10, clientY: 10 }) as any);
-    service.handleCanvasMouseMove(new MouseEvent('mousemove', { clientX: 200, clientY: 200 }) as any);
-    await service.handleCanvasMouseUp(new MouseEvent('mouseup', { clientX: 200, clientY: 200 }) as any);
+    service.handleCanvasMouseDown(new MouseEvent('mousedown', { clientX: 10, clientY: 10 }));
+    service.handleCanvasMouseMove(new MouseEvent('mousemove', { clientX: 200, clientY: 200 }));
+    await service.handleCanvasMouseUp(new MouseEvent('mouseup', { clientX: 200, clientY: 200 }));
 
     expect(fetchSpy).toHaveBeenCalled();
     expect(service.geofenceWorld).not.toBeNull();
@@ -177,34 +197,59 @@ describe('MapManagerService', () => {
     const canvas = document.createElement('canvas');
     canvas.width = 400;
     canvas.height = 400;
-    spyOn(canvas, 'getBoundingClientRect').and.returnValue({ left: 0, top: 0, width: 400, height: 400 } as any);
+    spyOn(canvas, 'getBoundingClientRect').and.returnValue({
+      left: 0,
+      top: 0,
+      width: 400,
+      height: 400,
+    } as unknown as DOMRect);
     service.registerCanvas(canvas);
 
     // set a robot pose and trajectory
     service.poses['limo1'] = {
       robot_id: 'limo1',
       name: 'limo1',
-      state: 0,
+      state: 'waiting',
       battery_level: 1,
       distance_traveled: 0,
       mission_id: null,
       pose: { x: 10, y: 10, yaw: 0 },
+      start_pose: { x: 0, y: 0, yaw: 0 },
       trajectory: [],
-    } as any;
+    } as WsRobot;
 
     service.startPoses['limo1'] = { x: 10, y: 10 };
-    service.trajectoryWaypoints = [{ x: 20, y: 20, theta: 0 } as any];
+    service.trajectoryWaypoints = [{ x: 20, y: 20, theta: 0 } as Waypoint];
 
     // force draw and ensure no exceptions
     expect(() => service.draw()).not.toThrow();
   });
 
   it('isRobotOutsideGeofence returns correct boolean', () => {
-    service.geofenceWorld = { x1: 0, y1: 0, x2: 5, y2: 5 } as any;
-    service.poses['limo1'] = { robot_id: 'limo1', pose: { x: 10, y: 10, yaw: 0 } } as any;
+    service.geofenceWorld = { x1: 0, y1: 0, x2: 5, y2: 5 };
+    service.poses['limo1'] = {
+      robot_id: 'limo1',
+      name: 'limo1',
+      state: 'waiting',
+      battery_level: 1,
+      distance_traveled: 0,
+      mission_id: null,
+      pose: { x: 10, y: 10, yaw: 0 },
+      start_pose: { x: 0, y: 0, yaw: 0 },
+      trajectory: [],
+    } as WsRobot;
     expect(service.isRobotOutsideGeofence('limo1')).toBeTrue();
-
-    service.poses['limo1'] = { robot_id: 'limo1', pose: { x: 2, y: 2, yaw: 0 } } as any;
+    service.poses['limo1'] = {
+      robot_id: 'limo1',
+      name: 'limo1',
+      state: 'waiting',
+      battery_level: 1,
+      distance_traveled: 0,
+      mission_id: null,
+      pose: { x: 2, y: 2, yaw: 0 },
+      start_pose: { x: 0, y: 0, yaw: 0 },
+      trajectory: [],
+    } as WsRobot;
     expect(service.isRobotOutsideGeofence('limo1')).toBeFalse();
   });
 

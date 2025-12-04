@@ -19,7 +19,9 @@
   flex-direction: column;
   transform-origin: 0 0;
   z-index: vars.$z-moveable;
-  transition: box-shadow vars.$transition-normal, border-color vars.$transition-normal;
+  transition:
+    box-shadow vars.$transition-normal,
+    border-color vars.$transition-normal;
   will-change: transform;
 }
 
@@ -28,7 +30,10 @@
 }
 
 .drag-box.animating:not(.dragging) {
-  transition: transform vars.$transition-smooth, box-shadow vars.$transition-normal, border-color vars.$transition-normal;
+  transition:
+    transform vars.$transition-smooth,
+    box-shadow vars.$transition-normal,
+    border-color vars.$transition-normal;
 }
 
 .drag-box:hover:not(.dragging):not(.no-hover) {
@@ -94,13 +99,13 @@
   align-items: center;
   justify-content: center;
   transition: all vars.$transition-normal;
-  
+
   &:hover {
     background: linear-gradient(180deg, vars.$gray-lightest, vars.$gray-light);
     box-shadow: vars.$shadow-hover;
     transform: translateY(-2px);
   }
-  
+
   &:active {
     transform: translateY(0);
     box-shadow: vars.$shadow-sm;

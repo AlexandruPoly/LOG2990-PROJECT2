@@ -16,8 +16,10 @@ describe('HistoryPageComponent', () => {
       getMissionLogs: jasmine.createSpy('getMissionLogs'),
       loadMissionMaps: jasmine.createSpy('loadMissionMaps'),
       missions$: subj,
-      get missions() { return subj.value; },
-    } as any;
+      get missions() {
+        return subj.value;
+      },
+    } as jasmine.SpyObj<MissionsService> & { missions$: BehaviorSubject<UiMission[]> };
 
     await TestBed.configureTestingModule({
       imports: [HistoryPageComponent],
@@ -35,20 +37,22 @@ describe('HistoryPageComponent', () => {
   });
 
   it('missions getter proxies service missions', () => {
-    (spyOnProperty(missionsSpy, 'missions', 'get') as jasmine.Spy).and.returnValue([{ id: 1 } as any]);
+    (spyOnProperty(missionsSpy, 'missions', 'get') as jasmine.Spy).and.returnValue([
+      { id: 1 } as UiMission,
+    ]);
     expect(component.missions.length).toBe(1);
   });
 
   it('openLogs sets selectedMission and populates logs', (done) => {
     const mission = { id: 42 } as UiMission;
     const logs = [{ timestamp: '2025-11-30T00:00:00Z', level: 'INFO', node: 'n', message: 'hi' }];
-    missionsSpy.getMissionLogs.and.returnValue(of(logs as any));
+    missionsSpy.getMissionLogs.and.returnValue(of(logs));
 
     component.openLogs(mission);
     // wait for subscription
     setTimeout(() => {
       expect(component.selectedMission).toBe(mission);
-      expect((mission as any).logs).toBe(logs);
+      expect((mission as UiMission & { logs: unknown }).logs).toBe(logs);
       done();
     }, 0);
   });
@@ -61,7 +65,7 @@ describe('HistoryPageComponent', () => {
 
   it('openMap returns early when maps present', () => {
     const mission = { id: 1, maps: [{ id: 5 }], selectedMapIndex: undefined } as UiMission;
-    missionsSpy.loadMissionMaps.and.returnValue(of([] as any));
+    missionsSpy.loadMissionMaps.and.returnValue(of([]));
     component.openMap(mission);
     expect(component.mapLoading).toBeFalse();
     expect(mission.selectedMapIndex).toBe(0);
@@ -69,7 +73,7 @@ describe('HistoryPageComponent', () => {
 
   it('openMap loads maps when none exist and sets selected index on success', (done) => {
     const mission = { id: 2 } as UiMission;
-    missionsSpy.loadMissionMaps.and.returnValue(of([{ id: 10 }, { id: 11 }] as any));
+    missionsSpy.loadMissionMaps.and.returnValue(of([{ id: 10 }, { id: 11 }]));
     component.openMap(mission);
     setTimeout(() => {
       expect(component.mapLoading).toBeFalse();
@@ -81,7 +85,7 @@ describe('HistoryPageComponent', () => {
   it('openMap handles error and sets mapError', (done) => {
     const mission = { id: 3 } as UiMission;
     spyOn(console, 'error');
-    missionsSpy.loadMissionMaps.and.returnValue(throwError(() => new Error('fail')) as any);
+    missionsSpy.loadMissionMaps.and.returnValue(throwError(() => new Error('fail')));
     component.openMap(mission);
     setTimeout(() => {
       expect(component.mapLoading).toBeFalse();
@@ -125,13 +129,16 @@ describe('HistoryPageComponent', () => {
   });
 
   it('getDurationMs handles start/end and logs fallback', () => {
-    const m1 = { start_time: '2025-11-30T00:00:00Z', end_time: '2025-11-30T01:00:00Z' } as UiMission;
+    const m1 = {
+      start_time: '2025-11-30T00:00:00Z',
+      end_time: '2025-11-30T01:00:00Z',
+    } as UiMission;
     expect(component.getDurationMs(m1)).toBe(3600 * 1000);
 
     const logs = [
       { timestamp: '2025-11-30T00:00:00Z' },
       { timestamp: '2025-11-30T00:00:10Z' },
-    ] as any;
+    ] as Array<{ timestamp: string }>;
     const m2 = { logs } as UiMission;
     expect(component.getDurationMs(m2)).toBe(10000);
 
@@ -142,12 +149,26 @@ describe('HistoryPageComponent', () => {
   it('formatDuration formats or shows dash', () => {
     const m = {} as UiMission;
     expect(component.formatDuration(m)).toBe('—');
-    const m2 = { start_time: '2025-11-30T00:00:00Z', end_time: '2025-11-30T01:01:02Z' } as UiMission;
+    const m2 = {
+      start_time: '2025-11-30T00:00:00Z',
+      end_time: '2025-11-30T01:01:02Z',
+    } as UiMission;
     expect(component.formatDuration(m2)).toMatch(/\d{2}:\d{2}:\d{2}/);
   });
 
   it('map image rendering returns null on invalid map and returns data URL when valid', () => {
-    const m = { id: 7, latest_map: { id: 1, width: 2, height: 2, data: [[0,100],[50,0]] } } as UiMission;
+    const m = {
+      id: 7,
+      latest_map: {
+        id: 1,
+        width: 2,
+        height: 2,
+        data: [
+          [0, 100],
+          [50, 0],
+        ],
+      },
+    } as UiMission;
     const preview = component.getMapPreview(m);
     expect(typeof preview === 'string' || preview === null).toBeTrue();
     const full = component.getMapFull(m);
@@ -172,8 +193,10 @@ describe('HistoryPageComponent', () => {
     const p2 = component.getMapPreview(m);
     expect(p1 === p2).toBeTrue();
     // cached value should be stored on the mission when applicable
-    if ((m as any).latest_map_preview_url) {
-      expect((m as any).latest_map_preview_url).toBeTruthy();
+    if ((m as UiMission & { latest_map_preview_url?: string }).latest_map_preview_url) {
+      expect(
+        (m as UiMission & { latest_map_preview_url?: string }).latest_map_preview_url,
+      ).toBeTruthy();
     }
   });
 
@@ -197,5 +220,4 @@ describe('HistoryPageComponent', () => {
     const evBad = { target: { value: 'not-a-number' } } as unknown as Event;
     expect(() => component.onMapSliderInput(m, evBad)).not.toThrow();
   });
-
 });

@@ -26,7 +26,7 @@ export class ControlBarComponent implements OnInit, OnDestroy {
     private robotsService: RobotsService,
     private trajectoryService: TrajectoryService,
     private mapManager: MapManagerService,
-  ) { }
+  ) {}
 
   isRunning = false;
   private robotSubscription?: Subscription;

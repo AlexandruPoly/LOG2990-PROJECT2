@@ -8,7 +8,7 @@ describe('RobotControlService', () => {
   let requestsMock: jasmine.SpyObj<Requests>;
 
   beforeEach(() => {
-    requestsMock = jasmine.createSpyObj('Requests', ['post']);
+    requestsMock = jasmine.createSpyObj('Requests', ['post', 'get']);
 
     TestBed.configureTestingModule({
       providers: [RobotApiService, { provide: Requests, useValue: requestsMock }],
@@ -61,15 +61,27 @@ describe('RobotControlService', () => {
   it('should send goal pose', () => {
     const mockResponse = { status: 'ok' };
     requestsMock.post.and.returnValue(of(mockResponse));
-    service.sendGoalPose({ robot_id: 'limo1', x: 1, y: 2, theta: 0 }).subscribe((r) => expect(r).toEqual(mockResponse));
-    expect(requestsMock.post).toHaveBeenCalledWith('robots/goal_pose', { robot_id: 'limo1', x: 1, y: 2, theta: 0 });
+    service
+      .sendGoalPose({ robot_id: 'limo1', x: 1, y: 2, theta: 0 })
+      .subscribe((r) => expect(r).toEqual(mockResponse));
+    expect(requestsMock.post).toHaveBeenCalledWith('robots/goal_pose', {
+      robot_id: 'limo1',
+      x: 1,
+      y: 2,
+      theta: 0,
+    });
   });
 
   it('should send trajectory', () => {
     const mockResponse = { status: 'ok' };
     requestsMock.post.and.returnValue(of(mockResponse));
-    service.sendTrajectory({ robot_id: 'limo1', waypoints: [{ x: 1, y: 2, theta: 0 }] }).subscribe((r) => expect(r).toEqual(mockResponse));
-    expect(requestsMock.post).toHaveBeenCalledWith('robots/trajectory', { robot_id: 'limo1', waypoints: [{ x: 1, y: 2, theta: 0 }] });
+    service
+      .sendTrajectory({ robot_id: 'limo1', waypoints: [{ x: 1, y: 2, theta: 0 }] })
+      .subscribe((r) => expect(r).toEqual(mockResponse));
+    expect(requestsMock.post).toHaveBeenCalledWith('robots/trajectory', {
+      robot_id: 'limo1',
+      waypoints: [{ x: 1, y: 2, theta: 0 }],
+    });
   });
 
   it('should return to base', () => {
@@ -80,13 +92,12 @@ describe('RobotControlService', () => {
   });
 
   it('should get robot state and p2p', () => {
-    const mockGet = jasmine.createSpy('get').and.returnValue(of({}));
-    (requestsMock as any).get = mockGet;
+    requestsMock.get.and.returnValue(of({}));
     service.getRobotState('limo1').subscribe();
-    expect(mockGet).toHaveBeenCalledWith('robots/limo1');
+    expect(requestsMock.get).toHaveBeenCalledWith('robots/limo1');
 
     requestsMock.post.and.returnValue(of({}));
-    service.p2p(['limo1']).subscribe();
+    service.p2p().subscribe();
     expect(requestsMock.post).toHaveBeenCalledWith('robots/p2p', { robot_ids: ['limo1'] });
   });
 });

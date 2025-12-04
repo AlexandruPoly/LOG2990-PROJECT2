@@ -31,7 +31,6 @@ import { RobotsService } from '@app/services/robots/robots';
     MatIconModule,
   ],
 })
-
 export class MapPageComponent implements OnInit, AfterViewInit, OnDestroy {
   private sub: Subscription = new Subscription();
   logs: WsLogMessage[] = [];
@@ -145,6 +144,6 @@ export class MapPageComponent implements OnInit, AfterViewInit, OnDestroy {
     const pct = this.robotsService.batteryPercent(robot);
     if (pct == null) return null;
     // convert 0-1 float to integer percent (0-100), keep only integer part
-    return `${Math.round(pct*100)}`;
+    return `${Math.round(pct * 100)}`;
   }
 }

@@ -38,7 +38,7 @@ export class App implements OnInit {
 
         case 'trajectory_blocked':
           this.notifications.warning(msg.content);
-          
+
           this.trajectoryService.clearWaypoints();
           this.mapManager.trajectoryWaypoints = [];
           this.mapManager.draw();

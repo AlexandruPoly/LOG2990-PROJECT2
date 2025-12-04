@@ -29,7 +29,9 @@
   box-shadow: vars.$shadow-md;
   text-decoration: none;
   z-index: vars.$z-modal;
-  transition: box-shadow vars.$transition-normal, transform vars.$transition-fast;
+  transition:
+    box-shadow vars.$transition-normal,
+    transform vars.$transition-fast;
 }
 .back-to-map mat-icon {
   font-size: 22px;
@@ -341,7 +343,9 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background vars.$transition-fast, border-color vars.$transition-fast;
+  transition:
+    background vars.$transition-fast,
+    border-color vars.$transition-fast;
 }
 
 .map-step:disabled {
