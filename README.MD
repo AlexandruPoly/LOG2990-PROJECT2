@@ -7,41 +7,11 @@
 
 ---
 
-## Démarrage du projet
-
-Depuis la racine du projet (`INF3995-102/`) :
-
-```bash
-docker compose up --build
-```
-
-* **--build** : reconstruit les images si nécessaire (ex. après modification des Dockerfile).
-* Les logs des services (client + server) s’affichent dans le terminal.
-
-
 ### 1. Profil **labo** – Configurer la connexion
 
 ```bash
-# Copier le fichier d'environnement exemple
-cp .env.example .env
-
 # Modifier avec le nom d'hôte du robot (exemple : lm1326.local)
 nano .env
-```
-
-Exemple de configuration `.env` :
-
-```bash
-# format : lmXXXX.local
-ROBOT_SSH_HOST=lm1335.local
-ROBOT_SSH_PORT=22
-ROBOT_SSH_USER=equipe202 # changer ici
-ROBOT_SSH_PASS=h2025!
-
-# Configuration ROS
-ROS_DOMAIN_ID=169
-ROS_LOCALHOST_ONLY=0
-RMW_IMPLEMENTATION=rmw_fastrtps_cpp
 ```
 
 Lancer le profil labo :
