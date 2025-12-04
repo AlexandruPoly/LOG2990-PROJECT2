@@ -18,13 +18,12 @@ h1 {
 }
 
 .robot-state {
-  display: flex;
-  align-items: center;
-  white-space: nowrap; /* keep state + battery on one line */
+  white-space: nowrap; /* keep robot ID and state on one line */  
 }
 
-.robot-state > .battery {
-  margin-left: 70px;
+.battery {
+  margin-left: 0px;
+  display: inline-block;
 }
 
 .robot-position {

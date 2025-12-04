@@ -169,17 +169,9 @@ export class MapManagerService {
 
   updatePose(robot: WsRobot) {
     this.poses[robot.robot_id] = robot;
-
-    // NEW: Capture the very first pose as the "Start" point
-    if (!this.startPoses[robot.robot_id]) {
-      this.startPoses[robot.robot_id] = { x: robot.pose.x, y: robot.pose.y };
-      console.log(
-        `Start position captured for ${robot.robot_id}:`,
-        this.startPoses[robot.robot_id],
-      );
-    }
-
-    // Optimization: Only draw if we are not dragging/calculating something heavy
+    if (robot.start_pose)
+      this.startPoses[robot.robot_id] = { x: robot.start_pose.x, y: robot.start_pose.y };
+  
     this.draw();
   }
 

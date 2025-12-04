@@ -184,14 +184,9 @@ async def return_to_base(req: schemas.ReturnToBaseRequest, server_node=Depends(g
     
     if not start_pos:
         raise HTTPException(status_code=404, detail=f"No start position for {req.robot_id}")
-    
-    success = server_node.publish_goal_pose(
-        req.robot_id, start_pos['x'], start_pos['y'], start_pos.get('theta', 0.0)
-    )
-    
-    if success:
-        return {"status": "sent", "robot_id": req.robot_id, "target": start_pos}
-    raise HTTPException(status_code=500, detail="Failed to publish return command")
+
+    # Send RETURN_HOME command to the requested robot
+    return _send_command(server_node, req.robot_id, "RETURN_HOME")
 
 
 @router.post("/p2p")

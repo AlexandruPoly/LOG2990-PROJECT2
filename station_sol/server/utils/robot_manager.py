@@ -21,6 +21,8 @@ class Robot:
         self.trajectory: list = []
 
     def update_pose(self, x: float, y: float, x_local: float, y_local: float, theta: float) -> None:
+        if self.start_position is None:
+            self.start_position = {"x": x, "y": y, "yaw": theta}
         # Compute distance using world coordinates, guard against None/NaN
         prev_x = self.local_pose.get("x_local", 0.0) if isinstance(self.local_pose, dict) else 0.0
         prev_y = self.local_pose.get("y_local", 0.0) if isinstance(self.local_pose, dict) else 0.0
@@ -37,9 +39,6 @@ class Robot:
 
         self.pose = {"x": float(x), "y": float(y), "yaw": float(theta)}
         self.local_pose = {"x_local": float(x_local), "y_local": float(y_local)}
-
-    def update_start_position(self, x: float, y: float, theta: float) -> None:
-        self.start_position = {"x": x, "y": y, "theta": theta}
 
     def set_state(self, state: RobotState) -> None:
         self.state = state
@@ -92,13 +91,6 @@ class RobotManager:
             return False
         r.update_pose(x, y,x_local, y_local, theta)
         r.send_ws_update()
-        return True
-
-    def update_start_position(self, robot_id: str, x: float, y: float, theta: float) -> bool:
-        r = self.get(robot_id)
-        if not r:
-            return False
-        r.update_start_position(x, y, theta)
         return True
 
     def set_state(self, robot_id: str, state: str | RobotState) -> bool:

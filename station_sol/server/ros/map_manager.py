@@ -47,7 +47,7 @@ class MapManager(Node):
 
         # --- MAP SUBS ---
         self.sub_robot1 = self.create_subscription(
-            OccupancyGrid, '/world', self.map_callback_limo1, qos_map
+            OccupancyGrid, '/limo1/map', self.map_callback_limo1, qos_map
         )
 
         self.sub_robot2 = self.create_subscription(
@@ -256,14 +256,24 @@ class MapManager(Node):
                 1.0 - 2.0 * (q.y * q.y + q.z * q.z)
             )
 
-            # Premier pose -> on « lock » la position de départ côté serveur
+            # Premier pose -> on « lock » la position de départ côté serveur et manager
             # Only record if transform succeeded to ensure world coordinates
             if robot not in self.start_positions_recorded:
-                if transform_succeeded and self.server_dispatcher is not None:
-                    self.server_dispatcher.set_start_position(robot, x, y, yaw)
+                if transform_succeeded:
+                    # Update RobotManager (for UI/DB) and ServerDispatcher (for returns)
+                    try:
+                        if self.robot_manager:
+                            self.robot_manager.update_start_position(robot, x, y, yaw)
+                    except Exception as e:
+                        self.get_logger().error(f"RobotManager.update_start_position error: {e}")
+                    try:
+                        if self.server_dispatcher is not None:
+                            self.server_dispatcher.set_start_position(robot, x, y, yaw)
+                    except Exception as e:
+                        self.get_logger().error(f"ServerDispatcher.set_start_position error: {e}")
                     self.start_positions_recorded.add(robot)
                     self.get_logger().info(f"Start position recorded for {robot}: x={x:.3f}, y={y:.3f} (world)")
-                elif not transform_succeeded:
+                else:
                     self.get_logger().warn(f"Waiting for TF to record start position for {robot}")
 
             # Update robot manager which handles WS broadcast
