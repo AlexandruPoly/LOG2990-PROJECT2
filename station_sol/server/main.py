@@ -42,7 +42,6 @@ async def lifespan(app: FastAPI):
         app.state.map_node = map_node
         app.state.robot_manager = RobotManager()
         
-        # Inject robot_manager into nodes
         server_node.robot_manager = app.state.robot_manager
         map_node.robot_manager = app.state.robot_manager
         
@@ -59,21 +58,16 @@ async def lifespan(app: FastAPI):
         app.state.spin_task = asyncio.create_task(spin_loop())
         yield
     except Exception as e:
-        # Global startup error catcher: log to stdout for docker logs
         print(f"[FATAL] Startup error: {e}", flush=True)
-        # Re-raise to let uvicorn show traceback and exit cleanly
         raise
 
 
 app = FastAPI(lifespan=lifespan)
 
 
-# Global exception handler for runtime errors
 @app.exception_handler(Exception)
 async def global_exception_handler(request, exc: Exception):
-    # Log the error to stdout (visible in docker logs)
     print(f"[ERROR] Unhandled exception: {exc}", flush=True)
-    # Return a minimal JSON response
     return {
         "detail": "Server encountered an unexpected error.",
         "error": str(exc)

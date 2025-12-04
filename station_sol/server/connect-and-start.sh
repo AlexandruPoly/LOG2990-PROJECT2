@@ -1,6 +1,4 @@
 #!/bin/bash
-# Don't use set -e to continue even if robot connection fails
-
 echo "[connect-and-start] Starting server with robot connection..."
 
 # Setup signal handler to cleanup robots on container stop
@@ -171,9 +169,7 @@ SSHEOF
     
     # Clean and build the workspace
     echo "Cleaning and building ${ROBOT_ID} workspace..."
-    # sshpass -p "${ROBOT_PASS}" ssh -t -F ~/.ssh.tmp/config ${ROBOT_HOST} \
-    #     "bash -i -c 'cd ~/INF3995-102/sim/project_ws && rm -rf build/limo_msgs && colcon build --symlink-install --allow-overriding limo_msgs && source install/setup.bash'" 2>&1 | grep -E "(Summary|Starting|Finished|packages|WARNING|ERROR)" || true
-    
+
     # Start the robot nodes with explicit namespace (don't rely on .bashrc alias)
     echo "Starting ${ROBOT_ID} nodes with namespace:=${ROBOT_ID}..."
     sshpass -p "${ROBOT_PASS}" ssh -F ~/.ssh.tmp/config ${ROBOT_HOST} \

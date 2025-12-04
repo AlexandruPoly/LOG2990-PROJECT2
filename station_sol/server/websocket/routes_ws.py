@@ -7,7 +7,6 @@ router = APIRouter()
 @router.websocket("/ws/{channel_name}")
 async def websocket_endpoint(websocket: WebSocket, channel_name: str):
     try:
-        # Check if the URL matches an Enum value
         valid_channel = Channel(channel_name)
     except ValueError:
         await websocket.close(code=1003)
@@ -17,7 +16,6 @@ async def websocket_endpoint(websocket: WebSocket, channel_name: str):
     
     try:
         while True:
-            # Keep connection open
             await websocket.receive_text()
     except WebSocketDisconnect:
         await manager.disconnect(websocket, valid_channel)

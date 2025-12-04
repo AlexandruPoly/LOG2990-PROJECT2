@@ -16,7 +16,6 @@ class Channel(str, Enum):
 
 class ConnectionManager:
     def __init__(self):
-        # Defaultdict prevents "if channel not in connections" checks
         self.connections: Dict[str, Set[WebSocket]] = defaultdict(set)
         self.presence_order: List[WebSocket] = []
         
@@ -45,12 +44,10 @@ class ConnectionManager:
             await self._update_presence_roles()
 
     async def _update_presence_roles(self):
-        # Copy list to handle disconnections during iteration safety
         for idx, ws in enumerate(self.presence_order[:]):
             try:
                 await ws.send_json({"type": "role", "primary": idx == 0})
             except Exception:
-                # If send fails, assume disconnect (handled by endpoint finally block)
                 pass
 
     async def broadcast(self, channel: Channel, payload: Any):
@@ -58,21 +55,17 @@ class ConnectionManager:
         if not self.connections[channel_key]:
             return
 
-        # 1. Validate and Serialize
         model = self.model_registry.get(channel)
         final_payload = payload
         
         if model:
             try:
-                # mode='json' automatically handles datetime -> ISO string
                 validated = model.model_validate(payload)
                 final_payload = validated.model_dump(mode='json')
             except Exception as e:
                 print(f"[VALIDATION ERROR] {channel_key}: {e}")
                 return
 
-        # 2. Send to all
-        # Create a copy to allow modifying the set (removing dead connections) during iteration
         for ws in list(self.connections[channel_key]):
             try:
                 await ws.send_json(final_payload)
@@ -81,5 +74,4 @@ class ConnectionManager:
                 await self.disconnect(ws, channel_key)
 
 
-# Singleton instance
 manager = ConnectionManager()
