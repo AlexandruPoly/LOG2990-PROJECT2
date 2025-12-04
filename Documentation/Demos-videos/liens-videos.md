@@ -18,9 +18,7 @@
 - Démo R.F.8 - simulation - (Affichage de la carte sur l’interface utilisateur): [Lien YouTube](https://youtu.be/TkUducSqW3o)
 - Démo R.F.9 - (Position des robots affichée en continu lors d’une mission): [Lien YouTube](https://youtu.be/TkUducSqW3o)
 - Démo R.F.10 - (Interface utilisateur déployé localement) : [Lien YouTube](https://youtu.be/JWB6Ggy12cA)
-
-- Démo R.F.14 - (Trajectoire avec une série de points sur l’interface) : [Lien YouTube]()
-
+- Démo R.F.14 - (Trajectoire avec une série de points sur l’interface) : [Lien YouTube](https://youtu.be/7CPytvHHguc)
 - Démo R.F.17 - (Sauvegarder et visualiser les anciennes missions) : [Lien YouTube](https://youtu.be/afCrpdLnw6E)
 - Démo R.F.18 - (Sauvegarder et visualiser les cartes générées lors des anciennes missions) : [Lien YouTube](https://youtu.be/afCrpdLnw6E)
 - Démo R.F.19 - physique - (Communication P2P et navigation vers un autre robot) : [Lien YouTube](https://youtu.be/CoKvpdqWSb0?si=ZeRHYQHe8ngR5x3V)
