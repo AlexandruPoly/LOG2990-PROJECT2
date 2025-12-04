@@ -22,7 +22,7 @@
 
 - Démo R.F.9 - (Position des robots affichée en continu lors d’une mission): [Lien YouTube](https://youtu.be/hV6axI8DTLw?si=cL343SzL1K0M-orz) Pas le meilleur, prendre un en sim si possible
 
-- Démo R.F.10 - (Interface utilisateur déployé localement) : [Lien YouTube]()
+- Démo R.F.10 - (Interface utilisateur déployé localement) : [Lien YouTube](https://youtu.be/JWB6Ggy12cA)
 
 - Démo R.F.14 - (Trajectoire avec une série de points sur l’interface) : [Lien YouTube]()
 
