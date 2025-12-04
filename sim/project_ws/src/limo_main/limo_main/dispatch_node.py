@@ -1,5 +1,4 @@
 import json
-import math
 from typing import Optional
 import rclpy
 from rclpy.node import Node
@@ -7,7 +6,6 @@ from std_msgs.msg import String
 from tf2_ros import Buffer, TransformListener
 from nav_msgs.msg import OccupancyGrid
 from limo_msgs.msg import LimoStatus
-
 
 
 class RobotState:
@@ -235,12 +233,12 @@ class DispatchNode(Node):
             self.merged_map_origin = msg.info.origin
             self.merged_map_frame = msg.header.frame_id
             msg_str = (
-                f"\n\033[1;32m{'='*60}\n"
+                f"\n\033[1;32m{'=' * 60}\n"
                 f"MERGED MAP ORIGIN RECEIVED\n"
                 f"Frame: {self.merged_map_frame}\n"
                 f"x: {self.merged_map_origin.position.x}\n"
                 f"y: {self.merged_map_origin.position.y}\n"
-                f"{'='*60}\033[0m"
+                f"{'=' * 60}\033[0m"
             )
             self.get_logger().info(msg_str)
         else:
@@ -251,12 +249,12 @@ class DispatchNode(Node):
                 self.merged_map_origin = msg.info.origin
                 self.merged_map_frame = msg.header.frame_id
                 msg_str = (
-                    f"\n\033[1;32m{'='*60}\n"
+                    f"\n\033[1;32m{'=' * 60}\n"
                     f"MERGED MAP ORIGIN UPDATED\n"
                     f"Frame: {self.merged_map_frame}\n"
                     f"x: {self.merged_map_origin.position.x}\n"
                     f"y: {self.merged_map_origin.position.y}\n"
-                    f"{'='*60}\033[0m"
+                    f"{'=' * 60}\033[0m"
                 )
                 self.get_logger().info(msg_str)
 
@@ -265,12 +263,12 @@ class DispatchNode(Node):
             self.local_map_origin = msg.info.origin
             self.local_map_frame = msg.header.frame_id
             msg_str = (
-                f"\n\033[1;36m{'='*60}\n"
+                f"\n\033[1;36m{'=' * 60}\n"
                 f"LOCAL MAP ORIGIN RECEIVED\n"
                 f"Frame: {self.local_map_frame}\n"
                 f"x: {self.local_map_origin.position.x}\n"
                 f"y: {self.local_map_origin.position.y}\n"
-                f"{'='*60}\033[0m"
+                f"{'=' * 60}\033[0m"
             )
             self.get_logger().info(msg_str)
 
@@ -353,7 +351,7 @@ class DispatchNode(Node):
             return
             
         self.get_logger().info(
-            f"\n\033[1;35m{'='*70}\n"
+            f"\n\033[1;35m{'=' * 70}\n"
             f"[DISPATCH] TRAJECTORY RECEIVED\n"
             f"Robot: {self.robot_id}\n"
             f"Number of waypoints: {len(waypoints)}\n"
@@ -362,12 +360,12 @@ class DispatchNode(Node):
             f"Local map frame: {self.local_map_frame}\n"
             f"Local map origin: {self.local_map_origin.position.x if self.local_map_origin else 'N/A'}, "
             f"{self.local_map_origin.position.y if self.local_map_origin else 'N/A'}\n"
-            f"{'='*70}\033[0m"
+            f"{'=' * 70}\033[0m"
         )
         
         for i, wp in enumerate(waypoints):
             self.get_logger().info(
-                f"\033[1;35m[DISPATCH] Waypoint {i+1}: "
+                f"\033[1;35m[DISPATCH] Waypoint {i + 1}: "
                 f"x={wp.get('x', 0.0):.4f}, y={wp.get('y', 0.0):.4f}, "
                 f"theta={wp.get('theta', 0.0):.4f}\033[0m"
             )
@@ -376,7 +374,7 @@ class DispatchNode(Node):
         msg.data = json.dumps(waypoints)
         self.trajectory_pub.publish(msg)
         self.publish_state(RobotState.TRAJECTORY)
-        self.get_logger().info(f"\033[1;35m[DISPATCH] Published trajectory to follow_trajectory topic\033[0m")
+        self.get_logger().info("\033[1;35m[DISPATCH] Published trajectory to follow_trajectory topic\033[0m")
 
     def _handle_start_p2p(self) -> None:
         """DP2P: Attente → P2P (seulement si les 2 robots sont en attente)"""
@@ -403,12 +401,6 @@ class DispatchNode(Node):
         self.return_home_pub.publish(String(data='start'))
         self.publish_state(RobotState.RETURNING_TO_BASE, force=True)
         self.get_logger().info(f"[{self.robot_id}] Returning to base")
-    
-    def _handle_sendGoalPose(self, x: float, y: float, theta: float) -> None:
-        """Handle goal pose command (used during mission)"""
-        self.get_logger().info(f"[{self.robot_id}] Received goal pose: x={x}, y={y}, theta={theta}")
-        if self.state == RobotState.WAITING:
-            self.publish_state(RobotState.IN_MISSION)
 
     # =========================================================================
     # DONE HANDLERS - Completion events

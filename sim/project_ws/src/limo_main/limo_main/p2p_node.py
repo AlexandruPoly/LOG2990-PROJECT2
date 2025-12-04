@@ -103,8 +103,10 @@ class P2PNode(Node):
         
         target_x, target_y, target_yaw = position
         
-        goal_x = target_x + offset_x * math.cos(target_yaw) - offset_y * math.sin(target_yaw)
-        goal_y = target_y + offset_x * math.sin(target_yaw) + offset_y * math.cos(target_yaw)
+        goal_x = (target_x + offset_x * math.cos(target_yaw)
+                  - offset_y * math.sin(target_yaw))
+        goal_y = (target_y + offset_x * math.sin(target_yaw)
+                  + offset_y * math.cos(target_yaw))
         goal_yaw = math.atan2(target_y - goal_y, target_x - goal_x)
 
         # On stocke le goal pour la logique de proximité
@@ -179,7 +181,7 @@ class P2PNode(Node):
         rx, ry, _ = pose
         dx = self.goal_x - rx
         dy = self.goal_y - ry
-        dist = math.sqrt(dx*dx + dy*dy)
+        dist = math.sqrt(dx * dx + dy * dy)
 
         if dist < self.proximity_threshold:
             self.get_logger().info(

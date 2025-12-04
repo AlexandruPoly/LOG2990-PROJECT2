@@ -67,6 +67,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(lifespan=lifespan)
 
+
 # Global exception handler for runtime errors
 @app.exception_handler(Exception)
 async def global_exception_handler(request, exc: Exception):

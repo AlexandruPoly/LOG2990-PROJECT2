@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, OpaqueFunction
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, OpaqueFunction, TimerAction
 from launch.substitutions import LaunchConfiguration
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch_ros.actions import Node, LifecycleNode
@@ -14,6 +14,11 @@ def generate_launch_description() -> LaunchDescription:
         'namespace',
         default_value='limo1',
         description='Namespace for this robot instance'
+    )
+    enable_map_merge_arg = DeclareLaunchArgument(
+        'enable_map_merge',
+        default_value='false',
+        description='Enable map merge nodes (world TF publisher and merge_map_node)'
     )
     port_arg = DeclareLaunchArgument(
         'port',
@@ -47,6 +52,7 @@ def generate_launch_description() -> LaunchDescription:
     )
     return LaunchDescription([
         namespace_arg,
+        enable_map_merge_arg,
         port_arg,
         odom_frame_arg,
         base_frame_arg,
@@ -59,6 +65,7 @@ def generate_launch_description() -> LaunchDescription:
 
 def launch_setup(context, *args, **kwargs):
     namespace = LaunchConfiguration('namespace').perform(context)
+    enable_map_merge = LaunchConfiguration('enable_map_merge').perform(context).lower() == 'true'
     port = LaunchConfiguration('port').perform(context)
     odom_frame = LaunchConfiguration('odom_frame').perform(context)
     control_rate = LaunchConfiguration('control_rate').perform(context)
@@ -148,7 +155,8 @@ def launch_setup(context, *args, **kwargs):
             'namespace': namespace,
         }.items()
     )
-    return [
+
+    nodes = [
         base_link_publisher,
         laser_frame_publisher,
         camera_sensor_publisher,
@@ -158,3 +166,19 @@ def launch_setup(context, *args, **kwargs):
         params_declare,
         driver_node,
     ]
+
+    # Add map merge launch file if enabled (with 20 second delay)
+    if enable_map_merge:
+        map_merge_launch = IncludeLaunchDescription(
+            PythonLaunchDescriptionSource(
+                os.path.join(get_package_share_directory('limo_main'), 'launch', 'map_merge.launch.py')
+            )
+        )
+
+        # Add with 20 second delay
+        nodes.append(TimerAction(
+            period=20.0,
+            actions=[map_merge_launch]
+        ))
+
+    return nodes

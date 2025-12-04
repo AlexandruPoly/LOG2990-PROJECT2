@@ -9,16 +9,13 @@ from typing import Optional
 from websocket.manager_ws import manager, Channel
 from rclpy.node import Node
 from rclpy.action import ActionClient
-from rclpy.time import Time
-import rclpy.duration
 from std_msgs.msg import String
-from tf2_ros import Buffer, TransformListener, LookupException, ConnectivityException, ExtrapolationException
+from tf2_ros import Buffer, TransformListener
 try:  # pragma: no cover
     from nav2_msgs.action import NavigateToPose
 except ImportError:  # pragma: no cover
     NavigateToPose = None
 from action_msgs.msg import GoalStatus
-from websocket.manager_ws import manager, Channel
 
 
 _LIMO_IMPORT_ERROR: Optional[ImportError] = None
@@ -170,7 +167,7 @@ class ServerDispatcher(Node):
         msg = String()
         msg.data = json.dumps({"target": "limo1", "command": "GO_TO_ROBOT", "target_robot": "limo2"})
         self.publisher.publish(msg)
-        self.get_logger().info(f"Published GO_TO_ROBOT to limo1")
+        self.get_logger().info("Published GO_TO_ROBOT to limo1")
 
     def status_callback(self, msg: String):
         try:
@@ -250,12 +247,9 @@ class ServerDispatcher(Node):
             vmin = self.BATTERY_VOLTAGE_MIN
             vmax = self.BATTERY_VOLTAGE_MAX
             frac = 0.0
-            try:
-                if vmax > vmin:
-                    frac = (voltage - vmin) / (vmax - vmin)
-                else:
-                    frac = 0.0
-            except Exception:
+            if vmax > vmin:
+                frac = (voltage - vmin) / (vmax - vmin)
+            else:
                 frac = 0.0
 
             # Clamp to [0, 1]
@@ -281,7 +275,7 @@ class ServerDispatcher(Node):
             recover_threshold = 0.35
             already_sent = self._battery_low_sent.get(robot_id, False)
             if frac <= low_threshold and not already_sent:
-                self.get_logger().warn(f"[{robot_id}] Battery low: {frac*100:.1f}%. Sending RETURN_HOME")
+                self.get_logger().warn(f"[{robot_id}] Battery low: {frac * 100:.1f}%. Sending RETURN_HOME")
                 try:
                     self.send_command(robot_id, "RETURN_HOME")
                     self._battery_low_sent[robot_id] = True
@@ -418,11 +412,11 @@ class ServerDispatcher(Node):
     def send_trajectory(self, robot_id: str, waypoints: list[dict]) -> bool:
         try:
             # Log each waypoint for debugging
-            self.get_logger().info(f"=" * 50)
+            self.get_logger().info("=" * 50)
             self.get_logger().info(f"SENDING TRAJECTORY TO {robot_id}")
             for i, wp in enumerate(waypoints):
-                self.get_logger().info(f"  WP[{i+1}]: x={wp.get('x', 0):.4f}, y={wp.get('y', 0):.4f}, theta={wp.get('theta', 0):.4f}")
-            self.get_logger().info(f"=" * 50)
+                self.get_logger().info(f"  WP[{i + 1}]: x={wp.get('x', 0):.4f}, y={wp.get('y', 0):.4f}, theta={wp.get('theta', 0):.4f}")
+            self.get_logger().info("=" * 50)
             
             msg = String()
             msg.data = json.dumps({

@@ -3,6 +3,8 @@ from typing import List
 
 
 # --- Utilities ---
+
+
 def normalize_id(v: str) -> str:
     """Validator helper to normalize robot IDs"""
     if v.lower() == "all": 
@@ -55,6 +57,7 @@ class ReturnToBaseRequest(BaseModel):
     @classmethod
     def clean_id(cls, v): 
         return normalize_id(v)
+
 
 class P2PRequest(BaseModel):
     robot_ids: List[str]

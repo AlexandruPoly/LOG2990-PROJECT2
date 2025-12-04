@@ -86,11 +86,11 @@ class RobotManager:
     def get(self, robot_id: str) -> Optional[Robot]:
         return self.robots.get(robot_id)
 
-    def update_pose(self, robot_id: str, x: float, y: float,x_local: float, y_local: float, theta: float) -> bool:
+    def update_pose(self, robot_id: str, x: float, y: float, x_local: float, y_local: float, theta: float) -> bool:
         r = self.get(robot_id)
         if not r:
             return False
-        r.update_pose(x, y,x_local, y_local, theta)
+        r.update_pose(x, y, x_local, y_local, theta)
         r.send_ws_update()
         return True
 

@@ -77,8 +77,10 @@ class TrajectoryFollowerNode(Node):
             
             # Extract yaw from quaternion
             q = transformed.pose.orientation
-            local_theta = math.atan2(2.0 * (q.w * q.z + q.x * q.y), 
-                                     1.0 - 2.0 * (q.y * q.y + q.z * q.z))
+            local_theta = math.atan2(
+                2.0 * (q.w * q.z + q.x * q.y),
+                1.0 - 2.0 * (q.y * q.y + q.z * q.z)
+            )
             
             return (
                 transformed.pose.position.x,
@@ -114,7 +116,7 @@ class TrajectoryFollowerNode(Node):
             
             self.get_logger().info(f'Parsed {len(self.waypoints)} waypoints (world frame):')
             for i, wp in enumerate(self.waypoints):
-                self.get_logger().info(f'  WP[{i+1}]: x={wp.get("x", 0):.3f}, y={wp.get("y", 0):.3f}')
+                self.get_logger().info(f'  WP[{i + 1}]: x={wp.get("x", 0):.3f}, y={wp.get("y", 0):.3f}')
             
             self.current_index = 0
             self.is_following = True

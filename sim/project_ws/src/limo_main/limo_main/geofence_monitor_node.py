@@ -4,7 +4,6 @@ Node pour surveiller que les robots restent dans le geofence.
 Si un robot sort, il est automatiquement ramené au centre du geofence.
 """
 
-import math
 import json
 import rclpy
 from rclpy.node import Node

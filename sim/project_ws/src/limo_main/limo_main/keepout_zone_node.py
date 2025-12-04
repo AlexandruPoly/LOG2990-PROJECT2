@@ -11,10 +11,8 @@ from rclpy.qos import QoSProfile, QoSDurabilityPolicy, QoSReliabilityPolicy, QoS
 from std_msgs.msg import String
 from nav_msgs.msg import OccupancyGrid
 from nav2_msgs.msg import CostmapFilterInfo
-from geometry_msgs.msg import Pose
 import numpy as np
 import json
-import sys
 
 
 class KeepoutZoneNode(Node):
@@ -109,7 +107,7 @@ class KeepoutZoneNode(Node):
         filter_info.multiplier = 1.0
         
         self.filter_info_pub.publish(filter_info)
-        self.get_logger().info(f'Published costmap_filter_info to Nav2')
+        self.get_logger().info('Published costmap_filter_info to Nav2')
     
     def map_callback(self, msg: OccupancyGrid):
         """Recevoir les métadonnées de la carte pour créer la keepout mask"""
@@ -176,7 +174,7 @@ class KeepoutZoneNode(Node):
         self.publish_filter_info()
         
         self.get_logger().info(
-            f'Received geofence command, publishing keepout zone'
+            'Received geofence command, publishing keepout zone'
         )
         
         # Publier la grille

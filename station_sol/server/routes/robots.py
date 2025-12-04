@@ -13,6 +13,7 @@ import routes.schemas as schemas
 ROBOT1_NAME = os.getenv("ROBOT_SSH_HOST_1", "limo1")
 ROBOT2_NAME = os.getenv("ROBOT_SSH_HOST_2", "limo2")
 
+
 router = APIRouter()
 
 
@@ -59,6 +60,7 @@ async def start(
     robot_manager.set_mission(add_res.get("mission_id"))
     return resp
 
+
 @router.post("/stop")
 async def stop(
     server_node=Depends(get_server_node),
@@ -100,6 +102,7 @@ class GeofenceRequest(BaseModel):
 
 
 # Global storage for geofence (in-memory for now, could be moved to database)
+
 _geofence_storage: dict | None = None
 
 
@@ -181,6 +184,7 @@ def clear_geofence(request: Request):
 @router.post("/return_to_base")
 async def return_to_base(req: schemas.ReturnToBaseRequest, server_node=Depends(get_server_node)):
     return server_node.send_command(req.robot_id, "RETURN_HOME")
+
 
 @router.post("/p2p")
 def p2p(server_node=Depends(get_server_node)):
