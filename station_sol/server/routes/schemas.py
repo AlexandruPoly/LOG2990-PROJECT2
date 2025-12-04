@@ -61,3 +61,10 @@ class P2PRequest(BaseModel):
     @classmethod
     def clean_ids(cls, v):
         return [normalize_id(id) for id in v]
+
+
+class GeofenceRequest(BaseModel):
+    x1: float
+    y1: float
+    x2: float
+    y2: float
