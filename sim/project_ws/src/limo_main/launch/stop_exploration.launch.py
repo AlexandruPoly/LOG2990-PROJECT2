@@ -1,9 +1,4 @@
 #!/usr/bin/env python3
-"""
-Lance file pour arrêter l'exploration autonome
-Usage:
-    ros2 launch limo_main stop_exploration.launch.py namespace:=limo1
-"""
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, ExecuteProcess
 from launch.substitutions import LaunchConfiguration

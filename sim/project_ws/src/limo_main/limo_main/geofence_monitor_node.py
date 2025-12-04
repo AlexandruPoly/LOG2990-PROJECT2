@@ -1,8 +1,4 @@
 #!/usr/bin/env python3
-"""
-Node pour surveiller que les robots restent dans le geofence.
-Si un robot sort, il est automatiquement ramené au centre du geofence.
-"""
 
 import json
 import rclpy
@@ -19,13 +15,11 @@ class GeofenceMonitorNode(Node):
     def __init__(self):
         super().__init__('geofence_monitor_node')
         
-        # Récupérer le namespace du robot
         self.namespace = self.get_namespace()
         self.robot_id = self.namespace.strip('/') if self.namespace != '/' else 'limo1'
         
         self.get_logger().info(f'Geofence Monitor Node starting for {self.robot_id}')
         
-        # Subscriber pour recevoir les commandes de geofence
         self.geofence_sub = self.create_subscription(
             String,
             f'/{self.robot_id}/geofence_cmd',
@@ -33,30 +27,25 @@ class GeofenceMonitorNode(Node):
             10
         )
         
-        # TF pour obtenir la position du robot
         self.tf_buffer = Buffer()
         self.tf_listener = TransformListener(self.tf_buffer, self)
         
-        # Nav2 Action Client
         self.nav_client = ActionClient(
             self, 
             NavigateToPose, 
             f'/{self.robot_id}/navigate_to_pose'
         )
         
-        # État
         self.geofence = None
         self.robot_position = None
         self.is_outside = False
         self.returning_home = False
         
-        # Timer pour vérifier périodiquement (2 Hz)
         self.timer = self.create_timer(0.5, self.check_position)
         
         self.get_logger().info(f'Monitoring {self.robot_id} for geofence violations')
     
     def geofence_callback(self, msg: String):
-        """Recevoir la commande de geofence"""
         try:
             data = json.loads(msg.data)
             command = data.get('command')
@@ -75,8 +64,6 @@ class GeofenceMonitorNode(Node):
                     f'to ({self.geofence["x2"]:.2f}, {self.geofence["y2"]:.2f})'
                 )
                 
-                # Vérifier immédiatement si le robot est déjà hors de la zone
-                # Mais seulement si Nav2 est prêt (timeout court pour éviter blocage)
                 try:
                     if self.nav_client.wait_for_server(timeout_sec=0.5):
                         self.check_position()
@@ -95,16 +82,12 @@ class GeofenceMonitorNode(Node):
             self.get_logger().error(f'Failed to parse geofence command: {e}')
     
     def check_position(self):
-        """Vérifier si le robot est dans le geofence"""
         if self.geofence is None:
-            # Pas de log pour éviter spam
             return
         
         self.get_logger().info('Checking position...', throttle_duration_sec=5.0)
         
-        # Récupérer la position via TF (utiliser le dernier TF disponible)
         try:
-            # Utiliser le frame namespaced pour cohérence avec Nav2
             tf = self.tf_buffer.lookup_transform(
                 f'{self.robot_id}/map',
                 f'{self.robot_id}/base_footprint',
@@ -118,38 +101,31 @@ class GeofenceMonitorNode(Node):
         x = tf.transform.translation.x
         y = tf.transform.translation.y
         
-        # Calculer les limites du geofence
         min_x = min(self.geofence['x1'], self.geofence['x2'])
         max_x = max(self.geofence['x1'], self.geofence['x2'])
         min_y = min(self.geofence['y1'], self.geofence['y2'])
         max_y = max(self.geofence['y1'], self.geofence['y2'])
         
-        # Debug: Log position every 5 seconds
         self.get_logger().info(
             f'Position: ({x:.2f}, {y:.2f}) | '
             f'Geofence: x[{min_x:.2f}, {max_x:.2f}] y[{min_y:.2f}, {max_y:.2f}]',
             throttle_duration_sec=5.0
         )
         
-        # Vérifier si le robot est en dehors
         was_outside = self.is_outside
         self.is_outside = (x < min_x or x > max_x or y < min_y or y > max_y)
         
         if self.is_outside:
             if not was_outside:
-                # Vient de sortir
                 self.get_logger().warn(
                     f'Robot LEFT geofence at x={x:.2f}, y={y:.2f} '
                     f'(bounds: [{min_x:.2f}, {max_x:.2f}] x [{min_y:.2f}, {max_y:.2f}])'
                 )
             
-            # Envoyer le goal de retour si pas déjà en train de rentrer
             if not self.returning_home:
-                # Ramener le robot au point le plus proche à l'intérieur du geofence
-                target_x = max(min_x + 0.3, min(x, max_x - 0.3))  # +/- 0.3m de marge
+                target_x = max(min_x + 0.3, min(x, max_x - 0.3))
                 target_y = max(min_y + 0.3, min(y, max_y - 0.3))
                 
-                # Si le robot est vraiment loin, viser le centre
                 if abs(x - target_x) > 2.0 or abs(y - target_y) > 2.0:
                     target_x = (min_x + max_x) / 2.0
                     target_y = (min_y + max_y) / 2.0
@@ -157,11 +133,9 @@ class GeofenceMonitorNode(Node):
                 self.send_return_goal(target_x, target_y)
                 
         elif was_outside and not self.is_outside:
-            # Vient de rentrer
             self.get_logger().info(f'Robot back inside geofence at x={x:.2f}, y={y:.2f}')
     
     def send_return_goal(self, x: float, y: float):
-        """Envoyer un goal Nav2 pour ramener le robot"""
         if not self.nav_client.wait_for_server(timeout_sec=1.0):
             self.get_logger().error('Nav2 navigate_to_pose action server not available')
             return
@@ -172,7 +146,7 @@ class GeofenceMonitorNode(Node):
         goal_msg.pose.pose.position.x = x
         goal_msg.pose.pose.position.y = y
         goal_msg.pose.pose.position.z = 0.0
-        goal_msg.pose.pose.orientation.w = 1.0  # Pas de rotation
+        goal_msg.pose.pose.orientation.w = 1.0
         
         self.get_logger().info(
             f'Sending return-to-geofence goal: x={x:.2f}, y={y:.2f}'
@@ -183,7 +157,6 @@ class GeofenceMonitorNode(Node):
         future.add_done_callback(self.goal_response_callback)
     
     def goal_response_callback(self, future):
-        """Callback quand Nav2 accepte/rejette le goal"""
         goal_handle = future.result()
         if not goal_handle.accepted:
             self.get_logger().error('Return-to-geofence goal was REJECTED')
@@ -195,7 +168,6 @@ class GeofenceMonitorNode(Node):
         result_future.add_done_callback(self.goal_result_callback)
     
     def goal_result_callback(self, future):
-        """Callback quand le goal est terminé"""
         status = future.result().status
         if status == GoalStatus.STATUS_SUCCEEDED:
             self.get_logger().info('Robot successfully returned inside geofence')
