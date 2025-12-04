@@ -22,8 +22,6 @@ import { MissionsService, UiMission } from '@app/services/missions/missions.serv
   ],
 })
 export class HistoryPageComponent {
-
-
   selectedMission?: UiMission;
   sortColumn: 'id' | 'start_time' | 'duration' | 'distance' = 'id';
   sortAscending = true;

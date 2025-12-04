@@ -1,7 +1,6 @@
 import { WebSocketManagerService } from './websocket-manager.service';
 import { WebSocketSubject } from 'rxjs/webSocket';
 import { of, defer, throwError } from 'rxjs';
-import * as rxws from 'rxjs/webSocket';
 
 type ManagerPrivate = { WS_BASE_URL: string; sockets: Record<string, WebSocketSubject<unknown>> };
 
@@ -153,5 +152,4 @@ describe('WebSocketManagerService', () => {
   // Note: testing the tap.error logging requires interacting with the retry operator
   // which introduces timing/delay behavior in tests. That is fragile in this environment
   // so we skip asserting the retry/tap logging behavior here.
-
 });

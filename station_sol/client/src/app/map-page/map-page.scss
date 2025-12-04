@@ -1,7 +1,7 @@
 @use '../../variables' as vars;
 
 h1 {
-    color: #c1cdff;
+  color: #c1cdff;
 }
 
 .robot-line {
@@ -18,7 +18,7 @@ h1 {
 }
 
 .robot-state {
-  white-space: nowrap; /* keep robot ID and state on one line */  
+  white-space: nowrap; /* keep robot ID and state on one line */
 }
 
 .battery {
@@ -84,7 +84,7 @@ h1 {
   border-radius: vars.$radius-md;
   box-shadow: vars.$shadow-md;
   z-index: vars.$z-moveable;
-  
+
   button {
     padding: vars.$spacing-xs vars.$spacing-md;
     border-radius: vars.$radius-md;
@@ -94,13 +94,13 @@ h1 {
     font-size: vars.$font-size-sm;
     cursor: pointer;
     transition: all vars.$transition-normal;
-    
+
     &:hover:not(:disabled) {
       box-shadow: vars.$shadow-hover;
       transform: translateY(-2px);
       border-color: vars.$primary-blue;
     }
-    
+
     &:disabled {
       background: vars.$primary-blue;
       color: vars.$white;
@@ -108,14 +108,14 @@ h1 {
       cursor: default;
     }
   }
-  
+
   .current-mode {
     font-weight: vars.$font-weight-bold;
     color: vars.$gray-darkest;
     margin-left: vars.$spacing-sm;
     font-size: vars.$font-size-sm;
   }
-  
+
   .debug-toggle {
     display: flex;
     align-items: center;
@@ -123,8 +123,8 @@ h1 {
     margin-left: vars.$spacing-md;
     font-size: vars.$font-size-sm;
     cursor: pointer;
-    
-    input[type="checkbox"] {
+
+    input[type='checkbox'] {
       cursor: pointer;
     }
   }
@@ -141,11 +141,11 @@ h1 {
   canvas {
     cursor: default;
     background: transparent; /* ensure canvas itself doesn't block the page background */
-    
+
     &.geofence-mode {
       cursor: crosshair;
     }
-    
+
     &.drawing-geofence {
       cursor: crosshair;
     }
@@ -169,7 +169,9 @@ h1 {
   box-shadow: vars.$shadow-md;
   text-decoration: none;
   z-index: vars.$z-modal;
-  transition: box-shadow vars.$transition-normal, transform vars.$transition-fast;
+  transition:
+    box-shadow vars.$transition-normal,
+    transform vars.$transition-fast;
   overflow: visible;
 }
 .history-button .mat-button-wrapper {

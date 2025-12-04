@@ -1,19 +1,25 @@
 import { TestBed } from '@angular/core/testing';
 import { MissionsService, UiMission } from './missions.service';
 import { MissionsApiService } from '../api/missions-api.service';
-import { of, throwError } from 'rxjs';
-import type { WsLogMessage } from 'types/websocket';
+import { of, throwError, BehaviorSubject } from 'rxjs';
+import { Mission as ApiMission, Log, Map } from '@app/models/api-types';
 
 describe('MissionsService', () => {
   let service: MissionsService;
   let apiSpy: jasmine.SpyObj<MissionsApiService>;
 
   beforeEach(() => {
-    apiSpy = jasmine.createSpyObj<MissionsApiService>('MissionsApiService', ['getAll', 'getLogs', 'getMaps']);
-    apiSpy.getAll.and.returnValue(of([] as any));
-    apiSpy.getMaps.and.returnValue(of([] as any));
-    apiSpy.getLogs.and.returnValue(of([] as any));
-    TestBed.configureTestingModule({ providers: [{ provide: MissionsApiService, useValue: apiSpy }] });
+    apiSpy = jasmine.createSpyObj<MissionsApiService>('MissionsApiService', [
+      'getAll',
+      'getLogs',
+      'getMaps',
+    ]);
+    apiSpy.getAll.and.returnValue(of([]));
+    apiSpy.getMaps.and.returnValue(of([]));
+    apiSpy.getLogs.and.returnValue(of([]));
+    TestBed.configureTestingModule({
+      providers: [{ provide: MissionsApiService, useValue: apiSpy }],
+    });
     service = TestBed.inject(MissionsService);
   });
 
@@ -23,11 +29,20 @@ describe('MissionsService', () => {
 
   it('loadMissions processes missions and fetches maps/logs', (done) => {
     const apiResp = [
-      { id: 1, start_time: 's1', end_time: null, distance_traveled: 1, is_simulation: false, robot1_name: 'r1' },
+      {
+        id: 1,
+        start_time: 's1',
+        end_time: null,
+        distance_traveled: 1,
+        is_simulation: false,
+        robot1_name: 'r1',
+      },
     ];
-    apiSpy.getAll.and.returnValue(of(apiResp as any));
-    apiSpy.getMaps.and.returnValue(of([{ id: 100 }] as any));
-    apiSpy.getLogs.and.returnValue(of([{ id: 1, timestamp: 't', level: 'INFO', node: 'n', message: 'm' }] as unknown as any));
+    apiSpy.getAll.and.returnValue(of(apiResp as ApiMission[]));
+    apiSpy.getMaps.and.returnValue(of([{ id: 100 }] as Map[]));
+    apiSpy.getLogs.and.returnValue(
+      of([{ id: 1, timestamp: 't', level: 'INFO', node: 'n', message: 'm' }] as Log[]),
+    );
 
     service.loadMissions();
 
@@ -71,20 +86,24 @@ describe('MissionsService', () => {
   it('getMissionLogs maps API logs and updates subject', (done) => {
     service.addMission({ id: 7 } as UiMission);
     // missionsSubject must contain the mission so updateLocalMissionLogs can find it
-    (service as any).missionsSubject.next(service.missions);
-    const logs: any = [{ id: 2, timestamp: 'x', level: 'WARN', node: 'n', message: 'hi' }];
-    apiSpy.getLogs.and.returnValue(of(logs as unknown as any));
+    (service as unknown as { missionsSubject: BehaviorSubject<UiMission[]> }).missionsSubject.next(
+      service.missions,
+    );
+    const logs: Log[] = [{ id: 2, timestamp: 'x', level: 'WARN', node: 'n', message: 'hi' }];
+    apiSpy.getLogs.and.returnValue(of(logs));
 
     service.getMissionLogs(7).subscribe((res) => {
       expect(res.length).toBe(1);
-      const m = (service as any).missionsSubject.value.find((x: any) => x.id === 7)!;
+      const m = (
+        service as unknown as { missionsSubject: BehaviorSubject<UiMission[]> }
+      ).missionsSubject.value.find((x: UiMission) => x.id === 7)!;
       expect(m.logs).toBeDefined();
       done();
     });
   });
 
   it('getMissionLogs returns empty when no mission exists', (done) => {
-    apiSpy.getLogs.and.returnValue(of([] as unknown as any));
+    apiSpy.getLogs.and.returnValue(of([]));
     service.getMissionLogs(999).subscribe((res) => {
       expect(res).toEqual([]);
       done();
@@ -99,7 +118,7 @@ describe('MissionsService', () => {
   });
 
   it('loadMissionMaps returns cached maps when present', (done) => {
-    const m: UiMission = { id: 55, maps: [{ id: 10 } as any] } as UiMission;
+    const m: UiMission = { id: 55, maps: [{ id: 10 } as Map] } as UiMission;
     service.addMission(m);
     service.loadMissionMaps(55).subscribe((maps) => {
       expect(maps.length).toBe(1);
@@ -110,7 +129,7 @@ describe('MissionsService', () => {
   it('loadMissionMaps fetches, sorts and updates mission maps', (done) => {
     const m: UiMission = { id: 66 } as UiMission;
     service.addMission(m);
-    apiSpy.getMaps.and.returnValue(of([{ id: 3 } as any, { id: 1 } as any]));
+    apiSpy.getMaps.and.returnValue(of([{ id: 3 } as Map, { id: 1 } as Map]));
 
     service.loadMissionMaps(66).subscribe((maps) => {
       expect(maps.map((x) => x.id)).toEqual([1, 3]);
@@ -122,28 +141,37 @@ describe('MissionsService', () => {
   });
 
   it('loadMissions filters out invalid missions and still processes valid ones', (done) => {
-    const apiResp: any = [
-      { id: 'not-a-number' },
-      { id: 2, start_time: 's2', end_time: null, distance_traveled: 0, is_simulation: false, robot1_name: 'r2' },
+    const apiResp = [
+      { id: 'not-a-number' as unknown as number },
+      {
+        id: 2,
+        start_time: 's2',
+        end_time: null,
+        distance_traveled: 0,
+        is_simulation: false,
+        robot1_name: 'r2',
+      },
     ];
-    apiSpy.getAll.and.returnValue(of(apiResp));
-    apiSpy.getMaps.and.returnValue(of([] as any));
-    apiSpy.getLogs.and.returnValue(of([] as any));
+    apiSpy.getAll.and.returnValue(of(apiResp as unknown as ApiMission[]));
+    apiSpy.getMaps.and.returnValue(of([]));
+    apiSpy.getLogs.and.returnValue(of([]));
 
     service.loadMissions();
     setTimeout(() => {
       const missions = service.missions;
       expect(missions.find((m) => m.id === 2)).toBeDefined();
-      expect(missions.find((m) => typeof (m as any).id !== 'number')).toBeUndefined();
+      expect(
+        missions.find((m) => typeof (m as unknown as { id: unknown }).id !== 'number'),
+      ).toBeUndefined();
       done();
     }, 0);
   });
 
   it('loadMissions handles getMaps error per-mission and logs it', (done) => {
-    const apiResp: any = [{ id: 3, start_time: 's3', distance_traveled: 0 }];
+    const apiResp = [{ id: 3, start_time: 's3', distance_traveled: 0 }] as unknown as ApiMission[];
     apiSpy.getAll.and.returnValue(of(apiResp));
     // make getMaps throw for this mission
-    apiSpy.getMaps.and.returnValue(throwError(() => new Error('map-fail')) as any);
+    apiSpy.getMaps.and.returnValue(throwError(() => new Error('map-fail')));
     spyOn(console, 'error');
 
     service.loadMissions();
@@ -155,4 +183,3 @@ describe('MissionsService', () => {
     }, 0);
   });
 });
-

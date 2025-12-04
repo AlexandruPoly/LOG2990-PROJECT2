@@ -8,7 +8,9 @@ describe('MessagesSocketService', () => {
   const wsSpy = { connect: jasmine.createSpy('connect').and.returnValue(of({})) };
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [{ provide: WebSocketManagerService, useValue: wsSpy }, MessagesSocketService] });
+    TestBed.configureTestingModule({
+      providers: [{ provide: WebSocketManagerService, useValue: wsSpy }, MessagesSocketService],
+    });
     service = TestBed.inject(MessagesSocketService);
   });
 

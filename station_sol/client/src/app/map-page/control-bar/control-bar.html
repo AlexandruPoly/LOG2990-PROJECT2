@@ -18,44 +18,56 @@
       <span>à la base</span>
     </div>
     <div class="control-button">
-      <button matFab (click)="identify()" [ngStyle]="{
+      <button
+        matFab
+        (click)="identify()"
+        [ngStyle]="{
           'background-color':
             selectedRobotId === 'limo1'
               ? 'var(--robot-selected-limo1-color)'
               : selectedRobotId === 'limo2'
                 ? 'var(--robot-selected-limo2-color)'
                 : '',
-        }">
-        <mat-icon [ngStyle]="{
+        }"
+      >
+        <mat-icon
+          [ngStyle]="{
             color:
               selectedRobotId === 'limo1'
                 ? 'var(--robot-selected-limo2-color)'
                 : selectedRobotId === 'limo2'
                   ? 'var(--robot-selected-limo1-color)'
                   : '',
-          }">
+          }"
+        >
           refresh
         </mat-icon>
       </button>
       <span>Identifier</span>
     </div>
     <div class="control-button">
-      <button matFab (click)="p2p()" [ngStyle]="{
+      <button
+        matFab
+        (click)="p2p()"
+        [ngStyle]="{
           'background-color':
             selectedRobotId === 'limo1'
               ? 'var(--robot-selected-limo1-color)'
               : selectedRobotId === 'limo2'
                 ? 'var(--robot-selected-limo2-color)'
                 : '',
-        }">
-        <mat-icon [ngStyle]="{
+        }"
+      >
+        <mat-icon
+          [ngStyle]="{
             color:
               selectedRobotId === 'limo1'
                 ? 'var(--robot-selected-limo2-color)'
                 : selectedRobotId === 'limo2'
                   ? 'var(--robot-selected-limo1-color)'
                   : '',
-          }">
+          }"
+        >
           groups
         </mat-icon>
       </button>

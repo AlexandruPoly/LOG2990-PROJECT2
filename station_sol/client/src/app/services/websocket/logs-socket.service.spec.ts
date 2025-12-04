@@ -9,7 +9,9 @@ describe('LogsSocketService', () => {
   const wsSpy = { connect: jasmine.createSpy('connect').and.returnValue(of({})) };
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [{ provide: WebSocketManagerService, useValue: wsSpy }, LogsSocketService] });
+    TestBed.configureTestingModule({
+      providers: [{ provide: WebSocketManagerService, useValue: wsSpy }, LogsSocketService],
+    });
     service = TestBed.inject(LogsSocketService);
   });
 
@@ -18,7 +20,7 @@ describe('LogsSocketService', () => {
   });
 
   it('connect should call wsManager.connect', (done) => {
-    service.connect().subscribe((v) => {
+    service.connect().subscribe(() => {
       expect(wsSpy.connect).toHaveBeenCalledWith('logs');
       done();
     });
@@ -28,7 +30,7 @@ describe('LogsSocketService', () => {
     wsSpy.connect.and.returnValue(throwError(() => new Error('ws-fail')));
     service.connect().subscribe({
       next: () => fail('should not succeed'),
-      error: (e: any) => {
+      error: (e: unknown) => {
         expect(e).toBeTruthy();
         done();
       },

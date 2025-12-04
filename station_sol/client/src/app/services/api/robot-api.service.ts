@@ -13,7 +13,7 @@ export interface RobotCommandResponse {
   providedIn: 'root',
 })
 export class RobotApiService {
-  constructor(private requests: Requests) { }
+  constructor(private requests: Requests) {}
 
   // POST /robots/start
   startMission(): Observable<RobotCommandResponse> {

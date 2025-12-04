@@ -11,7 +11,7 @@ interface Point {
   x: number;
   y: number;
 }
-interface Geofence {
+export interface Geofence {
   x1: number;
   y1: number;
   x2: number;
@@ -68,7 +68,7 @@ export class MapManagerService {
     limo2: '#e67e22',
     goal: '#2ecc71',
     highlight: '#f1c40f',
-    geofence: '#2ecc71',        // Vert si tous les robots sont dedans
+    geofence: '#2ecc71', // Vert si tous les robots sont dedans
     geofenceViolation: '#ff0000', // Rouge si un robot est dehors
   };
   private readonly HIT_RADIUS_PX = 20;
@@ -171,7 +171,7 @@ export class MapManagerService {
     this.poses[robot.robot_id] = robot;
     if (robot.start_pose)
       this.startPoses[robot.robot_id] = { x: robot.start_pose.x, y: robot.start_pose.y };
-  
+
     this.draw();
   }
 
@@ -335,8 +335,14 @@ export class MapManagerService {
       const h = Math.abs(this.fenceDraftCurrentPixels.y - this.fenceDraftStartPixels.y);
 
       // Calculer l'aire en temps réel (conversion en coordonnées monde)
-      const startWorld = this.canvasClickToWorld(this.fenceDraftStartPixels.x, this.fenceDraftStartPixels.y);
-      const endWorld = this.canvasClickToWorld(this.fenceDraftCurrentPixels.x, this.fenceDraftCurrentPixels.y);
+      const startWorld = this.canvasClickToWorld(
+        this.fenceDraftStartPixels.x,
+        this.fenceDraftStartPixels.y,
+      );
+      const endWorld = this.canvasClickToWorld(
+        this.fenceDraftCurrentPixels.x,
+        this.fenceDraftCurrentPixels.y,
+      );
 
       ctx.save();
 
@@ -390,8 +396,8 @@ export class MapManagerService {
     const h = Math.abs(p2.y - p1.y);
 
     // Vérifier robot en dehors
-    const anyRobotOutside = ['limo1', 'limo2'].some(robotId =>
-      this.isRobotOutsideGeofence(robotId)
+    const anyRobotOutside = ['limo1', 'limo2'].some((robotId) =>
+      this.isRobotOutsideGeofence(robotId),
     );
 
     ctx.save();
@@ -403,9 +409,7 @@ export class MapManagerService {
     ctx.strokeRect(x, y, w, h);
 
     // Remplissage semi-transparent
-    ctx.fillStyle = anyRobotOutside
-      ? 'rgba(255, 0, 0, 0.05)'
-      : 'rgba(46, 204, 113, 0.05)';
+    ctx.fillStyle = anyRobotOutside ? 'rgba(255, 0, 0, 0.05)' : 'rgba(46, 204, 113, 0.05)';
     ctx.fillRect(x, y, w, h);
 
     // Afficher les dimensions et l'aire
@@ -540,7 +544,6 @@ export class MapManagerService {
 
     // Trajectory waypoints
     this.renderTrajectory(ctx);
-
   }
 
   // --- INTERACTIONS ---
@@ -630,7 +633,9 @@ export class MapManagerService {
 
       // Vérifier l'aire minimale de 4 m²
       if (area < 4.0) {
-        alert(`⚠️ Zone trop petite!\n\nAire actuelle: ${area.toFixed(2)} m²\nAire minimale requise: 4.00 m²\n\nVeuillez dessiner une zone plus grande.`);
+        alert(
+          `⚠️ Zone trop petite!\n\nAire actuelle: ${area.toFixed(2)} m²\nAire minimale requise: 4.00 m²\n\nVeuillez dessiner une zone plus grande.`,
+        );
       } else {
         this.geofenceWorld = {
           x1: startWorld.x,
@@ -639,7 +644,9 @@ export class MapManagerService {
           y2: endWorld.y,
         };
 
-        console.log(`Geofence définie: ${width.toFixed(2)}m x ${height.toFixed(2)}m = ${area.toFixed(2)} m²`);
+        console.log(
+          `Geofence définie: ${width.toFixed(2)}m x ${height.toFixed(2)}m = ${area.toFixed(2)} m²`,
+        );
 
         // Envoyer le geofence au serveur
         this.sendGeofenceToServer();
@@ -794,7 +801,9 @@ export class MapManagerService {
       .then((res) => res.json())
       .then((data) => {
         console.log(`${robotId} retourne vers le geofence:`, data);
-        alert(`🤖 ${robotId} est en dehors de la zone de sécurité.\nRetour automatique vers la zone...`);
+        alert(
+          `🤖 ${robotId} est en dehors de la zone de sécurité.\nRetour automatique vers la zone...`,
+        );
       })
       .catch((err) => console.error(`Erreur retour ${robotId}:`, err));
   }
