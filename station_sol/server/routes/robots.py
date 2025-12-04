@@ -180,14 +180,7 @@ def clear_geofence(request: Request):
 
 @router.post("/return_to_base")
 async def return_to_base(req: schemas.ReturnToBaseRequest, server_node=Depends(get_server_node)):
-    start_pos = server_node.get_start_position(req.robot_id)
-    
-    if not start_pos:
-        raise HTTPException(status_code=404, detail=f"No start position for {req.robot_id}")
-
-    # Send RETURN_HOME command to the requested robot
-    return _send_command(server_node, req.robot_id, "RETURN_HOME")
-
+    return server_node.send_command(req.robot_id, "RETURN_HOME")
 
 @router.post("/p2p")
 def p2p(server_node=Depends(get_server_node)):

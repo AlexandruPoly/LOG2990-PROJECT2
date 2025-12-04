@@ -5,6 +5,7 @@ Transforms waypoints from world frame to robot's local map frame.
 """
 import json
 import math
+from typing import Optional
 import rclpy
 from rclpy.node import Node
 from rclpy.action import ActionClient
