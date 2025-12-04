@@ -22,7 +22,7 @@ class Robot:
 
     def update_pose(self, x: float, y: float, x_local: float, y_local: float, theta: float) -> None:
         if self.start_position is None:
-            self.start_position = {"x": x, "y": y, "yaw": theta}
+            self.start_position = {"x": float(x), "y": float(y), "yaw": float(theta)}
         # Compute distance using world coordinates, guard against None/NaN
         prev_x = self.local_pose.get("x_local", 0.0) if isinstance(self.local_pose, dict) else 0.0
         prev_y = self.local_pose.get("y_local", 0.0) if isinstance(self.local_pose, dict) else 0.0
@@ -55,6 +55,7 @@ class Robot:
             "distance_traveled": self.distance_traveled,
             "mission_id": self.mission_id,
             "pose": self.pose,
+            "start_pose": self.start_position,
             "state": self.state,
             "battery_level": self.battery_level,
             "trajectory": self.trajectory

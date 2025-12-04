@@ -48,6 +48,7 @@ export interface WsRobot {
   distance_traveled: number;
   mission_id: number | null;
   pose: Pose;
+  start_pose: Pose | null;
   state: RobotState;
   battery_level: number;
   trajectory: {

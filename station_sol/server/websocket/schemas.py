@@ -52,7 +52,7 @@ class WsRobot(BaseModel):
     distance_traveled: float
     mission_id: int | None
     pose: Pose
-
+    start_pose: Pose | None
     state: RobotState
     battery_level: float
     trajectory: List[dict]
